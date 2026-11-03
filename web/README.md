@@ -24,7 +24,7 @@ Abrir **http://localhost:4173**. Usar um servidor HTTP: abrir `index.html` diret
 - Acompanhar gastos por mês, remover passeios e baixar um roteiro em texto.
 - Salvar favoritos e restaurar as escolhas com `localStorage`, quando permitido pelo navegador.
 - Usar o tema escuro por padrão e alternar para o claro pelo botão de sol/lua no cabeçalho. A preferência é salva neste navegador, quando o armazenamento está disponível.
-- Recolher e expandir a barra lateral pelo botão de três linhas abaixo da marca no desktop. O menu recolhido mantém os atalhos por ícone, libera espaço para mais passeios por linha e salva a escolha no navegador. Em telas menores, o menu se adapta automaticamente; no celular, continua na parte inferior.
+- Recolher e expandir a barra lateral pelo botão ao lado da marca no topo da barra expandida; quando recolhida, o botão fica abaixo do símbolo. O menu recolhido mantém os atalhos por ícone, libera espaço para mais passeios por linha e salva a escolha no navegador. Em telas menores, o menu se adapta automaticamente; no celular, continua na parte inferior.
 - Iniciar uma conversa pelo bloco de destaque na abertura, digitando uma mensagem ou escolhendo uma sugestão rápida. O botão Chat também fica no menu e no cabeçalho, inclusive no celular e nas outras telas. O assistente filtra o catálogo por regras; não utiliza LLM ou RAG.
 
 O orçamento e a reserva são mensais e valem para todo o grupo. Os cálculos usam centavos inteiros; o maior valor da faixa é usado para a entrada. O saldo de cada mês desconta apenas seus passeios. Alterações no perfil são recusadas se tornarem um mês já planejado mais caro que o limite. Datas passadas e registros incompatíveis são descartados ao restaurar o estado.

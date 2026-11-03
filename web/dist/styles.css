@@ -257,16 +257,24 @@ body { background: var(--bg); }
 }
 
 /* O menu recolhido libera espaço sem remover os atalhos de navegação. */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  width: 100%;
+}
+.sidebar-header > .brand-link { flex: 1; min-width: 0; width: auto; }
 .sidebar-toggle {
   display: flex;
   align-items: center;
   justify-content: center;
-  align-self: flex-start;
+  align-self: center;
   flex-shrink: 0;
   width: 40px;
   min-height: 40px;
   padding: 10px;
-  margin-top: 16px;
+  margin-top: 0;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
@@ -276,13 +284,16 @@ body { background: var(--bg); }
 }
 .sidebar-toggle:hover { background: var(--surface-hover); color: var(--primary); }
 .sidebar-toggle .icon { width: 20px; height: 20px; }
-.sidebar-toggle + .main-nav { margin-top: 16px; }
+.sidebar-header + .main-nav { margin-top: 25px; }
 @media (min-width: 861px) {
   :root[data-sidebar="collapsed"] { --sidebar-width: 74px; }
   [data-sidebar="collapsed"] .sidebar { padding: 23px 10px 0; align-items: center; }
   [data-sidebar="collapsed"] .brand-logo { display: none; }
   [data-sidebar="collapsed"] .brand-mark { display: block; }
-  [data-sidebar="collapsed"] .sidebar-toggle { align-self: center; }
+  [data-sidebar="collapsed"] .sidebar-header { flex-direction: column; gap: 16px; }
+  [data-sidebar="collapsed"] .sidebar-header > .brand-link { flex: none; width: 100%; }
+  [data-sidebar="collapsed"] .sidebar-toggle-arrow { transform: rotate(180deg); transform-origin: 13.5px 12px; }
+  [data-sidebar="collapsed"] .sidebar-header + .main-nav { margin-top: 16px; }
   [data-sidebar="collapsed"] .main-nav { width: 100%; }
   [data-sidebar="collapsed"] .main-nav > a,
   [data-sidebar="collapsed"] .main-nav > button { justify-content: center; width: 100%; padding: 13px 0; }
@@ -296,9 +307,12 @@ body { background: var(--bg); }
   [data-sidebar="collapsed"] .cards-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 }
 @media (max-width: 860px) {
+  .sidebar-header { flex-direction: column; gap: 0; }
+  .sidebar-header > .brand-link { flex: none; width: 100%; }
   .sidebar-toggle { display: none; }
-  .sidebar-toggle + .main-nav { margin-top: 35px; }
+  .sidebar-header + .main-nav { margin-top: 35px; }
 }
 @media (max-width: 500px) {
-  .sidebar-toggle + .main-nav { margin-top: 0; }
+  .sidebar-header { display: none; }
+  .sidebar-header + .main-nav { margin-top: 0; }
 }
