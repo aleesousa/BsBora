@@ -11,3 +11,9 @@ gemini.md
 !.env.example
 supabase/.temp/
 supabase/.branches/
+
+# Ambiente Python e caches de teste
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc

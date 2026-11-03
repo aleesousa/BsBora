@@ -12,11 +12,11 @@ O BSBora é um **site** que ajuda moradores do Distrito Federal a planejar os pa
 
 Projeto da **Residência em Inteligência Artificial — Challenge 2**, alinhado à Big Idea **Qualidade de Vida**.
 
-> **Status:** protótipo web interativo implementado em [web/](web/README.md), com filtros, preferências, favoritos, agenda, orçamento mensal e temas claro e escuro. A consulta do catálogo Supabase já está configurada; falta [aplicar a migração e publicar passeios](supabase/README.md) no projeto remoto. O modo de demonstração mantém os exemplos fictícios. A [Semana 2](documentos/semana-2/README.md) também tem uma estrutura SQL para o catálogo e um modelo de planilha. Login, sincronização por usuário, API própria e RAG ainda precisam ser implementados. O restante deste planejamento continua como **proposta**, sujeito à revisão da equipe e dos mentores, com base em pesquisa documental e fontes confiáveis. O nome e o slogan também são provisórios.
+> **Status:** protótipo web interativo implementado em [web/](web/README.md), com filtros, preferências, favoritos, agenda, orçamento mensal e temas claro e escuro. A leitura remota do [catálogo Supabase](supabase/README.md) foi confirmada com 10 passeios publicados. A primeira [API de conversa local](backend/README.md), em Python/FastAPI, integra Ollama com `qwen3:8b` configurável e retorna roteiros validados contra o catálogo. O modo de demonstração mantém exemplos fictícios. Login, sincronização por usuário, recuperação vetorial e agentes especialistas ainda precisam ser implementados. O restante deste planejamento continua como **proposta**, sujeito à revisão da equipe e dos mentores, com base em pesquisa documental e fontes confiáveis. O nome e o slogan também são provisórios.
 
 **Foco:** o projeto será um **sistema web** (abre no navegador do computador ou do celular). O aplicativo mobile fica apenas como **plano de backup / evolução futura**.
 
-Para abrir o protótipo, executar `python3 -m http.server 4173 --directory web/dist` na raiz e acessar **http://localhost:4173**. Veja os [fluxos implementados, dados de demonstração e limitações](web/README.md).
+Para abrir o site com o LLM local, seguir a [configuração da API e do Ollama](backend/README.md) e executar `python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000` na raiz. Acessar **http://127.0.0.1:8000**. Veja os [fluxos implementados, dados de demonstração e limitações](web/README.md).
 
 ---
 
@@ -144,9 +144,9 @@ A interação com o assistente será por texto.
 | Camada | Tecnologia e responsabilidade |
 | --- | --- |
 | Frontend web | **HTML + JavaScript simples** no início, com possibilidade de evoluir para um framework se o projeto crescer. Telas responsivas com calendário e cartões de passeios. |
-| API e regras | **Python + FastAPI** para perfis, agenda, custos, validações e orquestração. |
+| API e regras | **Python + FastAPI**: primeira API de chat local implementada; perfis persistentes e demais serviços continuam previstos. |
 | Dados | **Supabase/PostgreSQL** para login, perfis, passeios e planos; **pgvector** para a recuperação vetorial do RAG. |
-| Inteligência artificial | **LLM + RAG**, com recuperação de informações verificáveis e coordenação de agentes especializados. |
+| Inteligência artificial | Base local com **Ollama + `qwen3:8b` configurável**, recuperação textual do catálogo e validação de roteiro. Recuperação vetorial e agentes especialistas continuam previstos. |
 | Serviços externos | Fontes de passeios e serviços de rotas/mapas, escolhidos conforme cobertura, licença, custo e disponibilidade. |
 
 No fluxo técnico proposto, a interface web consulta a API, o motor de IA recupera informações do catálogo por RAG e os serviços calculam trajetos e custos. Regras de negócio validam datas e orçamento antes da apresentação das opções ao usuário.
@@ -250,8 +250,9 @@ Essas evoluções dependem de tempo, disponibilidade de dados e consentimento qu
 - [Semana 1 — Definições do projeto](documentos/semana-1/README.md): problema, requisitos, stakeholders, riscos e métricas.
 - [Semana 2 — Catálogo e primeiro RAG](documentos/semana-2/README.md): divisão do trabalho e campos compartilhados pela planilha e pelo frontend.
 - [Banco inicial — Supabase](supabase/README.md): aplicação da estrutura SQL, importação do catálogo e consulta dos passeios publicados.
+- [Assistente local — FastAPI e Ollama](backend/README.md): configuração, conversa, roteiro, testes e limites da primeira integração com LLM.
 - [Riscos e medidas de mitigação](documentos/semana-1/3-riscos.md)
 - [Métricas e avaliação planejada](documentos/semana-1/4-metricas.md)
 
 
-As instruções do catálogo estão no [guia do banco](supabase/README.md). A execução e a validação do protótipo estão no [guia web](web/README.md); a API será documentada quando for implementada.
+As instruções do catálogo estão no [guia do banco](supabase/README.md). A execução e a validação do protótipo estão no [guia web](web/README.md); a primeira API está documentada no [guia do assistente local](backend/README.md).

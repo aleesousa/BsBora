@@ -4,6 +4,7 @@ export async function loadCatalog(config, fetcher = fetch) {
   let url = './catalogo-demo.json';
   let options = { signal: AbortSignal.timeout(12000) };
   let storageKey = 'bsbora.web.prototype.v1';
+  const table = config.catalogTable ?? 'passeios';
 
   if (!demo) {
     if (config.catalogSource !== 'supabase') throw new Error('Escolha demo ou supabase em config.mjs.');
@@ -17,9 +18,11 @@ export async function loadCatalog(config, fetcher = fetch) {
     if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.supabasePublishableKey ?? '')) {
       throw new Error('Configure a chave pública Publishable em config.mjs. Chaves Secret e service_role não pertencem ao navegador.');
     }
-    url = `${project.origin}/rest/v1/passeios?select=*&publicado=eq.true&order=nome.asc`;
+    if (!['passeios', 'passeios_catalogo'].includes(table)) throw new Error('Escolha passeios ou passeios_catalogo em catalogTable.');
+    url = `${project.origin}/rest/v1/${table}?select=*&publicado=eq.true&order=nome.asc`;
     options.headers = { apikey: config.supabasePublishableKey };
     storageKey = `bsbora.web.supabase.v1:${project.origin}`;
+    if (table !== 'passeios') storageKey += `:${table}`;
   }
 
   let response;
@@ -28,10 +31,10 @@ export async function loadCatalog(config, fetcher = fetch) {
   }
   if (!response.ok) {
     if (!demo && response.status === 404) {
-      throw new Error('O catálogo ainda não está disponível. Aplique o SQL de criação da tabela passeios no SQL Editor do Supabase; veja supabase/README.md.');
+      throw new Error(`O catálogo ainda não está disponível. Confira a tabela ${table} e sua migração no SQL Editor do Supabase; veja supabase/README.md.`);
     }
     if (!demo && [401, 403].includes(response.status)) {
-      throw new Error('O Supabase recusou a consulta. Confira a chave Publishable, as permissões e a política de leitura da tabela passeios.');
+      throw new Error(`O Supabase recusou a consulta. Confira a chave Publishable, as permissões e a política de leitura da tabela ${table}.`);
     }
     throw new Error('Não foi possível carregar o catálogo. Tente novamente.');
   }

@@ -70,3 +70,13 @@ test('resposta fora do contrato ou JSON inválido é recusado', async () => {
   }
   await assert.rejects(loadCatalog(config, async () => new Response('<html>')), /resposta inválida/);
 });
+
+test('permite o catálogo completo com armazenamento separado e recusa outros nomes de tabela', async () => {
+  const result = await loadCatalog({ ...config, catalogTable: 'passeios_catalogo' }, async url => {
+    assert.equal(new URL(url).pathname, '/rest/v1/passeios_catalogo');
+    return Response.json([published]);
+  });
+  const original = await loadCatalog(config, async () => Response.json([]));
+  assert.notEqual(result.storageKey, original.storageKey);
+  await assert.rejects(loadCatalog({ ...config, catalogTable: '../outro' }, async () => assert.fail()), /catalogTable/);
+});

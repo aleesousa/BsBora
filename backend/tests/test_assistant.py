@@ -1,0 +1,235 @@
+import copy
+from datetime import timedelta
+import json
+
+from fastapi.testclient import TestClient
+import httpx
+import pytest
+
+from backend.config import Settings
+from backend.contracts import today_local
+from backend.main import create_app
+
+DAY = today_local() + timedelta(days=1)
+SETTINGS = Settings(supabase_url="https://example.supabase.co", supabase_publishable_key="sb_publishable_test")
+TOUR = {
+    "codigo": "REAL-001", "nome": "Passeio da equipe", "descricao": "Museu de arte.",
+    "categoria": "cultura", "regiao_administrativa": "Plano Piloto", "publicado": True,
+    "preco_minimo": 10, "preco_maximo": 15, "adequado_criancas": True,
+    "fonte_url": "https://example.org/fonte", "verificado_em": "2026-11-03",
+}
+STEP = {"codigo": "REAL-001", "date": DAY.isoformat(), "period": "manha", "motivo": "Combina com seu interesse por cultura."}
+BODY = {
+    "message": "Quero um roteiro cultural", "catalog_source": "supabase", "history": [],
+    "context": {"month": DAY.strftime("%Y-%m"), "participants": 2, "available_centavos": 5000,
+                "origin": "Plano Piloto", "interests": ["cultura"], "children": False,
+                "free_dates": [DAY.isoformat()], "occupied_slots": []},
+}
+
+
+def client_for(tours=None, draft=None, ollama_status=200, catalog_status=200, capture=None, raw=None):
+    def handle(request):
+        if request.url.host == "example.supabase.co":
+            assert request.url.params["publicado"] == "eq.true"
+            assert request.headers["apikey"] == "sb_publishable_test"
+            assert "authorization" not in request.headers
+            return httpx.Response(catalog_status, json=[TOUR] if tours is None else tours)
+        assert request.url == "http://127.0.0.1:11434/api/chat"
+        payload = json.loads(request.content)
+        assert payload["model"] == "qwen3:8b"
+        assert payload["stream"] is False
+        assert payload["think"] is False
+        assert payload["format"]["type"] == "object"
+        assert "apikey" not in request.headers
+        if capture is not None:
+            capture.append(payload)
+        content = json.dumps(draft or {"message": "Bora conhecer o DF?", "itinerary": [STEP]})
+        return httpx.Response(ollama_status, json=raw if raw is not None else {
+            "done": True, "done_reason": "stop", "message": {"content": content},
+        })
+    return TestClient(create_app(SETTINGS, httpx.MockTransport(handle)))
+
+
+def test_roteiro_enriquecido_com_dados_do_banco_e_total_deterministico():
+    with client_for() as client:
+        response = client.post("/api/chat", json=BODY)
+    assert response.status_code == 200, response.text
+    data = response.json()
+    step = data["itinerary"][0]
+    assert step["nome"] == TOUR["nome"]
+    assert step["fonte_url"] == TOUR["fonte_url"]
+    assert step["entrada_grupo_centavos"] == 3000
+    assert data["total_entradas_centavos"] == 3000
+    assert "Transporte" in " ".join(data["warnings"])
+
+
+@pytest.mark.parametrize("step,change", [
+    ({**STEP, "codigo": "INVENTADO"}, {}),
+    ({**STEP, "date": (DAY + timedelta(days=1)).isoformat()}, {}),
+    (STEP, {"occupied_slots": [{"date": DAY.isoformat(), "period": "manha"}]}),
+    (STEP, {"available_centavos": 2999}),
+])
+def test_rejeita_roteiro_inventado_data_indisponivel_conflito_e_saldo(step, change):
+    body = copy.deepcopy(BODY)
+    body["context"].update(change)
+    with client_for(draft={"message": "Roteiro", "itinerary": [step]}) as client:
+        response = client.post("/api/chat", json=body)
+    assert response.status_code == 502
+    assert "itinerary" not in response.json()
+
+
+def test_soma_entradas_de_todas_as_etapas_e_rejeita_repeticoes():
+    second = {**TOUR, "codigo": "REAL-002"}
+    steps = [STEP, {**STEP, "codigo": "REAL-002", "period": "tarde"}]
+    with client_for(tours=[TOUR, second], draft={"message": "Roteiro", "itinerary": steps}) as client:
+        assert client.post("/api/chat", json=BODY).status_code == 502
+    with client_for(draft={"message": "Roteiro", "itinerary": [STEP, {**STEP, "period": "tarde"}]}) as client:
+        assert client.post("/api/chat", json=BODY).status_code == 502
+
+
+def test_preco_desconhecido_nao_vira_gratis():
+    with client_for(tours=[{**TOUR, "preco_maximo": None}]) as client:
+        assert client.post("/api/chat", json=BODY).status_code == 502
+
+
+@pytest.mark.parametrize("child_suitability", [None, False])
+def test_criancas_nao_bloqueiam_conversa_sobre_catalogo_sem_confirmacao(child_suitability):
+    body = copy.deepcopy(BODY)
+    body["message"] = "O que é esse museu?"
+    body["context"]["children"] = True
+    captured = []
+    draft = {"message": "É um museu de arte cadastrado no Plano Piloto. A adequação infantil não está confirmada.", "itinerary": []}
+    with client_for(tours=[{**TOUR, "adequado_criancas": child_suitability}], draft=draft, capture=captured) as client:
+        response = client.post("/api/chat", json=body)
+    assert response.status_code == 200
+    assert response.json()["message"] == draft["message"]
+    assert response.json()["itinerary"] == []
+    assert len(captured) == 1
+    assert '"codigos_permitidos_no_roteiro": []' in captured[0]["messages"][0]["content"]
+    assert "REAL-001" in captured[0]["messages"][0]["content"]
+    assert "infantil" in " ".join(response.json()["warnings"])
+
+
+@pytest.mark.parametrize("child_suitability", [None, False])
+def test_roteiro_com_criancas_ainda_rejeita_passeios_sem_confirmacao(child_suitability):
+    body = copy.deepcopy(BODY)
+    body["context"]["children"] = True
+    with client_for(tours=[{**TOUR, "adequado_criancas": child_suitability}]) as client:
+        assert client.post("/api/chat", json=body).status_code == 502
+
+
+def test_perguntas_distintas_chegam_ao_modelo_com_mesmo_catalogo_sem_confirmacao_infantil():
+    body = copy.deepcopy(BODY)
+    body["context"]["children"] = True
+    capture = []
+    draft = {"message": "Posso consultar os dados desse local no catálogo.", "itinerary": []}
+    with client_for(tours=[{**TOUR, "adequado_criancas": None}], draft=draft, capture=capture) as client:
+        for message in ("O que é esse museu?", "Qual é o endereço?"):
+            assert client.post("/api/chat", json={**body, "message": message}).status_code == 200
+    assert [payload["messages"][-1]["content"] for payload in capture] == ["O que é esse museu?", "Qual é o endereço?"]
+
+
+def test_vazio_e_rascunhos_nao_recebem_fallback_ficticio():
+    for tours in ([], [{**TOUR, "publicado": False}]):
+        captured = []
+        with client_for(tours=tours, capture=captured) as client:
+            response = client.post("/api/chat", json=BODY)
+        assert response.status_code == 200
+        assert response.json()["itinerary"] == []
+        assert captured == []
+
+
+def test_historico_chega_ao_modelo_sem_permitir_papel_system():
+    body = copy.deepcopy(BODY)
+    body["history"] = [{"role": "user", "content": "Prefiro museus"}, {"role": "assistant", "content": "Qual dia?"}]
+    capture = []
+    with client_for(capture=capture) as client:
+        assert client.post("/api/chat", json=body).status_code == 200
+        body["history"][0]["role"] = "system"
+        assert client.post("/api/chat", json=body).status_code == 422
+    assert capture[0]["messages"][1]["content"] == "Prefiro museus"
+
+
+def test_contexto_do_modelo_e_limitado_mas_resposta_preserva_dados_completos():
+    capture = []
+    body = copy.deepcopy(BODY)
+    body["history"] = [{"role": "user", "content": f"Mensagem {i}: " + "x" * 3000} for i in range(12)]
+    tour = {**TOUR, "horarios": "Consultar regras de visitação. " * 30}
+    with client_for(tours=[tour], capture=capture) as client:
+        response = client.post("/api/chat", json=body)
+    assert response.status_code == 200
+    messages = capture[0]["messages"]
+    assert len(messages) == 8  # Sistema, seis recentes e pedido atual.
+    assert all(len(message["content"]) <= 1500 for message in messages[1:-1])
+    assert messages[1]["content"].startswith("Mensagem 6:")
+    assert "[texto abreviado]" in messages[0]["content"]
+    assert response.json()["itinerary"][0]["horarios"] == tour["horarios"].strip()
+
+
+@pytest.mark.parametrize("change", [
+    {"participants": 0}, {"available_centavos": -1}, {"participants": 1.5},
+    {"free_dates": ["2020-01-01"]}, {"free_dates": ["2099-01-01"]},
+])
+def test_contexto_invalido_nao_chega_aos_servicos(change):
+    body = copy.deepcopy(BODY)
+    body["context"].update(change)
+    with client_for() as client:
+        assert client.post("/api/chat", json=body).status_code == 422
+
+
+def test_catalogo_diferente_bloqueia_a_conversa():
+    for changes in ({"catalog_source": "demo"}, {"catalog_table": "passeios_catalogo"}):
+        with client_for() as client:
+            assert client.post("/api/chat", json={**BODY, **changes}).status_code == 409
+
+
+@pytest.mark.parametrize("status", [401, 404, 500])
+def test_falha_supabase_nao_chama_llm(status):
+    capture = []
+    with client_for(catalog_status=status, capture=capture) as client:
+        assert client.post("/api/chat", json=BODY).status_code == 503
+    assert capture == []
+
+
+def test_modelo_ausente_e_json_invalido_tem_erro_util():
+    with client_for(ollama_status=404) as client:
+        assert client.post("/api/chat", json=BODY).status_code == 503
+    for raw in ({"done": True, "message": {"content": "não é JSON"}},
+                {"done": False}, [], {"done": True, "done_reason": "length"}):
+        with client_for(raw=raw) as client:
+            assert client.post("/api/chat", json=BODY).status_code == 502
+    with client_for(draft={"message": "x" * 4001, "itinerary": []}) as client:
+        assert client.post("/api/chat", json=BODY).status_code == 502
+
+
+def test_ollama_timeout_e_conexao_recusada():
+    for error, status in ((httpx.ReadTimeout("timeout"), 504), (httpx.ConnectError("offline"), 503)):
+        def handle(request):
+            if request.url.host == "example.supabase.co":
+                return httpx.Response(200, json=[TOUR])
+            raise error
+        with TestClient(create_app(SETTINGS, httpx.MockTransport(handle))) as client:
+            assert client.post("/api/chat", json=BODY).status_code == status
+
+
+def test_health_nao_expoe_chave_e_estatico_nao_expoe_env():
+    with client_for() as client:
+        health = client.get("/api/health")
+        assert health.json()["provider"] == "ollama"
+        assert SETTINGS.supabase_publishable_key not in health.text
+        assert client.get("/").status_code == 200
+        assert client.get("/backend/.env").status_code == 404
+
+
+def test_modo_demo_e_explicito_e_identificado():
+    def handle(request):
+        assert request.url.host == "127.0.0.1"
+        return httpx.Response(200, json={"done": True, "message": {"content": json.dumps({
+            "message": "O catálogo é fictício. Qual passeio você prefere?", "itinerary": [],
+        })}})
+    settings = Settings(catalog_source="demo")
+    with TestClient(create_app(settings, httpx.MockTransport(handle))) as client:
+        response = client.post("/api/chat", json={**BODY, "catalog_source": "demo"})
+    assert response.status_code == 200
+    assert response.json()["catalog_source"] == "demo"
+    assert "fictícios" in response.json()["warnings"][0]
