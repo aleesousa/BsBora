@@ -28,6 +28,14 @@ Abrir **http://localhost:4173**. Usar um servidor HTTP: abrir `index.html` diret
 
 O orçamento e a reserva são mensais e valem para todo o grupo. Os cálculos usam centavos inteiros; o maior valor da faixa é usado para a entrada. O saldo de cada mês desconta apenas seus passeios. Alterações no perfil são recusadas se tornarem um mês já planejado mais caro que o limite. Datas passadas e registros incompatíveis são descartados ao restaurar o estado.
 
+## Supabase
+
+O site já consulta os passeios publicados pela Data API, usando a URL e a chave pública em [dist/config.mjs](dist/config.mjs). Falta criar a tabela no projeto remoto: no Supabase, abrir **SQL Editor → New query** e executar uma vez a [migração do catálogo](../supabase/migrations/20261103000100_criar_catalogo_passeios.sql). A consulta real confirmou a validade da configuração e retornou `PGRST205` (tabela ainda ausente).
+
+Após aplicar o SQL, o catálogo começa vazio. Importar registros revisados pelo Table Editor e marcar `publicado = true` para exibi-los. O [guia do banco](../supabase/README.md) detalha a configuração e as permissões. Erros e respostas vazias não são substituídos por dados fictícios.
+
+Para demonstrar os seis exemplos, trocar `catalogSource` para `'demo'` em `dist/config.mjs`. Preferências, favoritos e planos continuam no navegador, separados entre o modo demo e cada projeto Supabase. Login e sincronização por usuário ainda não estão implementados.
+
 ## Dados e limitações
 
 `dist/catalogo-demo.json` mantém os campos do catálogo SQL, com `publicado: false`. **Todos os seis locais são inventados**; preços, distâncias, regras de entrada e adequação infantil são cenários de demonstração. A data do registro representa a criação do exemplo, não uma verificação de visitação. Não importar estes dados no catálogo real. As fotos são ilustrativas e não representam os locais fictícios.
@@ -36,7 +44,7 @@ O orçamento e a reserva são mensais e valem para todo o grupo. Os cálculos us
 - Ônibus: R$ 5 por pessoa por trecho; carro: 10 km/L, combustível R$ 6,50/L e estacionamento R$ 5; aplicativo: R$ 8 + R$ 2,10/km por trecho. Todos são valores **fictícios**, sem consulta a tarifas ou cotações. Ida e volta estão incluídas. Carro e aplicativo consideram até quatro pessoas por veículo.
 - A distância sintética varia com o passeio e a região de partida, sem mapas ou cálculo real de rotas. Alimentação e extras não estão incluídos.
 - A agenda valida datas livres e conflitos; não valida horário real de funcionamento.
-- Não há autenticação, backend, Supabase conectado, dados em tempo real, mapas, previsão do tempo ou integração de IA nesta entrega. Nada é enviado para uma conta ou banco remoto pela aplicação.
+- A integração Supabase somente lê o catálogo publicado. Não há autenticação, gravação das escolhas no banco, backend próprio, mapas, previsão do tempo ou integração de IA. Transporte e distâncias continuam fictícios mesmo com passeios do banco.
 - O estado pertence ao navegador e à origem do site. Outro dispositivo, outro endereço ou uma janela privada terá escolhas independentes. Se o armazenamento for bloqueado, a aplicação continua na sessão e informa a limitação.
 
 ## Estrutura
@@ -48,10 +56,13 @@ web/
     styles.css          # Estilos e responsividade
     theme.js            # Tema escuro/claro e preferência local antes da renderização
     app.mjs             # Interface, filtros e persistência local
+    config.mjs          # Fonte do catálogo, URL e chave pública Supabase
+    catalog.mjs         # Consulta de publicados, erros e modo demonstração
     model.mjs           # Regras de agenda e cálculo em centavos
     catalogo-demo.json  # Dados fictícios compatíveis com o catálogo
     assets/             # Fotos, fonte, licença e ícone locais
   tests/model.test.mjs   # Testes das regras de negócio
+  tests/catalog.test.mjs # Contrato da consulta e falhas de integração
 ```
 
 `dist/` contém os próprios arquivos-fonte estáticos servidos; não é necessário gerar ou instalar pacotes para executar. `.openai/hosting.json` preserva a identificação reservada no Sites. O protótipo ainda não foi publicado nesse serviço; o envio para a prévia privada depende de autorização.
@@ -64,10 +75,14 @@ Com Node.js instalado, na pasta `web/`:
 node --check dist/app.mjs
 node --check dist/model.mjs
 node --check dist/theme.js
-node --test tests/model.test.mjs
+node --check dist/catalog.mjs
+node --check dist/config.mjs
+node --test tests/*.test.mjs
 ```
 
-Os 11 testes cobrem preços desconhecidos, faixas de entrada, transporte para grupos, reserva, teto mensal, datas livres, conflitos e restauração do estado. Os fluxos no Chrome passaram nas larguras 1512, 1280, 1024, 768, 390 e 375 px, sem rolagem horizontal. Foram exercitados filtros, estado vazio, favoritos, restauração após recarregar, inclusão e remoção, conflitos, mudança de preferências, download do roteiro, separação entre meses, sugestões e assistente. O uso com `localStorage` bloqueado também foi verificado.
+Os 17 testes cobrem regras de orçamento e agenda, preços desconhecidos, contrato da consulta Supabase, respostas vazias, falhas de acesso, configuração inválida e separação de armazenamento. Os fluxos no Chrome passaram nas larguras 1512, 1280, 1024, 768, 390 e 375 px, sem rolagem horizontal. Foram exercitados filtros, estado vazio, favoritos, restauração após recarregar, inclusão e remoção, conflitos, mudança de preferências, download do roteiro, separação entre meses, sugestões e assistente. O uso com `localStorage` bloqueado também foi verificado.
+
+Na integração Supabase, o Chrome também validou catálogo publicado com respostas simuladas, categoria Outros, fonte nos detalhes, favoritos e agenda com restauração, imagens, celular de 390 px sem overflow, catálogo vazio, tabela ausente e modo demo. A API real confirmou a configuração, mas ainda não foi possível validar registros remotos porque a migração não foi aplicada. Nenhum dado foi gravado no Supabase.
 
 A auditoria automática com axe-core não apontou violações WCAG A/AA nas telas inicial (desktop e celular) e nos diálogos de preferências e informações. Ela não substitui uma avaliação completa com leitores de tela.
 
@@ -83,4 +98,4 @@ Fonte [Plus Jakarta Sans](https://github.com/google/fonts/tree/main/ofl/plusjaka
 
 ## Próxima integração
 
-Conectar o catálogo a registros reais na API/Supabase, implementar login e sincronização por usuário e trocar as simulações de transporte e justificativas por serviços reais. Manter no backend as validações de datas e orçamento; as regras no navegador atendem apenas a este protótipo.
+Aplicar a migração no projeto remoto, importar passeios reais revisados e implementar login e sincronização por usuário. Trocar as simulações de transporte e justificativas por serviços reais. Manter no backend as validações de datas e orçamento; as regras no navegador atendem apenas a este protótipo.

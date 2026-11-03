@@ -4,3 +4,10 @@
 # Memória local do assistente
 GEMINI.md
 gemini.md
+
+# Credenciais locais e arquivos temporários do Supabase
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
