@@ -102,9 +102,8 @@
 @media(max-width:1050px){.sidebar{width:174px;padding-left:10px;padding-right:10px}.main-nav{margin-top:30px}.main-nav>a,.main-nav>button{padding:11px 10px;font-size:10px;gap:8px}.main-nav>button{font-size:9px}.main-nav .icon{width:17px;height:17px}.profile-button{margin:0 -10px;padding:15px 10px}.app-shell{margin-left:174px}main{padding:24px 23px 0}.topbar{height:65px;padding:0 23px}.content-layout{grid-template-columns:minmax(0,1fr) 230px;gap:18px}.planning-column{gap:14px}.calendar-card{padding:16px 13px 0}.free-days-caption{margin:0 -13px;padding:10px 13px}.budget-card{padding:14px 13px}.side-heading h2{font-size:12px}.hero{min-height:255px}.hero-content{padding:25px}.hero h2{font-size:26px}.hero h2 em{font-size:31px}.hero-note{right:24px;font-size:9px}.preference-strip{gap:7px;font-size:8px}.preference-strip>button{font-size:8px}.preference-strip>div strong{font-size:8px}.preference-strip .edit-preferences{font-size:8px}.preference-strip>button .icon{width:11px;height:11px}.section-heading h2{font-size:20px}.search-row{flex-wrap:wrap}.search-field{flex-basis:100%}.region-field{flex:1;max-width:none}.region-field select{width:100%;max-width:none}.card-photo{height:130px}.card-body{padding:11px 10px}.trip-card h3{font-size:12px}.card-description{font-size:8px}.card-cost strong{font-size:12px}.category-tabs button{flex-grow:1;justify-content:center}.category-tabs{gap:5px}.toast{left:calc(50% + 87px)}.assistant-invite strong{font-size:12px}.assistant-invite .text-button{font-size:8px}.sidebar-bottom{padding-top:24px}}
 @media(max-width:860px){.sidebar{width:74px;padding:25px 10px 0;align-items:center}.brand>span:last-child,.sidebar-caption,.main-nav>a>span:not(:first-child),.main-nav>button>span:not(:first-child),.sidebar-bottom,.profile-button>span:not(:first-child),.profile-button>.icon{display:none}.main-nav{width:100%;margin-top:35px;gap:13px}.main-nav>a,.main-nav>button{justify-content:center;padding:13px 0;width:100%}.main-nav .icon{height:21px;width:21px}.profile-button{margin:auto -10px 0;padding:20px 0;width:74px;justify-content:center}.app-shell{margin-left:74px}.content-layout{grid-template-columns:minmax(0,1fr) 230px}.page-heading h1{font-size:25px}.page-heading>div>p:last-child{font-size:10px}.hero h2{font-size:25px}.hero-note{display:none}.preference-strip>div{display:none}.preference-strip{padding-bottom:20px;gap:14px}.card-photo{height:140px}.toast{left:calc(50% + 37px)}.page-heading .month-shortcut{font-size:8px;padding:9px;gap:5px}.page-heading .month-shortcut .icon{width:13px}.location-tag{display:none}}
 @media(max-width:700px){main{padding:23px 20px 0}.topbar{padding:0 20px}.page-heading h1{font-size:23px}.eyebrow{font-size:7px}.page-heading .month-shortcut{display:none}.content-layout{grid-template-columns:minmax(0,1fr)}.planning-column{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:7px}.little-note{grid-column:1/-1}.calendar-days button{font-size:9px;aspect-ratio:1.1}.hero h2{font-size:25px}.hero-content{padding:27px 23px}.hero-label{font-size:7px}.hero-content>p{font-size:9px}.category-tabs button{font-size:9px;padding:8px 10px;flex:unset}.search-row{flex-wrap:nowrap}.search-field{flex-basis:auto}.region-field{max-width:135px;flex:none}.region-field select{max-width:114px}.cards-grid{gap:15px}.card-photo{height:160px}.trip-card h3{font-size:14px}.card-description{font-size:10px}.card-location{font-size:9px}.card-tags>span{font-size:8px}.card-cost strong{font-size:15px}.card-cost small,.card-entry{font-size:8px}.card-body{padding:14px 12px}.catalog-note{font-size:9px}.search-field input{font-size:9px}.planning-column .budget-card{align-self:start}.page-footer{font-size:7px}.hero{min-height:260px}.preference-strip>button{font-size:8px}.preference-strip{gap:8px;flex-wrap:wrap}.preference-strip .edit-preferences{margin-left:auto}.form-grid{gap:14px 10px}.dialog{padding:23px}.trip-dialog{padding:0}.section-heading h2{font-size:22px}.results-count{font-size:9px}.calendar-card .side-heading h2,.budget-card .side-heading h2{font-size:11px}.calendar-card>p{font-size:7px}}
-@media(max-width:500px){.sidebar{width:auto;height:65px;inset:auto 0 0 0;border-right:0;border-top:1px solid var(--line);padding:5px 16px;display:block;background:var(--mobile-nav);backdrop-filter:blur(10px)}.sidebar>.brand,.sidebar>.profile-button{display:none}.main-nav{flex-direction:row;margin:0;gap:10px;align-items:center;justify-content:space-between;height:100%}.main-nav>a,.main-nav>button{width:auto;flex:1;flex-direction:column;padding:5px 8px;gap:3px;min-height:46px;border-radius:8px}.main-nav>a>span:nth-child(2),.main-nav>button>span:nth-child(2){display:block;font-size:8px;line-height:1.3}.main-nav>button>span:nth-child(2){font-size:0}.main-nav>button>span:nth-child(2)::after{content:'Seu perfil';font-size:8px}.main-nav .icon{width:19px;height:19px}.app-shell{margin:0;padding-bottom:66px}.topbar{height:57px;padding:0 18px}.topbar-right{gap:7px}.location{font-size:10px;gap:5px}.location>.icon{width:14px}.demo-pill{font-size:8px;padding:4px 7px}.topbar-right .icon-button{width:24px;min-width:24px}.topbar-right .icon{width:16px}.page-heading{margin-bottom:21px}main{padding:24px 18px 0}.page-heading h1{font-size:24px}.page-heading>div>p:last-child{font-size:10px;line-height:1.9;max-width:270px;margin-top:8px}.eyebrow{font-size:7px;letter-spacing:1.2px}.hero{min-height:275px;background-position:65% center;border-radius:14px}.hero-shade{background:linear-gradient(90deg,#0d304beb,#143e5aa8 70%,#12395766)}.hero-content{padding:26px 21px}.hero h2{font-size:24px;letter-spacing:-.9px;line-height:1.38}.hero h2 em{font-size:29px}.hero-label{font-size:6px;letter-spacing:1px;gap:5px;margin-bottom:17px}.hero-label .icon{width:11px}.hero-content>p{font-size:10px;margin-top:13px;margin-bottom:22px}.hero .primary-button{font-size:10px;gap:22px;min-height:41px}.preference-strip{padding:13px 0 23px;gap:4px 11px}.preference-strip>button{font-size:8px;padding:3px 0}.preference-strip .edit-preferences{font-size:8px}.preference-strip>button .icon{width:11px}.section-heading{margin-bottom:17px}.section-heading h2{font-size:22px}.section-heading .eyebrow{font-size:6px;letter-spacing:1.2px}.results-count{font-size:8px}.category-tabs{gap:6px;margin-bottom:14px}.category-tabs button{font-size:9px;padding:8px 10px;flex:1}.category-tabs .icon{width:12px}.search-row{gap:6px;flex-wrap:wrap;margin-bottom:17px}.search-field{flex-basis:100%}.search-field input{font-size:10px;padding:12px 0}.region-field{flex:1;max-width:none}.region-field select{max-width:none;width:100%;font-size:10px;padding-top:9px;padding-bottom:9px}.filter-toggle{height:35px}.cards-grid{gap:11px}.card-photo{height:128px}.card-body{padding:12px 10px}.trip-card{border-radius:10px}.card-badge{top:8px;left:7px;font-size:7px;padding:3px 5px}.card-badge .icon{width:9px}.favorite-button{top:7px;right:7px;width:25px;height:25px}.favorite-button .icon{width:13px}.card-photo-label{font-size:6px;bottom:7px;left:7px}.trip-card h3{font-size:12px;line-height:1.4;min-height:34px;margin:4px 0}.card-description{font-size:8px;min-height:42px;line-height:1.8}.card-location{font-size:7px}.card-tags{margin:9px 0;gap:3px;min-height:30px}.card-tags>span{font-size:6px;padding:2px 4px}.card-tags .icon{width:8px;height:8px}.card-cost strong{font-size:12px}.card-cost small{font-size:6px}.card-add{width:26px;height:26px}.card-cost{gap:4px}.card-entry{font-size:6px;line-height:1.8;min-height:22px}.planning-column{grid-template-columns:minmax(0,1fr);margin-top:17px;gap:15px}.calendar-card{padding:19px 20px 0}.calendar-card .side-heading h2,.budget-card .side-heading h2{font-size:14px}.calendar-card>p{font-size:10px}.calendar-heading strong{font-size:12px}.calendar-days button{font-size:11px;aspect-ratio:1.4}.calendar-week{font-size:9px}.calendar-legend{font-size:9px;gap:20px}.free-days-caption{margin:0 -20px;padding:13px 20px;font-size:10px}.budget-card{padding:20px}.budget-limit>span{font-size:10px}.budget-limit>strong{font-size:28px}.budget-breakdown>div{font-size:10px}.budget-remaining>span{font-size:11px}.budget-remaining>strong{font-size:22px}.budget-card>p{font-size:9px}.budget-card>.budget-caveat{font-size:8px}.little-note{font-size:10px;margin:5px 0}.catalog-note{font-size:8px;line-height:1.9}.page-footer{margin-top:23px;padding:16px 0;flex-direction:column;gap:5px;font-size:8px}.page-footer .text-button{font-size:8px}.toast{left:50%;bottom:80px;font-size:10px;width:calc(100vw - 36px)}.dialog{padding:22px 19px;border-radius:15px}.dialog h2{font-size:23px}.dialog>p{font-size:10px}.form-grid{grid-template-columns:1fr}.form-grid label{font-size:10px}.form-grid input,.form-grid select{font-size:12px}.interests-field>div{gap:6px}.interest-option{font-size:9px;padding:7px}.trip-dialog{padding:0}.trip-detail-photo{height:170px}.trip-detail-body{padding:20px}.trip-detail-body h2{font-size:24px}.trip-detail-description{font-size:11px}.trip-form .form-grid{grid-template-columns:1fr 1fr}.trip-form .form-grid select{font-size:10px;padding-left:8px}.plan-item{gap:9px;padding:10px}.plan-item>img{width:60px;height:70px}.plan-item h3{font-size:12px}.plan-item p{font-size:8px}.plan-date{font-size:8px}.plan-item-end>strong{font-size:12px}.plan-item-end button{font-size:8px}.month-summary{padding:14px;gap:14px}.month-summary strong{font-size:20px}.month-summary span{font-size:9px}.month-summary>div{min-width:65px}.section-heading .outline-button{padding:8px;font-size:8px;gap:4px}.section-heading .outline-button .icon{width:11px}.month-actions{gap:10px}.chat-form input{font-size:10px}.chat-messages{min-height:120px;max-height:260px}.chat-message{font-size:10px}.quick-prompts button{font-size:8px}}
-.topbar-assistant{display:none}.plan-title-button{font:inherit;font-weight:inherit;text-align:left;padding:0;letter-spacing:inherit}.plan-title-button:hover{color:var(--primary)}
-@media(max-width:860px){.topbar-assistant{display:inline-grid;color:var(--primary)}}
+@media(max-width:500px){.sidebar{width:auto;height:65px;inset:auto 0 0 0;border-right:0;border-top:1px solid var(--line);padding:5px 16px;display:block;background:var(--mobile-nav);backdrop-filter:blur(10px)}.sidebar>.brand,.sidebar>.profile-button{display:none}.main-nav{flex-direction:row;margin:0;gap:10px;align-items:center;justify-content:space-between;height:100%}.main-nav>a,.main-nav>button{width:auto;flex:1;flex-direction:column;padding:5px 8px;gap:3px;min-height:46px;border-radius:8px}.main-nav>a>span:nth-child(2),.main-nav>button>span:nth-child(2){display:block;font-size:8px;line-height:1.3}.main-nav>button[data-action=profile]>span:nth-child(2){font-size:0}.main-nav>button[data-action=profile]>span:nth-child(2)::after{content:'Seu perfil';font-size:8px}.main-nav .icon{width:19px;height:19px}.app-shell{margin:0;padding-bottom:66px}.topbar{height:57px;padding:0 18px}.topbar-right{gap:7px}.location{font-size:10px;gap:5px}.location>.icon{width:14px}.demo-pill{font-size:8px;padding:4px 7px}.topbar-right .icon-button{width:24px;min-width:24px}.topbar-right .icon{width:16px}.page-heading{margin-bottom:21px}main{padding:24px 18px 0}.page-heading h1{font-size:24px}.page-heading>div>p:last-child{font-size:10px;line-height:1.9;max-width:270px;margin-top:8px}.eyebrow{font-size:7px;letter-spacing:1.2px}.hero{min-height:275px;background-position:65% center;border-radius:14px}.hero-shade{background:linear-gradient(90deg,#0d304beb,#143e5aa8 70%,#12395766)}.hero-content{padding:26px 21px}.hero h2{font-size:24px;letter-spacing:-.9px;line-height:1.38}.hero h2 em{font-size:29px}.hero-label{font-size:6px;letter-spacing:1px;gap:5px;margin-bottom:17px}.hero-label .icon{width:11px}.hero-content>p{font-size:10px;margin-top:13px;margin-bottom:22px}.hero .primary-button{font-size:10px;gap:22px;min-height:41px}.preference-strip{padding:13px 0 23px;gap:4px 11px}.preference-strip>button{font-size:8px;padding:3px 0}.preference-strip .edit-preferences{font-size:8px}.preference-strip>button .icon{width:11px}.section-heading{margin-bottom:17px}.section-heading h2{font-size:22px}.section-heading .eyebrow{font-size:6px;letter-spacing:1.2px}.results-count{font-size:8px}.category-tabs{gap:6px;margin-bottom:14px}.category-tabs button{font-size:9px;padding:8px 10px;flex:1}.category-tabs .icon{width:12px}.search-row{gap:6px;flex-wrap:wrap;margin-bottom:17px}.search-field{flex-basis:100%}.search-field input{font-size:10px;padding:12px 0}.region-field{flex:1;max-width:none}.region-field select{max-width:none;width:100%;font-size:10px;padding-top:9px;padding-bottom:9px}.filter-toggle{height:35px}.cards-grid{gap:11px}.card-photo{height:128px}.card-body{padding:12px 10px}.trip-card{border-radius:10px}.card-badge{top:8px;left:7px;font-size:7px;padding:3px 5px}.card-badge .icon{width:9px}.favorite-button{top:7px;right:7px;width:25px;height:25px}.favorite-button .icon{width:13px}.card-photo-label{font-size:6px;bottom:7px;left:7px}.trip-card h3{font-size:12px;line-height:1.4;min-height:34px;margin:4px 0}.card-description{font-size:8px;min-height:42px;line-height:1.8}.card-location{font-size:7px}.card-tags{margin:9px 0;gap:3px;min-height:30px}.card-tags>span{font-size:6px;padding:2px 4px}.card-tags .icon{width:8px;height:8px}.card-cost strong{font-size:12px}.card-cost small{font-size:6px}.card-add{width:26px;height:26px}.card-cost{gap:4px}.card-entry{font-size:6px;line-height:1.8;min-height:22px}.planning-column{grid-template-columns:minmax(0,1fr);margin-top:17px;gap:15px}.calendar-card{padding:19px 20px 0}.calendar-card .side-heading h2,.budget-card .side-heading h2{font-size:14px}.calendar-card>p{font-size:10px}.calendar-heading strong{font-size:12px}.calendar-days button{font-size:11px;aspect-ratio:1.4}.calendar-week{font-size:9px}.calendar-legend{font-size:9px;gap:20px}.free-days-caption{margin:0 -20px;padding:13px 20px;font-size:10px}.budget-card{padding:20px}.budget-limit>span{font-size:10px}.budget-limit>strong{font-size:28px}.budget-breakdown>div{font-size:10px}.budget-remaining>span{font-size:11px}.budget-remaining>strong{font-size:22px}.budget-card>p{font-size:9px}.budget-card>.budget-caveat{font-size:8px}.little-note{font-size:10px;margin:5px 0}.catalog-note{font-size:8px;line-height:1.9}.page-footer{margin-top:23px;padding:16px 0;flex-direction:column;gap:5px;font-size:8px}.page-footer .text-button{font-size:8px}.toast{left:50%;bottom:80px;font-size:10px;width:calc(100vw - 36px)}.dialog{padding:22px 19px;border-radius:15px}.dialog h2{font-size:23px}.dialog>p{font-size:10px}.form-grid{grid-template-columns:1fr}.form-grid label{font-size:10px}.form-grid input,.form-grid select{font-size:12px}.interests-field>div{gap:6px}.interest-option{font-size:9px;padding:7px}.trip-dialog{padding:0}.trip-detail-photo{height:170px}.trip-detail-body{padding:20px}.trip-detail-body h2{font-size:24px}.trip-detail-description{font-size:11px}.trip-form .form-grid{grid-template-columns:1fr 1fr}.trip-form .form-grid select{font-size:10px;padding-left:8px}.plan-item{gap:9px;padding:10px}.plan-item>img{width:60px;height:70px}.plan-item h3{font-size:12px}.plan-item p{font-size:8px}.plan-date{font-size:8px}.plan-item-end>strong{font-size:12px}.plan-item-end button{font-size:8px}.month-summary{padding:14px;gap:14px}.month-summary strong{font-size:20px}.month-summary span{font-size:9px}.month-summary>div{min-width:65px}.section-heading .outline-button{padding:8px;font-size:8px;gap:4px}.section-heading .outline-button .icon{width:11px}.month-actions{gap:10px}.chat-form input{font-size:10px}.chat-messages{min-height:120px;max-height:260px}.chat-message{font-size:10px}.quick-prompts button{font-size:8px}}
+.plan-title-button{font:inherit;font-weight:inherit;text-align:left;padding:0;letter-spacing:inherit}.plan-title-button:hover{color:var(--primary)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.trip-card:hover,.trip-card:hover .card-photo>img{transform:none}}
 
 /* Marca fornecida pela equipe: arquivo original, sem alteração de pixels.
@@ -134,4 +133,124 @@ body { background: var(--bg); }
 .brand-logo, .brand-mark, .brand-wordmark { background: var(--brand-surface); border-radius: 8px; }
 @media (max-width: 500px) {
   .topbar-right .theme-toggle { width: 32px; min-width: 32px; }
+}
+
+/* O chat participa da abertura da página e permanece na navegação. */
+.main-nav > .nav-chat {
+  color: var(--secondary);
+  background: var(--secondary-soft);
+  border: 1px solid var(--secondary-border);
+  font-size: 12px;
+}
+.main-nav > .nav-chat:hover { background: var(--surface-hover); }
+.topbar-assistant {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--secondary-border);
+  border-radius: 8px;
+  color: var(--secondary);
+  background: var(--secondary-soft);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.topbar-assistant:hover { background: var(--surface-hover); }
+.topbar-assistant .icon { width: 17px; height: 17px; }
+.intro-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 20px;
+}
+.intro-layout .hero { min-width: 0; }
+.intro-layout .hero-note { display: none; }
+.chat-start {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 25px 26px 20px;
+  border: 1px solid var(--secondary-border);
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--secondary-soft), var(--surface));
+  box-shadow: var(--shadow);
+}
+.chat-start-heading { display: flex; align-items: center; gap: 9px; color: var(--secondary); }
+.chat-start-heading > span:nth-child(2) { font-size: 10px; font-weight: 750; letter-spacing: 1px; }
+.chat-start .assistant-icon,
+.assistant-dialog-heading .assistant-icon { color: var(--secondary); background: var(--surface); border: 1px solid var(--secondary-border); }
+.chat-start-tag { margin-left: auto; font-size: 9px; color: var(--muted); }
+.chat-start h2 { margin-top: 17px; font-size: 27px; line-height: 1.3; }
+.chat-start > p { margin-top: 10px; max-width: 390px; font-size: 12px; color: var(--muted); line-height: 1.8; }
+.chat-start-prompts { gap: 8px; margin: 19px 0 14px; }
+.chat-start-prompts button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 10px;
+  border-color: var(--secondary-border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 10px;
+}
+.chat-start-prompts button:hover { border-color: var(--secondary); }
+.chat-start-prompts .icon { width: 14px; height: 14px; }
+.chat-start-form {
+  display: flex;
+  gap: 8px;
+  padding: 5px;
+  margin-top: auto;
+  border: 1px solid var(--control-border);
+  border-radius: 11px;
+  background: var(--surface);
+}
+.chat-start-form:focus-within { border-color: var(--primary); }
+.chat-start-form input {
+  flex: 1;
+  width: 100%;
+  padding: 9px 8px;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.chat-start-form .primary-button { width: 42px; min-height: 42px; flex-shrink: 0; padding: 8px; }
+.chat-start-link { align-self: flex-start; min-height: 32px; margin-top: 8px; font-size: 10px; }
+.assistant-dialog-heading { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--secondary); }
+.assistant-dialog .chat-form input { font-size: 14px; }
+.assistant-dialog .chat-form .primary-button { min-width: 44px; min-height: 44px; }
+.assistant-dialog .quick-prompts { gap: 8px; }
+.assistant-dialog .quick-prompts button { min-height: 36px; font-size: 11px; }
+.assistant-dialog .chat-message { font-size: 12px; }
+.assistant-dialog .dialog-top > .icon-button { width: 40px; height: 40px; }
+@media (max-width: 1100px) {
+  .intro-layout { gap: 16px; }
+  .chat-start { padding: 22px 20px 16px; }
+  .chat-start h2 { font-size: 24px; }
+  .chat-start-tag { display: none; }
+}
+@media (max-width: 900px) {
+  .intro-layout { grid-template-columns: minmax(0, 1fr); }
+  .chat-start { grid-row: 1; }
+  .chat-start h2 br { display: none; }
+  .chat-start > p { max-width: none; }
+  .intro-layout .hero { min-height: 240px; }
+}
+@media (max-width: 500px) {
+  .topbar-right .demo-pill { display: none; }
+  .topbar-assistant { min-height: 38px; padding: 7px 10px; font-size: 10px; gap: 6px; }
+  .main-nav { gap: 4px; }
+  .main-nav > .nav-chat { font-size: 8px; }
+  .chat-start { padding: 20px 18px 15px; border-radius: 14px; }
+  .chat-start h2 { font-size: 25px; margin-top: 14px; }
+  .chat-start > p { font-size: 12px; }
+  .chat-start-prompts { margin: 16px 0 12px; }
+  .chat-start-prompts button { font-size: 11px; min-height: 40px; }
+  .chat-start-form input, .assistant-dialog .chat-form input { font-size: 16px; }
+  .chat-start-form input { padding-left: 6px; }
+  .chat-start-form input::placeholder { font-size: 12px; }
+  .chat-start-link { font-size: 11px; min-height: 40px; margin-top: 3px; }
 }

@@ -24,7 +24,7 @@ Abrir **http://localhost:4173**. Usar um servidor HTTP: abrir `index.html` diret
 - Acompanhar gastos por mês, remover passeios e baixar um roteiro em texto.
 - Salvar favoritos e restaurar as escolhas com `localStorage`, quando permitido pelo navegador.
 - Usar o tema escuro por padrão e alternar para o claro pelo botão de sol/lua no cabeçalho. A preferência é salva neste navegador, quando o armazenamento está disponível.
-- Conversar com um assistente de demonstração que filtra o catálogo por regras; não utiliza LLM ou RAG.
+- Iniciar uma conversa pelo bloco de destaque na abertura, digitando uma mensagem ou escolhendo uma sugestão rápida. O botão Chat também fica no menu e no cabeçalho, inclusive no celular e nas outras telas. O assistente filtra o catálogo por regras; não utiliza LLM ou RAG.
 
 O orçamento e a reserva são mensais e valem para todo o grupo. Os cálculos usam centavos inteiros; o maior valor da faixa é usado para a entrada. O saldo de cada mês desconta apenas seus passeios. Alterações no perfil são recusadas se tornarem um mês já planejado mais caro que o limite. Datas passadas e registros incompatíveis são descartados ao restaurar o estado.
 
@@ -85,6 +85,8 @@ Os 17 testes cobrem regras de orçamento e agenda, preços desconhecidos, contra
 Na integração Supabase, o Chrome também validou catálogo publicado com respostas simuladas, categoria Outros, fonte nos detalhes, favoritos e agenda com restauração, imagens, celular de 390 px sem overflow, catálogo vazio, tabela ausente e modo demo. A API real confirmou a configuração, mas ainda não foi possível validar registros remotos porque a migração não foi aplicada. Nenhum dado foi gravado no Supabase.
 
 A auditoria automática com axe-core não apontou violações WCAG A/AA nas telas inicial (desktop e celular) e nos diálogos de preferências e informações. Ela não substitui uma avaliação completa com leitores de tela.
+
+O destaque do chat foi conferido no Chrome em 1512, 1280, 1024, 900, 768, 500, 390, 375 e 320 px, sem rolagem horizontal. Com o catálogo de demonstração simulado apenas no navegador de teste, foram validados sugestões rápidas, envio por Enter, continuidade e reabertura da conversa, foco no campo, fechamento por Escape, acesso por Favoritos e Meu mês e aparência nos dois temas. Os estados de carregamento e falha do catálogo também foram simulados: o chat permanece acessível e informa a indisponibilidade sem erro de JavaScript. As prévias acima mostram esse modo de demonstração; a configuração de produção continua usando o Supabase.
 
 ## Recursos visuais
 

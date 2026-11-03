@@ -9,6 +9,7 @@ const ICONS = {
   heart: '<path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.9-8.5a5.5 5.5 0 0 0-.1-7.8Z"/>',
   sliders: '<path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10M10 3v6m5 0v6M6 15v6"/>',
   sparkles: '<path d="m12 3 2.7 6.3L21 12l-6.3 2.7L12 21l-2.7-6.3L3 12l6.3-2.7L12 3ZM20 2v4m-2-2h4M3 18v4m-2-2h4"/>',
+  'message-circle': '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/><path d="M8 11h8m-8 4h5"/>',
   'arrow-right': '<path d="M4 12h16m-6-6 6 6-6 6"/>',
   'arrow-up-right': '<path d="M6 18 18 6M6 6h12v12"/>',
   'arrow-up': '<path d="M12 20V4m-6 6 6-6 6 6"/>',
@@ -51,6 +52,7 @@ const photoFor = trip => photos[trip.codigo] ?? ({ natureza: 'parque', cultura: 
 const today = dateKey(new Date());
 let trips = [], state, view = 'explorar', category = '', selectedTrip = null, calendarDate = new Date();
 let storageAvailable = true, toastTimer;
+let catalogStatus = 'loading';
 document.querySelectorAll('[data-icon]').forEach(el => {
   if (el.classList.contains('brand-symbol') || el.classList.contains('assistant-icon')) {
     el.innerHTML = icon(el.dataset.icon); el.removeAttribute('data-icon');
@@ -84,7 +86,9 @@ async function start() {
   try {
     const catalog = await loadCatalog(config);
     trips = catalog.trips; storageKey = catalog.storageKey; isDemo = catalog.source === 'demo';
+    catalogStatus = 'ready';
   } catch (error) {
+    catalogStatus = 'error';
     $('#cards').innerHTML = emptyState('O catálogo não carregou.', error.message, 'reload', 'Tentar novamente');
     $('#cards').setAttribute('role', 'alert');
     $('#cards [data-action=reload]').addEventListener('click', () => location.reload());
@@ -297,8 +301,16 @@ function appendMessage(text, user = false) {
   const element = document.createElement('div'); element.className = `chat-message${user ? ' user' : ''}`;
   element.textContent = text; $('#chat-messages').append(element); element.scrollIntoView({ block:'nearest' });
 }
+function openAssistant(message = '') {
+  openDialog('#assistant-dialog');
+  if (!$('#chat-messages').children.length) appendMessage('Oi! Bora aproveitar o DF? Me diga se você quer natureza, cultura, gastronomia ou um passeio que custe pouco. Vou buscar opções no catálogo, usando seu grupo e seu saldo. O transporte é simulado.');
+  if (message) assistantReply(message);
+  $('#chat-input').focus();
+}
 function assistantReply(message) {
   appendMessage(message, true);
+  if (catalogStatus === 'loading') return appendMessage('O catálogo ainda está carregando. Envie sua mensagem novamente em instantes para buscar as opções.');
+  if (catalogStatus === 'error') return appendMessage('Não consegui carregar o catálogo de passeios. Feche o chat e use “Tentar novamente” na lista de passeios para tentar carregar as opções.');
   const query = message.toLocaleLowerCase('pt-BR'), budget = summarize(state.plan, trips, state.profile, dateKey(calendarDate).slice(0,7));
   const wanted = /natureza|parque|verde|ar livre/.test(query) ? 'natureza' : /arte|cultura|museu|galeria/.test(query) ? 'cultura' : /comida|comer|gastronomia|feira/.test(query) ? 'gastronomia' : /cinema|filme/.test(query) ? 'entretenimento' : null;
   if (/clima|chuva|tempo hoje|aberto|funciona|horário|acessibilidade/.test(query)) {
@@ -320,11 +332,29 @@ function exportPlan() {
   toast('Seu roteiro foi preparado para download.');
 }
 
+function bindChatEvents() {
+  $('#chat-start-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const input = $('#chat-start-input'), message = input.value.trim();
+    if (message) { openAssistant(message); input.value = ''; }
+  });
+  $('#chat-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const input = $('#chat-input'), message = input.value.trim();
+    if (message) { assistantReply(message); input.value = ''; input.focus(); }
+  });
+  document.addEventListener('click', event => {
+    const action = event.target.closest('[data-action]');
+    if (action?.dataset.action === 'assistant') openAssistant();
+    if (action?.dataset.action === 'close' && action.closest('#assistant-dialog')) closeDialog();
+    const prompt = event.target.closest('[data-prompt]');
+    if (prompt) openAssistant(prompt.dataset.prompt);
+  });
+}
 function bindEvents() {
   window.addEventListener('hashchange', route);
   $('#profile-form').addEventListener('submit',saveProfile);
   for (const selector of ['#search','#region-filter','#free-only','#children-only','#environment-filter']) $(selector).addEventListener(selector === '#search' ? 'input' : 'change',renderCards);
-  $('#chat-form').addEventListener('submit',event=>{event.preventDefault();const input=$('#chat-input'),message=input.value.trim();if(message){assistantReply(message);input.value='';input.focus();}});
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('click',event=>{ if(event.target === dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();} }));
   document.addEventListener('click', event => {
     const action = event.target.closest('[data-action]');
@@ -342,7 +372,6 @@ function bindEvents() {
         case 'next-month': calendarDate = new Date(calendarDate.getFullYear(),calendarDate.getMonth()+1,1);renderCalendar();renderPlan();renderBudget();break;
         case 'auto-plan': autoPlan(); break;
         case 'export': exportPlan(); break;
-        case 'assistant': openDialog('#assistant-dialog');if(!$('#chat-messages').children.length)appendMessage('Oi! Bora aproveitar o DF? Me diga se você quer natureza, cultura, gastronomia ou um passeio que custe pouco. Vou buscar opções no catálogo, usando seu grupo e seu saldo. O transporte é simulado.');break;
       }
       return;
     }
@@ -353,7 +382,7 @@ function bindEvents() {
     const tripButton=event.target.closest('[data-trip]');if(tripButton){openTrip(tripButton.dataset.trip);return;}
     const dateButton=event.target.closest('[data-date]');if(dateButton){toggleDate(dateButton.dataset.date);return;}
     const remove=event.target.closest('[data-remove]');if(remove){state.plan=state.plan.filter(item=>!(item.code===remove.dataset.remove&&item.date===remove.dataset.removeDate&&item.period===remove.dataset.removePeriod));persist();renderAll();toast('Passeio removido. O valor voltou para seu saldo disponível.');return;}
-    const prompt=event.target.closest('[data-prompt]');if(prompt){assistantReply(prompt.dataset.prompt);$('#chat-input').focus();}
   });
 }
+bindChatEvents();
 start();
