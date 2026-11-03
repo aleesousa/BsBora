@@ -18,7 +18,6 @@
     button.setAttribute('aria-expanded', String(!collapsed));
     button.setAttribute('aria-label', label);
     button.title = label;
-    button.querySelector('span').textContent = collapsed ? 'Expandir menu' : 'Recolher menu';
   }
 
   applySidebar();
