@@ -1,0 +1,83 @@
+# Banco inicial do BSBora
+
+O arquivo [20261103000100_criar_catalogo_passeios.sql](migrations/20261103000100_criar_catalogo_passeios.sql) cria a tabela `public.passeios`, com validações de dados, atualização automática do timestamp e permissões de leitura para o site.
+
+**Estado atual:** o frontend está configurado para o projeto Supabase do BSBora e já faz a consulta pela Data API. A URL e a chave pública foram verificadas, mas a API retornou `PGRST205`: `public.passeios` ainda não está disponível. Falta aplicar a migração pelo SQL Editor. Nenhuma estrutura ou dado do banco hospedado foi alterado nesta integração.
+
+O [guia da Semana 2](../documentos/semana-2/README.md) documenta os campos compartilhados pela planilha e pelo frontend.
+
+## Conexão do site
+
+[web/dist/config.mjs](../web/dist/config.mjs) contém a URL do projeto e a chave **Publishable**, próprias para uso público no navegador. A implementação usa `fetch` e a Data API, sem instalar pacotes. Não colocar senha, chave Secret, `service_role` ou token de administração nesse arquivo. Referência: [chaves de API do Supabase](https://supabase.com/docs/guides/getting-started/api-keys).
+
+1. No projeto Supabase, abrir **SQL Editor → New query** e executar o conteúdo completo da [migração](migrations/20261103000100_criar_catalogo_passeios.sql) uma única vez.
+2. Recarregar o site: enquanto não houver registros publicados, aparecerá um catálogo vazio.
+3. Preencher e importar o [modelo de catálogo](../dados/catalogo/modelo_passeios.csv) pelo Table Editor; revisar os dados e publicar os registros aprovados com `publicado = true`.
+4. Recarregar o site para visualizar os passeios publicados.
+
+Para trocar de projeto, copiar a **Project URL** e a chave **Publishable** do botão **Connect** ou das configurações de API no painel e atualizar `config.mjs`. Como o site é estático e não tem build, um arquivo `.env` não é carregado automaticamente. A chave pública segue as permissões da tabela e a política RLS; ela não permite criar a tabela ou gerenciar o banco. Referências: [Data API](https://supabase.com/docs/guides/api) e [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+A integração atual lê o catálogo. Preferências, favoritos e agenda continuam locais, separados por projeto e dos exemplos de demonstração. Login e sincronização por usuário exigirão novas tabelas, políticas e telas. Para demonstrar o site com dados fictícios, definir `catalogSource: 'demo'` em `config.mjs`; o modo Supabase não usa exemplos como alternativa quando houver erro ou nenhum registro.
+
+## Primeira aplicação pelo painel
+
+1. Criar um projeto de desenvolvimento no Supabase ou selecionar um projeto novo dedicado ao BSBora.
+2. Abrir o **SQL Editor**, copiar o conteúdo completo do arquivo SQL e executar uma vez. Ele cria os objetos dentro de uma transação e não apaga tabelas existentes.
+3. Abrir `public.passeios` no **Table Editor** e importar o CSV preenchido a partir do [modelo](../dados/catalogo/modelo_passeios.csv).
+4. Conferir a prévia da importação, os valores ausentes e as datas. Manter `publicado` como `false` durante a revisão.
+5. Após conferir cada passeio, alterar `publicado` para `true` no painel. A consulta do site passa a enxergá-lo.
+
+O `codigo` é único. Reimportar o mesmo código como uma nova linha gera erro de duplicidade; nesta primeira versão, editar o registro existente pelo painel. A importação com atualização automática pode ser adicionada depois.
+
+## Alternativa com Supabase CLI
+
+Usar esta alternativa se a primeira aplicação pelo painel ainda não foi feita. Com a [CLI instalada](https://supabase.com/docs/guides/local-development/cli/getting-started), executar na raiz do repositório:
+
+```sh
+supabase init
+supabase login
+supabase link --project-ref SEU_PROJECT_REF
+supabase db push --dry-run
+supabase db push
+```
+
+Se o arquivo já foi aplicado manualmente, depois de inicializar e vincular a CLI, registrar essa versão como aplicada antes de usar `db push`:
+
+```sh
+supabase migration repair --status applied 20261103000100
+```
+
+Fazer o reparo somente após confirmar que o SQL completo foi executado com sucesso. A partir daí, registrar mudanças de estrutura em novas migrações. Referência: [migrações do Supabase](https://supabase.com/docs/guides/deployment/database-migrations).
+
+## Consulta do frontend
+
+O carregamento já está implementado em [catalog.mjs](../web/dist/catalog.mjs). A Data API retorna registros no mesmo formato dos [exemplos fictícios](../dados/exemplos/passeios.ficticios.json). A consulta equivale a:
+
+```js
+// Configurar com a URL do projeto e a chave pública Publishable.
+// Credenciais secretas e service_role pertencem somente ao servidor.
+async function listarPasseios(supabaseUrl, chavePublica) {
+  const resposta = await fetch(
+    `${supabaseUrl}/rest/v1/passeios?select=*&publicado=eq.true&order=nome.asc`,
+    { headers: { apikey: chavePublica } },
+  );
+
+  if (!resposta.ok) {
+    throw new Error('Não foi possível carregar os passeios.');
+  }
+
+  return resposta.json();
+}
+```
+
+A política de Row Level Security (RLS) deixa visitantes e usuários autenticados consultarem somente linhas com `publicado = true`. Esses papéis não podem inserir, editar, excluir nem publicar passeios. A equipe faz a curadoria pelo painel; um backend futuro poderá usar credenciais de servidor. Referência: [RLS no Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+Uma resposta vazia é esperada enquanto nenhum passeio estiver publicado. Filtros por categoria e RA podem ser adicionados na consulta; a API Python/FastAPI prevista no projeto poderá centralizar esse acesso quando for implementada.
+
+## Verificação do banco
+
+Depois de aplicar a migração em um ambiente de desenvolvimento, executar [verificar_catalogo.sql](tests/verificar_catalogo.sql) no SQL Editor. O script cria exemplos temporários, verifica restrições e acesso com os papéis `anon` e `authenticated`, e termina com `rollback` para não manter os exemplos.
+
+Uma execução bem-sucedida termina sem erros. Se ocorrer erro, executar `rollback;` na mesma sessão antes de tentar novamente.
+
+O armazenamento dos embeddings e a função de busca vetorial serão adicionados em uma próxima migração, depois da escolha do modelo e de sua dimensão. A tabela atual é a fonte de informações para essa etapa.

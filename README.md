@@ -12,7 +12,7 @@ O BSBora é um **site** que ajuda moradores do Distrito Federal a planejar os pa
 
 Projeto da **Residência em Inteligência Artificial — Challenge 2**, alinhado à Big Idea **Qualidade de Vida**.
 
-> **Status:** protótipo web interativo implementado em [web/](web/README.md), com catálogo fictício, filtros, preferências, favoritos, agenda, orçamento mensal e temas claro e escuro. O banco hospedado, o login, a API e o RAG ainda precisam ser configurados ou implementados. O restante deste planejamento continua como **proposta**, sujeito à revisão da equipe e dos mentores, com base em pesquisa documental e fontes confiáveis. O nome e o slogan também são provisórios.
+> **Status:** protótipo web interativo implementado em [web/](web/README.md), com filtros, preferências, favoritos, agenda, orçamento mensal e temas claro e escuro. A consulta do catálogo Supabase já está configurada; falta [aplicar a migração e publicar passeios](supabase/README.md) no projeto remoto. O modo de demonstração mantém os exemplos fictícios. A [Semana 2](documentos/semana-2/README.md) também tem uma estrutura SQL para o catálogo e um modelo de planilha. Login, sincronização por usuário, API própria e RAG ainda precisam ser implementados. O restante deste planejamento continua como **proposta**, sujeito à revisão da equipe e dos mentores, com base em pesquisa documental e fontes confiáveis. O nome e o slogan também são provisórios.
 
 **Foco:** o projeto será um **sistema web** (abre no navegador do computador ou do celular). O aplicativo mobile fica apenas como **plano de backup / evolução futura**.
 
@@ -206,7 +206,7 @@ O cronograma segue o roadmap oficial do Challenge 2, com **7 semanas**. Cada sem
 | Semana | Foco (slide) | Entregável principal | No BSBora |
 | --- | --- | --- | --- |
 | 1 | Problema, stakeholders, riscos e métricas | Definições do projeto | [Documentos da Semana 1](documentos/semana-1/README.md) e wireframes. |
-| 2 | Base de conhecimento e recuperação | Primeiro mecanismo RAG | Catálogo inicial no Supabase com pgvector e telas básicas. |
+| 2 | Base de conhecimento e recuperação | Primeiro mecanismo RAG | [Catálogo, planilha e integração](documentos/semana-2/README.md), recuperação com pgvector e telas básicas. |
 | 3 | Comparação LLM x RAG | Respostas baseadas em evidências | Mesmo conjunto de perguntas para o LLM com e sem RAG. |
 | 4 | Sistema multiagentes | Primeiro sistema multiagentes | Primeira versão dos 5 agentes especializados (lazer/eventos, mobilidade, clima, financeiro, planejador) reportando ao agente principal orquestrador, com regras de negócio determinísticas. |
 | 5 | Multimodalidade | Agentes multimodais | Cada agente passa a combinar diferentes fontes de dados por APIs (catálogo, mapas e rotas, previsão do clima). |
@@ -248,8 +248,10 @@ Essas evoluções dependem de tempo, disponibilidade de dados e consentimento qu
 - [Proposta preliminar — Challenge 2](documentos/BSBora_Proposta_Challenge_2.pdf): referência para o sistema web, com contexto, público, experiência de uso, arquitetura, riscos, métricas e pontos a validar.
 - [Plano resumido do aplicativo mobile](documentos/BSBora_Plano_Resumido_App_Mobile.pdf): estudo de uma possível evolução futura (backup); seu cronograma e suas entregas não representam o escopo atual.
 - [Semana 1 — Definições do projeto](documentos/semana-1/README.md): problema, requisitos, stakeholders, riscos e métricas.
+- [Semana 2 — Catálogo e primeiro RAG](documentos/semana-2/README.md): divisão do trabalho e campos compartilhados pela planilha e pelo frontend.
+- [Banco inicial — Supabase](supabase/README.md): aplicação da estrutura SQL, importação do catálogo e consulta dos passeios publicados.
 - [Riscos e medidas de mitigação](documentos/semana-1/3-riscos.md)
 - [Métricas e avaliação planejada](documentos/semana-1/4-metricas.md)
 
 
-A execução e a validação do protótipo estão no [guia web](web/README.md); a API será documentada quando for implementada.
+As instruções do catálogo estão no [guia do banco](supabase/README.md). A execução e a validação do protótipo estão no [guia web](web/README.md); a API será documentada quando for implementada.
