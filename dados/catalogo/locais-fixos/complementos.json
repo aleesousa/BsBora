@@ -1,0 +1,261 @@
+[
+  {
+    "museu_id": 193018,
+    "url": "https://sesilab.com.br/pt/visite",
+    "campos": {
+      "adequado_criancas": "sim",
+      "preco_minimo_brl": "R$ 20.00",
+      "preco_status": "pago",
+      "regras_preco": "Inteira R$ 20; meia R$ 10. Gratuidade para crianças até 10 anos, PcD e demais grupos listados no site. Primeiro domingo do mês gratuito para todos; retirar ingresso, sujeito à disponibilidade.",
+      "horarios": "Terça a sexta, 9h–18h (entrada até 17h); sábados, domingos e feriados, 10h–19h (entrada até 18h).",
+      "acessibilidade": "Rampas, elevadores, mapas e maquetes táteis, braile, audioguia e videolibras, segundo o operador."
+    },
+    "observacao": "Valor de referência da inteira adulta; meias, gratuidades e limites de entrada estão em regras_preco."
+  },
+  {
+    "museu_id": 793087,
+    "url": "https://www.correios.com.br/educacao-e-cultura/museu-correios",
+    "campos": {
+      "preco_minimo_brl": "R$ 0.00",
+      "preco_status": "gratuito",
+      "regras_preco": "Entrada franca. Visitas mediadas em grupo precisam de agendamento, conforme carta de serviços.",
+      "horarios": "Terça a sexta, 10h–18h; sábados, domingos e feriados, 13h–17h.",
+      "telefone": "(61) 2141-9276"
+    }
+  },
+  {
+    "museu_id": 1636085,
+    "url": "https://www.gov.br/imprensanacional/pt-br/servicos/museu-da-imprensa",
+    "campos": {"horarios": "Segunda a sexta, 9h–17h, exceto feriados; agendar visitas pelo e-mail museudaimprensa@in.gov.br."},
+    "observacao": "A página do serviço geral no gov.br ainda apresenta 8h–18h; preferida a página específica da Imprensa Nacional (9h–17h). Confirmar ao agendar."
+  },
+  {
+    "museu_id": 314104,
+    "url": "https://www.tse.jus.br/institucional/museu-do-voto",
+    "campos": {"horarios": "Segunda a sexta, 13h–19h. Visita guiada mediante agendamento: museu@tse.jus.br."},
+    "observacao": "O cadastro Visite Museus informa início às 10h; adotado 13h conforme página do próprio TSE."
+  },
+  {
+    "museu_id": 314104,
+    "url": "https://www.tse.jus.br/institucional/sobre-o-tse/visitacao",
+    "campos": {
+      "preco_minimo_brl": "R$ 0.00", "preco_status": "gratuito",
+      "regras_preco": "Visitas institucionais gratuitas. Agendamento prévio para visitas guiadas; conferir as modalidades junto ao TSE."
+    }
+  },
+  {
+    "museu_id": 424106,
+    "url": "https://memorial.mpf.mp.br/nacional/visita",
+    "campos": {"horarios": "Segunda a sexta, 13h–17h. Grupos: agendamento em pgr-memorialmpf@mpf.mp.br."}
+  },
+  {
+    "museu_id": 670882,
+    "url": "https://www.gov.br/abin/pt-br/canais_atendimento/perguntas-frequentes/contatos-e-visitas",
+    "campos": {"horarios": "Somente com horário previamente agendado pelo e-mail museudainteligencia@abin.gov.br."},
+    "observacao": "A fonte da ABIN confirma agendamento, sem fixar dia/horário. Não foi adotada como regra a sexta às 14h30 do cadastro de museus. Gratuidade não confirmada."
+  },
+  {
+    "id": "PSS-022",
+    "url": "https://zoo.df.gov.br/w/o-pagamento-de-ingressos-no-zoologico-e-somente-em-dinheiro",
+    "campos": {
+      "adequado_criancas": "sim",
+      "preco_minimo_brl": "R$ 10.00", "preco_status": "pago",
+      "regras_preco": "Inteira R$ 10; meia R$ 5 para grupos elegíveis. Terças, quartas e quintas não feriados: R$ 5 para todos. Domingos e feriados: gratuito para todos. PcD e acompanhante necessário e crianças até 5 anos: isentos. Bilheteria no dia; dinheiro, Pix, débito ou crédito.",
+      "horarios": "Terça a domingo e feriados, 8h30–17h; bilheteria até 16h.",
+      "telefone": "(61) 3445-7048"
+    },
+    "observacao": "Página de ingressos atualizada em 26/10/2026. Valor de referência da inteira; dias gratuitos e descontos descritos em regras_preco."
+  },
+  {
+    "id": "PSS-031",
+    "url": "https://www.gov.br/icmbio/pt-br/assuntos/biodiversidade/unidade-de-conservacao/unidades-de-biomas/cerrado/lista-de-ucs/flona-de-brasilia/informacoes-sobre-visitacao-floresta-nacional-de-brasilia",
+    "campos": {
+      "acessibilidade": "Há cadeiras de rodas adaptadas para trilhas; consultar a equipe da Flona para disponibilidade e condições.",
+      "telefone": "(62) 99108-8386; (61) 2028-9980; (61) 2028-9977",
+      "instagram": "@flonabsb"
+    },
+    "observacao": "Fonte confirma trilhas e contato. Preço e horário do registro original não foram revalidados nesta página; duração varia conforme o percurso."
+  },
+  {
+    "id": "PSS-126",
+    "url": "https://www.bcb.gov.br/acessoinformacao/museu/1000",
+    "campos": {"horarios": "Visitação presencial suspensa para reforma; acompanhar reabertura na página oficial."},
+    "observacao": "ATENÇÃO: a página oficial informa reforma e direciona para tours virtuais. Lugar permanente, mas indisponível para passeio presencial até confirmação da reabertura."
+  },
+  {
+    "nome": "Chapada Imperial",
+    "url": "https://chapadaimperial.com.br/passar-o-dia/",
+    "fontes_adicionais": ["https://chapadaimperial.com.br/", "https://chapadaimperial.com.br/duvidas/"],
+    "fontes_por_campo": {
+      "preco_minimo_brl": "https://chapadaimperial.com.br/duvidas/",
+      "preco_status": "https://chapadaimperial.com.br/duvidas/",
+      "regras_preco": "https://chapadaimperial.com.br/duvidas/",
+      "regiao_administrativa": "https://chapadaimperial.com.br/",
+      "ra_confirmada": "https://chapadaimperial.com.br/"
+    },
+    "campos": {
+      "nome": "Chapada Imperial",
+      "descricao_curta": "Reserva particular em Brazlândia com trilhas guiadas, cachoeiras e programas de educação ambiental.",
+      "categoria": "Natureza, Ar livre", "adequado_criancas": "sim",
+      "regiao_administrativa": "Brazlândia", "ra_confirmada": "sim",
+      "ambiente": "ao_ar_livre", "preco_minimo_brl": "R$ 175.00", "preco_status": "pago",
+      "regras_preco": "Day use adulto no local R$ 175, segundo FAQ; pagamento antecipado tem R$ 20 de desconto. Reserva obrigatória. Pacote inclui guias, transporte interno e almoço; consultar valor infantil e condições ao reservar.",
+      "horarios": "Terça a domingo, 9h–17h; segundas de feriado conforme funcionamento divulgado. Reserva obrigatória.",
+      "publico": "familia, casal, grupo_amigos, sozinho",
+      "acessibilidade": "Recepção acessível informada pelo operador; acessibilidade das trilhas não confirmada.",
+      "telefone": "(61) 99996-1601"
+    },
+    "observacao": "Pacote regular; não se refere a evento sazonal. Preço de referência do adulto no local; desconto antecipado no campo regras_preco. Valores devem ser confirmados na reserva."
+  },
+  {
+    "nome": "Nicolândia Parque Urbano",
+    "url": "https://novanicolandia.com.br/",
+    "campos": {
+      "nome": "Nicolândia Parque Urbano",
+      "descricao_curta": "Parque de diversões permanente dentro do Parque da Cidade, com atrações infantis e radicais.",
+      "categoria": "Ar livre", "adequado_criancas": "sim",
+      "regiao_administrativa": "Plano Piloto", "ra_confirmada": "nao",
+      "endereco": "Parque da Cidade Sarah Kubitschek, estacionamento 12, Asa Sul, Brasília - DF",
+      "ambiente": "ao_ar_livre", "preco_status": "pago",
+      "regras_preco": "Uso de atrações por passaporte, sujeito às restrições de cada brinquedo. Valor atual não localizado na consulta; conferir no site do operador.",
+      "horarios": "Quarta a sexta, 14h15–20h; sábados, domingos e feriados, 10h15–20h.",
+      "publico": "familia, casal, grupo_amigos"
+    }
+  },
+  {
+    "nome": "Museu da Limpeza Urbana",
+    "url": "https://agendamentos.slu.df.gov.br/museu",
+    "campos": {
+      "nome": "Museu da Limpeza Urbana",
+      "descricao_curta": "Museu do SLU com objetos recuperados do descarte e acervo sobre a história de Brasília e da limpeza urbana.",
+      "categoria": "Cultura", "adequado_criancas": "sim",
+      "regiao_administrativa": "Plano Piloto", "ra_confirmada": "nao",
+      "endereco": "Venâncio Shopping, Asa Sul, Brasília - DF; confirmar loja/andar no agendamento.",
+      "ambiente": "coberto", "preco_minimo_brl": "R$ 0.00", "preco_status": "gratuito",
+      "regras_preco": "Entrada gratuita. Grupos de 11 a 20 pessoas devem agendar; menores de 10 anos acompanhados por responsável.",
+      "horarios": "Segunda a sexta, 9h–17h. Grupos guiados às 9h ou às 14h, mediante agendamento.",
+      "publico": "familia, grupo_amigos, sozinho"
+    }
+  },
+  {
+    "nome": "Câmara Legislativa do Distrito Federal",
+    "url": "https://www.cl.df.gov.br/visite-a-cldf",
+    "campos": {
+      "nome": "Câmara Legislativa do Distrito Federal",
+      "descricao_curta": "Sede do Legislativo distrital, com visitação e roteiros guiados sobre arquitetura e funcionamento da Câmara.",
+      "categoria": "Cultura, Outros", "regiao_administrativa": "Plano Piloto", "ra_confirmada": "nao",
+      "endereco": "Praça Municipal, Quadra 2, lote 5, Centro Cívico Administrativo, Eixo Monumental, Brasília - DF, CEP 70094-902",
+      "ambiente": "coberto", "horarios": "9h–19h, conforme página de visitação; confirmar dias e restrições de expediente. Visita guiada mediante agendamento.",
+      "duracao_estimada_minutos": "60", "publico": "familia, grupo_amigos, sozinho",
+      "telefone": "(61) 3348-8286"
+    },
+    "observacao": "Duração de cerca de uma hora refere-se ao tour guiado e é informada pela própria instituição. Exige identificação na portaria; preço não explicitado na página consultada."
+  },
+  {
+    "nome": "Memorial TJDFT – Espaço Desembargadora Lila Pimenta Duarte",
+    "url": "https://www.tjdft.jus.br/institucional/gestao-do-conhecimento/centro-de-memoria-digital/visitacao",
+    "campos": {
+      "nome": "Memorial TJDFT – Espaço Desembargadora Lila Pimenta Duarte",
+      "descricao_curta": "Memorial sobre a história da Justiça do Distrito Federal, com visita espontânea e visitas de grupos.",
+      "categoria": "Cultura", "regiao_administrativa": "Plano Piloto", "ra_confirmada": "nao",
+      "ambiente": "coberto", "preco_minimo_brl": "R$ 0.00", "preco_status": "gratuito",
+      "regras_preco": "Visitas gratuitas. Grupos de 10 a 40 pessoas agendam com antecedência mínima de 10 dias; confirmar disponibilidade.",
+      "horarios": "Memorial: segunda a sexta, 12h–19h. Roteiro guiado do tribunal: preferencialmente terça a quinta, a partir das 14h, mediante agendamento.",
+      "publico": "familia, grupo_amigos, sozinho", "telefone": "(61) 3103-5893; (61) 3103-5894"
+    },
+    "observacao": "O roteiro completo do tribunal pode durar até três horas; isso não foi usado como duração da visita isolada ao Memorial. Endereço de entrada do Memorial ainda a confirmar."
+  },
+  {
+    "nome": "Taguaparque",
+    "url": "https://conae2014.mec.gov.br/2-uncategorised/367-atracoes",
+    "fontes_adicionais": ["https://www.ibram.df.gov.br/parques-sob-gestao-do-ibram"],
+    "campos": {
+      "nome": "Taguaparque",
+      "descricao_curta": "Parque urbano de Taguatinga com pistas, ciclovia, quadras e equipamentos de lazer.",
+      "categoria": "Natureza, Ar livre, Esportes", "adequado_criancas": "sim",
+      "regiao_administrativa": "Taguatinga", "ra_confirmada": "sim",
+      "endereco": "Pistão Norte, Taguatinga, Brasília - DF", "ambiente": "ao_ar_livre",
+      "publico": "familia, casal, grupo_amigos, sozinho"
+    },
+    "observacao": "Descrição em referência histórica do MEC; existência e gestão cruzadas com listagem do Brasília Ambiental consultada em 2026. Preço e horário atuais não confirmados."
+  },
+  {
+    "nome": "Concha Acústica do Distrito Federal",
+    "url": "https://www.cultura.df.gov.br/concha-acustica/",
+    "campos": {
+      "nome": "Concha Acústica do Distrito Federal",
+      "descricao_curta": "Anfiteatro projetado por Oscar Niemeyer na orla do Lago Paranoá, ao lado do MAB.",
+      "categoria": "Cultura, Ar livre", "endereco": "SCE Trecho Enseada 01, projeto Orla, polo 03, lote 20, Brasília - DF, CEP 70800-200",
+      "ambiente": "ao_ar_livre", "horarios": "Consultar acesso ao espaço com a administração; apresentações têm horários próprios.",
+      "publico": "familia, casal, grupo_amigos, sozinho",
+      "acessibilidade": "Entrada sem barreiras físicas, estacionamento e sanitário acessível para o público, conforme Secec.",
+      "telefone": "(61) 3306-1375", "instagram": "@concha_acustica_df"
+    },
+    "observacao": "Registro do edifício permanente. Não inclui shows ou eventos temporários. Acesso turístico pode ser restringido pela administração; ingresso fixo não confirmado."
+  },
+  {
+    "nome": "Centro de Dança do Distrito Federal",
+    "url": "https://www.cultura.df.gov.br/centro-de-danca/",
+    "campos": {
+      "nome": "Centro de Dança do Distrito Federal",
+      "descricao_curta": "Espaço permanente de dança com salas, cursos, oficinas e área de leitura.",
+      "categoria": "Cultura", "regiao_administrativa": "Plano Piloto", "ra_confirmada": "nao",
+      "endereco": "SAN, Quadra 1, Bloco E, próximo ao DNIT e Petrobras, Brasília - DF, CEP 70070-200",
+      "ambiente": "coberto", "horarios": "Segunda a sexta, 8h–22h; sábado, 8h–18h.",
+      "regras_preco": "Cursos e oficinas têm valores próprios conforme duração. Preço de visitação não explicitado; não presumir entrada paga ou gratuita.",
+      "publico": "grupo_amigos, sozinho",
+      "acessibilidade": "Salas e banheiros acessíveis a cadeirantes, piso tátil e identificação em braile, conforme Secec.",
+      "telefone": "(61) 3328-4387", "instagram": "@centrodedancadf"
+    }
+  },
+  {
+    "id": "PSS-008",
+    "url": "https://www.jardimbotanico.df.gov.br/visitacao/horarios-e-ingressos/",
+    "campos": {
+      "preco_minimo_brl": "R$ 5.00", "preco_status": "pago",
+      "regras_preco": "Entrada regular R$ 5; domingos e feriados gratuitos. Isenções para menores de 12 anos, PcD e maiores de 60 anos, mediante documento, conforme a página. Pedestres e ciclistas entram gratuitamente entre 7h e 9h. Pagamento em dinheiro, débito ou Pix.",
+      "horarios": "Terça a domingo e feriados, 9h–17h, entrada e venda de ingressos até 16h30. Segundas fechado para manutenção. Acesso antecipado de pedestres/ciclistas entre 7h e 9h.",
+      "telefone": "(61) 99359-0137"
+    },
+    "observacao": "Página atualizada em 10/08/2026. Valor de referência da entrada regular; dias gratuitos e isenções em regras_preco. O endereço postal usa Lago Sul e a RA original permanece sem nova confirmação."
+  },
+  {
+    "id": "PSS-009",
+    "url": "https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/unidades-de-biomas/cerrado/lista-de-ucs/parna-de-brasilia/informacoes-sobre-visitacao-2013-parna-de-brasilia/informacoes-sobre-visitacao-2013-parna-de-brasilia",
+    "campos": {
+      "preco_minimo_brl": "R$ 40.00", "preco_status": "pago",
+      "regras_preco": "Público geral R$ 40; residentes do DF e municípios do entorno indicados pelo ICMBio, estudantes, PcD e jovens de 12 a 29 anos comprovadamente carentes: R$ 20. Menores de 12 e maiores de 60 anos isentos. Comprovação obrigatória; descontos não cumulativos. Pagamento em espécie, crédito ou débito.",
+      "horarios": "Entrada diária das 6h às 16h, permanência até 17h; piscinas até 16h30, em revezamento. Fechado na Paixão de Cristo, Finados, Natal, 1º de janeiro e datas eleitorais indicadas pelo ICMBio; conferir avisos e horários próprios das trilhas.",
+      "adequado_criancas": "sim"
+    },
+    "observacao": "Atualizada regra de feriados que estava incompleta na origem. Valor de referência do público geral, sem aplicar desconto de residente. Menores de 12 anos devem estar acompanhados."
+  },
+  {
+    "id": "PSS-149",
+    "url": "https://www.sinj.df.gov.br/sinj/Norma/e2eb2e8a603a4e77b956033d41a935e9/Instru_o_Normativa_14_20_10_2023.html",
+    "fontes_adicionais": ["https://www.sinj.df.gov.br/sinj/Diario/c4e20456-4b0c-3655-8b23-b16905ea30e1/visualizar-pdf%209.pdf"],
+    "campos": {
+      "preco_minimo_brl": "R$ 0.00", "preco_status": "gratuito",
+      "regras_preco": "Acesso gratuito ao Parque Ecológico do Cortado, conforme regulamento. Atividades de grandes grupos e serviços específicos podem exigir autorização."
+    },
+    "observacao": "Gratuidade explicitada no regulamento de 2023 e no regulamento publicado no DODF em 27/04/2026."
+  },
+  {
+    "id": "PSS-162",
+    "url": "https://visite.museus.gov.br/instituicoes/a-pilastra-galeria-escola/",
+    "campos": {"preco_minimo_brl": "R$ 0.00", "preco_status": "gratuito", "regras_preco": "Ações produzidas pelo Quintal d’A Pilastra gratuitas, conforme declaração no cadastro. Confirmar acesso à atividade desejada."}
+  },
+  {
+    "nome": "Complexo Cultural de Planaltina",
+    "url": "https://www.sinj.df.gov.br/sinj/Norma/99d7680357764ff5a1c4616270a1dcae/Portaria_74_12_04_2024.html",
+    "campos": {
+      "nome": "Complexo Cultural de Planaltina",
+      "descricao_curta": "Equipamento cultural com cine-teatro, teatro de arena, galeria e sala multiuso em Planaltina.",
+      "categoria": "Cultura", "regiao_administrativa": "Planaltina", "ra_confirmada": "sim",
+      "endereco": "Avenida Uberdan Cardoso, Setor Administrativo, lote 02, Planaltina - DF, CEP 73310-100",
+      "ambiente": "misto", "publico": "familia, casal, grupo_amigos, sozinho",
+      "horarios": "Consultar programação e disponibilidade de acesso com a administração; horários de apresentações e oficinas variam."
+    },
+    "observacao": "Existência, estrutura e endereço no regulamento Secec de 2024. Eventos e mostras não foram cadastrados separadamente. Horário operacional atual e preço não confirmados."
+  }
+]
