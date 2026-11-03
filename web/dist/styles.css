@@ -138,12 +138,8 @@ body { background: var(--bg); }
 
 /* O chat participa da abertura da página e permanece na navegação. */
 .main-nav > .nav-chat {
-  color: var(--secondary);
-  background: var(--secondary-soft);
-  border: 1px solid var(--secondary-border);
   font-size: 12px;
 }
-.main-nav > .nav-chat:hover { background: var(--surface-hover); }
 .topbar-assistant {
   display: inline-flex;
   align-items: center;
