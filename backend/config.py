@@ -1,0 +1,61 @@
+from dataclasses import dataclass
+import os
+from pathlib import Path
+import re
+from urllib.parse import urlparse
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@dataclass(frozen=True)
+class Settings:
+    catalog_source: str = "supabase"
+    supabase_url: str = ""
+    supabase_publishable_key: str = ""
+    catalog_table: str = "passeios"
+    ollama_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "qwen3:8b"
+    ollama_timeout_seconds: int = 120
+    ollama_num_ctx: int = 16384
+
+    @classmethod
+    def from_env(cls):
+        load_dotenv(ROOT / "backend" / ".env")
+        settings = cls(
+            catalog_source=os.getenv("CATALOG_SOURCE", "supabase"),
+            supabase_url=os.getenv("SUPABASE_URL", "").rstrip("/"),
+            supabase_publishable_key=os.getenv("SUPABASE_PUBLISHABLE_KEY", ""),
+            catalog_table=os.getenv("SUPABASE_CATALOG_TABLE", "passeios"),
+            ollama_url=os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/"),
+            ollama_model=os.getenv("OLLAMA_MODEL", "qwen3:8b"),
+            ollama_timeout_seconds=int(os.getenv("OLLAMA_TIMEOUT_SECONDS", "120")),
+            ollama_num_ctx=int(os.getenv("OLLAMA_NUM_CTX", "16384")),
+        )
+        settings.validate()
+        return settings
+
+    def validate(self):
+        if self.catalog_source not in {"demo", "supabase"}:
+            raise ValueError("CATALOG_SOURCE deve ser demo ou supabase.")
+        if self.catalog_table not in {"passeios", "passeios_catalogo"}:
+            raise ValueError("SUPABASE_CATALOG_TABLE deve ser passeios ou passeios_catalogo.")
+        # Esta primeira integração é local: evita encaminhar conversas à nuvem.
+        url = urlparse(self.ollama_url)
+        if (url.scheme != "http" or url.hostname not in {"127.0.0.1", "localhost", "::1"}
+                or url.username or url.password or url.path not in {"", "/"} or url.query or url.fragment):
+            raise ValueError("OLLAMA_URL deve apontar para um servidor HTTP local, sem caminho.")
+        if not self.ollama_model.strip() or not 1 <= self.ollama_timeout_seconds <= 600:
+            raise ValueError("Confira OLLAMA_MODEL e OLLAMA_TIMEOUT_SECONDS (1 a 600).")
+        if not 4096 <= self.ollama_num_ctx <= 32768:
+            raise ValueError("OLLAMA_NUM_CTX deve estar entre 4096 e 32768.")
+
+    @property
+    def catalog_configured(self):
+        url = urlparse(self.supabase_url)
+        return self.catalog_source == "demo" or bool(
+            url.scheme == "https" and url.hostname and not url.username and not url.password
+            and url.path in {"", "/"} and not url.query and not url.fragment
+            and re.fullmatch(r"sb_publishable_[A-Za-z0-9_-]+", self.supabase_publishable_key)
+        )

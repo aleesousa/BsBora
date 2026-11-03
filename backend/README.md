@@ -1,0 +1,104 @@
+# Assistente local do BSBora
+
+Primeira base de conversa com **Ollama**, usando **`qwen3:8b` como modelo inicial configurável**. A API Python/FastAPI consulta o catálogo, envia informações ao modelo local e retorna uma resposta com roteiro estruturado. Não exige chave de OpenAI ou outro provedor de LLM na nuvem.
+
+```text
+Site / chat → FastAPI → Supabase (somente passeios publicados)
+                 ↓
+          Ollama / qwen3:8b
+                 ↓
+       Validação do roteiro → Site
+```
+
+O modelo conversa, esclarece preferências e propõe as etapas. O backend confere códigos dos passeios, dias livres, períodos ocupados, adequação infantil confirmada, repetição de passeios e soma das entradas em centavos. Nome, endereço, preço, fonte e data do registro retornam do catálogo, preenchidos por código, sem depender do texto gerado.
+
+Informação ausente não bloqueia a conversa: o modelo pode explicar os dados de um passeio mesmo que preço ou adequação infantil não estejam preenchidos. Com crianças no perfil, apenas opções com `adequado_criancas=true` podem entrar no roteiro. O backend envia ao modelo os códigos permitidos e valida as etapas; os demais locais continuam disponíveis para perguntas, com as limitações informadas. A resposta de catálogo vazio é usada somente quando não há registros publicados.
+
+## Executar
+
+Requer Python 3.11+ e [Ollama](https://ollama.com). Na raiz do repositório:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements-dev.txt
+cp backend/.env.example backend/.env
+```
+
+Editar `backend/.env`: preencher `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` com os valores públicos de `web/dist/config.mjs`. Escolher a mesma tabela nos dois arquivos: `SUPABASE_CATALOG_TABLE` no backend e `catalogTable` no site aceitam `passeios` ou `passeios_catalogo`. Usar a tabela cuja migração e publicação foram validadas pela equipe; não há troca automática entre elas.
+
+Conferir se o Ollama está em execução e se o modelo está instalado:
+
+```sh
+ollama list
+```
+
+Se ainda não estiver instalado, baixar uma vez:
+
+```sh
+ollama pull qwen3:8b
+```
+
+Se o Ollama não estiver rodando pelo aplicativo, executar `ollama serve` em outro terminal. Então iniciar o site e a API juntos:
+
+```sh
+python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Abrir **http://127.0.0.1:8000**. A documentação interativa fica em **http://127.0.0.1:8000/docs**. O frontend usa `assistantMode: 'local'` e `assistantEndpoint: '/api/chat'`. Se o site já estiver aberto em `http://localhost:4173` ou `http://127.0.0.1:4173`, o chat encaminha a chamada à porta `8000` do mesmo hostname. Servir apenas `web/dist` com `python -m http.server` não inicia a API; manter o FastAPI em execução.
+
+Para experimentar: marcar um dia futuro na agenda, ajustar grupo e saldo, abrir o chat e pedir “Quero um roteiro de natureza no meu dia livre”. Depois continuar com “Prefiro cultura”. O histórico recente acompanha a conversa e permanece somente na memória da página. Recarregar limpa esse histórico.
+
+## Validar o Supabase antes da conversa real
+
+1. Conferir a tabela escolhida, a política de leitura e pelo menos um registro publicado conforme o [guia do banco](../supabase/README.md).
+2. Confirmar que o site exibe esses passeios e suas fontes.
+3. Conferir `GET /api/health`: o campo `status` indica apenas configuração presente, sem comprovar conexão com o Supabase ou modelo carregado.
+4. Pedir um roteiro no chat e conferir os códigos, datas, fontes e total de entradas retornados.
+
+Falhas de rede, tabela ausente ou catálogo vazio não são substituídos por dados fictícios. Nenhuma migração é executada e nenhum registro é alterado pela API.
+
+Para testar **sem Supabase**, definir explicitamente `CATALOG_SOURCE=demo` no `backend/.env` e `catalogSource: 'demo'` em `web/dist/config.mjs`. Esse modo usa os seis locais inventados de `web/dist/catalogo-demo.json` e identifica as respostas como demonstração. O chat recusa fonte ou tabela divergentes entre site e backend. Retornar ambos para Supabase antes da validação real.
+
+## Trocar o modelo
+
+Alterar `OLLAMA_MODEL` no `backend/.env` para outro modelo instalado com suporte a chat e JSON estruturado. `qwen3:8b` é o ponto de partida, sujeito à avaliação da equipe. A API usa o [endpoint de chat do Ollama](https://docs.ollama.com/api/chat), com `stream: false`, temperatura zero e `think: false`. O tempo de resposta e a memória necessária dependem da máquina.
+
+`OLLAMA_TIMEOUT_SECONDS` controla a espera da API; o padrão é 120 segundos. O site espera até 135 segundos; se aumentar o limite do backend acima disso, ajustar também o timeout em `web/dist/assistant.mjs`. `OLLAMA_NUM_CTX` define o contexto local, inicialmente 16384 tokens. Os limites de saída e validações continuam sendo aplicados pelo backend.
+
+O [JSON Schema enviado em `format`](https://docs.ollama.com/capabilities/structured-outputs) orienta a estrutura. Limites extensos de strings são aplicados pelo Pydantic após a geração para evitar incompatibilidade de gramática no runtime local. Resposta incompleta, JSON inválido ou roteiro inconsistente geram erro explícito; não há resposta simulada automática para substituir o LLM.
+
+## Contrato
+
+`POST /api/chat` recebe:
+
+- `message`: pedido atual, até 1000 caracteres.
+- `history`: até 12 mensagens recentes, apenas `user` e `assistant`. Para limitar o contexto do modelo local, a inferência recebe as seis últimas, com até 1500 caracteres cada; campos extensos do catálogo também são abreviados somente no prompt.
+- `catalog_source` e `catalog_table`: fonte e tabela selecionadas no site.
+- `context`: mês, participantes, região de partida, interesses, presença de crianças, saldo em centavos, dias livres e períodos ocupados.
+
+Retorna `message`, `itinerary`, `total_entradas_centavos`, `warnings` e `catalog_source`. Cada etapa inclui código, nome, data, período, motivo, endereço, funcionamento cadastrado, duração, entrada para o grupo, regras de preço, fonte e data do registro.
+
+O roteiro é uma **sugestão**. Não altera a agenda, não faz reservas e não calcula rota de transporte. A inclusão continua pelo fluxo existente de passeios, com as regras do protótipo.
+
+## Limites desta etapa
+
+- Recuperação textual em Python sobre até 200 registros publicados; até 12 candidatos chegam ao modelo. Ainda não há embeddings, `pgvector` ou busca semântica. Essa separação permite evoluir a recuperação depois.
+- Datas e saldo vêm das escolhas locais do site. Não há autenticação ou persistência da conversa, nem comprovação de dados de perfil no servidor.
+- O custo considera **somente entradas**, pelo maior valor cadastrado para cada participante. Não confirma descontos infantis, transporte, alimentação ou extras. Preço ausente não vira gratuidade; impede inclusão no roteiro.
+- Dias e períodos livres são conferidos; o funcionamento real e o deslocamento entre locais ainda exigem confirmação. O texto conversacional e as justificativas ainda podem conter erros e precisam ser avaliados; validar o JSON não comprova todos os fatos gerados.
+- A inferência fica no Ollama local; em modo Supabase a leitura do catálogo continua acessando o serviço remoto. `OLLAMA_URL` aceita apenas loopback HTTP nesta versão.
+- Execução de desenvolvimento em `127.0.0.1`. Publicação exige definir hospedagem do modelo/backend, autenticação e limites de uso. Um site acessado em outro dispositivo não passa a alcançar o Ollama desta máquina automaticamente.
+
+## Testes
+
+```sh
+python -m pytest backend/tests -q
+node --test web/tests/*.test.mjs
+```
+
+Os testes automatizados usam serviços simulados e verificam o contrato HTTP, histórico, leitura de publicados, erros do Supabase/Ollama, preços desconhecidos, orçamento acumulado, datas, conflitos, crianças, fonte/tabela divergentes e tratamento no frontend. Não exigem baixar ou carregar um modelo. O teste com o modelo real deve ser feito separadamente no chat; o tempo de resposta varia por máquina.
+
+Nesta implementação, `qwen3:8b` foi exercitado no Ollama local com o catálogo fictício: uma primeira resposta pediu a escolha do local e a continuação retornou uma etapa válida para o dia livre, com fonte e entrada preenchidas pelo backend. As duas respostas levaram aproximadamente 14 s e 11 s nesta máquina. Isso confirma a integração local, sem comprovar funcionamento com o catálogo remoto ou substituir a avaliação da qualidade das respostas. Não houve nova validação visual em navegador.
+
+Depois, a leitura real do Supabase confirmou 10 passeios publicados. Duas perguntas por HTTP, sobre o Parque da Cidade e a Catedral Metropolitana, com crianças no perfil e adequação infantil ausente, receberam respostas diferentes do Qwen e nenhuma etapa de roteiro indevida. Também foi conferido o encaminhamento do chat da origem local na porta `4173` para a API na porta `8000`, com resposta JSON e permissão CORS. Os testes automatizados passaram: 28 no backend e 24 no frontend. A avaliação visual e a revisão da qualidade das respostas permanecem etapas próprias.

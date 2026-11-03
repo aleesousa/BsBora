@@ -1,6 +1,7 @@
 import { CATEGORIES, REGIONS, TRANSPORTS, DEFAULT_PROFILE, money, dateKey, formatDate, estimateTrip, summarize, validatePlanItem, normalizeState } from './model.mjs';
 import config from './config.mjs';
 import { loadCatalog } from './catalog.mjs';
+import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs';
 
 const ICONS = {
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -53,6 +54,9 @@ const today = dateKey(new Date());
 let trips = [], state, view = 'explorar', category = '', selectedTrip = null, calendarDate = new Date();
 let storageAvailable = true, toastTimer;
 let catalogStatus = 'loading';
+let assistantBusy = false;
+const chatHistory = [];
+const usesLocalAssistant = config.assistantMode === 'local';
 document.querySelectorAll('[data-icon]').forEach(el => {
   if (el.classList.contains('brand-symbol') || el.classList.contains('assistant-icon')) {
     el.innerHTML = icon(el.dataset.icon); el.removeAttribute('data-icon');
@@ -75,13 +79,17 @@ function emptyState(title, description, action = 'clear-filters', label = 'Limpa
 }
 
 async function start() {
+  if (usesLocalAssistant) {
+    $('#assistant-dialog > p').textContent = 'Converse com a IA local sobre o catálogo e peça um roteiro para seus dias livres. Confira as fontes antes de sair.';
+    $('#help-storage').textContent = 'O chat usa uma IA executada localmente. Preferências e agenda ficam neste navegador; o histórico da conversa dura apenas nesta sessão. O catálogo pode vir do Supabase. Transporte e distâncias continuam simulados.';
+  }
   $('#cards').setAttribute('aria-busy', 'true');
   $('#cards').innerHTML = '<p role="status">Carregando passeios…</p>';
   if (!isDemo) {
     $('.catalog-note').innerHTML = `${icon('info')} Catálogo publicado pela equipe. Fotos ilustrativas; transporte e distâncias continuam sendo simulações. Confira a fonte e a data de verificação nos detalhes.`;
-    $('#assistant-dialog > p').textContent = 'Sugestões por regras do catálogo publicado. A integração com IA será uma próxima etapa.';
+    if (!usesLocalAssistant) $('#assistant-dialog > p').textContent = 'Sugestões por regras do catálogo publicado.';
     $('#help-catalog').textContent = 'O catálogo carrega os passeios publicados pela equipe no Supabase. Fotos ilustrativas; transporte e distâncias são simulações. Confira as fontes e datas nos detalhes de cada passeio.';
-    $('#help-storage').textContent = 'As escolhas são guardadas somente neste navegador, quando o armazenamento está disponível. O catálogo vem do Supabase; login e sincronização da agenda ainda não foram implementados. Rotas reais, previsão do tempo e IA serão próximas etapas.';
+    if (!usesLocalAssistant) $('#help-storage').textContent = 'As escolhas são guardadas somente neste navegador, quando o armazenamento está disponível. O catálogo vem do Supabase; login e sincronização da agenda ainda não foram implementados. Rotas reais e previsão do tempo serão próximas etapas.';
   }
   try {
     const catalog = await loadCatalog(config);
@@ -300,17 +308,45 @@ function autoPlan() {
 function appendMessage(text, user = false) {
   const element = document.createElement('div'); element.className = `chat-message${user ? ' user' : ''}`;
   element.textContent = text; $('#chat-messages').append(element); element.scrollIntoView({ block:'nearest' });
+  return element;
 }
 function openAssistant(message = '') {
   openDialog('#assistant-dialog');
-  if (!$('#chat-messages').children.length) appendMessage('Oi! Bora aproveitar o DF? Me diga se você quer natureza, cultura, gastronomia ou um passeio que custe pouco. Vou buscar opções no catálogo, usando seu grupo e seu saldo. O transporte é simulado.');
+  if (!$('#chat-messages').children.length) appendMessage(usesLocalAssistant
+    ? 'Oi! Me conte que passeio você quer fazer no DF. Posso conversar sobre o catálogo e sugerir um roteiro para os dias livres marcados na agenda. As entradas usam os preços cadastrados; o roteiro não inclui o custo de transporte.'
+    : 'Oi! Bora aproveitar o DF? Me diga se você quer natureza, cultura, gastronomia ou um passeio que custe pouco. Vou buscar opções no catálogo, usando seu grupo e seu saldo. O transporte é simulado.');
   if (message) assistantReply(message);
   $('#chat-input').focus();
 }
-function assistantReply(message) {
+async function assistantReply(message) {
+  if (assistantBusy) return;
   appendMessage(message, true);
   if (catalogStatus === 'loading') return appendMessage('O catálogo ainda está carregando. Envie sua mensagem novamente em instantes para buscar as opções.');
   if (catalogStatus === 'error') return appendMessage('Não consegui carregar o catálogo de passeios. Feche o chat e use “Tentar novamente” na lista de passeios para tentar carregar as opções.');
+  if (usesLocalAssistant) {
+    assistantBusy = true;
+    const controls = [...document.querySelectorAll('#chat-form input, #chat-form button, #chat-start-form input, #chat-start-form button, [data-prompt]')];
+    controls.forEach(control => { control.disabled = true; });
+    $('#chat-form').setAttribute('aria-busy', 'true');
+    const pending = appendMessage('Consultando o catálogo e preparando a resposta no modelo local…');
+    try {
+      const body = buildChatRequest(message, chatHistory, state, trips, dateKey(calendarDate).slice(0, 7), config);
+      const result = await requestAssistant(config.assistantEndpoint, body);
+      const answer = formatAssistantResponse(result);
+      pending.textContent = answer;
+      chatHistory.push({ role: 'user', content: message }, { role: 'assistant', content: answer.slice(0, 6000) });
+      if (chatHistory.length > 12) chatHistory.splice(0, chatHistory.length - 12);
+    } catch (error) {
+      pending.textContent = error.message;
+    } finally {
+      assistantBusy = false;
+      controls.forEach(control => { control.disabled = false; });
+      $('#chat-form').setAttribute('aria-busy', 'false');
+      pending.scrollIntoView({ block: 'nearest' });
+      if ($('#assistant-dialog').open) $('#chat-input').focus();
+    }
+    return;
+  }
   const query = message.toLocaleLowerCase('pt-BR'), budget = summarize(state.plan, trips, state.profile, dateKey(calendarDate).slice(0,7));
   const wanted = /natureza|parque|verde|ar livre/.test(query) ? 'natureza' : /arte|cultura|museu|galeria/.test(query) ? 'cultura' : /comida|comer|gastronomia|feira/.test(query) ? 'gastronomia' : /cinema|filme/.test(query) ? 'entretenimento' : null;
   if (/clima|chuva|tempo hoje|aberto|funciona|horário|acessibilidade/.test(query)) {

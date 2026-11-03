@@ -2,7 +2,9 @@
 
 O arquivo [20261103000100_criar_catalogo_passeios.sql](migrations/20261103000100_criar_catalogo_passeios.sql) cria a tabela `public.passeios`, com validações de dados, atualização automática do timestamp e permissões de leitura para o site.
 
-**Estado atual:** o frontend está configurado para o projeto Supabase do BSBora e já faz a consulta pela Data API. A URL e a chave pública foram verificadas, mas a API retornou `PGRST205`: `public.passeios` ainda não está disponível. Falta aplicar a migração pelo SQL Editor. Nenhuma estrutura ou dado do banco hospedado foi alterado nesta integração.
+**Estado da validação em 03/11/2026:** a Data API respondeu HTTP 200 para `public.passeios`, com 10 registros publicados. A tabela `passeios_catalogo` respondeu HTTP 404; site e backend permanecem configurados para `passeios`. A adequação infantil dos 10 registros está sem preenchimento: eles podem ser consultados na conversa, mas precisam dessa confirmação para entrar em roteiros com crianças. Nenhuma estrutura ou dado do banco hospedado foi alterado nesta integração.
+
+O frontend agora aceita `catalogTable: 'passeios'` ou `'passeios_catalogo'` em `web/dist/config.mjs`. A segunda tabela corresponde à [migração do catálogo completo](migrations/20261103000300_criar_passeios_catalogo.sql). Configurar a mesma tabela em `SUPABASE_CATALOG_TABLE` na [API do assistente local](../backend/README.md); não há troca automática nem união das duas tabelas.
 
 O [guia da Semana 2](../documentos/semana-2/README.md) documenta os campos compartilhados pela planilha e pelo frontend.
 

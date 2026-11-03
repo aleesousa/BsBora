@@ -1,0 +1,48 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+import httpx
+
+from .assistant import AssistantError, reply
+from .config import ROOT, Settings
+from .contracts import ChatRequest, ChatResponse
+
+
+def create_app(settings: Settings | None = None, transport=None):
+    settings = settings or Settings.from_env()
+    settings.validate()
+
+    @asynccontextmanager
+    async def lifespan(app):
+        async with httpx.AsyncClient(transport=transport, trust_env=False) as client:
+            app.state.client = client
+            yield
+
+    app = FastAPI(title="BSBora — Assistente local", lifespan=lifespan)
+    app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:4173", "http://127.0.0.1:4173"],
+                       allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+
+    @app.exception_handler(AssistantError)
+    async def assistant_error(request, exc):
+        return JSONResponse(status_code=exc.status, content={"detail": exc.message})
+
+    @app.get("/api/health")
+    async def health():
+        # Configurado não significa conexão testada. Não carrega o modelo nem consulta o banco.
+        return {"status": "configured" if settings.catalog_configured else "configuration_required",
+                "catalog_source": settings.catalog_source, "catalog_table": settings.catalog_table,
+                "model": settings.ollama_model, "provider": "ollama"}
+
+    @app.post("/api/chat", response_model=ChatResponse)
+    async def chat(body: ChatRequest):
+        return await reply(body, settings, app.state.client)
+
+    # Um comando serve a API e o frontend; somente dist fica acessível ao navegador.
+    app.mount("/", StaticFiles(directory=ROOT / "web/dist", html=True), name="web")
+    return app
+
+
+app = create_app()
