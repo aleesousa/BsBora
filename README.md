@@ -12,9 +12,11 @@ O BSBora é um **site** que ajuda moradores do Distrito Federal a planejar os pa
 
 Projeto da **Residência em Inteligência Artificial — Challenge 2**, alinhado à Big Idea **Qualidade de Vida**.
 
-> **Status:** fase de definição e planejamento. Ainda não há código implementado. Tudo o que está descrito aqui é **proposta**, sujeita à revisão da equipe e dos mentores, com base em pesquisa documental e fontes confiáveis. O nome e o slogan também são provisórios.
+> **Status:** protótipo web interativo implementado em [web/](web/README.md), com catálogo fictício, filtros, preferências, favoritos, agenda, orçamento mensal e temas claro e escuro. O banco hospedado, o login, a API e o RAG ainda precisam ser configurados ou implementados. O restante deste planejamento continua como **proposta**, sujeito à revisão da equipe e dos mentores, com base em pesquisa documental e fontes confiáveis. O nome e o slogan também são provisórios.
 
 **Foco:** o projeto será um **sistema web** (abre no navegador do computador ou do celular). O aplicativo mobile fica apenas como **plano de backup / evolução futura**.
+
+Para abrir o protótipo, executar `python3 -m http.server 4173 --directory web/dist` na raiz e acessar **http://localhost:4173**. Veja os [fluxos implementados, dados de demonstração e limitações](web/README.md).
 
 ---
 
@@ -250,4 +252,4 @@ Essas evoluções dependem de tempo, disponibilidade de dados e consentimento qu
 - [Métricas e avaliação planejada](documentos/semana-1/4-metricas.md)
 
 
-As instruções de instalação e execução serão adicionadas quando a estrutura do sistema web e da API estiver implementada.
+A execução e a validação do protótipo estão no [guia web](web/README.md); a API será documentada quando for implementada.
