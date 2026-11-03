@@ -1,0 +1,342 @@
+{
+ "displayFieldName": "objectid",
+ "fieldAliases": {
+  "objectid": "OBJECTID",
+  "nomeatual": "nomeatual",
+  "sede": "sede"
+ },
+ "geometryType": "esriGeometryPoint",
+ "spatialReference": {
+  "wkid": 4326,
+  "latestWkid": 4326
+ },
+ "fields": [
+  {
+   "name": "objectid",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID"
+  },
+  {
+   "name": "nomeatual",
+   "type": "esriFieldTypeString",
+   "alias": "nomeatual",
+   "length": 120
+  },
+  {
+   "name": "sede",
+   "type": "esriFieldTypeString",
+   "alias": "sede",
+   "length": 10
+  }
+ ],
+ "features": [
+  {
+   "attributes": {
+    "objectid": 1,
+    "nomeatual": "Estação Escológica Águas Emendadas",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -47.608023645526487,
+    "y": -15.594990783171347
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 2,
+    "nomeatual": "Estação Escológica Águas Emendadas",
+    "sede": "sede 2"
+   },
+   "geometry": {
+    "x": -47.609471256623678,
+    "y": -15.595790903581644
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 3,
+    "nomeatual": "Estação Escológica Águas Emendadas",
+    "sede": "sede 3"
+   },
+   "geometry": {
+    "x": -47.686287200606749,
+    "y": -15.592842661604609
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 4,
+    "nomeatual": "Parque Recreativo do Gama (Prainha)",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -48.054595493293945,
+    "y": -16.041555959613248
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 5,
+    "nomeatual": "Parque da Asa Sul",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -47.914806344308545,
+    "y": -15.835911568249021
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 6,
+    "nomeatual": "Parque do Areal",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -48.022161146034072,
+    "y": -15.86097102247037
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 7,
+    "nomeatual": "Parque Ecológico Saburo Onoyama",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -48.053400316378315,
+    "y": -15.845045205541616
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 8,
+    "nomeatual": "Parque de Uso Múltiplo do Lago Norte",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -47.893023361934702,
+    "y": -15.728295566361938
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 9,
+    "nomeatual": "Parque Ecológico Dom Bosco",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -47.809071511146399,
+    "y": -15.797806914552528
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 10,
+    "nomeatual": "Parque Ecológico Ezechias Heringer",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -47.969414973770547,
+    "y": -15.835029116335729
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 11,
+    "nomeatual": "Parque Ecológico Águas Claras",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -48.030662853120091,
+    "y": -15.830881018005542
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 12,
+    "nomeatual": "Parque Ecológico Águas Claras",
+    "sede": "sede 2"
+   },
+   "geometry": {
+    "x": -48.019873630205282,
+    "y": -15.829289716253655
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 13,
+    "nomeatual": "Parque Três Meninas",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -48.107038056363137,
+    "y": -15.872973235980769
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 14,
+    "nomeatual": "Parque Três Meninas",
+    "sede": "sede 2"
+   },
+   "geometry": {
+    "x": -48.109086265737666,
+    "y": -15.872693370028006
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 15,
+    "nomeatual": "Parque Três Meninas",
+    "sede": "sede 3"
+   },
+   "geometry": {
+    "x": -48.109796009538591,
+    "y": -15.872244676988901
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 16,
+    "nomeatual": "HVEP",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -48.073028097936479,
+    "y": -15.816065639049281
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 17,
+    "nomeatual": "Parque Ecológico e Vivencial do Riacho Fundo",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -48.024032939217101,
+    "y": -15.886523571385277
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 18,
+    "nomeatual": "Parque Ecológico e Vivencial do Riacho Fundo",
+    "sede": "sede 2"
+   },
+   "geometry": {
+    "x": -48.023864345195527,
+    "y": -15.887135634808985
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 19,
+    "nomeatual": "Parque Urbano Bosque do Sudoeste",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -47.925675293898024,
+    "y": -15.795160142107164
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 20,
+    "nomeatual": "Parque Olhos d’Água",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -47.886211270102045,
+    "y": -15.743542804263083
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 21,
+    "nomeatual": "Parque Ecológico Veredinha",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -48.198480985145949,
+    "y": -15.67181223975455
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 22,
+    "nomeatual": "Parque dos Jequitibás",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -47.788577275848191,
+    "y": -15.640780364198204
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 23,
+    "nomeatual": "Parque Recreativo Sucupira",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -47.660085814828918,
+    "y": -15.604789214883917
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 24,
+    "nomeatual": "Parque Recreativo Sucupira",
+    "sede": "sede 2"
+   },
+   "geometry": {
+    "x": -47.66016128008738,
+    "y": -15.605382767751435
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 25,
+    "nomeatual": "Parque Urbano e Vivencial do Gama",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -48.063112175844722,
+    "y": -16.004804544058455
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 26,
+    "nomeatual": "Parque Urbano do Paranoá",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -47.780776000198514,
+    "y": -15.787733055373717
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 27,
+    "nomeatual": "Parque de Uso Múltiplo Burle Marx(Nova Sede IBRAM-APUB)",
+    "sede": "sede 1"
+   },
+   "geometry": {
+    "x": -47.904700450852282,
+    "y": -15.77189776328691
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 28,
+    "nomeatual": null,
+    "sede": null
+   },
+   "geometry": {
+    "x": -48.022395257949782,
+    "y": -15.757691283784741
+   }
+  }
+ ]
+}

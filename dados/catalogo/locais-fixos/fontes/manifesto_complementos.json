@@ -1,0 +1,191 @@
+[
+  {
+    "arquivo": "complemento_01.html",
+    "url": "https://sesilab.com.br/pt/visite",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_02.html",
+    "url": "https://www.correios.com.br/educacao-e-cultura/museu-correios",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_03.html",
+    "url": "https://www.gov.br/imprensanacional/pt-br/servicos/museu-da-imprensa",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "",
+    "url": "https://www.tse.jus.br/institucional/museu-do-voto",
+    "data_consulta": "2026-11-03",
+    "status_download": "indisponivel_via_download_direto",
+    "nota": "Consulta web também realizada; falha de download não equivale a conteúdo inexistente."
+  },
+  {
+    "arquivo": "",
+    "url": "https://www.tse.jus.br/institucional/sobre-o-tse/visitacao",
+    "data_consulta": "2026-11-03",
+    "status_download": "indisponivel_via_download_direto",
+    "nota": "Consulta web também realizada; falha de download não equivale a conteúdo inexistente."
+  },
+  {
+    "arquivo": "complemento_06.html",
+    "url": "https://memorial.mpf.mp.br/nacional/visita",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_07.html",
+    "url": "https://www.gov.br/abin/pt-br/canais_atendimento/perguntas-frequentes/contatos-e-visitas",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_08.html",
+    "url": "https://zoo.df.gov.br/w/o-pagamento-de-ingressos-no-zoologico-e-somente-em-dinheiro",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_09.html",
+    "url": "https://www.gov.br/icmbio/pt-br/assuntos/biodiversidade/unidade-de-conservacao/unidades-de-biomas/cerrado/lista-de-ucs/flona-de-brasilia/informacoes-sobre-visitacao-floresta-nacional-de-brasilia",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_10.html",
+    "url": "https://www.bcb.gov.br/acessoinformacao/museu/1000",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_11.html",
+    "url": "https://chapadaimperial.com.br/passar-o-dia/",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_12.html",
+    "url": "https://chapadaimperial.com.br/",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_13.html",
+    "url": "https://chapadaimperial.com.br/duvidas/",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_14.html",
+    "url": "https://novanicolandia.com.br/",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_15.html",
+    "url": "https://agendamentos.slu.df.gov.br/museu",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_16.html",
+    "url": "https://www.cl.df.gov.br/visite-a-cldf",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_17.html",
+    "url": "https://www.tjdft.jus.br/institucional/gestao-do-conhecimento/centro-de-memoria-digital/visitacao",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "",
+    "url": "https://conae2014.mec.gov.br/2-uncategorised/367-atracoes",
+    "data_consulta": "2026-11-03",
+    "status_download": "indisponivel_via_download_direto",
+    "nota": "Consulta web também realizada; falha de download não equivale a conteúdo inexistente."
+  },
+  {
+    "arquivo": "complemento_19.html",
+    "url": "https://www.ibram.df.gov.br/parques-sob-gestao-do-ibram",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_20.html",
+    "url": "https://www.cultura.df.gov.br/concha-acustica/",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_21.html",
+    "url": "https://www.cultura.df.gov.br/centro-de-danca/",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_22.html",
+    "url": "https://www.jardimbotanico.df.gov.br/visitacao/horarios-e-ingressos/",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "complemento_23.html",
+    "url": "https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/unidades-de-biomas/cerrado/lista-de-ucs/parna-de-brasilia/informacoes-sobre-visitacao-2013-parna-de-brasilia/informacoes-sobre-visitacao-2013-parna-de-brasilia",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "",
+    "url": "https://www.sinj.df.gov.br/sinj/Norma/e2eb2e8a603a4e77b956033d41a935e9/Instru_o_Normativa_14_20_10_2023.html",
+    "data_consulta": "2026-11-03",
+    "status_download": "indisponivel_via_download_direto",
+    "nota": "Consulta web também realizada; falha de download não equivale a conteúdo inexistente."
+  },
+  {
+    "arquivo": "",
+    "url": "https://www.sinj.df.gov.br/sinj/Diario/c4e20456-4b0c-3655-8b23-b16905ea30e1/visualizar-pdf%209.pdf",
+    "data_consulta": "2026-11-03",
+    "status_download": "indisponivel_via_download_direto",
+    "nota": "Consulta web também realizada; falha de download não equivale a conteúdo inexistente."
+  },
+  {
+    "arquivo": "complemento_26.html",
+    "url": "https://visite.museus.gov.br/instituicoes/a-pilastra-galeria-escola/",
+    "data_consulta": "2026-11-03",
+    "status_download": "ok",
+    "nota": ""
+  },
+  {
+    "arquivo": "",
+    "url": "https://www.sinj.df.gov.br/sinj/Norma/99d7680357764ff5a1c4616270a1dcae/Portaria_74_12_04_2024.html",
+    "data_consulta": "2026-11-03",
+    "status_download": "indisponivel_via_download_direto",
+    "nota": "Consulta web também realizada; falha de download não equivale a conteúdo inexistente."
+  }
+]
