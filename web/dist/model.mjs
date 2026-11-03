@@ -1,0 +1,75 @@
+export const CATEGORIES = { natureza: 'Natureza', cultura: 'Cultura', gastronomia: 'Gastronomia', esporte: 'Esporte', entretenimento: 'Entretenimento', outros: 'Outros' };
+export const REGIONS = ['Plano Piloto', 'Águas Claras', 'Arniqueira', 'Brazlândia', 'Candangolândia', 'Ceilândia', 'Cruzeiro', 'Fercal', 'Gama', 'Guará', 'Itapoã', 'Jardim Botânico', 'Lago Norte', 'Lago Sul', 'Núcleo Bandeirante', 'Paranoá', 'Park Way', 'Planaltina', 'Recanto das Emas', 'Riacho Fundo', 'Riacho Fundo II', 'Samambaia', 'Santa Maria', 'São Sebastião', 'SCIA/Estrutural', 'SIA', 'Sobradinho', 'Sobradinho II', 'Sol Nascente/Pôr do Sol', 'Sudoeste/Octogonal', 'Taguatinga', 'Varjão', 'Vicente Pires', 'Arapoanga', 'Água Quente'];
+export const DEFAULT_PROFILE = { name: '', origin: 'Plano Piloto', participants: 2, budget: 35000, reserve: 3000, transport: 'onibus', interests: ['natureza', 'cultura'], children: false };
+export const TRANSPORTS = { onibus: 'Ônibus', carro: 'Carro', aplicativo: 'Aplicativo' };
+export const money = cents => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100);
+export const dateKey = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+export function formatDate(key, options = { day: 'numeric', month: 'short' }) { return new Date(`${key}T12:00:00`).toLocaleDateString('pt-BR', options); }
+export function demoDistance(trip, origin) {
+  // Distâncias sintéticas de demonstração, sem consulta a mapas ou rotas.
+  const base = { 'WEB-001': 6, 'WEB-002': 9, 'WEB-003': 14, 'WEB-004': 18, 'WEB-005': 22, 'WEB-006': 12 }[trip.codigo] ?? 10;
+  return base + (origin === trip.regiao_administrativa ? 0 : origin === 'Plano Piloto' ? 3 : 12);
+}
+export function estimateTrip(trip, profile) {
+  if (!Number.isFinite(trip.preco_minimo) || !Number.isFinite(trip.preco_maximo)) return null;
+  const entry = Math.round(trip.preco_maximo * 100) * profile.participants;
+  const distance = demoDistance(trip, profile.origin);
+  let transport;
+  if (profile.transport === 'onibus') transport = 500 * 2 * profile.participants;
+  else if (profile.transport === 'carro') transport = Math.ceil(((distance * 2 / 10) * 650 + 500) * Math.ceil(profile.participants / 4));
+  else transport = Math.ceil((800 + distance * 210) * 2 * Math.ceil(profile.participants / 4));
+  return { entry, transport, total: entry + transport, distance };
+}
+export function summarize(plan, trips, profile, month = dateKey(new Date()).slice(0, 7)) {
+  let total = 0;
+  for (const item of plan) {
+    if (!item.date.startsWith(month)) continue;
+    const trip = trips.find(trip => trip.codigo === item.code);
+    const cost = trip && estimateTrip(trip, profile);
+    if (cost) total += cost.total;
+  }
+  return { total, reserve: profile.reserve, available: profile.budget - profile.reserve - total };
+}
+export function validatePlanItem({ trip, date, period, plan, trips, profile, freeDates, today = dateKey(new Date()) }) {
+  if (!trip || !estimateTrip(trip, profile)) return 'Este passeio ainda não tem preço confirmado. Escolha outro para planejar o orçamento.';
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(`${date}T12:00:00`).valueOf()) || dateKey(new Date(`${date}T12:00:00`)) !== date || date < today) return 'Escolha uma data de hoje em diante.';
+  if (!freeDates.includes(date)) return 'Marque esse dia como livre na agenda antes de adicionar o passeio.';
+  if (!['manha', 'tarde', 'noite'].includes(period)) return 'Escolha um período para o passeio.';
+  if (plan.some(item => item.date === date && item.period === period)) return 'Você já tem um passeio nesse dia e período. Escolha outro horário.';
+  if (summarize(plan, trips, profile, date.slice(0, 7)).available < estimateTrip(trip, profile).total) return 'Esse passeio ultrapassa o saldo disponível. Ajuste o transporte, o grupo ou o orçamento.';
+  return null;
+}
+export function initialFreeDates(now = new Date()) {
+  const dates = [];
+  for (let day = now.getDate(); day <= new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(); day++) {
+    const date = new Date(now.getFullYear(), now.getMonth(), day);
+    if (date.getDay() === 6) dates.push(dateKey(date));
+  }
+  return dates.length ? dates : [dateKey(now)];
+}
+export function normalizeState(raw, trips, now = new Date()) {
+  const today = dateKey(now);
+  const numeric = (value, fallback, min, max) => Number.isSafeInteger(value) && value >= min && value <= max ? value : fallback;
+  const p = raw?.profile ?? {};
+  const profile = {
+    name: typeof p.name === 'string' ? p.name.slice(0, 40) : '',
+    origin: REGIONS.includes(p.origin) ? p.origin : DEFAULT_PROFILE.origin,
+    participants: numeric(p.participants, 2, 1, 20),
+    budget: numeric(p.budget, 35000, 0, 100000000),
+    reserve: numeric(p.reserve, 3000, 0, 100000000),
+    transport: Object.hasOwn(TRANSPORTS, p.transport) ? p.transport : 'onibus',
+    interests: Array.isArray(p.interests) ? p.interests.filter(c => Object.hasOwn(CATEGORIES, c)) : [...DEFAULT_PROFILE.interests],
+    children: p.children === true,
+  };
+  profile.reserve = Math.min(profile.reserve, profile.budget);
+  const validDate = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(new Date(`${d}T12:00:00`).valueOf()) && dateKey(new Date(`${d}T12:00:00`)) === d;
+  const freeDates = Array.isArray(raw?.freeDates) ? [...new Set(raw.freeDates.filter(d => validDate(d) && d >= today))] : initialFreeDates(now);
+  const favorites = Array.isArray(raw?.favorites) ? [...new Set(raw.favorites.filter(c => trips.some(t => t.codigo === c)))] : [];
+  const plan = [];
+  for (const item of Array.isArray(raw?.plan) ? raw.plan : []) {
+    const trip = trips.find(t => t.codigo === item?.code);
+    if (!validDate(item?.date)) continue;
+    if (!validatePlanItem({ trip, date: item.date, period: item.period, plan, trips, profile, freeDates, today })) plan.push({ code: item.code, date: item.date, period: item.period });
+  }
+  return { profile, freeDates, favorites, plan };
+}
