@@ -2,7 +2,7 @@
 
 Interface responsiva em HTML, CSS e JavaScript, sem dependências de execução e sem etapa de build. Funciona no navegador do computador ou do celular.
 
-Prévias: [desktop](previews/desktop.png) e [celular](previews/celular.png).
+Prévias: [desktop](previews/desktop.png), [desktop com menu recolhido](previews/desktop-recolhido.png) e [celular](previews/celular.png).
 
 ## Executar localmente
 
@@ -24,6 +24,7 @@ Abrir **http://localhost:4173**. Usar um servidor HTTP: abrir `index.html` diret
 - Acompanhar gastos por mês, remover passeios e baixar um roteiro em texto.
 - Salvar favoritos e restaurar as escolhas com `localStorage`, quando permitido pelo navegador.
 - Usar o tema escuro por padrão e alternar para o claro pelo botão de sol/lua no cabeçalho. A preferência é salva neste navegador, quando o armazenamento está disponível.
+- Recolher e expandir a barra lateral pelo botão abaixo da marca no desktop. O menu recolhido mantém os atalhos por ícone, libera espaço para mais passeios por linha e salva a escolha no navegador. Em telas menores, o menu se adapta automaticamente; no celular, continua na parte inferior.
 - Iniciar uma conversa pelo bloco de destaque na abertura, digitando uma mensagem ou escolhendo uma sugestão rápida. O botão Chat também fica no menu e no cabeçalho, inclusive no celular e nas outras telas. O assistente filtra o catálogo por regras; não utiliza LLM ou RAG.
 
 O orçamento e a reserva são mensais e valem para todo o grupo. Os cálculos usam centavos inteiros; o maior valor da faixa é usado para a entrada. O saldo de cada mês desconta apenas seus passeios. Alterações no perfil são recusadas se tornarem um mês já planejado mais caro que o limite. Datas passadas e registros incompatíveis são descartados ao restaurar o estado.
@@ -55,6 +56,7 @@ web/
     index.html          # Estrutura semântica, navegação e diálogos
     styles.css          # Estilos e responsividade
     theme.js            # Tema escuro/claro e preferência local antes da renderização
+    sidebar.js          # Menu recolhível e preferência local antes da renderização
     app.mjs             # Interface, filtros e persistência local
     config.mjs          # Fonte do catálogo, URL e chave pública Supabase
     catalog.mjs         # Consulta de publicados, erros e modo demonstração
@@ -75,6 +77,7 @@ Com Node.js instalado, na pasta `web/`:
 node --check dist/app.mjs
 node --check dist/model.mjs
 node --check dist/theme.js
+node --check dist/sidebar.js
 node --check dist/catalog.mjs
 node --check dist/config.mjs
 node --test tests/*.test.mjs
@@ -87,6 +90,8 @@ Na integração Supabase, o Chrome também validou catálogo publicado com respo
 A auditoria automática com axe-core não apontou violações WCAG A/AA nas telas inicial (desktop e celular) e nos diálogos de preferências e informações. Ela não substitui uma avaliação completa com leitores de tela.
 
 O destaque do chat foi conferido no Chrome em 1512, 1280, 1024, 900, 768, 500, 390, 375 e 320 px, sem rolagem horizontal. Com o catálogo de demonstração simulado apenas no navegador de teste, foram validados sugestões rápidas, envio por Enter, continuidade e reabertura da conversa, foco no campo, fechamento por Escape, acesso por Favoritos e Meu mês e aparência nos dois temas. Os estados de carregamento e falha do catálogo também foram simulados: o chat permanece acessível e informa a indisponibilidade sem erro de JavaScript. As prévias acima mostram esse modo de demonstração; a configuração de produção continua usando o Supabase.
+
+O menu recolhível foi conferido no Chrome em 15 larguras entre 320 e 1650 px, nos estados expandido e recolhido quando disponíveis, sem rolagem horizontal. Foram verificados teclado, foco, nomes acessíveis dos ícones, restauração dos dois estados ao recarregar, navegação, chat, preferências, temas claro/escuro e armazenamento bloqueado. Em 1512 px, recolher o menu libera 144 px para o conteúdo e aumenta a grade de três para quatro passeios por linha.
 
 ## Recursos visuais
 
