@@ -18,6 +18,14 @@ from .auto_index import logger, watch_catalog
 from .index_catalog import IndexingError, write_headers
 
 
+class RevalidatedStaticFiles(StaticFiles):
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        # Evita manter uma configuração antiga após trocar as fontes do catálogo.
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 def create_app(settings: Settings | None = None, transport=None):
     settings = settings or Settings.from_env()
     settings.validate()
@@ -78,7 +86,7 @@ def create_app(settings: Settings | None = None, transport=None):
         return await reply(body, settings, app.state.client)
 
     # Um comando serve a API e o frontend; somente dist fica acessível ao navegador.
-    app.mount("/", StaticFiles(directory=ROOT / "web/dist", html=True), name="web")
+    app.mount("/", RevalidatedStaticFiles(directory=ROOT / "web/dist", html=True), name="web")
     return app
 
 

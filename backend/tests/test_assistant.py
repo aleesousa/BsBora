@@ -270,6 +270,17 @@ def test_health_nao_expoe_chave_e_estatico_nao_expoe_env():
         assert client.get("/backend/.env").status_code == 404
 
 
+@pytest.mark.parametrize("path", ["/", "/config.mjs", "/app.mjs", "/styles.css"])
+def test_site_revalida_arquivos_para_nao_reutilizar_catalogo_antigo(path):
+    with client_for() as client:
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "no-cache"
+        cached = client.get(path, headers={"If-None-Match": response.headers["etag"]})
+        assert cached.status_code == 304
+        assert cached.headers["cache-control"] == "no-cache"
+
+
 def test_modo_demo_e_explicito_e_identificado():
     def handle(request):
         assert request.url.host == "127.0.0.1"

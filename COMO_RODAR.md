@@ -75,6 +75,7 @@ CATALOG_SOURCE=supabase
 SUPABASE_URL=https://SEU_PROJETO.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_SUBSTITUIR
 SUPABASE_CATALOG_TABLE=passeios
+SUPABASE_CATALOG_TABLES=passeios,sessoes_cinema
 ```
 
 Se usar o projeto da equipe, copie a URL e a chave pública de `web/dist/config.mjs`, confirmando com a equipe que o catálogo está disponível. Para um projeto próprio, obtenha esses valores no painel do Supabase e atualize também o site.
@@ -84,13 +85,14 @@ Em `web/dist/config.mjs`, mantenha as demais propriedades e configure:
 ```js
 catalogSource: 'supabase',
 catalogTable: 'passeios',
+catalogTables: ['passeios', 'sessoes_cinema'],
 assistantMode: 'local',
 assistantEndpoint: '/api/chat',
 supabaseUrl: 'https://SEU_PROJETO.supabase.co',
 supabasePublishableKey: 'sb_publishable_SUBSTITUIR',
 ```
 
-O backend carrega `backend/.env`; o frontend lê `web/dist/config.mjs` diretamente. Alterar um arquivo não atualiza o outro. Use `SUPABASE_CATALOG_TABLE=passeios` no backend e `catalogTable: 'passeios'` no site.
+O backend carrega `backend/.env`; o frontend lê `web/dist/config.mjs` diretamente. Alterar um arquivo não atualiza o outro. A lista `SUPABASE_CATALOG_TABLES` prevalece sobre a tabela individual e precisa conter as mesmas fontes de `catalogTables` no site. A configuração acima combina passeios e cinema. Para usar somente passeios, configure `SUPABASE_CATALOG_TABLES=passeios` e `catalogTables: ['passeios']`.
 
 A tabela escolhida deve existir, permitir leitura pública e possuir o campo `publicado`. Só registros publicados aparecem. A aplicação também aceita `passeios_catalogo`; se usar essa alternativa, ajuste a tabela nos dois arquivos.
 
@@ -184,6 +186,20 @@ O endpoint `/api/health` deve indicar `status: "configured"`. Isso confirma a co
 
 Não abra `web/dist/index.html` diretamente pelo gerenciador de arquivos. Use o endereço HTTP acima para permitir o carregamento do catálogo.
 
+### Acesso de outras pessoas na mesma rede
+
+Na máquina que executa o aplicativo, encerre o servidor anterior com `Ctrl+C` e inicie:
+
+```sh
+python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Nos outros aparelhos, abra `http://IP_DA_MAQUINA:8000/`, substituindo `IP_DA_MAQUINA` pelo IPv4 local do computador que executa a API (no macOS, consulte em Ajustes do Sistema → Wi-Fi → Detalhes → TCP/IP). Todos precisam acessar esse mesmo servidor. `127.0.0.1` e `localhost` apontam para o próprio aparelho de quem abre a página; `0.0.0.0` é o endereço de escuta do servidor, não o endereço de acesso.
+
+O site e o chat usam a mesma porta. Mantenha `assistantEndpoint: '/api/chat'` e o Ollama local em `127.0.0.1:11434`; os visitantes não precisam executar Python nem Ollama. Se o sistema solicitar, permita conexões de entrada para o Python na rede local.
+
+Se aparecer “catálogos diferentes”, confira `/api/health` nesse mesmo endereço: `catalog_source` deve corresponder a `catalogSource`, e `catalog_tables` deve conter as mesmas fontes de `catalogTables`. Reinicie a API após editar `backend/.env` e recarregue o site após editar `web/dist/config.mjs`. O FastAPI exige revalidação dos arquivos do site para evitar configurações antigas no cache.
+
 ## 7. Conferir se tudo funciona
 
 1. Abra o site e confira se o catálogo aparece, com dados reais ou indicação de demonstração conforme a opção escolhida.
@@ -243,7 +259,7 @@ Esses testes usam serviços simulados e não exigem Supabase ou modelos em execu
 | Porta `11434` ocupada ao usar `ollama serve` | Confira se o aplicativo Ollama já está em execução; nesse caso, use o serviço existente. |
 | API com `configuration_required` | Revise URL, chave Publishable e `CATALOG_SOURCE` em `backend/.env`. |
 | Catálogo vazio ou com erro | Confira projeto, tabela escolhida, acesso público/RLS e registros com `publicado=true`. |
-| Chat informa fonte ou tabela divergentes | Alinhe `catalogSource` e `catalogTable` do site com as variáveis correspondentes do backend. |
+| Chat informa fonte ou tabela divergentes | Confira se todos acessam o IP da mesma máquina. Alinhe `catalogSource` e `catalogTables` com `CATALOG_SOURCE` e `SUPABASE_CATALOG_TABLES` da API; reinicie a API e recarregue o site. |
 | Falha ao preparar a busca ou conversar | Confira se o Ollama está ativo e se `ollama list` mostra os modelos configurados. |
 | Busca do catálogo sendo atualizada | Confira as migrações de índice/busca e a indexação. Se ela for mantida pela equipe, peça a verificação do índice; se for local, confira a chave Secret e os avisos no terminal. |
 | Resposta demora ou expira | Aguarde o carregamento inicial, confira os recursos da máquina e consulte os limites de tempo no guia do backend. |
