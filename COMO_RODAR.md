@@ -1,74 +1,32 @@
 # Como rodar o BSBora localmente
 
-Este guia explica como preparar o ambiente, abrir o site e usar o assistente com IA local. Execute os comandos na **raiz do repositório**, onde ficam as pastas `backend`, `web` e `supabase`, salvo indicação diferente.
+Escolha o passo a passo do seu computador:
 
-O FastAPI serve o site e a API na porta `8000`. O Ollama executa os modelos na porta `11434`. O frontend usa HTML, CSS e JavaScript diretamente: **não precisa de `npm install` nem de build**.
+| Seu sistema | Guia |
+| --- | --- |
+| Mac (macOS) | [Instalar e executar no Mac](COMO_RODAR_MAC.md) |
+| Windows | [Instalar e executar no Windows](COMO_RODAR_WINDOWS.md) |
 
-## 1. Preparar os pré-requisitos
+Cada guia mostra como instalar as ferramentas, abrir o terminal, baixar o projeto, iniciar o site e abrir novamente nas próximas vezes. **Comece pelo guia do seu sistema.** Volte a esta página quando chegar à escolha do catálogo ou precisar das opções complementares.
 
-- Git para baixar o repositório.
-- Python 3.11 ou superior, com `pip` e suporte a ambientes virtuais.
-- Ollama instalado para executar o assistente com IA.
-- Internet para instalar dependências, baixar modelos e consultar o Supabase.
-- Acesso ao catálogo Supabase da equipe ou a um projeto próprio configurado, caso use dados reais.
+- [Configurar o catálogo](#configurar-o-catálogo)
+- [Conferir se tudo funciona](#conferir-se-tudo-funciona)
+- [Acessar de outros aparelhos](#acesso-de-outras-pessoas-na-mesma-rede)
+- [Abrir somente as telas](#alternativa-abrir-somente-as-telas-sem-ia-e-sem-banco)
+- [Executar os testes](#executar-os-testes-opcional)
+- [Resolver problemas comuns](#resolver-problemas-comuns)
 
-Confira no terminal:
+O site e a API usam a porta `8000`; o Ollama usa a porta `11434`. O frontend usa HTML, CSS e JavaScript diretamente: não precisa de `npm install` nem de build. Tenha internet para instalar dependências, baixar modelos e, se escolher o catálogo real, consultar o Supabase. O desempenho da IA depende da memória e dos recursos do computador.
 
-```sh
-git --version
-python3 --version
-ollama --version
-```
+## Configurar o catálogo
 
-No Windows, use `py --version` para conferir o Python. Os modelos são baixados para o computador; reserve espaço em disco e memória para executá-los. O tempo de resposta depende da máquina.
+No passo 4 do guia do seu sistema, escolha **uma** das opções abaixo. Para experimentar sem acesso ao banco, use a **Opção B — Demonstração**. Para acessar os dados da equipe, use a **Opção A — Catálogo real**.
 
-Node.js é opcional e serve para executar os testes do frontend. Para conhecer apenas as telas sem Ollama ou Supabase, veja a seção 8.
-
-## 2. Baixar o projeto
-
-```sh
-git clone https://github.com/aleesousa/BsBora.git
-cd BsBora
-```
-
-Se você já tem o repositório, abra o terminal na pasta existente.
-
-## 3. Criar o ambiente Python e instalar as dependências
-
-### macOS ou Linux
-
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r backend/requirements-dev.txt
-cp backend/.env.example backend/.env
-```
-
-### Windows — PowerShell
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r backend/requirements-dev.txt
-python -m pip install tzdata
-Copy-Item backend/.env.example backend/.env
-```
-
-O pacote `tzdata` disponibiliza os fusos horários usados pela aplicação em instalações Windows que não possuem essa base no sistema.
-
-Se o PowerShell bloquear a ativação, você pode chamar diretamente `.\.venv\Scripts\python.exe` no lugar de `python` nos comandos seguintes, inclusive na instalação das dependências.
-
-O arquivo `requirements-dev.txt` instala a API e o `pytest`. Para executar sem as ferramentas de testes, use `backend/requirements.txt` no comando de instalação.
-
-**Copie o `.env.example` somente na primeira configuração.** Se `backend/.env` já existir, edite-o sem sobrescrever seus valores.
-
-## 4. Escolher e configurar a fonte dos dados
-
-Escolha uma das opções abaixo. O site e a API precisam usar a mesma fonte e a mesma tabela.
+Você precisa editar dois arquivos: `backend/.env` configura a API e `web/dist/config.mjs` configura o site. **Altere as linhas indicadas, preserve as demais e salve os dois arquivos.** No `config.mjs`, mantenha o bloco `export default { ... };` e as vírgulas entre as propriedades. Não cole os trechos abaixo no terminal.
 
 ### Opção A — Catálogo real no Supabase
 
-Edite `backend/.env` e preencha:
+Em `backend/.env`, altere as linhas correspondentes (substitua os valores de exemplo pela URL e pela chave pública do seu projeto):
 
 ```dotenv
 CATALOG_SOURCE=supabase
@@ -76,6 +34,7 @@ SUPABASE_URL=https://SEU_PROJETO.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_SUBSTITUIR
 SUPABASE_CATALOG_TABLE=passeios
 SUPABASE_CATALOG_TABLES=passeios,sessoes_cinema
+AUTO_INDEX_ENABLED=false
 ```
 
 Se usar o projeto da equipe, copie a URL e a chave pública de `web/dist/config.mjs`, confirmando com a equipe que o catálogo está disponível. Para um projeto próprio, obtenha esses valores no painel do Supabase e atualize também o site.
@@ -103,6 +62,8 @@ A tabela escolhida deve existir, permitir leitura pública e possuir o campo `pu
 3. [Armazenamento dos vetores](supabase/migrations/20261105000100_criar_indice_passeios.sql).
 4. [Busca por similaridade](supabase/migrations/20261105000200_buscar_passeios.sql).
 
+Para incluir cinema em um banco novo, prepare também a [tabela de sessões](supabase/migrations/20261104000100_criar_sessoes_cinema.sql) e o [campo de publicação](supabase/migrations/20261105000300_adicionar_publicado_sessoes_cinema.sql), nessa ordem, antes de importar e publicar os dados. Se quiser começar somente com passeios, use as listas com apenas `passeios` nos dois arquivos, como explicado acima.
+
 Importe os dados revisados e confira a publicação dos registros. As migrações criam a estrutura, mas não preenchem o catálogo. A tabela alternativa `passeios_catalogo` só precisa da sua migração se for escolhida como fonte. Em um banco da equipe já preparado, confirme o que está aplicado antes de executar SQL novamente.
 
 **Busca de passeios:** além dos registros publicados, o índice vetorial deve estar atualizado e compatível com o modelo local. Se a equipe já mantém esse índice, você pode consultar com a chave pública, deixando `SUPABASE_SECRET_KEY` vazia e definindo `AUTO_INDEX_ENABLED=false` no seu `.env`.
@@ -115,7 +76,7 @@ AUTO_INDEX_ENABLED=true
 AUTO_INDEX_INTERVAL_SECONDS=30
 ```
 
-Depois de preparar as migrações e os modelos da seção 5, a API indexa os passeios ao iniciar e verifica alterações em segundo plano. Aguarde a mensagem `Índice atualizado e verificado` no terminal. Essa opção grava no índice derivado do Supabase; os detalhes e a alternativa manual estão no [guia do backend](backend/README.md#gerar-e-armazenar-vetores--terceiro-passo).
+Depois de preparar as migrações e os modelos do passo 5 do guia do seu sistema, a API indexa os passeios ao iniciar e verifica alterações em segundo plano. Aguarde a mensagem `Índice atualizado e verificado` no terminal. Essa opção grava no índice derivado do Supabase; os detalhes e a alternativa manual estão no [guia do backend](backend/README.md#gerar-e-armazenar-vetores--terceiro-passo).
 
 **Nunca coloque a chave Secret, `service_role` ou senhas em `web/dist/config.mjs`, nem envie `backend/.env` para o Git.** Somente URL e chave Publishable pertencem à configuração pública do site.
 
@@ -125,6 +86,8 @@ Em `backend/.env`, altere:
 
 ```dotenv
 CATALOG_SOURCE=demo
+SUPABASE_CATALOG_TABLE=passeios
+SUPABASE_CATALOG_TABLES=passeios
 AUTO_INDEX_ENABLED=false
 ```
 
@@ -132,51 +95,21 @@ Em `web/dist/config.mjs`, use:
 
 ```js
 catalogSource: 'demo',
+catalogTable: 'passeios',
+catalogTables: ['passeios'],
 assistantMode: 'local',
 assistantEndpoint: '/api/chat',
 ```
 
-Mantenha `catalogTable` igual a `SUPABASE_CATALOG_TABLE` do backend. Não é preciso preencher chaves do Supabase neste modo.
+Não é preciso preencher chaves do Supabase neste modo. As linhas acima mantêm as fontes do site e da API alinhadas.
 
 O catálogo usa seis locais fictícios de `web/dist/catalogo-demo.json`. A conversa ainda precisa do Ollama e do modelo `qwen3:8b`; a recuperação dos exemplos é textual e dispensa o modelo de embeddings.
 
-## 5. Preparar e iniciar o Ollama
+**Após salvar a opção escolhida, volte ao passo 5:** [Mac](COMO_RODAR_MAC.md#5-preparar-a-ia) ou [Windows](COMO_RODAR_WINDOWS.md#5-preparar-a-ia).
 
-Abra o aplicativo Ollama ou, em um terminal separado, execute:
+## Conferir a API
 
-```sh
-ollama serve
-```
-
-Se o aplicativo já estiver servindo na porta `11434`, não é necessário iniciar outro processo. Com o serviço disponível, baixe o modelo de conversa:
-
-```sh
-ollama pull qwen3:8b
-```
-
-Para consultar ou indexar passeios reais no Supabase, baixe também:
-
-```sh
-ollama pull embeddinggemma:300m
-```
-
-Confira os modelos instalados:
-
-```sh
-ollama list
-```
-
-O `backend/.env.example` já define `OLLAMA_URL=http://127.0.0.1:11434`, `OLLAMA_MODEL=qwen3:8b`, `OLLAMA_EMBEDDING_MODEL=embeddinggemma:300m` e dimensão `768`. Mantenha esses valores no primeiro uso. O modelo de busca deve coincidir com o perfil do índice; atualizar o modelo pode exigir reindexação.
-
-## 6. Iniciar o site e a API
-
-No terminal do projeto, com o ambiente virtual ativado, execute:
-
-```sh
-python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-Mantenha esse terminal aberto e acesse:
+Depois de iniciar o servidor pelo guia do seu sistema, estes endereços ficam disponíveis:
 
 - Site: <http://127.0.0.1:8000/>
 - Documentação interativa da API: <http://127.0.0.1:8000/docs>
@@ -184,23 +117,31 @@ Mantenha esse terminal aberto e acesse:
 
 O endpoint `/api/health` deve indicar `status: "configured"`. Isso confirma a configuração, mas **não testa a conexão com o Supabase, a disponibilidade dos modelos ou o índice**.
 
-Não abra `web/dist/index.html` diretamente pelo gerenciador de arquivos. Use o endereço HTTP acima para permitir o carregamento do catálogo.
+O `backend/.env.example` já define `OLLAMA_URL=http://127.0.0.1:11434`, `OLLAMA_MODEL=qwen3:8b`, `OLLAMA_EMBEDDING_MODEL=embeddinggemma:300m` e dimensão `768`. Mantenha esses valores no primeiro uso. O modelo de busca deve coincidir com o perfil do índice; atualizar o modelo pode exigir reindexação.
 
-### Acesso de outras pessoas na mesma rede
+## Acesso de outras pessoas na mesma rede
 
 Na máquina que executa o aplicativo, encerre o servidor anterior com `Ctrl+C` e inicie:
 
+**Mac**, na pasta do projeto:
+
 ```sh
-python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+.venv/bin/python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Nos outros aparelhos, abra `http://IP_DA_MAQUINA:8000/`, substituindo `IP_DA_MAQUINA` pelo IPv4 local do computador que executa a API (no macOS, consulte em Ajustes do Sistema → Wi-Fi → Detalhes → TCP/IP). Todos precisam acessar esse mesmo servidor. `127.0.0.1` e `localhost` apontam para o próprio aparelho de quem abre a página; `0.0.0.0` é o endereço de escuta do servidor, não o endereço de acesso.
+**Windows — PowerShell**, na pasta do projeto:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Nos outros aparelhos, abra `http://IP_DA_MAQUINA:8000/`, substituindo `IP_DA_MAQUINA` pelo IPv4 local do computador que executa a API (no Mac, consulte em Ajustes do Sistema → Wi-Fi → Detalhes → TCP/IP; no Windows, execute `ipconfig` no PowerShell e procure o Endereço IPv4 do adaptador conectado). Todos precisam acessar esse mesmo servidor. `127.0.0.1` e `localhost` apontam para o próprio aparelho de quem abre a página; `0.0.0.0` é o endereço de escuta do servidor, não o endereço de acesso.
 
 O site e o chat usam a mesma porta. Mantenha `assistantEndpoint: '/api/chat'` e o Ollama local em `127.0.0.1:11434`; os visitantes não precisam executar Python nem Ollama. Se o sistema solicitar, permita conexões de entrada para o Python na rede local.
 
 Se aparecer “catálogos diferentes”, confira `/api/health` nesse mesmo endereço: `catalog_source` deve corresponder a `catalogSource`, e `catalog_tables` deve conter as mesmas fontes de `catalogTables`. Reinicie a API após editar `backend/.env` e recarregue o site após editar `web/dist/config.mjs`. O FastAPI exige revalidação dos arquivos do site para evitar configurações antigas no cache.
 
-## 7. Conferir se tudo funciona
+## Conferir se tudo funciona
 
 1. Abra o site e confira se o catálogo aparece, com dados reais ou indicação de demonstração conforme a opção escolhida.
 2. Ajuste as preferências, o grupo e o orçamento.
@@ -210,7 +151,7 @@ Se aparecer “catálogos diferentes”, confira `/api/health` nesse mesmo ender
 
 O primeiro carregamento do modelo pode demorar. Favoritos, preferências, agenda e histórico de conversas ficam no navegador; use o mesmo endereço para retomar esses dados.
 
-## 8. Alternativa: abrir somente as telas, sem IA e sem banco
+## Alternativa: abrir somente as telas, sem IA e sem banco
 
 Para explorar a interface com exemplos fictícios, altere `web/dist/config.mjs`:
 
@@ -219,22 +160,38 @@ catalogSource: 'demo',
 assistantMode: 'rules',
 ```
 
-Na raiz, execute com o Python disponível:
+Na pasta do projeto, execute o comando do seu sistema.
+
+**Mac:**
 
 ```sh
-python -m http.server 4173 --bind 127.0.0.1 --directory web/dist
+python3 -m http.server 4173 --bind 127.0.0.1 --directory web/dist
 ```
 
-No macOS/Linux sem ambiente virtual ativado, use `python3` no lugar de `python`; no Windows, pode usar `py`. Abra <http://127.0.0.1:4173/>. Essa opção não precisa instalar as dependências da API e usa o assistente por regras, sem inferência de IA.
+**Windows — PowerShell:**
 
-Sirva somente `web/dist`, para não expor arquivos locais como `backend/.env`. Para voltar ao chat com IA, restaure `assistantMode: 'local'`, alinhe a fonte dos dois arquivos e execute a API da seção 6.
+```powershell
+py -m http.server 4173 --bind 127.0.0.1 --directory web/dist
+```
 
-## 9. Executar os testes (opcional)
+Se instalou o Python no Windows com o comando `python` disponível no lugar de `py`, use `python` nesse comando. Abra <http://127.0.0.1:4173/>. Essa opção não precisa instalar as dependências da API e usa o assistente por regras, sem inferência de IA.
 
-Na raiz, com o ambiente virtual ativado e as dependências de desenvolvimento instaladas:
+Sirva somente `web/dist`, para não expor arquivos locais como `backend/.env`. Para voltar ao chat com IA, restaure `assistantMode: 'local'`, alinhe a fonte dos dois arquivos e inicie o servidor pelo passo 6 do guia do [Mac](COMO_RODAR_MAC.md#6-iniciar-e-abrir-o-bsbora) ou do [Windows](COMO_RODAR_WINDOWS.md#6-iniciar-e-abrir-o-bsbora).
+
+## Executar os testes (opcional)
+
+Na pasta do projeto, com as dependências de desenvolvimento instaladas pelo passo 3.
+
+**Mac:**
 
 ```sh
-python -m pytest backend/tests -q
+.venv/bin/python -m pytest backend/tests -q
+```
+
+**Windows — PowerShell:**
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest backend/tests -q
 ```
 
 Com Node.js instalado, execute os testes do frontend na pasta `web`:
@@ -245,16 +202,18 @@ node --test tests/*.test.mjs
 cd ..
 ```
 
-Esses testes usam serviços simulados e não exigem Supabase ou modelos em execução. Eles complementam a conferência manual da seção 7.
+Esses testes usam serviços simulados e não exigem Supabase ou modelos em execução. Eles complementam a [conferência manual](#conferir-se-tudo-funciona).
 
-## 10. Resolver problemas comuns
+## Resolver problemas comuns
 
 | Problema | O que conferir |
 | --- | --- |
-| `python` não encontrado | Use `python3` no macOS/Linux ou `py` no Windows para criar o ambiente; depois ative a `.venv` ou chame seu executável diretamente. |
-| `No module named uvicorn` ou `fastapi` | Ative a `.venv` e instale as dependências com `python -m pip install -r backend/requirements-dev.txt`. |
+| Python não encontrado | Confira a instalação: `python3 --version` no Mac; `py --version` ou `python --version` no Windows. Depois, feche e abra o terminal novamente. |
+| `No module named uvicorn` ou `fastapi` | Repita a instalação de dependências do passo 3 do guia do seu sistema. Inicie pelo Python da `.venv`, conforme o passo 6. |
+| O terminal não encontra `.venv` ou `requirements-dev.txt` | Entre na pasta `BsBora` e confira se aparecem `backend`, `web` e `supabase`. Depois repita o passo 3, se a `.venv` ainda não existir. |
+| PowerShell bloqueia `Activate.ps1` | Use os comandos do guia Windows com `.\.venv\Scripts\python.exe`; eles dispensam a ativação e a alteração de políticas do sistema. |
 | `No module named backend` | Execute o Uvicorn na raiz do repositório, fora da pasta `backend`. |
-| Erro de fuso horário no Windows | Instale `tzdata` no mesmo ambiente Python usado para iniciar a API. |
+| Erro de fuso horário no Windows | Execute `.\.venv\Scripts\python.exe -m pip install tzdata` na pasta do projeto. |
 | Porta `8000` ocupada | Encerre com `Ctrl+C` a instância anterior do servidor antes de iniciá-lo novamente. |
 | Porta `11434` ocupada ao usar `ollama serve` | Confira se o aplicativo Ollama já está em execução; nesse caso, use o serviço existente. |
 | API com `configuration_required` | Revise URL, chave Publishable e `CATALOG_SOURCE` em `backend/.env`. |
@@ -265,10 +224,8 @@ Esses testes usam serviços simulados e não exigem Supabase ou modelos em execu
 | Resposta demora ou expira | Aguarde o carregamento inicial, confira os recursos da máquina e consulte os limites de tempo no guia do backend. |
 | Alterei a configuração e nada mudou | Após editar `backend/.env`, pare e reinicie a API; após editar `web/dist/config.mjs`, recarregue o navegador, forçando a atualização se necessário. |
 
-## 11. Encerrar e rodar novamente
+## Encerrar e abrir novamente
 
-Para encerrar o servidor, pressione `Ctrl+C` no terminal da API. Se iniciou `ollama serve` manualmente, encerre também esse processo. Use `deactivate` para sair do ambiente virtual.
-
-Nas próximas vezes, abra a pasta do projeto, ative a `.venv`, confira se o Ollama está em execução e repita o comando da seção 6. Não é necessário recriar o ambiente, copiar o `.env` ou baixar os modelos novamente.
+Siga os atalhos do seu sistema: [Mac](COMO_RODAR_MAC.md#abrir-novamente) ou [Windows](COMO_RODAR_WINDOWS.md#abrir-novamente). Não é necessário reinstalar as dependências nem copiar a configuração a cada uso.
 
 Para mais detalhes, consulte os guias do [backend](backend/README.md), do [frontend](web/README.md) e do [Supabase](supabase/README.md).

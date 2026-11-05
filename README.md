@@ -2,7 +2,7 @@
 
 **Seu rolê, seu tempo, seu bolso.**
 
-Para instalar e executar o projeto, siga o [passo a passo de execução local](COMO_RODAR.md).
+Para instalar e executar o projeto, siga o passo a passo do seu sistema: **[Mac](COMO_RODAR_MAC.md)** ou **[Windows](COMO_RODAR_WINDOWS.md)**. A [configuração do catálogo e as soluções de problemas](COMO_RODAR.md) ficam no guia complementar.
 
 ## O que é o BSBora, em poucas palavras
 
