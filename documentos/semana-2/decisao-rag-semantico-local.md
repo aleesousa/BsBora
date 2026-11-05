@@ -4,7 +4,9 @@
 
 **Data:** 05/11/2026
 
-**Status:** decisão de direção técnica registrada; implementação e avaliação pendentes.
+**Status atualizado em 05/11/2026:** direção técnica implementada no código, com verificações de integração registradas. Curadoria da base final, avaliação sistemática e rastreabilidade completa das respostas continuam pendentes.
+
+> **Nota de leitura:** o corpo abaixo preserva o contexto e o planejamento anteriores à implementação. Expressões como “recuperação atual” e “implementação prevista” descrevem aquele momento. Para o estado consolidado, consultar o [plano de entregas](Entrega/plano-entregas-rag.md), as [estratégias implementadas](Entrega/estrategias-rag.md), a [arquitetura](Entrega/arquitetura-pipeline.md) e o [plano de avaliação](Entrega/avaliacao-demonstracao.md). O PDF é uma versão histórica e não foi regenerado nesta atualização.
 
 **Escopo:** recuperação de informações do catálogo para a entrega do primeiro mecanismo RAG.
 

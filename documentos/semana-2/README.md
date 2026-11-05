@@ -4,20 +4,32 @@
 
 **Foco:** base de conhecimento e recuperação. **Entregável da semana:** primeiro mecanismo RAG.
 
-O repositório já tem a estrutura SQL do catálogo, uma planilha modelo, exemplos fictícios, leitura de passeios publicados no Supabase e uma API de conversa com Ollama. A recuperação atual usa palavras em comum; a busca semântica e sua avaliação são o próximo incremento da entrega.
+**Atualizado em 05/11/2026.** O repositório já implementa documentos por passeio, embeddings locais com `embeddinggemma:300m`, armazenamento e busca por cosseno no Supabase/pgvector e integração com o chat no Ollama. Cinema tem recuperação textual própria. Há registros de verificações de integração; a curadoria da base final, a avaliação sistemática e as referências gerais nas respostas informativas ainda precisam ser concluídas.
 
-A [decisão técnica sobre recuperação semântica local](decisao-rag-semantico-local.md) registra a proposta de embeddings pelo Ollama, armazenamento com `pgvector`, alternativas consideradas, etapas de implementação e critérios de validação.
+## Documentação da entrega
 
-O documento também está disponível em [PDF](decisao-rag-semantico-local.pdf).
+Os documentos estão reunidos na pasta [Entrega](Entrega/README.md), com um índice próprio dos artefatos, da demonstração e das pendências.
+
+| Documento | Conteúdo |
+| --- | --- |
+| [Plano de entregas e curadoria](Entrega/plano-entregas-rag.md) | Requisitos, situação observada, seleção da base, inventário das 20 fontes, rastreabilidade e ordem de execução. |
+| [Estratégias de chunking, embeddings e banco vetorial](Entrega/estrategias-rag.md) | Unidade de recuperação, conteúdo, metadados, modelo, versões, sincronização e limites atuais. |
+| [Arquitetura e pipeline de ingestão](Entrega/arquitetura-pipeline.md) | Diagramas, etapas manuais e automatizadas, componentes e tratamento de atualizações. |
+| [Avaliação e demonstração](Entrega/avaliacao-demonstracao.md) | Perguntas, métricas, separação entre ajuste e avaliação, comandos de inspeção e evidências a entregar. |
+| [Decisão técnica original](decisao-rag-semantico-local.md) | Contexto e alternativas que motivaram a implementação. O corpo e o [PDF](decisao-rag-semantico-local.pdf) preservam o planejamento original. |
+
+Esta atualização documenta o código e os registros locais disponíveis; não representa nova execução dos serviços remotos, revisão das fontes ou conclusão da avaliação.
 
 ## Frentes de trabalho
 
-| Frente | Trabalho inicial | Como trabalhar em paralelo |
+| Frente | Próxima entrega | Dependência |
 | --- | --- | --- |
-| Frontend | Criar cartões de passeios, filtros de categoria e região e a apresentação das fontes. | Usar os [dados fictícios](../../dados/exemplos/passeios.ficticios.json), com os mesmos campos do banco. |
-| Dados — Eduarda | Preencher os primeiros cinco passeios, revisar o formato e ampliar para 15–20. | Usar o [modelo CSV](../../dados/catalogo/modelo_passeios.csv). |
-| Banco e integração | Aplicar o SQL no Supabase, importar dados revisados e conectar a consulta. | Seguir o [guia do banco](../../supabase/README.md). |
-| Recuperação e RAG | Escolher um modelo de embeddings adequado ao português, gerar os vetores e recuperar evidências para as respostas. | Avançar a partir dos primeiros registros revisados. |
+| Dados e curadoria | Selecionar 20–30 passeios e comprovar no mínimo 20 documentos-fonte distintos. | Revisão dos campos e inventário das fontes. |
+| Banco e integração | Indexar a base revisada e registrar a cobertura e a versão do índice. | Catálogo aprovado e migrações aplicadas; ver [guia do banco](../../supabase/README.md). |
+| Recuperação e avaliação | Preparar pelo menos 20 perguntas, ajustar parâmetros e avaliar em casos separados. | Respostas esperadas sustentadas pela base revisada. |
+| Fundamentação e demonstração | Associar afirmações às evidências e salvar consultas, recuperação, respostas e fontes. | Referências gerais no contrato do chat e base indexada. |
+
+A distribuição nominal das novas atividades ainda deve ser acordada pela equipe. A interface não é prioridade desta etapa; a demonstração pode ocorrer por terminal e API.
 
 ## Como preencher a planilha
 
@@ -59,12 +71,15 @@ O banco gera `id`, `criado_em` e `atualizado_em`; essas colunas não entram na p
 ## Etapas seguintes da semana
 
 - [x] Criar o projeto Supabase e configurar a URL e a chave pública.
-- [ ] Aplicar a estrutura SQL no projeto hospedado.
-- [ ] Revisar os primeiros cinco passeios e importar o catálogo.
-- [x] Implementar a consulta de passeios publicados no frontend; validar dados remotos após aplicar o SQL.
-- [ ] Ampliar o catálogo para 15–20 registros com diversidade de regiões e categorias.
-- [ ] Definir as 20 perguntas de avaliação e os registros esperados.
-- [ ] Escolher o modelo de embeddings e criar a migração de armazenamento dos vetores no pgvector.
-- [ ] Implementar recuperação e resposta com fontes, incluindo casos sem evidência suficiente.
+- [x] Implementar a leitura de passeios publicados e registrar integração com o catálogo remoto.
+- [x] Implementar documento por passeio e embeddings locais de 768 dimensões.
+- [x] Criar migrações de armazenamento e recuperação com pgvector, com aplicação registrada no guia do backend.
+- [x] Implementar inspeção da recuperação, integração com o chat e tratamento de ausência de correspondência.
+- [ ] Consolidar a base curada e o inventário de pelo menos 20 documentos-fonte distintos.
+- [ ] Revisar e indexar o recorte final de 20–30 passeios.
+- [ ] Preparar pelo menos 20 perguntas com evidências esperadas e separar ajuste de avaliação.
+- [ ] Calibrar a recuperação e publicar os resultados medidos.
+- [ ] Implementar referências gerais nas respostas informativas e verificar o suporte por afirmação.
+- [ ] Salvar a demonstração completa em artefatos acessíveis à equipe.
 
-Login, perfis, orçamento e agenda terão suas próprias tabelas nas etapas correspondentes. A estrutura atual permite começar pelo catálogo sem escolher antecipadamente a dimensão dos embeddings.
+Os itens concluídos se referem ao código e aos registros de integração existentes, não à certificação da qualidade da base final. Login, novos agentes, serviços de transporte e evolução da interface não fazem parte das próximas entregas de recuperação.
