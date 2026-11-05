@@ -39,7 +39,7 @@ comment on column public.sessoes_cinema.horario is
     'Horário de início da sessão (HH:MM).';
 comment on column public.sessoes_cinema.tipo_sessao is
     'Tipo de exibição: Normal, 3D, IMAX, Dublado, Legendado, etc.';
-comment on column public.sessoes_cinema.preco is
+comment on column public.sessoes_cinema.preco_inteira is
     'Preço da sessão em R$, conforme retornado pelo endpoint da Ingresso.com (inteira + taxa de conveniência online). Meia-entrada é estimativa do BSBora.';
 comment on column public.sessoes_cinema.coletado_em is
     'Momento em que o scraper coletou esta sessão da API.';
