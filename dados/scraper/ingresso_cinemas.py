@@ -1,0 +1,383 @@
+"""
+Scraper de sessões de cinema em Brasília — ingresso.com
+=======================================================
+
+Módulo de coleta de dados para o projeto BSBora (Challenge 2).
+Compatível com Windows, macOS e Linux.
+
+O que faz:
+  1. Consulta a API pública de conteúdo da Ingresso.com para Brasília (cityId=12).
+  2. Coleta cinemas ativos, filmes em cartaz, datas, salas, horários e preços.
+  3. Gera arquivos locais portáteis (CSV com UTF-8-sig para Excel/Sheets e JSON para IA/Backend).
+  4. (Opcional) Sincroniza diretamente com o Supabase da equipe, se configurado no .env.
+
+Como executar (a partir de qualquer pasta):
+  python -m dados.scraper.ingresso_cinemas
+  ou
+  python dados/scraper/ingresso_cinemas.py
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import os
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+# Garante que a raiz do projeto esteja no sys.path mesmo se executado diretamente
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import httpx
+
+# Carregamento seguro do .env: tenta usar python-dotenv; se não estiver instalado,
+# faz o parsing nativo para que nenhum membro da equipe tenha erros de dependência.
+def _carregar_env(caminho_env: Path) -> None:
+    if not caminho_env.is_file():
+        return
+    try:
+        from dotenv import load_dotenv  # type: ignore
+        load_dotenv(caminho_env)
+    except ImportError:
+        # Fallback nativo: lê chave=valor sem precisar de biblioteca externa
+        try:
+            with open(caminho_env, "r", encoding="utf-8") as f:
+                for linha in f:
+                    linha = linha.strip()
+                    if linha and not linha.startswith("#") and "=" in linha:
+                        chave, _, valor = linha.partition("=")
+                        chave = chave.strip()
+                        valor = valor.strip().strip("'\"")
+                        if chave and chave not in os.environ:
+                            os.environ[chave] = valor
+        except Exception:
+            pass
+
+_carregar_env(ROOT / "backend" / ".env")
+
+# Configuração de encoding segura para terminais de qualquer SO (Windows/Mac/Linux)
+if sys.stdout and hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+
+# ── Constantes e Configurações ────────────────────────────────────────────
+
+API_BASE = "https://api-content.ingresso.com/v0"
+PARTNERSHIP = "city"          # Identificador de canal público da Ingresso.com
+BRASILIA_CITY_ID = "12"       # ID estável de Brasília na base da Ingresso.com
+
+TIMEOUT = 25                  # Segundos de timeout por requisição
+MAX_RETRIES = 2               # Tentativas adicionais em caso de falha de rede transitória
+
+OUTPUT_DIR = Path(__file__).resolve().parent
+CSV_PATH = OUTPUT_DIR / "sessoes_brasilia.csv"
+JSON_PATH = OUTPUT_DIR / "sessoes_brasilia.json"
+
+# Configurações do Supabase (lidas do backend/.env caso configuradas pela equipe)
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
+SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY", "")
+
+
+# ── Helpers de Rede ───────────────────────────────────────────────────────
+
+def _headers() -> dict[str, str]:
+    """Headers padrão de navegador para evitar bloqueios de CDN."""
+    return {
+        "Accept": "application/json",
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Referer": "https://www.ingresso.com/",
+        "Origin": "https://www.ingresso.com",
+    }
+
+
+def _requisicao_com_retry(client: httpx.Client, url: str, params: dict | None = None) -> dict | list:
+    """Executa requisição GET com tentativas automáticas em caso de erro transitório."""
+    ultimo_erro = None
+    for tentativa in range(1, MAX_RETRIES + 2):
+        try:
+            resp = client.get(url, params=params, headers=_headers(), timeout=TIMEOUT)
+            resp.raise_for_status()
+            return resp.json()
+        except (httpx.HTTPStatusError, httpx.RequestError) as err:
+            ultimo_erro = err
+            if tentativa <= MAX_RETRIES:
+                time.sleep(1.0 * tentativa)
+                continue
+    raise ultimo_erro  # type: ignore
+
+
+# ── Etapa 1: Listar cinemas de Brasília ──────────────────────────────────
+
+def listar_cinemas(client: httpx.Client) -> list[dict]:
+    """Retorna os cinemas ativos de Brasília cadastrados na plataforma."""
+    print(f"-> [1/4] Consultando cinemas de Brasilia (cityId={BRASILIA_CITY_ID})...")
+    url = f"{API_BASE}/theaters/city/{BRASILIA_CITY_ID}"
+    dados = _requisicao_com_retry(client, url, {"partnership": PARTNERSHIP})
+
+    if isinstance(dados, dict):
+        cinemas = dados.get("items", dados.get("theaters", []))
+    else:
+        cinemas = dados if isinstance(dados, list) else []
+
+    print(f"   ✓ {len(cinemas)} cinema(s) encontrado(s):")
+    for c in cinemas:
+        cid = c.get("id", "?")
+        cnome = c.get("name", "Desconhecido")
+        print(f"     • {cnome} (id={cid})")
+
+    return cinemas
+
+
+# ── Etapa 2: Obter programação por cinema ─────────────────────────────────
+
+def obter_sessoes_cinema(client: httpx.Client, theater_id: str, cinema_nome: str) -> list[dict]:
+    """Busca as sessões disponíveis para um cinema específico com tolerância a falhas."""
+    url = f"{API_BASE}/sessions/city/{BRASILIA_CITY_ID}/theater/{theater_id}"
+    try:
+        dados = _requisicao_com_retry(client, url, {"partnership": PARTNERSHIP})
+    except Exception as e:
+        print(f"   [AVISO] Nao foi possivel carregar sessoes de '{cinema_nome}' (id={theater_id}): {e}")
+        return []
+
+    if isinstance(dados, dict):
+        return dados.get("items", dados.get("sessions", []))
+    return dados if isinstance(dados, list) else []
+
+
+# ── Etapa 3: Normalizar e estruturar os dados ─────────────────────────────
+
+def extrair_sessoes(cinema: dict, dias: list[dict]) -> list[dict]:
+    """
+    Achata e normaliza o retorno em registros individuais de sessão.
+    
+    Campos gerados:
+      - cinema_nome: Nome fantasia do cinema
+      - cinema_endereco: Endereço completo formatado
+      - filme: Título do filme
+      - genero, duracao_min, classificacao: Metadados da obra
+      - data, dia_semana, horario: Momento da exibição
+      - sala, tipo_sessao: Especificações técnicas
+      - preco_inteira: Valor oficial retornado pela API (inteira + taxa conveniência online)
+      - preco_meia_estimado: Estimativa realista de meia-entrada (50%)
+      - coletado_em: Timestamp ISO da extração
+    """
+    cinema_nome = cinema.get("name", "").strip()
+    partes_end = [
+        cinema.get("address", "").strip(),
+        cinema.get("number", "").strip(),
+        cinema.get("addressComplement", "").strip(),
+        cinema.get("neighborhood", "").strip(),
+    ]
+    endereco_completo = ", ".join(p for p in partes_end if p)
+
+    registros: list[dict] = []
+    agora = datetime.now().isoformat(timespec="seconds")
+
+    for dia in dias:
+        data = dia.get("date", "")
+        dia_semana = dia.get("dayOfWeek", "")
+
+        for filme in dia.get("movies", []):
+            titulo = (filme.get("title") or filme.get("originalTitle") or "Titulo nao informado").strip()
+            generos = ", ".join(filme.get("genres", []))
+            duracao = str(filme.get("duration", "") or "").strip()
+            classificacao = str(filme.get("contentRating", "") or "").strip()
+
+            for sala in filme.get("rooms", []):
+                sala_nome = (sala.get("name") or "Sala").strip()
+
+                for sessao in sala.get("sessions", []):
+                    # Horário
+                    hora_str = sessao.get("time", "")
+                    if not hora_str:
+                        date_obj = sessao.get("date", {})
+                        if isinstance(date_obj, dict):
+                            local_date = date_obj.get("localDate", "")
+                            if local_date and "T" in local_date:
+                                hora_str = local_date.split("T")[1][:5]
+
+                    # Tipo de exibição (2D, 3D, IMAX, VIP, Dublado, Legendado)
+                    tipos = sessao.get("type", [])
+                    if isinstance(tipos, list):
+                        tipo_str = " | ".join(str(t) for t in tipos if t)
+                    else:
+                        tipo_str = str(tipos) if tipos else ""
+
+                    # Preços
+                    preco_raw = sessao.get("price")
+                    preco_inteira = float(preco_raw) if preco_raw is not None else None
+                    preco_meia = round(preco_inteira / 2.0, 2) if preco_inteira else None
+
+                    registro = {
+                        "cinema_nome": cinema_nome,
+                        "cinema_endereco": endereco_completo,
+                        "filme": titulo,
+                        "genero": generos,
+                        "duracao_min": duracao,
+                        "classificacao": classificacao,
+                        "data": data,
+                        "dia_semana": dia_semana,
+                        "horario": hora_str,
+                        "sala": sala_nome,
+                        "tipo_sessao": tipo_str,
+                        "preco_inteira": preco_inteira,
+                        "preco_meia_estimado": preco_meia,
+                        "coletado_em": agora,
+                    }
+                    registros.append(registro)
+
+    return registros
+
+
+# ── Etapa 4: Exportação Local (CSV e JSON) ────────────────────────────────
+
+COLUNAS = [
+    "cinema_nome", "cinema_endereco", "filme", "genero", "duracao_min",
+    "classificacao", "data", "dia_semana", "horario", "sala",
+    "tipo_sessao", "preco_inteira", "preco_meia_estimado", "coletado_em",
+]
+
+
+def salvar_csv(registros: list[dict]) -> None:
+    """
+    Salva em CSV usando encoding 'utf-8-sig'.
+    Isso garante que acentos e cedilhas funcionem perfeitamente no Excel do Windows,
+    no Google Planilhas, no LibreOffice e no Numbers do macOS.
+    """
+    CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(CSV_PATH, "w", newline="", encoding="utf-8-sig") as f:
+        writer = csv.DictWriter(f, fieldnames=COLUNAS)
+        writer.writeheader()
+        writer.writerows(registros)
+    print(f"   ✓ CSV gerado com sucesso: {CSV_PATH.name} ({len(registros)} linhas)")
+
+
+def salvar_json(registros: list[dict]) -> None:
+    """Salva a lista completa estruturada em JSON (UTF-8)."""
+    JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(JSON_PATH, "w", encoding="utf-8") as f:
+        json.dump(registros, f, ensure_ascii=False, indent=2)
+    print(f"   ✓ JSON gerado com sucesso: {JSON_PATH.name}")
+
+
+# ── Etapa 5 (Opcional): Sincronização com Supabase ─────────────────────────
+
+def enviar_supabase(registros: list[dict]) -> None:
+    """
+    Se configurado o .env com SUPABASE_SERVICE_KEY, envia as sessões
+    diretamente para a tabela 'sessoes_cinema' no Supabase.
+    """
+    if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
+        print("   ℹ Supabase nao configurado (.env sem SUPABASE_SERVICE_KEY).")
+        print("     Os dados foram salvos normalmente em CSV e JSON.")
+        return
+
+    registros_db = []
+    for r in registros:
+        registros_db.append({
+            "cinema_nome": r["cinema_nome"],
+            "cinema_endereco": r["cinema_endereco"],
+            "filme": r["filme"],
+            "genero": r["genero"] or None,
+            "duracao_min": int(r["duracao_min"]) if r["duracao_min"] and r["duracao_min"].isdigit() else None,
+            "classificacao": r["classificacao"] or None,
+            "data": r["data"],
+            "dia_semana": r["dia_semana"] or None,
+            "horario": r["horario"],
+            "sala": r["sala"] or None,
+            "tipo_sessao": r["tipo_sessao"] or None,
+            "preco_inteira": r["preco_inteira"],
+            "preco_meia_estimado": r["preco_meia_estimado"],
+        })
+
+    print(f"-> [4/4] Enviando {len(registros_db)} registros para o Supabase...")
+    url = f"{SUPABASE_URL}/rest/v1/sessoes_cinema"
+    headers = {
+        "apikey": SUPABASE_SERVICE_KEY,
+        "Authorization": f"Bearer {SUPABASE_SERVICE_KEY}",
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates",  # Upsert idempotente
+    }
+
+    BATCH = 100
+    with httpx.Client(timeout=30) as client:
+        for i in range(0, len(registros_db), BATCH):
+            lote = registros_db[i : i + BATCH]
+            try:
+                resp = client.post(url, json=lote, headers=headers)
+                resp.raise_for_status()
+            except Exception as e:
+                print(f"   [ERRO] Falha ao enviar lote {i // BATCH + 1} para o Supabase: {e}")
+                return
+
+    print("   ✓ Sincronizacao com Supabase concluida com sucesso!")
+
+
+# ── Fluxo Principal ───────────────────────────────────────────────────────
+
+def main() -> None:
+    print("=" * 65)
+    print("  BSBora | Coleta de Programacao de Cinemas (Ingresso.com)")
+    print(f"  Executado em: {datetime.now().strftime('%d/%m/%Y as %H:%M:%S')}")
+    print("=" * 65)
+
+    with httpx.Client(timeout=TIMEOUT, headers=_headers()) as client:
+        # 1) Listar cinemas de Brasília
+        cinemas = listar_cinemas(client)
+        if not cinemas:
+            print("\n[ERRO] Nenhum cinema retornado para Brasilia.")
+            sys.exit(1)
+
+        # 2) Coletar sessões de cada cinema
+        print(f"\n-> [2/4] Coletando programacao de cada cinema...")
+        todos_registros: list[dict] = []
+        for c in cinemas:
+            tid = str(c.get("id", ""))
+            nome = c.get("name", "Desconhecido")
+            print(f"   • Extraindo: {nome}...", end=" ", flush=True)
+
+            dias = obter_sessoes_cinema(client, tid, nome)
+            sessoes = extrair_sessoes(c, dias)
+            todos_registros.extend(sessoes)
+            print(f"({len(sessoes)} sessoes)")
+
+    if not todos_registros:
+        print("\n[AVISO] Nenhuma sessao foi encontrada no momento.")
+        sys.exit(0)
+
+    # 3) Salvar arquivos locais
+    print(f"\n-> [3/4] Exportando arquivos locais...")
+    salvar_csv(todos_registros)
+    salvar_json(todos_registros)
+
+    # 4) Sincronizar com banco (se ativado)
+    enviar_supabase(todos_registros)
+
+    # Resumo amigável
+    filmes_unicos = {r["filme"] for r in todos_registros}
+    cinemas_com_sessoes = {r["cinema_nome"] for r in todos_registros}
+
+    print("\n" + "-" * 65)
+    print("  RESUMO DA COLETA:")
+    print(f"  • Cinemas com sessões: {len(cinemas_com_sessoes)} de {len(cinemas)}")
+    print(f"  • Filmes diferentes em cartaz: {len(filmes_unicos)}")
+    print(f"  • Total de sessões catalogadas: {len(todos_registros)}")
+    print(f"  • Arquivos gerados na pasta: dados/scraper/")
+    print("-" * 65)
+    print("✓ Concluido com sucesso!\n")
+
+
+if __name__ == "__main__":
+    main()
