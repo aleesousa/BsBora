@@ -68,6 +68,75 @@ Alterar `OLLAMA_MODEL` no `backend/.env` para outro modelo instalado com suporte
 
 O [JSON Schema enviado em `format`](https://docs.ollama.com/capabilities/structured-outputs) orienta a estrutura. Limites extensos de strings são aplicados pelo Pydantic após a geração para evitar incompatibilidade de gramática no runtime local. Resposta incompleta, JSON inválido ou roteiro inconsistente geram erro explícito; não há resposta simulada automática para substituir o LLM.
 
+## Embeddings locais — primeiro passo
+
+O projeto usa **`embeddinggemma:300m` como candidato inicial de embeddings**, separado de `OLLAMA_MODEL`, que continua sendo o modelo de conversa. A qualidade da recuperação em português ainda será avaliada com o catálogo. Segundo a [página do modelo no Ollama](https://ollama.com/library/embeddinggemma), o download ocupa aproximadamente 622 MB e exige Ollama 0.11.10 ou posterior.
+
+Com o Ollama em execução, instalar uma vez:
+
+```sh
+ollama pull embeddinggemma:300m
+ollama show embeddinggemma:300m
+```
+
+Adicionar ao `backend/.env` existente (também disponível no `.env.example`):
+
+```dotenv
+OLLAMA_EMBEDDING_MODEL=embeddinggemma:300m
+OLLAMA_EMBEDDING_DIMENSIONS=768
+OLLAMA_EMBEDDING_TIMEOUT_SECONDS=120
+```
+
+Esses são os padrões mesmo quando as variáveis não estão preenchidas. O modelo compartilha `OLLAMA_URL` com o chat. `OLLAMA_EMBEDDING_DIMENSIONS` valida o tamanho retornado; não solicita redução da dimensão ao Ollama. Ao trocar o modelo, conferir a dimensão nativa e ajustar esse valor.
+
+Na raiz, com o ambiente Python ativado, verificar a integração sem acessar o Supabase ou o Qwen:
+
+```sh
+python -m backend.embeddings
+```
+
+O comando gera vetores para dois textos sintéticos em português e imprime `status`, `model`, `dimensions`, `vectors` e `norms`. O resultado esperado é `status: "ok"`, dois vetores e dimensão 768; `norms` mostra o comprimento de cada vetor. Falhas retornam código de saída 1 e uma mensagem no terminal.
+
+O cliente reutilizável em `backend/embeddings.py` usa a [API `/api/embed`](https://docs.ollama.com/api/embed), aceita lotes e preserva a ordem dos textos. Envia `truncate: false` para recusar entradas que excedam o contexto do modelo. Valida quantidade, dimensão e valores finitos, rejeita vetores nulos e informa erros de conexão, timeout, modelo ausente ou resposta inválida.
+
+Esta verificação confirma somente a geração local de vetores. A exportação de documentos está descrita abaixo. A avaliação sistemática da qualidade da busca continua pendente.
+
+Em 05/11/2026, o modelo foi instalado nesta máquina e o comando real retornou `status: "ok"`, dois vetores de 768 dimensões e normas 1,0. Os 56 testes do backend passaram, incluindo os casos de embeddings e os testes existentes do chat.
+
+## Documentos de busca — segundo passo
+
+`backend/search_documents.py` transforma cada passeio publicado em um documento, usando os campos compartilhados por `passeios` e `passeios_catalogo`. Na raiz do projeto:
+
+```sh
+.venv/bin/python -m backend.search_documents
+```
+
+O comando lê a fonte e a tabela de `backend/.env` e grava `dados/busca/documentos.json`. A leitura do Supabase usa a chave pública já configurada e consulta somente publicados, ordenados por código, com [paginação por limite e deslocamento](https://docs.postgrest.org/en/stable/references/api/pagination_count.html#query-parameters) até receber uma página vazia. O deslocamento avança pela quantidade efetivamente recebida, mesmo quando o servidor reduz o tamanho das páginas. A exportação pode incluir mais de 200 passeios. O chat permanece com a recuperação textual sobre até 200 registros nesta etapa.
+
+Cada documento contém:
+
+- `document_id`: identidade estável por fonte, tabela e código, como `supabase:passeios:BSB-001`.
+- `title` e `content`: nome e texto em português com descrição, categoria, região, endereço, ambiente, adequação infantil, acessibilidade, horários, preços, regras e duração.
+- `metadata`: os campos originais validados do passeio, inclusive `codigo`, `fonte_url`, `verificado_em` e `publicado`; os preços são serializados como strings decimais e ausências como `null`.
+- `processing_version`: `passeio-documento-v1`, identificando o formato de transformação.
+- `content_hash`: SHA-256 de uma representação JSON canônica da identidade, versão, texto e metadados. Alterações na fonte ou data de verificação também mudam o hash, mesmo que o texto de busca seja igual.
+
+O texto normaliza espaços e preserva acentos e conteúdo completo, sem abreviações. Campos ausentes aparecem como não informados. `adequado_criancas` distingue `true`, `false` e `null`; preços desconhecidos não viram zero nem gratuidade. Faixas de preço invertidas, durações inválidas e códigos duplicados impedem a exportação.
+
+O arquivo contém `document_count` e a lista `documents`, com ordem determinística por código e sem timestamps de execução. A mesma base e versão produzem o mesmo arquivo. Se o catálogo estiver vazio, o resultado registra zero documentos. Falhas de leitura ou validação retornam código de saída 1 e preservam a exportação anterior; a gravação só substitui o arquivo depois de preparar a coleção completa. O arquivo padrão é ignorado pelo Git e deve ser regenerado quando o catálogo mudar.
+
+Para testar com os seis exemplos fictícios, sem acessar serviços, escolher explicitamente o modo de demonstração e um arquivo separado:
+
+```sh
+.venv/bin/python -m backend.search_documents --source demo --output /tmp/bsbora-documentos-demo.json
+```
+
+Esses documentos usam `demo:catalogo-demo:<codigo>` e incluem a identificação de demonstração no texto. `--source supabase` força a leitura real somente nesta execução, sem editar o `.env`. `--output` permite escolher outro destino, relativo ao diretório de execução.
+
+Esta etapa gera somente documentos locais. Não chama o Ollama, não grava no Supabase e não modifica a recuperação do chat. Um documento longo é preservado integralmente: a compatibilidade com o contexto do modelo será conferida na geração dos vetores com truncamento desativado. A exportação é uma leitura paginada, sem transação de snapshot; se a curadoria mudar registros durante a leitura, regenerar antes da indexação.
+
+Em 05/11/2026, a exportação real de `supabase/passeios` gerou 10 documentos em `dados/busca/documentos.json`. Foram conferidas a identidade dos registros e a preservação da fonte, data de verificação e adequação infantil desconhecida. Os 79 testes do backend passaram, incluindo paginação acima de 200 registros, campos ausentes, alterações de hash e preservação do arquivo anterior em caso de falha.
+
 ## Contrato
 
 `POST /api/chat` recebe:
@@ -83,7 +152,7 @@ O roteiro é uma **sugestão**. Não altera a agenda, não faz reservas e não c
 
 ## Limites desta etapa
 
-- Recuperação textual em Python sobre até 200 registros publicados; até 12 candidatos chegam ao modelo. Ainda não há embeddings, `pgvector` ou busca semântica. Essa separação permite evoluir a recuperação depois.
+- Recuperação textual em Python sobre até 200 registros publicados; até 12 candidatos chegam ao modelo. Os documentos e o cliente de embeddings estão disponíveis para uso isolado; o chat ainda usa recuperação textual.
 - Datas e saldo vêm das escolhas locais do site. Não há autenticação ou persistência da conversa, nem comprovação de dados de perfil no servidor.
 - O custo considera **somente entradas**, pelo maior valor cadastrado para cada participante. Não confirma descontos infantis, transporte, alimentação ou extras. Preço ausente não vira gratuidade; impede inclusão no roteiro.
 - Dias e períodos livres são conferidos; o funcionamento real e o deslocamento entre locais ainda exigem confirmação. O texto conversacional e as justificativas ainda podem conter erros e precisam ser avaliados; validar o JSON não comprova todos os fatos gerados.
