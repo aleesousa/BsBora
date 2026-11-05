@@ -6,9 +6,11 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 import httpx
 
-from .assistant import AssistantError, reply
+from .assistant import reply
+from .errors import AssistantError
 from .config import ROOT, Settings
-from .contracts import ChatRequest, ChatResponse
+from .contracts import ChatRequest, ChatResponse, SearchRequest
+from .retrieval import SearchResult, search
 
 
 def create_app(settings: Settings | None = None, transport=None):
@@ -34,7 +36,13 @@ def create_app(settings: Settings | None = None, transport=None):
         # Configurado não significa conexão testada. Não carrega o modelo nem consulta o banco.
         return {"status": "configured" if settings.catalog_configured else "configuration_required",
                 "catalog_source": settings.catalog_source, "catalog_table": settings.catalog_table,
-                "model": settings.ollama_model, "provider": "ollama"}
+                "model": settings.ollama_model, "provider": "ollama",
+                "retrieval": "semantic" if settings.catalog_source == "supabase" else "demo_text",
+                "embedding_model": settings.ollama_embedding_model}
+
+    @app.post("/api/retrieve", response_model=SearchResult)
+    async def retrieve(body: SearchRequest):
+        return await search(body, settings, app.state.client)
 
     @app.post("/api/chat", response_model=ChatResponse)
     async def chat(body: ChatRequest):

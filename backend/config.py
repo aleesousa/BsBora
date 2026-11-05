@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import math
 import os
 from pathlib import Path
 import re
@@ -22,6 +23,8 @@ class Settings:
     ollama_embedding_model: str = "embeddinggemma:300m"
     ollama_embedding_dimensions: int = 768
     ollama_embedding_timeout_seconds: int = 120
+    retrieval_match_count: int = 3
+    retrieval_min_similarity: float = 0.5
 
     @classmethod
     def from_env(cls):
@@ -38,6 +41,8 @@ class Settings:
             ollama_embedding_model=os.getenv("OLLAMA_EMBEDDING_MODEL", "embeddinggemma:300m"),
             ollama_embedding_dimensions=int(os.getenv("OLLAMA_EMBEDDING_DIMENSIONS", "768")),
             ollama_embedding_timeout_seconds=int(os.getenv("OLLAMA_EMBEDDING_TIMEOUT_SECONDS", "120")),
+            retrieval_match_count=int(os.getenv("RETRIEVAL_MATCH_COUNT", "3")),
+            retrieval_min_similarity=float(os.getenv("RETRIEVAL_MIN_SIMILARITY", "0.5")),
         )
         settings.validate()
         return settings
@@ -62,6 +67,10 @@ class Settings:
             raise ValueError("OLLAMA_EMBEDDING_DIMENSIONS deve ser maior que zero.")
         if not 1 <= self.ollama_embedding_timeout_seconds <= 600:
             raise ValueError("OLLAMA_EMBEDDING_TIMEOUT_SECONDS deve estar entre 1 e 600.")
+        if not 1 <= self.retrieval_match_count <= 10:
+            raise ValueError("RETRIEVAL_MATCH_COUNT deve estar entre 1 e 10.")
+        if not math.isfinite(self.retrieval_min_similarity) or not -1 <= self.retrieval_min_similarity <= 1:
+            raise ValueError("RETRIEVAL_MIN_SIMILARITY deve estar entre -1 e 1.")
 
     @property
     def catalog_configured(self):

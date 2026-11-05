@@ -7,7 +7,10 @@ import httpx
 import pytest
 
 from backend.config import Settings
-from backend.contracts import today_local
+from backend.contracts import Tour, today_local
+from backend.embedding_profile import INPUT_VERSION, document_input
+from backend.search_documents import build_document
+import hashlib
 from backend.main import create_app
 
 DAY = today_local() + timedelta(days=1)
@@ -27,13 +30,33 @@ BODY = {
 }
 
 
-def client_for(tours=None, draft=None, ollama_status=200, catalog_status=200, capture=None, raw=None):
+def retrieval_payload(tours):
+    published = [Tour.model_validate(row) for row in tours if row.get("publicado")]
+    matches = []
+    for i, tour in enumerate(published[:SETTINGS.retrieval_match_count]):
+        document = build_document(tour, SETTINGS)
+        matches.append({**document.model_dump(exclude={"catalog_source"}), "similarity": 0.9 - i * 0.05,
+                        "embedding_model": "embeddinggemma:300m", "embedding_model_digest": "a" * 64,
+                        "embedding_dimensions": 768, "embedding_input_version": INPUT_VERSION,
+                        "embedding_input_hash": hashlib.sha256(document_input(document).encode()).hexdigest()})
+    return {"status": "ok" if published else "catalog_empty", "published_count": len(published),
+            "indexed_count": len(published), "matches": matches}
+
+
+def client_for(tours=None, draft=None, ollama_status=200, catalog_status=200, capture=None, raw=None, search_data=None):
     def handle(request):
         if request.url.host == "example.supabase.co":
-            assert request.url.params["publicado"] == "eq.true"
+            assert request.method == "POST"
+            assert request.url.path == "/rest/v1/rpc/buscar_passeios"
             assert request.headers["apikey"] == "sb_publishable_test"
             assert "authorization" not in request.headers
-            return httpx.Response(catalog_status, json=[TOUR] if tours is None else tours)
+            return httpx.Response(catalog_status, json=search_data if search_data is not None else
+                                  retrieval_payload([TOUR] if tours is None else tours))
+        if request.url.path == "/api/tags":
+            return httpx.Response(200, json={"models": [{"name": "embeddinggemma:300m", "digest": "a" * 64}]})
+        if request.url.path == "/api/embed":
+            assert "apikey" not in request.headers
+            return httpx.Response(200, json={"embeddings": [[1.0] + [0.0] * 767]})
         assert request.url == "http://127.0.0.1:11434/api/chat"
         payload = json.loads(request.content)
         assert payload["model"] == "qwen3:8b"
@@ -206,7 +229,11 @@ def test_ollama_timeout_e_conexao_recusada():
     for error, status in ((httpx.ReadTimeout("timeout"), 504), (httpx.ConnectError("offline"), 503)):
         def handle(request):
             if request.url.host == "example.supabase.co":
-                return httpx.Response(200, json=[TOUR])
+                return httpx.Response(200, json=retrieval_payload([TOUR]))
+            if request.url.path == "/api/tags":
+                return httpx.Response(200, json={"models": [{"name": "embeddinggemma:300m", "digest": "a" * 64}]})
+            if request.url.path == "/api/embed":
+                return httpx.Response(200, json={"embeddings": [[1.0] + [0.0] * 767]})
             raise error
         with TestClient(create_app(SETTINGS, httpx.MockTransport(handle))) as client:
             assert client.post("/api/chat", json=BODY).status_code == status

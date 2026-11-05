@@ -3,11 +3,11 @@
 Primeira base de conversa com **Ollama**, usando **`qwen3:8b` como modelo inicial configurável**. A API Python/FastAPI consulta o catálogo, envia informações ao modelo local e retorna uma resposta com roteiro estruturado. Não exige chave de OpenAI ou outro provedor de LLM na nuvem.
 
 ```text
-Site / chat → FastAPI → Supabase (somente passeios publicados)
+Site / chat → FastAPI → Embedding da pergunta no Ollama
                  ↓
-          Ollama / qwen3:8b
+       Supabase / busca por cosseno → Até 3 evidências
                  ↓
-       Validação do roteiro → Site
+          Ollama / qwen3:8b → Validação do roteiro → Site
 ```
 
 O modelo conversa, esclarece preferências e propõe as etapas. O backend confere códigos dos passeios, dias livres, períodos ocupados, adequação infantil confirmada, repetição de passeios e soma das entradas em centavos. Nome, endereço, preço, fonte e data do registro retornam do catálogo, preenchidos por código, sem depender do texto gerado.
@@ -99,7 +99,7 @@ O comando gera vetores para dois textos sintéticos em português e imprime `sta
 
 O cliente reutilizável em `backend/embeddings.py` usa a [API `/api/embed`](https://docs.ollama.com/api/embed), aceita lotes e preserva a ordem dos textos. Envia `truncate: false` para recusar entradas que excedam o contexto do modelo. Valida quantidade, dimensão e valores finitos, rejeita vetores nulos e informa erros de conexão, timeout, modelo ausente ou resposta inválida.
 
-Esta verificação confirma somente a geração local de vetores. A exportação de documentos está descrita abaixo. A avaliação sistemática da qualidade da busca continua pendente.
+Esta verificação confirma somente a geração local de vetores. A exportação, a indexação e a recuperação estão descritas abaixo. A avaliação sistemática da qualidade da busca continua pendente.
 
 Em 05/11/2026, o modelo foi instalado nesta máquina e o comando real retornou `status: "ok"`, dois vetores de 768 dimensões e normas 1,0. Os 56 testes do backend passaram, incluindo os casos de embeddings e os testes existentes do chat.
 
@@ -111,7 +111,7 @@ Em 05/11/2026, o modelo foi instalado nesta máquina e o comando real retornou `
 .venv/bin/python -m backend.search_documents
 ```
 
-O comando lê a fonte e a tabela de `backend/.env` e grava `dados/busca/documentos.json`. A leitura do Supabase usa a chave pública já configurada e consulta somente publicados, ordenados por código, com [paginação por limite e deslocamento](https://docs.postgrest.org/en/stable/references/api/pagination_count.html#query-parameters) até receber uma página vazia. O deslocamento avança pela quantidade efetivamente recebida, mesmo quando o servidor reduz o tamanho das páginas. A exportação pode incluir mais de 200 passeios. O chat permanece com a recuperação textual sobre até 200 registros nesta etapa.
+O comando lê a fonte e a tabela de `backend/.env` e grava `dados/busca/documentos.json`. A leitura do Supabase usa a chave pública já configurada e consulta somente publicados, ordenados por código, com [paginação por limite e deslocamento](https://docs.postgrest.org/en/stable/references/api/pagination_count.html#query-parameters) até receber uma página vazia. O deslocamento avança pela quantidade efetivamente recebida, mesmo quando o servidor reduz o tamanho das páginas. A exportação pode incluir mais de 200 passeios. O chat Supabase consulta o índice diretamente, sem carregar essa coleção completa.
 
 Cada documento contém:
 
@@ -137,6 +137,78 @@ Esta etapa gera somente documentos locais. Não chama o Ollama, não grava no Su
 
 Em 05/11/2026, a exportação real de `supabase/passeios` gerou 10 documentos em `dados/busca/documentos.json`. Foram conferidas a identidade dos registros e a preservação da fonte, data de verificação e adequação infantil desconhecida. Os 79 testes do backend passaram, incluindo paginação acima de 200 registros, campos ausentes, alterações de hash e preservação do arquivo anterior em caso de falha.
 
+## Gerar e armazenar vetores — terceiro passo
+
+`backend/index_catalog.py` consulta novamente os passeios publicados, transforma os documentos e gera embeddings locais em lotes. Ele usa `embeddinggemma:300m`, 768 dimensões e o formato `title: <nome> | text: <documento>`, recomendado na [documentação do modelo](https://huggingface.co/google/embeddinggemma-300m#prompt-instructions). A versão `embeddinggemma-retrieval-v1` também define o prefixo de consulta `task: search result | query: <pergunta>`, disponível para a próxima etapa em `query_input`.
+
+Antes da primeira gravação, aplicar **somente** a [migração do índice](../supabase/migrations/20261105000100_criar_indice_passeios.sql) no SQL Editor do mesmo projeto do catálogo. Ela cria `public.passeios_busca`, habilita `vector` e instala a função de sincronização. Não executar todas as migrações antigas sobre um projeto já configurado.
+
+Configurar no `backend/.env` uma [chave Secret do Supabase](https://supabase.com/docs/guides/api/api-keys), obtida nas configurações de API do projeto:
+
+```dotenv
+SUPABASE_SECRET_KEY=sb_secret_SUBSTITUIR
+```
+
+A chave é lida somente pelo comando de indexação e enviada no cabeçalho `apikey` das operações do índice. Não vai ao navegador, Ollama, documentos, arquivos SQL ou relatórios. A leitura do catálogo continua usando a chave pública. Esta versão aceita chaves `sb_secret_...`; não aceita a chave pública para escrita.
+
+Com a migração aplicada e o Ollama em execução:
+
+```sh
+.venv/bin/python -m backend.index_catalog
+```
+
+O comando compara hash, versão do documento, hash do texto enviado, versão dos prefixos, nome e digest do modelo. Reaproveita vetores válidos e gera somente os que mudaram; o digest vem de `/api/tags` e é conferido novamente após a geração para evitar misturar versões do modelo. `--batch-size` ajusta o lote entre 1 e 32 documentos, com padrão 8. A dimensão é validada e o truncamento permanece desativado; erros de lote informam os códigos envolvidos.
+
+A coleção completa é enviada a `sincronizar_passeios_busca` em uma única transação. A função confere os metadados e a quantidade contra o catálogo publicado atual, atualiza os documentos alterados e remove entradas derivadas que saíram daquela tabela de origem. Uma falha reverte a sincronização inteira. Alterações e exclusões no catálogo invalidam imediatamente os vetores correspondentes por trigger. A migração instala os triggers nas tabelas existentes; se a outra tabela de catálogo for criada depois, reaplicar esta migração para instalar seu trigger.
+
+O resultado `status: "stored_and_verified"` só aparece depois de ler novamente o índice e conferir os hashes, o perfil e os valores dos vetores. A leitura admite as pequenas diferenças de precisão de `vector`, que armazena componentes de precisão simples. A tabela tem RLS e acesso restrito ao servidor; a função de recuperação pública será implementada separadamente.
+
+Para gerar e revisar os vetores antes da gravação, ou preparar tudo para aplicar pelo painel:
+
+```sh
+.venv/bin/python -m backend.index_catalog --prepare-only
+```
+
+Esse modo gera `dados/busca/vetores.json` e `dados/busca/aplicar_indice.sql`, sem escrever no Supabase nem precisar da chave de servidor. O JSON inclui os documentos, vetores e identificação do modelo; pode ser reaproveitado como cache em outra preparação. O SQL contém a migração e a sincronização dos vetores e pode ser executado inteiro no SQL Editor do projeto configurado. Ele representa o catálogo no momento da geração: se a base mudar, gerar novamente. A estrutura e a sincronização usam transações separadas; se a importação falhar, a estrutura poderá existir e os dados da importação serão revertidos.
+
+Os dois arquivos são ignorados pelo Git. Os parâmetros `--vectors` e `--sql` permitem outros caminhos, relativos ao diretório de execução. Este comando não usa os exemplos fictícios, não muda os passeios do catálogo e não conecta a recuperação vetorial ao Qwen.
+
+Em 05/11/2026, a preparação real gerou os 10 vetores de 768 dimensões com norma 1,0. O SQL completo foi executado em PostgreSQL 16.2 com pgvector 0.6.2 temporário: armazenou os 10 vetores e passou pelo [script de validação do índice](../supabase/tests/verificar_indice.sql). Também foram conferidos o isolamento entre as duas tabelas de origem, catálogo vazio e invalidação por exclusão. Os 99 testes do backend passaram.
+
+Após a aplicação do SQL no Supabase remoto, o comando real retornou `status: "stored_and_verified"`, com `stored: 10`, `written: 0`, `removed: 0`, `generated: 0` e `reused: 10`. A leitura após a sincronização confirmou os hashes, o perfil e os valores dos 10 vetores armazenados; a execução reaproveitou todos os vetores e não regravou documentos idênticos.
+
+## Recuperação vetorial e chat — quarto passo
+
+Aplicar a [migração 20261105000200](../supabase/migrations/20261105000200_buscar_passeios.sql) após a migração do índice. Ela adiciona `buscar_passeios`, acessível com a chave pública. A tabela de vetores e a sincronização continuam restritas ao servidor. A busca usa [similaridade de cosseno](https://github.com/pgvector/pgvector#querying), com consulta e documentos do mesmo modelo, digest, dimensão e versões de processamento.
+
+O backend em `backend/retrieval.py` gera o vetor da pergunta e consulta a função do Supabase. A resposta contém somente documentos publicados e compatíveis com os dados atuais do catálogo. A função confere publicação, metadados, perfil e cobertura do índice em um único snapshot; o backend também confere a identidade, texto, hash, perfil, pontuações, ordem e duplicatas antes de usar as evidências.
+
+Os parâmetros no `.env` são:
+
+```dotenv
+RETRIEVAL_MATCH_COUNT=3
+RETRIEVAL_MIN_SIMILARITY=0.5
+```
+
+O limite aceita 1 a 10 resultados. O limiar aceita valores finitos entre -1 e 1 e se aplica à similaridade de cosseno; não é uma probabilidade de acerto. **0,5 é um parâmetro inicial, ainda sem calibração no conjunto de avaliação.**
+
+Por padrão, a consulta usa somente a pergunta atual. Para referências explícitas como “esse passeio” ou continuações curtas como “E o endereço?”, acrescenta até 300 caracteres da última pergunta do usuário. Não junta todo o histórico nem inclui respostas do assistente na consulta. Essa regra é uma heurística e ainda exige avaliação com mudanças de assunto e referências ambíguas. As preferências do perfil continuam disponíveis para a conversa e para as validações do roteiro, sem alterar a ordenação por similaridade.
+
+Para inspecionar a recuperação sem chamar o Qwen:
+
+```sh
+.venv/bin/python -m backend.retrieval "Quero visitar a Catedral Metropolitana de Brasília"
+.venv/bin/python -m backend.retrieval "Quero um passeio ao ar livre" --min-similarity 0.4 --match-count 3
+```
+
+O resultado JSON inclui pergunta efetiva, modelo/digest, versões, parâmetros, contagens, tempo, documentos, fontes e pontuações. Também existe `POST /api/retrieve`, com `{"message":"Quero visitar a Catedral","history":[]}`; a tabela e a fonte vêm da configuração do backend. A inspeção não usa a chave Secret, não gera respostas com o Qwen e não altera o banco.
+
+`POST /api/chat` agora usa essa mesma recuperação no modo Supabase e envia ao Qwen somente os passeios recuperados. Nenhum registro é acrescentado para completar o limite. Se não houver correspondência acima do limiar, retorna um pedido de esclarecimento com roteiro vazio, sem chamar o Qwen. Catálogo vazio tem resposta própria. Índice incompleto, desatualizado ou incompatível e falhas de infraestrutura geram erro explícito, sem retorno à busca textual nem aos exemplos fictícios.
+
+O modo `demo` continua explicitamente separado, com seus seis exemplos e recuperação textual local. Os módulos de catálogo, erros e formato dos embeddings foram separados para que indexação e recuperação compartilhem os mesmos contratos sem depender do chat. A integração vetorial com o Qwen foi ativada nesta etapa por solicitação do usuário; a avaliação sistemática prevista no passo 5 continua pendente.
+
+Em 05/11/2026, a migração foi aplicada no Supabase e a inspeção real recuperou apenas `PSS-002` para a pergunta sobre a Catedral (similaridade 0,6779) e apenas `PSS-007` para o Parque da Cidade (0,5281), com limiar 0,5. Uma pergunta sobre receita de bolo retornou `no_match`. No teste HTTP completo, o Qwen respondeu ao endereço da Catedral a partir da evidência recuperada; a pergunta fora do domínio retornou roteiro vazio sem chamar o Qwen. O relatório local está em `dados/busca/verificacao_recuperacao.json`, ignorado pelo Git. Os 132 testes do backend e os testes SQL em PostgreSQL/pgvector passaram. São verificações de integração, sem substituir o conjunto de avaliação e a calibração do limiar.
+
 ## Contrato
 
 `POST /api/chat` recebe:
@@ -152,7 +224,7 @@ O roteiro é uma **sugestão**. Não altera a agenda, não faz reservas e não c
 
 ## Limites desta etapa
 
-- Recuperação textual em Python sobre até 200 registros publicados; até 12 candidatos chegam ao modelo. Os documentos e o cliente de embeddings estão disponíveis para uso isolado; o chat ainda usa recuperação textual.
+- Recuperação por cosseno no Supabase, com até três evidências por padrão e limiar inicial de 0,5. O conjunto de avaliação e a calibração do limiar ainda precisam ser concluídos. O modo de demonstração usa recuperação textual sobre os seis exemplos fictícios.
 - Datas e saldo vêm das escolhas locais do site. Não há autenticação ou persistência da conversa, nem comprovação de dados de perfil no servidor.
 - O custo considera **somente entradas**, pelo maior valor cadastrado para cada participante. Não confirma descontos infantis, transporte, alimentação ou extras. Preço ausente não vira gratuidade; impede inclusão no roteiro.
 - Dias e períodos livres são conferidos; o funcionamento real e o deslocamento entre locais ainda exigem confirmação. O texto conversacional e as justificativas ainda podem conter erros e precisam ser avaliados; validar o JSON não comprova todos os fatos gerados.
@@ -167,6 +239,8 @@ node --test web/tests/*.test.mjs
 ```
 
 Os testes automatizados usam serviços simulados e verificam o contrato HTTP, histórico, leitura de publicados, erros do Supabase/Ollama, preços desconhecidos, orçamento acumulado, datas, conflitos, crianças, fonte/tabela divergentes e tratamento no frontend. Não exigem baixar ou carregar um modelo. O teste com o modelo real deve ser feito separadamente no chat; o tempo de resposta varia por máquina.
+
+Os testes de embeddings também usam Ollama simulado e conferem envio em lote, configuração independente do chat, recusa de truncamento e falhas de infraestrutura ou vetores inválidos. A verificação com o modelo real é executada separadamente por `python -m backend.embeddings`.
 
 Nesta implementação, `qwen3:8b` foi exercitado no Ollama local com o catálogo fictício: uma primeira resposta pediu a escolha do local e a continuação retornou uma etapa válida para o dia livre, com fonte e entrada preenchidas pelo backend. As duas respostas levaram aproximadamente 14 s e 11 s nesta máquina. Isso confirma a integração local, sem comprovar funcionamento com o catálogo remoto ou substituir a avaliação da qualidade das respostas. Não houve nova validação visual em navegador.
 

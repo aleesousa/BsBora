@@ -4,6 +4,8 @@ O arquivo [20261103000100_criar_catalogo_passeios.sql](migrations/20261103000100
 
 **Estado da validação em 03/11/2026:** a Data API respondeu HTTP 200 para `public.passeios`, com 10 registros publicados. A tabela `passeios_catalogo` respondeu HTTP 404; site e backend permanecem configurados para `passeios`. A adequação infantil dos 10 registros está sem preenchimento: eles podem ser consultados na conversa, mas precisam dessa confirmação para entrar em roteiros com crianças. Nenhuma estrutura ou dado do banco hospedado foi alterado nesta integração.
 
+**Índice validado em 05/11/2026:** a migração de armazenamento foi aplicada e `public.passeios_busca` contém os 10 vetores reais de 768 dimensões de `passeios`, gerados localmente pelo `embeddinggemma:300m`. A sincronização e a leitura posterior confirmaram os documentos, hashes, perfil do modelo e vetores; a repetição reaproveitou os 10 vetores sem regravar registros idênticos. A busca por similaridade ainda será implementada.
+
 O frontend agora aceita `catalogTable: 'passeios'` ou `'passeios_catalogo'` em `web/dist/config.mjs`. A segunda tabela corresponde à [migração do catálogo completo](migrations/20261103000300_criar_passeios_catalogo.sql). Configurar a mesma tabela em `SUPABASE_CATALOG_TABLE` na [API do assistente local](../backend/README.md); não há troca automática nem união das duas tabelas.
 
 O [guia da Semana 2](../documentos/semana-2/README.md) documenta os campos compartilhados pela planilha e pelo frontend.
@@ -82,7 +84,33 @@ Depois de aplicar a migração em um ambiente de desenvolvimento, executar [veri
 
 Uma execução bem-sucedida termina sem erros. Se ocorrer erro, executar `rollback;` na mesma sessão antes de tentar novamente.
 
-O armazenamento dos embeddings e a função de busca vetorial serão adicionados em uma próxima migração, depois da escolha do modelo e de sua dimensão. A tabela atual é a fonte de informações para essa etapa.
+## Armazenamento dos embeddings
+
+A [migração 20261105000100](migrations/20261105000100_criar_indice_passeios.sql) cria `public.passeios_busca`, com documentos, metadados e `extensions.vector(768)`. Ela é independente da migração de sessões de cinema e aceita como origem a tabela de catálogo configurada, `passeios` ou `passeios_catalogo`.
+
+Aplicar essa migração no SQL Editor de um projeto que já tenha a tabela de catálogo. Em seguida, configurar `SUPABASE_SECRET_KEY` somente no ambiente local do backend e executar:
+
+```sh
+.venv/bin/python -m backend.index_catalog
+```
+
+O [guia de indexação](../backend/README.md#gerar-e-armazenar-vetores--terceiro-passo) descreve geração local, cache, modelo/digest, reindexação e verificação após a gravação. Também é possível executar `--prepare-only` e aplicar `dados/busca/aplicar_indice.sql` no painel; esse arquivo reúne a migração e os vetores reais preparados, sem credenciais.
+
+A tabela de busca e sua função de sincronização só permitem acesso ao papel `service_role`; visitantes e usuários autenticados não têm acesso direto. A sincronização valida os registros contra o catálogo atual e é atômica por tabela de origem. Triggers removem imediatamente os documentos derivados quando um passeio é alterado, despublicado ou excluído. Uma execução seguinte recompõe os documentos publicados. O catálogo original permanece como fonte dos fatos.
+
+A migração de armazenamento não cria a consulta por similaridade nem índices aproximados. A consulta é adicionada separadamente pela migração descrita abaixo. Referência de armazenamento: [pgvector no Supabase](https://supabase.com/docs/guides/database/extensions/pgvector).
+
+O script [verificar_indice.sql](tests/verificar_indice.sql) valida gravação pelo papel de servidor, dimensão, repetição sem regravações, rejeição de duplicatas e metadados obsoletos, atomicidade e invalidação por despublicação. Executar em desenvolvimento após as migrações de `passeios` e do índice. Ele usa vetores fictícios temporários e termina com `rollback`, restaurando o estado anterior.
+
+## Recuperação por similaridade
+
+A [migração 20261105000200](migrations/20261105000200_buscar_passeios.sql) cria `public.buscar_passeios`. Ela aceita o vetor de consulta, tabela de origem, modelo/digest, versões do processamento e da entrada, limite e limiar. Retorna similaridade, documentos e metadados, sem expor os vetores. A função tem `search_path` vazio, tabela de origem limitada à lista permitida e leitura explícita de registros publicados; ela pode ser executada por `anon`, `authenticated` e `service_role`, sem liberar acesso direto à tabela de busca.
+
+A função confere os metadados contra o catálogo atual, filtra pelo perfil completo do índice e ordena por similaridade, com desempate por código. `catalog_empty` indica catálogo sem publicados; `index_not_ready` indica que a cobertura do índice para o perfil solicitado está incompleta ou desatualizada. `ok` com lista vazia indica ausência de correspondência no limiar escolhido. Essas situações não se substituem entre si.
+
+O [guia do backend](../backend/README.md#recuperação-vetorial-e-chat--quarto-passo) descreve a inspeção por CLI e HTTP e o uso no chat. O script [verificar_recuperacao.sql](tests/verificar_recuperacao.sql) verifica consulta pública, isolamento da tabela, dimensão, limiar de perfil, metadados obsoletos e catálogo vazio. Executar em desenvolvimento com `passeios` totalmente indexados; todas as alterações são revertidas no final.
+
+Em 05/11/2026, a migração de busca foi aplicada no projeto remoto e a função foi exercitada com a chave pública do backend. Perguntas sobre a Catedral e o Parque da Cidade recuperaram seus registros com fontes; uma pergunta fora do domínio retornou lista vazia. O chat passou a usar a recuperação vetorial. A avaliação sistemática de qualidade continua pendente.
 
 ## Tabela de sessões de cinema (`sessoes_cinema`)
 
