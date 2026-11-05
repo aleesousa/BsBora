@@ -53,6 +53,14 @@ Após aplicar o SQL, o catálogo começa vazio. Importar registros revisados pel
 
 Para demonstrar os seis exemplos, trocar `catalogSource` para `'demo'` em `dist/config.mjs`. Preferências, favoritos e planos continuam no navegador, separados entre o modo demo e cada projeto Supabase. Login e sincronização por usuário ainda não estão implementados.
 
+## Amostra de passeios
+
+A seção “Principais Passeios” mostra até seis opções por vibe. “Todos” reúne somente a soma dessas seleções: no máximo 36 passeios nas seis vibes atuais, ou menos quando não há seis opções. A navegação numérica percorre essa amostra em páginas de seis cards, com três colunas por duas linhas no desktop e adaptação em telas menores. O menu recolhido mantém as três colunas no desktop.
+
+Filtros, contagens e paginação são aplicados pela Data API. Consultas `HEAD` contam os publicados sem transferir registros; cada contagem é limitada a seis antes de calcular o total de “Todos”. Cada página transfere no máximo seis registros, inclusive ao cruzar vibes ou fontes. A ordem das fontes configuradas e a ordenação dentro de cada fonte definem quais registros entram na seleção. A configuração de fontes permanece independente desta alteração.
+
+Favoritos são consultados pelos códigos salvos. A restauração da agenda busca somente seus passeios, em lotes de até seis, para preservar o orçamento entre páginas e recargas. O filtro de região aceita digitação e oferece sugestões sem carregar todo o catálogo. A busca da LLM permanece no backend e continua consultando o catálogo publicado, independentemente da amostra da interface.
+
 ## Dados e limitações
 
 `dist/catalogo-demo.json` mantém os campos do catálogo SQL, com `publicado: false`. **Todos os seis locais são inventados**; preços, distâncias, regras de entrada e adequação infantil são cenários de demonstração. A data do registro representa a criação do exemplo, não uma verificação de visitação. Não importar estes dados no catálogo real. As fotos são ilustrativas e não representam os locais fictícios.
@@ -90,6 +98,8 @@ web/
 `dist/` contém os próprios arquivos-fonte estáticos servidos; não é necessário gerar ou instalar pacotes para executar. `.openai/hosting.json` preserva a identificação reservada no Sites. O protótipo ainda não foi publicado nesse serviço; o envio para a prévia privada depende de autorização.
 
 ## Validação
+
+Após integrar a `main` no PR da amostra por vibe, passaram 47 testes do frontend e 197 do backend, além da verificação de sintaxe dos dez módulos/scripts e `git diff --check`. No Chrome isolado, com as fontes reais de passeios e cinema, “Todos” reuniu 21 registros em quatro páginas, exatamente a união de até seis por vibe, transferindo no máximo seis registros por página. Foram conferidos cartões e detalhes de cinema, navegação para o chat, histórico, nova conversa e retorno ao catálogo. A grade manteve três colunas no desktop com o menu recolhido e não apresentou rolagem horizontal entre 320 e 1440 px nem erros de JavaScript. A inferência do Ollama não foi revalidada nesta integração.
 
 O chat com histórico passou em 47 testes do frontend. No Chrome isolado, com catálogo de demonstração e API simulados somente para o teste, foram conferidos criação e retomada de conversas, persistência após recarga, referências de cinema, contexto isolado por conversa, respostas simultâneas e tardias, navegação entre abas, teclado e armazenamento bloqueado. O chat ocupa toda a seção, sem o título “Bora encontrar seu rolê?”, com rolagem nas mensagens e histórico recolhível. Foram validadas larguras de 320 a 1920 px nos dois temas, sem rolagem horizontal, rolagem da página ou sobreposição do campo de envio com o menu. Esta alteração não revalidou a inferência real do Ollama.
 
