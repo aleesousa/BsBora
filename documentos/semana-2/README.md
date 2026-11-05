@@ -4,7 +4,11 @@
 
 **Foco:** base de conhecimento e recuperação. **Entregável da semana:** primeiro mecanismo RAG.
 
-O repositório já tem a estrutura SQL do catálogo, uma planilha modelo, exemplos fictícios e a consulta do frontend pela Data API do Supabase. O projeto e a chave pública estão configurados; falta aplicar a migração no banco hospedado, publicar os passeios revisados e implementar o RAG.
+O repositório já tem a estrutura SQL do catálogo, uma planilha modelo, exemplos fictícios, leitura de passeios publicados no Supabase e uma API de conversa com Ollama. A recuperação atual usa palavras em comum; a busca semântica e sua avaliação são o próximo incremento da entrega.
+
+A [decisão técnica sobre recuperação semântica local](decisao-rag-semantico-local.md) registra a proposta de embeddings pelo Ollama, armazenamento com `pgvector`, alternativas consideradas, etapas de implementação e critérios de validação.
+
+O documento também está disponível em [PDF](decisao-rag-semantico-local.pdf).
 
 ## Frentes de trabalho
 

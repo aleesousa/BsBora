@@ -249,6 +249,7 @@ Essas evoluções dependem de tempo, disponibilidade de dados e consentimento qu
 - [Plano resumido do aplicativo mobile](documentos/BSBora_Plano_Resumido_App_Mobile.pdf): estudo de uma possível evolução futura (backup); seu cronograma e suas entregas não representam o escopo atual.
 - [Semana 1 — Definições do projeto](documentos/semana-1/README.md): problema, requisitos, stakeholders, riscos e métricas.
 - [Semana 2 — Catálogo e primeiro RAG](documentos/semana-2/README.md): divisão do trabalho e campos compartilhados pela planilha e pelo frontend.
+- [Decisão técnica — Recuperação semântica local](documentos/semana-2/decisao-rag-semantico-local.md) ([PDF](documentos/semana-2/decisao-rag-semantico-local.pdf)): modelo de embeddings candidato, arquitetura, alternativas e critérios de validação do primeiro RAG.
 - [Banco inicial — Supabase](supabase/README.md): aplicação da estrutura SQL, importação do catálogo e consulta dos passeios publicados.
 - [Assistente local — FastAPI e Ollama](backend/README.md): configuração, conversa, roteiro, testes e limites da primeira integração com LLM.
 - [Riscos e medidas de mitigação](documentos/semana-1/3-riscos.md)
