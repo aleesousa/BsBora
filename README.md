@@ -2,6 +2,8 @@
 
 **Seu rolê, seu tempo, seu bolso.**
 
+Para instalar e executar o projeto, siga o [passo a passo de execução local](COMO_RODAR.md).
+
 ## O que é o BSBora, em poucas palavras
 
 O BSBora é um **site** que ajuda moradores do Distrito Federal a planejar os passeios do mês:

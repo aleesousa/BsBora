@@ -1,7 +1,9 @@
 import { CATEGORIES, REGIONS, TRANSPORTS, DEFAULT_PROFILE, money, dateKey, formatDate, estimateTrip, summarize, validatePlanItem, normalizeState } from './model.mjs';
 import config from './config.mjs';
 import { loadCatalog, loadPlannedTrips } from './catalog.mjs?v=20261105-vibe-sample-2';
-import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs';
+import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261105-chat-history-1';
+import { createConversationStore, conversationTitle, conversationContext } from './conversations.mjs';
+import { renderCinemaReferences } from './cinema-references.mjs';
 
 const ICONS = {
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -54,9 +56,13 @@ const today = dateKey(new Date());
 let trips = [], state, view = 'explorar', category = '', selectedTrip = null, calendarDate = new Date();
 let storageAvailable = true, toastTimer;
 let catalogStatus = 'loading';
-let assistantBusy = false;
 let catalogPage = 1, catalogRequest = 0, catalogResult, catalogQueryKey, searchTimer;
-const chatHistory = [];
+const compactChat = window.matchMedia('(max-width: 700px)');
+const pendingReplies = new Map();
+const conversationStore = createConversationStore(config, { onUnavailable: () => {
+  $('#chat-history > p').textContent = 'Disponíveis nesta sessão. Não foi possível salvar neste navegador.';
+  toast('O navegador não permitiu salvar as conversas. O histórico ficará disponível apenas nesta sessão.');
+} });
 const usesLocalAssistant = config.assistantMode === 'local';
 document.querySelectorAll('[data-icon]').forEach(el => {
   if (el.classList.contains('brand-symbol') || el.classList.contains('assistant-icon')) {
@@ -81,14 +87,14 @@ function emptyState(title, description, action = 'clear-filters', label = 'Limpa
 
 async function start() {
   if (usesLocalAssistant) {
-    $('#assistant-dialog > p').textContent = 'Converse com a IA local sobre o catálogo e peça um roteiro para seus dias livres. Confira as fontes antes de sair.';
-    $('#help-storage').textContent = 'O chat usa uma IA executada localmente. Preferências e agenda ficam neste navegador; o histórico da conversa dura apenas nesta sessão. O catálogo pode vir do Supabase. Transporte e distâncias continuam simulados.';
+    $('#assistant-description').textContent = 'Converse com a IA local sobre o catálogo e peça um roteiro para seus dias livres. Confira as fontes antes de sair.';
+    $('#help-storage').textContent = 'O chat usa uma IA executada localmente. Preferências, agenda e histórico de conversas ficam salvos neste navegador quando o armazenamento está disponível. O catálogo pode vir do Supabase. Transporte e distâncias continuam simulados.';
   }
   $('#cards').setAttribute('aria-busy', 'true');
   $('#cards').innerHTML = '<p role="status">Carregando passeios…</p>';
   if (!isDemo) {
     $('.catalog-note').innerHTML = `${icon('info')} Catálogo publicado pela equipe. Fotos ilustrativas; transporte e distâncias continuam sendo simulações. Confira a fonte e a data de verificação nos detalhes.`;
-    if (!usesLocalAssistant) $('#assistant-dialog > p').textContent = 'Sugestões por regras do catálogo publicado.';
+    if (!usesLocalAssistant) $('#assistant-description').textContent = 'Sugestões por regras do catálogo publicado.';
     $('#help-catalog').textContent = 'O catálogo carrega os passeios publicados pela equipe no Supabase. Fotos ilustrativas; transporte e distâncias são simulações. Confira as fontes e datas nos detalhes de cada passeio.';
     if (!usesLocalAssistant) $('#help-storage').textContent = 'As escolhas são guardadas somente neste navegador, quando o armazenamento está disponível. O catálogo vem do Supabase; login e sincronização da agenda ainda não foram implementados. Rotas reais e previsão do tempo serão próximas etapas.';
   }
@@ -159,7 +165,7 @@ function renderPagination(result) {
     + button(result.page + 1, 'Próxima página', icon('chevron-right'), result.page === result.pageCount);
 }
 async function renderCards(focusPage = false) {
-  if (!state || view === 'meu-mes') return;
+  if (!state || view === 'chat' || view === 'meu-mes') return;
   const requestId = ++catalogRequest, query = catalogQuery(), key = JSON.stringify(query);
   $('#cards').setAttribute('aria-busy', 'true');
   $('#cards').removeAttribute('role');
@@ -251,19 +257,27 @@ function renderPlan() {
 function route() {
   const previousView = view;
   const hash = location.hash.slice(1);
-  view = ['explorar', 'meu-mes', 'favoritos'].includes(hash) ? hash : 'explorar';
+  view = ['explorar', 'meu-mes', 'favoritos', 'chat'].includes(hash) ? hash : 'explorar';
   if (view !== previousView) { catalogPage = 1; catalogRequest++; }
   document.querySelectorAll('[data-nav]').forEach(link => {
     link.classList.toggle('active', link.dataset.nav === view);
     if (link.dataset.nav === view) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
   });
   $('#explore-content').hidden = view !== 'explorar';
+  $('#main').dataset.view = view;
+  $('#chat-screen').hidden = view !== 'chat';
+  $('.content-layout').hidden = view === 'chat';
   $('#catalog-section').hidden = view === 'meu-mes';
   $('#month-section').hidden = view !== 'meu-mes';
-  $('#page-title').textContent = { explorar: 'Bora fazer algo diferente?', favoritos: 'A vontade de ir fica guardada.', 'meu-mes': 'Seu tempo livre merece um plano.' }[view];
-  $('#page-description').textContent = { explorar:'Seu próximo rolê pode estar mais perto do que você imagina.', favoritos:'Seus lugares favoritos, prontos para virar boas histórias.', 'meu-mes':'Dias livres, boas escolhas e o orçamento sob controle.' }[view];
+  $('#page-title').textContent = { explorar: 'Bora fazer algo diferente?', favoritos: 'A vontade de ir fica guardada.', 'meu-mes': 'Seu tempo livre merece um plano.', chat: 'Chat BSBora' }[view];
+  $('#page-description').textContent = { explorar:'Seu próximo rolê pode estar mais perto do que você imagina.', favoritos:'Seus lugares favoritos, prontos para virar boas histórias.', 'meu-mes':'Dias livres, boas escolhas e o orçamento sob controle.', chat:'Seu próximo rolê começa com uma conversa.' }[view];
   $('#section-title').textContent = view === 'favoritos' ? 'Seus próximos “bora?”' : 'Principais Passeios';
-  renderCards(); renderPlan();
+  if (view === 'chat') {
+    initializeConversation();
+    $('#chat-messages').scrollTop = $('#chat-messages').scrollHeight;
+    if (!document.querySelector('dialog[open]') && !(compactChat.matches && !$('#chat-history').hidden)) $('#chat-input').focus({ preventScroll: true });
+  }
+  if (catalogStatus === 'ready' && state) { renderCards(); renderPlan(); }
 }
 function navigate(target) {
   if (location.hash === `#${target}`) route(); else location.hash = target;
@@ -354,45 +368,87 @@ function autoPlan() {
   persist(); renderAll(); navigate('meu-mes');
   toast(`${added.length} ${added.length === 1 ? 'rolê sugerido' : 'rolês sugeridos'} para seu mês, dentro do orçamento. Você pode remover qualquer um.`);
 }
-function appendMessage(text, user = false) {
+function messageElement(text, user = false, references = []) {
   const element = document.createElement('div'); element.className = `chat-message${user ? ' user' : ''}`;
-  element.textContent = text; $('#chat-messages').append(element); element.scrollIntoView({ block:'nearest' });
+  element.textContent = text;
+  renderCinemaReferences(element, references);
   return element;
 }
-function openAssistant(message = '') {
-  openDialog('#assistant-dialog');
-  if (!$('#chat-messages').children.length) appendMessage(usesLocalAssistant
+function renderConversationHistory() {
+  const focusedId = document.activeElement?.closest('[data-conversation]')?.dataset.conversation;
+  const conversations = conversationStore.conversations.filter(conversation => conversation.messages.some(message => message.role === 'user'));
+  $('#chat-conversations').innerHTML = conversations.length ? conversations.map(conversation => {
+    const title = conversationTitle(conversation);
+    return `<button type="button" class="chat-conversation" data-conversation="${esc(conversation.id)}" aria-current="${conversation.id === conversationStore.active.id}" title="${esc(title)}"><strong>${esc(title.length > 72 ? `${title.slice(0, 72)}…` : title)}</strong><small>${esc(new Date(conversation.updatedAt).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }))}</small></button>`;
+  }).join('') : '<p class="chat-history-empty">Suas conversas aparecerão aqui quando você enviar a primeira mensagem.</p>';
+  if (focusedId) [...$('#chat-conversations').children].find(button => button.dataset.conversation === focusedId)?.focus({ preventScroll: true });
+}
+function setChatHistoryOpen(open, focus = false) {
+  $('#chat-history').hidden = !open;
+  $('#chat-history-toggle').setAttribute('aria-expanded', String(open));
+  $('#chat-screen').dataset.historyOpen = String(open);
+  if (focus) {
+    if (open) $('#chat-history-title').focus({ preventScroll: true });
+    else $('#chat-history-toggle').focus({ preventScroll: true });
+  }
+}
+function updateChatControls() {
+  const busy = pendingReplies.has(conversationStore.active.id);
+  document.querySelectorAll('#chat-form input, #chat-form button, #chat-start-form input, #chat-start-form button, [data-prompt]')
+    .forEach(control => { control.disabled = busy; });
+  $('#chat-form').setAttribute('aria-busy', String(busy));
+  $('#chat-screen .quick-prompts').hidden = conversationStore.active.messages.some(message => message.role === 'user');
+}
+function appendMessage(text, user = false) {
+  conversationStore.append(conversationStore.active, { role: user ? 'user' : 'assistant', content: text });
+  const element = messageElement(text, user); $('#chat-messages').append(element);
+  renderConversationHistory(); updateChatControls();
+  if (view === 'chat') $('#chat-messages').scrollTop = $('#chat-messages').scrollHeight;
+  return element;
+}
+function initializeConversation() {
+  const conversation = conversationStore.active;
+  const messages = conversation.messages.length ? conversation.messages : [{ content: usesLocalAssistant
     ? 'Oi! Me conte que passeio você quer fazer no DF. Posso conversar sobre o catálogo e sugerir um roteiro para os dias livres marcados na agenda. As entradas usam os preços cadastrados; o roteiro não inclui o custo de transporte.'
-    : 'Oi! Bora aproveitar o DF? Me diga se você quer natureza, cultura, gastronomia ou um passeio que custe pouco. Vou buscar opções no catálogo, usando seu grupo e seu saldo. O transporte é simulado.');
+    : 'Oi! Bora aproveitar o DF? Me diga se você quer natureza, cultura, gastronomia ou um passeio que custe pouco. Vou buscar opções no catálogo, usando seu grupo e seu saldo. O transporte é simulado.' }];
+  $('#chat-messages').replaceChildren(...messages.map(message => messageElement(message.content, message.role === 'user', message.references)));
+  if (pendingReplies.has(conversation.id)) $('#chat-messages').append(messageElement('Consultando o catálogo e preparando a resposta no modelo local…'));
+  renderConversationHistory(); updateChatControls();
+  $('#chat-messages').scrollTop = $('#chat-messages').scrollHeight;
+}
+function openAssistant(message = '') {
+  if (compactChat.matches) setChatHistoryOpen(false);
+  navigate('chat');
+  route();
   if (message) assistantReply(message);
-  $('#chat-input').focus();
 }
 async function assistantReply(message) {
-  if (assistantBusy) return;
+  const conversation = conversationStore.active;
+  if (pendingReplies.has(conversation.id)) return;
   appendMessage(message, true);
+  const userMessage = conversation.messages.at(-1);
   if (catalogStatus === 'loading') return appendMessage('O catálogo ainda está carregando. Envie sua mensagem novamente em instantes para buscar as opções.');
-  if (catalogStatus === 'error') return appendMessage('Não consegui carregar o catálogo de passeios. Feche o chat e use “Tentar novamente” na lista de passeios para tentar carregar as opções.');
+  if (catalogStatus === 'error') return appendMessage('Não consegui carregar o catálogo de passeios. Abra a aba Explorar e use “Tentar novamente” na lista de passeios para tentar carregar as opções.');
   if (usesLocalAssistant) {
-    assistantBusy = true;
-    const controls = [...document.querySelectorAll('#chat-form input, #chat-form button, #chat-start-form input, #chat-start-form button, [data-prompt]')];
-    controls.forEach(control => { control.disabled = true; });
-    $('#chat-form').setAttribute('aria-busy', 'true');
-    const pending = appendMessage('Consultando o catálogo e preparando a resposta no modelo local…');
+    pendingReplies.set(conversation.id, true);
+    initializeConversation();
     try {
-      const body = buildChatRequest(message, chatHistory, state, trips, dateKey(calendarDate).slice(0, 7), config);
+      const body = buildChatRequest(message, conversationContext(conversation), state, trips, dateKey(calendarDate).slice(0, 7), config);
       const result = await requestAssistant(config.assistantEndpoint, body);
-      const answer = formatAssistantResponse(result);
-      pending.textContent = answer;
-      chatHistory.push({ role: 'user', content: message }, { role: 'assistant', content: answer.slice(0, 6000) });
-      if (chatHistory.length > 12) chatHistory.splice(0, chatHistory.length - 12);
+      userMessage.context = true;
+      conversationStore.append(conversation, { role: 'assistant', content: formatAssistantResponse({ ...result, cinema_references: [] }),
+        context: true, contextContent: formatAssistantResponse(result), references: result.cinema_references });
     } catch (error) {
-      pending.textContent = error.message;
+      conversationStore.append(conversation, { role: 'assistant', content: error.message });
     } finally {
-      assistantBusy = false;
-      controls.forEach(control => { control.disabled = false; });
-      $('#chat-form').setAttribute('aria-busy', 'false');
-      pending.scrollIntoView({ block: 'nearest' });
-      if ($('#assistant-dialog').open) $('#chat-input').focus();
+      pendingReplies.delete(conversation.id);
+      renderConversationHistory();
+      if (conversationStore.active.id === conversation.id) {
+        initializeConversation();
+        if (view === 'chat' && !document.querySelector('dialog[open]') && !$('#chat-history').contains(document.activeElement)) {
+          $('#chat-input').focus({ preventScroll: true });
+        }
+      }
     }
     return;
   }
@@ -418,6 +474,25 @@ function exportPlan() {
 }
 
 function bindChatEvents() {
+  window.addEventListener('hashchange', route);
+  setChatHistoryOpen(!compactChat.matches);
+  compactChat.addEventListener('change', () => setChatHistoryOpen(!compactChat.matches));
+  $('#chat-history-toggle').addEventListener('click', () => setChatHistoryOpen($('#chat-history').hidden, true));
+  $('#chat-new').addEventListener('click', () => {
+    conversationStore.create(); initializeConversation(); $('#chat-input').value = '';
+    if (compactChat.matches) setChatHistoryOpen(false);
+    $('#chat-input').focus({ preventScroll: true });
+  });
+  $('#chat-conversations').addEventListener('click', event => {
+    const button = event.target.closest('[data-conversation]');
+    if (!button || !conversationStore.select(button.dataset.conversation)) return;
+    initializeConversation(); $('#chat-input').value = '';
+    if (compactChat.matches) setChatHistoryOpen(false);
+    $(pendingReplies.has(conversationStore.active.id) ? '#chat-messages' : '#chat-input').focus({ preventScroll: true });
+  });
+  $('#chat-screen').addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !$('#chat-history').hidden) { setChatHistoryOpen(false, true); event.preventDefault(); }
+  });
   $('#chat-start-form').addEventListener('submit', event => {
     event.preventDefault();
     const input = $('#chat-start-input'), message = input.value.trim();
@@ -431,13 +506,11 @@ function bindChatEvents() {
   document.addEventListener('click', event => {
     const action = event.target.closest('[data-action]');
     if (action?.dataset.action === 'assistant') openAssistant();
-    if (action?.dataset.action === 'close' && action.closest('#assistant-dialog')) closeDialog();
     const prompt = event.target.closest('[data-prompt]');
     if (prompt) openAssistant(prompt.dataset.prompt);
   });
 }
 function bindEvents() {
-  window.addEventListener('hashchange', route);
   $('#profile-form').addEventListener('submit',saveProfile);
   for (const selector of ['#search','#region-filter','#free-only','#children-only','#environment-filter']) {
     $(selector).addEventListener(['#search', '#region-filter'].includes(selector) ? 'input' : 'change', () => {
@@ -484,4 +557,5 @@ function bindEvents() {
   });
 }
 bindChatEvents();
+route();
 start();
