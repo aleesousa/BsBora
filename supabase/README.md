@@ -98,9 +98,19 @@ O [guia de indexação](../backend/README.md#gerar-e-armazenar-vetores--terceiro
 
 A tabela de busca e sua função de sincronização só permitem acesso ao papel `service_role`; visitantes e usuários autenticados não têm acesso direto. A sincronização valida os registros contra o catálogo atual e é atômica por tabela de origem. Triggers removem imediatamente os documentos derivados quando um passeio é alterado, despublicado ou excluído. Uma execução seguinte recompõe os documentos publicados. O catálogo original permanece como fonte dos fatos.
 
-A migração de armazenamento não cria a consulta por similaridade nem índices aproximados. A consulta por similaridade será implementada na próxima etapa. Referência de armazenamento: [pgvector no Supabase](https://supabase.com/docs/guides/database/extensions/pgvector).
+A migração de armazenamento não cria a consulta por similaridade nem índices aproximados. A consulta é adicionada separadamente pela migração descrita abaixo. Referência de armazenamento: [pgvector no Supabase](https://supabase.com/docs/guides/database/extensions/pgvector).
 
 O script [verificar_indice.sql](tests/verificar_indice.sql) valida gravação pelo papel de servidor, dimensão, repetição sem regravações, rejeição de duplicatas e metadados obsoletos, atomicidade e invalidação por despublicação. Executar em desenvolvimento após as migrações de `passeios` e do índice. Ele usa vetores fictícios temporários e termina com `rollback`, restaurando o estado anterior.
+
+## Recuperação por similaridade
+
+A [migração 20261105000200](migrations/20261105000200_buscar_passeios.sql) cria `public.buscar_passeios`. Ela aceita o vetor de consulta, tabela de origem, modelo/digest, versões do processamento e da entrada, limite e limiar. Retorna similaridade, documentos e metadados, sem expor os vetores. A função tem `search_path` vazio, tabela de origem limitada à lista permitida e leitura explícita de registros publicados; ela pode ser executada por `anon`, `authenticated` e `service_role`, sem liberar acesso direto à tabela de busca.
+
+A função confere os metadados contra o catálogo atual, filtra pelo perfil completo do índice e ordena por similaridade, com desempate por código. `catalog_empty` indica catálogo sem publicados; `index_not_ready` indica que a cobertura do índice para o perfil solicitado está incompleta ou desatualizada. `ok` com lista vazia indica ausência de correspondência no limiar escolhido. Essas situações não se substituem entre si.
+
+O [guia do backend](../backend/README.md#recuperação-vetorial-e-chat--quarto-passo) descreve a inspeção por CLI e HTTP e o uso no chat. O script [verificar_recuperacao.sql](tests/verificar_recuperacao.sql) verifica consulta pública, isolamento da tabela, dimensão, limiar de perfil, metadados obsoletos e catálogo vazio. Executar em desenvolvimento com `passeios` totalmente indexados; todas as alterações são revertidas no final.
+
+Em 05/11/2026, a migração de busca foi aplicada no projeto remoto e a função foi exercitada com a chave pública do backend. Perguntas sobre a Catedral e o Parque da Cidade recuperaram seus registros com fontes; uma pergunta fora do domínio retornou lista vazia. O chat passou a usar a recuperação vetorial. A avaliação sistemática de qualidade continua pendente.
 
 ## Tabela de sessões de cinema (`sessoes_cinema`)
 

@@ -18,7 +18,8 @@ __pycache__/
 .pytest_cache/
 *.pyc
 
-# Exportação reproduzível do catálogo publicado.
+# Exportação reproduzível do catálogo publicado; gerar com backend.search_documents.
 /dados/busca/documentos.json
 /dados/busca/vetores.json
 /dados/busca/aplicar_indice.sql
+/dados/busca/verificacao_recuperacao.json

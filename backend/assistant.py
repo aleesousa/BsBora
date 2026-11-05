@@ -8,7 +8,8 @@ import httpx
 from .catalog import load_catalog
 from .errors import AssistantError
 from .config import Settings
-from .contracts import ChatRequest, ChatResponse, Draft, ItineraryStep, Tour, today_local
+from .contracts import ChatRequest, ChatResponse, Draft, ItineraryStep, SearchRequest, Tour, today_local
+from .retrieval import search
 
 
 WARNINGS = [
@@ -65,8 +66,8 @@ def tokens(text: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]{3,}", normalized))
 
 
-def retrieve(tours: list[Tour], request: ChatRequest) -> list[Tour]:
-    # Recuperação textual inicial: não exige embeddings nem mudança no banco.
+def retrieve_demo(tours: list[Tour], request: ChatRequest) -> list[Tour]:
+    # O catálogo fictício não participa do índice Supabase.
     query = tokens(" ".join([request.message, *[m.content for m in request.history if m.role == "user"]]))
     def score(tour):
         text = tokens(f"{tour.codigo} {tour.nome} {tour.descricao} {tour.categoria} {tour.regiao_administrativa}")
@@ -138,7 +139,16 @@ async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCli
     if (request.catalog_source != settings.catalog_source
             or (request.catalog_source == "supabase" and request.catalog_table != settings.catalog_table)):
         raise AssistantError(409, "O chat e o site estão usando catálogos diferentes. Confira a configuração dos dois.")
-    tours = retrieve(await load_catalog(settings, client), request)
+    evidence = None
+    if settings.catalog_source == "demo":
+        tours = retrieve_demo(await load_catalog(settings, client), request)
+    else:
+        evidence = await search(SearchRequest(message=request.message, history=request.history), settings, client)
+        tours = [Tour.model_validate(match.metadata) for match in evidence.matches]
+        if evidence.status == "no_match":
+            return ChatResponse(message="Não encontrei passeios com evidência suficiente para esse pedido no catálogo. "
+                                "Você pode informar o nome do local, a região ou a atividade que procura?",
+                                catalog_source=request.catalog_source)
     if not tours:
         return ChatResponse(message="O catálogo consultado não contém passeios publicados. "
                             "A equipe precisa publicar registros para que eu possa responder sobre os locais.",
@@ -148,6 +158,8 @@ async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCli
         "hoje": today_local().isoformat(), "contexto": request.context.model_dump(mode="json"),
         "catalogo_ficticio": settings.catalog_source == "demo",
         "catalogo": model_catalog(tours),
+        "evidencias_busca": ([{"codigo": match.codigo, "similaridade": match.similarity}
+                              for match in evidence.matches] if evidence else []),
         "codigos_permitidos_no_roteiro": [
             tour.codigo for tour in tours
             if (not request.context.children or tour.adequado_criancas is True)
