@@ -1,0 +1,48 @@
+name: Atualizar Cinemas Diariamente (BSBora)
+
+on:
+  schedule:
+    # Executa todos os dias às 07:30 (horário de Brasília = 10:30 UTC)
+    - cron: '30 10 * * *'
+  workflow_dispatch: # Permite disparar manualmente pelo botão "Run workflow" no GitHub
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar-cinemas:
+    name: Coletar e Sincronizar com Supabase
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r dados/scraper/requirements.txt
+
+      - name: Executar coletor e sincronizar com Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python -m dados.scraper.ingresso_cinemas
+
+      - name: Atualizar arquivos CSV e JSON no repositório (opcional)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dados/scraper/sessoes_brasilia.csv dados/scraper/sessoes_brasilia.json
+          if ! git diff --quiet || ! git diff --staged --quiet; then
+            git commit -m "data(scraper): atualizar sessoes de cinema [skip ci]"
+            git push || echo "Aviso: Sem permissão para push no repositório; os dados já foram salvos no Supabase com sucesso."
+          else
+            echo "Nenhuma alteração nos arquivos CSV/JSON."
+          fi
