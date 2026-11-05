@@ -83,3 +83,11 @@ Depois de aplicar a migração em um ambiente de desenvolvimento, executar [veri
 Uma execução bem-sucedida termina sem erros. Se ocorrer erro, executar `rollback;` na mesma sessão antes de tentar novamente.
 
 O armazenamento dos embeddings e a função de busca vetorial serão adicionados em uma próxima migração, depois da escolha do modelo e de sua dimensão. A tabela atual é a fonte de informações para essa etapa.
+
+## Tabela de sessões de cinema (`sessoes_cinema`)
+
+Criada pela migração [20261104000100_criar_sessoes_cinema.sql](migrations/20261104000100_criar_sessoes_cinema.sql) para armazenar a programação completa dos cinemas de Brasília:
+- **Alimentação diária:** Atualizada automaticamente todos os dias às 07:30 (horário de Brasília) via GitHub Actions ([`.github/workflows/atualizar_cinemas.yml`](../.github/workflows/atualizar_cinemas.yml)) através do [coletor de cinemas](../dados/scraper/README.md).
+- **Segurança (RLS):** Leitura pública liberada (`anon`, `authenticated`) e escrita restrita com chave de serviço (`service_role`).
+- **Campos registrados:** Cinema, endereço, filme, gênero, duração, classificação etária, data, dia da semana, horário, sala, tipo de sessão (3D, IMAX, Dublado, Legendado), preço de inteira (com taxa de conveniência) e estimativa de meia-entrada calculada pelo BSBora.
+
