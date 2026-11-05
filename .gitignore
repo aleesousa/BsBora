@@ -20,3 +20,5 @@ __pycache__/
 
 # Exportação reproduzível do catálogo publicado.
 /dados/busca/documentos.json
+/dados/busca/vetores.json
+/dados/busca/aplicar_indice.sql
