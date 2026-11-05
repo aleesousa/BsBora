@@ -209,6 +209,7 @@ def extrair_sessoes(cinema: dict, dias: list[dict]) -> list[dict]:
       - preco_meia_estimado: Estimativa calculada pelo BSBora (50% da inteira).
             ATENÇÃO: Pode divergir do valor real praticado na bilheteria presencial
             ou em promoções específicas do cinema. Não é um dado oficial.
+      - publicado: Booleano (true/false) indicando visibilidade no catálogo
       - coletado_em: Timestamp ISO da extração
     """
     cinema_nome = cinema.get("name", "").strip()
@@ -272,6 +273,7 @@ def extrair_sessoes(cinema: dict, dias: list[dict]) -> list[dict]:
                         "tipo_sessao": tipo_str,
                         "preco_inteira": preco_inteira,
                         "preco_meia_estimado": preco_meia,
+                        "publicado": True,
                         "coletado_em": agora,
                     }
                     registros.append(registro)
@@ -284,7 +286,7 @@ def extrair_sessoes(cinema: dict, dias: list[dict]) -> list[dict]:
 COLUNAS = [
     "cinema_nome", "cinema_endereco", "filme", "genero", "duracao_min",
     "classificacao", "data", "dia_semana", "horario", "sala",
-    "tipo_sessao", "preco_inteira", "preco_meia_estimado", "coletado_em",
+    "tipo_sessao", "preco_inteira", "preco_meia_estimado", "publicado", "coletado_em",
 ]
 
 
@@ -338,6 +340,7 @@ def enviar_supabase(registros: list[dict]) -> None:
             "tipo_sessao": r["tipo_sessao"] or None,
             "preco_inteira": r["preco_inteira"],
             "preco_meia_estimado": r["preco_meia_estimado"],
+            "publicado": r.get("publicado", True),
         })
 
     print(f"-> [4/4] Enviando {len(registros_db)} registros para o Supabase...")

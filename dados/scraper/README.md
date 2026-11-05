@@ -35,6 +35,7 @@ Este módulo automatiza a coleta da **programação dos cinemas de Brasília** a
 | `tipo_sessao` | Tecnologias / formato | `Normal \| Nacional` ou `3D \| VIP` |
 | `preco_inteira` | Inteira com taxa online | `41.04` |
 | `preco_meia_estimado` | Estimativa de meia-entrada (50%) | `20.52` |
+| `publicado` | Visibilidade no catálogo (`true`/`false`) | `true` |
 | `coletado_em` | Timestamp da coleta | `2026-11-04T22:56:46` |
 
 > **⚠️ Nota sobre preços:** A API da Ingresso.com retorna no campo de preço o valor da **inteira com a taxa de conveniência online**. O script calcula automaticamente o campo `preco_meia_estimado` (50% da inteira) para manter os cálculos do Agente Financeiro do BSBora realistas. **Este valor é uma estimativa do BSBora e pode divergir do preço real praticado na bilheteria presencial ou em promoções específicas de cada cinema.** O BSBora não garante a precisão desses valores e recomenda que o usuário consulte o site oficial da Ingresso.com ou a bilheteria do cinema para confirmação antes da compra.

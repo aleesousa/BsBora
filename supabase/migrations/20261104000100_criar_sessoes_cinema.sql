@@ -23,6 +23,7 @@ create table public.sessoes_cinema (
     tipo_sessao text,              -- ex: "3D | Dublado", "IMAX | Legendado"
     preco_inteira numeric(10, 2),        -- valor da inteira com taxa de conveniência
     preco_meia_estimado numeric(10, 2),  -- estimativa de meia-entrada (50%)
+    publicado boolean not null default true,
 
     -- Metadados de coleta
     coletado_em timestamptz not null default now(),
@@ -60,6 +61,6 @@ create policy "Consultar sessoes de cinema"
 on public.sessoes_cinema
 for select
 to anon, authenticated
-using (true);
+using (publicado = true);
 
 commit;
