@@ -14,7 +14,8 @@ import hashlib
 from backend.main import create_app
 
 DAY = today_local() + timedelta(days=1)
-SETTINGS = Settings(supabase_url="https://example.supabase.co", supabase_publishable_key="sb_publishable_test")
+SETTINGS = Settings(supabase_url="https://example.supabase.co", supabase_publishable_key="sb_publishable_test",
+                    auto_index_enabled=False)
 TOUR = {
     "codigo": "REAL-001", "nome": "Passeio da equipe", "descricao": "Museu de arte.",
     "categoria": "cultura", "regiao_administrativa": "Plano Piloto", "publicado": True,

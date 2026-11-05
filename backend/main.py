@@ -1,4 +1,6 @@
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
+import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,6 +13,8 @@ from .errors import AssistantError
 from .config import ROOT, Settings
 from .contracts import ChatRequest, ChatResponse, SearchRequest
 from .retrieval import SearchResult, search
+from .auto_index import logger, watch_catalog
+from .index_catalog import IndexingError, write_headers
 
 
 def create_app(settings: Settings | None = None, transport=None):
@@ -21,7 +25,23 @@ def create_app(settings: Settings | None = None, transport=None):
     async def lifespan(app):
         async with httpx.AsyncClient(transport=transport, trust_env=False) as client:
             app.state.client = client
-            yield
+            app.state.index_task = None
+            if settings.auto_index_enabled and settings.catalog_source == "supabase" and settings.catalog_configured:
+                secret_key = os.getenv("SUPABASE_SECRET_KEY", "").strip()
+                try:
+                    write_headers(secret_key)
+                except IndexingError:
+                    logger.warning("Indexação automática inativa: configure SUPABASE_SECRET_KEY no backend/.env.")
+                else:
+                    app.state.index_task = asyncio.create_task(
+                        watch_catalog(settings, client, secret_key), name="catalog-auto-index")
+            try:
+                yield
+            finally:
+                if app.state.index_task is not None:
+                    app.state.index_task.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await app.state.index_task
 
     app = FastAPI(title="BSBora — Assistente local", lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:4173", "http://127.0.0.1:4173"],

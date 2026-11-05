@@ -98,6 +98,8 @@ O [guia de indexação](../backend/README.md#gerar-e-armazenar-vetores--terceiro
 
 A tabela de busca e sua função de sincronização só permitem acesso ao papel `service_role`; visitantes e usuários autenticados não têm acesso direto. A sincronização valida os registros contra o catálogo atual e é atômica por tabela de origem. Triggers removem imediatamente os documentos derivados quando um passeio é alterado, despublicado ou excluído. Uma execução seguinte recompõe os documentos publicados. O catálogo original permanece como fonte dos fatos.
 
+Com a API e o Ollama ligados e a chave Secret configurada no backend, a [indexação automática](../backend/README.md#indexação-automática-enquanto-a-api-estiver-ligada) recompõe os passeios publicados ao iniciar e verifica novamente 30 segundos após cada execução. Isso inclui mudanças de `publicado=false` para `true`, sem executar SQL ou o comando manual a cada publicação. Falhas são tentadas novamente; a automação pode ser desativada com `AUTO_INDEX_ENABLED=false`.
+
 A migração de armazenamento não cria a consulta por similaridade nem índices aproximados. A consulta é adicionada separadamente pela migração descrita abaixo. Referência de armazenamento: [pgvector no Supabase](https://supabase.com/docs/guides/database/extensions/pgvector).
 
 O script [verificar_indice.sql](tests/verificar_indice.sql) valida gravação pelo papel de servidor, dimensão, repetição sem regravações, rejeição de duplicatas e metadados obsoletos, atomicidade e invalidação por despublicação. Executar em desenvolvimento após as migrações de `passeios` e do índice. Ele usa vetores fictícios temporários e termina com `rollback`, restaurando o estado anterior.
