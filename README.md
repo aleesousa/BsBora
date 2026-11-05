@@ -12,7 +12,7 @@ O BSBora é um **site** que ajuda moradores do Distrito Federal a planejar os pa
 
 Projeto da **Residência em Inteligência Artificial — Challenge 2**, alinhado à Big Idea **Qualidade de Vida**.
 
-> **Status:** protótipo web interativo implementado em [web/](web/README.md), com filtros, preferências, favoritos, agenda, orçamento mensal e temas claro e escuro. A leitura remota do [catálogo Supabase](supabase/README.md) foi confirmada com 10 passeios publicados. A primeira [API de conversa local](backend/README.md), em Python/FastAPI, integra Ollama com `qwen3:8b` configurável e retorna roteiros validados contra o catálogo. O modo de demonstração mantém exemplos fictícios. Login, sincronização por usuário, recuperação vetorial e agentes especialistas ainda precisam ser implementados. O restante deste planejamento continua como **proposta**, sujeito à revisão da equipe e dos mentores, com base em pesquisa documental e fontes confiáveis. O nome e o slogan também são provisórios.
+> **Status:** protótipo web interativo implementado em [web/](web/README.md), com filtros, preferências, favoritos, agenda, orçamento mensal e temas claro e escuro. O [catálogo Supabase](supabase/README.md) tem 10 passeios publicados com vetores de 768 dimensões gerados localmente pelo `embeddinggemma:300m`. A [API de conversa local](backend/README.md), em Python/FastAPI, recupera evidências por similaridade de cosseno, integra Ollama com `qwen3:8b` configurável e retorna roteiros validados contra o catálogo. A avaliação sistemática da recuperação e a calibração do limiar continuam pendentes. O modo de demonstração mantém exemplos fictícios. Login, sincronização por usuário e agentes especialistas ainda precisam ser implementados. O restante deste planejamento continua como **proposta**, sujeito à revisão da equipe e dos mentores, com base em pesquisa documental e fontes confiáveis. O nome e o slogan também são provisórios.
 
 **Foco:** o projeto será um **sistema web** (abre no navegador do computador ou do celular). O aplicativo mobile fica apenas como **plano de backup / evolução futura**.
 
@@ -146,7 +146,7 @@ A interação com o assistente será por texto.
 | Frontend web | **HTML + JavaScript simples** no início, com possibilidade de evoluir para um framework se o projeto crescer. Telas responsivas com calendário e cartões de passeios. |
 | API e regras | **Python + FastAPI**: primeira API de chat local implementada; perfis persistentes e demais serviços continuam previstos. |
 | Dados | **Supabase/PostgreSQL** para login, perfis, passeios e planos; **pgvector** para a recuperação vetorial do RAG. |
-| Inteligência artificial | Base local com **Ollama + `qwen3:8b` configurável**, recuperação textual do catálogo e validação de roteiro. Recuperação vetorial e agentes especialistas continuam previstos. |
+| Inteligência artificial | **Ollama + `embeddinggemma:300m` + `qwen3:8b` configurável**, recuperação vetorial no Supabase e validação de roteiro. Avaliação sistemática da recuperação e agentes especialistas continuam pendentes. |
 | Serviços externos | Fontes de passeios e serviços de rotas/mapas, escolhidos conforme cobertura, licença, custo e disponibilidade. |
 
 No fluxo técnico proposto, a interface web consulta a API, o motor de IA recupera informações do catálogo por RAG e os serviços calculam trajetos e custos. Regras de negócio validam datas e orçamento antes da apresentação das opções ao usuário.

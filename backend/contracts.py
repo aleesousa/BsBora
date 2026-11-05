@@ -54,6 +54,11 @@ class ChatRequest(Contract):
     context: Context
 
 
+class SearchRequest(Contract):
+    message: Text
+    history: list[Message] = Field(default_factory=list, max_length=12)
+
+
 class Tour(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     codigo: Annotated[str, Field(min_length=1, max_length=80)]
