@@ -13,7 +13,7 @@
 | --- | --- | --- | --- |
 | 1 | Problema, pergunta norteadora, público e requisitos | [1-problema.md](1-problema.md) | Rascunho |
 | 2 | Mapa de Stakeholders (com Pipeline da equipe) | [2-stakeholders.md](2-stakeholders.md) | Concluído (Oficial) |
-| 3 | Personas do Projeto (10 arquétipos por RA e categoria) | [personas.md](personas.md) | Concluído (Oficial) |
+| 3 | Personas do Projeto (10 arquétipos por RA e categoria) | [5-personas.md](5-personas.md) | Concluído (Oficial) |
 | 4 | Riscos e medidas de mitigação | [3-riscos.md](3-riscos.md) | Rascunho (11 riscos mapeados) |
 | 5 | Métricas e avaliação planejada | [4-metricas.md](4-metricas.md) | Rascunho (metas a validar) |
 

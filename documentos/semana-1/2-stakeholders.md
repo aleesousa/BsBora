@@ -1,6 +1,6 @@
 # 2. Mapa de Stakeholders — BSBora
 
-[← Voltar à Semana 1](README.md) · [Ver Personas](personas.md)
+[← Voltar à Semana 1](README.md) · [Ver Personas](5-personas.md)
 
 **Responsável:** Eduarda (Cientista de Dados) · **Semana:** 1 · **Situação:** Oficial
 
@@ -38,7 +38,7 @@ Fluxo de trabalho integrado da equipe para as entregas do projeto:
 
 ## 👥 2. Stakeholders Primários por Categoria de Público
 
-Usuários finais do sistema, representados em detalhe no documento de [Personas](personas.md):
+Usuários finais do sistema, representados em detalhe no documento de [Personas](5-personas.md):
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -51,27 +51,27 @@ Usuários finais do sistema, representados em detalhe no documento de [Personas]
 
 ### 🧒 Crianças & Família
 * **Foco:** Passeios seguros, rotina familiar viável e infraestrutura adequada (banheiros, alimentação, segurança).
-* **Personas de Referência:** [Marcos (Ceilândia)](personas.md#01) (pai solo) e [Ana (Recanto das Emas)](personas.md#08) (mãe de adolescente e criança).
+* **Personas de Referência:** [Marcos (Ceilândia)](5-personas.md#01) (pai solo) e [Ana (Recanto das Emas)](5-personas.md#08) (mãe de adolescente e criança).
 * **Atuação do BSBora:** Filtra categoria `familia`, checa previsão de chuva via API de clima e calcula despesas totais.
 
 ### 🎓 Jovens & Estudantes
 * **Foco:** Vida cultural ativa, feiras criativas, eventos independentes e autocuidado com custo mínimo.
-* **Personas de Referência:** [Beatriz (Asa Norte)](personas.md#02) (universitária UnB) e [Diego (Gama)](personas.md#10) (jovem aprendiz).
+* **Personas de Referência:** [Beatriz (Asa Norte)](5-personas.md#02) (universitária UnB) e [Diego (Gama)](5-personas.md#10) (jovem aprendiz).
 * **Atuação do BSBora:** Centraliza eventos culturais dispersos e cruza com rotas de transporte público (ônibus/metrô).
 
 ### 💼 Adultos, Casais & Grupos
 * **Foco:** Variedade de experiências, descompressão, divisão de despesas e horários flexíveis.
-* **Personas de Referência:** [Camila & Rafael (Águas Claras)](personas.md#05) (casal), [Júlia (Samambaia)](personas.md#06) (amigos) e [Paulo (Planaltina)](personas.md#07) (turnos).
+* **Personas de Referência:** [Camila & Rafael (Águas Claras)](5-personas.md#05) (casal), [Júlia (Samambaia)](5-personas.md#06) (amigos) e [Paulo (Planaltina)](5-personas.md#07) (turnos).
 * **Atuação do BSBora:** Cálculo determinístico de custo por participante, acompanhamento de saldo e filtros por horários específicos.
 
 ### 👵 Idosos & Melhor Idade
 * **Foco:** Tranquilidade, contato com a natureza, caminhadas leves, áreas de descanso e boa legibilidade.
-* **Persona de Referência:** [Dona Helena (Taguatinga)](personas.md#04) (aposentada).
+* **Persona de Referência:** [Dona Helena (Taguatinga)](5-personas.md#04) (aposentada).
 * **Atuação do BSBora:** Telas limpas, sem poluição visual, recomendando horários tranquilos e passeios sombreados e planos.
 
 ### ♿ Pessoas com Deficiência (PcD - Física e Sensorial)
 * **Foco:** Autonomia e segurança com acessibilidade comprovada (rampas, banheiros adaptados, alto contraste e audiodescrição).
-* **Personas de Referência:** [Roberto (Guará)](personas.md#03) (cadeirante) e [Lúcia (Sobradinho)](personas.md#09) (baixa visão).
+* **Personas de Referência:** [Roberto (Guará)](5-personas.md#03) (cadeirante) e [Lúcia (Sobradinho)](5-personas.md#09) (baixa visão).
 * **Atuação do BSBora:** Exibe apenas dados auditados; se não houver confirmação oficial, sinaliza *"Não confirmado"*.
 
 ---
@@ -108,4 +108,4 @@ Usuários finais do sistema, representados em detalhe no documento de [Personas]
 ---
 
 > [!TIP]
-> Para ver os detalhes e arquétipos dos usuários mapeados, consulte o catálogo de [personas.md](personas.md).
+> Para ver os detalhes e arquétipos dos usuários mapeados, consulte o catálogo de [5-personas.md](5-personas.md).
