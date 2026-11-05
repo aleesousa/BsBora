@@ -17,3 +17,6 @@ supabase/.branches/
 __pycache__/
 .pytest_cache/
 *.pyc
+
+# Exportação reproduzível do catálogo publicado.
+/dados/busca/documentos.json

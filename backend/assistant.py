@@ -4,19 +4,13 @@ import unicodedata
 from decimal import Decimal, ROUND_HALF_UP
 
 import httpx
-from pydantic import ValidationError
 
-from .config import ROOT, Settings
+from .catalog import load_catalog
+from .errors import AssistantError
+from .config import Settings
 from .contracts import ChatRequest, ChatResponse, Draft, ItineraryStep, Tour, today_local
 
 
-class AssistantError(Exception):
-    def __init__(self, status: int, message: str):
-        self.status = status
-        self.message = message
-
-
-CATALOG_FIELDS = ",".join(Tour.model_fields)
 WARNINGS = [
     "Roteiro sugerido; nenhum passeio foi adicionado à agenda automaticamente.",
     "O total considera somente entradas pelo maior preço cadastrado para o grupo. "
@@ -63,35 +57,6 @@ def ollama_schema():
             return [simplify(item) for item in value]
         return value
     return simplify(Draft.model_json_schema())
-
-
-async def load_catalog(settings: Settings, client: httpx.AsyncClient) -> list[Tour]:
-    if not settings.catalog_configured:
-        raise AssistantError(503, "Configure a conexão pública do Supabase no backend/.env.")
-    if settings.catalog_source == "demo":
-        data = json.loads((ROOT / "web/dist/catalogo-demo.json").read_text())
-    else:
-        try:
-            response = await client.get(
-                f"{settings.supabase_url}/rest/v1/{settings.catalog_table}",
-                params={"select": CATALOG_FIELDS, "publicado": "eq.true", "order": "nome.asc", "limit": 201},
-                headers={"apikey": settings.supabase_publishable_key}, timeout=12,
-            )
-            if response.status_code == 404:
-                raise AssistantError(503, "A tabela do catálogo não está disponível. Confira as migrações e SUPABASE_CATALOG_TABLE.")
-            response.raise_for_status()
-            data = response.json()
-        except (httpx.HTTPError, ValueError) as exc:
-            raise AssistantError(503, "Não foi possível consultar os passeios publicados no Supabase. Tente novamente.") from exc
-    try:
-        if not isinstance(data, list) or len(data) > 200:
-            raise ValueError("Catálogo fora do limite desta versão.")
-        tours = [Tour.model_validate(row) for row in data]
-        if len({tour.codigo for tour in tours}) != len(tours):
-            raise ValueError("Códigos duplicados.")
-    except (ValidationError, ValueError) as exc:
-        raise AssistantError(503, "Catálogo inválido ou acima de 200 registros. Revise os dados antes de usar o assistente.") from exc
-    return [tour for tour in tours if settings.catalog_source == "demo" or tour.publicado]
 
 
 def tokens(text: str) -> set[str]:

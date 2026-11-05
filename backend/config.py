@@ -19,6 +19,9 @@ class Settings:
     ollama_model: str = "qwen3:8b"
     ollama_timeout_seconds: int = 120
     ollama_num_ctx: int = 16384
+    ollama_embedding_model: str = "embeddinggemma:300m"
+    ollama_embedding_dimensions: int = 768
+    ollama_embedding_timeout_seconds: int = 120
 
     @classmethod
     def from_env(cls):
@@ -32,6 +35,9 @@ class Settings:
             ollama_model=os.getenv("OLLAMA_MODEL", "qwen3:8b"),
             ollama_timeout_seconds=int(os.getenv("OLLAMA_TIMEOUT_SECONDS", "120")),
             ollama_num_ctx=int(os.getenv("OLLAMA_NUM_CTX", "16384")),
+            ollama_embedding_model=os.getenv("OLLAMA_EMBEDDING_MODEL", "embeddinggemma:300m"),
+            ollama_embedding_dimensions=int(os.getenv("OLLAMA_EMBEDDING_DIMENSIONS", "768")),
+            ollama_embedding_timeout_seconds=int(os.getenv("OLLAMA_EMBEDDING_TIMEOUT_SECONDS", "120")),
         )
         settings.validate()
         return settings
@@ -50,6 +56,12 @@ class Settings:
             raise ValueError("Confira OLLAMA_MODEL e OLLAMA_TIMEOUT_SECONDS (1 a 600).")
         if not 4096 <= self.ollama_num_ctx <= 32768:
             raise ValueError("OLLAMA_NUM_CTX deve estar entre 4096 e 32768.")
+        if not self.ollama_embedding_model.strip():
+            raise ValueError("OLLAMA_EMBEDDING_MODEL deve identificar um modelo de embeddings instalado.")
+        if self.ollama_embedding_dimensions <= 0:
+            raise ValueError("OLLAMA_EMBEDDING_DIMENSIONS deve ser maior que zero.")
+        if not 1 <= self.ollama_embedding_timeout_seconds <= 600:
+            raise ValueError("OLLAMA_EMBEDDING_TIMEOUT_SECONDS deve estar entre 1 e 600.")
 
     @property
     def catalog_configured(self):
