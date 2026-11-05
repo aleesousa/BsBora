@@ -137,6 +137,46 @@ Esta etapa gera somente documentos locais. Não chama o Ollama, não grava no Su
 
 Em 05/11/2026, a exportação real de `supabase/passeios` gerou 10 documentos em `dados/busca/documentos.json`. Foram conferidas a identidade dos registros e a preservação da fonte, data de verificação e adequação infantil desconhecida. Os 79 testes do backend passaram, incluindo paginação acima de 200 registros, campos ausentes, alterações de hash e preservação do arquivo anterior em caso de falha.
 
+## Gerar e armazenar vetores — terceiro passo
+
+`backend/index_catalog.py` consulta novamente os passeios publicados, transforma os documentos e gera embeddings locais em lotes. Ele usa `embeddinggemma:300m`, 768 dimensões e o formato `title: <nome> | text: <documento>`, recomendado na [documentação do modelo](https://huggingface.co/google/embeddinggemma-300m#prompt-instructions). A versão `embeddinggemma-retrieval-v1` também define o prefixo de consulta `task: search result | query: <pergunta>`, disponível para a próxima etapa em `query_input`.
+
+Antes da primeira gravação, aplicar **somente** a [migração do índice](../supabase/migrations/20261105000100_criar_indice_passeios.sql) no SQL Editor do mesmo projeto do catálogo. Ela cria `public.passeios_busca`, habilita `vector` e instala a função de sincronização. Não executar todas as migrações antigas sobre um projeto já configurado.
+
+Configurar no `backend/.env` uma [chave Secret do Supabase](https://supabase.com/docs/guides/api/api-keys), obtida nas configurações de API do projeto:
+
+```dotenv
+SUPABASE_SECRET_KEY=sb_secret_SUBSTITUIR
+```
+
+A chave é lida somente pelo comando de indexação e enviada no cabeçalho `apikey` das operações do índice. Não vai ao navegador, Ollama, documentos, arquivos SQL ou relatórios. A leitura do catálogo continua usando a chave pública. Esta versão aceita chaves `sb_secret_...`; não aceita a chave pública para escrita.
+
+Com a migração aplicada e o Ollama em execução:
+
+```sh
+.venv/bin/python -m backend.index_catalog
+```
+
+O comando compara hash, versão do documento, hash do texto enviado, versão dos prefixos, nome e digest do modelo. Reaproveita vetores válidos e gera somente os que mudaram; o digest vem de `/api/tags` e é conferido novamente após a geração para evitar misturar versões do modelo. `--batch-size` ajusta o lote entre 1 e 32 documentos, com padrão 8. A dimensão é validada e o truncamento permanece desativado; erros de lote informam os códigos envolvidos.
+
+A coleção completa é enviada a `sincronizar_passeios_busca` em uma única transação. A função confere os metadados e a quantidade contra o catálogo publicado atual, atualiza os documentos alterados e remove entradas derivadas que saíram daquela tabela de origem. Uma falha reverte a sincronização inteira. Alterações e exclusões no catálogo invalidam imediatamente os vetores correspondentes por trigger. A migração instala os triggers nas tabelas existentes; se a outra tabela de catálogo for criada depois, reaplicar esta migração para instalar seu trigger.
+
+O resultado `status: "stored_and_verified"` só aparece depois de ler novamente o índice e conferir os hashes, o perfil e os valores dos vetores. A leitura admite as pequenas diferenças de precisão de `vector`, que armazena componentes de precisão simples. A tabela tem RLS e acesso restrito ao servidor; a função de recuperação pública será implementada separadamente.
+
+Para gerar e revisar os vetores antes da gravação, ou preparar tudo para aplicar pelo painel:
+
+```sh
+.venv/bin/python -m backend.index_catalog --prepare-only
+```
+
+Esse modo gera `dados/busca/vetores.json` e `dados/busca/aplicar_indice.sql`, sem escrever no Supabase nem precisar da chave de servidor. O JSON inclui os documentos, vetores e identificação do modelo; pode ser reaproveitado como cache em outra preparação. O SQL contém a migração e a sincronização dos vetores e pode ser executado inteiro no SQL Editor do projeto configurado. Ele representa o catálogo no momento da geração: se a base mudar, gerar novamente. A estrutura e a sincronização usam transações separadas; se a importação falhar, a estrutura poderá existir e os dados da importação serão revertidos.
+
+Os dois arquivos são ignorados pelo Git. Os parâmetros `--vectors` e `--sql` permitem outros caminhos, relativos ao diretório de execução. Este comando não usa os exemplos fictícios, não muda os passeios do catálogo e não conecta a recuperação vetorial ao Qwen.
+
+Em 05/11/2026, a preparação real gerou os 10 vetores de 768 dimensões com norma 1,0. O SQL completo foi executado em PostgreSQL 16.2 com pgvector 0.6.2 temporário: armazenou os 10 vetores e passou pelo [script de validação do índice](../supabase/tests/verificar_indice.sql). Também foram conferidos o isolamento entre as duas tabelas de origem, catálogo vazio e invalidação por exclusão. Os 99 testes do backend passaram.
+
+Após a aplicação do SQL no Supabase remoto, o comando real retornou `status: "stored_and_verified"`, com `stored: 10`, `written: 0`, `removed: 0`, `generated: 0` e `reused: 10`. A leitura após a sincronização confirmou os hashes, o perfil e os valores dos 10 vetores armazenados; a execução reaproveitou todos os vetores e não regravou documentos idênticos.
+
 ## Contrato
 
 `POST /api/chat` recebe:
