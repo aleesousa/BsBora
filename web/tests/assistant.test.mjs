@@ -65,7 +65,26 @@ test('roteiro formatado identifica entradas, fonte e condições ausentes', () =
     motivo: 'Cultura', entrada_grupo_centavos: 3000, fonte_url: 'https://example.org/fonte', verificado_em: '2026-11-03',
   }] });
   assert.match(text, /Museu — Guará/);
+  assert.match(text, /1\. 14 de novembro de 2026 · Manhã/);
+  assert.match(text, /Registro: 3 de novembro de 2026/);
   assert.match(text, /Funcionamento não informado/);
   assert.match(text, /Total de entradas: R\$\s*30,00/);
   assert.match(text, /https:\/\/example.org\/fonte/);
+});
+
+test('aceita datas sem roteiro e inclui as consultas no histórico textual', async () => {
+  const response = await requestAssistant('/api/chat', body, async () => Response.json({
+    ...result, calendar_dates: ['2026-11-14'],
+  }));
+  assert.deepEqual(response.calendar_dates, ['2026-11-14']);
+  assert.match(formatAssistantResponse(response), /Datas consultadas:\n14 de novembro de 2026/);
+  assert.doesNotMatch(formatAssistantResponse(response), /sábado|2026-11-14/);
+});
+
+test('rejeita datas inexistentes ou fora do formato antes de apresentar a resposta', async () => {
+  for (const dates of [['2026-02-31'], ['14/11/2026'], [null], '2026-11-14', Array(94).fill('2026-11-14')]) {
+    await assert.rejects(requestAssistant('/api/chat', body, async () => Response.json({
+      ...result, calendar_dates: dates,
+    })), /datas inválidas/);
+  }
 });

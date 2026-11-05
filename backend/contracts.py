@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Text = Annotated[str, Field(min_length=1, max_length=1000, strict=True)]
 Period = Literal["manha", "tarde", "noite"]
+CatalogTable = Literal["passeios", "passeios_catalogo", "sessoes_cinema"]
 
 
 def today_local():
@@ -50,13 +51,16 @@ class ChatRequest(Contract):
     message: Text
     history: list[Message] = Field(default_factory=list, max_length=12)
     catalog_source: Literal["supabase", "demo"]
-    catalog_table: Literal["passeios", "passeios_catalogo"] = "passeios"
+    catalog_table: CatalogTable = "passeios"
+    catalog_tables: list[CatalogTable] | None = Field(default=None, min_length=1, max_length=3)
     context: Context
 
 
 class SearchRequest(Contract):
     message: Text
     history: list[Message] = Field(default_factory=list, max_length=12)
+    preferred_dates: list[date] = Field(default_factory=list, max_length=31)
+    requested_dates: list[date] = Field(default_factory=list, max_length=93)
 
 
 class Tour(BaseModel):
@@ -80,6 +84,25 @@ class Tour(BaseModel):
     publicado: bool
 
 
+class CinemaTour(Tour):
+    origem_tabela: Literal["sessoes_cinema"] = "sessoes_cinema"
+    cinema_nome: str
+    sessao_data: date
+    sessao_horario: time
+
+    @property
+    def sessao_periodo(self):
+        return "manha" if self.sessao_horario.hour < 12 else "tarde" if self.sessao_horario.hour < 18 else "noite"
+
+    @property
+    def upcoming(self):
+        return datetime.combine(self.sessao_data, self.sessao_horario, ZoneInfo("America/Sao_Paulo")) > datetime.now(ZoneInfo("America/Sao_Paulo"))
+
+
+def parse_tour(row: dict) -> Tour:
+    return (CinemaTour if row.get("origem_tabela") == "sessoes_cinema" else Tour).model_validate(row)
+
+
 class DraftStep(Contract):
     codigo: Annotated[str, Field(min_length=1, max_length=80)]
     date: date
@@ -90,10 +113,12 @@ class DraftStep(Contract):
 class Draft(Contract):
     message: Annotated[str, Field(min_length=1, max_length=4000)]
     itinerary: list[DraftStep] = Field(max_length=6)
+    calendar_dates: list[date] = Field(default_factory=list, max_length=93)
 
 
 class ItineraryStep(DraftStep):
     nome: str
+    cinema_nome: str | None = None
     regiao_administrativa: str
     endereco: str | None
     horarios: str | None
@@ -104,9 +129,23 @@ class ItineraryStep(DraftStep):
     verificado_em: date
 
 
+class CinemaReference(Contract):
+    codigo: str
+    nome: str
+    descricao: str
+    endereco: str | None
+    horarios: str
+    preco_inteira_centavos: int | None
+    regras_preco: str
+    fonte_url: str
+    verificado_em: date
+
+
 class ChatResponse(Contract):
     message: str
     itinerary: list[ItineraryStep] = Field(default_factory=list)
+    calendar_dates: list[date] = Field(default_factory=list, max_length=93)
     total_entradas_centavos: int = 0
+    cinema_references: list[CinemaReference] = Field(default_factory=list, max_length=10)
     warnings: list[str] = Field(default_factory=list)
     catalog_source: Literal["supabase", "demo"]

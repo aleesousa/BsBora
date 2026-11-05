@@ -1,9 +1,9 @@
-import { CATEGORIES, REGIONS, TRANSPORTS, DEFAULT_PROFILE, money, dateKey, formatDate, estimateTrip, summarize, validatePlanItem, normalizeState } from './model.mjs';
-import config from './config.mjs';
-import { loadCatalog } from './catalog.mjs';
-import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261105-chat-history-1';
-import { createConversationStore, conversationTitle, conversationContext } from './conversations.mjs';
+import { CATEGORIES, REGIONS, TRANSPORTS, DEFAULT_PROFILE, money, dateKey, formatDate, estimateTrip, summarize, validatePlanItem, normalizeState, planningDates } from './model.mjs';
+import config from './config.mjs?v=20261105-catalogo-completo-1';
+import { loadCatalog, loadPlannedTrips } from './catalog.mjs?v=20261105-vibe-sample-2';
 import { renderCinemaReferences } from './cinema-references.mjs';
+import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261105-cinema-location-1';
+import { createConversationStore, conversationTitle, conversationContext } from './conversations.mjs';
 
 const ICONS = {
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -52,10 +52,12 @@ const photos = { 'WEB-001': 'parque', 'WEB-002': 'galeria', 'WEB-003': 'lago', '
 const periods = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
 let storageKey = 'bsbora.web.prototype.v1', isDemo = config.catalogSource !== 'supabase';
 const photoFor = trip => photos[trip.codigo] ?? ({ natureza: 'parque', cultura: 'galeria', gastronomia: 'comida', entretenimento: 'cinema' }[trip.categoria] ?? 'lago');
+const locationFor = trip => trip.cinema_nome || trip.regiao_administrativa;
 const today = dateKey(new Date());
 let trips = [], state, view = 'explorar', category = '', selectedTrip = null, calendarDate = new Date();
 let storageAvailable = true, toastTimer;
 let catalogStatus = 'loading';
+let catalogPage = 1, catalogRequest = 0, catalogResult, catalogQueryKey, searchTimer;
 const compactChat = window.matchMedia('(max-width: 700px)');
 const pendingReplies = new Map();
 const conversationStore = createConversationStore(config, { onUnavailable: () => {
@@ -63,6 +65,8 @@ const conversationStore = createConversationStore(config, { onUnavailable: () =>
   toast('O navegador não permitiu salvar as conversas. O histórico ficará disponível apenas nesta sessão.');
 } });
 const usesLocalAssistant = config.assistantMode === 'local';
+const cinemaOnly = config.catalogSource === 'supabase'
+  && (config.catalogTables ?? [config.catalogTable]).every(table => table === 'sessoes_cinema');
 document.querySelectorAll('[data-icon]').forEach(el => {
   if (el.classList.contains('brand-symbol') || el.classList.contains('assistant-icon')) {
     el.innerHTML = icon(el.dataset.icon); el.removeAttribute('data-icon');
@@ -99,7 +103,7 @@ async function start() {
   }
   try {
     const catalog = await loadCatalog(config);
-    trips = catalog.trips; storageKey = catalog.storageKey; isDemo = catalog.source === 'demo';
+    trips = catalog.trips; catalogResult = catalog; catalogQueryKey = JSON.stringify({ page: 1, category: '', search: '', region: '', freeOnly: false, childrenOnly: false, environment: '' }); storageKey = catalog.storageKey; isDemo = catalog.source === 'demo';
     catalogStatus = 'ready';
   } catch (error) {
     catalogStatus = 'error';
@@ -112,10 +116,38 @@ async function start() {
   }
   let raw;
   try { raw = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch { storageAvailable = false; }
+  try {
+    const planned = await loadPlannedTrips(config, (Array.isArray(raw?.plan) ? raw.plan : []).map(item => item?.code).filter(code => !trips.some(trip => trip.codigo === code)));
+    trips = [...new Map([...trips, ...planned].map(trip => [trip.codigo, trip])).values()];
+  } catch (error) {
+    $('#cards').innerHTML = emptyState('Não foi possível restaurar sua agenda.', error.message, 'reload', 'Tentar novamente');
+    catalogStatus = 'error';
+    $('#cards [data-action=reload]').addEventListener('click', () => location.reload());
+    return;
+  }
   state = normalizeState(raw, trips);
+  // Um favorito pode estar em outra página; sua ausência na amostra não o apaga.
+  if (Array.isArray(raw?.favorites)) state.favorites = [...new Set(raw.favorites.filter(code => typeof code === 'string' && code.length > 0 && code.length <= 200))];
+  if (cinemaOnly) {
+    if (!raw?.profile) state.profile.interests = ['entretenimento'];
+    $('#search').placeholder = 'Busque filme, cinema, gênero ou horário';
+    const prompts = [
+      ['Quais sessões de cinema são mais baratas?', 'Cinema barato', 'wallet'],
+      ['Quais filmes têm sessão hoje à noite?', 'Cinema hoje', 'film'],
+      ['Quais filmes de comédia têm sessão amanhã?', 'Ver comédias', 'film'],
+    ];
+    document.querySelectorAll('.quick-prompts').forEach(group => {
+      group.innerHTML = prompts.map(([message, label, symbol]) => `<button type="button" data-prompt="${esc(message)}">${icon(symbol)}${label}</button>`).join('');
+    });
+    $('.catalog-note').innerHTML = `${icon('info')} Dados de programação obtidos via Ingresso.com. Confira datas, horários e condições nos detalhes. Transporte e distâncias são simulados.`;
+  }
   $('#year').textContent = new Date().getFullYear();
-  $('#category-tabs').innerHTML = [['', 'Todos', 'grid'], ...Object.entries(CATEGORIES).map(([key, label]) => [key, label, categoryIcons[key]])].map(([key, label, symbol]) => `<button data-category="${key}" aria-pressed="${key === ''}" class="${key === '' ? 'active' : ''}">${icon(symbol)}${label}</button>`).join('');
-  $('#region-filter').insertAdjacentHTML('beforeend', [...new Set(trips.map(t => t.regiao_administrativa))].sort((a,b) => a.localeCompare(b, 'pt-BR')).map(region => `<option>${esc(region)}</option>`).join(''));
+  $('#category-tabs').innerHTML = [['', 'Todos', 'grid'], ...Object.entries(CATEGORIES).filter(([key]) => !cinemaOnly || key === 'entretenimento').map(([key, label]) => [key, label, categoryIcons[key]])].map(([key, label, symbol]) => `<button data-category="${key}" aria-pressed="${key === ''}" class="${key === '' ? 'active' : ''}">${icon(symbol)}${label}</button>`).join('');
+  $('#region-options').innerHTML = [...new Set([...(cinemaOnly ? [] : REGIONS), ...trips.map(locationFor)])].sort((a,b) => a.localeCompare(b, 'pt-BR')).map(region => `<option value="${esc(region)}"></option>`).join('');
+  if (cinemaOnly) {
+    $('#region-filter').closest('label').querySelector('.sr-only').textContent = 'Filtrar por cinema';
+    $('#region-filter').placeholder = 'Todos os cinemas';
+  }
   $('#profile-form select[name=origin]').innerHTML = [...REGIONS].sort((a,b) => a.localeCompare(b, 'pt-BR')).map(region => `<option>${esc(region)}</option>`).join('');
   $('#interest-options').innerHTML = Object.entries(CATEGORIES).map(([key, label]) => `<label class="interest-option"><input type="checkbox" name="interests" value="${key}">${label}</label>`).join('');
   bindEvents();
@@ -135,37 +167,72 @@ function renderProfile() {
   $('#budget-summary').textContent = `${money(p.budget)} no mês`;
   $('#plan-count').textContent = state.plan.length;
 }
-function matchesFilters(trip) {
-  const query = $('#search').value.trim().toLocaleLowerCase('pt-BR');
-  const haystack = `${trip.nome} ${trip.descricao} ${trip.regiao_administrativa} ${CATEGORIES[trip.categoria]}`.toLocaleLowerCase('pt-BR');
-  return (!category || trip.categoria === category)
-    && (!query || haystack.normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(query.normalize('NFD').replace(/[\u0300-\u036f]/g, '')))
-    && (!$('#region-filter').value || trip.regiao_administrativa === $('#region-filter').value)
-    && (!$('#free-only').checked || trip.preco_minimo === 0 && trip.preco_maximo === 0)
-    && (!$('#children-only').checked || trip.adequado_criancas === true)
-    && (!$('#environment-filter').value || trip.ambiente === $('#environment-filter').value)
-    && (view !== 'favoritos' || state.favorites.includes(trip.codigo));
+function catalogQuery() {
+  return { page: catalogPage, category, search: $('#search').value.trim(), region: $('#region-filter').value.trim(),
+    freeOnly: $('#free-only').checked, childrenOnly: $('#children-only').checked,
+    environment: $('#environment-filter').value,
+    ...(view === 'favoritos' ? { codes: state?.favorites ?? [] } : {}) };
 }
-function renderCards() {
-  const list = trips.filter(matchesFilters);
-  $('#results-count').textContent = `${list.length} ${list.length === 1 ? 'possibilidade' : 'possibilidades'}`;
-  if (!list.length) {
-    if (!isDemo && !trips.length) {
-      $('#cards').innerHTML = emptyState('O catálogo está chegando.', 'Ainda não há passeios publicados. Volte em breve para conhecer as opções.', 'reload', 'Atualizar catálogo');
+function renderPagination(result) {
+  const nav = $('#catalog-pagination');
+  nav.hidden = Boolean(category) || result.pageCount <= 1;
+  if (nav.hidden) { nav.innerHTML = ''; return; }
+  const pages = [...new Set([1, result.page - 1, result.page, result.page + 1, result.page + 2, result.page + 3, result.pageCount])]
+    .filter(page => page >= 1 && page <= result.pageCount).sort((a,b) => a-b);
+  const button = (page, label, content, disabled = false) => `<button type="button" data-action="catalog-page" data-page="${page}" aria-label="${label}" ${disabled ? 'disabled' : ''} ${page === result.page && /^\d+$/.test(content) ? 'aria-current="page"' : ''}>${content}</button>`;
+  nav.innerHTML = button(result.page - 1, 'Página anterior', icon('chevron-left'), result.page === 1)
+    + pages.map((page, index) => `${index && page > pages[index - 1] + 1 ? '<span aria-hidden="true">…</span>' : ''}${button(page, `Página ${page}`, String(page))}`).join('')
+    + button(result.page + 1, 'Próxima página', icon('chevron-right'), result.page === result.pageCount);
+}
+async function renderCards(focusPage = false) {
+  if (!state || view === 'chat' || view === 'meu-mes') return;
+  const requestId = ++catalogRequest, query = catalogQuery(), key = JSON.stringify(query);
+  $('#cards').setAttribute('aria-busy', 'true');
+  $('#cards').removeAttribute('role');
+  try {
+    if (catalogQueryKey !== key) {
+      $('#catalog-pagination').hidden = true;
+      $('#cards').innerHTML = '<p role="status">Carregando passeios…</p>';
+      const result = await loadCatalog(config, fetch, query);
+      if (requestId !== catalogRequest) return;
+      catalogResult = result; catalogQueryKey = key;
+      const retained = trips.filter(trip => state.plan.some(item => item.code === trip.codigo));
+      trips = [...new Map([...retained, ...result.trips].map(trip => [trip.codigo, trip])).values()];
+    }
+    const result = catalogResult, list = result.trips;
+    if (!category && result.pageCount > 0 && result.page > result.pageCount) {
+      catalogPage = result.pageCount; renderCards(focusPage); return;
+    }
+    $('#results-count').textContent = category
+      ? `${list.length} ${list.length === 1 ? 'possibilidade' : 'possibilidades'}`
+      : result.total ? `${(result.page - 1) * 6 + 1}–${(result.page - 1) * 6 + list.length} de ${result.total}` : '0 possibilidades';
+    renderPagination(result);
+    if (!list.length) {
+      const noFavorites = view === 'favoritos' && !state.favorites.length;
+      $('#cards').innerHTML = noFavorites
+        ? emptyState('Guarde os rolês que dão vontade.', 'Toque no coração de um passeio para encontrar suas ideias favoritas aqui.', 'explore', 'Encontrar meu próximo rolê', 'heart')
+        : emptyState('Ainda não achamos essa combinação.', 'Experimente outro local ou categoria. Seu próximo rolê pode estar logo ali.');
       return;
     }
-    const noFavorites = view === 'favoritos' && !state.favorites.length;
-    $('#cards').innerHTML = noFavorites
-      ? emptyState('Guarde os rolês que dão vontade.', 'Toque no coração de um passeio para encontrar suas ideias favoritas aqui.', 'explore', 'Encontrar meu próximo rolê', 'heart')
-      : emptyState('Ainda não achamos essa combinação.', 'Experimente outra região ou categoria. Seu próximo rolê pode estar logo ali.');
-    return;
-  }
   $('#cards').innerHTML = list.map(trip => {
     const cost = estimateTrip(trip, state.profile), favorite = state.favorites.includes(trip.codigo);
     const env = { ao_ar_livre: ['sun', 'Ao ar livre'], coberto: ['cloud', 'Coberto'], misto: ['sun', 'Misto'] }[trip.ambiente];
     const planned = state.plan.some(item => item.code === trip.codigo);
-    return `<article class="trip-card"><div class="card-photo"><img src="assets/${photoFor(trip)}.jpg" alt="" loading="lazy" width="400" height="260"><span class="card-badge">${icon(categoryIcons[trip.categoria])}${CATEGORIES[trip.categoria]}</span><button class="favorite-button" data-favorite="${esc(trip.codigo)}" aria-pressed="${favorite}" aria-label="${favorite ? 'Remover' : 'Salvar'} ${esc(trip.nome)} ${favorite ? 'dos' : 'nos'} favoritos">${icon('heart')}</button><span class="card-photo-label">${isDemo ? 'Experiência fictícia' : 'Foto ilustrativa'}</span></div><div class="card-body"><div class="card-location">${icon('pin')}${esc(trip.regiao_administrativa)}</div><h3>${esc(trip.nome)}</h3><p class="card-description">${esc(trip.descricao)}</p><div class="card-tags">${env ? `<span>${icon(env[0])}${env[1]}</span>` : ''}${trip.duracao_estimada_minutos ? `<span>${icon('clock')}${trip.duracao_estimada_minutos / 60} h</span>` : ''}${trip.adequado_criancas === true ? `<span>${icon('users')}Pra família</span>` : ''}</div><div class="card-cost"><div><strong>${cost ? money(cost.total) : 'A confirmar'}</strong><small>${cost ? `estimativa · ${state.profile.participants === 1 ? '1 pessoa' : `grupo de ${state.profile.participants}`}` : 'preço ainda indisponível'}</small></div><button class="card-add" data-trip="${esc(trip.codigo)}" aria-label="Ver detalhes e planejar ${esc(trip.nome)}">${icon(planned ? 'check' : 'plus')}</button></div><p class="card-entry">${trip.preco_minimo === 0 && trip.preco_maximo === 0 ? 'Entrada gratuita' : trip.preco_maximo !== null ? `Entrada até ${money(Math.round(trip.preco_maximo * 100))}/pessoa` : 'Entrada não confirmada'}${cost ? ' · transporte incluído' : ''}</p></div></article>`;
+    return `<article class="trip-card"><div class="card-photo"><img src="assets/${photoFor(trip)}.jpg" alt="" loading="lazy" width="400" height="260"><span class="card-badge">${icon(categoryIcons[trip.categoria])}${CATEGORIES[trip.categoria]}</span><button class="favorite-button" data-favorite="${esc(trip.codigo)}" aria-pressed="${favorite}" aria-label="${favorite ? 'Remover' : 'Salvar'} ${esc(trip.nome)} ${favorite ? 'dos' : 'nos'} favoritos">${icon('heart')}</button><span class="card-photo-label">${isDemo ? 'Experiência fictícia' : 'Foto ilustrativa'}</span></div><div class="card-body"><div class="card-location">${icon('pin')}${esc(locationFor(trip))}</div><h3>${esc(trip.nome)}</h3>${trip.sessao_data ? `<p class="card-entry">${esc(trip.horarios)} · Ingresso.com</p>` : ''}<p class="card-description">${esc(trip.descricao)}</p><div class="card-tags">${env ? `<span>${icon(env[0])}${env[1]}</span>` : ''}${trip.duracao_estimada_minutos ? `<span>${icon('clock')}${trip.duracao_estimada_minutos} min</span>` : ''}${trip.adequado_criancas === true ? `<span>${icon('users')}Pra família</span>` : ''}</div><div class="card-cost"><div><strong>${cost ? money(cost.total) : 'A confirmar'}</strong><small>${cost ? `estimativa · ${state.profile.participants === 1 ? '1 pessoa' : `grupo de ${state.profile.participants}`}` : 'preço ainda indisponível'}</small></div><button class="card-add" data-trip="${esc(trip.codigo)}" aria-label="Ver detalhes e planejar ${esc(trip.nome)}">${icon(planned ? 'check' : 'plus')}</button></div><p class="card-entry">${trip.preco_minimo === 0 && trip.preco_maximo === 0 ? 'Entrada gratuita' : trip.preco_maximo !== null ? `Entrada até ${money(Math.round(trip.preco_maximo * 100))}/pessoa` : 'Entrada não confirmada'}${cost ? ' · transporte incluído' : ''}</p></div></article>`;
   }).join('');
+    if (focusPage) {
+      $('#catalog-pagination [aria-current="page"]')?.focus({ preventScroll: true });
+      $('#section-title').scrollIntoView({ block: 'start' });
+    }
+  } catch (error) {
+    if (requestId !== catalogRequest) return;
+    $('#results-count').textContent = '';
+    $('#catalog-pagination').hidden = true;
+    $('#cards').innerHTML = emptyState('O catálogo não carregou.', error.message, 'retry-catalog', 'Tentar novamente');
+    $('#cards').setAttribute('role', 'alert');
+  } finally {
+    if (requestId === catalogRequest) $('#cards').setAttribute('aria-busy', 'false');
+  }
 }
 function renderCalendar() {
   const year = calendarDate.getFullYear(), month = calendarDate.getMonth();
@@ -202,14 +269,16 @@ function renderPlan() {
   $('#month-summary').innerHTML = `<div><span>Passeios no mês selecionado</span><strong>${visible.length}</strong></div><div><span>Estimativa do mês</span><strong>${money(total)}</strong></div><div><span>Participantes</span><strong>${state.profile.participants}</strong></div>`;
   $('#plan-list').innerHTML = visible.length ? visible.map(item => {
     const trip = trips.find(t => t.codigo === item.code), cost = estimateTrip(trip, state.profile);
-    return `<article class="plan-item"><img src="assets/${photoFor(trip)}.jpg" alt="" width="83" height="85"><div class="plan-item-body"><span class="plan-date">${esc(formatDate(item.date, { weekday:'short', day:'numeric', month:'short' }))} · ${periods[item.period]}</span><h3><button class="plan-title-button" data-trip="${esc(item.code)}">${esc(trip.nome)}</button></h3><p>${esc(trip.regiao_administrativa)} · ${TRANSPORTS[state.profile.transport]} · ${state.profile.participants} ${state.profile.participants === 1 ? 'pessoa' : 'pessoas'}</p></div><div class="plan-item-end"><strong>${money(cost.total)}</strong><button data-remove="${esc(item.code)}" data-remove-date="${item.date}" data-remove-period="${item.period}" aria-label="Remover ${esc(trip.nome)} de ${esc(formatDate(item.date))}">${icon('trash')}Remover</button></div></article>`;
+    return `<article class="plan-item"><img src="assets/${photoFor(trip)}.jpg" alt="" width="83" height="85"><div class="plan-item-body"><span class="plan-date">${esc(formatDate(item.date, { weekday:'short', day:'numeric', month:'short' }))} · ${periods[item.period]}</span><h3><button class="plan-title-button" data-trip="${esc(item.code)}">${esc(trip.nome)}</button></h3><p>${esc(locationFor(trip))} · ${TRANSPORTS[state.profile.transport]} · ${state.profile.participants} ${state.profile.participants === 1 ? 'pessoa' : 'pessoas'}</p></div><div class="plan-item-end"><strong>${money(cost.total)}</strong><button data-remove="${esc(item.code)}" data-remove-date="${item.date}" data-remove-period="${item.period}" aria-label="Remover ${esc(trip.nome)} de ${esc(formatDate(item.date))}">${icon('trash')}Remover</button></div></article>`;
   }).join('') : emptyState('Uma agenda cheia de possibilidades.', 'Marque seus dias livres e escolha os passeios. A gente ajuda a fazer tudo caber no seu mês.', 'explore', 'Escolher meu primeiro rolê', 'calendar');
   $('[data-action=export]').disabled = visible.length === 0;
 }
 
 function route() {
+  const previousView = view;
   const hash = location.hash.slice(1);
   view = ['explorar', 'meu-mes', 'favoritos', 'chat'].includes(hash) ? hash : 'explorar';
+  if (view !== previousView) { catalogPage = 1; catalogRequest++; }
   document.querySelectorAll('[data-nav]').forEach(link => {
     link.classList.toggle('active', link.dataset.nav === view);
     if (link.dataset.nav === view) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
@@ -222,7 +291,7 @@ function route() {
   $('#month-section').hidden = view !== 'meu-mes';
   $('#page-title').textContent = { explorar: 'Bora fazer algo diferente?', favoritos: 'A vontade de ir fica guardada.', 'meu-mes': 'Seu tempo livre merece um plano.', chat: 'Chat BSBora' }[view];
   $('#page-description').textContent = { explorar:'Seu próximo rolê pode estar mais perto do que você imagina.', favoritos:'Seus lugares favoritos, prontos para virar boas histórias.', 'meu-mes':'Dias livres, boas escolhas e o orçamento sob controle.', chat:'Seu próximo rolê começa com uma conversa.' }[view];
-  $('#section-title').textContent = view === 'favoritos' ? 'Seus próximos “bora?”' : 'Qual é a sua vibe?';
+  $('#section-title').textContent = view === 'favoritos' ? 'Seus próximos “bora?”' : 'Principais Passeios';
   if (view === 'chat') {
     initializeConversation();
     $('#chat-messages').scrollTop = $('#chat-messages').scrollHeight;
@@ -234,7 +303,7 @@ function navigate(target) {
   if (location.hash === `#${target}`) route(); else location.hash = target;
 }
 function clearFilters() {
-  category = '';
+  category = ''; catalogPage = 1;
   $('#search').value = ''; $('#region-filter').value = ''; $('#free-only').checked = false; $('#children-only').checked = false; $('#environment-filter').value = '';
   renderCategories(); renderCards();
 }
@@ -278,6 +347,7 @@ function reasonFor(trip) {
 function sourceNote(trip) {
   const date = esc(formatDate(trip.verificado_em, { day:'2-digit', month:'2-digit', year:'numeric' }));
   if (isDemo) return `${icon('info')} Registro fictício criado em ${date} · código ${esc(trip.codigo)}. Sem fonte real de visitação. Horários, endereço e acessibilidade não confirmados.`;
+  if (trip.origem_tabela === 'sessoes_cinema') return `${icon('info')} Dados de programação obtidos via <a href="https://www.ingresso.com/cinemas" target="_blank" rel="noopener noreferrer">Ingresso.com · consultar ingressos</a>. Coleta em ${date}. Confirme disponibilidade e preços antes da compra.`;
   const source = /^https?:\/\/[^\s]+$/.test(trip.fonte_url ?? '')
     ? `<a href="${esc(trip.fonte_url)}" target="_blank" rel="noopener noreferrer">Consultar fonte do passeio</a>` : 'Fonte não informada';
   return `${icon('info')} ${source} · verificado pela equipe em ${date} · código ${esc(trip.codigo)}. Confira as condições atuais antes de visitar.`;
@@ -285,9 +355,19 @@ function sourceNote(trip) {
 function openTrip(code) {
   const trip = trips.find(t => t.codigo === code); if (!trip) return;
   selectedTrip = trip;
-  const cost = estimateTrip(trip, state.profile), freeDates = [...state.freeDates].filter(d => d >= today).sort();
-  $('#trip-dialog-content').innerHTML = `<div class="trip-detail-photo"><img src="assets/${photoFor(trip)}.jpg" width="575" height="209" alt="Foto ilustrativa; não representa o local"><button class="icon-button close-photo" data-action="close" aria-label="Fechar passeio">${icon('x')}</button><span class="card-badge">${icon(categoryIcons[trip.categoria])}${CATEGORIES[trip.categoria]} · ${isDemo ? 'Demonstração' : 'Catálogo publicado'}</span></div><div class="trip-detail-body"><div class="card-location">${icon('pin')}${esc(trip.regiao_administrativa)}${isDemo ? ' · local fictício' : ''}</div><h2 id="trip-title">${esc(trip.nome)}</h2><p class="trip-detail-description">${esc(trip.descricao)}</p><div class="detail-meta">${trip.duracao_estimada_minutos ? `<span>${icon('clock')}${trip.duracao_estimada_minutos} min estimados</span>` : `<span>${icon('clock')}Duração não confirmada</span>`}<span>${icon(trip.ambiente === 'coberto' ? 'cloud' : 'sun')}${({ ao_ar_livre:'Ao ar livre', coberto:'Coberto', misto:'Ambiente misto' }[trip.ambiente] ?? 'Ambiente não informado')}</span><span>${icon('child')}${trip.adequado_criancas === true ? (isDemo ? 'Adequado para crianças (demo)' : 'Adequado para crianças no catálogo') : 'Adequação infantil não confirmada'}</span></div><div class="reason-box"><strong>${icon('sparkles')}Por que pode ser a sua cara?</strong>${esc(reasonFor(trip))}</div><div class="cost-details">${cost ? `<div><span>Entradas · ${state.profile.participants} ${state.profile.participants === 1 ? 'pessoa' : 'pessoas'}</span><strong>${money(cost.entry)}</strong></div><div><span>${TRANSPORTS[state.profile.transport]} · ida e volta do grupo</span><strong>${money(cost.transport)}</strong></div><div><span>Estimativa total do grupo</span><strong>${money(cost.total)}</strong></div>` : `<div><span>Entrada e total do grupo</span><strong>A confirmar</strong></div>`}<details><summary>Entenda os valores e as limitações</summary><p>${esc(trip.regras_preco || 'Preço de entrada não confirmado. Não é possível calcular o total.')}</p><p>${cost ? `Distância sintética: ${cost.distance} km por trecho a partir de ${esc(state.profile.origin)}. ` : ''}Ônibus: R$ 5/trecho/pessoa. Carro: 10 km/L, R$ 6,50/L e R$ 5 de estacionamento. Aplicativo: R$ 8 + R$ 2,10/km por trecho. Carro e aplicativo: até 4 pessoas/veículo. Valores fictícios, sem cotação ou mapa real. Alimentação e extras não incluídos.</p></details></div><p class="source-note">${sourceNote(trip)} A escolha de um período simula a agenda; não confirma funcionamento.</p><form id="trip-form" class="trip-form"><div id="trip-error" class="form-error" role="alert" tabindex="-1" hidden></div>${freeDates.length ? `<div class="form-grid"><label>Um dia livre<select name="date" required>${freeDates.map(date => `<option value="${date}">${esc(formatDate(date, { weekday:'short',day:'numeric',month:'short' }))}</option>`).join('')}</select></label><label>Melhor período<select name="period"><option value="manha">Manhã</option><option value="tarde" selected>Tarde</option><option value="noite">Noite</option></select></label></div>` : '<p class="form-note">Marque pelo menos um dia livre no calendário para planejar este passeio.</p>'}<button class="primary-button full-width" type="submit" ${!cost || !freeDates.length ? 'disabled' : ''}>${!cost ? 'Aguardando confirmação de preço' : 'Adicionar ao meu mês'} ${icon('plus')}</button></form></div>`;
+  const cost = estimateTrip(trip, state.profile), freeDates = planningDates(trip, state.freeDates, today);
+  $('#trip-dialog-content').innerHTML = `<div class="trip-detail-photo"><img src="assets/${photoFor(trip)}.jpg" width="575" height="209" alt="Foto ilustrativa; não representa o local"><button class="icon-button close-photo" data-action="close" aria-label="Fechar passeio">${icon('x')}</button><span class="card-badge">${icon(categoryIcons[trip.categoria])}${CATEGORIES[trip.categoria]} · ${isDemo ? 'Demonstração' : 'Catálogo publicado'}</span></div><div class="trip-detail-body"><div class="card-location">${icon('pin')}${esc(locationFor(trip))}${isDemo ? ' · local fictício' : ''}</div><h2 id="trip-title">${esc(trip.nome)}</h2><p class="trip-detail-description">${esc(trip.descricao)}</p><div class="detail-meta">${trip.duracao_estimada_minutos ? `<span>${icon('clock')}${trip.duracao_estimada_minutos} min estimados</span>` : `<span>${icon('clock')}Duração não confirmada</span>`}<span>${icon(trip.ambiente === 'coberto' ? 'cloud' : 'sun')}${({ ao_ar_livre:'Ao ar livre', coberto:'Coberto', misto:'Ambiente misto' }[trip.ambiente] ?? 'Ambiente não informado')}</span><span>${icon('child')}${trip.adequado_criancas === true ? (isDemo ? 'Adequado para crianças (demo)' : 'Adequado para crianças no catálogo') : 'Adequação infantil não confirmada'}</span></div><div class="reason-box"><strong>${icon('sparkles')}Por que pode ser a sua cara?</strong>${esc(reasonFor(trip))}</div><div class="cost-details">${cost ? `<div><span>Entradas · ${state.profile.participants} ${state.profile.participants === 1 ? 'pessoa' : 'pessoas'}</span><strong>${money(cost.entry)}</strong></div><div><span>${TRANSPORTS[state.profile.transport]} · ida e volta do grupo</span><strong>${money(cost.transport)}</strong></div><div><span>Estimativa total do grupo</span><strong>${money(cost.total)}</strong></div>` : `<div><span>Entrada e total do grupo</span><strong>A confirmar</strong></div>`}<details><summary>Entenda os valores e as limitações</summary><p>${esc(trip.regras_preco || 'Preço de entrada não confirmado. Não é possível calcular o total.')}</p><p>${cost ? `Distância sintética: ${cost.distance} km por trecho a partir de ${esc(state.profile.origin)}. ` : ''}Ônibus: R$ 5/trecho/pessoa. Carro: 10 km/L, R$ 6,50/L e R$ 5 de estacionamento. Aplicativo: R$ 8 + R$ 2,10/km por trecho. Carro e aplicativo: até 4 pessoas/veículo. Valores fictícios, sem cotação ou mapa real. Alimentação e extras não incluídos.</p></details></div><p class="source-note">${sourceNote(trip)} ${trip.sessao_data ? 'A agenda respeita a data e o horário cadastrados; não reserva ingressos.' : 'A escolha de um período simula a agenda; não confirma funcionamento.'}</p><form id="trip-form" class="trip-form"><div id="trip-error" class="form-error" role="alert" tabindex="-1" hidden></div>${freeDates.length ? `<div class="form-grid"><label>Um dia livre<select name="date" required>${freeDates.map(date => `<option value="${date}">${esc(formatDate(date, { weekday:'short',day:'numeric',month:'short' }))}</option>`).join('')}</select></label><label>Melhor período<select name="period"><option value="manha">Manhã</option><option value="tarde" selected>Tarde</option><option value="noite">Noite</option></select></label></div>` : '<p class="form-note">Marque pelo menos um dia livre no calendário para planejar este passeio.</p>'}<button class="primary-button full-width" type="submit" ${!cost || !freeDates.length ? 'disabled' : ''}>${!cost ? 'Aguardando confirmação de preço' : 'Adicionar ao meu mês'} ${icon('plus')}</button></form></div>`;
   $('#trip-form').addEventListener('submit', addTrip);
+  if (trip.sessao_data) {
+    const periodSelect = $('#trip-form select[name=period]');
+    if (periodSelect) periodSelect.innerHTML = `<option value="${trip.sessao_periodo}">${periods[trip.sessao_periodo]} · ${esc(trip.sessao_horario)}</option>`;
+    const note = $('#trip-form .form-note');
+    if (note) note.textContent = `Esta sessão ocorre em ${formatDate(trip.sessao_data)} às ${trip.sessao_horario}. Marque esse dia como livre no calendário para adicioná-la.`;
+    const details = document.createElement('p');
+    details.className = 'form-note';
+    details.textContent = `Sessão: ${trip.horarios}. A data e o horário são fixos.`;
+    $('#trip-form').prepend(details);
+  }
   openDialog('#trip-dialog');
 }
 function addTrip(event) {
@@ -312,8 +392,8 @@ function autoPlan() {
     .sort((a,b) => Number(b.regiao_administrativa === state.profile.origin) - Number(a.regiao_administrativa === state.profile.origin) || estimateTrip(a,state.profile).total - estimateTrip(b,state.profile).total);
   const added = [];
   for (const date of free) {
-    const trip = matches.find(trip => !state.plan.some(item => item.code === trip.codigo) && !validatePlanItem({ trip, date, period:'tarde', plan:state.plan, trips, profile:state.profile, freeDates:state.freeDates }));
-    if (trip) { state.plan.push({ code:trip.codigo, date, period:'tarde' }); added.push(trip); }
+    const trip = matches.find(trip => !state.plan.some(item => item.code === trip.codigo) && !validatePlanItem({ trip, date, period:trip.sessao_periodo ?? 'tarde', plan:state.plan, trips, profile:state.profile, freeDates:state.freeDates }));
+    if (trip) { state.plan.push({ code:trip.codigo, date, period:trip.sessao_periodo ?? 'tarde' }); added.push(trip); }
   }
   if (!added.length) return toast('Não encontramos opções novas com seus interesses, dias e saldo. Tente ajustar as preferências.');
   persist(); renderAll(); navigate('meu-mes');
@@ -418,7 +498,7 @@ async function assistantReply(message) {
 function exportPlan() {
   const month = dateKey(calendarDate).slice(0,7), entries = state.plan.filter(item => item.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));
   if (!entries.length) return;
-  const content = [isDemo ? 'BSBora — Meu roteiro de demonstração' : 'BSBora — Meu roteiro', calendarDate.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}), `Grupo: ${state.profile.participants} | Partida: ${state.profile.origin} | Transporte: ${TRANSPORTS[state.profile.transport]}`, '', ...entries.map(item => { const trip=trips.find(t=>t.codigo===item.code),cost=estimateTrip(trip,state.profile);return `${formatDate(item.date,{weekday:'long',day:'numeric',month:'long'})} · ${periods[item.period]}\n${trip.nome} — ${trip.regiao_administrativa}\nEntradas: ${money(cost.entry)} | Transporte ida/volta: ${money(cost.transport)} | Total do grupo: ${money(cost.total)}\n`; }), `Total do mês selecionado: ${money(entries.reduce((sum,item)=>sum+estimateTrip(trips.find(t=>t.codigo===item.code),state.profile).total,0))}`, '', isDemo ? 'DADOS FICTÍCIOS: locais, preços e distâncias são demonstrações. Não confirmam visitação, funcionamento ou acessibilidade. Alimentação e extras não incluídos.' : 'Catálogo publicado pela equipe. Transporte e distâncias simulados. Confirme preços e condições nas fontes dos passeios. Alimentação e extras não incluídos.'];
+  const content = [isDemo ? 'BSBora — Meu roteiro de demonstração' : 'BSBora — Meu roteiro', calendarDate.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}), `Grupo: ${state.profile.participants} | Partida: ${state.profile.origin} | Transporte: ${TRANSPORTS[state.profile.transport]}`, '', ...entries.map(item => { const trip=trips.find(t=>t.codigo===item.code),cost=estimateTrip(trip,state.profile);return `${formatDate(item.date,{weekday:'long',day:'numeric',month:'long'})} · ${periods[item.period]}\n${trip.nome} — ${locationFor(trip)}\nEntradas: ${money(cost.entry)} | Transporte ida/volta: ${money(cost.transport)} | Total do grupo: ${money(cost.total)}\n`; }), `Total do mês selecionado: ${money(entries.reduce((sum,item)=>sum+estimateTrip(trips.find(t=>t.codigo===item.code),state.profile).total,0))}`, '', isDemo ? 'DADOS FICTÍCIOS: locais, preços e distâncias são demonstrações. Não confirmam visitação, funcionamento ou acessibilidade. Alimentação e extras não incluídos.' : 'Catálogo publicado pela equipe. Transporte e distâncias simulados. Confirme preços e condições nas fontes dos passeios. Alimentação e extras não incluídos.'];
   const url = URL.createObjectURL(new Blob([content.join('\n')],{type:'text/plain;charset=utf-8'}));
   const anchor = document.createElement('a'); anchor.href=url; anchor.download=`bsbora-roteiro-${month}.txt`; anchor.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
   toast('Seu roteiro foi preparado para download.');
@@ -463,7 +543,13 @@ function bindChatEvents() {
 }
 function bindEvents() {
   $('#profile-form').addEventListener('submit',saveProfile);
-  for (const selector of ['#search','#region-filter','#free-only','#children-only','#environment-filter']) $(selector).addEventListener(selector === '#search' ? 'input' : 'change',renderCards);
+  for (const selector of ['#search','#region-filter','#free-only','#children-only','#environment-filter']) {
+    $(selector).addEventListener(['#search', '#region-filter'].includes(selector) ? 'input' : 'change', () => {
+      catalogPage = 1; catalogRequest++; clearTimeout(searchTimer);
+      if (['#search', '#region-filter'].includes(selector)) searchTimer = setTimeout(() => renderCards(), 250);
+      else renderCards();
+    });
+  }
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('click',event=>{ if(event.target === dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();} }));
   document.addEventListener('click', event => {
     const action = event.target.closest('[data-action]');
@@ -473,6 +559,14 @@ function bindEvents() {
         case 'help': openDialog('#help-dialog'); break;
         case 'close': closeDialog(); break;
         case 'reload': location.reload(); break;
+        case 'catalog-page': {
+          const page = Number(action.dataset.page);
+          if (Number.isSafeInteger(page) && page >= 1 && page <= catalogResult.pageCount && page !== catalogPage) {
+            catalogPage = page; renderCards(true);
+          }
+          break;
+        }
+        case 'retry-catalog': catalogQueryKey = null; renderCards(); break;
         case 'explore': clearFilters(); navigate('explorar'); break;
         case 'month': navigate('meu-mes'); $('.calendar-card').scrollIntoView({block:'center',behavior:'smooth'}); break;
         case 'clear-filters': clearFilters(); break;
@@ -485,7 +579,7 @@ function bindEvents() {
       return;
     }
     const categoryButton = event.target.closest('[data-category]');
-    if (categoryButton) { category=categoryButton.dataset.category;renderCategories();renderCards();return; }
+    if (categoryButton) { category=categoryButton.dataset.category;catalogPage=1;renderCategories();renderCards();return; }
     const favorite = event.target.closest('[data-favorite]');
     if (favorite) { const code=favorite.dataset.favorite, saved=state.favorites.includes(code);state.favorites=saved?state.favorites.filter(c=>c!==code):[...state.favorites,code];persist();if(view==='favoritos')renderCards();else{favorite.setAttribute('aria-pressed',String(!saved));const trip=trips.find(t=>t.codigo===code);favorite.setAttribute('aria-label',`${saved?'Salvar':'Remover'} ${trip.nome} ${saved?'nos':'dos'} favoritos`);}toast(saved?'Passeio removido dos favoritos.':'Salvo nos favoritos. Essa vontade fica guardada!');return; }
     const tripButton=event.target.closest('[data-trip]');if(tripButton){openTrip(tripButton.dataset.trip);return;}

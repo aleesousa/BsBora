@@ -89,6 +89,8 @@ def stored_vector(row: dict) -> list[float]:
 
 async def prepare_index(settings: Settings, client: httpx.AsyncClient, previous: list[dict], batch_size: int) -> dict:
     settings.validate()
+    if settings.enabled_tables != (settings.catalog_table,) or settings.catalog_table == "sessoes_cinema":
+        raise IndexingError("O índice vetorial aceita uma tabela de passeios por execução. Sessões usam consulta textual direta.")
     if settings.catalog_source != "supabase" or not settings.catalog_configured:
         raise IndexingError("A indexação exige CATALOG_SOURCE=supabase e a conexão pública configurada.")
     if settings.ollama_embedding_model != "embeddinggemma:300m" or settings.ollama_embedding_dimensions != 768:

@@ -3,9 +3,9 @@
 Primeira base de conversa com **Ollama**, usando **`qwen3:8b` como modelo inicial configurável**. A API Python/FastAPI consulta o catálogo, envia informações ao modelo local e retorna uma resposta com roteiro estruturado. Não exige chave de OpenAI ou outro provedor de LLM na nuvem.
 
 ```text
-Site / chat → FastAPI → Embedding da pergunta no Ollama
+Site / chat → FastAPI → Fontes habilitadas no Supabase
                  ↓
-       Supabase / busca por cosseno → Até 3 evidências
+       Cinema: texto + data/horário | Passeios: busca por cosseno
                  ↓
           Ollama / qwen3:8b → Validação do roteiro → Site
 ```
@@ -25,7 +25,19 @@ python -m pip install -r backend/requirements-dev.txt
 cp backend/.env.example backend/.env
 ```
 
-Editar `backend/.env`: preencher `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` com os valores públicos de `web/dist/config.mjs`. Escolher a mesma tabela nos dois arquivos: `SUPABASE_CATALOG_TABLE` no backend e `catalogTable` no site aceitam `passeios` ou `passeios_catalogo`. Usar a tabela cuja migração e publicação foram validadas pela equipe; não há troca automática entre elas.
+Editar `backend/.env`: preencher `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` com os valores públicos de `web/dist/config.mjs`. A configuração atual combina `passeios` e `sessoes_cinema`, mantendo as opções ao ar livre e as demais categorias junto da programação de cinema. `SUPABASE_CATALOG_TABLES=passeios,sessoes_cinema` corresponde a `catalogTables: ['passeios', 'sessoes_cinema']` no site. A lista prevalece sobre a configuração individual `SUPABASE_CATALOG_TABLE` / `catalogTable`, que continua aceita para compatibilidade.
+
+Para habilitar outras fontes já disponíveis, configurar, por exemplo, `SUPABASE_CATALOG_TABLES=passeios,sessoes_cinema` e `catalogTables: ['passeios', 'sessoes_cinema']`. A lista aceita também `passeios_catalogo`. Todas as fontes habilitadas precisam existir e permitir leitura pública; uma fonte ausente gera erro explícito. O chat recusa listas divergentes. Códigos de passeios devem ser únicos entre fontes; sessões recebem o prefixo `CIN-` seguido do UUID remoto.
+
+### Sessões de cinema
+
+A API lê `sessoes_cinema` diretamente, com `publicado=eq.true`, ordenação estável e paginação completa. O CSV local não é fonte de dados da aplicação. Sessões que já começaram são excluídas, considerando `America/Sao_Paulo`. Duração zero significa desconhecida. A data, o horário e o período da sessão são fixos e validados novamente no roteiro.
+
+A recuperação de cinema é textual: cruza palavras do título, cinema, gênero, classificação e endereço, e aceita filtros por data ISO ou `DD/MM`, hoje/amanhã, dia da semana, horário (`19h30` ou `19:30`) e período. Datas livres recebem prioridade na ordenação. A busca favorece variedade de filmes/cinemas; não representa uma listagem exaustiva da programação na resposta do chat. Perguntas complexas ou sinônimos ainda podem não recuperar os registros desejados. `/api/retrieve` identifica `retrieval_method=catalog_text`, `similarity=null` e a contagem de termos em `text_score`; nenhum vetor ou similaridade é fabricado. O Ollama continua responsável pela conversa. Nas respostas informativas, `cinema_references` contém as sessões consultadas, preenchidas diretamente pelo servidor; a interface mostra horário, inteira e fonte mesmo se o modelo retornar apenas uma introdução. Essas referências não adicionam passeios à agenda.
+
+O orçamento usa `preco_inteira`, incluindo a taxa online informada pela fonte. `preco_meia_estimado` é mostrado como estimativa do BSBora e não reduz o orçamento. Sem preço de inteira, a sessão pode ser consultada, mas não entra no roteiro. Região administrativa, acessibilidade e adequação infantil ficam desconhecidas, pois esses campos não existem na tabela; classificação Livre não confirma adequação para crianças.
+
+Cinema não exige migração adicional, chave Secret ou índice vetorial. A indexação automática considera somente as fontes `passeios` / `passeios_catalogo` habilitadas. Os comandos de indexação descritos abaixo continuam exclusivos dessas tabelas; para uso manual com várias fontes configuradas, selecionar uma única tabela de passeios nas duas variáveis de ambiente durante a execução. Na busca combinada, os resultados são intercalados por fonte, sem comparar pontuações textuais com cosseno.
 
 Conferir se o Ollama está em execução e se o modelo está instalado:
 
@@ -212,12 +224,14 @@ Os parâmetros no `.env` são:
 
 ```dotenv
 RETRIEVAL_MATCH_COUNT=3
-RETRIEVAL_MIN_SIMILARITY=0.5
+RETRIEVAL_MIN_SIMILARITY=0.3
 ```
 
-O limite aceita 1 a 10 resultados. O limiar aceita valores finitos entre -1 e 1 e se aplica à similaridade de cosseno; não é uma probabilidade de acerto. **0,5 é um parâmetro inicial, ainda sem calibração no conjunto de avaliação.**
+O limite aceita 1 a 10 resultados. O limiar aceita valores finitos entre -1 e 1 e se aplica à similaridade de cosseno; não é uma probabilidade de acerto. **O padrão é 0,3, ajustado com perguntas reais de demonstração; a calibração em um conjunto de avaliação separado continua pendente.** O limite anterior de 0,5 descartava pedidos válidos como “Quero um passeio ao ar livre” (0,3291) e “Quais passeios você recomenda?” (0,3132). Se o `.env` já definir `RETRIEVAL_MIN_SIMILARITY=0.5`, atualizar para `0.3` e reiniciar a API.
 
 Por padrão, a consulta usa somente a pergunta atual. Para referências explícitas como “esse passeio” ou continuações curtas como “E o endereço?”, acrescenta até 300 caracteres da última pergunta do usuário. Não junta todo o histórico nem inclui respostas do assistente na consulta. Essa regra é uma heurística e ainda exige avaliação com mudanças de assunto e referências ambíguas. As preferências do perfil continuam disponíveis para a conversa e para as validações do roteiro, sem alterar a ordenação por similaridade.
+
+Os três atalhos da interface recebem contexto explícito somente na consulta vetorial: “Quero gastar pouco” busca passeios gratuitos ou baratos no DF; “Quero natureza” busca parques e passeios ao ar livre; “Quero cultura” busca passeios culturais. A mensagem original continua sendo enviada ao Qwen, e o texto efetivamente buscado aparece em `effective_query`. Essa expansão não se aplica a perguntas arbitrárias nem usa o histórico de outro assunto. Saudações simples, como “Olá” e “Bom dia”, recebem uma pergunta inicial sobre preferências sem exigir evidências do catálogo e sem chamar serviços externos.
 
 Para inspecionar a recuperação sem chamar o Qwen:
 
@@ -243,13 +257,15 @@ Em 05/11/2026, a migração foi aplicada no Supabase e a inspeção real recuper
 - `catalog_source` e `catalog_table`: fonte e tabela selecionadas no site.
 - `context`: mês, participantes, região de partida, interesses, presença de crianças, saldo em centavos, dias livres e períodos ocupados.
 
-Retorna `message`, `itinerary`, `total_entradas_centavos`, `warnings` e `catalog_source`. Cada etapa inclui código, nome, data, período, motivo, endereço, funcionamento cadastrado, duração, entrada para o grupo, regras de preço, fonte e data do registro.
+Retorna `message`, `itinerary`, `calendar_dates`, `total_entradas_centavos`, `warnings` e `catalog_source`. Cada etapa inclui código, nome, data, período, motivo, endereço, funcionamento cadastrado, duração, entrada para o grupo, regras de preço, fonte e data do registro.
+
+`calendar_dates` contém datas consultadas no formato `YYYY-MM-DD`, inclusive quando `itinerary` está vazio. A interface apresenta essas datas em texto, com dia numérico, mês por extenso e ano numérico (por exemplo, “14 de novembro de 2026”). Perguntas simples sobre datas explícitas, hoje/amanhã, dias livres, dias da semana e meses são resolvidas sem consultar o catálogo ou o Ollama. Datas sem ano usam o ano do mês selecionado; “dia 14” usa esse mês. Perguntas sobre locais e passeios continuam consultando o catálogo e podem incluir datas retornadas pelo modelo. Consultar uma data fora dos dias livres não permite incluir um passeio nela automaticamente.
 
 O roteiro é uma **sugestão**. Não altera a agenda, não faz reservas e não calcula rota de transporte. A inclusão continua pelo fluxo existente de passeios, com as regras do protótipo.
 
 ## Limites desta etapa
 
-- Recuperação por cosseno no Supabase, com até três evidências por padrão e limiar inicial de 0,5. O conjunto de avaliação e a calibração do limiar ainda precisam ser concluídos. O modo de demonstração usa recuperação textual sobre os seis exemplos fictícios.
+- Recuperação por cosseno no Supabase, com até três evidências por padrão e limiar de 0,3. O ajuste com perguntas de demonstração não substitui um conjunto de avaliação separado; a calibração sistemática ainda precisa ser concluída. O modo de demonstração usa recuperação textual sobre os seis exemplos fictícios.
 - Datas e saldo vêm das escolhas locais do site. Não há autenticação ou persistência da conversa, nem comprovação de dados de perfil no servidor.
 - O custo considera **somente entradas**, pelo maior valor cadastrado para cada participante. Não confirma descontos infantis, transporte, alimentação ou extras. Preço ausente não vira gratuidade; impede inclusão no roteiro.
 - Dias e períodos livres são conferidos; o funcionamento real e o deslocamento entre locais ainda exigem confirmação. O texto conversacional e as justificativas ainda podem conter erros e precisam ser avaliados; validar o JSON não comprova todos os fatos gerados.

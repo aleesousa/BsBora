@@ -8,6 +8,7 @@ from urllib.parse import urlparse
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
+CATALOG_TABLES = {"passeios", "passeios_catalogo", "sessoes_cinema"}
 
 
 @dataclass(frozen=True)
@@ -16,6 +17,7 @@ class Settings:
     supabase_url: str = ""
     supabase_publishable_key: str = ""
     catalog_table: str = "passeios"
+    catalog_tables: tuple[str, ...] = ()
     ollama_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen3:8b"
     ollama_timeout_seconds: int = 120
@@ -24,7 +26,7 @@ class Settings:
     ollama_embedding_dimensions: int = 768
     ollama_embedding_timeout_seconds: int = 120
     retrieval_match_count: int = 3
-    retrieval_min_similarity: float = 0.5
+    retrieval_min_similarity: float = 0.3
     auto_index_enabled: bool = True
     auto_index_interval_seconds: int = 30
 
@@ -39,6 +41,7 @@ class Settings:
             supabase_url=os.getenv("SUPABASE_URL", "").rstrip("/"),
             supabase_publishable_key=os.getenv("SUPABASE_PUBLISHABLE_KEY", ""),
             catalog_table=os.getenv("SUPABASE_CATALOG_TABLE", "passeios"),
+            catalog_tables=tuple(t.strip() for t in os.getenv("SUPABASE_CATALOG_TABLES", "").split(",") if t.strip()),
             ollama_url=os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/"),
             ollama_model=os.getenv("OLLAMA_MODEL", "qwen3:8b"),
             ollama_timeout_seconds=int(os.getenv("OLLAMA_TIMEOUT_SECONDS", "120")),
@@ -47,7 +50,7 @@ class Settings:
             ollama_embedding_dimensions=int(os.getenv("OLLAMA_EMBEDDING_DIMENSIONS", "768")),
             ollama_embedding_timeout_seconds=int(os.getenv("OLLAMA_EMBEDDING_TIMEOUT_SECONDS", "120")),
             retrieval_match_count=int(os.getenv("RETRIEVAL_MATCH_COUNT", "3")),
-            retrieval_min_similarity=float(os.getenv("RETRIEVAL_MIN_SIMILARITY", "0.5")),
+            retrieval_min_similarity=float(os.getenv("RETRIEVAL_MIN_SIMILARITY", "0.3")),
             auto_index_enabled=auto_index == "true",
             auto_index_interval_seconds=int(os.getenv("AUTO_INDEX_INTERVAL_SECONDS", "30")),
         )
@@ -57,8 +60,9 @@ class Settings:
     def validate(self):
         if self.catalog_source not in {"demo", "supabase"}:
             raise ValueError("CATALOG_SOURCE deve ser demo ou supabase.")
-        if self.catalog_table not in {"passeios", "passeios_catalogo"}:
-            raise ValueError("SUPABASE_CATALOG_TABLE deve ser passeios ou passeios_catalogo.")
+        if (self.catalog_table not in CATALOG_TABLES or not set(self.enabled_tables) <= CATALOG_TABLES
+                or len(set(self.enabled_tables)) != len(self.enabled_tables)):
+            raise ValueError("Configure tabelas únicas: passeios, passeios_catalogo ou sessoes_cinema.")
         # Esta primeira integração é local: evita encaminhar conversas à nuvem.
         url = urlparse(self.ollama_url)
         if (url.scheme != "http" or url.hostname not in {"127.0.0.1", "localhost", "::1"}
@@ -80,6 +84,14 @@ class Settings:
             raise ValueError("RETRIEVAL_MIN_SIMILARITY deve estar entre -1 e 1.")
         if not 1 <= self.auto_index_interval_seconds <= 3600:
             raise ValueError("AUTO_INDEX_INTERVAL_SECONDS deve estar entre 1 e 3600.")
+
+    @property
+    def enabled_tables(self):
+        return self.catalog_tables or (self.catalog_table,)
+
+    @property
+    def vector_tables(self):
+        return tuple(table for table in self.enabled_tables if table != "sessoes_cinema")
 
     @property
     def catalog_configured(self):

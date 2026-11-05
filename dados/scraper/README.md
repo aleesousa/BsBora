@@ -4,6 +4,8 @@
 
 Este módulo automatiza a coleta da **programação dos cinemas de Brasília** a partir do endpoint de catálogo da Ingresso.com. Ele foi desenvolvido para alimentar o catálogo de lazer e eventos do **BSBora**, permitindo que o sistema recomende passeios de cinema com dias, horários, salas e preços reais.
 
+**Integração atual:** o site e o assistente consultam a tabela remota `sessoes_cinema`, que já possui `publicado`. O CSV e o JSON locais existentes são uma exportação anterior, sem essa coluna; o código atual do coletor já inclui o campo nas próximas exportações. Não é preciso reimportar esses arquivos para usar a aplicação. A consulta mantém os campos de data e horário fixos e identifica a meia-entrada como estimativa; ver [configuração do backend](../../backend/README.md#sessões-de-cinema).
+
 > **⚠️ Aviso Importante sobre a Fonte de Dados**
 >
 > O endpoint utilizado (`api-content.ingresso.com/v0`) **não é uma API aberta oficialmente documentada** para uso por terceiros. Trata-se de um serviço interno (*backend-for-frontend*) que o próprio site da Ingresso.com consome para exibir sua programação. Este coletor é utilizado **exclusivamente para fins didáticos e de prototipagem acadêmica** (FIAP Challenge Sprint 2) e **não deve ser implantado em produção comercial** sem autorização formal da Ingresso.com. Os Termos de Uso da plataforma proíbem o uso de robôs e ferramentas automatizadas de coleta.
