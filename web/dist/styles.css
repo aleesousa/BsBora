@@ -307,7 +307,7 @@ body { background: var(--bg); }
   [data-sidebar="collapsed"] .profile-button { margin: auto -10px 0; padding: 20px 0; width: 74px; justify-content: center; }
   [data-sidebar="collapsed"] .profile-button > span:not(:first-child),
   [data-sidebar="collapsed"] .profile-button > .icon { display: none; }
-  [data-sidebar="collapsed"] .cards-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  [data-sidebar="collapsed"] .cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
   .sidebar-header { flex-direction: column; gap: 0; }
@@ -319,3 +319,20 @@ body { background: var(--bg); }
   .sidebar-header { display: none; }
   .sidebar-header + .main-nav { margin-top: 0; }
 }
+
+/* A amostra mantém três colunas no desktop, inclusive com o menu recolhido. */
+@media (min-width: 1100px) {
+  .cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 861px) and (max-width: 1099px) {
+  [data-sidebar="collapsed"] .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.region-field input { width: 100%; min-width: 0; border: 0; background: none; color: var(--ink); padding: 10px 4px; font: inherit; font-size: 10px; }
+.region-field:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.region-field input:focus { outline: none; }
+.catalog-pagination { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: 22px; }
+.catalog-pagination button { display: grid; place-items: center; min-width: 40px; min-height: 40px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); font: inherit; font-size: 12px; }
+.catalog-pagination button:hover:not(:disabled) { background: var(--surface-hover); color: var(--primary); }
+.catalog-pagination button[aria-current="page"] { background: var(--primary-solid); border-color: var(--primary-solid); color: var(--on-primary); }
+.catalog-pagination button:disabled { opacity: .4; cursor: default; }
+.catalog-pagination span { color: var(--muted); }

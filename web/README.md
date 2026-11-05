@@ -41,6 +41,14 @@ Após aplicar o SQL, o catálogo começa vazio. Importar registros revisados pel
 
 Para demonstrar os seis exemplos, trocar `catalogSource` para `'demo'` em `dist/config.mjs`. Preferências, favoritos e planos continuam no navegador, separados entre o modo demo e cada projeto Supabase. Login e sincronização por usuário ainda não estão implementados.
 
+## Amostra de passeios
+
+A seção “Principais Passeios” mostra até seis opções por vibe. “Todos” reúne somente a soma dessas seleções: no máximo 36 passeios nas seis vibes atuais, ou menos quando não há seis opções. A navegação numérica percorre essa amostra em páginas de seis cards, com três colunas por duas linhas no desktop e adaptação em telas menores. O menu recolhido mantém as três colunas no desktop.
+
+Filtros, contagens e paginação são aplicados pela Data API. Consultas `HEAD` contam os publicados sem transferir registros; cada contagem é limitada a seis antes de calcular o total de “Todos”. Cada página transfere no máximo seis registros, inclusive ao cruzar vibes ou fontes. A ordem das fontes configuradas e a ordenação dentro de cada fonte definem quais registros entram na seleção. A configuração de fontes permanece independente desta alteração.
+
+Favoritos são consultados pelos códigos salvos. A restauração da agenda busca somente seus passeios, em lotes de até seis, para preservar o orçamento entre páginas e recargas. O filtro de região aceita digitação e oferece sugestões sem carregar todo o catálogo. A busca da LLM permanece no backend e continua consultando o catálogo publicado, independentemente da amostra da interface.
+
 ## Dados e limitações
 
 `dist/catalogo-demo.json` mantém os campos do catálogo SQL, com `publicado: false`. **Todos os seis locais são inventados**; preços, distâncias, regras de entrada e adequação infantil são cenários de demonstração. A data do registro representa a criação do exemplo, não uma verificação de visitação. Não importar estes dados no catálogo real. As fotos são ilustrativas e não representam os locais fictícios.
@@ -76,6 +84,8 @@ web/
 `dist/` contém os próprios arquivos-fonte estáticos servidos; não é necessário gerar ou instalar pacotes para executar. `.openai/hosting.json` preserva a identificação reservada no Sites. O protótipo ainda não foi publicado nesse serviço; o envio para a prévia privada depende de autorização.
 
 ## Validação
+
+A amostra limitada passou em 35 testes do frontend. Na branch isolada a partir da `main`, o Chrome conferiu que “Todos” contém exatamente a união de até seis opções por vibe, transfere no máximo seis registros por página e preserva agenda e favoritos de outras páginas após recarregar. A configuração da `main` retornou 15 passeios em três páginas. Foram verificadas larguras de 1440, 1280, 1100, 1024, 768, 390 e 320 px, sem rolagem horizontal ou erros de JavaScript, além das três colunas no desktop com o menu recolhido.
 
 Com Node.js instalado, na pasta `web/`:
 
