@@ -2,7 +2,11 @@
 
 [← Voltar ao README principal do projeto](../../README.md) · [Catálogo de Dados](../esquema-catalogo.md)
 
-Este módulo automatiza a coleta de **toda a programação dos cinemas de Brasília** diretamente da API pública da Ingresso.com. Ele foi desenvolvido para alimentar o catálogo de lazer e eventos do **BSBora**, permitindo que o sistema recomende passeios de cinema com dias, horários, salas e preços reais.
+Este módulo automatiza a coleta da **programação dos cinemas de Brasília** a partir do endpoint de catálogo da Ingresso.com. Ele foi desenvolvido para alimentar o catálogo de lazer e eventos do **BSBora**, permitindo que o sistema recomende passeios de cinema com dias, horários, salas e preços reais.
+
+> **⚠️ Aviso Importante sobre a Fonte de Dados**
+>
+> O endpoint utilizado (`api-content.ingresso.com/v0`) **não é uma API aberta oficialmente documentada** para uso por terceiros. Trata-se de um serviço interno (*backend-for-frontend*) que o próprio site da Ingresso.com consome para exibir sua programação. Este coletor é utilizado **exclusivamente para fins didáticos e de prototipagem acadêmica** (FIAP Challenge Sprint 2) e **não deve ser implantado em produção comercial** sem autorização formal da Ingresso.com. Os Termos de Uso da plataforma proíbem o uso de robôs e ferramentas automatizadas de coleta.
 
 ---
 
@@ -33,7 +37,7 @@ Este módulo automatiza a coleta de **toda a programação dos cinemas de Brasí
 | `preco_meia_estimado` | Estimativa de meia-entrada (50%) | `20.52` |
 | `coletado_em` | Timestamp da coleta | `2026-11-04T22:56:46` |
 
-> **Nota sobre preços:** A API da Ingresso.com retorna no campo de preço o valor da **inteira com a taxa de conveniência online**. Como no Brasil a maior parte do público utiliza meia-entrada ou benefícios de fidelidade/bancários (Cinemark Club, Bradesco, Vivo, Itaú), o script calcula automaticamente o campo `preco_meia_estimado` para manter os cálculos do Agente Financeiro do BSBora realistas.
+> **⚠️ Nota sobre preços:** A API da Ingresso.com retorna no campo de preço o valor da **inteira com a taxa de conveniência online**. O script calcula automaticamente o campo `preco_meia_estimado` (50% da inteira) para manter os cálculos do Agente Financeiro do BSBora realistas. **Este valor é uma estimativa do BSBora e pode divergir do preço real praticado na bilheteria presencial ou em promoções específicas de cada cinema.** O BSBora não garante a precisão desses valores e recomenda que o usuário consulte o site oficial da Ingresso.com ou a bilheteria do cinema para confirmação antes da compra.
 
 ---
 
@@ -112,7 +116,35 @@ Adicione ao `crontab -e`:
 
 ---
 
-## 🛡️ Transparência e Boas Práticas (Challenge 2)
+## 🛡️ Transparência, Ética e Conformidade Legal
 
-- **Sem dados pessoais:** Apenas horários públicos de estabelecimentos comerciais.
-- **Identificação e rastreabilidade:** Todas as linhas registram a data/hora exata em que foram conferidas (`coletado_em`), cumprindo as diretrizes de confiabilidade e transparência descritas em `documentos/semana-1/3-riscos.md` e `dados/fontes.md`.
+### Dados pessoais (LGPD — Lei 13.709/2018)
+- **Nenhum dado pessoal é coletado.** O coletor extrai apenas informações factuais de estabelecimentos comerciais: nomes de cinemas, filmes em cartaz, horários de sessão, salas e preços publicados.
+- Informações de clientes, compradores ou assentos ocupados não são acessadas em nenhum momento.
+
+### Direitos autorais (Lei 9.610/1998)
+- Conforme o Art. 8º da Lei de Direitos Autorais, **informações puramente factuais não são protegidas por direito de autor**. Títulos de filmes, horários de exibição e preços de bilheteria são dados de mercado.
+- O BSBora não reproduz a interface, o design ou conteúdos editoriais (sinopses, críticas, imagens) da Ingresso.com.
+
+### Termos de Uso da Ingresso.com
+- Os Termos de Uso da Ingresso.com **proíbem expressamente** o uso de robôs, *scrapers*, *spiders* e ferramentas automatizadas de coleta.
+- Este coletor é utilizado **exclusivamente em contexto acadêmico** (FIAP Challenge Sprint 2 — protótipo não comercial).
+- **Este módulo não deve ser implantado em produção comercial** sem autorização prévia e formal da Ingresso.com.
+- Caso o projeto evolua para um produto real, a equipe deverá buscar o programa de parcerias/afiliados oficial da Ingresso.com ou substituir esta fonte por APIs abertas e documentadas.
+
+### Boas práticas de coleta (Polite Scraping)
+- **Carga mínima no servidor:** Brasília possui cerca de 10 a 15 cinemas cadastrados. O coletor realiza aproximadamente 15 a 20 requisições HTTP por execução, com intervalo entre retentativas, gerando impacto insignificante na infraestrutura da Ingresso.com.
+- **Headers de navegador (decisão documentada):** O coletor utiliza headers compatíveis com navegador convencional (User-Agent de Chrome, Referer e Origin do site). Essa escolha foi feita porque o endpoint não oferece documentação nem canal oficial para identificação de bots. Os dados coletados são informações factuais de mercado visíveis a qualquer visitante do site. O BSBora redireciona o usuário para compra no site oficial da Ingresso.com, gerando tráfego de retorno. Caso a Ingresso.com disponibilize um programa de parceria ou API aberta no futuro, a equipe deverá migrar para o canal oficial.
+- **Idempotência:** O *upsert* no Supabase e a gravação local garantem que múltiplas execuções no mesmo dia não geram duplicatas desnecessárias.
+
+### Atribuição e redirecionamento
+- **Todos os dados de cinema no BSBora devem incluir atribuição visível à Ingresso.com** como fonte (ex: "Dados de programação obtidos via Ingresso.com").
+- A interface do BSBora deve redirecionar o usuário para o site oficial da Ingresso.com para a compra de ingressos, gerando tráfego de retorno para a plataforma.
+
+### Rastreabilidade e auditoria
+- Todas as linhas coletadas registram a data/hora exata da extração (`coletado_em`), cumprindo as diretrizes de confiabilidade e transparência descritas em [`documentos/semana-1/3-riscos.md`](../../documentos/semana-1/3-riscos.md) e [`dados/fontes.md`](../fontes.md).
+
+### Preços e estimativas
+- O campo `preco_inteira` reflete o valor retornado pelo endpoint da Ingresso.com (inteira com taxa de conveniência online).
+- O campo `preco_meia_estimado` é uma **estimativa calculada pelo BSBora** (50% da inteira) e **não é um dado oficial** da Ingresso.com nem dos cinemas. Pode divergir dos valores reais praticados na bilheteria presencial, em promoções bancárias (Cinemark Club, Bradesco, Itaú, Vivo) ou em políticas específicas de cada estabelecimento.
+- O BSBora **não garante a precisão dos preços** e recomenda que o usuário confirme os valores diretamente no site da Ingresso.com ou na bilheteria do cinema antes da compra.

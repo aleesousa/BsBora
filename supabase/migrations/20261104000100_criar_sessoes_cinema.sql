@@ -32,7 +32,7 @@ create table public.sessoes_cinema (
 );
 
 comment on table public.sessoes_cinema is
-    'Sessões de cinema em Brasília, coletadas automaticamente do ingresso.com.';
+    'Sessões de cinema em Brasília, coletadas automaticamente do endpoint de catálogo da Ingresso.com para fins acadêmicos (FIAP Challenge). Dados factuais de mercado; nenhum dado pessoal.';
 comment on column public.sessoes_cinema.data is
     'Data da sessão (YYYY-MM-DD).';
 comment on column public.sessoes_cinema.horario is
@@ -40,7 +40,7 @@ comment on column public.sessoes_cinema.horario is
 comment on column public.sessoes_cinema.tipo_sessao is
     'Tipo de exibição: Normal, 3D, IMAX, Dublado, Legendado, etc.';
 comment on column public.sessoes_cinema.preco is
-    'Preço da sessão em R$, conforme listado no ingresso.com.';
+    'Preço da sessão em R$, conforme retornado pelo endpoint da Ingresso.com (inteira + taxa de conveniência online). Meia-entrada é estimativa do BSBora.';
 comment on column public.sessoes_cinema.coletado_em is
     'Momento em que o scraper coletou esta sessão da API.';
 

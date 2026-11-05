@@ -24,6 +24,7 @@ Esta é a lista de **fontes candidatas** para o catálogo e para os agentes. **N
 | Secretaria de Cultura e Economia Criativa do DF | Portal oficial | Equipamentos culturais e agenda | A verificar |
 | Portal de Dados Abertos do DF | Dados abertos | Conjuntos de dados públicos (parques, equipamentos) | A verificar |
 | Páginas oficiais dos atrativos | Sites oficiais | Preços, horários e regras de visitação | A verificar, uma a uma |
+| Ingresso.com (endpoint de catálogo) | Endpoint interno (BFF) | Programação de cinemas: filmes, horários, salas e preços | **Em uso (protótipo acadêmico).** Endpoint não documentado oficialmente para terceiros; Termos de Uso proíbem scrapers. Uso restrito ao contexto didático. Ver [`dados/scraper/README.md`](scraper/README.md). |
 
 ### Agente de Mobilidade (rotas e transporte)
 

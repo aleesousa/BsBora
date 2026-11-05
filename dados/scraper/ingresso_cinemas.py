@@ -1,15 +1,32 @@
 """
-Scraper de sessões de cinema em Brasília — ingresso.com
+Coletor de sessões de cinema em Brasília — ingresso.com
 =======================================================
 
-Módulo de coleta de dados para o projeto BSBora (Challenge 2).
+Módulo de coleta automatizada de dados para o projeto BSBora (Challenge 2).
 Compatível com Windows, macOS e Linux.
 
 O que faz:
-  1. Consulta a API pública de conteúdo da Ingresso.com para Brasília (cityId=12).
+  1. Consulta o endpoint de catálogo da Ingresso.com para Brasília (cityId=12).
+     NOTA: Esse endpoint NÃO é uma API aberta oficialmente documentada para
+     terceiros. Trata-se de um serviço interno (backend-for-frontend) que o
+     próprio site da Ingresso.com consome. O uso aqui é exclusivamente para
+     fins didáticos e de prototipagem acadêmica (FIAP Challenge Sprint 2).
   2. Coleta cinemas ativos, filmes em cartaz, datas, salas, horários e preços.
   3. Gera arquivos locais portáteis (CSV com UTF-8-sig para Excel/Sheets e JSON para IA/Backend).
   4. (Opcional) Sincroniza diretamente com o Supabase da equipe, se configurado no .env.
+
+Aviso Legal e Ético:
+  - Os Termos de Uso da Ingresso.com proíbem o uso de robôs e scrapers.
+    Este script é utilizado APENAS em contexto acadêmico e NÃO deve ser
+    implantado em produção comercial sem autorização formal da empresa.
+  - Os dados coletados (filmes, horários, salas e preços) são informações
+    factuais de mercado, não protegidas por direito autoral (Art. 8º da
+    Lei 9.610/1998). Nenhum dado pessoal de usuários é coletado (LGPD).
+  - Os preços de meia-entrada são ESTIMATIVAS calculadas pelo BSBora
+    (50% da inteira) e podem divergir dos valores reais praticados na
+    bilheteria ou em promoções específicas de cada cinema.
+  - Todo uso dos dados no BSBora deve incluir atribuição à Ingresso.com
+    e redirecionar o usuário final para compra no site oficial.
 
 Como executar (a partir de qualquer pasta):
   python -m dados.scraper.ingresso_cinemas
@@ -71,11 +88,12 @@ if sys.stdout and hasattr(sys.stdout, "reconfigure"):
 # ── Constantes e Configurações ────────────────────────────────────────────
 
 API_BASE = "https://api-content.ingresso.com/v0"
-PARTNERSHIP = "city"          # Identificador de canal público da Ingresso.com
+PARTNERSHIP = "city"          # Identificador de canal do endpoint da Ingresso.com
 BRASILIA_CITY_ID = "12"       # ID estável de Brasília na base da Ingresso.com
 
 TIMEOUT = 25                  # Segundos de timeout por requisição
 MAX_RETRIES = 2               # Tentativas adicionais em caso de falha de rede transitória
+DELAY_ENTRE_CINEMAS = 2.0     # Intervalo de segurança (segundos) entre cada cinema para evitar rate limit
 
 OUTPUT_DIR = Path(__file__).resolve().parent
 CSV_PATH = OUTPUT_DIR / "sessoes_brasilia.csv"
@@ -89,7 +107,23 @@ SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY", "")
 # ── Helpers de Rede ───────────────────────────────────────────────────────
 
 def _headers() -> dict[str, str]:
-    """Headers padrão de navegador para evitar bloqueios de CDN."""
+    """
+    Headers compatíveis com navegador para consumo do endpoint de catálogo.
+
+    Decisão documentada da equipe (Sprint 2):
+      Optamos por manter headers de navegador convencional em vez de um
+      User-Agent de bot porque:
+        1. O endpoint não oferece documentação nem programa de parceria para
+           bots, portanto não há forma oficial de se identificar.
+        2. Os dados coletados (filmes, horários, salas, preços) são informações
+           factuais de mercado visíveis a qualquer pessoa que acesse o site, e
+           não envolvem dados pessoais nem conteúdo protegido por direito autoral.
+        3. O BSBora redireciona o usuário final para compra no site oficial da
+           Ingresso.com, gerando tráfego de retorno para a plataforma.
+        4. A carga gerada é insignificante (~15 requisições por execução diária).
+      Caso a Ingresso.com disponibilize um programa de parceria ou API aberta
+      no futuro, a equipe deverá migrar para o canal oficial.
+    """
     return {
         "Accept": "application/json",
         "User-Agent": (
@@ -113,7 +147,9 @@ def _requisicao_com_retry(client: httpx.Client, url: str, params: dict | None = 
         except (httpx.HTTPStatusError, httpx.RequestError) as err:
             ultimo_erro = err
             if tentativa <= MAX_RETRIES:
-                time.sleep(1.0 * tentativa)
+                # Se for erro de taxa (429), aguarda uma janela maior antes da retentativa
+                espera = 3.0 * tentativa if hasattr(err, "response") and getattr(err.response, "status_code", None) == 429 else 1.0 * tentativa
+                time.sleep(espera)
                 continue
     raise ultimo_erro  # type: ignore
 
@@ -169,8 +205,10 @@ def extrair_sessoes(cinema: dict, dias: list[dict]) -> list[dict]:
       - genero, duracao_min, classificacao: Metadados da obra
       - data, dia_semana, horario: Momento da exibição
       - sala, tipo_sessao: Especificações técnicas
-      - preco_inteira: Valor oficial retornado pela API (inteira + taxa conveniência online)
-      - preco_meia_estimado: Estimativa realista de meia-entrada (50%)
+      - preco_inteira: Valor retornado pela API (inteira + taxa conveniência online)
+      - preco_meia_estimado: Estimativa calculada pelo BSBora (50% da inteira).
+            ATENÇÃO: Pode divergir do valor real praticado na bilheteria presencial
+            ou em promoções específicas do cinema. Não é um dado oficial.
       - coletado_em: Timestamp ISO da extração
     """
     cinema_nome = cinema.get("name", "").strip()
@@ -352,6 +390,7 @@ def main() -> None:
             sessoes = extrair_sessoes(c, dias)
             todos_registros.extend(sessoes)
             print(f"({len(sessoes)} sessoes)")
+            time.sleep(DELAY_ENTRE_CINEMAS)  # Intervalo seguro para não acionar detecção de rajada (rate limiting)
 
     if not todos_registros:
         print("\n[AVISO] Nenhuma sessao foi encontrada no momento.")
