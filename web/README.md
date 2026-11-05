@@ -29,7 +29,10 @@ Com FastAPI também em execução na porta `8000`, o chat local funciona nas ori
 - Salvar favoritos e restaurar as escolhas com `localStorage`, quando permitido pelo navegador.
 - Usar o tema escuro por padrão e alternar para o claro pelo botão de sol/lua no cabeçalho. A preferência é salva neste navegador, quando o armazenamento está disponível.
 - Recolher e expandir a barra lateral pelo botão ao lado da marca no topo da barra expandida; quando recolhida, o botão fica abaixo do símbolo. O menu recolhido mantém os atalhos por ícone, libera espaço para mais passeios por linha e salva a escolha no navegador. Em telas menores, o menu se adapta automaticamente; no celular, continua na parte inferior.
-- Iniciar uma conversa pelo bloco de destaque na abertura, digitando uma mensagem ou escolhendo uma sugestão rápida. O botão Chat também fica no menu e no cabeçalho, inclusive no celular e nas outras telas. Em modo `local`, a API consulta o catálogo e conversa pelo Ollama, com `qwen3:8b` configurável, histórico da sessão e roteiro por dias/períodos. O modo `rules` mantém os filtros anteriores.
+- Iniciar uma conversa pelo bloco de destaque na abertura, digitando uma mensagem ou escolhendo uma sugestão rápida. O botão Chat também fica no menu e no cabeçalho, inclusive no celular e nas outras telas. Em modo `local`, a API consulta o catálogo e conversa pelo Ollama, com `qwen3:8b` configurável, histórico salvo neste navegador e roteiro por dias/períodos. O modo `rules` mantém os filtros anteriores.
+
+- Abrir o chat pela aba Chat ou pela rota `#chat`, ocupando toda a seção disponível, sem o título “Bora encontrar seu rolê?”. O campo de envio fica fixo na parte inferior e as mensagens têm rolagem própria.
+- Criar uma Nova conversa e retomar conversas anteriores pelo Histórico, salvo neste navegador. No desktop o painel pode ser recolhido; no celular abre sob demanda. Cada conversa mantém seu próprio contexto, inclusive ao recarregar a página ou receber uma resposta depois de trocar de conversa.
 
 O orçamento e a reserva são mensais e valem para todo o grupo. Os cálculos usam centavos inteiros; o maior valor da faixa é usado para a entrada. O saldo de cada mês desconta apenas seus passeios. Alterações no perfil são recusadas se tornarem um mês já planejado mais caro que o limite. Datas passadas e registros incompatíveis são descartados ao restaurar o estado.
 
@@ -65,17 +68,22 @@ web/
     config.mjs          # Fonte do catálogo, URL e chave pública Supabase
     catalog.mjs         # Consulta de publicados, erros e modo demonstração
     assistant.mjs       # Contrato HTTP, contexto e formatação do roteiro do LLM local
+    conversations.mjs   # Histórico local e restauração de conversas independentes
+    cinema-references.mjs # Referências de sessões preservadas nas conversas
     model.mjs           # Regras de agenda e cálculo em centavos
     catalogo-demo.json  # Dados fictícios compatíveis com o catálogo
     assets/             # Fotos, fonte, licença e ícone locais
   tests/model.test.mjs   # Testes das regras de negócio
   tests/catalog.test.mjs # Contrato da consulta e falhas de integração
   tests/assistant.test.mjs # Contexto, histórico, erros e roteiro do chat local
+  tests/conversations.test.mjs # Persistência, isolamento e respostas tardias
 ```
 
 `dist/` contém os próprios arquivos-fonte estáticos servidos; não é necessário gerar ou instalar pacotes para executar. `.openai/hosting.json` preserva a identificação reservada no Sites. O protótipo ainda não foi publicado nesse serviço; o envio para a prévia privada depende de autorização.
 
 ## Validação
+
+O histórico e a tela ampliada do chat passaram em 31 testes do frontend. No Chrome isolado, com catálogo e API simulados, foram conferidos criação e retomada de conversas, restauração após recarga, contexto independente, referências, respostas simultâneas e tardias, teclado e armazenamento bloqueado. O layout foi validado entre 320 e 1920 px, nos dois temas, sem rolagem horizontal ou sobreposição do campo de envio com o menu. A inferência real do Ollama não foi revalidada nesta alteração.
 
 Com Node.js instalado, na pasta `web/`:
 

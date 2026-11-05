@@ -1,0 +1,76 @@
+// Conversas locais, separadas por catálogo e modo do assistente.
+export function conversationStorageKey(config) {
+  const source = config.catalogSource === 'supabase'
+    ? [config.supabaseUrl?.replace(/\/$/, ''), [...(config.catalogTables ?? [config.catalogTable ?? 'passeios'])].sort().join(',')]
+    : ['demo'];
+  return `bsbora.web.conversations.v1:${JSON.stringify([config.catalogSource, ...source, config.assistantMode])}`;
+}
+
+function normalizeMessage(message) {
+  if (!message || !['user', 'assistant'].includes(message.role) || typeof message.content !== 'string') return null;
+  const references = Array.isArray(message.references) ? message.references.filter(reference => reference
+    && ['nome', 'horarios', 'descricao', 'regras_preco', 'fonte_url'].every(key => typeof reference[key] === 'string')
+    && (reference.preco_inteira_centavos === null || (Number.isSafeInteger(reference.preco_inteira_centavos) && reference.preco_inteira_centavos >= 0)))
+    .map(reference => ({ ...reference, endereco: typeof reference.endereco === 'string' ? reference.endereco : '' })) : [];
+  return { role: message.role, content: message.content, context: message.context === true,
+    ...(typeof message.contextContent === 'string' ? { contextContent: message.contextContent } : {}), references };
+}
+
+export function conversationTitle(conversation) {
+  return conversation.messages.find(message => message.role === 'user')?.content.replace(/\s+/g, ' ').trim() || 'Nova conversa';
+}
+
+export function conversationContext(conversation) {
+  return conversation.messages.filter(message => message.context)
+    .slice(-12).map(message => ({ role: message.role, content: (message.contextContent ?? message.content).slice(0, 6000) }));
+}
+
+export function createConversationStore(config, { storage = {
+  getItem: key => globalThis.localStorage.getItem(key),
+  setItem: (key, value) => globalThis.localStorage.setItem(key, value),
+}, onUnavailable = () => {} } = {}) {
+  const key = conversationStorageKey(config);
+  let conversations = [], activeId, warned = false;
+  const unavailable = () => { if (!warned) { warned = true; onUnavailable(); } };
+  try {
+    const raw = JSON.parse(storage.getItem(key) || 'null');
+    if (raw?.version === 1 && Array.isArray(raw.conversations)) {
+      const ids = new Set();
+      conversations = raw.conversations.filter(conversation => {
+        if (!conversation || typeof conversation.id !== 'string' || !conversation.id || ids.has(conversation.id)
+            || !Number.isFinite(conversation.updatedAt) || !Array.isArray(conversation.messages)) return false;
+        ids.add(conversation.id); return true;
+      }).map(conversation => ({ id: conversation.id, updatedAt: conversation.updatedAt,
+        messages: conversation.messages.map(normalizeMessage).filter(Boolean) }));
+      activeId = raw.activeId;
+    }
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) unavailable();
+  }
+  const store = {
+    get active() { return conversations.find(conversation => conversation.id === activeId); },
+    get conversations() { return [...conversations].sort((a, b) => b.updatedAt - a.updatedAt); },
+    save() {
+      try { storage.setItem(key, JSON.stringify({ version: 1, activeId, conversations })); }
+      catch { unavailable(); }
+    },
+    create() {
+      if (store.active && !store.active.messages.length) return store.active;
+      const conversation = { id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        updatedAt: Date.now(), messages: [] };
+      conversations.push(conversation); activeId = conversation.id; store.save(); return conversation;
+    },
+    select(id) {
+      if (!conversations.some(conversation => conversation.id === id)) return false;
+      activeId = id; store.save(); return true;
+    },
+    append(conversation, message) {
+      const normalized = normalizeMessage(message);
+      if (!normalized) throw new Error('Mensagem inválida.');
+      conversation.messages.push(normalized); conversation.updatedAt = Date.now(); store.save(); return normalized;
+    },
+  };
+  if (!store.active) activeId = store.conversations[0]?.id;
+  if (!store.active) store.create();
+  return store;
+}

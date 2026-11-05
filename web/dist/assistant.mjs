@@ -61,6 +61,11 @@ export async function requestAssistant(endpoint, body, fetcher = fetch) {
 export function formatAssistantResponse(result) {
   const periods = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
   const parts = [result.message];
+  if (result.cinema_references?.length) parts.push('Sessões consultadas', ...result.cinema_references.map(reference => [
+    reference.nome, reference.horarios,
+    reference.preco_inteira_centavos === null ? 'Inteira: preço não informado.' : `Inteira por pessoa: ${money(reference.preco_inteira_centavos)}`,
+    reference.regras_preco, `Fonte: ${reference.fonte_url}`,
+  ].join('\n')));
   if (result.itinerary.length) {
     parts.push('Seu roteiro sugerido');
     parts.push(...result.itinerary.map((step, i) => [
