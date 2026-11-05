@@ -56,7 +56,7 @@ Para experimentar: marcar um dia futuro na agenda, ajustar grupo e saldo, abrir 
 3. Conferir `GET /api/health`: o campo `status` indica apenas configuração presente, sem comprovar conexão com o Supabase ou modelo carregado.
 4. Pedir um roteiro no chat e conferir os códigos, datas, fontes e total de entradas retornados.
 
-Falhas de rede, tabela ausente ou catálogo vazio não são substituídos por dados fictícios. Nenhuma migração é executada e nenhum registro é alterado pela API.
+Falhas de rede, tabela ausente ou catálogo vazio não são substituídos por dados fictícios. A API não executa migrações nem altera o catálogo original. Com a indexação automática habilitada e a chave Secret configurada, ela mantém somente o índice derivado atualizado em segundo plano.
 
 Para testar **sem Supabase**, definir explicitamente `CATALOG_SOURCE=demo` no `backend/.env` e `catalogSource: 'demo'` em `web/dist/config.mjs`. Esse modo usa os seis locais inventados de `web/dist/catalogo-demo.json` e identifica as respostas como demonstração. O chat recusa fonte ou tabela divergentes entre site e backend. Retornar ambos para Supabase antes da validação real.
 
@@ -149,7 +149,7 @@ Configurar no `backend/.env` uma [chave Secret do Supabase](https://supabase.com
 SUPABASE_SECRET_KEY=sb_secret_SUBSTITUIR
 ```
 
-A chave é lida somente pelo comando de indexação e enviada no cabeçalho `apikey` das operações do índice. Não vai ao navegador, Ollama, documentos, arquivos SQL ou relatórios. A leitura do catálogo continua usando a chave pública. Esta versão aceita chaves `sb_secret_...`; não aceita a chave pública para escrita.
+A chave é lida pelo comando de indexação e pelo processo automático no backend, e enviada no cabeçalho `apikey` das operações do índice. Não vai ao navegador, Ollama, documentos, arquivos SQL ou relatórios. A leitura do catálogo continua usando a chave pública. Esta versão aceita chaves `sb_secret_...`; não aceita a chave pública para escrita.
 
 Com a migração aplicada e o Ollama em execução:
 
@@ -176,6 +176,31 @@ Os dois arquivos são ignorados pelo Git. Os parâmetros `--vectors` e `--sql` p
 Em 05/11/2026, a preparação real gerou os 10 vetores de 768 dimensões com norma 1,0. O SQL completo foi executado em PostgreSQL 16.2 com pgvector 0.6.2 temporário: armazenou os 10 vetores e passou pelo [script de validação do índice](../supabase/tests/verificar_indice.sql). Também foram conferidos o isolamento entre as duas tabelas de origem, catálogo vazio e invalidação por exclusão. Os 99 testes do backend passaram.
 
 Após a aplicação do SQL no Supabase remoto, o comando real retornou `status: "stored_and_verified"`, com `stored: 10`, `written: 0`, `removed: 0`, `generated: 0` e `reused: 10`. A leitura após a sincronização confirmou os hashes, o perfil e os valores dos 10 vetores armazenados; a execução reaproveitou todos os vetores e não regravou documentos idênticos.
+
+### Indexação automática enquanto a API estiver ligada
+
+Ao iniciar a API, `backend/auto_index.py` verifica o catálogo e repete a verificação **30 segundos após o fim de cada execução**. Um passeio publicado com `publicado=true` é incluído na próxima sincronização; alterações em passeios publicados também são reindexadas. A despublicação e a exclusão continuam removendo o documento imediatamente pelo trigger do banco.
+
+A automação vem habilitada por padrão. Requer as migrações do índice já aplicadas, `CATALOG_SOURCE=supabase`, conexão pública configurada, `SUPABASE_SECRET_KEY` válida no ambiente do backend e Ollama acessível com `embeddinggemma:300m`. No modo `demo` ou sem credencial de servidor válida, não inicia o indexador; a API continua funcionando. A ausência da credencial gera um aviso no terminal.
+
+As opções de `backend/.env` são:
+
+```dotenv
+AUTO_INDEX_ENABLED=true
+AUTO_INDEX_INTERVAL_SECONDS=30
+```
+
+Reiniciar a API após ajustar a configuração:
+
+```sh
+.venv/bin/python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Não é necessário executar o comando manual após cada publicação. O processo reutiliza vetores válidos, evita gravações quando nada mudou e não gera arquivos de exportação. Cada processo da API executa uma sincronização por vez e cancela a tarefa ao encerrar; para o uso local, manter uma única instância. O comando manual e `--prepare-only` continuam disponíveis.
+
+Em caso de falha no Supabase, Ollama ou sincronização, registra um aviso e tenta novamente após o intervalo. A próxima sincronização bem-sucedida imprime `Índice atualizado e verificado`. Se o catálogo mudar durante a geração, a validação do banco impede gravar uma coleção desatualizada, e o processo tenta novamente. Enquanto a cobertura estiver incompleta, a busca pode retornar `index_not_ready`.
+
+O computador e a API precisam estar ligados; o Ollama precisa estar disponível para verificar o modelo e gerar novos vetores. Ao reiniciar, a primeira verificação também processa alterações feitas enquanto a API estava desligada. O intervalo é o tempo entre execuções, não uma garantia de publicação em 30 segundos: geração de vetores e novas tentativas podem aumentar a espera.
 
 ## Recuperação vetorial e chat — quarto passo
 

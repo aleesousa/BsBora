@@ -25,10 +25,15 @@ class Settings:
     ollama_embedding_timeout_seconds: int = 120
     retrieval_match_count: int = 3
     retrieval_min_similarity: float = 0.5
+    auto_index_enabled: bool = True
+    auto_index_interval_seconds: int = 30
 
     @classmethod
     def from_env(cls):
         load_dotenv(ROOT / "backend" / ".env")
+        auto_index = os.getenv("AUTO_INDEX_ENABLED", "true").strip().lower()
+        if auto_index not in {"true", "false"}:
+            raise ValueError("AUTO_INDEX_ENABLED deve ser true ou false.")
         settings = cls(
             catalog_source=os.getenv("CATALOG_SOURCE", "supabase"),
             supabase_url=os.getenv("SUPABASE_URL", "").rstrip("/"),
@@ -43,6 +48,8 @@ class Settings:
             ollama_embedding_timeout_seconds=int(os.getenv("OLLAMA_EMBEDDING_TIMEOUT_SECONDS", "120")),
             retrieval_match_count=int(os.getenv("RETRIEVAL_MATCH_COUNT", "3")),
             retrieval_min_similarity=float(os.getenv("RETRIEVAL_MIN_SIMILARITY", "0.5")),
+            auto_index_enabled=auto_index == "true",
+            auto_index_interval_seconds=int(os.getenv("AUTO_INDEX_INTERVAL_SECONDS", "30")),
         )
         settings.validate()
         return settings
@@ -71,6 +78,8 @@ class Settings:
             raise ValueError("RETRIEVAL_MATCH_COUNT deve estar entre 1 e 10.")
         if not math.isfinite(self.retrieval_min_similarity) or not -1 <= self.retrieval_min_similarity <= 1:
             raise ValueError("RETRIEVAL_MIN_SIMILARITY deve estar entre -1 e 1.")
+        if not 1 <= self.auto_index_interval_seconds <= 3600:
+            raise ValueError("AUTO_INDEX_INTERVAL_SECONDS deve estar entre 1 e 3600.")
 
     @property
     def catalog_configured(self):
