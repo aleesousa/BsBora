@@ -8,8 +8,9 @@ import httpx
 from .catalog import load_catalog
 from .errors import AssistantError
 from .config import Settings
-from .contracts import ChatRequest, ChatResponse, Draft, ItineraryStep, SearchRequest, Tour, today_local
+from .contracts import ChatRequest, ChatResponse, CinemaReference, CinemaTour, Draft, ItineraryStep, SearchRequest, Tour, parse_tour, today_local
 from .retrieval import search
+from .calendar_queries import calendar_dates, is_calendar_only
 
 
 WARNINGS = [
@@ -37,13 +38,26 @@ Sem datas livres, pergunte qual dia a pessoa pode marcar na agenda e retorne iti
 Proponha no máximo 6 etapas, cada uma com codigo do catálogo, date YYYY-MM-DD,
 period (manha, tarde ou noite) e motivo curto. Use somente dias livres, sem períodos
 ocupados, sem repetir passeio e respeitando crianças quando solicitado.
+Sessões de cinema têm sessao_data e sessao_horario fixos. Nunca altere esses valores.
+Use manha antes de 12h, tarde de 12h até antes de 18h e noite a partir de 18h.
+Os dados de programação de cinema vêm da Ingresso.com; indique a fonte ao responder.
+Meia-entrada é estimativa do BSBora. O orçamento usa a inteira com taxa online.
+Em consultas informativas de cinema, o servidor exibirá as sessões consultadas com
+horários, preços e fontes. Use message para contextualizar esses resultados.
 Só inclua etapas com ambos os preços conhecidos. A soma do maior preço de entrada por
 pessoa vezes participantes deve caber em available_centavos. Esse saldo é informado
 pelo protótipo, não é uma comprovação financeira. Não prometa custo total de viagem.
 Funcionamento real e tempo de deslocamento não foram validados. Não afirme reserva ou
 inclusão na agenda. Não apresente roteiro ou cálculos no campo message: as etapas,
 preços e fontes serão preenchidos e exibidos pelo servidor a partir do catálogo.
+Quando a pergunta envolver datas, preencha calendar_dates com os dias consultados ou
+mencionados na resposta, em YYYY-MM-DD, mesmo com itinerary vazio. Use hoje e o contexto
+para resolver datas relativas; não use a data de verificação das fontes como dia de passeio.
+Datas consultadas podem estar fora dos dias livres; isso não autoriza criar etapas nessas datas.
+Se a data for inválida ou ambígua, peça esclarecimento e não invente uma data.
 message deve conter uma conversa breve ou pergunta. Responda apenas JSON no esquema fornecido.
+Ao mencionar uma data em message, use dia numérico, mês por extenso e ano numérico,
+como "14 de novembro de 2026". Os campos estruturados date e calendar_dates continuam YYYY-MM-DD.
 """
 
 
@@ -112,6 +126,8 @@ def validate_itinerary(draft: Draft, tours: list[Tour], request: ChatRequest) ->
                 or step.date < today_local() or (step.date, step.period) in occupied
                 or (request.context.children and tour.adequado_criancas is not True)):
             raise AssistantError(502, "O modelo sugeriu um roteiro incompatível com o catálogo ou a agenda. Tente reformular o pedido.")
+        if isinstance(tour, CinemaTour) and (not tour.upcoming or step.date != tour.sessao_data or step.period != tour.sessao_periodo):
+            raise AssistantError(502, "O modelo alterou a data ou o período de uma sessão de cinema. Tente novamente.")
         cost = entry_cost(tour, request.context.participants)
         if cost is None or total + cost > request.context.available_centavos:
             raise AssistantError(502, "O modelo sugeriu entradas sem preço confirmado ou acima do saldo. Peça opções mais econômicas.")
@@ -120,6 +136,7 @@ def validate_itinerary(draft: Draft, tours: list[Tour], request: ChatRequest) ->
         occupied.add((step.date, step.period))
         steps.append(ItineraryStep(
             **step.model_dump(), nome=tour.nome, regiao_administrativa=tour.regiao_administrativa,
+            cinema_nome=getattr(tour, "cinema_nome", None),
             endereco=tour.endereco, horarios=tour.horarios, duracao_estimada_minutos=tour.duracao_estimada_minutos,
             entrada_grupo_centavos=cost, regras_preco=tour.regras_preco,
             fonte_url=tour.fonte_url, verificado_em=tour.verificado_em,
@@ -131,38 +148,70 @@ def validate_itinerary(draft: Draft, tours: list[Tour], request: ChatRequest) ->
                         "Posso informar os dados disponíveis, mas não incluir essas opções em um roteiro com crianças.")
     if request.catalog_source == "demo":
         warnings.insert(0, "DEMONSTRAÇÃO: todos os locais e valores deste catálogo são fictícios.")
+    references = [CinemaReference(
+        codigo=tour.codigo, nome=tour.nome, descricao=tour.descricao, endereco=tour.endereco,
+        horarios=tour.horarios, preco_inteira_centavos=entry_cost(tour, 1), regras_preco=tour.regras_preco,
+        fonte_url=tour.fonte_url, verificado_em=tour.verificado_em,
+    ) for tour in tours if isinstance(tour, CinemaTour)] if not steps else []
     return ChatResponse(message=draft.message, itinerary=steps, total_entradas_centavos=total,
+                        cinema_references=references,
+                        calendar_dates=sorted(set(calendar_dates(request.message, request.context, today_local())
+                                                  or draft.calendar_dates) | {step.date for step in steps}),
                         warnings=warnings, catalog_source=request.catalog_source)
 
 
 async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncClient) -> ChatResponse:
+    requested_tables = request.catalog_tables or [request.catalog_table]
     if (request.catalog_source != settings.catalog_source
-            or (request.catalog_source == "supabase" and request.catalog_table != settings.catalog_table)):
+            or (request.catalog_source == "supabase" and
+                (len(set(requested_tables)) != len(requested_tables) or set(requested_tables) != set(settings.enabled_tables)))):
         raise AssistantError(409, "O chat e o site estão usando catálogos diferentes. Confira a configuração dos dois.")
+    dates = calendar_dates(request.message, request.context, today_local())
+    if dates and is_calendar_only(request.message):
+        return ChatResponse(message="Confira as datas abaixo.",
+                            calendar_dates=dates, catalog_source=request.catalog_source)
+    if re.fullmatch(r"(?:oi|ol[aá]|bom dia|boa tarde|boa noite)[!.,?\s]*", request.message, re.IGNORECASE):
+        return ChatResponse(message="Olá! Posso ajudar você a encontrar passeios no Distrito Federal. "
+                            + ("Qual filme, cinema ou horário você procura?" if settings.enabled_tables == ("sessoes_cinema",)
+                               else "Você prefere natureza, cultura ou opções para gastar pouco?"),
+                            catalog_source=request.catalog_source)
     evidence = None
     if settings.catalog_source == "demo":
         tours = retrieve_demo(await load_catalog(settings, client), request)
     else:
-        evidence = await search(SearchRequest(message=request.message, history=request.history), settings, client)
-        tours = [Tour.model_validate(match.metadata) for match in evidence.matches]
+        evidence = await search(SearchRequest(message=request.message, history=request.history,
+                                              preferred_dates=request.context.free_dates, requested_dates=dates), settings, client)
+        tours = [parse_tour(match.metadata) for match in evidence.matches]
         if evidence.status == "no_match":
             return ChatResponse(message="Não encontrei passeios com evidência suficiente para esse pedido no catálogo. "
                                 "Você pode informar o nome do local, a região ou a atividade que procura?",
+                                calendar_dates=dates,
                                 catalog_source=request.catalog_source)
     if not tours:
+        if settings.enabled_tables == ("sessoes_cinema",):
+            return ChatResponse(message="Nenhuma sessão publicada com data e horário futuros foi encontrada. "
+                                "Consulte a programação novamente mais tarde.", calendar_dates=dates,
+                                catalog_source=request.catalog_source)
         return ChatResponse(message="O catálogo consultado não contém passeios publicados. "
                             "A equipe precisa publicar registros para que eu possa responder sobre os locais.",
+                            calendar_dates=dates,
                             catalog_source=request.catalog_source)
     schema = ollama_schema()
     context = {
         "hoje": today_local().isoformat(), "contexto": request.context.model_dump(mode="json"),
         "catalogo_ficticio": settings.catalog_source == "demo",
         "catalogo": model_catalog(tours),
-        "evidencias_busca": ([{"codigo": match.codigo, "similaridade": match.similarity}
+        "metodo_busca": evidence.retrieval_method if evidence else "demo_text",
+        "evidencias_busca": ([{"codigo": match.codigo, "tabela": match.catalog_table,
+                               "similaridade": match.similarity, "termos_encontrados": match.text_score}
                               for match in evidence.matches] if evidence else []),
         "codigos_permitidos_no_roteiro": [
             tour.codigo for tour in tours
             if (not request.context.children or tour.adequado_criancas is True)
+            and (not isinstance(tour, CinemaTour) or
+                 (tour.upcoming and tour.sessao_data in request.context.free_dates and
+                  (tour.sessao_data, tour.sessao_periodo) not in
+                  {(slot.date, slot.period) for slot in request.context.occupied_slots}))
             and (cost := entry_cost(tour, request.context.participants)) is not None
             and cost <= request.context.available_centavos
         ],

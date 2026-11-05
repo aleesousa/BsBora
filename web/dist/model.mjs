@@ -1,3 +1,5 @@
+import { upcomingSession } from './cinema.mjs';
+
 export const CATEGORIES = { natureza: 'Natureza', cultura: 'Cultura', gastronomia: 'Gastronomia', esporte: 'Esporte', entretenimento: 'Entretenimento', outros: 'Outros' };
 export const REGIONS = ['Plano Piloto', 'Águas Claras', 'Arniqueira', 'Brazlândia', 'Candangolândia', 'Ceilândia', 'Cruzeiro', 'Fercal', 'Gama', 'Guará', 'Itapoã', 'Jardim Botânico', 'Lago Norte', 'Lago Sul', 'Núcleo Bandeirante', 'Paranoá', 'Park Way', 'Planaltina', 'Recanto das Emas', 'Riacho Fundo', 'Riacho Fundo II', 'Samambaia', 'Santa Maria', 'São Sebastião', 'SCIA/Estrutural', 'SIA', 'Sobradinho', 'Sobradinho II', 'Sol Nascente/Pôr do Sol', 'Sudoeste/Octogonal', 'Taguatinga', 'Varjão', 'Vicente Pires', 'Arapoanga', 'Água Quente'];
 export const DEFAULT_PROFILE = { name: '', origin: 'Plano Piloto', participants: 2, budget: 35000, reserve: 3000, transport: 'onibus', interests: ['natureza', 'cultura'], children: false };
@@ -35,9 +37,15 @@ export function validatePlanItem({ trip, date, period, plan, trips, profile, fre
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(`${date}T12:00:00`).valueOf()) || dateKey(new Date(`${date}T12:00:00`)) !== date || date < today) return 'Escolha uma data de hoje em diante.';
   if (!freeDates.includes(date)) return 'Marque esse dia como livre na agenda antes de adicionar o passeio.';
   if (!['manha', 'tarde', 'noite'].includes(period)) return 'Escolha um período para o passeio.';
+  if (trip.sessao_data && (date !== trip.sessao_data || period !== trip.sessao_periodo)) return 'Esta sessão tem data e horário fixos. Escolha o dia e o período cadastrados.';
+  if (trip.sessao_data && !upcomingSession(trip)) return 'Esta sessão já começou. Atualize o catálogo e escolha outra sessão.';
+  if (profile.children && trip.adequado_criancas !== true) return 'A adequação infantil deste passeio ainda não está confirmada.';
   if (plan.some(item => item.date === date && item.period === period)) return 'Você já tem um passeio nesse dia e período. Escolha outro horário.';
   if (summarize(plan, trips, profile, date.slice(0, 7)).available < estimateTrip(trip, profile).total) return 'Esse passeio ultrapassa o saldo disponível. Ajuste o transporte, o grupo ou o orçamento.';
   return null;
+}
+export function planningDates(trip, freeDates, today = dateKey(new Date())) {
+  return [...freeDates].filter(date => date >= today && (!trip.sessao_data || date === trip.sessao_data)).sort();
 }
 export function initialFreeDates(now = new Date()) {
   const dates = [];

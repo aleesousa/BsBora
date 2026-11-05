@@ -3,6 +3,8 @@
 import argparse
 import asyncio
 from dataclasses import replace
+from datetime import date, timedelta
+from decimal import Decimal
 import hashlib
 import json
 import math
@@ -13,10 +15,12 @@ from typing import Literal
 import unicodedata
 
 import httpx
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .config import Settings
 from .contracts import SearchRequest, Tour
+from .contracts import today_local
+from .cinema import load_cinema
 from .embedding_profile import INPUT_VERSION, document_input, model_digest, query_input
 from .embeddings import EmbeddingError, embed_texts
 from .errors import AssistantError
@@ -24,7 +28,8 @@ from .search_documents import PROCESSING_VERSION, SearchDocument, build_document
 
 
 class SearchMatch(SearchDocument):
-    similarity: float
+    similarity: float | None
+    text_score: int | None = None
 
 
 class SearchResult(BaseModel):
@@ -42,9 +47,11 @@ class SearchResult(BaseModel):
     indexed_count: int
     elapsed_ms: float
     matches: list[SearchMatch]
+    retrieval_method: Literal["semantic", "catalog_text", "hybrid"] = "semantic"
+    catalog_tables: list[str] = Field(default_factory=list)
 
 
-def effective_query(request: SearchRequest) -> str:
+def effective_query(request: SearchRequest, *, include_hints: bool = True) -> str:
     normalized = unicodedata.normalize("NFKD", request.message.casefold())
     normalized = "".join(char for char in normalized if not unicodedata.combining(char))
     reference = re.search(r"\b(esse|essa|desse|dessa|nesse|nessa|dele|dela|la)\b", normalized)
@@ -56,6 +63,16 @@ def effective_query(request: SearchRequest) -> str:
         previous = next((message.content for message in reversed(request.history) if message.role == "user"), None)
         if previous:
             return f"Pergunta atual: {request.message}\nReferência da conversa: {previous[:300]}"
+    # Os atalhos da interface descrevem preferências sem mencionar passeios.
+    # Explicitar esse contexto melhora a busca sem mudar a mensagem enviada ao chat.
+    hints = {
+        "quero gastar pouco": "Procuro passeios gratuitos ou baratos no Distrito Federal.",
+        "quero natureza": "Procuro parques e passeios ao ar livre no Distrito Federal.",
+        "quero cultura": "Procuro passeios culturais no Distrito Federal, como centros culturais, cinema e monumentos.",
+    }
+    hint = hints.get(normalized.strip().rstrip(".!?")) if include_hints else None
+    if hint:
+        return f"{request.message}\n{hint}"
     return request.message
 
 
@@ -100,10 +117,11 @@ def parse_result(data, request: SearchRequest, query: str, settings: Settings, d
     return SearchResult(status=status, query=request.message, effective_query=query, catalog_table=settings.catalog_table,
                         model=settings.ollama_embedding_model, model_digest=digest,
                         match_count=settings.retrieval_match_count, min_similarity=settings.retrieval_min_similarity,
-                        published_count=published, indexed_count=indexed, elapsed_ms=round(elapsed * 1000, 2), matches=parsed)
+                        published_count=published, indexed_count=indexed, elapsed_ms=round(elapsed * 1000, 2),
+                        catalog_tables=[settings.catalog_table], matches=parsed)
 
 
-async def search(request: SearchRequest, settings: Settings, client: httpx.AsyncClient) -> SearchResult:
+async def search_semantic(request: SearchRequest, settings: Settings, client: httpx.AsyncClient) -> SearchResult:
     settings.validate()
     if settings.catalog_source != "supabase" or not settings.catalog_configured:
         raise AssistantError(503, "A busca vetorial exige o catálogo Supabase configurado.")
@@ -133,6 +151,111 @@ async def search(request: SearchRequest, settings: Settings, client: httpx.Async
     except ValueError as exc:
         raise AssistantError(502, "A busca retornou uma resposta inválida. Tente novamente mais tarde.") from exc
     return parse_result(data, request, query, settings, digest, perf_counter() - start)
+
+
+def normalized_text(value: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKD", value.casefold()) if not unicodedata.combining(c))
+
+
+async def search_cinema(request: SearchRequest, settings: Settings, client: httpx.AsyncClient) -> SearchResult:
+    start = perf_counter()
+    tours = await load_cinema(settings, client)
+    query = effective_query(request, include_hints=False)
+    text = normalized_text(query)
+    dates = set(request.requested_dates)
+    if not dates:
+        for value in re.findall(r"\b\d{4}-\d{2}-\d{2}\b", text):
+            try:
+                dates.add(date.fromisoformat(value))
+            except ValueError:
+                raise AssistantError(422, "Informe uma data válida para consultar as sessões.")
+        for day, month, year in re.findall(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{4}))?\b", text):
+            try:
+                dates.add(date(int(year or today_local().year), int(month), int(day)))
+            except ValueError:
+                raise AssistantError(422, "Informe uma data válida para consultar as sessões.")
+        if re.search(r"\bhoje\b", text):
+            dates.add(today_local())
+        if re.search(r"\bamanha\b", text):
+            dates.add(today_local() + timedelta(days=1))
+    weekdays = {"segunda": 0, "terca": 1, "quarta": 2, "quinta": 3, "sexta": 4, "sabado": 5, "domingo": 6}
+    selected_weekdays = {number for word, number in weekdays.items() if re.search(rf"\b{word}\b", text)}
+    if "fim de semana" in text:
+        selected_weekdays.update((5, 6))
+    times = set()
+    for match in re.finditer(r"\b([01]?\d|2[0-3])(?:h([0-5]\d)?|:([0-5]\d))\b", text):
+        times.add(f"{int(match[1]):02d}:{int(match[2] or match[3] or 0):02d}")
+    stopwords = set("quero queria gostaria saber quais qual que como onde quando quanto custa custam tem temos tenho esta estao esse essa desse dessa nesse nessa dele dela para por com sem uma uns umas dos das nos nas meu meus minha minhas voce pode poderia sugerir sugira sugestao sugestoes indique indicar ver assistir ir fazer encontrar procure procurar mostre mostrar listar lista sobre sao sera seria hoje amanha dia dias feira segunda terca quarta quinta sexta sabado domingo horario horarios preco precos endereco duracao classificacao referencia conversa pergunta atual cinema cinemas filme filmes sessao sessoes programacao cartaz brasilia distrito federal opcoes opcao passeio passeios role roles disponivel disponiveis barato baratos barata baratas economico economicos gastar pouco gratuito gratuitos gratis ingresso ingressos noite tarde manha".split())
+    terms = {word for word in re.findall(r"[a-z]{3,}", text) if word not in stopwords}
+    terms -= {"fim", "semana", "familia", "criancas", "mais", "menos", "melhor", "melhores", "algum", "alguma", "alguns", "algumas"}
+    if request.requested_dates:
+        terms -= set("depois proxima proximo proximas proximos neste nesse mes todos todas livre livres janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro".split())
+    periods = {period for period in ("manha", "tarde", "noite") if re.search(rf"\b{period}\b", text)}
+    # 'amanhã' é uma data; o token 'manha' só corresponde ao período literal.
+    cheap = bool(re.search(r"\b(barat\w*|economic\w*|pouco)\b", text))
+    free = bool(re.search(r"\b(gratis|gratuit\w*)\b", text))
+    ranked = []
+    for tour in tours:
+        if dates and tour.sessao_data not in dates:
+            continue
+        if selected_weekdays and tour.sessao_data.weekday() not in selected_weekdays:
+            continue
+        if times and tour.sessao_horario.strftime("%H:%M") not in times:
+            continue
+        if periods and tour.sessao_periodo not in periods:
+            continue
+        if free and tour.preco_maximo != 0:
+            continue
+        words = set(re.findall(r"[a-z]{3,}", normalized_text(f"{tour.nome} {tour.descricao} {tour.endereco or ''}")))
+        score = len(terms & words)
+        if terms and not score:
+            continue
+        ranked.append((tour, score))
+    ranked.sort(key=lambda item: (
+        -item[1], bool(request.preferred_dates) and item[0].sessao_data not in request.preferred_dates,
+        item[0].preco_maximo if cheap and item[0].preco_maximo is not None else Decimal("Infinity") if cheap else 0,
+        item[0].sessao_data, item[0].sessao_horario, item[0].codigo,
+    ))
+    # Primeiro mostra variedade de filmes/cinemas, depois outros horários.
+    unique, remaining, seen = [], [], set()
+    for tour, score in ranked:
+        key = (tour.nome, tour.sessao_data)
+        (remaining if key in seen else unique).append((tour, score))
+        seen.add(key)
+    matches = [SearchMatch(**build_document(tour, settings).model_dump(), similarity=None, text_score=score)
+               for tour, score in (unique + remaining)[:settings.retrieval_match_count]]
+    return SearchResult(
+        status="ok" if matches else "no_match" if tours else "catalog_empty", query=request.message,
+        effective_query=query, catalog_table="sessoes_cinema", catalog_tables=["sessoes_cinema"],
+        model="", model_digest="", match_count=settings.retrieval_match_count, min_similarity=0,
+        published_count=len(tours), indexed_count=0, elapsed_ms=round((perf_counter() - start) * 1000, 2),
+        matches=matches, retrieval_method="catalog_text",
+    )
+
+
+async def search(request: SearchRequest, settings: Settings, client: httpx.AsyncClient) -> SearchResult:
+    settings.validate()
+    if settings.catalog_source != "supabase" or not settings.catalog_configured:
+        raise AssistantError(503, "Configure a conexão pública do Supabase para consultar o catálogo.")
+    results = []
+    for table in settings.enabled_tables:
+        source = replace(settings, catalog_table=table, catalog_tables=())
+        result = await (search_cinema(request, source, client) if table == "sessoes_cinema"
+                        else search_semantic(request, source, client))
+        results.append(result)
+    if len(results) == 1:
+        return results[0]
+    # Intercala as fontes sem comparar contagem de termos com similaridade vetorial.
+    matches = [result.matches[i] for i in range(settings.retrieval_match_count)
+               for result in results if i < len(result.matches)][:settings.retrieval_match_count]
+    if len({match.codigo for match in matches}) != len(matches):
+        raise AssistantError(503, "Há códigos duplicados entre as fontes consultadas. Revise o catálogo.")
+    return results[0].model_copy(update={
+        "status": "ok" if matches else "catalog_empty" if all(r.status == "catalog_empty" for r in results) else "no_match",
+        "catalog_tables": list(settings.enabled_tables), "retrieval_method": "hybrid",
+        "matches": matches, "published_count": sum(r.published_count for r in results),
+        "indexed_count": sum(r.indexed_count for r in results), "elapsed_ms": sum(r.elapsed_ms for r in results),
+    })
 
 
 def main(argv=None):

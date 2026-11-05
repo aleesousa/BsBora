@@ -1,12 +1,16 @@
 # Banco inicial do BSBora
 
+**Organização atual (05/11/2026):** a equipe adotou tabelas separadas por fonte e informou que importou somente `dados/scraper/sessoes_brasilia.csv` na tabela `sessoes_cinema`. A tabela remota já possui `publicado` e é a referência para a aplicação. O CSV/JSON locais ainda não têm esse campo; o coletor atual já o inclui nas próximas exportações. O site e a API estão configurados para ler `passeios` e `sessoes_cinema` juntos, sem reimportar arquivos nem alterar o catálogo no banco. A leitura pública de `passeios` confirmou 13 publicados, incluindo Parque da Cidade, Zoológico, Ermida Dom Bosco e outras opções ao ar livre.
+
+`catalogTables` no site e `SUPABASE_CATALOG_TABLES` no backend definem as fontes habilitadas. As tabelas aceitas são `sessoes_cinema`, `passeios` e `passeios_catalogo`; habilitar somente as que existirem e estiverem prontas. Os campos específicos são adaptados no código, sem renomear colunas no banco. A busca de cinema consulta as sessões publicadas por texto e filtros, sem depender das funções vetoriais de passeios. Os registros de validação abaixo descrevem integrações anteriores.
+
 O arquivo [20261103000100_criar_catalogo_passeios.sql](migrations/20261103000100_criar_catalogo_passeios.sql) cria a tabela `public.passeios`, com validações de dados, atualização automática do timestamp e permissões de leitura para o site.
 
 **Estado da validação em 03/11/2026:** a Data API respondeu HTTP 200 para `public.passeios`, com 10 registros publicados. A tabela `passeios_catalogo` respondeu HTTP 404; site e backend permanecem configurados para `passeios`. A adequação infantil dos 10 registros está sem preenchimento: eles podem ser consultados na conversa, mas precisam dessa confirmação para entrar em roteiros com crianças. Nenhuma estrutura ou dado do banco hospedado foi alterado nesta integração.
 
 **Índice validado em 05/11/2026:** a migração de armazenamento foi aplicada e `public.passeios_busca` contém os 10 vetores reais de 768 dimensões de `passeios`, gerados localmente pelo `embeddinggemma:300m`. A sincronização e a leitura posterior confirmaram os documentos, hashes, perfil do modelo e vetores; a repetição reaproveitou os 10 vetores sem regravar registros idênticos. A busca por similaridade ainda será implementada.
 
-O frontend agora aceita `catalogTable: 'passeios'` ou `'passeios_catalogo'` em `web/dist/config.mjs`. A segunda tabela corresponde à [migração do catálogo completo](migrations/20261103000300_criar_passeios_catalogo.sql). Configurar a mesma tabela em `SUPABASE_CATALOG_TABLE` na [API do assistente local](../backend/README.md); não há troca automática nem união das duas tabelas.
+O frontend também aceita as tabelas de passeios. `passeios_catalogo` corresponde à [migração do catálogo completo](migrations/20261103000300_criar_passeios_catalogo.sql). Configurar as mesmas fontes na [API do assistente local](../backend/README.md); não há troca automática para outra tabela em caso de falha.
 
 O [guia da Semana 2](../documentos/semana-2/README.md) documenta os campos compartilhados pela planilha e pelo frontend.
 

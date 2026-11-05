@@ -1,5 +1,6 @@
 import asyncio
 from contextlib import asynccontextmanager, suppress
+from dataclasses import replace
 import os
 
 from fastapi import FastAPI
@@ -26,15 +27,20 @@ def create_app(settings: Settings | None = None, transport=None):
         async with httpx.AsyncClient(transport=transport, trust_env=False) as client:
             app.state.client = client
             app.state.index_task = None
-            if settings.auto_index_enabled and settings.catalog_source == "supabase" and settings.catalog_configured:
+            if (settings.auto_index_enabled and settings.catalog_source == "supabase"
+                    and settings.catalog_configured and settings.vector_tables):
                 secret_key = os.getenv("SUPABASE_SECRET_KEY", "").strip()
                 try:
                     write_headers(secret_key)
                 except IndexingError:
                     logger.warning("Indexação automática inativa: configure SUPABASE_SECRET_KEY no backend/.env.")
                 else:
+                    async def watch_sources():
+                        await asyncio.gather(*(watch_catalog(
+                            replace(settings, catalog_table=table, catalog_tables=()), client, secret_key
+                        ) for table in settings.vector_tables))
                     app.state.index_task = asyncio.create_task(
-                        watch_catalog(settings, client, secret_key), name="catalog-auto-index")
+                        watch_sources(), name="catalog-auto-index")
             try:
                 yield
             finally:
@@ -56,8 +62,11 @@ def create_app(settings: Settings | None = None, transport=None):
         # Configurado não significa conexão testada. Não carrega o modelo nem consulta o banco.
         return {"status": "configured" if settings.catalog_configured else "configuration_required",
                 "catalog_source": settings.catalog_source, "catalog_table": settings.catalog_table,
+                "catalog_tables": list(settings.enabled_tables),
                 "model": settings.ollama_model, "provider": "ollama",
-                "retrieval": "semantic" if settings.catalog_source == "supabase" else "demo_text",
+                "retrieval": ("demo_text" if settings.catalog_source == "demo" else
+                              "hybrid" if len(settings.enabled_tables) > 1 else
+                              "catalog_text" if settings.enabled_tables == ("sessoes_cinema",) else "semantic"),
                 "embedding_model": settings.ollama_embedding_model}
 
     @app.post("/api/retrieve", response_model=SearchResult)

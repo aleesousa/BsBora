@@ -207,6 +207,27 @@ def test_catalogo_diferente_bloqueia_a_conversa():
             assert client.post("/api/chat", json={**BODY, **changes}).status_code == 409
 
 
+@pytest.mark.parametrize("message", ["Oi", "Olá!", "Bom dia", "Boa tarde!", "Boa noite."])
+def test_saudacao_inicia_conversa_sem_exigir_evidencia_do_catalogo(message):
+    def unexpected(request):
+        pytest.fail(f"Saudação não deve consultar serviços: {request.url.path}")
+    with TestClient(create_app(SETTINGS, httpx.MockTransport(unexpected))) as client:
+        response = client.post("/api/chat", json={**BODY, "message": message})
+        mismatch = client.post("/api/chat", json={**BODY, "message": message, "catalog_source": "demo"})
+    assert response.status_code == 200
+    assert "Distrito Federal" in response.json()["message"]
+    assert response.json()["itinerary"] == []
+    assert mismatch.status_code == 409
+
+
+def test_saudacao_com_pedido_de_passeio_continua_consultando_evidencias():
+    captured = []
+    with client_for(capture=captured) as client:
+        response = client.post("/api/chat", json={**BODY, "message": "Olá, quero um roteiro cultural"})
+    assert response.status_code == 200
+    assert len(captured) == 1
+
+
 @pytest.mark.parametrize("status", [401, 404, 500])
 def test_falha_supabase_nao_chama_llm(status):
     capture = []
@@ -261,3 +282,23 @@ def test_modo_demo_e_explicito_e_identificado():
     assert response.status_code == 200
     assert response.json()["catalog_source"] == "demo"
     assert "fictícios" in response.json()["warnings"][0]
+
+
+def test_datas_do_modelo_aparecem_sem_roteiro_e_fora_dos_dias_livres():
+    draft = {"message": "Veja as datas no calendário.", "itinerary": [],
+             "calendar_dates": ["2026-12-25", "2026-12-24", "2026-12-25"]}
+    with client_for(draft=draft) as client:
+        response = client.post("/api/chat", json={**BODY, "message": "Mostre as datas mencionadas"})
+    assert response.status_code == 200
+    assert response.json()["calendar_dates"] == ["2026-12-24", "2026-12-25"]
+    assert response.json()["itinerary"] == []
+
+
+def test_pergunta_sobre_passeio_em_data_especifica_continua_consultando_catalogo():
+    capture = []
+    draft = {"message": "Posso consultar opções para essa data.", "itinerary": []}
+    with client_for(draft=draft, capture=capture) as client:
+        response = client.post("/api/chat", json={**BODY, "message": "Quero um passeio em 14/11/2026"})
+    assert response.status_code == 200
+    assert len(capture) == 1
+    assert response.json()["calendar_dates"] == ["2026-11-14"]

@@ -366,6 +366,15 @@ main[data-view="chat"] .page-footer { display: none; }
   .sidebar-header + .main-nav { margin-top: 0; }
 }
 
+.cinema-references { margin-top: 1rem; white-space: normal; }
+.cinema-references h3 { font-size: 1rem; }
+.cinema-references ul { list-style: none; padding: 0; margin: 0; }
+.cinema-references li { padding: 1rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.cinema-references p { margin: .4rem 0; }
+.cinema-references details { margin: .6rem 0; }
+.cinema-references summary { cursor: pointer; }
+.cinema-references a { color: var(--primary); text-decoration: underline; }
+
 /* A amostra mantém três colunas no desktop, inclusive com o menu recolhido. */
 @media (min-width: 1100px) {
   .cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -382,12 +391,3 @@ main[data-view="chat"] .page-footer { display: none; }
 .catalog-pagination button[aria-current="page"] { background: var(--primary-solid); border-color: var(--primary-solid); color: var(--on-primary); }
 .catalog-pagination button:disabled { opacity: .4; cursor: default; }
 .catalog-pagination span { color: var(--muted); }
-
-.cinema-references { margin-top: 1rem; white-space: normal; }
-.cinema-references h3 { font-size: 1rem; }
-.cinema-references ul { list-style: none; padding: 0; margin: 0; }
-.cinema-references li { padding: 1rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
-.cinema-references p { margin: .4rem 0; }
-.cinema-references details { margin: .6rem 0; }
-.cinema-references summary { cursor: pointer; }
-.cinema-references a { color: var(--primary); text-decoration: underline; }

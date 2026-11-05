@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { adaptCinemaSession, cinemaToday } from '../dist/cinema.mjs';
 import { loadCatalog } from '../dist/catalog.mjs';
+import { DEFAULT_PROFILE, planningDates, validatePlanItem } from '../dist/model.mjs';
+import { buildChatRequest, formatAssistantResponse, requestAssistant } from '../dist/assistant.mjs';
 
 const day = '2099-11-05';
 const row = {
@@ -74,4 +76,45 @@ test('vibe de cinema limita a seis e outras vibes não buscam sessões', async (
   for (const query of [{ category: 'natureza' }, { childrenOnly: true }, { environment: 'ao_ar_livre' }]) {
     assert.equal((await loadCatalog(config, async () => assert.fail('cinema incompatível'), query)).total, 0);
   }
+});
+
+test('agenda respeita a sessão e nunca transfere seu horário para outro dia ou período', () => {
+  const trip = adaptCinemaSession(row), profile = { ...DEFAULT_PROFILE, budget: 100000 };
+  const base = { trip, date: day, period: 'noite', plan: [], trips: [trip], profile, freeDates: [day, '2099-11-06'], today: '2099-11-01' };
+  assert.equal(validatePlanItem(base), null);
+  assert.match(validatePlanItem({ ...base, date: '2099-11-06' }), /fixos/);
+  assert.match(validatePlanItem({ ...base, period: 'tarde' }), /fixos/);
+  assert.match(validatePlanItem({ ...base, profile: { ...profile, children: true } }), /infantil/);
+  assert.deepEqual(planningDates(trip, base.freeDates, base.today), [day]);
+  assert.deepEqual(planningDates(trip, ['2099-11-06'], base.today), []);
+});
+
+test('combina tabelas habilitadas e envia as mesmas fontes ao assistente', async () => {
+  const mixed = { ...config, catalogTables: ['passeios', 'sessoes_cinema'] };
+  const result = await loadCatalog(mixed, async (url, options) => {
+    const query = new URL(url), tourTable = query.pathname.endsWith('/passeios');
+    const culture = query.searchParams.get('categoria') === 'eq.cultura';
+    if (options.method === 'HEAD') return new Response(null, { headers: { 'Content-Range': `*/${tourTable ? Number(culture) : 1}` } });
+    if (tourTable) return Response.json(culture ? [{ codigo: 'P-001', nome: 'Museu', descricao: 'Arte', categoria: 'cultura', regiao_administrativa: 'Plano Piloto', publicado: true }] : []);
+    return Response.json([row]);
+  });
+  assert.equal(result.trips.length, 2);
+  const body = buildChatRequest('Cinema', [], { profile: DEFAULT_PROFILE, plan: [], freeDates: [] }, result.trips, '2099-11', mixed);
+  assert.deepEqual(body.catalog_tables, mixed.catalogTables);
+  assert.ok(result.storageKey.endsWith('passeios,sessoes_cinema'));
+  await assert.rejects(loadCatalog({ ...config, catalogTables: ['sessoes_cinema', 'sessoes_cinema'] }), /únicas/);
+});
+
+test('sessões consultadas permanecem disponíveis quando o modelo retorna só uma introdução', async () => {
+  const reference = { codigo: 'CIN-1', nome: 'Filme — Cinema', descricao: 'Comédia', horarios: '05/11/2099 às 19:30',
+    preco_inteira_centavos: 4050, regras_preco: 'Meia estimada.', fonte_url: 'https://www.ingresso.com/cinemas', verificado_em: day };
+  const data = { message: 'Aqui estão as opções.', itinerary: [], warnings: [], total_entradas_centavos: 0,
+    catalog_source: 'supabase', cinema_references: [reference] };
+  const result = await requestAssistant('/api/chat', { catalog_source: 'supabase' }, async () => Response.json(data));
+  assert.match(formatAssistantResponse(result), /Filme — Cinema/);
+  assert.match(formatAssistantResponse(result), /19:30/);
+  assert.match(formatAssistantResponse(result), /40,50/);
+  await assert.rejects(requestAssistant('/api/chat', { catalog_source: 'supabase' }, async () => Response.json({
+    ...data, cinema_references: [{ ...reference, preco_inteira_centavos: -1 }],
+  })), /resposta inválida/);
 });

@@ -55,6 +55,30 @@ def test_sem_correspondencia_nao_chama_qwen_nem_confunde_com_catalogo_vazio():
     assert captured == []
 
 
+def test_pedido_generico_com_similaridade_realista_chega_ao_chat():
+    payload = retrieval_payload([TOUR])
+    payload["matches"][0]["similarity"] = 0.3291
+    captured = []
+    with client_for(search_data=payload, capture=captured) as client:
+        response = client.post("/api/chat", json={**BODY, "message": "Quero um passeio ao ar livre"})
+    assert response.status_code == 200, response.text
+    assert len(captured) == 1
+    assert '"similaridade": 0.3291' in captured[0]["messages"][0]["content"]
+
+
+@pytest.mark.parametrize("message,expected", [
+    ("Quero gastar pouco", "passeios gratuitos ou baratos"),
+    ("Quero natureza!", "parques e passeios ao ar livre"),
+    ("Quero cultura", "passeios culturais"),
+])
+def test_atalhos_recebem_contexto_de_passeios_sem_herdar_outro_assunto(message, expected):
+    request = SearchRequest(message=message, history=[{"role": "user", "content": "Onde fica a Catedral?"}])
+    query = effective_query(request)
+    assert query.startswith(message)
+    assert expected in query
+    assert "Catedral" not in query
+
+
 def test_indice_incompleto_tem_erro_e_nao_usa_recuperacao_textual():
     payload = {"status": "index_not_ready", "published_count": 10, "indexed_count": 9, "matches": []}
     captured = []

@@ -16,6 +16,7 @@ export function buildChatRequest(message, history, state, trips, month, config, 
     history: history.slice(-12),
     catalog_source: config.catalogSource,
     catalog_table: config.catalogTable ?? 'passeios',
+    ...(config.catalogTables ? { catalog_tables: config.catalogTables } : {}),
     context: {
       month,
       participants: state.profile.participants,
@@ -46,7 +47,17 @@ export async function requestAssistant(endpoint, body, fetcher = fetch) {
   if (!response.ok) {
     throw new Error(typeof result.detail === 'string' ? result.detail : 'Não foi possível atender ao pedido. Confira suas preferências e tente novamente.');
   }
+  if (result.calendar_dates !== undefined && (!Array.isArray(result.calendar_dates)
+      || result.calendar_dates.length > 93 || result.calendar_dates.some(value => {
+        if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return true;
+        const date = new Date(`${value}T12:00:00`);
+        return Number.isNaN(date.valueOf()) || dateKey(date) !== value;
+      }))) throw new Error('O assistente retornou datas inválidas. Tente novamente.');
   if (result.catalog_source !== body.catalog_source || typeof result.message !== 'string'
+      || (result.cinema_references !== undefined && (!Array.isArray(result.cinema_references)
+        || result.cinema_references.length > 10 || result.cinema_references.some(reference =>
+          !reference || ['codigo', 'nome', 'descricao', 'horarios', 'regras_preco', 'fonte_url', 'verificado_em'].some(field => typeof reference[field] !== 'string')
+          || (reference.preco_inteira_centavos !== null && (!Number.isSafeInteger(reference.preco_inteira_centavos) || reference.preco_inteira_centavos < 0)))))
       || !Array.isArray(result.itinerary) || !Array.isArray(result.warnings)
       || !result.warnings.every(warning => typeof warning === 'string')
       || !Number.isSafeInteger(result.total_entradas_centavos) || result.total_entradas_centavos < 0
@@ -60,24 +71,28 @@ export async function requestAssistant(endpoint, body, fetcher = fetch) {
 
 export function formatAssistantResponse(result) {
   const periods = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
+  const writtenDate = date => formatDate(date, { day: 'numeric', month: 'long', year: 'numeric' });
   const parts = [result.message];
   if (result.cinema_references?.length) parts.push('Sessões consultadas', ...result.cinema_references.map(reference => [
     reference.nome, reference.horarios,
     reference.preco_inteira_centavos === null ? 'Inteira: preço não informado.' : `Inteira por pessoa: ${money(reference.preco_inteira_centavos)}`,
     reference.regras_preco, `Fonte: ${reference.fonte_url}`,
   ].join('\n')));
+  if (result.calendar_dates?.length) {
+    parts.push(`Datas consultadas:\n${result.calendar_dates.map(writtenDate).join('\n')}`);
+  }
   if (result.itinerary.length) {
     parts.push('Seu roteiro sugerido');
     parts.push(...result.itinerary.map((step, i) => [
-      `${i + 1}. ${formatDate(step.date)} · ${periods[step.period]}`,
-      `${step.nome} — ${step.regiao_administrativa}`,
+      `${i + 1}. ${writtenDate(step.date)} · ${periods[step.period]}`,
+      `${step.nome} — ${step.cinema_nome || step.regiao_administrativa}`,
       step.motivo,
       step.endereco ? `Endereço: ${step.endereco}` : 'Endereço não informado.',
       step.horarios ? `Funcionamento cadastrado: ${step.horarios}` : 'Funcionamento não informado.',
       step.duracao_estimada_minutos ? `Duração estimada: ${step.duracao_estimada_minutos} min.` : 'Duração não informada.',
       `Entradas para o grupo: ${money(step.entrada_grupo_centavos)}`,
       step.regras_preco,
-      `Fonte: ${step.fonte_url} · Registro: ${step.verificado_em}`,
+      `Fonte: ${step.fonte_url} · Registro: ${writtenDate(step.verificado_em)}`,
     ].filter(Boolean).join('\n')));
     parts.push(`Total de entradas: ${money(result.total_entradas_centavos)}`);
   }

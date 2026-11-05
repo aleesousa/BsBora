@@ -6,6 +6,7 @@ from pydantic import ValidationError
 from .config import ROOT, Settings
 from .contracts import Tour
 from .errors import AssistantError
+from .cinema import load_cinema
 
 CATALOG_FIELDS = ",".join(Tour.model_fields)
 
@@ -13,6 +14,8 @@ CATALOG_FIELDS = ",".join(Tour.model_fields)
 async def load_catalog(settings: Settings, client: httpx.AsyncClient, *, all_records: bool = False) -> list[Tour]:
     if not settings.catalog_configured:
         raise AssistantError(503, "Configure a conexão pública do Supabase no backend/.env.")
+    if settings.catalog_source == "supabase" and settings.catalog_table == "sessoes_cinema":
+        return await load_cinema(settings, client)
     if settings.catalog_source == "demo":
         data = json.loads((ROOT / "web/dist/catalogo-demo.json").read_text())
     else:

@@ -78,7 +78,7 @@ def build_document(tour: Tour, settings: Settings) -> SearchDocument:
     if settings.catalog_source == "demo":
         lines.insert(0, "DEMONSTRAÇÃO: passeio e condições fictícios.")
     content = "\n".join(lines)
-    table = settings.catalog_table if settings.catalog_source == "supabase" else "catalogo-demo"
+    table = getattr(tour, "origem_tabela", settings.catalog_table) if settings.catalog_source == "supabase" else "catalogo-demo"
     document_id = f"{settings.catalog_source}:{table}:{tour.codigo}"
     metadata = tour.model_dump(mode="json")
     # Inclui proveniência e versão: uma alteração na fonte/data também invalida o documento.
