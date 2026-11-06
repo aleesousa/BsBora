@@ -1,0 +1,223 @@
+{
+  "created_at": "2026-11-06T18:34:11.502232-03:00",
+  "configuration": {
+    "catalog_source": "supabase",
+    "catalog_tables": [
+      "passeios",
+      "sessoes_cinema"
+    ],
+    "chat_model": "bsbora-chat:4b",
+    "embedding_model": "embeddinggemma:300m",
+    "match_count": 3,
+    "min_similarity": 0.3
+  },
+  "request": {
+    "message": "Qual é o endereço da Catedral Metropolitana de Brasília?",
+    "history": [],
+    "catalog_source": "supabase",
+    "catalog_table": "passeios",
+    "catalog_tables": [
+      "passeios",
+      "sessoes_cinema"
+    ],
+    "context": {
+      "month": "2026-11",
+      "participants": 1,
+      "available_centavos": 10000,
+      "origin": "Plano Piloto",
+      "interests": [],
+      "children": false,
+      "free_dates": [],
+      "occupied_slots": []
+    }
+  },
+  "trace": {
+    "retrieval": {
+      "status": "ok",
+      "query": "Qual é o endereço da Catedral Metropolitana de Brasília?",
+      "effective_query": "Qual é o endereço da Catedral Metropolitana de Brasília?",
+      "catalog_table": "passeios",
+      "model": "embeddinggemma:300m",
+      "model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+      "processing_version": "passeio-documento-v1",
+      "input_version": "embeddinggemma-retrieval-v1",
+      "match_count": 3,
+      "min_similarity": 0.3,
+      "published_count": 3375,
+      "indexed_count": 15,
+      "elapsed_ms": 19098.75,
+      "matches": [
+        {
+          "document_id": "supabase:passeios:PSS-002",
+          "catalog_source": "supabase",
+          "catalog_table": "passeios",
+          "codigo": "PSS-002",
+          "title": "Catedral Metropolitana de Brasília",
+          "content": "Nome: Catedral Metropolitana de Brasília\nDescrição: Catedral de arquitetura moderna no Eixo Monumental.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso na entrada do túnel e nave principal nivelada.\nHorários cadastrados: Ter a sex e dom, 08:00 às 16:45; sáb, 08:00 às 17:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+          "processing_version": "passeio-documento-v1",
+          "content_hash": "a70c9f37867a66996889b13801d2700d27190112d54a2843a006fe2f8eb0fe4c",
+          "metadata": {
+            "codigo": "PSS-002",
+            "nome": "Catedral Metropolitana de Brasília",
+            "descricao": "Catedral de arquitetura moderna no Eixo Monumental.",
+            "categoria": "outros",
+            "regiao_administrativa": "Plano Piloto",
+            "endereco": "Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF",
+            "ambiente": "coberto",
+            "adequado_criancas": null,
+            "acessibilidade": "Rampa de acesso na entrada do túnel e nave principal nivelada.",
+            "horarios": "Ter a sex e dom, 08:00 às 16:45; sáb, 08:00 às 17:00",
+            "preco_minimo": "0.0",
+            "preco_maximo": "0.0",
+            "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+            "duracao_estimada_minutos": null,
+            "fonte_url": "https://catedral.org.br/",
+            "verificado_em": "2026-11-03",
+            "publicado": true
+          },
+          "similarity": 0.714227242125736,
+          "text_score": null
+        },
+        {
+          "document_id": "supabase:passeios:PSS-016",
+          "catalog_source": "supabase",
+          "catalog_table": "passeios",
+          "codigo": "PSS-016",
+          "title": "Cine Brasília",
+          "content": "Nome: Cine Brasília\nDescrição: Cinema tradicional que exibe mostras e festivais.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: EQS 106/107, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Entrada em nível, assentos reservados para PCD na sala e sanitários adaptados.\nHorários cadastrados: Ter a dom, 14:00 às 21:00 (sessões conforme programação)\nPreço mínimo de entrada por pessoa: R$ 20,00\nPreço máximo de entrada por pessoa: R$ 20,00\nRegras de preço: Entrada adulta informada no dataset: R$ 20.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+          "processing_version": "passeio-documento-v1",
+          "content_hash": "16a455de0a486844154560b374655da4e3b8a68301f7c95b61c9bfd96e8aeac1",
+          "metadata": {
+            "codigo": "PSS-016",
+            "nome": "Cine Brasília",
+            "descricao": "Cinema tradicional que exibe mostras e festivais.",
+            "categoria": "cultura",
+            "regiao_administrativa": "Plano Piloto",
+            "endereco": "EQS 106/107, Asa Sul, Plano Piloto, Brasília - DF",
+            "ambiente": "coberto",
+            "adequado_criancas": null,
+            "acessibilidade": "Entrada em nível, assentos reservados para PCD na sala e sanitários adaptados.",
+            "horarios": "Ter a dom, 14:00 às 21:00 (sessões conforme programação)",
+            "preco_minimo": "20.0",
+            "preco_maximo": "20.0",
+            "regras_preco": "Entrada adulta informada no dataset: R$ 20.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.",
+            "duracao_estimada_minutos": null,
+            "fonte_url": "https://cinebrasilia.com/",
+            "verificado_em": "2026-11-03",
+            "publicado": true
+          },
+          "similarity": 0.470035139318095,
+          "text_score": null
+        },
+        {
+          "document_id": "supabase:passeios:PSS-022",
+          "catalog_source": "supabase",
+          "catalog_table": "passeios",
+          "codigo": "PSS-022",
+          "title": "Zoológico de Brasília",
+          "content": "Nome: Zoológico de Brasília\nDescrição: Zoológico da capital.\nCategoria: natureza\nRegião administrativa: Não confirmada\nEndereço: Avenida das Nações, Via L4 Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vias asfaltadas, sanitários acessíveis e empréstimo gratuito de cadeiras de rodas.\nHorários cadastrados: Ter a dom e feriados, 08:30 às 17:00 (bilheteria até 16:00)\nPreço mínimo de entrada por pessoa: R$ 10,00\nPreço máximo de entrada por pessoa: R$ 10,00\nRegras de preço: Entrada adulta informada no dataset: R$ 10.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+          "processing_version": "passeio-documento-v1",
+          "content_hash": "371571deadda15ab49abf509e0d5df289b2de1809f91d9bb7a4932d94e679af2",
+          "metadata": {
+            "codigo": "PSS-022",
+            "nome": "Zoológico de Brasília",
+            "descricao": "Zoológico da capital.",
+            "categoria": "natureza",
+            "regiao_administrativa": "Não confirmada",
+            "endereco": "Avenida das Nações, Via L4 Sul, Brasília - DF",
+            "ambiente": "ao_ar_livre",
+            "adequado_criancas": null,
+            "acessibilidade": "Vias asfaltadas, sanitários acessíveis e empréstimo gratuito de cadeiras de rodas.",
+            "horarios": "Ter a dom e feriados, 08:30 às 17:00 (bilheteria até 16:00)",
+            "preco_minimo": "10.0",
+            "preco_maximo": "10.0",
+            "regras_preco": "Entrada adulta informada no dataset: R$ 10.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.",
+            "duracao_estimada_minutos": null,
+            "fonte_url": "https://www.zoo.df.gov.br/",
+            "verificado_em": "2026-11-03",
+            "publicado": true
+          },
+          "similarity": 0.45955210441975,
+          "text_score": null
+        }
+      ],
+      "retrieval_method": "hybrid",
+      "catalog_tables": [
+        "passeios",
+        "sessoes_cinema"
+      ]
+    },
+    "model_catalog": [
+      {
+        "codigo": "PSS-002",
+        "nome": "Catedral Metropolitana de Brasília",
+        "descricao": "Catedral de arquitetura moderna no Eixo Monumental.",
+        "categoria": "outros",
+        "regiao_administrativa": "Plano Piloto",
+        "endereco": "Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF",
+        "ambiente": "coberto",
+        "adequado_criancas": null,
+        "acessibilidade": "Rampa de acesso na entrada do túnel e nave principal nivelada.",
+        "horarios": "Ter a sex e dom, 08:00 às 16:45; sáb, 08:00 às 17:00",
+        "preco_minimo": "0.0",
+        "preco_maximo": "0.0",
+        "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+        "duracao_estimada_minutos": null,
+        "fonte_url": "https://catedral.org.br/",
+        "verificado_em": "2026-11-03",
+        "publicado": true
+      },
+      {
+        "codigo": "PSS-016",
+        "nome": "Cine Brasília",
+        "descricao": "Cinema tradicional que exibe mostras e festivais.",
+        "categoria": "cultura",
+        "regiao_administrativa": "Plano Piloto",
+        "endereco": "EQS 106/107, Asa Sul, Plano Piloto, Brasília - DF",
+        "ambiente": "coberto",
+        "adequado_criancas": null,
+        "acessibilidade": "Entrada em nível, assentos reservados para PCD na sala e sanitários adaptados.",
+        "horarios": "Ter a dom, 14:00 às 21:00 (sessões conforme programação)",
+        "preco_minimo": "20.0",
+        "preco_maximo": "20.0",
+        "regras_preco": "Entrada adulta informada no dataset: R$ 20.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incl [texto abreviado]",
+        "duracao_estimada_minutos": null,
+        "fonte_url": "https://cinebrasilia.com/",
+        "verificado_em": "2026-11-03",
+        "publicado": true
+      },
+      {
+        "codigo": "PSS-022",
+        "nome": "Zoológico de Brasília",
+        "descricao": "Zoológico da capital.",
+        "categoria": "natureza",
+        "regiao_administrativa": "Não confirmada",
+        "endereco": "Avenida das Nações, Via L4 Sul, Brasília - DF",
+        "ambiente": "ao_ar_livre",
+        "adequado_criancas": null,
+        "acessibilidade": "Vias asfaltadas, sanitários acessíveis e empréstimo gratuito de cadeiras de rodas.",
+        "horarios": "Ter a dom e feriados, 08:30 às 17:00 (bilheteria até 16:00)",
+        "preco_minimo": "10.0",
+        "preco_maximo": "10.0",
+        "regras_preco": "Entrada adulta informada no dataset: R$ 10.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incl [texto abreviado]",
+        "duracao_estimada_minutos": null,
+        "fonte_url": "https://www.zoo.df.gov.br/",
+        "verificado_em": "2026-11-03",
+        "publicado": true
+      }
+    ],
+    "model_called": true,
+    "model_elapsed_ms": 88092.83
+  },
+  "response": {
+    "message": "O endereço da Catedral Metropolitana de Brasília é Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF.",
+    "itinerary": [],
+    "calendar_dates": [],
+    "total_entradas_centavos": 0,
+    "cinema_references": [],
+    "warnings": [],
+    "catalog_source": "supabase"
+  },
+  "error": null,
+  "elapsed_ms": 107506.52
+}

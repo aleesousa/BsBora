@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>BSBora · Demonstração do RAG</title><style>
+:root{font-family:Segoe UI,Arial,sans-serif;color:#17324d;background:#f1f5f8;line-height:1.6}
+*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:0 auto;padding:42px 24px 70px}
+header{background:#14364b;color:white;border-radius:18px;padding:30px 34px;margin-bottom:24px}
+header p{color:#d2e5ed;margin:8px 0}h1{font-size:32px;line-height:1.2;margin:8px 0 16px}h2{font-size:23px;margin:0 0 18px}h3{margin:8px 0;font-size:19px}
+section{background:white;border:1px solid #dce5eb;border-radius:15px;padding:26px 30px;margin:20px 0}
+blockquote{margin:0;font-size:23px;border-left:4px solid #19858a;padding:10px 20px;background:#edf7f6}
+.document{border-top:1px solid #dbe6ea;padding:24px 0 12px}.document:first-of-type{border-top:0}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:1px;color:#237078}.identifier,small,.note{color:#526879}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7f9;padding:18px;border-radius:9px;font:14px/1.6 Consolas,monospace}
+.answer{white-space:pre-wrap;font-size:18px;background:#edf7f1;border-left:4px solid #328360;padding:22px}
+a{color:#096978;overflow-wrap:anywhere}details{margin:14px 0}summary{cursor:pointer;font-weight:600}.sources li{padding:10px 0}
+.error{background:#fff0ec;color:#8c3525;padding:20px;border-radius:9px}footer{font-size:13px;color:#526879}
+@media print{body{background:white}main{max-width:none;padding:0}header{print-color-adjust:exact}section{break-inside:auto}details{display:block}summary{display:none}details pre{display:block}a{color:inherit}}
+</style></head><body><main>
+<header><div>BSBORA / ENTREGA SEMANA 2</div><h1>Demonstração do primeiro RAG</h1>
+<p>2026-11-06T19:03:45.072935-03:00 · Modelo: bsbora-chat:4b</p>
+<p>Consulta → recuperação → resposta → fontes, registradas em uma única execução.</p></header>
+<section><h2>1. Consulta submetida ao sistema</h2><blockquote>Sou cadeirante e quero visitar um museu. Qual recomenda?</blockquote>
+<details><summary>Perfil e histórico desta consulta</summary><pre>{
+  &quot;message&quot;: &quot;Sou cadeirante e quero visitar um museu. Qual recomenda?&quot;,
+  &quot;history&quot;: [],
+  &quot;catalog_source&quot;: &quot;supabase&quot;,
+  &quot;catalog_table&quot;: &quot;passeios&quot;,
+  &quot;catalog_tables&quot;: [
+    &quot;passeios&quot;,
+    &quot;sessoes_cinema&quot;
+  ],
+  &quot;context&quot;: {
+    &quot;month&quot;: &quot;2026-11&quot;,
+    &quot;participants&quot;: 1,
+    &quot;available_centavos&quot;: 10000,
+    &quot;origin&quot;: &quot;Plano Piloto&quot;,
+    &quot;interests&quot;: [],
+    &quot;children&quot;: false,
+    &quot;free_dates&quot;: [],
+    &quot;occupied_slots&quot;: []
+  }
+}</pre></details></section>
+<section><h2>2. Documentos recuperados</h2><p class="note">Método: hybrid · Status: ok · Limite: 3 · Limiar: 0.3</p>
+<article class="document" id="doc-1">
+<div class="eyebrow">RESULTADO 1 · Similaridade: 0.4511</div>
+<h3>Museu Nacional da República</h3><p class="identifier">supabase:passeios:PSS-011</p>
+<pre>Nome: Museu Nacional da República
+Descrição: Museu com exposições de arte no Conjunto Cultural da República.
+Categoria: cultura
+Região administrativa: Plano Piloto
+Endereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF
+Ambiente: Coberto
+Adequação para crianças: Não informada; sem confirmação no catálogo.
+Acessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.
+Horários cadastrados: Ter a dom, 09:00 às 18:30
+Preço mínimo de entrada por pessoa: R$ 0,00
+Preço máximo de entrada por pessoa: R$ 0,00
+Regras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.
+Duração estimada: Não informado.</pre><details><summary>Campos exatos fornecidos ao modelo</summary><pre>{
+  &quot;codigo&quot;: &quot;PSS-011&quot;,
+  &quot;nome&quot;: &quot;Museu Nacional da República&quot;,
+  &quot;descricao&quot;: &quot;Museu com exposições de arte no Conjunto Cultural da República.&quot;,
+  &quot;categoria&quot;: &quot;cultura&quot;,
+  &quot;regiao_administrativa&quot;: &quot;Plano Piloto&quot;,
+  &quot;endereco&quot;: &quot;Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF&quot;,
+  &quot;ambiente&quot;: &quot;coberto&quot;,
+  &quot;adequado_criancas&quot;: null,
+  &quot;acessibilidade&quot;: &quot;Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.&quot;,
+  &quot;horarios&quot;: &quot;Ter a dom, 09:00 às 18:30&quot;,
+  &quot;preco_minimo&quot;: &quot;0.0&quot;,
+  &quot;preco_maximo&quot;: &quot;0.0&quot;,
+  &quot;regras_preco&quot;: &quot;Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.&quot;,
+  &quot;duracao_estimada_minutos&quot;: null,
+  &quot;fonte_url&quot;: &quot;https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica&quot;,
+  &quot;verificado_em&quot;: &quot;2026-11-03&quot;,
+  &quot;publicado&quot;: true
+}</pre></details>
+<p>Fonte do registro: <a href="https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica" target="_blank" rel="noopener noreferrer">https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica</a><br>Data cadastrada de verificação: 2026-11-03</p>
+</article><article class="document" id="doc-2">
+<div class="eyebrow">RESULTADO 2 · Similaridade: 0.4162</div>
+<h3>MAB Museu de Arte de Brasília</h3><p class="identifier">supabase:passeios:PSS-017</p>
+<pre>Nome: MAB Museu de Arte de Brasília
+Descrição: Museu de arte com exposições.
+Categoria: cultura
+Região administrativa: Não confirmada
+Endereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF
+Ambiente: Coberto
+Adequação para crianças: Não informada; sem confirmação no catálogo.
+Acessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.
+Horários cadastrados: Qua a seg, 10:00 às 19:00 (fechado às terças)
+Preço mínimo de entrada por pessoa: R$ 0,00
+Preço máximo de entrada por pessoa: R$ 0,00
+Regras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.
+Duração estimada: Não informado.</pre><details><summary>Campos exatos fornecidos ao modelo</summary><pre>{
+  &quot;codigo&quot;: &quot;PSS-017&quot;,
+  &quot;nome&quot;: &quot;MAB Museu de Arte de Brasília&quot;,
+  &quot;descricao&quot;: &quot;Museu de arte com exposições.&quot;,
+  &quot;categoria&quot;: &quot;cultura&quot;,
+  &quot;regiao_administrativa&quot;: &quot;Não confirmada&quot;,
+  &quot;endereco&quot;: &quot;SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF&quot;,
+  &quot;ambiente&quot;: &quot;coberto&quot;,
+  &quot;adequado_criancas&quot;: null,
+  &quot;acessibilidade&quot;: &quot;Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.&quot;,
+  &quot;horarios&quot;: &quot;Qua a seg, 10:00 às 19:00 (fechado às terças)&quot;,
+  &quot;preco_minimo&quot;: &quot;0.0&quot;,
+  &quot;preco_maximo&quot;: &quot;0.0&quot;,
+  &quot;regras_preco&quot;: &quot;Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.&quot;,
+  &quot;duracao_estimada_minutos&quot;: null,
+  &quot;fonte_url&quot;: &quot;https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia&quot;,
+  &quot;verificado_em&quot;: &quot;2026-11-03&quot;,
+  &quot;publicado&quot;: true
+}</pre></details>
+<p>Fonte do registro: <a href="https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia" target="_blank" rel="noopener noreferrer">https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia</a><br>Data cadastrada de verificação: 2026-11-03</p>
+</article><article class="document" id="doc-3">
+<div class="eyebrow">RESULTADO 3 · Similaridade: 0.3730</div>
+<h3>Espaço Cultural Renato Russo</h3><p class="identifier">supabase:passeios:PSS-015</p>
+<pre>Nome: Espaço Cultural Renato Russo
+Descrição: Espaço cultural da 508 Sul com shows, peças e exposições.
+Categoria: cultura
+Região administrativa: Plano Piloto
+Endereço: CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF
+Ambiente: Coberto
+Adequação para crianças: Não informada; sem confirmação no catálogo.
+Acessibilidade: Rampas de acesso, elevador interno, banheiros adaptados e salas em nível plano.
+Horários cadastrados: Ter a dom, 10:00 às 20:00
+Preço mínimo de entrada por pessoa: R$ 0,00
+Preço máximo de entrada por pessoa: R$ 0,00
+Regras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.
+Duração estimada: Não informado.</pre><details><summary>Campos exatos fornecidos ao modelo</summary><pre>{
+  &quot;codigo&quot;: &quot;PSS-015&quot;,
+  &quot;nome&quot;: &quot;Espaço Cultural Renato Russo&quot;,
+  &quot;descricao&quot;: &quot;Espaço cultural da 508 Sul com shows, peças e exposições.&quot;,
+  &quot;categoria&quot;: &quot;cultura&quot;,
+  &quot;regiao_administrativa&quot;: &quot;Plano Piloto&quot;,
+  &quot;endereco&quot;: &quot;CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF&quot;,
+  &quot;ambiente&quot;: &quot;coberto&quot;,
+  &quot;adequado_criancas&quot;: null,
+  &quot;acessibilidade&quot;: &quot;Rampas de acesso, elevador interno, banheiros adaptados e salas em nível plano.&quot;,
+  &quot;horarios&quot;: &quot;Ter a dom, 10:00 às 20:00&quot;,
+  &quot;preco_minimo&quot;: &quot;0.0&quot;,
+  &quot;preco_maximo&quot;: &quot;0.0&quot;,
+  &quot;regras_preco&quot;: &quot;Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.&quot;,
+  &quot;duracao_estimada_minutos&quot;: null,
+  &quot;fonte_url&quot;: &quot;https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo&quot;,
+  &quot;verificado_em&quot;: &quot;2026-11-03&quot;,
+  &quot;publicado&quot;: true
+}</pre></details>
+<p>Fonte do registro: <a href="https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo" target="_blank" rel="noopener noreferrer">https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo</a><br>Data cadastrada de verificação: 2026-11-03</p>
+</article></section>
+<section><h2>3. Resposta do sistema</h2><div class="error">Falha registrada: O modelo local demorou para responder. Tente novamente ou use um modelo menor.</div>
+<p class="note">Confira as afirmações com os documentos acima. O registro do contexto não é uma avaliação automática da correção da resposta.</p></section>
+<section><h2>4. Fontes do conteúdo fornecido à resposta</h2><ol class="sources"><li><a href="#doc-1">PSS-011 · Museu Nacional da República</a>
+<div><a href="https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica" target="_blank" rel="noopener noreferrer">https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica</a></div><small>Documento: supabase:passeios:PSS-011</small></li><li><a href="#doc-2">PSS-017 · MAB Museu de Arte de Brasília</a>
+<div><a href="https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia" target="_blank" rel="noopener noreferrer">https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia</a></div><small>Documento: supabase:passeios:PSS-017</small></li><li><a href="#doc-3">PSS-015 · Espaço Cultural Renato Russo</a>
+<div><a href="https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo" target="_blank" rel="noopener noreferrer">https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo</a></div><small>Documento: supabase:passeios:PSS-015</small></li></ol>
+<p class="note">Esta lista identifica as fontes dos registros efetivamente enviados ao modelo. Não afirma que todas foram citadas ou utilizadas em cada frase. As fontes externas não foram reconsultadas por este comando.</p></section>
+<footer>Tempo total: 139.00 s · Evidência completa: <a href="registro.json">registro.json</a>
+<br>Este relatório pode ser impresso ou salvo em PDF pelo navegador. Guarde também o JSON para a entrega.</footer>
+</main></body></html>

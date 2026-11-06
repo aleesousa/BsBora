@@ -1,0 +1,223 @@
+{
+  "created_at": "2026-11-06T19:16:06.993107-03:00",
+  "configuration": {
+    "catalog_source": "supabase",
+    "catalog_tables": [
+      "passeios",
+      "sessoes_cinema"
+    ],
+    "chat_model": "bsbora-chat:4b",
+    "embedding_model": "embeddinggemma:300m",
+    "match_count": 3,
+    "min_similarity": 0.3
+  },
+  "request": {
+    "message": "Quero ver exposições de arte. Onde posso ir?",
+    "history": [],
+    "catalog_source": "supabase",
+    "catalog_table": "passeios",
+    "catalog_tables": [
+      "passeios",
+      "sessoes_cinema"
+    ],
+    "context": {
+      "month": "2026-11",
+      "participants": 1,
+      "available_centavos": 10000,
+      "origin": "Plano Piloto",
+      "interests": [],
+      "children": false,
+      "free_dates": [],
+      "occupied_slots": []
+    }
+  },
+  "trace": {
+    "retrieval": {
+      "status": "ok",
+      "query": "Quero ver exposições de arte. Onde posso ir?",
+      "effective_query": "Quero ver exposições de arte. Onde posso ir?",
+      "catalog_table": "passeios",
+      "model": "embeddinggemma:300m",
+      "model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+      "processing_version": "passeio-documento-v1",
+      "input_version": "embeddinggemma-retrieval-v1",
+      "match_count": 3,
+      "min_similarity": 0.3,
+      "published_count": 3349,
+      "indexed_count": 15,
+      "elapsed_ms": 11535.77,
+      "matches": [
+        {
+          "document_id": "supabase:passeios:PSS-017",
+          "catalog_source": "supabase",
+          "catalog_table": "passeios",
+          "codigo": "PSS-017",
+          "title": "MAB Museu de Arte de Brasília",
+          "content": "Nome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Qua a seg, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+          "processing_version": "passeio-documento-v1",
+          "content_hash": "5764276ed97b73703e062319508bd18cb51995e126b69736170482615de75398",
+          "metadata": {
+            "codigo": "PSS-017",
+            "nome": "MAB Museu de Arte de Brasília",
+            "descricao": "Museu de arte com exposições.",
+            "categoria": "cultura",
+            "regiao_administrativa": "Não confirmada",
+            "endereco": "SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF",
+            "ambiente": "coberto",
+            "adequado_criancas": null,
+            "acessibilidade": "Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.",
+            "horarios": "Qua a seg, 10:00 às 19:00 (fechado às terças)",
+            "preco_minimo": "0.0",
+            "preco_maximo": "0.0",
+            "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+            "duracao_estimada_minutos": null,
+            "fonte_url": "https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia",
+            "verificado_em": "2026-11-03",
+            "publicado": true
+          },
+          "similarity": 0.468780342485867,
+          "text_score": null
+        },
+        {
+          "document_id": "supabase:passeios:PSS-011",
+          "catalog_source": "supabase",
+          "catalog_table": "passeios",
+          "codigo": "PSS-011",
+          "title": "Museu Nacional da República",
+          "content": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Ter a dom, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+          "processing_version": "passeio-documento-v1",
+          "content_hash": "b08dba8905536f14d6f443915e4b7fd1014040f0edea2f10f297825240bcfc3a",
+          "metadata": {
+            "codigo": "PSS-011",
+            "nome": "Museu Nacional da República",
+            "descricao": "Museu com exposições de arte no Conjunto Cultural da República.",
+            "categoria": "cultura",
+            "regiao_administrativa": "Plano Piloto",
+            "endereco": "Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF",
+            "ambiente": "coberto",
+            "adequado_criancas": null,
+            "acessibilidade": "Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.",
+            "horarios": "Ter a dom, 09:00 às 18:30",
+            "preco_minimo": "0.0",
+            "preco_maximo": "0.0",
+            "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+            "duracao_estimada_minutos": null,
+            "fonte_url": "https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica",
+            "verificado_em": "2026-11-03",
+            "publicado": true
+          },
+          "similarity": 0.445912550024322,
+          "text_score": null
+        },
+        {
+          "document_id": "supabase:passeios:PSS-015",
+          "catalog_source": "supabase",
+          "catalog_table": "passeios",
+          "codigo": "PSS-015",
+          "title": "Espaço Cultural Renato Russo",
+          "content": "Nome: Espaço Cultural Renato Russo\nDescrição: Espaço cultural da 508 Sul com shows, peças e exposições.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampas de acesso, elevador interno, banheiros adaptados e salas em nível plano.\nHorários cadastrados: Ter a dom, 10:00 às 20:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+          "processing_version": "passeio-documento-v1",
+          "content_hash": "b6ceaa61b3abf677c21559a27d7dcc1c75c8687a1584814f10b649140551df0e",
+          "metadata": {
+            "codigo": "PSS-015",
+            "nome": "Espaço Cultural Renato Russo",
+            "descricao": "Espaço cultural da 508 Sul com shows, peças e exposições.",
+            "categoria": "cultura",
+            "regiao_administrativa": "Plano Piloto",
+            "endereco": "CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF",
+            "ambiente": "coberto",
+            "adequado_criancas": null,
+            "acessibilidade": "Rampas de acesso, elevador interno, banheiros adaptados e salas em nível plano.",
+            "horarios": "Ter a dom, 10:00 às 20:00",
+            "preco_minimo": "0.0",
+            "preco_maximo": "0.0",
+            "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+            "duracao_estimada_minutos": null,
+            "fonte_url": "https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo",
+            "verificado_em": "2026-11-03",
+            "publicado": true
+          },
+          "similarity": 0.409795585213794,
+          "text_score": null
+        }
+      ],
+      "retrieval_method": "hybrid",
+      "catalog_tables": [
+        "passeios",
+        "sessoes_cinema"
+      ]
+    },
+    "model_catalog": [
+      {
+        "codigo": "PSS-017",
+        "nome": "MAB Museu de Arte de Brasília",
+        "descricao": "Museu de arte com exposições.",
+        "categoria": "cultura",
+        "regiao_administrativa": "Não confirmada",
+        "endereco": "SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF",
+        "ambiente": "coberto",
+        "adequado_criancas": null,
+        "acessibilidade": "Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.",
+        "horarios": "Qua a seg, 10:00 às 19:00 (fechado às terças)",
+        "preco_minimo": "0.0",
+        "preco_maximo": "0.0",
+        "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+        "duracao_estimada_minutos": null,
+        "fonte_url": "https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia",
+        "verificado_em": "2026-11-03",
+        "publicado": true
+      },
+      {
+        "codigo": "PSS-011",
+        "nome": "Museu Nacional da República",
+        "descricao": "Museu com exposições de arte no Conjunto Cultural da República.",
+        "categoria": "cultura",
+        "regiao_administrativa": "Plano Piloto",
+        "endereco": "Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF",
+        "ambiente": "coberto",
+        "adequado_criancas": null,
+        "acessibilidade": "Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.",
+        "horarios": "Ter a dom, 09:00 às 18:30",
+        "preco_minimo": "0.0",
+        "preco_maximo": "0.0",
+        "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+        "duracao_estimada_minutos": null,
+        "fonte_url": "https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica",
+        "verificado_em": "2026-11-03",
+        "publicado": true
+      },
+      {
+        "codigo": "PSS-015",
+        "nome": "Espaço Cultural Renato Russo",
+        "descricao": "Espaço cultural da 508 Sul com shows, peças e exposições.",
+        "categoria": "cultura",
+        "regiao_administrativa": "Plano Piloto",
+        "endereco": "CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF",
+        "ambiente": "coberto",
+        "adequado_criancas": null,
+        "acessibilidade": "Rampas de acesso, elevador interno, banheiros adaptados e salas em nível plano.",
+        "horarios": "Ter a dom, 10:00 às 20:00",
+        "preco_minimo": "0.0",
+        "preco_maximo": "0.0",
+        "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+        "duracao_estimada_minutos": null,
+        "fonte_url": "https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo",
+        "verificado_em": "2026-11-03",
+        "publicado": true
+      }
+    ],
+    "model_called": true,
+    "model_elapsed_ms": 8588.32
+  },
+  "response": {
+    "message": "Olá! Para ver exposições de arte em DF, temos alguns locais interessantes. Você está interessado em um passeio específico ou quer uma sugestão de roteiro? Se houver crianças, preciso saber se é adequado para crianças para incluir etapas.",
+    "itinerary": [],
+    "calendar_dates": [],
+    "total_entradas_centavos": 0,
+    "cinema_references": [],
+    "warnings": [],
+    "catalog_source": "supabase"
+  },
+  "error": null,
+  "elapsed_ms": 20131.49
+}

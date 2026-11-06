@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>BSBora · Demonstração do RAG</title><style>
+:root{font-family:Segoe UI,Arial,sans-serif;color:#17324d;background:#f1f5f8;line-height:1.6}
+*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:0 auto;padding:42px 24px 70px}
+header{background:#14364b;color:white;border-radius:18px;padding:30px 34px;margin-bottom:24px}
+header p{color:#d2e5ed;margin:8px 0}h1{font-size:32px;line-height:1.2;margin:8px 0 16px}h2{font-size:23px;margin:0 0 18px}h3{margin:8px 0;font-size:19px}
+section{background:white;border:1px solid #dce5eb;border-radius:15px;padding:26px 30px;margin:20px 0}
+blockquote{margin:0;font-size:23px;border-left:4px solid #19858a;padding:10px 20px;background:#edf7f6}
+.document{border-top:1px solid #dbe6ea;padding:24px 0 12px}.document:first-of-type{border-top:0}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:1px;color:#237078}.identifier,small,.note{color:#526879}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7f9;padding:18px;border-radius:9px;font:14px/1.6 Consolas,monospace}
+.answer{white-space:pre-wrap;font-size:18px;background:#edf7f1;border-left:4px solid #328360;padding:22px}
+a{color:#096978;overflow-wrap:anywhere}details{margin:14px 0}summary{cursor:pointer;font-weight:600}.sources li{padding:10px 0}
+.error{background:#fff0ec;color:#8c3525;padding:20px;border-radius:9px}footer{font-size:13px;color:#526879}
+@media print{body{background:white}main{max-width:none;padding:0}header{print-color-adjust:exact}section{break-inside:auto}details{display:block}summary{display:none}details pre{display:block}a{color:inherit}}
+</style></head><body><main>
+<header><div>BSBORA / ENTREGA SEMANA 2</div><h1>Demonstração do primeiro RAG</h1>
+<p>2026-11-06T18:45:08.095635-03:00 · Modelo: bsbora-chat:4b</p>
+<p>Consulta → recuperação → resposta → fontes, registradas em uma única execução.</p></header>
+<section><h2>1. Consulta submetida ao sistema</h2><blockquote>Quero um passeio gratuito para levar meus filhos no domingo. O que você recomenda?</blockquote>
+<details><summary>Perfil e histórico desta consulta</summary><pre>{
+  &quot;message&quot;: &quot;Quero um passeio gratuito para levar meus filhos no domingo. O que você recomenda?&quot;,
+  &quot;history&quot;: [],
+  &quot;catalog_source&quot;: &quot;supabase&quot;,
+  &quot;catalog_table&quot;: &quot;passeios&quot;,
+  &quot;catalog_tables&quot;: [
+    &quot;passeios&quot;,
+    &quot;sessoes_cinema&quot;
+  ],
+  &quot;context&quot;: {
+    &quot;month&quot;: &quot;2026-11&quot;,
+    &quot;participants&quot;: 1,
+    &quot;available_centavos&quot;: 10000,
+    &quot;origin&quot;: &quot;Plano Piloto&quot;,
+    &quot;interests&quot;: [],
+    &quot;children&quot;: false,
+    &quot;free_dates&quot;: [],
+    &quot;occupied_slots&quot;: []
+  }
+}</pre></details></section>
+<section><h2>2. Documentos recuperados</h2><p class="note">Método: hybrid · Status: ok · Limite: 3 · Limiar: 0.3</p>
+<article class="document" id="doc-1">
+<div class="eyebrow">RESULTADO 1 · Similaridade: 0.4004</div>
+<h3>Parque da Cidade Sarah Kubitschek</h3><p class="identifier">supabase:passeios:PSS-007</p>
+<pre>Nome: Parque da Cidade Sarah Kubitschek
+Descrição: Grande parque urbano para caminhada, ciclismo e lazer.
+Categoria: natureza
+Região administrativa: Plano Piloto
+Endereço: SRPN, Asa Sul, Plano Piloto, Brasília - DF
+Ambiente: Ao ar livre
+Adequação para crianças: Não informada; sem confirmação no catálogo.
+Acessibilidade: Pistas asfaltadas planas, vagas PCD demarcadas e sanitários acessíveis.
+Horários cadastrados: Seg a dom, 05:00 às 00:00
+Preço mínimo de entrada por pessoa: R$ 0,00
+Preço máximo de entrada por pessoa: R$ 0,00
+Regras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.
+Duração estimada: Não informado.</pre><details><summary>Campos exatos fornecidos ao modelo</summary><pre>{
+  &quot;codigo&quot;: &quot;PSS-007&quot;,
+  &quot;nome&quot;: &quot;Parque da Cidade Sarah Kubitschek&quot;,
+  &quot;descricao&quot;: &quot;Grande parque urbano para caminhada, ciclismo e lazer.&quot;,
+  &quot;categoria&quot;: &quot;natureza&quot;,
+  &quot;regiao_administrativa&quot;: &quot;Plano Piloto&quot;,
+  &quot;endereco&quot;: &quot;SRPN, Asa Sul, Plano Piloto, Brasília - DF&quot;,
+  &quot;ambiente&quot;: &quot;ao_ar_livre&quot;,
+  &quot;adequado_criancas&quot;: null,
+  &quot;acessibilidade&quot;: &quot;Pistas asfaltadas planas, vagas PCD demarcadas e sanitários acessíveis.&quot;,
+  &quot;horarios&quot;: &quot;Seg a dom, 05:00 às 00:00&quot;,
+  &quot;preco_minimo&quot;: &quot;0.0&quot;,
+  &quot;preco_maximo&quot;: &quot;0.0&quot;,
+  &quot;regras_preco&quot;: &quot;Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.&quot;,
+  &quot;duracao_estimada_minutos&quot;: null,
+  &quot;fonte_url&quot;: &quot;https://www.esporte.df.gov.br/parque-da-cidade/&quot;,
+  &quot;verificado_em&quot;: &quot;2026-11-03&quot;,
+  &quot;publicado&quot;: true
+}</pre></details>
+<p>Fonte do registro: <a href="https://www.esporte.df.gov.br/parque-da-cidade/" target="_blank" rel="noopener noreferrer">https://www.esporte.df.gov.br/parque-da-cidade/</a><br>Data cadastrada de verificação: 2026-11-03</p>
+</article><article class="document" id="doc-2">
+<div class="eyebrow">RESULTADO 2 · Similaridade: 0.3973</div>
+<h3>Pedra Fundamental</h3><p class="identifier">supabase:passeios:PSS-025</p>
+<pre>Nome: Pedra Fundamental
+Descrição: Marco histórico da fundação de Brasília, em Planaltina.
+Categoria: cultura
+Região administrativa: Planaltina
+Endereço: Morro do Centenário, Estrada Parque Contorno (DF-001), Planaltina - DF
+Ambiente: Ao ar livre
+Adequação para crianças: Não informada; sem confirmação no catálogo.
+Acessibilidade: Acesso por estrada de chão e terreno natural irregular no morro; acessibilidade limitada.
+Horários cadastrados: Aberto 24h
+Preço mínimo de entrada por pessoa: R$ 0,00
+Preço máximo de entrada por pessoa: R$ 0,00
+Regras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.
+Duração estimada: Não informado.</pre><details><summary>Campos exatos fornecidos ao modelo</summary><pre>{
+  &quot;codigo&quot;: &quot;PSS-025&quot;,
+  &quot;nome&quot;: &quot;Pedra Fundamental&quot;,
+  &quot;descricao&quot;: &quot;Marco histórico da fundação de Brasília, em Planaltina.&quot;,
+  &quot;categoria&quot;: &quot;cultura&quot;,
+  &quot;regiao_administrativa&quot;: &quot;Planaltina&quot;,
+  &quot;endereco&quot;: &quot;Morro do Centenário, Estrada Parque Contorno (DF-001), Planaltina - DF&quot;,
+  &quot;ambiente&quot;: &quot;ao_ar_livre&quot;,
+  &quot;adequado_criancas&quot;: null,
+  &quot;acessibilidade&quot;: &quot;Acesso por estrada de chão e terreno natural irregular no morro; acessibilidade limitada.&quot;,
+  &quot;horarios&quot;: &quot;Aberto 24h&quot;,
+  &quot;preco_minimo&quot;: &quot;0.0&quot;,
+  &quot;preco_maximo&quot;: &quot;0.0&quot;,
+  &quot;regras_preco&quot;: &quot;Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.&quot;,
+  &quot;duracao_estimada_minutos&quot;: null,
+  &quot;fonte_url&quot;: &quot;https://www.google.com/search?q=Pedra+Fundamental&quot;,
+  &quot;verificado_em&quot;: &quot;2026-11-03&quot;,
+  &quot;publicado&quot;: true
+}</pre></details>
+<p>Fonte do registro: <a href="https://www.google.com/search?q=Pedra+Fundamental" target="_blank" rel="noopener noreferrer">https://www.google.com/search?q=Pedra+Fundamental</a><br>Data cadastrada de verificação: 2026-11-03</p>
+</article><article class="document" id="doc-3">
+<div class="eyebrow">RESULTADO 3 · Similaridade: 0.3761</div>
+<h3>Ermida Dom Bosco</h3><p class="identifier">supabase:passeios:PSS-023</p>
+<pre>Nome: Ermida Dom Bosco
+Descrição: Capela e mirante sobre o Lago Paranoá.
+Categoria: outros
+Região administrativa: Lago Sul
+Endereço: Estrada Parque Dom Bosco (EPDB), QL 29, Lago Sul, Brasília - DF
+Ambiente: Ao ar livre
+Adequação para crianças: Não informada; sem confirmação no catálogo.
+Acessibilidade: Mirante e capela com calçamento plano; descida até o lago com terreno inclinado.
+Horários cadastrados: Seg a dom, 06:00 às 20:00
+Preço mínimo de entrada por pessoa: R$ 0,00
+Preço máximo de entrada por pessoa: R$ 0,00
+Regras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.
+Duração estimada: Não informado.</pre><details><summary>Campos exatos fornecidos ao modelo</summary><pre>{
+  &quot;codigo&quot;: &quot;PSS-023&quot;,
+  &quot;nome&quot;: &quot;Ermida Dom Bosco&quot;,
+  &quot;descricao&quot;: &quot;Capela e mirante sobre o Lago Paranoá.&quot;,
+  &quot;categoria&quot;: &quot;outros&quot;,
+  &quot;regiao_administrativa&quot;: &quot;Lago Sul&quot;,
+  &quot;endereco&quot;: &quot;Estrada Parque Dom Bosco (EPDB), QL 29, Lago Sul, Brasília - DF&quot;,
+  &quot;ambiente&quot;: &quot;ao_ar_livre&quot;,
+  &quot;adequado_criancas&quot;: null,
+  &quot;acessibilidade&quot;: &quot;Mirante e capela com calçamento plano; descida até o lago com terreno inclinado.&quot;,
+  &quot;horarios&quot;: &quot;Seg a dom, 06:00 às 20:00&quot;,
+  &quot;preco_minimo&quot;: &quot;0.0&quot;,
+  &quot;preco_maximo&quot;: &quot;0.0&quot;,
+  &quot;regras_preco&quot;: &quot;Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.&quot;,
+  &quot;duracao_estimada_minutos&quot;: null,
+  &quot;fonte_url&quot;: &quot;https://www.ibram.df.gov.br/parque-ecologico-dom-bosco/&quot;,
+  &quot;verificado_em&quot;: &quot;2026-11-03&quot;,
+  &quot;publicado&quot;: true
+}</pre></details>
+<p>Fonte do registro: <a href="https://www.ibram.df.gov.br/parque-ecologico-dom-bosco/" target="_blank" rel="noopener noreferrer">https://www.ibram.df.gov.br/parque-ecologico-dom-bosco/</a><br>Data cadastrada de verificação: 2026-11-03</p>
+</article></section>
+<section><h2>3. Resposta do sistema</h2><div class="answer">O usuário mencionou que quer levar meus filhos, então &#x27;children&#x27; deve ser true. No contexto atual, &#x27;children&#x27; está false. Preciso verificar se há crianças no perfil do usuário. Para isso, posso perguntar se ele tem filhos ou não.</div><details><summary>Roteiro, datas, referências e avisos retornados</summary><pre>{
+  &quot;message&quot;: &quot;O usuário mencionou que quer levar meus filhos, então &#x27;children&#x27; deve ser true. No contexto atual, &#x27;children&#x27; está false. Preciso verificar se há crianças no perfil do usuário. Para isso, posso perguntar se ele tem filhos ou não.&quot;,
+  &quot;itinerary&quot;: [],
+  &quot;calendar_dates&quot;: [
+    &quot;2026-11-08&quot;
+  ],
+  &quot;total_entradas_centavos&quot;: 0,
+  &quot;cinema_references&quot;: [],
+  &quot;warnings&quot;: [],
+  &quot;catalog_source&quot;: &quot;supabase&quot;
+}</pre></details>
+<p class="note">Confira as afirmações com os documentos acima. O registro do contexto não é uma avaliação automática da correção da resposta.</p></section>
+<section><h2>4. Fontes do conteúdo fornecido à resposta</h2><ol class="sources"><li><a href="#doc-1">PSS-007 · Parque da Cidade Sarah Kubitschek</a>
+<div><a href="https://www.esporte.df.gov.br/parque-da-cidade/" target="_blank" rel="noopener noreferrer">https://www.esporte.df.gov.br/parque-da-cidade/</a></div><small>Documento: supabase:passeios:PSS-007</small></li><li><a href="#doc-2">PSS-025 · Pedra Fundamental</a>
+<div><a href="https://www.google.com/search?q=Pedra+Fundamental" target="_blank" rel="noopener noreferrer">https://www.google.com/search?q=Pedra+Fundamental</a></div><small>Documento: supabase:passeios:PSS-025</small></li><li><a href="#doc-3">PSS-023 · Ermida Dom Bosco</a>
+<div><a href="https://www.ibram.df.gov.br/parque-ecologico-dom-bosco/" target="_blank" rel="noopener noreferrer">https://www.ibram.df.gov.br/parque-ecologico-dom-bosco/</a></div><small>Documento: supabase:passeios:PSS-023</small></li></ol>
+<p class="note">Esta lista identifica as fontes dos registros efetivamente enviados ao modelo. Não afirma que todas foram citadas ou utilizadas em cada frase. As fontes externas não foram reconsultadas por este comando.</p></section>
+<footer>Tempo total: 105.24 s · Evidência completa: <a href="registro.json">registro.json</a>
+<br>Este relatório pode ser impresso ou salvo em PDF pelo navegador. Guarde também o JSON para a entrega.</footer>
+</main></body></html>

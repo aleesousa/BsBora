@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>BSBora · Demonstração do RAG</title><style>
+:root{font-family:Segoe UI,Arial,sans-serif;color:#17324d;background:#f1f5f8;line-height:1.6}
+*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:0 auto;padding:42px 24px 70px}
+header{background:#14364b;color:white;border-radius:18px;padding:30px 34px;margin-bottom:24px}
+header p{color:#d2e5ed;margin:8px 0}h1{font-size:32px;line-height:1.2;margin:8px 0 16px}h2{font-size:23px;margin:0 0 18px}h3{margin:8px 0;font-size:19px}
+section{background:white;border:1px solid #dce5eb;border-radius:15px;padding:26px 30px;margin:20px 0}
+blockquote{margin:0;font-size:23px;border-left:4px solid #19858a;padding:10px 20px;background:#edf7f6}
+.document{border-top:1px solid #dbe6ea;padding:24px 0 12px}.document:first-of-type{border-top:0}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:1px;color:#237078}.identifier,small,.note{color:#526879}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7f9;padding:18px;border-radius:9px;font:14px/1.6 Consolas,monospace}
+.answer{white-space:pre-wrap;font-size:18px;background:#edf7f1;border-left:4px solid #328360;padding:22px}
+a{color:#096978;overflow-wrap:anywhere}details{margin:14px 0}summary{cursor:pointer;font-weight:600}.sources li{padding:10px 0}
+.error{background:#fff0ec;color:#8c3525;padding:20px;border-radius:9px}footer{font-size:13px;color:#526879}
+@media print{body{background:white}main{max-width:none;padding:0}header{print-color-adjust:exact}section{break-inside:auto}details{display:block}summary{display:none}details pre{display:block}a{color:inherit}}
+</style></head><body><main>
+<header><div>BSBORA / ENTREGA SEMANA 2</div><h1>Demonstração do primeiro RAG</h1>
+<p>2026-11-06T18:34:11.502232-03:00 · Modelo: bsbora-chat:4b</p>
+<p>Consulta → recuperação → resposta → fontes, registradas em uma única execução.</p></header>
+<section><h2>1. Consulta submetida ao sistema</h2><blockquote>Qual é o endereço da Catedral Metropolitana de Brasília?</blockquote>
+<details><summary>Perfil e histórico desta consulta</summary><pre>{
+  &quot;message&quot;: &quot;Qual é o endereço da Catedral Metropolitana de Brasília?&quot;,
+  &quot;history&quot;: [],
+  &quot;catalog_source&quot;: &quot;supabase&quot;,
+  &quot;catalog_table&quot;: &quot;passeios&quot;,
+  &quot;catalog_tables&quot;: [
+    &quot;passeios&quot;,
+    &quot;sessoes_cinema&quot;
+  ],
+  &quot;context&quot;: {
+    &quot;month&quot;: &quot;2026-11&quot;,
+    &quot;participants&quot;: 1,
+    &quot;available_centavos&quot;: 10000,
+    &quot;origin&quot;: &quot;Plano Piloto&quot;,
+    &quot;interests&quot;: [],
+    &quot;children&quot;: false,
+    &quot;free_dates&quot;: [],
+    &quot;occupied_slots&quot;: []
+  }
+}</pre></details></section>
+<section><h2>2. Documentos recuperados</h2><p class="note">Método: hybrid · Status: ok · Limite: 3 · Limiar: 0.3</p>
+<article class="document" id="doc-1">
+<div class="eyebrow">RESULTADO 1 · Similaridade: 0.7142</div>
+<h3>Catedral Metropolitana de Brasília</h3><p class="identifier">supabase:passeios:PSS-002</p>
+<pre>Nome: Catedral Metropolitana de Brasília
+Descrição: Catedral de arquitetura moderna no Eixo Monumental.
+Categoria: outros
+Região administrativa: Plano Piloto
+Endereço: Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF
+Ambiente: Coberto
+Adequação para crianças: Não informada; sem confirmação no catálogo.
+Acessibilidade: Rampa de acesso na entrada do túnel e nave principal nivelada.
+Horários cadastrados: Ter a sex e dom, 08:00 às 16:45; sáb, 08:00 às 17:00
+Preço mínimo de entrada por pessoa: R$ 0,00
+Preço máximo de entrada por pessoa: R$ 0,00
+Regras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.
+Duração estimada: Não informado.</pre><details><summary>Campos exatos fornecidos ao modelo</summary><pre>{
+  &quot;codigo&quot;: &quot;PSS-002&quot;,
+  &quot;nome&quot;: &quot;Catedral Metropolitana de Brasília&quot;,
+  &quot;descricao&quot;: &quot;Catedral de arquitetura moderna no Eixo Monumental.&quot;,
+  &quot;categoria&quot;: &quot;outros&quot;,
+  &quot;regiao_administrativa&quot;: &quot;Plano Piloto&quot;,
+  &quot;endereco&quot;: &quot;Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF&quot;,
+  &quot;ambiente&quot;: &quot;coberto&quot;,
+  &quot;adequado_criancas&quot;: null,
+  &quot;acessibilidade&quot;: &quot;Rampa de acesso na entrada do túnel e nave principal nivelada.&quot;,
+  &quot;horarios&quot;: &quot;Ter a sex e dom, 08:00 às 16:45; sáb, 08:00 às 17:00&quot;,
+  &quot;preco_minimo&quot;: &quot;0.0&quot;,
+  &quot;preco_maximo&quot;: &quot;0.0&quot;,
+  &quot;regras_preco&quot;: &quot;Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.&quot;,
+  &quot;duracao_estimada_minutos&quot;: null,
+  &quot;fonte_url&quot;: &quot;https://catedral.org.br/&quot;,
+  &quot;verificado_em&quot;: &quot;2026-11-03&quot;,
+  &quot;publicado&quot;: true
+}</pre></details>
+<p>Fonte do registro: <a href="https://catedral.org.br/" target="_blank" rel="noopener noreferrer">https://catedral.org.br/</a><br>Data cadastrada de verificação: 2026-11-03</p>
+</article><article class="document" id="doc-2">
+<div class="eyebrow">RESULTADO 2 · Similaridade: 0.4700</div>
+<h3>Cine Brasília</h3><p class="identifier">supabase:passeios:PSS-016</p>
+<pre>Nome: Cine Brasília
+Descrição: Cinema tradicional que exibe mostras e festivais.
+Categoria: cultura
+Região administrativa: Plano Piloto
+Endereço: EQS 106/107, Asa Sul, Plano Piloto, Brasília - DF
+Ambiente: Coberto
+Adequação para crianças: Não informada; sem confirmação no catálogo.
+Acessibilidade: Entrada em nível, assentos reservados para PCD na sala e sanitários adaptados.
+Horários cadastrados: Ter a dom, 14:00 às 21:00 (sessões conforme programação)
+Preço mínimo de entrada por pessoa: R$ 20,00
+Preço máximo de entrada por pessoa: R$ 20,00
+Regras de preço: Entrada adulta informada no dataset: R$ 20.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.
+Duração estimada: Não informado.</pre><details><summary>Campos exatos fornecidos ao modelo</summary><pre>{
+  &quot;codigo&quot;: &quot;PSS-016&quot;,
+  &quot;nome&quot;: &quot;Cine Brasília&quot;,
+  &quot;descricao&quot;: &quot;Cinema tradicional que exibe mostras e festivais.&quot;,
+  &quot;categoria&quot;: &quot;cultura&quot;,
+  &quot;regiao_administrativa&quot;: &quot;Plano Piloto&quot;,
+  &quot;endereco&quot;: &quot;EQS 106/107, Asa Sul, Plano Piloto, Brasília - DF&quot;,
+  &quot;ambiente&quot;: &quot;coberto&quot;,
+  &quot;adequado_criancas&quot;: null,
+  &quot;acessibilidade&quot;: &quot;Entrada em nível, assentos reservados para PCD na sala e sanitários adaptados.&quot;,
+  &quot;horarios&quot;: &quot;Ter a dom, 14:00 às 21:00 (sessões conforme programação)&quot;,
+  &quot;preco_minimo&quot;: &quot;20.0&quot;,
+  &quot;preco_maximo&quot;: &quot;20.0&quot;,
+  &quot;regras_preco&quot;: &quot;Entrada adulta informada no dataset: R$ 20.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incl [texto abreviado]&quot;,
+  &quot;duracao_estimada_minutos&quot;: null,
+  &quot;fonte_url&quot;: &quot;https://cinebrasilia.com/&quot;,
+  &quot;verificado_em&quot;: &quot;2026-11-03&quot;,
+  &quot;publicado&quot;: true
+}</pre></details>
+<p>Fonte do registro: <a href="https://cinebrasilia.com/" target="_blank" rel="noopener noreferrer">https://cinebrasilia.com/</a><br>Data cadastrada de verificação: 2026-11-03</p>
+</article><article class="document" id="doc-3">
+<div class="eyebrow">RESULTADO 3 · Similaridade: 0.4596</div>
+<h3>Zoológico de Brasília</h3><p class="identifier">supabase:passeios:PSS-022</p>
+<pre>Nome: Zoológico de Brasília
+Descrição: Zoológico da capital.
+Categoria: natureza
+Região administrativa: Não confirmada
+Endereço: Avenida das Nações, Via L4 Sul, Brasília - DF
+Ambiente: Ao ar livre
+Adequação para crianças: Não informada; sem confirmação no catálogo.
+Acessibilidade: Vias asfaltadas, sanitários acessíveis e empréstimo gratuito de cadeiras de rodas.
+Horários cadastrados: Ter a dom e feriados, 08:30 às 17:00 (bilheteria até 16:00)
+Preço mínimo de entrada por pessoa: R$ 10,00
+Preço máximo de entrada por pessoa: R$ 10,00
+Regras de preço: Entrada adulta informada no dataset: R$ 10.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.
+Duração estimada: Não informado.</pre><details><summary>Campos exatos fornecidos ao modelo</summary><pre>{
+  &quot;codigo&quot;: &quot;PSS-022&quot;,
+  &quot;nome&quot;: &quot;Zoológico de Brasília&quot;,
+  &quot;descricao&quot;: &quot;Zoológico da capital.&quot;,
+  &quot;categoria&quot;: &quot;natureza&quot;,
+  &quot;regiao_administrativa&quot;: &quot;Não confirmada&quot;,
+  &quot;endereco&quot;: &quot;Avenida das Nações, Via L4 Sul, Brasília - DF&quot;,
+  &quot;ambiente&quot;: &quot;ao_ar_livre&quot;,
+  &quot;adequado_criancas&quot;: null,
+  &quot;acessibilidade&quot;: &quot;Vias asfaltadas, sanitários acessíveis e empréstimo gratuito de cadeiras de rodas.&quot;,
+  &quot;horarios&quot;: &quot;Ter a dom e feriados, 08:30 às 17:00 (bilheteria até 16:00)&quot;,
+  &quot;preco_minimo&quot;: &quot;10.0&quot;,
+  &quot;preco_maximo&quot;: &quot;10.0&quot;,
+  &quot;regras_preco&quot;: &quot;Entrada adulta informada no dataset: R$ 10.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incl [texto abreviado]&quot;,
+  &quot;duracao_estimada_minutos&quot;: null,
+  &quot;fonte_url&quot;: &quot;https://www.zoo.df.gov.br/&quot;,
+  &quot;verificado_em&quot;: &quot;2026-11-03&quot;,
+  &quot;publicado&quot;: true
+}</pre></details>
+<p>Fonte do registro: <a href="https://www.zoo.df.gov.br/" target="_blank" rel="noopener noreferrer">https://www.zoo.df.gov.br/</a><br>Data cadastrada de verificação: 2026-11-03</p>
+</article></section>
+<section><h2>3. Resposta do sistema</h2><div class="answer">O endereço da Catedral Metropolitana de Brasília é Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF.</div>
+<p class="note">Confira as afirmações com os documentos acima. O registro do contexto não é uma avaliação automática da correção da resposta.</p></section>
+<section><h2>4. Fontes do conteúdo fornecido à resposta</h2><ol class="sources"><li><a href="#doc-1">PSS-002 · Catedral Metropolitana de Brasília</a>
+<div><a href="https://catedral.org.br/" target="_blank" rel="noopener noreferrer">https://catedral.org.br/</a></div><small>Documento: supabase:passeios:PSS-002</small></li><li><a href="#doc-2">PSS-016 · Cine Brasília</a>
+<div><a href="https://cinebrasilia.com/" target="_blank" rel="noopener noreferrer">https://cinebrasilia.com/</a></div><small>Documento: supabase:passeios:PSS-016</small></li><li><a href="#doc-3">PSS-022 · Zoológico de Brasília</a>
+<div><a href="https://www.zoo.df.gov.br/" target="_blank" rel="noopener noreferrer">https://www.zoo.df.gov.br/</a></div><small>Documento: supabase:passeios:PSS-022</small></li></ol>
+<p class="note">Esta lista identifica as fontes dos registros efetivamente enviados ao modelo. Não afirma que todas foram citadas ou utilizadas em cada frase. As fontes externas não foram reconsultadas por este comando.</p></section>
+<footer>Tempo total: 107.51 s · Evidência completa: <a href="registro.json">registro.json</a>
+<br>Este relatório pode ser impresso ou salvo em PDF pelo navegador. Guarde também o JSON para a entrega.</footer>
+</main></body></html>

@@ -1,0 +1,225 @@
+{
+  "created_at": "2026-11-06T18:45:08.095635-03:00",
+  "configuration": {
+    "catalog_source": "supabase",
+    "catalog_tables": [
+      "passeios",
+      "sessoes_cinema"
+    ],
+    "chat_model": "bsbora-chat:4b",
+    "embedding_model": "embeddinggemma:300m",
+    "match_count": 3,
+    "min_similarity": 0.3
+  },
+  "request": {
+    "message": "Quero um passeio gratuito para levar meus filhos no domingo. O que você recomenda?",
+    "history": [],
+    "catalog_source": "supabase",
+    "catalog_table": "passeios",
+    "catalog_tables": [
+      "passeios",
+      "sessoes_cinema"
+    ],
+    "context": {
+      "month": "2026-11",
+      "participants": 1,
+      "available_centavos": 10000,
+      "origin": "Plano Piloto",
+      "interests": [],
+      "children": false,
+      "free_dates": [],
+      "occupied_slots": []
+    }
+  },
+  "trace": {
+    "retrieval": {
+      "status": "ok",
+      "query": "Quero um passeio gratuito para levar meus filhos no domingo. O que você recomenda?",
+      "effective_query": "Quero um passeio gratuito para levar meus filhos no domingo. O que você recomenda?",
+      "catalog_table": "passeios",
+      "model": "embeddinggemma:300m",
+      "model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+      "processing_version": "passeio-documento-v1",
+      "input_version": "embeddinggemma-retrieval-v1",
+      "match_count": 3,
+      "min_similarity": 0.3,
+      "published_count": 3369,
+      "indexed_count": 15,
+      "elapsed_ms": 17987.77,
+      "matches": [
+        {
+          "document_id": "supabase:passeios:PSS-007",
+          "catalog_source": "supabase",
+          "catalog_table": "passeios",
+          "codigo": "PSS-007",
+          "title": "Parque da Cidade Sarah Kubitschek",
+          "content": "Nome: Parque da Cidade Sarah Kubitschek\nDescrição: Grande parque urbano para caminhada, ciclismo e lazer.\nCategoria: natureza\nRegião administrativa: Plano Piloto\nEndereço: SRPN, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Pistas asfaltadas planas, vagas PCD demarcadas e sanitários acessíveis.\nHorários cadastrados: Seg a dom, 05:00 às 00:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+          "processing_version": "passeio-documento-v1",
+          "content_hash": "f438ed2e25bf42ee54b4731511fb64ec81e79192a3918e1c07ed21714b0271d8",
+          "metadata": {
+            "codigo": "PSS-007",
+            "nome": "Parque da Cidade Sarah Kubitschek",
+            "descricao": "Grande parque urbano para caminhada, ciclismo e lazer.",
+            "categoria": "natureza",
+            "regiao_administrativa": "Plano Piloto",
+            "endereco": "SRPN, Asa Sul, Plano Piloto, Brasília - DF",
+            "ambiente": "ao_ar_livre",
+            "adequado_criancas": null,
+            "acessibilidade": "Pistas asfaltadas planas, vagas PCD demarcadas e sanitários acessíveis.",
+            "horarios": "Seg a dom, 05:00 às 00:00",
+            "preco_minimo": "0.0",
+            "preco_maximo": "0.0",
+            "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+            "duracao_estimada_minutos": null,
+            "fonte_url": "https://www.esporte.df.gov.br/parque-da-cidade/",
+            "verificado_em": "2026-11-03",
+            "publicado": true
+          },
+          "similarity": 0.400381630750091,
+          "text_score": null
+        },
+        {
+          "document_id": "supabase:passeios:PSS-025",
+          "catalog_source": "supabase",
+          "catalog_table": "passeios",
+          "codigo": "PSS-025",
+          "title": "Pedra Fundamental",
+          "content": "Nome: Pedra Fundamental\nDescrição: Marco histórico da fundação de Brasília, em Planaltina.\nCategoria: cultura\nRegião administrativa: Planaltina\nEndereço: Morro do Centenário, Estrada Parque Contorno (DF-001), Planaltina - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Acesso por estrada de chão e terreno natural irregular no morro; acessibilidade limitada.\nHorários cadastrados: Aberto 24h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+          "processing_version": "passeio-documento-v1",
+          "content_hash": "99aa4a53ec82f306450d0c865fe5fd748eaca5d60a8ee0a9db44455b30dbc733",
+          "metadata": {
+            "codigo": "PSS-025",
+            "nome": "Pedra Fundamental",
+            "descricao": "Marco histórico da fundação de Brasília, em Planaltina.",
+            "categoria": "cultura",
+            "regiao_administrativa": "Planaltina",
+            "endereco": "Morro do Centenário, Estrada Parque Contorno (DF-001), Planaltina - DF",
+            "ambiente": "ao_ar_livre",
+            "adequado_criancas": null,
+            "acessibilidade": "Acesso por estrada de chão e terreno natural irregular no morro; acessibilidade limitada.",
+            "horarios": "Aberto 24h",
+            "preco_minimo": "0.0",
+            "preco_maximo": "0.0",
+            "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+            "duracao_estimada_minutos": null,
+            "fonte_url": "https://www.google.com/search?q=Pedra+Fundamental",
+            "verificado_em": "2026-11-03",
+            "publicado": true
+          },
+          "similarity": 0.397315329473315,
+          "text_score": null
+        },
+        {
+          "document_id": "supabase:passeios:PSS-023",
+          "catalog_source": "supabase",
+          "catalog_table": "passeios",
+          "codigo": "PSS-023",
+          "title": "Ermida Dom Bosco",
+          "content": "Nome: Ermida Dom Bosco\nDescrição: Capela e mirante sobre o Lago Paranoá.\nCategoria: outros\nRegião administrativa: Lago Sul\nEndereço: Estrada Parque Dom Bosco (EPDB), QL 29, Lago Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Mirante e capela com calçamento plano; descida até o lago com terreno inclinado.\nHorários cadastrados: Seg a dom, 06:00 às 20:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+          "processing_version": "passeio-documento-v1",
+          "content_hash": "c90c5181132c3731e17c800baedb92ffe8bc8f632c3419b92c91d851a1c50208",
+          "metadata": {
+            "codigo": "PSS-023",
+            "nome": "Ermida Dom Bosco",
+            "descricao": "Capela e mirante sobre o Lago Paranoá.",
+            "categoria": "outros",
+            "regiao_administrativa": "Lago Sul",
+            "endereco": "Estrada Parque Dom Bosco (EPDB), QL 29, Lago Sul, Brasília - DF",
+            "ambiente": "ao_ar_livre",
+            "adequado_criancas": null,
+            "acessibilidade": "Mirante e capela com calçamento plano; descida até o lago com terreno inclinado.",
+            "horarios": "Seg a dom, 06:00 às 20:00",
+            "preco_minimo": "0.0",
+            "preco_maximo": "0.0",
+            "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+            "duracao_estimada_minutos": null,
+            "fonte_url": "https://www.ibram.df.gov.br/parque-ecologico-dom-bosco/",
+            "verificado_em": "2026-11-03",
+            "publicado": true
+          },
+          "similarity": 0.376072615640787,
+          "text_score": null
+        }
+      ],
+      "retrieval_method": "hybrid",
+      "catalog_tables": [
+        "passeios",
+        "sessoes_cinema"
+      ]
+    },
+    "model_catalog": [
+      {
+        "codigo": "PSS-007",
+        "nome": "Parque da Cidade Sarah Kubitschek",
+        "descricao": "Grande parque urbano para caminhada, ciclismo e lazer.",
+        "categoria": "natureza",
+        "regiao_administrativa": "Plano Piloto",
+        "endereco": "SRPN, Asa Sul, Plano Piloto, Brasília - DF",
+        "ambiente": "ao_ar_livre",
+        "adequado_criancas": null,
+        "acessibilidade": "Pistas asfaltadas planas, vagas PCD demarcadas e sanitários acessíveis.",
+        "horarios": "Seg a dom, 05:00 às 00:00",
+        "preco_minimo": "0.0",
+        "preco_maximo": "0.0",
+        "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+        "duracao_estimada_minutos": null,
+        "fonte_url": "https://www.esporte.df.gov.br/parque-da-cidade/",
+        "verificado_em": "2026-11-03",
+        "publicado": true
+      },
+      {
+        "codigo": "PSS-025",
+        "nome": "Pedra Fundamental",
+        "descricao": "Marco histórico da fundação de Brasília, em Planaltina.",
+        "categoria": "cultura",
+        "regiao_administrativa": "Planaltina",
+        "endereco": "Morro do Centenário, Estrada Parque Contorno (DF-001), Planaltina - DF",
+        "ambiente": "ao_ar_livre",
+        "adequado_criancas": null,
+        "acessibilidade": "Acesso por estrada de chão e terreno natural irregular no morro; acessibilidade limitada.",
+        "horarios": "Aberto 24h",
+        "preco_minimo": "0.0",
+        "preco_maximo": "0.0",
+        "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+        "duracao_estimada_minutos": null,
+        "fonte_url": "https://www.google.com/search?q=Pedra+Fundamental",
+        "verificado_em": "2026-11-03",
+        "publicado": true
+      },
+      {
+        "codigo": "PSS-023",
+        "nome": "Ermida Dom Bosco",
+        "descricao": "Capela e mirante sobre o Lago Paranoá.",
+        "categoria": "outros",
+        "regiao_administrativa": "Lago Sul",
+        "endereco": "Estrada Parque Dom Bosco (EPDB), QL 29, Lago Sul, Brasília - DF",
+        "ambiente": "ao_ar_livre",
+        "adequado_criancas": null,
+        "acessibilidade": "Mirante e capela com calçamento plano; descida até o lago com terreno inclinado.",
+        "horarios": "Seg a dom, 06:00 às 20:00",
+        "preco_minimo": "0.0",
+        "preco_maximo": "0.0",
+        "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+        "duracao_estimada_minutos": null,
+        "fonte_url": "https://www.ibram.df.gov.br/parque-ecologico-dom-bosco/",
+        "verificado_em": "2026-11-03",
+        "publicado": true
+      }
+    ],
+    "model_called": true,
+    "model_elapsed_ms": 85510.04
+  },
+  "response": {
+    "message": "O usuário mencionou que quer levar meus filhos, então 'children' deve ser true. No contexto atual, 'children' está false. Preciso verificar se há crianças no perfil do usuário. Para isso, posso perguntar se ele tem filhos ou não.",
+    "itinerary": [],
+    "calendar_dates": [
+      "2026-11-08"
+    ],
+    "total_entradas_centavos": 0,
+    "cinema_references": [],
+    "warnings": [],
+    "catalog_source": "supabase"
+  },
+  "error": null,
+  "elapsed_ms": 105238.8
+}
