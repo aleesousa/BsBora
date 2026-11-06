@@ -18,6 +18,9 @@ __pycache__/
 .pytest_cache/
 *.pyc
 
+# Artefatos temporários locais, incluindo perfis de navegador
+/tmp/
+
 # Exportação reproduzível do catálogo publicado; gerar com backend.search_documents.
 /dados/busca/documentos.json
 /dados/busca/vetores.json
