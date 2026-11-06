@@ -1,7 +1,9 @@
 import json
 import re
 import unicodedata
+from dataclasses import dataclass, field
 from decimal import Decimal, ROUND_HALF_UP
+from time import perf_counter
 
 import httpx
 
@@ -9,7 +11,7 @@ from .catalog import load_catalog
 from .errors import AssistantError
 from .config import Settings
 from .contracts import ChatRequest, ChatResponse, CinemaReference, CinemaTour, Draft, ItineraryStep, SearchRequest, Tour, parse_tour, today_local
-from .retrieval import search
+from .retrieval import SearchResult, search
 from .calendar_queries import calendar_dates, is_calendar_only
 
 
@@ -160,7 +162,23 @@ def validate_itinerary(draft: Draft, tours: list[Tour], request: ChatRequest) ->
                         warnings=warnings, catalog_source=request.catalog_source)
 
 
-async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncClient) -> ChatResponse:
+@dataclass
+class ReplyTrace:
+    """Registro opcional, por chamada, para a demonstração local do RAG."""
+
+    retrieval: SearchResult | None = None
+    model_catalog: list[dict] = field(default_factory=list)
+    model_called: bool = False
+    model_elapsed_ms: float | None = None
+
+
+async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncClient,
+                *, trace: ReplyTrace | None = None) -> ChatResponse:
+    if trace is not None:
+        trace.retrieval = None
+        trace.model_catalog = []
+        trace.model_called = False
+        trace.model_elapsed_ms = None
     requested_tables = request.catalog_tables or [request.catalog_table]
     if (request.catalog_source != settings.catalog_source
             or (request.catalog_source == "supabase" and
@@ -181,6 +199,8 @@ async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCli
     else:
         evidence = await search(SearchRequest(message=request.message, history=request.history,
                                               preferred_dates=request.context.free_dates, requested_dates=dates), settings, client)
+        if trace is not None:
+            trace.retrieval = evidence
         tours = [parse_tour(match.metadata) for match in evidence.matches]
         if evidence.status == "no_match":
             return ChatResponse(message="Não encontrei passeios com evidência suficiente para esse pedido no catálogo. "
@@ -220,6 +240,10 @@ async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCli
     messages = [{"role": "system", "content": SYSTEM_PROMPT + "\n" + json.dumps(context, ensure_ascii=False)}]
     messages.extend({"role": m.role, "content": m.content[:1500]} for m in request.history[-6:])
     messages.append({"role": "user", "content": request.message})
+    if trace is not None:
+        trace.model_catalog = context["catalogo"]
+        trace.model_called = True
+    model_started = perf_counter()
     try:
         response = await client.post(f"{settings.ollama_url}/api/chat", json={
             "model": settings.ollama_model, "messages": messages, "format": schema,
@@ -239,4 +263,7 @@ async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCli
         raise AssistantError(503, "Não consegui conversar com o Ollama local. Confira se ele está em execução e tente novamente.") from exc
     except (ValueError, KeyError, TypeError) as exc:
         raise AssistantError(502, "O modelo local retornou uma resposta inválida. Tente reformular o pedido.") from exc
+    finally:
+        if trace is not None:
+            trace.model_elapsed_ms = round((perf_counter() - model_started) * 1000, 2)
     return validate_itinerary(draft, tours, request)
