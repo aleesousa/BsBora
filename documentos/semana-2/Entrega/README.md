@@ -2,16 +2,20 @@
 
 [← Semana 2](../README.md)
 
-Esta pasta reúne a documentação das entregas, com referência em 05/11/2026. Os arquivos distinguem o código existente, as verificações de integração registradas e as atividades ainda necessárias para concluir a entrega.
+Esta pasta reúne a documentação das entregas, atualizada em 06/11/2026. O fluxo de demonstração registra consulta, documentos recuperados, resposta e fontes em relatórios HTML, PDF e JSON da mesma execução.
 
 ## Arquivos
 
+Para demonstrar **consulta, recuperação, resposta e fontes**, comece pelo [roteiro simples](demonstracao-simples.md): execute `.\testar-rag.cmd`, digite a pergunta e abra o relatório gerado.
+
 | Arquivo | Conteúdo |
 | --- | --- |
+| [Demonstração simples](demonstracao-simples.md) | Um comando para gerar relatório HTML, PDF e JSON com os quatro itens solicitados, usando as evidências da própria geração. |
 | [Plano de entregas e curadoria](plano-entregas-rag.md) | Requisitos, situação atual, seleção da base, inventário de pelo menos 20 documentos-fonte, rastreabilidade e checklist de conclusão. |
 | [Estratégias de chunking, embeddings e banco vetorial](estrategias-rag.md) | Documento por passeio, metadados, modelo local, dimensões, versões, armazenamento com pgvector e limites. |
 | [Arquitetura e pipeline de ingestão](arquitetura-pipeline.md) | Diagramas de consulta e ingestão, componentes, etapas manuais e automatizadas e atualização do índice. |
-| [Avaliação e demonstração](avaliacao-demonstracao.md) | Perguntas, métricas, calibração, comandos de execução e pacote de evidências a produzir. |
+| [Avaliação e demonstração](avaliacao-demonstracao.md) | Critérios para conferir os quatro itens solicitados e organizar os relatórios da entrega. |
+| [Exemplo real da Catedral](evidencias/demonstracoes/20261106-183411-2dd223c1/relatorio.html) | Consulta executada em 06/11/2026, com documentos, resposta e fontes; acompanhada do [registro JSON](evidencias/demonstracoes/20261106-183411-2dd223c1/registro.json). |
 
 ## Cobertura dos requisitos
 
@@ -27,8 +31,8 @@ Esta pasta reúne a documentação das entregas, com referência em 05/11/2026. 
 
 ## Artefatos ainda pendentes
 
-A organização desta pasta não conclui a curadoria nem a avaliação. Ainda precisam ser produzidos o inventário final das fontes, o recorte revisado, os vínculos de evidência, as perguntas anotadas, os resultados medidos e os registros da demonstração. O contrato geral de referências das respostas informativas também está pendente.
+O relatório da Catedral já demonstra o fluxo completo. Para a entrega final, conferir as afirmações com os campos enviados ao modelo e organizar os relatórios escolhidos com seus registros JSON. O inventário das fontes e a curadoria do recorte final continuam descritos no plano de entregas.
 
-O pacote de resultados poderá ser salvo em `documentos/semana-2/Entrega/evidencias/`, conforme o roteiro de avaliação. A pasta de evidências deverá ser criada quando houver arquivos reais para incluir.
+As novas consultas são salvas em `documentos/semana-2/Entrega/evidencias/demonstracoes/`. Cada execução cria uma pasta própria e preserva as anteriores.
 
 A [decisão técnica original](../decisao-rag-semantico-local.md) e seu [PDF histórico](../decisao-rag-semantico-local.pdf) permanecem na raiz da Semana 2 como referência do planejamento anterior.
