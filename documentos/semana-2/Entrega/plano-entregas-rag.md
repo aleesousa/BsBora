@@ -11,7 +11,7 @@ Este plano parte da inspeção do código e da documentação local. Não compro
 | Requisito | Situação observada | Evidência necessária para fechar a entrega |
 | --- | --- | --- |
 | Base de conhecimento curada | Há catálogo, levantamento de fontes e evidências por campo, com níveis diferentes de verificação. | Recorte aprovado, critérios de inclusão, campos revisados, lacunas e versão da base. |
-| Mínimo de 20 documentos-fonte | Há páginas arquivadas e links, sem inventário final que comprove o mínimo. | Inventário com pelo menos 20 documentos distintos, conteúdo consultado e vínculo com a base utilizada. |
+| Mínimo de 20 documentos-fonte | O inventário versionado reúne 20 documentos distintos, consultados em 03/11/2026, com URL, cópia local e hash SHA-256. | [Inventário das fontes](evidencias/inventario-fontes.csv), acompanhado das limitações de cada registro. |
 | Descrição do chunking | Um documento de busca por passeio está implementado. | [Estratégia](estrategias-rag.md) e exportação dos documentos do recorte final. |
 | Descrição dos embeddings | Há modelo local, dimensão, prefixos, hashes e versões implementados. | Perfil da execução final e resultados da avaliação. |
 | Implementação de banco vetorial | Existem migrações, indexador e busca por cosseno com pgvector; há aplicação remota registrada no guia do backend. | Registro da indexação final, cobertura, versões e consulta reproduzível. |
@@ -45,7 +45,7 @@ Um documento-fonte é uma página, PDF, arquivo ou outro conteúdo de origem ide
 
 Adotar a contagem conservadora de **pelo menos 20 documentos distintos realmente consultados e utilizados no recorte**. Não contar a mesma página várias vezes por sustentar vários locais, nem variantes de URL e cópias do mesmo conteúdo como documentos adicionais. Um arquivo com muitos registros não deve virar várias fontes apenas por ter sido dividido em chunks.
 
-Criar um inventário versionado, por exemplo `inventario-fontes.csv`, com os campos:
+O inventário versionado está disponível em [evidencias/inventario-fontes.csv](evidencias/inventario-fontes.csv), com os campos:
 
 | Campo proposto | Finalidade |
 | --- | --- |
@@ -58,7 +58,7 @@ Criar um inventário versionado, por exemplo `inventario-fontes.csv`, com os cam
 
 Criar também uma relação de evidências, por exemplo `evidencias-fontes.csv`, com `source_id`, `codigo_passeio`, `campo`, `trecho_evidencia`, `localizador` e `observacao`. O localizador pode ser seção, página de PDF ou caminho de campo de um arquivo. O vínculo com os chunks pode ser registrado em `vinculos-chunks.csv`, com `document_id`, `source_id` e campos sustentados.
 
-Esses arquivos são **artefatos propostos**, ainda não produzidos por esta documentação. Reaproveitar o [arquivo de evidências existente](../../../dados/catalogo/locais-fixos/evidencias.csv), preservando a distinção entre pesquisa, herança da origem e normalização editorial. Link sem conteúdo consultado não comprova o suporte de uma afirmação.
+O inventário de documentos-fonte foi produzido e versionado. A relação detalhada por campo e os vínculos com chunks continuam como próximos artefatos. Reaproveitar o [arquivo de evidências existente](../../../dados/catalogo/locais-fixos/evidencias.csv), preservando a distinção entre pesquisa, herança da origem e normalização editorial. Link sem conteúdo consultado não comprova o suporte de uma afirmação.
 
 ## Rastreabilidade das respostas
 
@@ -94,7 +94,8 @@ A preparação das perguntas pode começar durante a curadoria, mas os resultado
 ## Critério de encerramento
 
 - [ ] Base final identificada e revisada, com limitações documentadas.
-- [ ] Pelo menos 20 documentos-fonte distintos comprovados e vinculados ao conteúdo recuperável.
+- [x] Pelo menos 20 documentos-fonte distintos comprovados em inventário versionado.
+- [ ] Vínculo completo entre cada documento-fonte e todo o conteúdo recuperável.
 - [ ] Chunking, embeddings e banco vetorial descritos e coerentes com a execução.
 - [ ] Conjunto de pelo menos 20 perguntas, parâmetros e resultados registrados.
 - [ ] Recuperação e fundamentação avaliadas separadamente.
