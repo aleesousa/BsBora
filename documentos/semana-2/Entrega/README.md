@@ -11,7 +11,8 @@ Para demonstrar **consulta, recuperação, resposta e fontes**, comece pelo [rot
 | Arquivo | Conteúdo |
 | --- | --- |
 | [Demonstração simples](demonstracao-simples.md) | Um comando para gerar relatório HTML, PDF e JSON com os quatro itens solicitados, usando as evidências da própria geração. |
-| [Plano de entregas e curadoria](plano-entregas-rag.md) | Requisitos, situação atual, seleção da base, inventário de pelo menos 20 documentos-fonte, rastreabilidade e checklist de conclusão. |\n| [Inventário das fontes](evidencias/inventario-fontes.csv) | Lista versionada dos 20 documentos consultados, com instituição, URL, data, arquivo local, hash SHA-256, classificação e limitações. |
+| [Plano de entregas e curadoria](plano-entregas-rag.md) | Requisitos, situação atual, seleção da base, inventário de pelo menos 20 documentos-fonte, rastreabilidade e checklist de conclusão. |
+| [Inventário das fontes](evidencias/inventario-fontes.csv) | Lista versionada dos 20 documentos consultados, com instituição, URL, data, arquivo local, hash SHA-256, classificação e limitações. |
 | [Estratégias de chunking, embeddings e banco vetorial](estrategias-rag.md) | Documento por passeio, metadados, modelo local, dimensões, versões, armazenamento com pgvector e limites. |
 | [Arquitetura e pipeline de ingestão](arquitetura-pipeline.md) | Diagramas de consulta e ingestão, componentes, etapas manuais e automatizadas e atualização do índice. |
 | [Avaliação e demonstração](avaliacao-demonstracao.md) | Critérios para conferir os quatro itens solicitados e organizar os relatórios da entrega. |
