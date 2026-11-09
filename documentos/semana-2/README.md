@@ -12,6 +12,7 @@ Os documentos estão reunidos na pasta [Entrega](Entrega/README.md), com um índ
 
 | Documento | Conteúdo |
 | --- | --- |
+| [Entregável consolidado da Semana 2](Entrega/entregavel-semana-2.md) | Documento unificado consolidando base curada, 20 documentos-fonte, chunking, embeddings, banco vetorial, demonstração, arquitetura, pipeline e conformidade. |
 | [Plano de entregas e curadoria](Entrega/plano-entregas-rag.md) | Requisitos, situação observada, seleção da base, inventário das 20 fontes, rastreabilidade e ordem de execução. |
 | [Estratégias de chunking, embeddings e banco vetorial](Entrega/estrategias-rag.md) | Unidade de recuperação, conteúdo, metadados, modelo, versões, sincronização e limites atuais. |
 | [Arquitetura e pipeline de ingestão](Entrega/arquitetura-pipeline.md) | Diagramas, etapas manuais e automatizadas, componentes e tratamento de atualizações. |
