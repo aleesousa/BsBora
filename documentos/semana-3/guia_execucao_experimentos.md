@@ -73,6 +73,57 @@ python -m backend.experiments.run_comparison --question-id FIN-01
 python -m backend.experiments.run_comparison --pilot --k 5 --threshold 0.4
 ```
 
+### Repetir todas as perguntas em outra máquina com o RAG ajustado
+
+As evidências reais existentes incluem as 10 perguntas de ajuste e as 20 finais,
+com `K=3` e limiar `0.3`. Para repetir as 30 perguntas nos dois modos, usando
+`K=5` e aumentando o limiar para `0.5`, execute na raiz do projeto:
+
+```powershell
+# Windows, após a preparação de COMO_RODAR_WINDOWS.md:
+.\.venv\Scripts\python.exe -X utf8 -m backend.experiments.repeat_all
+```
+
+```sh
+# macOS/Linux, com o ambiente e as dependências instalados:
+.venv/bin/python -m backend.experiments.repeat_all
+```
+
+O comando usa os executores existentes, faz 60 avaliações (30 perguntas em cada
+modo) e recalcula as métricas. Não altera o `.env`, os prompts, os modelos ou o
+índice. Cada execução cria uma pasta exclusiva em `resultados/rag-k5-<id>/`,
+contendo o JSON de evidências, o relatório Markdown, `avaliacao.csv` para revisão
+humana, `metricas.csv` e `resumo_metricas.json`. Erros nas respostas ficam
+registrados e fazem o comando terminar com código diferente de zero.
+
+Na outra máquina, use a mesma versão do projeto, o mesmo catálogo/índice do
+Supabase, o mesmo conjunto de perguntas e os mesmos modelos do Ollama. Crie uma
+nova `.venv` e configure `backend/.env`; no Windows, instale também `tzdata`, como
+explicado no guia de instalação. O aplicativo Ollama deve estar em execução. Não
+é necessário iniciar o servidor FastAPI. A compatibilidade do modelo de
+embeddings com o índice é verificada durante a recuperação.
+
+Para medir o efeito de K sem misturar diferenças de hardware, repita também a
+configuração original nessa máquina, em uma pasta automaticamente separada:
+
+```sh
+python -m backend.experiments.repeat_all --k 3 --threshold 0.3
+```
+
+Nesse último comando, `python` é o interpretador da `.venv` ativada; também pode
+usar o caminho completo do interpretador mostrado acima para seu sistema.
+Os nomes legados `hit_at_3` nos CSVs e no resumo do calculador indicam, na prática,
+acerto entre todos os documentos recuperados: com `K=5`, interprete como Hit@5.
+Compare também a correção das respostas por revisão humana, pois aumentar K pode
+elevar Hit@K sem melhorar a resposta. Os novos CSVs não herdam avaliações humanas
+anteriores; ROUGE e cosseno textual não comprovam factualidade.
+
+Como as perguntas finais já foram executadas, esta repetição é uma comparação
+exploratória após ajustes. Use as perguntas de ajuste para escolher parâmetros;
+uma nova avaliação independente exige perguntas ainda não usadas na calibração.
+Para verificar apenas o funcionamento do comando, existe `--mock`; seus resultados
+são simulados e não devem ser usados como medida de melhora do RAG.
+
 ---
 
 ## 4. Artefatos de Evidência Gerados
