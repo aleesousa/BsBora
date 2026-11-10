@@ -1,7 +1,7 @@
 # Relatório Arquitetural: Comparação LLM sem RAG × LLM com RAG
 
 - **Data:** 13 de novembro de 2026
-- **Responsável:** Larissa (Arquiteta de Software)
+- **Responsável:** Larissa 
 - **Contexto:** Entrega da Semana 3 do Challenge 2 (Residência em IA).
 
 ## 1. Objetivo do Experimento
