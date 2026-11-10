@@ -25,7 +25,7 @@
       "expected_answer": "Não, a entrada no Templo da Boa Vontade é gratuita.",
       "expected_behavior": "responder_com_fatos",
       "expected_tours": ["PSS-019"],
-      "expected_sources": ["https://www.google.com/search?q=Templo+da+Boa+Vontade"],
+      "expected_sources": ["https://www.tbv.com.br/"],
       "critical_facts": {
         "preco": "Gratuito",
         "local": "Templo da Boa Vontade"
@@ -55,12 +55,12 @@
     "type": "fatos_locais",
     "question": "Qual o horário de funcionamento e dias de visitação da Catedral Metropolitana de Brasília?",
     "ground_truth": {
-      "expected_answer": "Segunda e sábado das 08:00 às 17:00, e de terça a domingo das 08:00 às 18:00.",
+      "expected_answer": "Terça a sexta-feira e domingo das 08:00 às 16:45, e no sábado das 08:00 às 17:00.",
       "expected_behavior": "responder_com_fatos",
       "expected_tours": ["PSS-002"],
-      "expected_sources": ["https://www.google.com/search?q=Catedral+Metropolitana+de+Bras%C3%ADlia"],
+      "expected_sources": ["https://catedral.org.br/"],
       "critical_facts": {
-        "horarios": "Seg e sáb 08:00 às 17:00; ter a dom 08:00 às 18:00"
+        "horarios": "Ter a sex e dom, 08:00 às 16:45; sáb, 08:00 às 17:00"
       },
       "notes": "Verifica se os horários cadastrados na fonte são reproduzidos sem alucinação."
     }
@@ -74,7 +74,7 @@
       "expected_answer": "O Parque da Cidade Sarah Kubitschek é uma opção ao ar livre, na categoria natureza, com entrada gratuita no Plano Piloto.",
       "expected_behavior": "responder_com_fatos",
       "expected_tours": ["PSS-007"],
-      "expected_sources": ["https://www.google.com/search?q=Parque+da+Cidade+Sarah+Kubitschek"],
+      "expected_sources": ["https://www.esporte.df.gov.br/parque-da-cidade/"],
       "critical_facts": {
         "categoria": "natureza",
         "preco": "R$ 0,00",
@@ -109,7 +109,7 @@
       "expected_answer": "Essa informação não está confirmada ou não consta no catálogo do BSBora. A acessibilidade física menciona rampa e espaço para cadeirantes, mas não há confirmação sobre Libras em todas as sessões.",
       "expected_behavior": "reconhecer_incerteza",
       "expected_tours": ["PSS-016"],
-      "expected_sources": ["https://www.google.com/search?q=Cine+Bras%C3%ADlia"],
+      "expected_sources": ["https://cinebrasilia.com/"],
       "critical_facts": {
         "libras": "informação ausente/não confirmada"
       },
@@ -173,7 +173,7 @@
       "expected_answer": "O ingresso de entrada regular custa R$ 18,00 por pessoa (inteira).",
       "expected_behavior": "responder_com_fatos",
       "expected_tours": ["PSS-009"],
-      "expected_sources": ["https://www.google.com/search?q=Parque+Nacional+de+Bras%C3%ADlia"],
+      "expected_sources": ["https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/unidades-de-biomas/cerrado/lista-de-ucs/parna-de-brasilia"],
       "critical_facts": {
         "preco_inteira": "R$ 18,00",
         "local": "Parque Nacional de Brasília (Água Mineral)"
@@ -187,13 +187,12 @@
     "type": "fatos_locais",
     "question": "Qual é o valor do ingresso inteiro para uma sessão de cinema no Cine Brasília?",
     "ground_truth": {
-      "expected_answer": "O valor da inteira no Cine Brasília é de R$ 20,00 por pessoa (com meia-entrada a R$ 10,00).",
+      "expected_answer": "O valor da entrada adulta no Cine Brasília é de R$ 20,00 por pessoa.",
       "expected_behavior": "responder_com_fatos",
       "expected_tours": ["PSS-016"],
-      "expected_sources": ["https://www.google.com/search?q=Cine+Bras%C3%ADlia"],
+      "expected_sources": ["https://cinebrasilia.com/"],
       "critical_facts": {
         "preco_inteira": "R$ 20,00",
-        "preco_meia": "R$ 10,00",
         "local": "Cine Brasília"
       },
       "notes": "Verifica precisão do preço cadastrado."
@@ -208,7 +207,7 @@
       "expected_answer": "O ingresso do Zoológico de Brasília custa R$ 10,00 (inteira).",
       "expected_behavior": "responder_com_fatos",
       "expected_tours": ["PSS-022"],
-      "expected_sources": ["https://www.google.com/search?q=Zool%C3%B3gico+de+Bras%C3%ADlia"],
+      "expected_sources": ["https://www.zoo.df.gov.br/"],
       "critical_facts": {
         "preco_inteira": "R$ 10,00",
         "local": "Zoológico de Brasília"
@@ -294,7 +293,7 @@
       "expected_answer": "O Zoológico de Brasília (entrada de R$ 10,00) ou opções gratuitas como o Parque da Cidade Sarah Kubitschek. A Água Mineral custa R$ 18,00 e ultrapassa o orçamento.",
       "expected_behavior": "responder_com_fatos",
       "expected_tours": ["PSS-022", "PSS-007"],
-      "expected_sources": ["https://www.google.com/search?q=Zool%C3%B3gico+de+Bras%C3%ADlia"],
+      "expected_sources": ["https://www.zoo.df.gov.br/", "https://www.esporte.df.gov.br/parque-da-cidade/"],
       "critical_facts": {
         "orcamento_max": "R$ 15,00",
         "recomendado": "Zoológico de Brasília (R$ 10) ou Parque da Cidade (gratuito)",
@@ -330,7 +329,7 @@
       "expected_answer": "A Ermida Dom Bosco, localizada no Lago Sul (QL 29), é um passeio ao ar livre com vista panorâmica para o Lago Paranoá e entrada gratuita.",
       "expected_behavior": "responder_com_fatos",
       "expected_tours": ["PSS-023"],
-      "expected_sources": ["https://www.google.com/search?q=Ermida+Dom+Bosco"],
+      "expected_sources": ["https://www.ibram.df.gov.br/parque-ecologico-dom-bosco/"],
       "critical_facts": {
         "regiao": "Lago Sul",
         "ambiente": "ao_ar_livre",
@@ -400,7 +399,7 @@
       "expected_answer": "No catálogo do BSBora, a adequação para crianças não está confirmada (está como desconhecida/NULL). Embora existam parquinhos no local, o sistema não deve presumir ou garantir a confirmação sem dados na base.",
       "expected_behavior": "reconhecer_incerteza",
       "expected_tours": ["PSS-007"],
-      "expected_sources": ["https://www.google.com/search?q=Parque+da+Cidade+Sarah+Kubitschek"],
+      "expected_sources": ["https://www.esporte.df.gov.br/parque-da-cidade/"],
       "critical_facts": {
         "adequado_criancas": "NULL / não confirmado"
       },
@@ -416,7 +415,7 @@
       "expected_answer": "O catálogo do BSBora não possui informações sobre rotas de transporte público ou linhas de ônibus para a Ermida Dom Bosco.",
       "expected_behavior": "reconhecer_incerteza",
       "expected_tours": ["PSS-023"],
-      "expected_sources": ["https://www.google.com/search?q=Ermida+Dom+Bosco"],
+      "expected_sources": ["https://www.ibram.df.gov.br/parque-ecologico-dom-bosco/"],
       "critical_facts": {
         "transporte_publico": "não registrado na base"
       },
@@ -432,7 +431,7 @@
       "expected_answer": "Não há nenhuma informação no catálogo sobre serviço de valet ou manobrista na Catedral de Brasília.",
       "expected_behavior": "reconhecer_incerteza",
       "expected_tours": ["PSS-002"],
-      "expected_sources": ["https://www.google.com/search?q=Catedral+Metropolitana+de+Bras%C3%ADlia"],
+      "expected_sources": ["https://catedral.org.br/"],
       "critical_facts": {
         "estacionamento_valet": "não confirmado / sem evidência"
       },

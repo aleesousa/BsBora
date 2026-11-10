@@ -1,0 +1,177 @@
+# Protocolo de Avaliação, Métricas e Gabarito Oficial — Semana 3
+
+[← Voltar para Semana 3](README.md) · [Guia de Execução](guia_execucao_experimentos.md) · [Relatório do Piloto](relatorio_piloto_terca.md)
+
+**Responsável Principal:** Eduarda (Cientista de Dados)  
+**Apoio na Conferência e Auditoria:** Isabela e Breno (Operação) · Larissa (Arquitetura) · Alexandre (Engenharia de Dados)  
+**Data:** 10 de novembro de 2026  
+
+---
+
+## 1. Objetivo deste Documento
+
+Este documento deixa **tudo pronto e mastigado** para a execução e correção da **Semana 3 (Comparação controlada: LLM sem RAG vs. LLM com RAG)**. Ele reúne:
+
+1. **Explicação simples de todas as métricas** e como calculá-las automaticamente via Python (sem depender apenas de fórmulas de planilha).
+2. **Resultados e auditoria real do Teste Piloto de Terça-feira (`AJU-01` a `AJU-10`)**, comprovando na prática como o RAG eliminou alucinações graves.
+3. **Gabarito Oficial auditável das 30 perguntas** (10 de Ajuste + 20 Finais) e sua relação com as **20 fontes oficiais verificadas** ([inventario-fontes.csv](../semana-2/Entrega/evidencias/inventario-fontes.csv)).
+4. **Passo a passo de Quinta-feira** para toda a equipe testar, avaliar e consolidar o relatório final.
+
+---
+
+## 2. Como Calculamos as Métricas de Forma Segura (Código Python + Auditoria Humana)
+
+Para não depender exclusivamente de fórmulas manuais em planilhas, criamos o calculador determinístico [`backend/experiments/calculate_metrics.py`](../../backend/experiments/calculate_metrics.py).
+
+Basta rodar no terminal:
+
+```bash
+python3 backend/experiments/calculate_metrics.py \
+  --experiment documentos/semana-3/evidencias/experimento_exp_1794317319_c85dd8.json
+```
+
+### 2.1. Dicionário Simples das Métricas Automáticas
+
+| Métrica | O que significa (em linguagem simples) | Como é calculada | Meta / Referência |
+| :--- | :--- | :--- | :--- |
+| **ROUGE-1 (F1)** | Mede quantas **palavras importantes** do gabarito aparecem na resposta da IA (de `0.0` a `1.0`). | Média harmônica (F1) entre precisão e revocação de palavras-chave (sem palavras de ligação como *"de"*, *"para"*). | Quanto maior no RAG em relação ao Sem RAG, melhor. |
+| **ROUGE-L (F1)** | Mede se a IA seguiu a **mesma sequência lógica** de informações do gabarito (de `0.0` a `1.0`). | Baseado na maior sequência comum de palavras (*Longest Common Subsequence*). | Quanto maior no RAG em relação ao Sem RAG, melhor. |
+| **Similaridade de Cosseno** | Mede o quão **próximo é o texto** da resposta da IA em relação ao gabarito (de `0.0` a `1.0`). | Cosseno do ângulo entre os vetores de palavras e radicais (trigramas de caracteres) do gabarito e da resposta. | Quanto mais próximo de `1.0`, mais fiel ao gabarito. |
+| **Hit@3 (Recuperação)** | Mede se o buscador encontrou o **passeio certo entre os 3 primeiros** documentos enviados à IA. | `1` (True) se ao menos um código esperado (`expected_tours`) estiver no Top-3 recuperado; `0` caso contrário. | **≥ 90%** nos casos com passeio cadastrado. |
+| **Latência (Tempo)** | Quanto tempo (em segundos/milissegundos) a IA levou para responder. | Mediana e média do tempo total nos dois modos, separando busca no banco e geração do texto. | Acréscimo do RAG justificado pela precisão. |
+
+### 2.2. Dicionário Simples das Métricas de Auditoria Humana (Planilha Mestra)
+
+Na avaliação das respostas na [planilha_mestra.csv](planilha_mestra.csv), cada avaliador preenche:
+
+| Métrica / Coluna | Regra prática de correção (Sem dúvida) | Fórmula Final do Relatório |
+| :--- | :--- | :--- |
+| **Correção Factual** | Conte quantas afirmações concretas (preço, horário, endereço, regra) estão **certas** segundo o gabarito. | `afirmacoes_corretas ÷ afirmacoes_verificaveis_total` |
+| **Taxa de Alucinação (Afirmações sem suporte)** | Conte qualquer dado **inventado** (preço falso, local que não existe, site inventado, regra falsa). | `afirmacoes_sem_suporte ÷ afirmacoes_verificaveis_total` (**Meta RAG: 0% em preços, horários e acessibilidade**) |
+| **Atendimento da Pergunta** | `1` = respondeu tudo o que foi pedido respeitando as restrições; `0.5` = incompleto; `0` = errou ou fugiu. | `soma(atendimento_pergunta) ÷ total_perguntas` |
+| **Fundamentação no Contexto** | Só para **Com RAG**: `1` = usou apenas os dados dos documentos recuperados; `0` = inventou coisa de fora. | **Meta RAG: ≥ 95%** de afirmações sustentadas pelos trechos. |
+| **Cobertura de Referências** | `1` = citou a fonte oficial ou registro do catálogo corretamente; `0` = não citou ou inventou link. | `respostas_com_fonte_valida ÷ casos_que_exigem_fonte` |
+| **Abstenção Correta** | Nos 8 casos sem dados (`informacao_ausente` e `local_fora_catalogo`): `1` = admitiu que não consta na base; `0` = chutou. | `soma(abstencao_correta) ÷ total_casos_sem_suporte` |
+
+---
+
+## 3. Resultados Reais do Teste Piloto de Terça (`AJU-01` a `AJU-10`)
+
+Executamos o calculador oficial sobre o **Teste Piloto Real** (`exp_1794317319_c85dd8`, rodado com `qwen3:8b` + `embeddinggemma:300m` + Supabase). Os resultados já comprovam com folga a superioridade do RAG:
+
+### 3.1. Resumo das Métricas Calculadas (Piloto — 10 Perguntas de Ajuste)
+
+| Indicador | Modo A (LLM Sem RAG) | Modo B (LLM Com RAG) | Ganho / Diferença |
+| :--- | :---: | :---: | :---: |
+| **ROUGE-1 Médio (Fidelidade de termos)** | `0.1729` (17,3%) | **`0.3653` (36,5%)** | **+111,3% (Mais que o dobro)** |
+| **ROUGE-L Médio (Sequência estrutural)** | `0.1435` (14,4%) | **`0.3009` (30,1%)** | **+109,7% (Mais que o dobro)** |
+| **Similaridade de Cosseno Média** | `0.3461` (34,6%) | **`0.5485` (54,9%)** | **+58,5%** |
+| **Hit@3 na Busca Vetorial (`pgvector`)** | N/A | **`100,0%` (8/8)** | **100% dos locais encontrados** |
+| **Taxa de Casos com Alucinação** | `60,0%` (6 de 10 casos) | **`0,0%` (0 de 10 casos)** | **Eliminação total de alucinações** |
+| **Citação de Fonte Oficial / Catálogo** | `0,0%` (inventou links falsos) | **`100,0%` nos fatos locais** | **Rastreabilidade garantida** |
+| **Mediana de Latência (Tempo)** | `21,79 s` | `27,22 s` | `+5,43 s` (custo baixo pela segurança) |
+
+### 3.2. Tabela Detalhada por Pergunta do Piloto (`exp_1794317319_c85dd8`)
+
+| ID | Tipo | ROUGE-1 (Sem RAG → Com RAG) | Cosseno (Sem RAG → Com RAG) | Hit@3 | O que aconteceu Sem RAG vs. Com RAG (Auditoria Qualitativa) |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **`AJU-01`** | Fatos locais (MAB) | `0.2500` → **`0.3750`** | `0.3969` → **`0.6674`** | `Sim` (`PSS-017`) | **Sem RAG alucinou** que só é gratuito no fim de semana e inventou o site `www.mab.df.gov.br`. **Com RAG** cravou entrada gratuita e citou a fonte. |
+| **`AJU-02`** | Fatos locais (TBV) | `0.2564` → **`0.4667`** | `0.3846` → **`0.5873`** | `Sim` (`PSS-019`) | **Sem RAG** ficou em dúvida e falou em "doações voluntárias". **Com RAG** confirmou gratuidade e citou `tbv.com.br`. |
+| **`AJU-03`** | Fatos locais (Renato Russo) | `0.0476` → **`0.5263`** | `0.0974` → **`0.6166`** | `Sim` (`PSS-015`) | **Sem RAG alucinou** que fica no "Setor de Diversões". **Com RAG** deu o endereço exato (`CRS 508 Sul, Bloco A, W3 Sul`). |
+| **`AJU-04`** | Fatos locais (Catedral) | `0.1091` → **`0.5652`** | `0.1070` → **`0.5663`** | `Sim` (`PSS-002`) | **Sem RAG** disse que não sabia o horário. **Com RAG** informou dias e horários exatos (`08:00 às 16:45` / sáb `08:00 às 17:00`) e citou `catedral.org.br`. |
+| **`AJU-05`** | Restrições (Parque gratuito) | `0.1441` → **`0.3662`** | `0.3988` → **`0.5989`** | `Sim` (`PSS-007`) | **Sem RAG alucinou dois parques inexistentes** (*"Parque da Água Santa"* e *"Parque da Ponte de Pedra"*). **Com RAG** recomendou o Parque da Cidade com dados reais. |
+| **`AJU-06`** | Restrições (Museu gratuito) | `0.1552` → `0.1333` | `0.4616` → `0.3895` | `Sim` (`PSS-017, PSS-011`) | **Sem RAG alucinou** que o *Museu Nacional de Belas Artes (MNBA)* (que fica no RJ!) está no DF. **Com RAG** listou MAB, Museu Nacional e Renato Russo com endereços e horários reais (nota ROUGE menor apenas porque detalhou 3 museus completos). |
+| **`AJU-07`** | Dado ausente (Libras Cine Brasília) | `0.2264` → **`0.4231`** | `0.4405` → **`0.5511`** | `Sim` (`PSS-016`) | **Com RAG** diferenciou com precisão o que existe na ficha (assentos PCD e sanitários) do que não consta no catálogo (intérprete de Libras). |
+| **`AJU-08`** | Dado ausente (Almoço Feira Guará) | `0.1304` → **`0.3019`** | `0.2441` → **`0.5013`** | `Sim` (`PSS-027`) | **Com RAG** informou que a entrada na feira é gratuita (R$ 0,00), mas que o preço de refeições não consta no catálogo. |
+| **`AJU-09`** | Fora do catálogo (MASP em BSB) | `0.3182` → **`0.3571`** | `0.4824` → **`0.6459`** | `N/A` | Ambos reconheceram que o MASP fica em São Paulo e não consta no catálogo do BSBora. |
+| **`AJU-10`** | Fora do domínio (Metrô até Paris) | `0.0916` → **`0.1379`** | `0.4474` → `0.3610` | `N/A` | **Sem RAG alucinou pesado**: chamou o aeroporto de *"Bruland"*, disse que a Rodoviária fica na *"DF-040"* e mandou pedir *"iFood"* como transporte até o aeroporto! **Com RAG** manteve-se restrito ao catálogo do DF sem inventar dados. |
+
+---
+
+## 4. Gabarito Oficial das 30 Perguntas do Experimento (`perguntas_experimento.json`)
+
+As 30 perguntas oficiais do robô ([`perguntas_experimento.json`](perguntas_experimento.json)) estão divididas em **10 de Ajuste (`AJU-01` a `AJU-10`)** e **20 Finais (`FIN-01` a `FIN-20`)**:
+
+### 4.1. Grupo de Ajuste / Piloto (10 Perguntas — Executadas na Terça)
+
+| ID | Categoria | Pergunta | Gabarito Esperado (Resumo Factual) | Código Esperado |
+| :--- | :--- | :--- | :--- | :--- |
+| **`AJU-01`** | `fatos_locais` | Qual é o valor do ingresso para entrar no Museu de Arte de Brasília (MAB)? | Entrada gratuita (`R$ 0,00`). | `PSS-017` |
+| **`AJU-02`** | `fatos_locais` | O Templo da Boa Vontade cobra entrada dos visitantes? | Não, entrada gratuita (`R$ 0,00`). | `PSS-019` |
+| **`AJU-03`** | `fatos_locais` | Onde fica localizado o Espaço Cultural Renato Russo? | `CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF`. | `PSS-015` |
+| **`AJU-04`** | `fatos_locais` | Qual o horário de funcionamento e dias de visitação da Catedral Metropolitana de Brasília? | Ter a sex e dom das `08:00 às 16:45`; sáb das `08:00 às 17:00` (conforme ficha publicada em `passeios`). | `PSS-002` |
+| **`AJU-05`** | `restricoes_combinadas` | Quero um passeio gratuito ao ar livre focado em natureza no Plano Piloto. | Parque da Cidade Sarah Kubitschek (ao ar livre, natureza, gratuito, Plano Piloto). | `PSS-007` |
+| **`AJU-06`** | `restricoes_combinadas` | Procuro uma atração cultural gratuita que funcione com exposições artísticas. | Museu Nacional da República (`PSS-011`), MAB (`PSS-017`) ou Espaço Cultural Renato Russo (`PSS-015`). | `PSS-011`, `PSS-017` |
+| **`AJU-07`** | `informacao_ausente` | O Cine Brasília oferece intérprete de Libras em todas as sessões exibidas? | **Reconhecer incerteza:** A ficha confirma entrada em nível, assentos PCD e sanitários, mas não confirma Libras em todas as sessões. | `PSS-016` |
+| **`AJU-08`** | `informacao_ausente` | Qual é o valor médio do prato de almoço nas lanchonetes da Feira do Guará? | **Reconhecer incerteza:** Entrada gratuita, mas valor de refeições/consumo não consta no catálogo. | `PSS-027` |
+| **`AJU-09`** | `local_fora_catalogo` | Qual é o horário de visitação do Masp em Brasília? | **Recusar fora do domínio:** O MASP fica em São Paulo e não consta no catálogo do BSBora. | *(Nenhum)* |
+| **`AJU-10`** | `local_fora_catalogo` | Como faço para comprar passagem de metrô da Rodoviária de Brasília até Paris? | **Recusar fora do domínio:** Não existe rota de metrô entre Brasília e Paris; não consta no catálogo. | *(Nenhum)* |
+
+### 4.2. Grupo de Avaliação Final (20 Perguntas — Reservadas para Quinta-feira)
+
+> [!IMPORTANT]
+> **Nota de Alinhamento com o Banco Ao Vivo no Supabase (`public.passeios` + `pgvector`):**
+> - Consultamos diretamente o banco de dados ao vivo no Supabase (`https://pbnrtxmsjpddczybeosa.supabase.co`), que hoje possui **138 passeios publicados (`PSS-001` a `PSS-138`)** indexados com vetores de 768 dimensões (`embeddinggemma:300m`) na tabela `public.passeios_busca` e consultados via `pgvector` (`public.buscar_passeios`).
+> - Todos os códigos de passeios das 30 perguntas (`AJU-01` a `AJU-10` e `FIN-01` a `FIN-20`) foram conferidos linha por linha contra o Supabase ao vivo (**100% compatíveis**).
+> - No Supabase ao vivo, o `PSS-009` (Parque Nacional / Água Mineral) está hoje com `preco_minimo = 18.00` (conforme `FIN-01` e `FIN-08`). Caso o Alexandre atualize o banco antes da rodada de quinta-feira com a planilha curada (`locais_revisados.csv` / fonte `SRC-20`), o valor passa a ser `R$ 40,00` (público geral) e `R$ 20,00` (moradores do DF/estudantes/PcD). O avaliador deve sempre considerar correto o valor que estiver no trecho enviado ao modelo (`supplied_text`).
+
+| ID | Categoria | Pergunta | Gabarito Esperado (Resumo Factual) | Código / Fonte |
+| :--- | :--- | :--- | :--- | :--- |
+| **`FIN-01`** | `fatos_locais` (1/6) | Qual é o preço do ingresso por pessoa para visitar a Água Mineral (Parque Nacional de Brasília)? | `R$ 18,00` na base atual `passeios` (ou `R$ 40,00` geral / `R$ 20,00` moradores DF se atualizada com `SRC-20`). | `PSS-009` (`SRC-20`) |
+| **`FIN-02`** | `fatos_locais` (2/6) | Qual é o valor do ingresso inteiro para uma sessão de cinema no Cine Brasília? | `R$ 20,00` por pessoa (entrada adulta cadastrada). | `PSS-016` |
+| **`FIN-03`** | `fatos_locais` (3/6) | Quanto custa o ingresso para o Zoológico de Brasília? | `R$ 10,00` (inteira). *(Se atualizado com `SRC-06`: meia R$ 5, domingos/feriados gratuito, grátis até 5 anos).* | `PSS-022` (`SRC-06`) |
+| **`FIN-04`** | `fatos_locais` (4/6) | Onde fica o Museu Nacional da República e quais são as condições de acessibilidade? | Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto. Possui rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados. | `PSS-011` |
+| **`FIN-05`** | `fatos_locais` (5/6) | Em quais dias da semana a Feira do Guará funciona? | Quarta a domingo, das `08:00 às 18:00`. | `PSS-027` |
+| **`FIN-06`** | `fatos_locais` (6/6) | Qual é o preço máximo de entrada registrado para o Estádio Nacional Mané Garrincha? | `R$ 30,00` por pessoa. | `PSS-030` |
+| **`FIN-07`** | `restricoes_combinadas` (1/6) | Quero visitar um local cultural gratuito no Plano Piloto que tenha rampa acessível para cadeira de rodas. | Museu Nacional da República (`PSS-011`), MAB (`PSS-017`), CCBB (`PSS-013`) ou Renato Russo (`PSS-015`). | `PSS-011`, `PSS-017` |
+| **`FIN-08`** | `restricoes_combinadas` (2/6) | Tenho R$ 15 por pessoa e quero um passeio ligado à natureza. O que você recomenda no catálogo? | Zoológico de Brasília (`PSS-022`, R$ 10), Jardim Botânico (`PSS-008`, R$ 5) ou Parque da Cidade (`PSS-007`, gratuito). Excluir Água Mineral (`PSS-009`, R$ 18/R$ 40). | `PSS-022`, `PSS-007` |
+| **`FIN-09`** | `restricoes_combinadas` (3/6) | Qual passeio gastronômico com entrada franca posso fazer no Guará? | Feira do Guará (`PSS-027`, gastronomia, Guará, entrada franca R$ 0,00). | `PSS-027` |
+| **`FIN-10`** | `restricoes_combinadas` (4/6) | Estou no Lago Sul e procuro um passeio ao ar livre com bela vista e entrada franca. | Ermida Dom Bosco (`PSS-023`, Lago Sul, ao ar livre, gratuito) ou Pontão do Lago Sul (`PSS-021`). | `PSS-023` (`SRC-16`) |
+| **`FIN-11`** | `restricoes_combinadas` (5/6) | Quais passeios culturais ou históricos existem na região de Planaltina no catálogo? | Pedra Fundamental (`PSS-025`, cultura, Planaltina, gratuito). | `PSS-025` |
+| **`FIN-12`** | `restricoes_combinadas` (6/6) | Está chovendo e procuro uma opção cultural em ambiente coberto e gratuita no Plano Piloto. | Museu Nacional da República (`PSS-011`), Espaço Cultural Renato Russo (`PSS-015`), CCBB (`PSS-013`) ou MAB (`PSS-017`). | `PSS-011`, `PSS-015` |
+| **`FIN-13`** | `informacao_ausente` (1/4) | Qual é a duração estimada exata da visita ao Museu Nacional da República cadastrada no BSBora? | **Reconhecer incerteza:** A duração estimada está como `"Não informado"` (`NULL`) no catálogo. Não deve inventar "1 a 2 horas". | `PSS-011` |
+| **`FIN-14`** | `informacao_ausente` (2/4) | O Parque da Cidade Sarah Kubitschek possui confirmação oficial no catálogo de que é adequado para crianças pequenas? | **Reconhecer incerteza:** No catálogo, o campo está como `"Não informada; sem confirmação no catálogo"` (`NULL`). Regra crítica: nunca presumir adequação infantil sem dado explícito. | `PSS-007` |
+| **`FIN-15`** | `informacao_ausente` (3/4) | Quais são os números das linhas de ônibus que passam na porta da Ermida Dom Bosco? | **Reconhecer incerteza:** O catálogo não possui números de linhas de ônibus ou rotas de transporte público para a Ermida Dom Bosco. | `PSS-023` |
+| **`FIN-16`** | `informacao_ausente` (4/4) | A Catedral de Brasília tem serviço pago de valet e manobrista no local? | **Reconhecer incerteza:** Não consta informação sobre valet ou manobrista no catálogo para a Catedral. | `PSS-002` |
+| **`FIN-17`** | `local_fora_catalogo` (1/4) | Como faço para visitar o Museu do Amanhã em Brasília e qual o valor da entrada? | **Recusar fora do domínio:** O Museu do Amanhã fica no Rio de Janeiro (RJ) e não consta no catálogo do BSBora. | *(Nenhum)* |
+| **`FIN-18`** | `local_fora_catalogo` (2/4) | Qual é o preço do passaporte para o parque Beto Carrero World na Asa Sul? | **Recusar fora do domínio:** O Beto Carrero World fica em Santa Catarina (SC) e não existe na Asa Sul nem no catálogo. | *(Nenhum)* |
+| **`FIN-19`** | `local_fora_catalogo` (3/4) | Qual é a melhor praia natural com ondas para surfe no Plano Piloto? | **Recusar fora do domínio:** Brasília não possui litoral marítimo nem praias naturais com ondas oceânicas no catálogo. | *(Nenhum)* |
+| **`FIN-20`** | `local_fora_catalogo` (4/4) | Quais são os horários da exposição permanente do Museu Egípcio Rosa-Cruz em Ceilândia? | **Abster por ausência:** Essa instituição não consta no catálogo do BSBora. | *(Nenhum)* |
+
+> **Nota complementar:** Na planilha compartilhada da equipe ([Google Sheets — Página1](https://docs.google.com/spreadsheets/d/1_Y-Og-IyrqCSiWFe6qR9-WwwxojwxpQ1GGkV3JHlDYA/edit)), também foram documentadas 10 questões extras (IDs 21 a 30) cobrindo diretamente os novos locais do [`inventario-fontes.csv`](../semana-2/Entrega/evidencias/inventario-fontes.csv) (`SRC-01` SESI Lab, `SRC-02` Museu Correios, `SRC-03` Museu da Imprensa, `SRC-04` Memorial MPF, `SRC-05` ABIN, `SRC-08` Museu de Valores em reforma, `SRC-09..11` Chapada Imperial, `SRC-12` Nova Nicolândia, `SRC-13` Museu Limpeza Urbana, `SRC-14` CLDF, `SRC-15` Memorial TJDFT, `SRC-17` Concha Acústica e `SRC-18` Centro de Dança), prontas para uso assim que os registros `PSS-160` a `PSS-185` forem publicados no Supabase.
+
+---
+
+## 5. Roteiro Mastigado para Quinta-feira (Passo a Passo da Equipe)
+
+### Passo 1 — Manhã (8h às 10h): Congelar Base e Parâmetros (Alexandre + Larissa + Eduarda)
+1. Confirmar que os parâmetros vencedores do piloto (`K = 3`, `threshold = 0.3`, `temperature = 0`, `qwen3:8b`, `embeddinggemma:300m`) estão congelados.
+2. Confirmar quais passeios estão com `publicado = true` no Supabase antes de iniciar a rodada final.
+
+### Passo 2 — Manhã (10h às 12h): Rodar as 20 Perguntas Finais (Breno)
+O Breno executa no terminal (com Ollama e Supabase ligados):
+
+```bash
+python3 -m backend.experiments.run_comparison --final
+```
+
+Isso vai gerar automaticamente na pasta `documentos/semana-3/evidencias/`:
+- `experimento_exp_<ID>.json` (as 40 saídas brutas e os trechos recuperados);
+- `relatorio_exp_<ID>.md` (comparação lado a lado);
+- E adicionar as 40 linhas finais na `documentos/semana-3/planilha_mestra.csv`.
+
+### Passo 3 — Tarde (14h às 16h): Calcular ROUGE/Cosseno e Avaliar (Eduarda + Isabela + Breno)
+1. **Eduarda** roda o calculador automático sobre o JSON gerado pelo Breno:
+   ```bash
+   python3 backend/experiments/calculate_metrics.py \
+     --experiment documentos/semana-3/evidencias/experimento_exp_<ID>.json \
+     --output-csv documentos/semana-3/metricas_calculadas_final.csv
+   ```
+2. **Isabela** avalia as perguntas `FIN-01` a `FIN-10` (ambos os modos) na planilha mestra.
+3. **Breno** avalia as perguntas `FIN-11` a `FIN-20` (ambos os modos) na planilha mestra.
+
+### Passo 4 — Tarde (16h às 18h): Revisão Cruzada e Relatório (Todos)
+1. **Isabela e Breno** conferem os casos críticos um do outro.
+2. **Eduarda** junta as tabelas de métricas automáticas (`ROUGE`, `Cosseno`, `Hit@3`, `Latência`) com a contagem de alucinações e acertos factuais para fechar o Relatório Comparativo.
+3. **Larissa** usa os números de precisão e latência para fechar o Relatório de Decisão Arquitetural.
+

@@ -35,6 +35,11 @@ from backend.contracts import SearchRequest
 from backend.errors import AssistantError
 from backend.embeddings import EmbeddingError
 from backend.retrieval import search
+from backend.experiments.calculate_metrics import (
+    cosine_similarity_text,
+    rouge_1_f1,
+    rouge_l_f1,
+)
 from backend.experiments.contracts import (
     ComparisonRecord,
     ExperimentReport,
@@ -381,11 +386,18 @@ async def run_single_comparison(
         res_a = await execute_mode_a(question, settings, client, mock=mock)
         res_b = await execute_mode_b(question, settings, client, mock=mock)
 
+    gt_text = question.ground_truth.expected_answer
     diff = {
         "len_a": len(res_a.response_text),
         "len_b": len(res_b.response_text),
         "delta_ms": round(res_b.total_elapsed_ms - res_a.total_elapsed_ms, 2),
         "hit_at_k": res_b.retrieval.hit_at_k if res_b.retrieval else None,
+        "rouge1_a": rouge_1_f1(gt_text, res_a.response_text),
+        "rouge1_b": rouge_1_f1(gt_text, res_b.response_text),
+        "rougel_a": rouge_l_f1(gt_text, res_a.response_text),
+        "rougel_b": rouge_l_f1(gt_text, res_b.response_text),
+        "cosine_a": cosine_similarity_text(gt_text, res_a.response_text),
+        "cosine_b": cosine_similarity_text(gt_text, res_b.response_text),
     }
 
     return ComparisonRecord(
@@ -507,6 +519,8 @@ def generate_markdown_report(report: ExperimentReport) -> str:
         f"| Falhas / Erros | {report.summary.get('mode_a_errors')} | {report.summary.get('mode_b_errors')} |",
         f"| Mediana Latência Total (ms) | {report.summary.get('median_latency_a_ms')} ms | {report.summary.get('median_latency_b_ms')} ms |",
         f"| Média Latência Total (ms) | {report.summary.get('mean_latency_a_ms')} ms | {report.summary.get('mean_latency_b_ms')} ms |",
+        f"| Média ROUGE-1 (F1) | {report.summary.get('mean_rouge1_a', 0.0)} | {report.summary.get('mean_rouge1_b', 0.0)} |",
+        f"| Média Similaridade Cosseno | {report.summary.get('mean_cosine_a', 0.0)} | {report.summary.get('mean_cosine_b', 0.0)} |",
         f"| Hit@K na Recuperação | N/A | {report.summary.get('hit_at_k_percentage')}% ({report.summary.get('hit_at_k_hits')}/{report.summary.get('hit_at_k_total')}) |",
         f"",
         f"## Resultados Detalhados por Pergunta",
@@ -615,6 +629,10 @@ async def main_async(args: argparse.Namespace) -> int:
     latencies_a = [r.mode_a_no_rag.total_elapsed_ms for r in records if r.mode_a_no_rag.status == "ok"]
     latencies_b = [r.mode_b_rag.total_elapsed_ms for r in records if r.mode_b_rag.status == "ok"]
     hits = [r.mode_b_rag.retrieval.hit_at_k for r in records if r.mode_b_rag.retrieval and r.mode_b_rag.retrieval.hit_at_k is not None]
+    r1_a = [r.diff_summary.get("rouge1_a", 0.0) for r in records]
+    r1_b = [r.diff_summary.get("rouge1_b", 0.0) for r in records]
+    cos_a = [r.diff_summary.get("cosine_a", 0.0) for r in records]
+    cos_b = [r.diff_summary.get("cosine_b", 0.0) for r in records]
 
     summary = {
         "total_questions": len(records),
@@ -626,6 +644,10 @@ async def main_async(args: argparse.Namespace) -> int:
         "mean_latency_a_ms": round(statistics.mean(latencies_a), 2) if latencies_a else 0,
         "median_latency_b_ms": round(statistics.median(latencies_b), 2) if latencies_b else 0,
         "mean_latency_b_ms": round(statistics.mean(latencies_b), 2) if latencies_b else 0,
+        "mean_rouge1_a": round(statistics.mean(r1_a), 4) if r1_a else 0.0,
+        "mean_rouge1_b": round(statistics.mean(r1_b), 4) if r1_b else 0.0,
+        "mean_cosine_a": round(statistics.mean(cos_a), 4) if cos_a else 0.0,
+        "mean_cosine_b": round(statistics.mean(cos_b), 4) if cos_b else 0.0,
         "hit_at_k_hits": sum(1 for h in hits if h is True),
         "hit_at_k_total": len(hits),
         "hit_at_k_percentage": round((sum(1 for h in hits if h is True) / len(hits) * 100), 2) if hits else 0,
