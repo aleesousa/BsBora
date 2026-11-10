@@ -16,17 +16,18 @@ O BSBora já possui chat com Ollama, modelo padrão configurável `qwen3:8b`, re
 
 Priorizar um recorte de locais fixos para manter um único mecanismo de recuperação na comparação. A busca textual de cinema pode ser avaliada separadamente se houver tempo. O catálogo fictício serve para testes técnicos, mas não para sustentar conclusões sobre informações reais.
 
-## Terça-feira — Preparar a base e o experimento
+## Terça-feira — Hotfix e Preparação do Experimento
 
-**Resultado esperado do dia:** base identificada, perguntas com gabarito verificável e duas formas de execução prontas para um teste piloto.
+**Resultado esperado do dia:** Correção de falhas críticas mapeadas nos testes exploratórios, base identificada, perguntas com gabarito verificável e ambiente de execução preparado.
 
 | Turno | Horário | Atividade | Entrega verificável |
-| --- | --- | --- | --- |
-| Manhã | 8h–10h | Alinhar o escopo, conferir pendências da Semana 2 e distribuir tarefas na primeira meia hora. Depois, selecionar o recorte de 20–30 passeios e iniciar a conferência das fontes. | Responsáveis, critérios de avaliação e recorte selecionado. |
-| Manhã | 10h–12h | Revisar os campos e conferir o inventário de pelo menos 20 documentos-fonte distintos previsto na Semana 2. Preservar campos desconhecidos e registrar fontes, trechos e datas. Em paralelo, preparar o ambiente e o executor dos dois modos. | Versão da base, inventário vinculado aos campos e ambiente preparado. |
-| Tarde | 14h–16h | Preparar 30 perguntas: 10 para ajuste e 20 reservadas para a avaliação final. Anotar resposta esperada, fatos aceitáveis, documentos relevantes e lacunas. Em paralelo, completar a captura de prompts, respostas e evidências no executor. | Conjunto de perguntas, gabarito e registro das execuções preparado. |
-| Tarde | 16h–18h | Revisar o gabarito e a separação entre grupos. Executar o piloto apenas com casos de ajuste; conferir equivalência dos modos e captura das evidências da própria chamada de chat. Registrar problemas para quinta. | Piloto dos modos sem/com RAG, configuração registrada e lista de ajustes. |
+| :--- | :--- | :--- | :--- |
+| Manhã | 8h–10h | **Alinhamento e Hotfix de Arquitetura:** A Arquiteta apresentará os resultados dos testes exploratórios iniciais (que apontaram falhas na recuperação de locais como Jardim Botânico, ausência de regras de transporte público e falta de citação de acessibilidade). A equipe técnica (Alexandre e Breno) deverá corrigir a base e o backend para sanar essas falhas antes de qualquer avaliação. | Lista de bugs corrigidos e backend atualizado. |
+| Manhã | 10h–12h | **Preparação de Dados:** Selecionar o recorte final de 20–30 passeios e conferir o inventário de 20 documentos-fonte. Preservar campos desconhecidos e registrar fontes. | Versão da base validada e inventário vinculado. |
+| Tarde | 14h–16h | **Estruturação da Avaliação:** A Arquiteta definirá o Contrato de Evidências (JSON) e entregará a Planilha Mestra de Avaliação. A Ciência de Dados (Eduarda) anotará o gabarito das perguntas. O MLOps (Breno) preparará o script para capturar os logs dos dois modos. | Planilha de avaliação pronta, gabarito preenchido e script de execução preparado. |
+| Tarde | 16h–18h | **Piloto e Alinhamento:** Executar o teste piloto com as perguntas de ajuste para validar se as correções da manhã surtiram efeito. Registrar problemas remanescentes. | Piloto dos modos sem/com RAG registrado e lista de ajustes finais. |
 
+*Nota da Arquitetura: O cronograma original foi ajustado para incluir o período de Hotfix. Não é possível avaliar a qualidade de um sistema com falhas conhecidas de recuperação e regras de negócio.*
 As atividades podem avançar em paralelo entre os integrantes conforme a distribuição sugerida abaixo. Ao fim da manhã, conferir a base e as fontes; ao fim da tarde, conferir o gabarito e o piloto. Se a curadoria não couber no dia, registrar a pendência e seu impacto. Uma avaliação com recorte menor pode ser apresentada como exploratória, sem declarar concluído o requisito de fontes da Semana 2.
 
 **Condições para encerrar terça:** perguntas de ajuste separadas das finais; gabarito amarrado às fontes; piloto registra a entrada e a saída de ambos os modos; ausência de dados não é convertida em resposta inventada.
@@ -101,17 +102,15 @@ Usar nomes e condições da base revisada para fechar as perguntas. Um limite de
 
 Adotar como metas iniciais para o RAG **≥ 95% de afirmações sustentadas** e **nenhuma invenção de preços, horários ou acessibilidade** nos casos avaliados. São critérios propostos, não resultados nem garantia sobre usos futuros. Relatar os resultados mesmo abaixo das metas, com contagens por caso e denominadores explícitos.
 
-## Distribuição sugerida
+## Distribuição de Papéis e Responsabilidades
 
-A distribuição usa os papéis registrados no projeto e pode ser ajustada pela equipe.
-
-| Integrante | Responsabilidade principal | Participação na entrega |
-| --- | --- | --- |
-| Alexandre — Engenharia de Dados | Curadoria, inventário, versão da base e cobertura do índice. | Conferir a procedência dos exemplos e disponibilizar os dados usados. |
-| Larissa — Arquitetura de Software | Executor dos dois modos, parâmetros equivalentes e captura das evidências. | Documentar a execução e apoiar a demonstração. |
-| Eduarda — Ciência de Dados | Perguntas, gabarito, protocolo e métricas. | Consolidar a análise e redigir os resultados. |
-| Isabela — Operação | Revisão das respostas e conferência das fontes. | Organizar os exemplos e a apresentação. |
-| Breno — Operação | Segunda revisão de erros e casos ambíguos; registros de execução. | Conferir o pacote e reproduzir um caso. |
+| Integrante | Papel na Entrega | Responsabilidade Principal |
+| :--- | :--- | :--- |
+| **Larissa (Arquiteta de Software)** | Definição de Contratos e Análise de Trade-off | Definir o formato do JSON de evidências (como o sistema deve devolver a fonte). Estruturar a Planilha Mestra de Avaliação. Analisar os resultados finais (cruzando métricas de precisão e latência) e redigir o Relatório de Decisão Arquitetural justificando os resultados. |
+| **Alexandre (Eng. de Dados)** | Curadoria e Correção de Base | Corrigir as falhas mapeadas nos testes exploratórios no Supabase e no Backend. Garantir que os dados de acessibilidade e transporte estejam íntegros para a avaliação. |
+| **Breno (MLOps)** | Infraestrutura e Execução | Configurar o ambiente para os dois modos de execução (com e sem RAG). Executar os scripts de teste. Capturar os logs de latência (tempo de resposta) e os erros de infraestrutura. |
+| **Eduarda (Ciência de Dados)** | Avaliação Quantitativa | Preencher a Planilha Mestra. Calcular as métricas acordadas (ROUGE, Cosseno, Taxa de Alucinação) e tabular os resultados brutos. |
+| **Isabela (MLOps)** | Auditoria de Qualidade | Realizar a revisão cega das respostas (sem saber qual modo gerou). Verificar se as fontes citadas existem e se sustentam as afirmações (Gabarito vs. Resposta). |
 
 ## Pacote de entrega
 
