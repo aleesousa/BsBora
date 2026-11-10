@@ -13,7 +13,7 @@ from .catalog import load_catalog
 from .errors import AssistantError
 from .config import Settings
 from .contracts import ChatObservability, ChatRequest, ChatResponse, CinemaReference, CinemaTour, Draft, DraftStep, ItineraryStep, PlaceReference, SearchRequest, Tour, parse_tour, today_local
-from .retrieval import SearchResult, search
+from .retrieval import SearchResult, normalized_text, search
 from .calendar_queries import calendar_dates, is_calendar_only
 from .planning import scheduling_intent, normalized
 
@@ -132,8 +132,8 @@ def distinct_places(tours: list[Tour]) -> list[Tour]:
     """Preserva a relevância da busca sem contar horários do mesmo cinema como locais."""
     places, seen = [], set()
     for tour in tours:
-        key = ("cinema", normalized(tour.cinema_nome)) if isinstance(tour, CinemaTour) else (
-            "local", normalized(tour.nome), normalized(tour.endereco or tour.regiao_administrativa))
+        key = ("cinema", normalized_text(tour.cinema_nome)) if isinstance(tour, CinemaTour) else (
+            "local", normalized_text(tour.nome), normalized_text(tour.endereco or tour.regiao_administrativa))
         if key in seen:
             continue
         seen.add(key)
@@ -343,7 +343,7 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
         named = [tour for tour in tours if normalized(tour.nome) in normalized(request.message)]
         if named:
             tours = named
-    elif not re.search(r"\broteiro\b", normalized(request.message)):
+    elif not re.search(r"\broteiro\b", normalized_text(request.message)):
         tours = distinct_places(tours)
     schema = ollama_schema()
     context = {
