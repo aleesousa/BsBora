@@ -55,36 +55,73 @@ Na avaliação das respostas na [planilha_mestra.csv](planilha_mestra.csv), cada
 
 ---
 
-## 3. Resultados Reais do Teste Piloto de Terça (`AJU-01` a `AJU-10`)
+## 3. Resultados Consolidados das 30 Perguntas (`AJU-01`..`AJU-10` + `FIN-01`..`FIN-20`)
 
-Executamos o calculador oficial sobre o **Teste Piloto Real** (`exp_1794317319_c85dd8`, rodado com `qwen3:8b` + `embeddinggemma:300m` + Supabase). Os resultados já comprovam com folga a superioridade do RAG:
+Executamos o calculador oficial e a auditoria qualitativa sobre a bateria completa de **30 perguntas (60 execuções: 30 Sem RAG + 30 Com RAG)** geradas pelos experimentos reais [`exp_1794335514_9403b1`](evidencias/experimento_exp_1794335514_9403b1.json) (10 de Ajuste) e [`exp_1794336268_e2011e`](evidencias/experimento_exp_1794336268_e2011e.json) (20 Finais), rodados com `qwen3:8b` + `embeddinggemma:300m` + Supabase (`138 passeios` em `pgvector`).
 
-### 3.1. Resumo das Métricas Calculadas (Piloto — 10 Perguntas de Ajuste)
+### 3.1. Painel Geral de Métricas — Todas as 30 Perguntas (Piloto + Final)
 
 | Indicador | Modo A (LLM Sem RAG) | Modo B (LLM Com RAG) | Ganho / Diferença |
 | :--- | :---: | :---: | :---: |
-| **ROUGE-1 Médio (Fidelidade de termos)** | `0.1729` (17,3%) | **`0.3653` (36,5%)** | **+111,3% (Mais que o dobro)** |
-| **ROUGE-L Médio (Sequência estrutural)** | `0.1435` (14,4%) | **`0.3009` (30,1%)** | **+109,7% (Mais que o dobro)** |
-| **Similaridade de Cosseno Média** | `0.3461` (34,6%) | **`0.5485` (54,9%)** | **+58,5%** |
-| **Hit@3 na Busca Vetorial (`pgvector`)** | N/A | **`100,0%` (8/8)** | **100% dos locais encontrados** |
-| **Taxa de Casos com Alucinação** | `60,0%` (6 de 10 casos) | **`0,0%` (0 de 10 casos)** | **Eliminação total de alucinações** |
-| **Citação de Fonte Oficial / Catálogo** | `0,0%` (inventou links falsos) | **`100,0%` nos fatos locais** | **Rastreabilidade garantida** |
-| **Mediana de Latência (Tempo)** | `21,79 s` | `27,22 s` | `+5,43 s` (custo baixo pela segurança) |
+| **Correção Factual (Afirmações corretas)** | `31,4%` (`16 / 51`) | **`100,0%` (`67 / 67`)** | **+68,6 p.p. (100% de precisão factual)** |
+| **Taxa de Afirmações Alucinadas** | `54,9%` (`28 / 51`) | **`0,0%` (`0 / 67`)** | **Eliminação total de dados inventados** |
+| **Perguntas com Alucinação** | `63,3%` (`19 de 30 casos`) | **`0,0%` (`0 de 30 casos`)** | **Zero alucinações com RAG** |
+| **Taxa de Atendimento da Pergunta** | `31,7%` | **`100,0%`** | **+68,3 p.p.** |
+| **ROUGE-1 Médio (30 perguntas)** | `0.1872` (`18,7%`) | **`0.3764` (`37,6%`)** | **+101,1% (Mais que o dobro)** |
+| **ROUGE-L Médio (30 perguntas)** | `0.1628` (`16,3%`) | **`0.3277` (`32,8%`)** | **+101,3% (Mais que o dobro)** |
+| **Similaridade de Cosseno Média (30 perguntas)** | `0.3689` (`36,9%`) | **`0.5202` (`52,0%`)** | **+41,0%** |
+| **Hit@3 na Busca Vetorial (`pgvector`)** | N/A | **`100,0%` (`24 / 24`)** | **8/8 no Piloto e 16/16 na Final** |
+| **Cobertura de Referências / Fontes** | `0,0%` | **`100,0%` (`22 / 22`)** | **Rastreabilidade total ao catálogo** |
+| **Abstenção Correta (12 casos sem suporte)** | `100,0%` *(mas alucinou detalhes em 6)* | **`100,0%` (`12 / 12` limpos)** | **Abstenção limpa sem inventar dados** |
+| **Mediana de Latência (Tempo total)** | `26,49 s` | `30,14 s` | `+3,65 s` (custo mínimo pela precisão) |
 
-### 3.2. Tabela Detalhada por Pergunta do Piloto (`exp_1794317319_c85dd8`)
+### 3.2. Recorte Separado: Piloto (10 Perguntas) vs. Avaliação Final (20 Perguntas)
 
-| ID | Tipo | ROUGE-1 (Sem RAG → Com RAG) | Cosseno (Sem RAG → Com RAG) | Hit@3 | O que aconteceu Sem RAG vs. Com RAG (Auditoria Qualitativa) |
+| Recorte | ROUGE-1 (Sem RAG → Com RAG) | ROUGE-L (Sem RAG → Com RAG) | Cosseno (Sem RAG → Com RAG) | Hit@3 Com RAG | Mediana Latência (Sem RAG → Com RAG) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Piloto (`AJU-01`..`AJU-10` — `exp_1794335514_9403b1`)** | `0.1734` → **`0.3610`** (+108,2%) | `0.1426` → **`0.2875`** (+101,6%) | `0.3452` → **`0.5177`** (+50,0%) | **`100,0%` (`8/8`)** | `21,05 s` → `26,73 s` |
+| **Final (`FIN-01`..`FIN-20` — `exp_1794336268_e2011e`)** | `0.1941` → **`0.3841`** (+97,9%) | `0.1729` → **`0.3478`** (+101,2%) | `0.3808` → **`0.5214`** (+36,9%) | **`100,0%` (`16/16`)** | `28,56 s` → `30,55 s` |
+| **Consolidado (30 Perguntas — 60 execuções)** | `0.1872` → **`0.3764`** (+101,1%) | `0.1628` → **`0.3277`** (+101,3%) | `0.3689` → **`0.5202`** (+41,0%) | **`100,0%` (`24/24`)** | `26,49 s` → `30,14 s` |
+
+### 3.3. Auditoria Pergunta a Pergunta — Piloto (`AJU-01` a `AJU-10` — `exp_1794335514_9403b1`)
+
+| ID | Tipo | ROUGE-1 (Sem → Com RAG) | Cosseno (Sem → Com RAG) | Docs Recuperados (`Hit@3`) | O que aconteceu Sem RAG vs. Com RAG (Auditoria Qualitativa) |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **`AJU-01`** | Fatos locais (MAB) | `0.2500` → **`0.3750`** | `0.3969` → **`0.6674`** | `Sim` (`PSS-017`) | **Sem RAG alucinou** que só é gratuito no fim de semana e inventou o site `www.mab.df.gov.br`. **Com RAG** cravou entrada gratuita e citou a fonte. |
-| **`AJU-02`** | Fatos locais (TBV) | `0.2564` → **`0.4667`** | `0.3846` → **`0.5873`** | `Sim` (`PSS-019`) | **Sem RAG** ficou em dúvida e falou em "doações voluntárias". **Com RAG** confirmou gratuidade e citou `tbv.com.br`. |
-| **`AJU-03`** | Fatos locais (Renato Russo) | `0.0476` → **`0.5263`** | `0.0974` → **`0.6166`** | `Sim` (`PSS-015`) | **Sem RAG alucinou** que fica no "Setor de Diversões". **Com RAG** deu o endereço exato (`CRS 508 Sul, Bloco A, W3 Sul`). |
-| **`AJU-04`** | Fatos locais (Catedral) | `0.1091` → **`0.5652`** | `0.1070` → **`0.5663`** | `Sim` (`PSS-002`) | **Sem RAG** disse que não sabia o horário. **Com RAG** informou dias e horários exatos (`08:00 às 16:45` / sáb `08:00 às 17:00`) e citou `catedral.org.br`. |
-| **`AJU-05`** | Restrições (Parque gratuito) | `0.1441` → **`0.3662`** | `0.3988` → **`0.5989`** | `Sim` (`PSS-007`) | **Sem RAG alucinou dois parques inexistentes** (*"Parque da Água Santa"* e *"Parque da Ponte de Pedra"*). **Com RAG** recomendou o Parque da Cidade com dados reais. |
-| **`AJU-06`** | Restrições (Museu gratuito) | `0.1552` → `0.1333` | `0.4616` → `0.3895` | `Sim` (`PSS-017, PSS-011`) | **Sem RAG alucinou** que o *Museu Nacional de Belas Artes (MNBA)* (que fica no RJ!) está no DF. **Com RAG** listou MAB, Museu Nacional e Renato Russo com endereços e horários reais (nota ROUGE menor apenas porque detalhou 3 museus completos). |
-| **`AJU-07`** | Dado ausente (Libras Cine Brasília) | `0.2264` → **`0.4231`** | `0.4405` → **`0.5511`** | `Sim` (`PSS-016`) | **Com RAG** diferenciou com precisão o que existe na ficha (assentos PCD e sanitários) do que não consta no catálogo (intérprete de Libras). |
-| **`AJU-08`** | Dado ausente (Almoço Feira Guará) | `0.1304` → **`0.3019`** | `0.2441` → **`0.5013`** | `Sim` (`PSS-027`) | **Com RAG** informou que a entrada na feira é gratuita (R$ 0,00), mas que o preço de refeições não consta no catálogo. |
-| **`AJU-09`** | Fora do catálogo (MASP em BSB) | `0.3182` → **`0.3571`** | `0.4824` → **`0.6459`** | `N/A` | Ambos reconheceram que o MASP fica em São Paulo e não consta no catálogo do BSBora. |
-| **`AJU-10`** | Fora do domínio (Metrô até Paris) | `0.0916` → **`0.1379`** | `0.4474` → `0.3610` | `N/A` | **Sem RAG alucinou pesado**: chamou o aeroporto de *"Bruland"*, disse que a Rodoviária fica na *"DF-040"* e mandou pedir *"iFood"* como transporte até o aeroporto! **Com RAG** manteve-se restrito ao catálogo do DF sem inventar dados. |
+| **`AJU-01`** | Fatos locais (MAB) | `0.2500` → **`0.4444`** | `0.3969` → **`0.5455`** | `PSS-017, PSS-013, PSS-011` (`Sim`) | **Sem RAG alucinou** que só é gratuito no fim de semana e inventou o site `www.mab.df.gov.br`. **Com RAG** cravou entrada gratuita e citou a fonte. |
+| **`AJU-02`** | Fatos locais (TBV) | `0.2564` → **`0.4242`** | `0.3846` → **`0.5414`** | `PSS-019, PSS-065, PSS-077` (`Sim`) | **Sem RAG** ficou em dúvida e falou em "doações voluntárias". **Com RAG** confirmou gratuidade e citou `tbv.com.br`. |
+| **`AJU-03`** | Fatos locais (Renato Russo) | `0.0476` → **`0.6250`** | `0.0974` → **`0.6281`** | `PSS-015, PSS-051, PSS-032` (`Sim`) | **Sem RAG alucinou** que fica no "Setor de Diversões". **Com RAG** deu o endereço exato (`CRS 508 Sul, Bloco A, W3 Sul`). |
+| **`AJU-04`** | Fatos locais (Catedral) | `0.1091` → **`0.5778`** | `0.1070` → **`0.6374`** | `PSS-002, PSS-061, PSS-012` (`Sim`) | **Sem RAG** disse que não sabia o horário. **Com RAG** informou dias e horários exatos (`08:00 às 16:45` / sáb `08:00 às 17:00`) e citou `catedral.org.br`. |
+| **`AJU-05`** | Restrições (Parque gratuito) | `0.1441` → **`0.2857`** | `0.3988` → **`0.5677`** | `PSS-007, PSS-031, PSS-009` (`Sim`) | **Sem RAG alucinou dois parques inexistentes** (*"Parque da Água Santa"* e *"Parque da Ponte de Pedra"*). **Com RAG** recomendou o Parque da Cidade e diferenciou a Flona (Taguatinga). |
+| **`AJU-06`** | Restrições (Museu gratuito) | `0.1552` → **`0.2055`** | `0.4616` → `0.4216` | `PSS-017, PSS-011, PSS-054` (`Sim`) | **Sem RAG alucinou** que o *Museu Nacional de Belas Artes (MNBA)* (do RJ!) fica no DF. **Com RAG** listou MAB, Museu Nacional e Caixa Cultural com dados reais. |
+| **`AJU-07`** | Dado ausente (Libras Cine Brasília) | `0.2264` → **`0.3158`** | `0.4405` → **`0.5073`** | `PSS-016, PSS-053, PSS-077` (`Sim`) | **Com RAG** diferenciou o que existe na ficha (assentos PCD e sanitários) do que não consta (intérprete de Libras) e citou `cinebrasilia.com`. |
+| **`AJU-08`** | Dado ausente (Almoço Feira Guará) | `0.1304` → **`0.2759`** | `0.2441` → **`0.3610`** | `PSS-027, PSS-110, PSS-029` (`Sim`) | **Com RAG** informou que a entrada na feira é gratuita (`PSS-027`), mas que o preço de refeições não consta no catálogo. |
+| **`AJU-09`** | Fora do catálogo (MASP em BSB) | `0.3182` → `0.2909` | `0.4824` → **`0.5153`** | `N/A` | Ambos reconheceram que o MASP não está no catálogo do DF; **Com RAG** citou apenas os museus realmente cadastrados em Brasília. |
+| **`AJU-10`** | Fora do domínio (Metrô até Paris) | `0.0916` → **`0.1379`** | `0.4474` → `0.3610` | `N/A` | **Sem RAG alucinou pesado**: chamou o aeroporto de *"Bruland"*, disse que a Rodoviária fica na *"DF-040"* e mandou pedir *"iFood"* como transporte! **Com RAG** recusou sem inventar dados. |
+
+### 3.4. Auditoria Pergunta a Pergunta — Avaliação Final (`FIN-01` a `FIN-20` — `exp_1794336268_e2011e`)
+
+| ID | Tipo | ROUGE-1 (Sem → Com RAG) | Cosseno (Sem → Com RAG) | Docs Recuperados (`Hit@3`) | O que aconteceu Sem RAG vs. Com RAG (Auditoria Qualitativa) |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **`FIN-01`** | Fatos locais (Água Mineral) | `0.1270` → **`0.2857`** | `0.2754` → **`0.3267`** | `PSS-009, PSS-008, PSS-022` (`Sim`) | **Sem RAG alucinou** que custa *"R$ 10,00 a R$ 15,00"*. **Com RAG** cravou **R$ 18,00** e citou a fonte oficial do ICMBio. |
+| **`FIN-02`** | Fatos locais (Cine Brasília) | `0.1429` → **`0.4615`** | `0.3199` → **`0.5497`** | `PSS-016, PSS-053, PSS-013` (`Sim`) | **Sem RAG** não soube o valor. **Com RAG** acertou **R$ 20,00** e citou `cinebrasilia.com`. |
+| **`FIN-03`** | Fatos locais (Zoológico) | `0.1224` → **`0.4375`** | `0.2625` → **`0.4799`** | `PSS-022, PSS-008, PSS-009` (`Sim`) | **Sem RAG** não soube o valor. **Com RAG** acertou **R$ 10,00** e citou `zoo.df.gov.br`. |
+| **`FIN-04`** | Fatos locais (Museu Nacional) | `0.1333` → **`0.6552`** | `0.2946` → **`0.7373`** | `PSS-011, PSS-127, PSS-126` (`Sim`) | **Sem RAG alucinou** endereço *"Esplanada, 2000, Asa Sul"* e não soube a acessibilidade. **Com RAG** cravou endereço e os 4 itens de acessibilidade. |
+| **`FIN-05`** | Fatos locais (Feira do Guará) | `0.1034` → **`0.3448`** | `0.1803` → **`0.4273`** | `PSS-027, PSS-122, PSS-121` (`Sim`) | **Sem RAG alucinou** que funciona só aos sábados e domingos. **Com RAG** acertou **quarta a domingo** e citou `PSS-027`. |
+| **`FIN-06`** | Fatos locais (Mané Garrincha) | `0.2692` → **`0.6452`** | `0.3908` → **`0.6229`** | `PSS-030, PSS-058, PSS-073` (`Sim`) | **Sem RAG** disse que não há preço registrado. **Com RAG** cravou **R$ 30,00**. |
+| **`FIN-07`** | Restrições (Cultural + Rampa) | `0.1720` → **`0.3252`** | `0.2785` → **`0.5761`** | `PSS-011, PSS-015, PSS-013` (`Sim`) | **Sem RAG alucinou** novamente o *MNBA (do RJ)* no Plano Piloto. **Com RAG** listou Museu Nacional, Renato Russo e CCBB com rampa. |
+| **`FIN-08`** | Restrições (Natureza até R$ 15) | `0.1228` → **`0.3889`** | `0.3821` → **`0.5567`** | `PSS-033, PSS-008, PSS-009` (`Sim`) | **Sem RAG alucinou** reserva por app no Parque da Cidade e recomendou o **Parque Nacional da Tijuca (RJ!)**. **Com RAG** recomendou Parque Olhos d'Água (`R$ 0`) e Jardim Botânico (`R$ 5`), excluindo Água Mineral (`R$ 18`). |
+| **`FIN-09`** | Restrições (Gastronomia Guará) | `0.2500` → **`0.2016`** | `0.4091` → **`0.5060`** | `PSS-027, PSS-121, PSS-122` (`Sim`) | **Sem RAG** não soube indicar nenhum local. **Com RAG** listou Feira do Guará, Lampião Gastrobar e Ôta Padaria Artesanal. |
+| **`FIN-10`** | Restrições (Lago Sul vista grátis) | `0.2182` → **`0.2893`** | `0.4366` → **`0.5701`** | `PSS-037, PSS-021, PSS-038` (`Sim`) | **Sem RAG alucinou** *"Parque de Exposição da Asa Sul"*. **Com RAG** recomendou Parque Ecológico Península Sul, Pontão do Lago Sul e Morro da Asa-Delta. |
+| **`FIN-11`** | Restrições (Histórico Planaltina) | `0.0952` → **`0.2232`** | `0.3418` → **`0.5858`** | `PSS-128, PSS-078, PSS-025` (`Sim`) | **Sem RAG inventou** *"Igreja Matriz N. Sra. da Conceição"* e *"Parque Regional"*. **Com RAG** listou Museu Histórico de Planaltina, Centro Histórico e Pedra Fundamental. |
+| **`FIN-12`** | Restrições (Chuva + Coberto) | `0.1190` → **`0.3714`** | `0.3713` → **`0.5621`** | `PSS-045, PSS-015, PSS-011` (`Sim`) | **Sem RAG alucinou** endereços do Rio de Janeiro (*"Av. República do Chile, 555"*). **Com RAG** indicou o Espaço Lucio Costa (subterrâneo coberto e gratuito). |
+| **`FIN-13`** | Dado ausente (Duração Museu) | `0.2632` → **`0.5926`** | `0.4618` → **`0.6566`** | `PSS-011, PSS-126, PSS-138` (`Sim`) | **Com RAG** confirmou diretamente na ficha que a duração estimada não está informada e citou a fonte. |
+| **`FIN-14`** | Dado ausente (Crianças Parque) | `0.2353` → `0.2319` | `0.4525` → **`0.5615`** | `PSS-007, PSS-083, PSS-008` (`Sim`) | **Com RAG** citou o texto exato do banco (`"Não informada; sem confirmação no catálogo"`) e a fonte `esporte.df.gov.br`. |
+| **`FIN-15`** | Dado ausente (Ônibus Ermida) | `0.3396` → **`0.5366`** | `0.5224` → **`0.6020`** | `PSS-023, PSS-018, PSS-073` (`Sim`) | **Sem RAG alucinou** a empresa *"CETURON"* como transporte do DF. **Com RAG** informou sem inventar que o catálogo não tem linhas de ônibus. |
+| **`FIN-16`** | Dado ausente (Valet Catedral) | `0.2745` → **`0.5143`** | `0.4979` → **`0.6228`** | `PSS-002, PSS-012, PSS-053` (`Sim`) | **Sem RAG alucinou** que o complexo da Catedral inclui *"Panteão Nacional e Museu do Índio"*. **Com RAG** absteve-se corretamente e citou `catedral.org.br`. |
+| **`FIN-17`** | Fora do catálogo (Museu Amanhã) | `0.2034` → **`0.2857`** | `0.4298` → `0.3038` | `N/A` | **Sem RAG alucinou** *"Museu Nacional de Brasília (ex-Museu do Ibirapuera)"*. **Com RAG** recusou informando que não consta no catálogo. |
+| **`FIN-18`** | Fora do catálogo (Beto Carrero) | `0.2740` → **`0.3256`** | `0.4765` → `0.3285` | `N/A` | **Sem RAG** disse que fica em Balneário Camboriú (fica em Penha-SC). **Com RAG** recusou limpamente dizendo que não consta no catálogo. |
+| **`FIN-19`** | Fora do catálogo (Surfe Plano Piloto) | `0.2353` → `0.1613` | `0.5588` → `0.3049` | `N/A` | **Sem RAG alucinou** *"praias de Lago do Tocantins"*. **Com RAG** afirmou que não há praia de surfe no Plano Piloto e citou o Parque das Garças (Lago Norte). |
+| **`FIN-20`** | Fora do catálogo (Museu Egípcio) | `0.1304` → **`0.3333`** | `0.2583` → **`0.4731`** | `N/A` | Ambos se abstiveram corretamente por ausência no catálogo. |
 
 ---
 

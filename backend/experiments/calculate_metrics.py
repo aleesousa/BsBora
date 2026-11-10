@@ -132,22 +132,32 @@ def cosine_similarity_text(reference: str, candidate: str) -> float:
     return round(dot / (norm_a * norm_b), 4)
 
 
-def evaluate_experiment_file(exp_path: Path) -> dict[str, Any]:
-    """Lê um arquivo experimento_*.json e calcula todas as métricas por pergunta e agregadas."""
-    data = json.loads(exp_path.read_text(encoding="utf-8"))
-    records = data.get("records", [])
+def evaluate_experiment_files(exp_paths: list[Path]) -> dict[str, Any]:
+    """Lê um ou mais arquivos experimento_*.json e calcula todas as métricas por pergunta e agregadas."""
+    records: list[dict[str, Any]] = []
+    exp_ids: list[str] = []
+    for p in exp_paths:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        if data.get("experiment_id"):
+            exp_ids.append(str(data["experiment_id"]))
+        records.extend(data.get("records", []))
 
-    # Carrega o gabarito atualizado de perguntas_experimento.json para garantir sincronia com o Supabase
+    # Carrega o gabarito atualizado de perguntas_experimento.json para garantir sincronia com os 138 passeios do Supabase
     latest_gt_map: dict[str, str] = {}
+    latest_tours_map: dict[str, list[str]] = {}
     questions_file = ROOT / "documentos/semana-3/perguntas_experimento.json"
     if questions_file.exists():
         q_data = json.loads(questions_file.read_text(encoding="utf-8"))
         q_items = q_data if isinstance(q_data, list) else q_data.get("questions", [])
         for item in q_items:
             qid_key = item.get("id")
-            ans = (item.get("ground_truth") or {}).get("expected_answer")
+            gt_obj = item.get("ground_truth") or {}
+            ans = gt_obj.get("expected_answer")
+            tours = gt_obj.get("expected_tours")
             if qid_key and ans:
                 latest_gt_map[qid_key] = ans
+            if qid_key and tours is not None:
+                latest_tours_map[qid_key] = list(tours)
 
     rows_detail: list[dict[str, Any]] = []
     rouge1_a_list: list[float] = []
@@ -167,6 +177,7 @@ def evaluate_experiment_file(exp_path: Path) -> dict[str, Any]:
         qgroup = q["group"]
         qtext = q["question"]
         gt_answer = latest_gt_map.get(qid, q["ground_truth"]["expected_answer"])
+        expected_tours = latest_tours_map.get(qid, q["ground_truth"].get("expected_tours", []))
 
         res_a = rec["mode_a_no_rag"]
         res_b = rec["mode_b_rag"]
@@ -194,9 +205,12 @@ def evaluate_experiment_file(exp_path: Path) -> dict[str, Any]:
             lat_b_list.append(float(res_b["total_elapsed_ms"]))
 
         ret = res_b.get("retrieval") or {}
-        hit_k = ret.get("hit_at_k")
-        if hit_k is not None:
+        retrieved_codes = [it.get("codigo") for it in (ret.get("matches") or ret.get("items") or []) if it.get("codigo")]
+        if expected_tours:
+            hit_k: bool | None = any(code in expected_tours for code in retrieved_codes)
             hits.append(bool(hit_k))
+        else:
+            hit_k = None
 
         rows_detail.append({
             "id_pergunta": qid,
@@ -204,6 +218,7 @@ def evaluate_experiment_file(exp_path: Path) -> dict[str, Any]:
             "tipo": qtype,
             "pergunta": qtext,
             "gabarito": gt_answer,
+            "docs_recuperados": ", ".join(retrieved_codes),
             "resposta_sem_rag": text_a,
             "resposta_com_rag": text_b,
             "rouge1_sem_rag": r1_a,
@@ -218,7 +233,7 @@ def evaluate_experiment_file(exp_path: Path) -> dict[str, Any]:
         })
 
     summary = {
-        "experiment_id": data.get("experiment_id"),
+        "experiment_id": " + ".join(exp_ids),
         "total_questions": len(records),
         "mean_rouge1_sem_rag": round(statistics.mean(rouge1_a_list), 4) if rouge1_a_list else 0.0,
         "mean_rouge1_com_rag": round(statistics.mean(rouge1_b_list), 4) if rouge1_b_list else 0.0,
@@ -235,23 +250,32 @@ def evaluate_experiment_file(exp_path: Path) -> dict[str, Any]:
     return {"summary": summary, "rows": rows_detail}
 
 
+def evaluate_experiment_file(exp_path: Path) -> dict[str, Any]:
+    """Compatibilidade para avaliar um único arquivo."""
+    return evaluate_experiment_files([exp_path])
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Calcula métricas determinísticas do experimento Semana 3.")
     parser.add_argument(
         "--experiment",
         type=Path,
-        default=ROOT / "documentos/semana-3/evidencias/experimento_exp_1794317319_c85dd8.json",
-        help="Caminho do arquivo JSON do experimento.",
+        nargs="+",
+        default=[
+            ROOT / "documentos/semana-3/evidencias/experimento_exp_1794335514_9403b1.json",
+            ROOT / "documentos/semana-3/evidencias/experimento_exp_1794336268_e2011e.json",
+        ],
+        help="Caminho(s) do(s) arquivo(s) JSON do experimento.",
     )
     parser.add_argument(
         "--output-csv",
         type=Path,
-        default=ROOT / "documentos/semana-3/metricas_calculadas_piloto.csv",
+        default=ROOT / "documentos/semana-3/metricas_calculadas_30_perguntas.csv",
         help="Caminho para salvar o CSV com as métricas calculadas.",
     )
     args = parser.parse_args()
 
-    result = evaluate_experiment_file(args.experiment)
+    result = evaluate_experiment_files(list(args.experiment))
     summary = result["summary"]
     rows = result["rows"]
 

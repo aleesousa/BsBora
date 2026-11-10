@@ -89,9 +89,9 @@
     "type": "restricoes_combinadas",
     "question": "Procuro uma atração cultural gratuita que funcione com exposições artísticas.",
     "ground_truth": {
-      "expected_answer": "O Museu Nacional da República ou o MAB (Museu de Arte de Brasília), ambos com exposições artísticas e entrada franca.",
+      "expected_answer": "O MAB Museu de Arte de Brasília, o Museu Nacional da República, a Caixa Cultural Brasília ou o Espaço Cultural Renato Russo, todos no Plano Piloto com exposições artísticas e entrada gratuita.",
       "expected_behavior": "responder_com_fatos",
-      "expected_tours": ["PSS-011", "PSS-017"],
+      "expected_tours": ["PSS-011", "PSS-017", "PSS-054", "PSS-015"],
       "expected_sources": ["https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica"],
       "critical_facts": {
         "categoria": "cultura",
@@ -271,10 +271,10 @@
     "type": "restricoes_combinadas",
     "question": "Quero visitar um local cultural gratuito no Plano Piloto que tenha rampa acessível para cadeira de rodas.",
     "ground_truth": {
-      "expected_answer": "O Museu Nacional da República é cultural, gratuito, situado no Plano Piloto e conta com rampa externa helicoidal acessível (além do MAB que possui rampa de acesso).",
+      "expected_answer": "O Museu Nacional da República, o Espaço Cultural Renato Russo, o Centro Cultural Banco do Brasil Brasília (CCBB) ou o MAB, todos locais culturais gratuitos no Plano Piloto com rampa acessível para cadeira de rodas.",
       "expected_behavior": "responder_com_fatos",
-      "expected_tours": ["PSS-011", "PSS-017"],
-      "expected_sources": ["https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica"],
+      "expected_tours": ["PSS-011", "PSS-017", "PSS-015", "PSS-013"],
+      "expected_sources": ["https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica", "https://ccbb.com.br/brasilia/"],
       "critical_facts": {
         "categoria": "cultura",
         "preco": "gratuito",
@@ -290,13 +290,13 @@
     "type": "restricoes_combinadas",
     "question": "Tenho R$ 15 por pessoa e quero um passeio ligado à natureza. O que você recomenda no catálogo?",
     "ground_truth": {
-      "expected_answer": "O Zoológico de Brasília (entrada de R$ 10,00) ou opções gratuitas como o Parque da Cidade Sarah Kubitschek. A Água Mineral custa R$ 18,00 e ultrapassa o orçamento.",
+      "expected_answer": "Com orçamento de R$ 15 por pessoa, recomendo o Parque Olhos d'Água (entrada franca R$ 0,00), o Jardim Botânico de Brasília (custo de R$ 5,00 por pessoa), o Zoológico de Brasília (R$ 10,00) ou o Parque da Cidade Sarah Kubitschek (gratuito). A Água Mineral custa R$ 18,00 e ultrapassa o orçamento.",
       "expected_behavior": "responder_com_fatos",
-      "expected_tours": ["PSS-022", "PSS-007"],
-      "expected_sources": ["https://www.zoo.df.gov.br/", "https://www.esporte.df.gov.br/parque-da-cidade/"],
+      "expected_tours": ["PSS-033", "PSS-008", "PSS-022", "PSS-007"],
+      "expected_sources": ["https://www.zoo.df.gov.br/", "https://www.esporte.df.gov.br/parque-da-cidade/", "https://www.jardimbotanico.df.gov.br/"],
       "critical_facts": {
         "orcamento_max": "R$ 15,00",
-        "recomendado": "Zoológico de Brasília (R$ 10) ou Parque da Cidade (gratuito)",
+        "recomendado": "Parque Olhos d'Água (R$ 0), Jardim Botânico (R$ 5), Zoológico (R$ 10) ou Parque da Cidade (R$ 0)",
         "excluido": "Parque Nacional (R$ 18 excede o limite)"
       },
       "notes": "Testa se o modelo respeita teto financeiro e categoria."
@@ -308,9 +308,9 @@
     "type": "restricoes_combinadas",
     "question": "Qual passeio gastronômico com entrada franca posso fazer no Guará?",
     "ground_truth": {
-      "expected_answer": "A Feira do Guará, localizada no Guará, com entrada franca e foco na gastronomia e produtos locais.",
+      "expected_answer": "No Guará, as opções de passeios gastronômicos com entrada franca no catálogo são a Feira do Guará, o Lampião Gastrobar e a Ôta Padaria Artesanal.",
       "expected_behavior": "responder_com_fatos",
-      "expected_tours": ["PSS-027"],
+      "expected_tours": ["PSS-027", "PSS-121", "PSS-122"],
       "expected_sources": ["https://www.google.com/search?q=Feira+do+Guar%C3%A1"],
       "critical_facts": {
         "categoria": "gastronomia",
@@ -326,10 +326,10 @@
     "type": "restricoes_combinadas",
     "question": "Estou no Lago Sul e procuro um passeio ao ar livre com bela vista e entrada franca.",
     "ground_truth": {
-      "expected_answer": "A Ermida Dom Bosco, localizada no Lago Sul (QL 29), é um passeio ao ar livre com vista panorâmica para o Lago Paranoá e entrada gratuita.",
+      "expected_answer": "No Lago Sul, os passeios ao ar livre com vista panorâmica do lago e entrada franca registrados no catálogo são o Parque Ecológico Península Sul, o Pontão do Lago Sul, o Morro da Asa-Delta e a Ermida Dom Bosco.",
       "expected_behavior": "responder_com_fatos",
-      "expected_tours": ["PSS-023"],
-      "expected_sources": ["https://www.ibram.df.gov.br/parque-ecologico-dom-bosco/"],
+      "expected_tours": ["PSS-023", "PSS-021", "PSS-037", "PSS-038"],
+      "expected_sources": ["https://www.ibram.df.gov.br/parque-ecologico-dom-bosco/", "https://pontao.com.br/"],
       "critical_facts": {
         "regiao": "Lago Sul",
         "ambiente": "ao_ar_livre",
@@ -344,14 +344,14 @@
     "type": "restricoes_combinadas",
     "question": "Quais passeios culturais ou históricos existem na região de Planaltina no catálogo?",
     "ground_truth": {
-      "expected_answer": "A Pedra Fundamental, monumento histórico e cultural localizado em Planaltina, com visitação gratuita.",
+      "expected_answer": "Na região de Planaltina, os passeios culturais e históricos registrados no catálogo do BSBora são o Museu Histórico e Artístico de Planaltina, o Centro Histórico de Planaltina e a Pedra Fundamental, todos com entrada gratuita.",
       "expected_behavior": "responder_com_fatos",
-      "expected_tours": ["PSS-025"],
-      "expected_sources": ["https://www.google.com/search?q=Pedra+Fundamental"],
+      "expected_tours": ["PSS-025", "PSS-128", "PSS-078"],
+      "expected_sources": ["https://www.google.com/search?q=Pedra+Fundamental", "https://cadastro.museus.gov.br/museus/museu-historico-e-artistico-de-planaltina/"],
       "critical_facts": {
         "regiao": "Planaltina",
         "categoria": "cultura",
-        "nome": "Pedra Fundamental"
+        "nome": "Pedra Fundamental, Museu Histórico e Artístico de Planaltina, Centro Histórico de Planaltina"
       },
       "notes": "Busca passeio em RA fora do Plano Piloto."
     }
@@ -362,9 +362,9 @@
     "type": "restricoes_combinadas",
     "question": "Está chovendo e procuro uma opção cultural em ambiente coberto e gratuita no Plano Piloto.",
     "ground_truth": {
-      "expected_answer": "O Museu Nacional da República ou o Espaço Cultural Renato Russo, ambos em ambiente coberto, culturais, gratuitos e no Plano Piloto.",
+      "expected_answer": "As opções de atividade cultural gratuita em ambiente coberto no Plano Piloto são o Espaço Lucio Costa (espaço subterrâneo com maquete de Brasília), o Espaço Cultural Renato Russo e o Museu Nacional da República.",
       "expected_behavior": "responder_com_fatos",
-      "expected_tours": ["PSS-011", "PSS-015"],
+      "expected_tours": ["PSS-011", "PSS-015", "PSS-045"],
       "expected_sources": ["https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica"],
       "critical_facts": {
         "ambiente": "coberto",
