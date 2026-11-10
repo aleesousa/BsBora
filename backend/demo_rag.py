@@ -67,7 +67,8 @@ def render_report(record: dict) -> str:
     answer = record["response"]
     if answer is not None:
         answer_html = f'<div class="answer">{escape(answer["message"])}</div>'
-        if answer.get("itinerary") or answer.get("cinema_references") or answer.get("calendar_dates") or answer.get("warnings"):
+        if (answer.get("itinerary") or answer.get("place_references") or answer.get("cinema_references")
+                or answer.get("calendar_dates") or answer.get("warnings")):
             answer_html += f'<details><summary>Roteiro, datas, referências e avisos retornados</summary><pre>{as_json(answer)}</pre></details>'
     else:
         answer_html = f'<div class="error">Falha registrada: {escape(record["error"]["message"])}</div>'

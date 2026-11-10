@@ -1,5 +1,6 @@
 // Conversas locais, separadas por catálogo e modo do assistente.
 import { normalizeObservability } from './observability.mjs';
+import { validPlaceReference } from './place-references.mjs';
 
 export function conversationStorageKey(config) {
   const source = config.catalogSource === 'supabase'
@@ -15,6 +16,8 @@ function normalizeMessage(message) {
     && (reference.preco_inteira_centavos === null || (Number.isSafeInteger(reference.preco_inteira_centavos) && reference.preco_inteira_centavos >= 0)))
     .map(reference => ({ ...reference, endereco: typeof reference.endereco === 'string' ? reference.endereco : '' })) : [];
   return { role: message.role, content: message.content, context: message.context === true,
+    ...(message.role === 'assistant' && Array.isArray(message.placeReferences)
+      ? { placeReferences: message.placeReferences.filter(validPlaceReference).slice(0, 3) } : {}),
     ...(message.role === 'assistant' && normalizeObservability(message.observability)
       ? { observability: normalizeObservability(message.observability) } : {}),
     ...(typeof message.contextContent === 'string' ? { contextContent: message.contextContent } : {}), references };

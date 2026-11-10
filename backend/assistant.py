@@ -12,8 +12,8 @@ import httpx
 from .catalog import load_catalog
 from .errors import AssistantError
 from .config import Settings
-from .contracts import ChatObservability, ChatRequest, ChatResponse, CinemaReference, CinemaTour, Draft, ItineraryStep, SearchRequest, Tour, parse_tour, today_local
-from .retrieval import SearchResult, search
+from .contracts import ChatObservability, ChatRequest, ChatResponse, CinemaReference, CinemaTour, Draft, ItineraryStep, PlaceReference, SearchRequest, Tour, parse_tour, today_local
+from .retrieval import SearchResult, normalized_text, search
 from .calendar_queries import calendar_dates, is_calendar_only
 
 
@@ -48,8 +48,12 @@ Sessões de cinema têm sessao_data e sessao_horario fixos. Nunca altere esses v
 Use manha antes de 12h, tarde de 12h até antes de 18h e noite a partir de 18h.
 Os dados de programação de cinema vêm da Ingresso.com; indique a fonte ao responder.
 Meia-entrada é estimativa do BSBora. O orçamento usa a inteira com taxa online.
-Em consultas informativas de cinema, o servidor exibirá as sessões consultadas com
-horários, preços e fontes. Use message para contextualizar esses resultados.
+Em consultas sobre locais, apresente até 3 locais distintos compatíveis com a pergunta
+atual, priorizando as evidências da busca. Para pedidos de locais parecidos, explique
+brevemente a semelhança usando a categoria e as características cadastradas.
+O servidor exibirá os locais consultados com descrição, endereço, horários, preços e
+fontes. Use message para contextualizar esses resultados. Não desvie para cinema quando
+o usuário pedir outra atividade. Se houver menos de 3 locais, use apenas os disponíveis.
 Só inclua etapas com ambos os preços conhecidos. A soma do maior preço de entrada por
 pessoa vezes participantes deve caber em available_centavos. Esse saldo é informado
 pelo protótipo, não é uma comprovação financeira. Não prometa custo total de viagem.
@@ -120,6 +124,21 @@ def model_catalog(tours: list[Tour]):
     return catalog
 
 
+def distinct_places(tours: list[Tour]) -> list[Tour]:
+    """Preserva a relevância da busca sem contar horários do mesmo cinema como locais."""
+    places, seen = [], set()
+    for tour in tours:
+        key = ("cinema", normalized_text(tour.cinema_nome)) if isinstance(tour, CinemaTour) else (
+            "local", normalized_text(tour.nome), normalized_text(tour.endereco or tour.regiao_administrativa))
+        if key in seen:
+            continue
+        seen.add(key)
+        places.append(tour)
+        if len(places) == 3:
+            break
+    return places
+
+
 def validate_itinerary(draft: Draft, tours: list[Tour], request: ChatRequest) -> ChatResponse:
     by_code = {tour.codigo: tour for tour in tours}
     occupied = {(slot.date, slot.period) for slot in request.context.occupied_slots}
@@ -154,13 +173,22 @@ def validate_itinerary(draft: Draft, tours: list[Tour], request: ChatRequest) ->
                         "Posso informar os dados disponíveis, mas não incluir essas opções em um roteiro com crianças.")
     if request.catalog_source == "demo":
         warnings.insert(0, "DEMONSTRAÇÃO: todos os locais e valores deste catálogo são fictícios.")
+    places = distinct_places(tours) if not steps else []
+    place_references = [PlaceReference(
+        codigo=tour.codigo, nome=tour.nome, descricao=tour.descricao, categoria=tour.categoria,
+        regiao_administrativa=tour.regiao_administrativa, endereco=tour.endereco,
+        horarios=tour.horarios, preco_maximo_centavos=entry_cost(tour, 1), regras_preco=tour.regras_preco,
+        fonte_url=tour.fonte_url, verificado_em=tour.verificado_em,
+        cinema_nome=getattr(tour, "cinema_nome", None),
+    ) for tour in places]
     references = [CinemaReference(
         codigo=tour.codigo, nome=tour.nome, descricao=tour.descricao, endereco=tour.endereco,
         horarios=tour.horarios, preco_inteira_centavos=entry_cost(tour, 1), regras_preco=tour.regras_preco,
         fonte_url=tour.fonte_url, verificado_em=tour.verificado_em,
-    ) for tour in tours if isinstance(tour, CinemaTour)] if not steps else []
+    ) for tour in places if isinstance(tour, CinemaTour)]
     return ChatResponse(message=draft.message, itinerary=steps, total_entradas_centavos=total,
                         cinema_references=references,
+                        place_references=place_references,
                         calendar_dates=sorted(set(calendar_dates(request.message, request.context, today_local())
                                                   or draft.calendar_dates) | {step.date for step in steps}),
                         warnings=warnings, catalog_source=request.catalog_source)
@@ -250,6 +278,8 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
                             "A equipe precisa publicar registros para que eu possa responder sobre os locais.",
                             calendar_dates=dates,
                             catalog_source=request.catalog_source)
+    if not re.search(r"\broteiro\b", normalized_text(request.message)):
+        tours = distinct_places(tours)
     schema = ollama_schema()
     context = {
         "hoje": today_local().isoformat(), "contexto": request.context.model_dump(mode="json"),
@@ -258,7 +288,8 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
         "metodo_busca": evidence.retrieval_method if evidence else "demo_text",
         "evidencias_busca": ([{"codigo": match.codigo, "tabela": match.catalog_table,
                                "similaridade": match.similarity, "termos_encontrados": match.text_score}
-                              for match in evidence.matches] if evidence else []),
+                              for match in evidence.matches if match.codigo in {tour.codigo for tour in tours}]
+                             if evidence else []),
         "codigos_permitidos_no_roteiro": [
             tour.codigo for tour in tours
             if (not request.context.children or tour.adequado_criancas is True)

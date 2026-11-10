@@ -157,7 +157,8 @@ def normalized_text(value: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", value.casefold()) if not unicodedata.combining(c))
 
 
-async def search_cinema(request: SearchRequest, settings: Settings, client: httpx.AsyncClient) -> SearchResult:
+async def search_cinema(request: SearchRequest, settings: Settings, client: httpx.AsyncClient,
+                        *, require_subject: bool = False) -> SearchResult:
     start = perf_counter()
     tours = await load_cinema(settings, client)
     query = effective_query(request, include_hints=False)
@@ -195,7 +196,11 @@ async def search_cinema(request: SearchRequest, settings: Settings, client: http
     cheap = bool(re.search(r"\b(barat\w*|economic\w*|pouco)\b", text))
     free = bool(re.search(r"\b(gratis|gratuit\w*)\b", text))
     ranked = []
+    cinema_subject = bool(re.search(r"\b(cinema|cinemas|cine|filme|filmes|sessao|sessoes|cartaz)\b", text))
     for tour in tours:
+        # Em um catálogo misto, preço/data por si só não tornam cinema relevante.
+        if require_subject and not terms and not cinema_subject:
+            continue
         if dates and tour.sessao_data not in dates:
             continue
         if selected_weekdays and tour.sessao_data.weekday() not in selected_weekdays:
@@ -240,7 +245,8 @@ async def search(request: SearchRequest, settings: Settings, client: httpx.Async
     results = []
     for table in settings.enabled_tables:
         source = replace(settings, catalog_table=table, catalog_tables=())
-        result = await (search_cinema(request, source, client) if table == "sessoes_cinema"
+        result = await (search_cinema(request, source, client, require_subject=len(settings.enabled_tables) > 1)
+                        if table == "sessoes_cinema"
                         else search_semantic(request, source, client))
         results.append(result)
     if len(results) == 1:
