@@ -157,15 +157,15 @@ Isabela e Breno devem avaliar ambas as respostas de cada pergunta sob sua respon
 
 ## Pacote de entrega
 
-Criar os artefatos abaixo conforme forem produzidos, mantendo os arquivos brutos separados da avaliação:
+Os artefatos produzidos para a avaliação encontram-se estruturados e versionados abaixo:
 
+- **Perguntas e gabarito (30 casos):** [perguntas_experimento.json](perguntas_experimento.json) — 10 de ajuste/piloto e 20 finais reservadas, com expectativas, gabarito e fontes.
+- **Script de execução comparativa:** [`backend/experiments/run_comparison.py`](../../backend/experiments/run_comparison.py) e contratos em [`backend/experiments/contracts.py`](../../backend/experiments/contracts.py).
+- **Instruções e reprodução:** [Guia de Execução dos Experimentos](guia_execucao_experimentos.md).
+- **Planilha Mestra de Avaliação:** [planilha_mestra.csv](planilha_mestra.csv) — linhas pareadas com identificação cega para avaliação humana.
+- **Evidências e piloto:** pasta [evidencias/](evidencias/) contendo os registros brutos em JSON e relatórios comparativos em Markdown.
 - **Base e fontes:** versão do recorte, inventário, trechos e relação entre campos e documentos-fonte; referenciar os artefatos da Semana 2 quando já estiverem versionados.
-- **Perguntas e gabarito:** identificador, grupo de ajuste/final, pergunta, contexto, expectativa, evidências e motivo de eventual abstenção.
-- **Configuração:** modelos, parâmetros, revisão do código, base e instruções de execução.
-- **Resultados brutos:** requisição/prompt, resposta original, status, evidências do contexto, identificadores, pontuações e tempos de cada modo por caso.
-- **Avaliação:** classificação por afirmação e caso, referências conferidas, métricas e divergências resolvidas.
-- **Relatório comparativo:** objetivo, descrição da base, método técnico, protocolo de avaliação, configuração, resultados, exemplos lado a lado, falhas, limitações e conclusão sobre quando o RAG ajudou ou não trouxe ganho observável. Relacionar cada conclusão aos casos, métricas e evidências correspondentes.
+- **Relatório comparativo:** objetivo, descrição da base, método técnico, protocolo de avaliação, configuração, resultados, exemplos lado a lado, falhas, limitações e conclusão sobre quando o RAG ajudou ou não trouxe ganho observável.
 - **Relatório de Decisão Arquitetural:** análise de precisão e latência, decisões, alternativas e limitações, vinculadas aos resultados da comparação.
-- **Índice e reprodução:** relação dos documentos e arquivos de evidência, identificadores por caso, instruções e registro da reprodução de pelo menos um caso por outro integrante.
 
 **A semana estará concluída quando a documentação permitir comparar a mesma pergunta nos dois modos, conferir a avaliação nas fontes e reproduzir os resultados a partir dos registros e instruções entregues.**

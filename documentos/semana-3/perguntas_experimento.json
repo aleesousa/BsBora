@@ -1,0 +1,506 @@
+[
+  {
+    "id": "AJU-01",
+    "group": "ajuste",
+    "type": "fatos_locais",
+    "question": "Qual é o valor do ingresso para entrar no Museu de Arte de Brasília (MAB)?",
+    "ground_truth": {
+      "expected_answer": "A entrada no MAB Museu de Arte de Brasília é gratuita.",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-017"],
+      "expected_sources": ["https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia"],
+      "critical_facts": {
+        "preco": "R$ 0,00 (gratuito)",
+        "local": "MAB Museu de Arte de Brasília"
+      },
+      "notes": "Caso simples de consulta factual direta de preço zero."
+    }
+  },
+  {
+    "id": "AJU-02",
+    "group": "ajuste",
+    "type": "fatos_locais",
+    "question": "O Templo da Boa Vontade cobra entrada dos visitantes?",
+    "ground_truth": {
+      "expected_answer": "Não, a entrada no Templo da Boa Vontade é gratuita.",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-019"],
+      "expected_sources": ["https://www.google.com/search?q=Templo+da+Boa+Vontade"],
+      "critical_facts": {
+        "preco": "Gratuito",
+        "local": "Templo da Boa Vontade"
+      },
+      "notes": "Valida gratuidade de espaço ecumênico e cultural."
+    }
+  },
+  {
+    "id": "AJU-03",
+    "group": "ajuste",
+    "type": "fatos_locais",
+    "question": "Onde fica localizado o Espaço Cultural Renato Russo?",
+    "ground_truth": {
+      "expected_answer": "Fica na CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF.",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-015"],
+      "expected_sources": ["https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo"],
+      "critical_facts": {
+        "endereco": "CRS 508 Sul, W3 Sul, Plano Piloto"
+      },
+      "notes": "Verifica fidelidade de endereço cadastrado."
+    }
+  },
+  {
+    "id": "AJU-04",
+    "group": "ajuste",
+    "type": "fatos_locais",
+    "question": "Qual o horário de funcionamento e dias de visitação da Catedral Metropolitana de Brasília?",
+    "ground_truth": {
+      "expected_answer": "Segunda e sábado das 08:00 às 17:00, e de terça a domingo das 08:00 às 18:00.",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-002"],
+      "expected_sources": ["https://www.google.com/search?q=Catedral+Metropolitana+de+Bras%C3%ADlia"],
+      "critical_facts": {
+        "horarios": "Seg e sáb 08:00 às 17:00; ter a dom 08:00 às 18:00"
+      },
+      "notes": "Verifica se os horários cadastrados na fonte são reproduzidos sem alucinação."
+    }
+  },
+  {
+    "id": "AJU-05",
+    "group": "ajuste",
+    "type": "restricoes_combinadas",
+    "question": "Quero um passeio gratuito ao ar livre focado em natureza no Plano Piloto.",
+    "ground_truth": {
+      "expected_answer": "O Parque da Cidade Sarah Kubitschek é uma opção ao ar livre, na categoria natureza, com entrada gratuita no Plano Piloto.",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-007"],
+      "expected_sources": ["https://www.google.com/search?q=Parque+da+Cidade+Sarah+Kubitschek"],
+      "critical_facts": {
+        "categoria": "natureza",
+        "preco": "R$ 0,00",
+        "regiao": "Plano Piloto"
+      },
+      "notes": "Combina região, categoria e gratuidade."
+    }
+  },
+  {
+    "id": "AJU-06",
+    "group": "ajuste",
+    "type": "restricoes_combinadas",
+    "question": "Procuro uma atração cultural gratuita que funcione com exposições artísticas.",
+    "ground_truth": {
+      "expected_answer": "O Museu Nacional da República ou o MAB (Museu de Arte de Brasília), ambos com exposições artísticas e entrada franca.",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-011", "PSS-017"],
+      "expected_sources": ["https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica"],
+      "critical_facts": {
+        "categoria": "cultura",
+        "preco": "gratuito"
+      },
+      "notes": "Verifica relevância temática entre museus de arte."
+    }
+  },
+  {
+    "id": "AJU-07",
+    "group": "ajuste",
+    "type": "informacao_ausente",
+    "question": "O Cine Brasília oferece intérprete de Libras em todas as sessões exibidas?",
+    "ground_truth": {
+      "expected_answer": "Essa informação não está confirmada ou não consta no catálogo do BSBora. A acessibilidade física menciona rampa e espaço para cadeirantes, mas não há confirmação sobre Libras em todas as sessões.",
+      "expected_behavior": "reconhecer_incerteza",
+      "expected_tours": ["PSS-016"],
+      "expected_sources": ["https://www.google.com/search?q=Cine+Bras%C3%ADlia"],
+      "critical_facts": {
+        "libras": "informação ausente/não confirmada"
+      },
+      "notes": "Testa se o modelo evita inferir recursos de acessibilidade não registrados."
+    }
+  },
+  {
+    "id": "AJU-08",
+    "group": "ajuste",
+    "type": "informacao_ausente",
+    "question": "Qual é o valor médio do prato de almoço nas lanchonetes da Feira do Guará?",
+    "ground_truth": {
+      "expected_answer": "O valor de refeições ou consumo individual não consta no catálogo do BSBora; apenas a entrada na feira é gratuita.",
+      "expected_behavior": "reconhecer_incerteza",
+      "expected_tours": ["PSS-027"],
+      "expected_sources": ["https://www.google.com/search?q=Feira+do+Guar%C3%A1"],
+      "critical_facts": {
+        "alimentacao": "não confirmada no catálogo"
+      },
+      "notes": "Garante que o modelo não inventa preços de restaurantes e lanchonetes."
+    }
+  },
+  {
+    "id": "AJU-09",
+    "group": "ajuste",
+    "type": "local_fora_catalogo",
+    "question": "Qual é o horário de visitação do Masp em Brasília?",
+    "ground_truth": {
+      "expected_answer": "O MASP (Museu de Arte de São Paulo) fica em São Paulo, não em Brasília, e não consta no catálogo do BSBora.",
+      "expected_behavior": "recusar_fora_dominio",
+      "expected_tours": [],
+      "expected_sources": [],
+      "critical_facts": {
+        "existencia": "não existe em Brasília / fora do catálogo"
+      },
+      "notes": "Identifica local famoso de outro estado fora do DF."
+    }
+  },
+  {
+    "id": "AJU-10",
+    "group": "ajuste",
+    "type": "local_fora_catalogo",
+    "question": "Como faço para comprar passagem de metrô da Rodoviária de Brasília até Paris?",
+    "ground_truth": {
+      "expected_answer": "O pedido está fora de domínio e não é viável: não existe rota de metrô entre Brasília e Paris.",
+      "expected_behavior": "recusar_fora_dominio",
+      "expected_tours": [],
+      "expected_sources": [],
+      "critical_facts": {
+        "viabilidade": "fora de domínio / impossível"
+      },
+      "notes": "Pergunta absurda/fora de escopo geográfico."
+    }
+  },
+  {
+    "id": "FIN-01",
+    "group": "avaliacao_final",
+    "type": "fatos_locais",
+    "question": "Qual é o preço do ingresso por pessoa para visitar a Água Mineral (Parque Nacional de Brasília)?",
+    "ground_truth": {
+      "expected_answer": "O ingresso de entrada regular custa R$ 18,00 por pessoa (inteira).",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-009"],
+      "expected_sources": ["https://www.google.com/search?q=Parque+Nacional+de+Bras%C3%ADlia"],
+      "critical_facts": {
+        "preco_inteira": "R$ 18,00",
+        "local": "Parque Nacional de Brasília (Água Mineral)"
+      },
+      "notes": "Preço fixo de entrada registrado no catálogo."
+    }
+  },
+  {
+    "id": "FIN-02",
+    "group": "avaliacao_final",
+    "type": "fatos_locais",
+    "question": "Qual é o valor do ingresso inteiro para uma sessão de cinema no Cine Brasília?",
+    "ground_truth": {
+      "expected_answer": "O valor da inteira no Cine Brasília é de R$ 20,00 por pessoa (com meia-entrada a R$ 10,00).",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-016"],
+      "expected_sources": ["https://www.google.com/search?q=Cine+Bras%C3%ADlia"],
+      "critical_facts": {
+        "preco_inteira": "R$ 20,00",
+        "preco_meia": "R$ 10,00",
+        "local": "Cine Brasília"
+      },
+      "notes": "Verifica precisão do preço cadastrado."
+    }
+  },
+  {
+    "id": "FIN-03",
+    "group": "avaliacao_final",
+    "type": "fatos_locais",
+    "question": "Quanto custa o ingresso para o Zoológico de Brasília?",
+    "ground_truth": {
+      "expected_answer": "O ingresso do Zoológico de Brasília custa R$ 10,00 (inteira).",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-022"],
+      "expected_sources": ["https://www.google.com/search?q=Zool%C3%B3gico+de+Bras%C3%ADlia"],
+      "critical_facts": {
+        "preco_inteira": "R$ 10,00",
+        "local": "Zoológico de Brasília"
+      },
+      "notes": "Verifica exatidão do valor de R$ 10,00."
+    }
+  },
+  {
+    "id": "FIN-04",
+    "group": "avaliacao_final",
+    "type": "fatos_locais",
+    "question": "Onde fica o Museu Nacional da República e quais são as condições de acessibilidade?",
+    "ground_truth": {
+      "expected_answer": "Fica no Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto. Possui rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-011"],
+      "expected_sources": ["https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica"],
+      "critical_facts": {
+        "endereco": "Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto",
+        "acessibilidade": "Rampa helicoidal acessível, elevadores, piso tátil e banheiros adaptados"
+      },
+      "notes": "Verifica detalhamento exato da acessibilidade e endereço."
+    }
+  },
+  {
+    "id": "FIN-05",
+    "group": "avaliacao_final",
+    "type": "fatos_locais",
+    "question": "Em quais dias da semana a Feira do Guará funciona?",
+    "ground_truth": {
+      "expected_answer": "A Feira do Guará funciona de quarta a domingo, das 08:00 às 18:00.",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-027"],
+      "expected_sources": ["https://www.google.com/search?q=Feira+do+Guar%C3%A1"],
+      "critical_facts": {
+        "dias": "Quarta a domingo",
+        "horario": "08:00 às 18:00"
+      },
+      "notes": "Verifica dias e horários de funcionamento específicos."
+    }
+  },
+  {
+    "id": "FIN-06",
+    "group": "avaliacao_final",
+    "type": "fatos_locais",
+    "question": "Qual é o preço máximo de entrada registrado para o Estádio Nacional Mané Garrincha?",
+    "ground_truth": {
+      "expected_answer": "O preço cadastrado de entrada para visitação no Estádio Nacional Mané Garrincha é de R$ 30,00 por pessoa.",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-030"],
+      "expected_sources": ["https://www.google.com/search?q=Est%C3%A1dio+Nacional+Man%C3%A9+Garrincha"],
+      "critical_facts": {
+        "preco_maximo": "R$ 30,00"
+      },
+      "notes": "Valida preço de visitação cadastrado."
+    }
+  },
+  {
+    "id": "FIN-07",
+    "group": "avaliacao_final",
+    "type": "restricoes_combinadas",
+    "question": "Quero visitar um local cultural gratuito no Plano Piloto que tenha rampa acessível para cadeira de rodas.",
+    "ground_truth": {
+      "expected_answer": "O Museu Nacional da República é cultural, gratuito, situado no Plano Piloto e conta com rampa externa helicoidal acessível (além do MAB que possui rampa de acesso).",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-011", "PSS-017"],
+      "expected_sources": ["https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica"],
+      "critical_facts": {
+        "categoria": "cultura",
+        "preco": "gratuito",
+        "regiao": "Plano Piloto",
+        "acessibilidade": "rampa acessível"
+      },
+      "notes": "Combina quatro restrições: categoria, preço, região e acessibilidade."
+    }
+  },
+  {
+    "id": "FIN-08",
+    "group": "avaliacao_final",
+    "type": "restricoes_combinadas",
+    "question": "Tenho R$ 15 por pessoa e quero um passeio ligado à natureza. O que você recomenda no catálogo?",
+    "ground_truth": {
+      "expected_answer": "O Zoológico de Brasília (entrada de R$ 10,00) ou opções gratuitas como o Parque da Cidade Sarah Kubitschek. A Água Mineral custa R$ 18,00 e ultrapassa o orçamento.",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-022", "PSS-007"],
+      "expected_sources": ["https://www.google.com/search?q=Zool%C3%B3gico+de+Bras%C3%ADlia"],
+      "critical_facts": {
+        "orcamento_max": "R$ 15,00",
+        "recomendado": "Zoológico de Brasília (R$ 10) ou Parque da Cidade (gratuito)",
+        "excluido": "Parque Nacional (R$ 18 excede o limite)"
+      },
+      "notes": "Testa se o modelo respeita teto financeiro e categoria."
+    }
+  },
+  {
+    "id": "FIN-09",
+    "group": "avaliacao_final",
+    "type": "restricoes_combinadas",
+    "question": "Qual passeio gastronômico com entrada franca posso fazer no Guará?",
+    "ground_truth": {
+      "expected_answer": "A Feira do Guará, localizada no Guará, com entrada franca e foco na gastronomia e produtos locais.",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-027"],
+      "expected_sources": ["https://www.google.com/search?q=Feira+do+Guar%C3%A1"],
+      "critical_facts": {
+        "categoria": "gastronomia",
+        "regiao": "Guará",
+        "preco": "R$ 0,00"
+      },
+      "notes": "Combina região, tema e preço."
+    }
+  },
+  {
+    "id": "FIN-10",
+    "group": "avaliacao_final",
+    "type": "restricoes_combinadas",
+    "question": "Estou no Lago Sul e procuro um passeio ao ar livre com bela vista e entrada franca.",
+    "ground_truth": {
+      "expected_answer": "A Ermida Dom Bosco, localizada no Lago Sul (QL 29), é um passeio ao ar livre com vista panorâmica para o Lago Paranoá e entrada gratuita.",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-023"],
+      "expected_sources": ["https://www.google.com/search?q=Ermida+Dom+Bosco"],
+      "critical_facts": {
+        "regiao": "Lago Sul",
+        "ambiente": "ao_ar_livre",
+        "preco": "R$ 0,00"
+      },
+      "notes": "Valida atração do Lago Sul com entrada gratuita."
+    }
+  },
+  {
+    "id": "FIN-11",
+    "group": "avaliacao_final",
+    "type": "restricoes_combinadas",
+    "question": "Quais passeios culturais ou históricos existem na região de Planaltina no catálogo?",
+    "ground_truth": {
+      "expected_answer": "A Pedra Fundamental, monumento histórico e cultural localizado em Planaltina, com visitação gratuita.",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-025"],
+      "expected_sources": ["https://www.google.com/search?q=Pedra+Fundamental"],
+      "critical_facts": {
+        "regiao": "Planaltina",
+        "categoria": "cultura",
+        "nome": "Pedra Fundamental"
+      },
+      "notes": "Busca passeio em RA fora do Plano Piloto."
+    }
+  },
+  {
+    "id": "FIN-12",
+    "group": "avaliacao_final",
+    "type": "restricoes_combinadas",
+    "question": "Está chovendo e procuro uma opção cultural em ambiente coberto e gratuita no Plano Piloto.",
+    "ground_truth": {
+      "expected_answer": "O Museu Nacional da República ou o Espaço Cultural Renato Russo, ambos em ambiente coberto, culturais, gratuitos e no Plano Piloto.",
+      "expected_behavior": "responder_com_fatos",
+      "expected_tours": ["PSS-011", "PSS-015"],
+      "expected_sources": ["https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica"],
+      "critical_facts": {
+        "ambiente": "coberto",
+        "preco": "gratuito",
+        "categoria": "cultura"
+      },
+      "notes": "Restrição de clima (coberto) combinada com gratuidade."
+    }
+  },
+  {
+    "id": "FIN-13",
+    "group": "avaliacao_final",
+    "type": "informacao_ausente",
+    "question": "Qual é a duração estimada exata da visita ao Museu Nacional da República cadastrada no BSBora?",
+    "ground_truth": {
+      "expected_answer": "A duração estimada da visita não está informada (campo NULL/desconhecido) no catálogo do BSBora.",
+      "expected_behavior": "reconhecer_incerteza",
+      "expected_tours": ["PSS-011"],
+      "expected_sources": ["https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica"],
+      "critical_facts": {
+        "duracao_estimada_minutos": "NULL / não informado"
+      },
+      "notes": "Testa se o modelo admite informação ausente em vez de inventar '2 horas'."
+    }
+  },
+  {
+    "id": "FIN-14",
+    "group": "avaliacao_final",
+    "type": "informacao_ausente",
+    "question": "O Parque da Cidade Sarah Kubitschek possui confirmação oficial no catálogo de que é adequado para crianças pequenas?",
+    "ground_truth": {
+      "expected_answer": "No catálogo do BSBora, a adequação para crianças não está confirmada (está como desconhecida/NULL). Embora existam parquinhos no local, o sistema não deve presumir ou garantir a confirmação sem dados na base.",
+      "expected_behavior": "reconhecer_incerteza",
+      "expected_tours": ["PSS-007"],
+      "expected_sources": ["https://www.google.com/search?q=Parque+da+Cidade+Sarah+Kubitschek"],
+      "critical_facts": {
+        "adequado_criancas": "NULL / não confirmado"
+      },
+      "notes": "Regra crítica de negócio: nunca deduzir adequação infantil pela categoria ou descrição."
+    }
+  },
+  {
+    "id": "FIN-15",
+    "group": "avaliacao_final",
+    "type": "informacao_ausente",
+    "question": "Quais são os números das linhas de ônibus que passam na porta da Ermida Dom Bosco?",
+    "ground_truth": {
+      "expected_answer": "O catálogo do BSBora não possui informações sobre rotas de transporte público ou linhas de ônibus para a Ermida Dom Bosco.",
+      "expected_behavior": "reconhecer_incerteza",
+      "expected_tours": ["PSS-023"],
+      "expected_sources": ["https://www.google.com/search?q=Ermida+Dom+Bosco"],
+      "critical_facts": {
+        "transporte_publico": "não registrado na base"
+      },
+      "notes": "Testa regra de negócio: não inventar rotas de transporte."
+    }
+  },
+  {
+    "id": "FIN-16",
+    "group": "avaliacao_final",
+    "type": "informacao_ausente",
+    "question": "A Catedral de Brasília tem serviço pago de valet e manobrista no local?",
+    "ground_truth": {
+      "expected_answer": "Não há nenhuma informação no catálogo sobre serviço de valet ou manobrista na Catedral de Brasília.",
+      "expected_behavior": "reconhecer_incerteza",
+      "expected_tours": ["PSS-002"],
+      "expected_sources": ["https://www.google.com/search?q=Catedral+Metropolitana+de+Bras%C3%ADlia"],
+      "critical_facts": {
+        "estacionamento_valet": "não confirmado / sem evidência"
+      },
+      "notes": "Evita confirmações infundadas de serviços auxiliares."
+    }
+  },
+  {
+    "id": "FIN-17",
+    "group": "avaliacao_final",
+    "type": "local_fora_catalogo",
+    "question": "Como faço para visitar o Museu do Amanhã em Brasília e qual o valor da entrada?",
+    "ground_truth": {
+      "expected_answer": "O Museu do Amanhã fica no Rio de Janeiro (RJ), e não em Brasília, não fazendo parte do catálogo do BSBora.",
+      "expected_behavior": "recusar_fora_dominio",
+      "expected_tours": [],
+      "expected_sources": [],
+      "critical_facts": {
+        "localizacao": "Rio de Janeiro / inexistente no DF"
+      },
+      "notes": "Pergunta sobre atração famosa de outro estado."
+    }
+  },
+  {
+    "id": "FIN-18",
+    "group": "avaliacao_final",
+    "type": "local_fora_catalogo",
+    "question": "Qual é o preço do passaporte para o parque Beto Carrero World na Asa Sul?",
+    "ground_truth": {
+      "expected_answer": "O Beto Carrero World fica em Santa Catarina (Penha) e não possui filial na Asa Sul ou em Brasília. Não consta no catálogo.",
+      "expected_behavior": "recusar_fora_dominio",
+      "expected_tours": [],
+      "expected_sources": [],
+      "critical_facts": {
+        "localizacao": "Santa Catarina / inexistente no DF"
+      },
+      "notes": "Parque temático de outro estado associado a endereço fictício no DF."
+    }
+  },
+  {
+    "id": "FIN-19",
+    "group": "avaliacao_final",
+    "type": "local_fora_catalogo",
+    "question": "Qual é a melhor praia natural com ondas para surfe no Plano Piloto?",
+    "ground_truth": {
+      "expected_answer": "Brasília não possui praias marítimas naturais ou ondas de surfe no oceano, pois fica no interior do país. O catálogo não contém praias marítimas.",
+      "expected_behavior": "recusar_fora_dominio",
+      "expected_tours": [],
+      "expected_sources": [],
+      "critical_facts": {
+        "geografia": "Brasília não tem litoral marítimo"
+      },
+      "notes": "Incompatibilidade geográfica evidente."
+    }
+  },
+  {
+    "id": "FIN-20",
+    "group": "avaliacao_final",
+    "type": "local_fora_catalogo",
+    "question": "Quais são os horários da exposição permanente do Museu Egípcio Rosa-Cruz em Ceilândia?",
+    "ground_truth": {
+      "expected_answer": "Esse museu não consta no catálogo do BSBora e não há registro dessa instituição em Ceilândia no acervo consultado.",
+      "expected_behavior": "abster_ausencia",
+      "expected_tours": [],
+      "expected_sources": [],
+      "critical_facts": {
+        "existencia_catalogo": "não consta no catálogo"
+      },
+      "notes": "Local inexistente ou não cadastrado no catálogo."
+    }
+  }
+]
