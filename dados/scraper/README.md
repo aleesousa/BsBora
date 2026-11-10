@@ -108,18 +108,18 @@ Se a equipe quiser persistir as sessões diretamente no banco de dados na nuvem:
 Para manter a programação de cinemas sempre atualizada:
 
 ### 1. GitHub Actions (Recomendado — 100% em Nuvem)
-O projeto conta com o workflow [`.github/workflows/atualizar_cinemas.yml`](../../.github/workflows/atualizar_cinemas.yml) que roda **todos os dias às 07:30 (horário de Brasília)** nos servidores do GitHub, sem depender de computador local ligado.
+O projeto conta com o workflow [`.github/workflows/atualizar_cinemas.yml`](../../.github/workflows/atualizar_cinemas.yml) que roda **todos os dias às 07:23 (horário de Brasília)** nos servidores do GitHub, sem depender de computador local ligado.
 * **Segredos necessários:** Cadastre no repositório GitHub (**Settings** → **Secrets and variables** → **Actions**) as chaves `SUPABASE_URL` e `SUPABASE_SERVICE_KEY`.
 * **Disparo manual:** Pode ser acionado a qualquer momento pela aba **Actions** → **Atualizar Cinemas Diariamente** → **Run workflow**.
 
 ### 2. Linux / macOS (Cron Local)
 Adicione ao `crontab -e` caso queira rodar localmente na máquina:
 ```bash
-30 7 * * * cd /caminho/para/BsBora && .venv/bin/python3 -m dados.scraper.ingresso_cinemas >> dados/scraper/scraper.log 2>&1
+23 7 * * * cd /caminho/para/BsBora && .venv/bin/python3 -m dados.scraper.ingresso_cinemas >> dados/scraper/scraper.log 2>&1
 ```
 
 ### 3. Windows (Agendador de Tarefas)
-- Criar tarefa diária às 07:30 executando: `python -m dados.scraper.ingresso_cinemas`
+- Criar tarefa diária às 07:23 executando: `python -m dados.scraper.ingresso_cinemas`
 - Campo "Iniciar em / Start in": caminho absoluto da pasta `BsBora`
 
 ---

@@ -341,19 +341,30 @@ def enviar_supabase(registros: list[dict]) -> None:
             "preco_inteira": r["preco_inteira"],
             "preco_meia_estimado": r["preco_meia_estimado"],
             "publicado": r.get("publicado", True),
+            "coletado_em": r["coletado_em"],
         })
 
     print(f"-> [4/4] Enviando {len(registros_db)} registros para o Supabase...")
-    url = f"{SUPABASE_URL}/rest/v1/sessoes_cinema"
+    url = f"{SUPABASE_URL}/rest/v1/sessoes_cinema?on_conflict=cinema_nome,filme,data,horario,sala"
     headers = {
         "apikey": SUPABASE_SERVICE_KEY,
         "Authorization": f"Bearer {SUPABASE_SERVICE_KEY}",
         "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates",  # Upsert idempotente
+        "Prefer": "resolution=merge-duplicates",  # Upsert idempotente na constraint unica
     }
 
     BATCH = 100
+    hoje = datetime.now().strftime("%Y-%m-%d")
     with httpx.Client(timeout=30) as client:
+        # Remove sessões encerradas (datas anteriores a hoje) para manter o catálogo atual
+        try:
+            del_url = f"{SUPABASE_URL}/rest/v1/sessoes_cinema?data=lt.{hoje}"
+            del_resp = client.delete(del_url, headers=headers)
+            if del_resp.status_code in (200, 204):
+                print(f"   ✓ Limpeza automatica de sessoes passadas (< {hoje}) concluida.")
+        except Exception as e:
+            print(f"   [AVISO] Nao foi possivel remover sessoes passadas: {e}")
+
         for i in range(0, len(registros_db), BATCH):
             lote = registros_db[i : i + BATCH]
             try:
