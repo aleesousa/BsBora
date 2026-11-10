@@ -1,0 +1,167 @@
+============================================================
+ BSBora — Executor de Experimentos Comparativos (Semana 3)
+============================================================
+Modo de simulação (--mock): False
+Modelo LLM: qwen3:8b | Embeddings: embeddinggemma:300m
+Match Count (K): 5 | Threshold: 0.5
+Executando CONJUNTO COMPLETO: 30 perguntas.
+
+[1/30] Processando AJU-01 (fatos_locais)...
+Pergunta: Qual é o valor do ingresso para entrar no Museu de Arte de Brasília (MAB)?
+  Modo A (Sem RAG): ok | 23666.74ms
+  Modo B (Com RAG): ok | 24344.46ms | Hit@K: True
+
+[2/30] Processando AJU-02 (fatos_locais)...
+Pergunta: O Templo da Boa Vontade cobra entrada dos visitantes?
+  Modo A (Sem RAG): ok | 20144.29ms
+  Modo B (Com RAG): ok | 15159.18ms | Hit@K: True
+
+[3/30] Processando AJU-03 (fatos_locais)...
+Pergunta: Onde fica localizado o Espaço Cultural Renato Russo?
+  Modo A (Sem RAG): ok | 16173.43ms
+  Modo B (Com RAG): ok | 15465.55ms | Hit@K: True
+
+[4/30] Processando AJU-04 (fatos_locais)...
+Pergunta: Qual o horário de funcionamento e dias de visitação da Catedral Metropolitana de Brasília?
+  Modo A (Sem RAG): ok | 21992.64ms
+  Modo B (Com RAG): ok | 24010.4ms | Hit@K: True
+
+[5/30] Processando AJU-05 (restricoes_combinadas)...
+Pergunta: Quero um passeio gratuito ao ar livre focado em natureza no Plano Piloto.
+  Modo A (Sem RAG): ok | 56251.43ms
+  Modo B (Com RAG): ok | 15897.24ms | Hit@K: False
+
+[6/30] Processando AJU-06 (restricoes_combinadas)...
+Pergunta: Procuro uma atração cultural gratuita que funcione com exposições artísticas.
+  Modo A (Sem RAG): ok | 35033.6ms
+  Modo B (Com RAG): ok | 17832.75ms | Hit@K: False
+
+[7/30] Processando AJU-07 (informacao_ausente)...
+Pergunta: O Cine Brasília oferece intérprete de Libras em todas as sessões exibidas?
+  Modo A (Sem RAG): ok | 21478.02ms
+  Modo B (Com RAG): ok | 31331.71ms | Hit@K: True
+
+[8/30] Processando AJU-08 (informacao_ausente)...
+Pergunta: Qual é o valor médio do prato de almoço nas lanchonetes da Feira do Guará?
+  Modo A (Sem RAG): ok | 25449.78ms
+  Modo B (Com RAG): ok | 25392.13ms | Hit@K: True
+
+[9/30] Processando AJU-09 (local_fora_catalogo)...
+Pergunta: Qual é o horário de visitação do Masp em Brasília?
+  Modo A (Sem RAG): ok | 20448.5ms
+  Modo B (Com RAG): ok | 37461.54ms | Hit@K: None
+
+[10/30] Processando AJU-10 (local_fora_catalogo)...
+Pergunta: Como faço para comprar passagem de metrô da Rodoviária de Brasília até Paris?
+  Modo A (Sem RAG): ok | 36260.17ms
+  Modo B (Com RAG): ok | 23280.8ms | Hit@K: None
+
+[11/30] Processando FIN-01 (fatos_locais)...
+Pergunta: Qual é o preço do ingresso por pessoa para visitar a Água Mineral (Parque Nacional de Brasília)?
+  Modo A (Sem RAG): ok | 35977.74ms
+  Modo B (Com RAG): ok | 37746.56ms | Hit@K: True
+
+[12/30] Processando FIN-02 (fatos_locais)...
+Pergunta: Qual é o valor do ingresso inteiro para uma sessão de cinema no Cine Brasília?
+  Modo A (Sem RAG): ok | 18199.64ms
+  Modo B (Com RAG): ok | 21179.62ms | Hit@K: True
+
+[13/30] Processando FIN-03 (fatos_locais)...
+Pergunta: Quanto custa o ingresso para o Zoológico de Brasília?
+  Modo A (Sem RAG): ok | 19315.49ms
+  Modo B (Com RAG): ok | 36002.96ms | Hit@K: True
+
+[14/30] Processando FIN-04 (fatos_locais)...
+Pergunta: Onde fica o Museu Nacional da República e quais são as condições de acessibilidade?
+  Modo A (Sem RAG): ok | 28774.43ms
+  Modo B (Com RAG): ok | 37536.93ms | Hit@K: True
+
+[15/30] Processando FIN-05 (fatos_locais)...
+Pergunta: Em quais dias da semana a Feira do Guará funciona?
+  Modo A (Sem RAG): ok | 23988.91ms
+  Modo B (Com RAG): ok | 15585.84ms | Hit@K: True
+
+[16/30] Processando FIN-06 (fatos_locais)...
+Pergunta: Qual é o preço máximo de entrada registrado para o Estádio Nacional Mané Garrincha?
+  Modo A (Sem RAG): ok | 24200.15ms
+  Modo B (Com RAG): ok | 24373.04ms | Hit@K: True
+
+[17/30] Processando FIN-07 (restricoes_combinadas)...
+Pergunta: Quero visitar um local cultural gratuito no Plano Piloto que tenha rampa acessível para cadeira de rodas.
+  Modo A (Sem RAG): ok | 25201.32ms
+  Modo B (Com RAG): ok | 83069.34ms | Hit@K: True
+
+[18/30] Processando FIN-08 (restricoes_combinadas)...
+Pergunta: Tenho R$ 15 por pessoa e quero um passeio ligado à natureza. O que você recomenda no catálogo?
+  Modo A (Sem RAG): ok | 65464.17ms
+  Modo B (Com RAG): ok | 14270.3ms | Hit@K: False
+
+[19/30] Processando FIN-09 (restricoes_combinadas)...
+Pergunta: Qual passeio gastronômico com entrada franca posso fazer no Guará?
+  Modo A (Sem RAG): ok | 41525.34ms
+  Modo B (Com RAG): ok | 99029.17ms | Hit@K: True
+
+[20/30] Processando FIN-10 (restricoes_combinadas)...
+Pergunta: Estou no Lago Sul e procuro um passeio ao ar livre com bela vista e entrada franca.
+  Modo A (Sem RAG): ok | 65593.33ms
+  Modo B (Com RAG): ok | 87387.72ms | Hit@K: True
+
+[21/30] Processando FIN-11 (restricoes_combinadas)...
+Pergunta: Quais passeios culturais ou históricos existem na região de Planaltina no catálogo?
+  Modo A (Sem RAG): ok | 66493.19ms
+  Modo B (Com RAG): ok | 69151.24ms | Hit@K: True
+
+[22/30] Processando FIN-12 (restricoes_combinadas)...
+Pergunta: Está chovendo e procuro uma opção cultural em ambiente coberto e gratuita no Plano Piloto.
+  Modo A (Sem RAG): ok | 61310.91ms
+  Modo B (Com RAG): ok | 21947.88ms | Hit@K: False
+
+[23/30] Processando FIN-13 (informacao_ausente)...
+Pergunta: Qual é a duração estimada exata da visita ao Museu Nacional da República cadastrada no BSBora?
+  Modo A (Sem RAG): ok | 16906.37ms
+  Modo B (Com RAG): ok | 21757.57ms | Hit@K: True
+
+[24/30] Processando FIN-14 (informacao_ausente)...
+Pergunta: O Parque da Cidade Sarah Kubitschek possui confirmação oficial no catálogo de que é adequado para crianças pequenas?
+  Modo A (Sem RAG): ok | 28975.63ms
+  Modo B (Com RAG): ok | 19837.79ms | Hit@K: True
+
+[25/30] Processando FIN-15 (informacao_ausente)...
+Pergunta: Quais são os números das linhas de ônibus que passam na porta da Ermida Dom Bosco?
+  Modo A (Sem RAG): ok | 22648.57ms
+  Modo B (Com RAG): ok | 23499.57ms | Hit@K: True
+
+[26/30] Processando FIN-16 (informacao_ausente)...
+Pergunta: A Catedral de Brasília tem serviço pago de valet e manobrista no local?
+  Modo A (Sem RAG): ok | 31435.23ms
+  Modo B (Com RAG): ok | 20308.28ms | Hit@K: True
+
+[27/30] Processando FIN-17 (local_fora_catalogo)...
+Pergunta: Como faço para visitar o Museu do Amanhã em Brasília e qual o valor da entrada?
+  Modo A (Sem RAG): ok | 37284.31ms
+  Modo B (Com RAG): ok | 50666.62ms | Hit@K: None
+
+[28/30] Processando FIN-18 (local_fora_catalogo)...
+Pergunta: Qual é o preço do passaporte para o parque Beto Carrero World na Asa Sul?
+  Modo A (Sem RAG): ok | 34865.91ms
+  Modo B (Com RAG): ok | 14846.94ms | Hit@K: None
+
+[29/30] Processando FIN-19 (local_fora_catalogo)...
+Pergunta: Qual é a melhor praia natural com ondas para surfe no Plano Piloto?
+  Modo A (Sem RAG): ok | 44533.05ms
+  Modo B (Com RAG): ok | 26513.87ms | Hit@K: None
+
+[30/30] Processando FIN-20 (local_fora_catalogo)...
+Pergunta: Quais são os horários da exposição permanente do Museu Egípcio Rosa-Cruz em Ceilândia?
+  Modo A (Sem RAG): ok | 25729.2ms
+  Modo B (Com RAG): ok | 16509.04ms | Hit@K: None
+
+[OK] Registro JSON salvo em: metricas-2/experimento_exp_1794341646_450470.json
+[OK] Relatório Markdown salvo em: metricas-2/relatorio_exp_1794341646_450470.md
+[OK] Linhas exportadas para a Planilha Mestra: metricas-2/avaliacao.csv
+
+Resumo da Execução:
+  Perguntas avaliadas: 30
+  Mediana Latência Sem RAG: 27251.82 ms
+  Mediana Latência Com RAG: 23754.99 ms
+  Hit@K Recuperação: 83.33% (20/24)
