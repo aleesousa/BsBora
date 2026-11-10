@@ -14,6 +14,8 @@ O modelo conversa, esclarece preferências e propõe as etapas. O backend confer
 
 Informação ausente não bloqueia a conversa: o modelo pode explicar os dados de um passeio mesmo que preço ou adequação infantil não estejam preenchidos. Com crianças no perfil, apenas opções com `adequado_criancas=true` podem entrar no roteiro. O backend envia ao modelo os códigos permitidos e valida as etapas; os demais locais continuam disponíveis para perguntas, com as limitações informadas. A resposta de catálogo vazio é usada somente quando não há registros publicados.
 
+Consultas informativas retornam `place_references` com até três locais distintos, na ordem de relevância da recuperação, de qualquer categoria habilitada. As referências incluem descrição, região, endereço, funcionamento, maior preço cadastrado por pessoa e fonte, preenchidos pelo servidor; campos desconhecidos continuam nulos. Sessões diferentes do mesmo cinema contam como um local. Em catálogos mistos, pedidos genéricos de preço ou data não incluem cinema sem assunto ou termos correspondentes. O campo `cinema_references` continua disponível para compatibilidade, mas a interface prioriza os locais para evitar repetição.
+
 ## Executar
 
 Requer Python 3.11+ e [Ollama](https://ollama.com). Na raiz do repositório:

@@ -2,6 +2,7 @@ import { CATEGORIES, REGIONS, TRANSPORTS, DEFAULT_PROFILE, money, dateKey, forma
 import config from './config.mjs?v=20261105-catalogo-completo-1';
 import { loadCatalog, loadPlannedTrips } from './catalog.mjs?v=20261105-vibe-sample-2';
 import { renderCinemaReferences } from './cinema-references.mjs';
+import { renderPlaceReferences } from './place-references.mjs';
 import { formatResponseTiming } from './observability.mjs';
 import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261110-auto-planning-1';
 import { stageAssistantPlan } from './chat-planning.mjs';
@@ -402,10 +403,11 @@ function autoPlan() {
   persist(); renderAll(); navigate('meu-mes');
   toast(`${added.length} ${added.length === 1 ? 'rolê sugerido' : 'rolês sugeridos'} para seu mês, dentro do orçamento. Você pode remover qualquer um.`);
 }
-function messageElement(text, user = false, references = [], observability = null) {
+function messageElement(text, user = false, references = [], observability = null, placeReferences = []) {
   const element = document.createElement('div'); element.className = `chat-message${user ? ' user' : ''}`;
   element.textContent = text;
-  renderCinemaReferences(element, references);
+  if (placeReferences.length) renderPlaceReferences(element, placeReferences);
+  else renderCinemaReferences(element, references);
   const timing = !user && formatResponseTiming(observability);
   if (timing) {
     const footer = document.createElement('small');
@@ -464,7 +466,7 @@ function initializeConversation() {
   const messages = conversation.messages.length ? conversation.messages : [{ content: usesLocalAssistant
     ? 'Oi! Me conte que passeio você quer fazer no DF. Para marcar, diga o passeio e a data aqui no chat: eu preparo o roteiro e adiciono à sua agenda, se os horários e o orçamento permitirem. O transporte usa estimativas simuladas.'
     : 'Oi! Bora aproveitar o DF? Me diga se você quer natureza, cultura, gastronomia ou um passeio que custe pouco. Vou buscar opções no catálogo, usando seu grupo e seu saldo. O transporte é simulado.' }];
-  $('#chat-messages').replaceChildren(...messages.map(message => messageElement(message.content, message.role === 'user', message.references, message.observability)));
+  $('#chat-messages').replaceChildren(...messages.map(message => messageElement(message.content, message.role === 'user', message.references, message.observability, message.placeReferences)));
   if (pendingReplies.has(conversation.id)) $('#chat-messages').append(messageElement('Consultando o catálogo e preparando a resposta no modelo local…'));
   renderConversationHistory(); updateChatControls();
   $('#chat-messages').scrollTop = $('#chat-messages').scrollHeight;
@@ -515,8 +517,9 @@ async function assistantReply(message) {
         }
       }
       userMessage.context = true;
-      conversationStore.append(conversation, { role: 'assistant', content: formatAssistantResponse({ ...result, cinema_references: [] }),
+      conversationStore.append(conversation, { role: 'assistant', content: formatAssistantResponse({ ...result, cinema_references: [], place_references: [] }),
         context: true, contextContent: formatAssistantResponse(result), references: result.cinema_references,
+        placeReferences: result.place_references,
         observability: result.observability,
         itineraryText: result.itinerary.length ? formatAssistantResponse(result) : undefined });
     } catch (error) {

@@ -1,6 +1,7 @@
 // Contrato do chat local. Não envia nome, favoritos ou catálogo fornecido pelo navegador.
 import { dateKey, summarize, money, formatDate } from './model.mjs';
 import { normalizeObservability } from './observability.mjs';
+import { validPlaceReference, placePrice } from './place-references.mjs';
 
 export function resolveAssistantEndpoint(endpoint, location = globalThis.location) {
   // O servidor estático local não possui rotas de API. Usa o FastAPI já iniciado.
@@ -60,6 +61,8 @@ export async function requestAssistant(endpoint, body, fetcher = fetch) {
       }))) throw new Error('O assistente retornou datas inválidas. Tente novamente.');
   if (result.catalog_source !== body.catalog_source || typeof result.message !== 'string'
       || (result.schedule_requested !== undefined && typeof result.schedule_requested !== 'boolean')
+      || (result.place_references !== undefined && (!Array.isArray(result.place_references)
+        || result.place_references.length > 3 || !result.place_references.every(validPlaceReference)))
       || (result.required_context_month !== undefined && result.required_context_month !== null
         && (typeof result.required_context_month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(result.required_context_month)))
       || (result.cinema_references !== undefined && (!Array.isArray(result.cinema_references)
@@ -83,7 +86,12 @@ export function formatAssistantResponse(result) {
   const periods = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
   const writtenDate = date => formatDate(date, { day: 'numeric', month: 'long', year: 'numeric' });
   const parts = [result.message];
-  if (result.cinema_references?.length) parts.push('Sessões consultadas', ...result.cinema_references.map(reference => [
+  if (result.place_references?.length) parts.push('Locais encontrados', ...result.place_references.map(reference => [
+    reference.nome, reference.descricao, reference.cinema_nome || reference.regiao_administrativa,
+    reference.endereco || 'Endereço não informado.', reference.horarios || 'Funcionamento não informado.',
+    placePrice(reference), reference.regras_preco, `Fonte: ${reference.fonte_url}`,
+  ].filter(Boolean).join('\n')));
+  else if (result.cinema_references?.length) parts.push('Sessões consultadas', ...result.cinema_references.map(reference => [
     reference.nome, reference.horarios,
     reference.preco_inteira_centavos === null ? 'Inteira: preço não informado.' : `Inteira por pessoa: ${money(reference.preco_inteira_centavos)}`,
     reference.regras_preco, `Fonte: ${reference.fonte_url}`,

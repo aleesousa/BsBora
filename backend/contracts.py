@@ -141,6 +141,21 @@ class CinemaReference(Contract):
     verificado_em: date
 
 
+class PlaceReference(Contract):
+    codigo: str
+    nome: str
+    descricao: str
+    categoria: str
+    regiao_administrativa: str
+    endereco: str | None
+    horarios: str | None
+    preco_maximo_centavos: Annotated[int, Field(ge=0)] | None
+    regras_preco: str | None
+    fonte_url: str
+    verificado_em: date
+    cinema_nome: str | None = None
+
+
 class ChatObservability(Contract):
     request_id: str
     total_elapsed_ms: Annotated[float, Field(ge=0, allow_inf_nan=False)]
@@ -154,6 +169,7 @@ class ChatResponse(Contract):
     calendar_dates: list[date] = Field(default_factory=list, max_length=93)
     total_entradas_centavos: int = 0
     cinema_references: list[CinemaReference] = Field(default_factory=list, max_length=10)
+    place_references: list[PlaceReference] = Field(default_factory=list, max_length=3)
     warnings: list[str] = Field(default_factory=list)
     catalog_source: Literal["supabase", "demo"]
     schedule_requested: bool = False

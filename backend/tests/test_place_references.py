@@ -1,0 +1,83 @@
+import json
+from dataclasses import replace
+from datetime import timedelta
+from uuid import UUID
+
+import httpx
+import pytest
+
+from backend.assistant import validate_itinerary
+from backend.cinema import CinemaSession
+from backend.contracts import ChatRequest, Draft, SearchRequest, Tour
+from backend.retrieval import search
+from backend.tests.test_assistant import BODY, SETTINGS, TOUR, client_for, retrieval_payload
+from backend.tests.test_cinema import ROW, pages, run
+
+
+@pytest.mark.parametrize('count', [1, 2, 3, 5])
+def test_consulta_informativa_exibe_ate_tres_locais_reais_em_ordem_de_relevancia(count, monkeypatch):
+    monkeypatch.setattr('backend.tests.test_assistant.SETTINGS', replace(SETTINGS, retrieval_match_count=6))
+    tours = [{**TOUR, 'codigo': f'LOCAL-{i}', 'nome': f'Museu {i}'} for i in range(count)]
+    captured = []
+    with client_for(tours=tours, draft={'message': 'Veja os locais culturais encontrados.', 'itinerary': []},
+                    capture=captured) as client:
+        response = client.post('/api/chat', json={**BODY, 'message': 'Locais parecidos com um museu de arte'})
+    assert response.status_code == 200, response.text
+    result = response.json()
+    references = result['place_references']
+    assert [ref['codigo'] for ref in references] == [tour['codigo'] for tour in tours[:3]]
+    assert references[0]['descricao'] == TOUR['descricao']
+    assert references[0]['fonte_url'] == TOUR['fonte_url']
+    assert references[0]['preco_maximo_centavos'] == 1500
+    assert result['cinema_references'] == []
+    context = json.loads(captured[0]['messages'][0]['content'].split('\n')[-1])
+    assert [row['codigo'] for row in context['catalogo']] == [ref['codigo'] for ref in references]
+    assert len(context['evidencias_busca']) == min(count, 3)
+
+
+def test_dados_ausentes_nao_impedem_exibir_local_nem_viram_gratuidade():
+    tour = Tour.model_validate({**TOUR, 'preco_maximo': None, 'adequado_criancas': None})
+    result = validate_itinerary(Draft(message='Local consultado.', itinerary=[]), [tour], ChatRequest.model_validate(BODY))
+    reference = result.place_references[0]
+    assert reference.preco_maximo_centavos is None
+    assert reference.horarios is None
+    assert reference.endereco is None
+
+
+def test_varios_horarios_e_filmes_do_mesmo_cinema_contam_como_um_local():
+    rows = [ROW, {**ROW, 'id': str(UUID(int=2)), 'filme': 'Outro filme'},
+            {**ROW, 'id': str(UUID(int=3)), 'data': (CinemaSession.model_validate(ROW).data + timedelta(days=1)).isoformat()},
+            {**ROW, 'id': str(UUID(int=4)), 'cinema_nome': 'Outro cinema'}]
+    tours = [CinemaSession.model_validate(row).as_tour() for row in rows]
+    result = validate_itinerary(Draft(message='Cinemas consultados.', itinerary=[]), tours, ChatRequest.model_validate(BODY))
+    assert [ref.cinema_nome for ref in result.place_references] == ['Cine Brasília', 'Outro cinema']
+    assert len(result.cinema_references) == 2
+
+
+def test_fontes_repetidas_do_mesmo_local_nao_duplicam_referencia():
+    tours = [Tour.model_validate(TOUR), Tour.model_validate({**TOUR, 'codigo': 'OUTRA-FONTE'}),
+             Tour.model_validate({**TOUR, 'codigo': 'OUTRO', 'nome': 'Outro museu'})]
+    result = validate_itinerary(Draft(message='Locais.', itinerary=[]), tours, ChatRequest.model_validate(BODY))
+    assert [ref.codigo for ref in result.place_references] == [TOUR['codigo'], 'OUTRO']
+
+
+@pytest.mark.parametrize('message,cinema_count', [
+    ('Quero gastar pouco', 0), ('Quais passeios são gratuitos?', 0), ('Quero natureza', 0),
+    ('Quero cultura', 0), ('Quero cinema barato', 1), ('Quero ver comédia', 1),
+    ('E o preço?', 1),
+])
+def test_catalogo_misto_nao_insere_cinema_sem_relacao_com_pedido(message, cinema_count):
+    settings = replace(SETTINGS, catalog_tables=('passeios', 'sessoes_cinema'))
+    def handle(request):
+        if request.url.path == '/rest/v1/sessoes_cinema':
+            return pages([ROW])(request)
+        if request.url.path == '/api/tags':
+            return httpx.Response(200, json={'models': [{'name': 'embeddinggemma:300m', 'digest': 'a' * 64}]})
+        if request.url.path == '/api/embed':
+            return httpx.Response(200, json={'embeddings': [[1.0] + [0.0] * 767]})
+        assert request.url.path == '/rest/v1/rpc/buscar_passeios'
+        return httpx.Response(200, json=retrieval_payload([TOUR]))
+    request = SearchRequest(message=message, history=[{'role': 'user', 'content': 'Quero cinema'}])
+    result = run(handle, lambda client: search(request, settings, client))
+    assert sum(match.catalog_table == 'sessoes_cinema' for match in result.matches) == cinema_count
+    assert result.matches[0].codigo == TOUR['codigo']
