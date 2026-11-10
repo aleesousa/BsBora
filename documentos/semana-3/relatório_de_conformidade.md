@@ -30,15 +30,7 @@
 - **Causa Provável:** O modelo `qwen3:8b` rodando localmente em hardware sem GPU dedicada ou sem otimização.
 - **Ação Corretiva:** Aceito como Dívida Técnica temporária para a Semana 3 (foco na precisão), mas deve ser resolvido com Streaming de texto ou modelo menor na Semana 7.
 
-### 🔴 Gap 3: [Título do próximo problema que você vai me mandar]
-- **Requisito:** *[Ex: RF47, RF48, etc.]*
-- **Comportamento Observado:** *[A resposta do modelo que você me enviar]*
-- **Causa Provável:** *[A ser analisado]*
-- **Ação Corretiva:** *[O que a equipe deve fazer]*
 
-### 🔴 Gap 4: [Título do próximo problema]
-- **Requisito:** ...
-- **Comportamento Observado:** ...
 
 ---
 
