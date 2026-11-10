@@ -18,21 +18,20 @@
 
 ## 2. Gaps Identificados (O que não está conforme os Requisitos)
 
-### 🔴 Gap 1: Regra de Transporte Público no Feriado (RF54)
-- **Requisito:** RF54 — O sistema deve retornar custo de transporte R$ 0 quando o deslocamento ocorrer em domingo ou feriado e o meio escolhido for transporte público (ônibus/metrô).
-- **Comportamento Observado:** A LLM com RAG não está aplicando a regra de gratuidade no feriado/domingo.
-- **Causa Provável:** A regra não está no prompt do sistema, ou o backend não está aplicando a regra determinística antes de enviar o contexto para a IA.
-- **Ação Corretiva:** *[Inserir prints ou exemplos das respostas aqui]*
+### 🔴 Gap 1: Ausência da Regra de Transporte Público no Feriado (RF54)
+- **Requisito:** RF54 — O sistema deve retornar custo de transporte R$ 0 quando o deslocamento ocorrer em domingo ou feriado e o meio escolhido for transporte público.
+- **Comportamento Observado:** Durante os testes, ao perguntar sobre o custo do transporte no feriado, a LLM não aplicou a regra de gratuidade. Ela retornou uma resposta genérica e perguntou a data ao usuário, demonstrando que não leu a regra de negócio determinística.
+- **Causa Provável:** A regra determinística não está sendo injetada no contexto do prompt ou a validação está falhando no backend (FastAPI) antes de chamar o Qwen.
+- **Ação Corretiva:** A equipe de engenharia deve garantir que o backend aplique a regra de R$ 0 antes de enviar o contexto para a IA, ou incluir a regra no prompt do sistema.
 
 ### 🔴 Gap 2: Latência e Desempenho (RNF07)
 - **Requisito:** RNF07 — O sistema deve apresentar tempo de resposta de até 5 segundos para gerar recomendações em condições normais de uso.
 - **Comportamento Observado:** O tempo médio de resposta está em torno de 27 segundos (mediana de 27,2s).
-- **Causa Provável:** O modelo `qwen3:8b` rodando localmente em hardware sem GPU dedicada ou sem otimização.
-- **Ação Corretiva:** Aceito como Dívida Técnica temporária para a Semana 3 (foco na precisão), mas deve ser resolvido com Streaming de texto ou modelo menor na Semana 7.
-
+- **Causa Provável:** O modelo `qwen3:8b` rodando localmente em hardware sem GPU dedicada ou sem otimização de quantização.
+- **Ação Corretiva:** Aceito como Dívida Técnica temporária para a Semana 3 (foco na precisão), mas deve ser resolvido na Semana 7 (com Streaming de texto, redução do modelo ou uso de APIs em nuvem como Groq).
 
 
 ---
 
 ## 3. Conclusão da Auditoria
-O sistema com RAG provou ser **superior e necessário** para o projeto. Os gaps encontrados são de natureza técnica (ajuste de prompt e tempo de processamento) e não comprometem a arquitetura geral, mas devem ser documentados como pendências.
+O sistema com RAG provou ser **superior e necessário** para o projeto. Os gaps encontrados são de natureza técnica (ajuste de prompt e tempo de processamento) e não comprometem a arquitetura geral, mas devem ser documentados como pendências a serem resolvidas pela equipe técnica (Alexandre e Breno) na Semana 3.
