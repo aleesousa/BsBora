@@ -1,47 +1,24 @@
-# Relatório Arquitetural: Comparação LLM sem RAG × LLM com RAG
+## 3. Resultados Observados (Piloto Real)
 
-- **Data:** 13 de novembro de 2026
-- **Responsável:** Larissa 
-- **Contexto:** Entrega da Semana 3 do Challenge 2 (Residência em IA).
+*(Nota da Arquiteta: Dados extraídos do relatório do piloto executado pelo MLOps em 10/11/2026).*
 
-## 1. Objetivo do Experimento
-
-Este relatório tem como objetivo avaliar e documentar a decisão arquitetural sobre o uso do mecanismo RAG (Retrieval-Augmented Generation) no BSBora. O experimento compara o desempenho do modelo de linguagem (`qwen3:8b`) operando de duas formas:
-
-*   **Modo SEM RAG:** O modelo responde apenas com seu conhecimento prévio, sem acesso ao catálogo do BSBora.
-*   **Modo COM RAG:** O modelo responde baseando-se estritamente nos passeios recuperados do banco de dados (Supabase/pgvector).
-
-## 2. Metodologia e Protocolo de Avaliação
-
-Para garantir uma comparação justa e isenta, adotamos o seguinte protocolo:
-
-*   **Conjunto de Testes:** 20 perguntas divididas em categorias (fatos, restrições, informações ausentes e perguntas fora do domínio).
-*   **Avaliação Cega:** As respostas foram avaliadas sem que os juízes (Eduarda e Isabela) soubessem qual modo gerou qual resposta.
-*   **Métricas Quantitativas:** Similaridade de Cosseno e ROUGE (para medir a proximidade com o gabarito).
-*   **Métricas Qualitativas:** Taxa de Alucinação (invenção de dados), Acerto Factual e Citação de Fontes.
-
-## 3. Resultados Observados
-
-*(Nota da Arquiteta: Os dados abaixo serão preenchidos com os resultados do script da Eduarda e da planilha de avaliação).*
-
-*   **Média de Similaridade de Cosseno:** [Preencher] (SEM RAG) vs. [Preencher] (COM RAG)
-*   **Média ROUGE:** [Preencher] (SEM RAG) vs. [Preencher] (COM RAG)
-*   **Acerto do Local:** [Preencher] (SEM RAG) vs. [Preencher] (COM RAG)
-*   **Taxa de Alucinação (Preços/Horários):** [Preencher] (SEM RAG) vs. [Preencher] (COM RAG)
-*   **Citação de Fontes:** [Preencher] (SEM RAG) vs. [Preencher] (COM RAG)
-*   **Tempo Médio de Resposta:** [Preencher] (SEM RAG) vs. [Preencher] (COM RAG)
+*   **Recuperação de Documentos (Hit@3):** 100% de acerto nos casos testados.
+*   **Qualidade da Resposta:** O modo SEM RAG demonstrou alta taxa de alucinação (ex: inventou URL do MAB e inferiu gratuidade incorreta). O modo COM RAG ancorou as respostas no catálogo, zerando alucinações nos casos testados.
+*   **Tempo Médio de Resposta (Latência):** 
+    *   SEM RAG: ~21,8 segundos.
+    *   COM RAG: ~27,2 segundos.
 
 ## 4. Análise de Trade-off (Arquitetura)
 
-*(Nota da Arquiteta: Aqui vou analisar o equilíbrio entre precisão e tempo de resposta).*
+O modo COM RAG provou-se **tecnicamente superior** em precisão e segurança de dados (evitando alucinações de preços e fontes falsas). No entanto, a latência observada (média de 27 segundos) **viola o RNF07** (tempo de resposta aceitável de até 5 segundos).
 
-Observou-se que o uso do RAG [aumentou/diminuiu] consideravelmente a precisão e [reduziu/aumentou] as alucinações. No entanto, o tempo de resposta do modo COM RAG foi de [X segundos]. Considerando o RNF07 (tempo de resposta de até 5 segundos), avaliamos que [a latência está aceitável / precisamos otimizar o banco vetorial].
+**Riscos e Mitigações:**
+*   **O Gargalo:** O tempo de geração do modelo `qwen3:8b` local (Ollama) rodando em hardware de estudante é o principal ofensor da latência.
+*   **Mitigação 1 (Curto Prazo):** Implementar streaming de texto no frontend (o usuário começa a ler a resposta enquanto a IA ainda está gerando).
+*   **Mitigação 2 (Médio Prazo):** Migrar a geração para uma API em nuvem (Groq, OpenAI) ou utilizar um modelo menor (ex: `qwen:1.8b` ou `llama3:8b-instruct-q4`).
 
 ## 5. Decisão Arquitetural Final
 
-Com base nos dados coletados e no alinhamento com o objetivo do projeto (garantir informações seguras e evitar endividamento do usuário), declaramos o uso do RAG como **[APROVADO / APROVADO COM RESSALVAS / REPROVADO]** para a versão MVP do BSBora.
+Declaramos o uso do RAG como **[APROVADO COM RESSALVAS]** para a versão MVP.
 
-**Justificativa:** A arquitetura com RAG garante que a IA não invente preços de ingressos ou locais fechados, mantendo a rastreabilidade das fontes exigida pelos mentores.
-
----
-**Assinatura:** Larissa (Arquiteta de Software)
+**Justificativa:** A precisão factual e a segurança contra alucinações superam o custo de latência no contexto de planejamento de lazer (onde o usuário pode esperar alguns segundos a mais por uma recomendação segura). Contudo, a arquitetura de infraestrutura deve ser revista para otimizar o tempo de resposta antes da entrega final do produto.
