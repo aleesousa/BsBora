@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createConversationStore, conversationStorageKey, conversationTitle, conversationContext } from '../dist/conversations.mjs';
+import { createConversationStore, conversationStorageKey, conversationTitle, conversationContext, conversationItinerary } from '../dist/conversations.mjs';
 
 const config = { catalogSource: 'supabase', supabaseUrl: 'https://example.supabase.co', catalogTables: ['passeios', 'sessoes_cinema'], assistantMode: 'local' };
 const memory = () => {
@@ -38,6 +38,66 @@ test('uma resposta atrasada é salva na conversa original', () => {
   const restored = createConversationStore(config, { storage });
   restored.select(first.id);
   assert.equal(restored.active.messages.at(-1).content, 'Resposta atrasada');
+});
+
+test('excluir a conversa ativa preserva as outras e mantém a exclusão após recarregar', () => {
+  const storage = memory(), store = createConversationStore(config, { storage });
+  const first = store.active;
+  store.append(first, { role: 'user', content: 'Quero natureza' });
+  const second = store.create();
+  store.append(second, { role: 'user', content: 'Quero cinema' });
+  assert.equal(store.remove(second.id), true);
+  assert.equal(store.active.id, first.id);
+  assert.equal(store.conversations.length, 1);
+  const restored = createConversationStore(config, { storage });
+  assert.equal(restored.active.id, first.id);
+  assert.equal(restored.select(second.id), false);
+  assert.equal(restored.active.messages[0].content, 'Quero natureza');
+  assert.equal(restored.remove('inexistente'), false);
+});
+
+test('excluir a última conversa cria uma vazia e ignora respostas tardias da conversa excluída', () => {
+  const storage = memory(), store = createConversationStore(config, { storage });
+  const deleted = store.active;
+  store.append(deleted, { role: 'user', content: 'Gere um roteiro' });
+  store.remove(deleted.id);
+  assert.notEqual(store.active.id, deleted.id);
+  assert.deepEqual(store.active.messages, []);
+  assert.equal(store.append(deleted, { role: 'assistant', content: 'Resposta tardia', itineraryText: 'Roteiro removido' }), null);
+  const restored = createConversationStore(config, { storage });
+  assert.equal(restored.conversations.length, 1);
+  assert.deepEqual(restored.active.messages, []);
+  assert.equal(restored.select(deleted.id), false);
+});
+
+test('excluir outra conversa mantém a conversa atual', () => {
+  const store = createConversationStore(config, { storage: memory() });
+  const first = store.active;
+  store.append(first, { role: 'user', content: 'Primeira conversa' });
+  const current = store.create();
+  store.remove(first.id);
+  assert.equal(store.active.id, current.id);
+});
+
+test('download usa o último roteiro pronto da conversa e continua disponível após recarregar', () => {
+  const storage = memory(), store = createConversationStore(config, { storage });
+  const first = store.active;
+  assert.equal(conversationItinerary(first), '');
+  store.append(first, { role: 'user', content: 'Quero um roteiro', itineraryText: 'Não é roteiro gerado' });
+  assert.equal(conversationItinerary(first), '');
+  store.append(first, { role: 'assistant', content: 'Escolha uma data.' });
+  assert.equal(conversationItinerary(first), '');
+  const itinerary = 'Seu roteiro sugerido\n14 de novembro de 2026 · Tarde\nParque\nTotal de entradas: R$ 0,00\nTransporte não incluído.';
+  store.append(first, { role: 'assistant', content: 'Roteiro pronto', itineraryText: itinerary });
+  store.append(first, { role: 'assistant', content: 'Resposta sem roteiro' });
+  assert.equal(conversationItinerary(first), itinerary);
+  assert.equal(conversationItinerary(createConversationStore(config, { storage }).active), itinerary);
+  const second = store.create();
+  assert.equal(conversationItinerary(second), '');
+  store.select(first.id);
+  store.append(first, { role: 'assistant', content: 'Roteiro atualizado', itineraryText: 'Novo roteiro' });
+  assert.equal(conversationItinerary(first), 'Novo roteiro');
+  assert.deepEqual(conversationContext(first), []);
 });
 
 test('não duplica conversas vazias e não envia falhas nem saudações como contexto', () => {
