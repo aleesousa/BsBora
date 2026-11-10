@@ -247,6 +247,7 @@ main[data-view="chat"] .page-footer { display: none; }
 .chat-thread { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
 .chat-screen .chat-messages { flex: 1; min-height: 0; max-height: none; margin: 0; padding: 24px; border: 0; border-radius: 0; overscroll-behavior: contain; }
 .chat-screen .chat-message { max-width: min(90%, 900px); font-size: 14px; flex-shrink: 0; }
+.chat-response-timing { display: block; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.6; white-space: normal; }
 .chat-composer { flex-shrink: 0; padding: 12px 24px 20px; border-top: 1px solid var(--line); }
 .chat-screen .quick-prompts { gap: 8px; margin: 0 0 12px; }
 .chat-screen .quick-prompts button { min-height: 36px; font-size: 11px; }

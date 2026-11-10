@@ -1,5 +1,6 @@
 // Contrato do chat local. Não envia nome, favoritos ou catálogo fornecido pelo navegador.
 import { dateKey, summarize, money, formatDate } from './model.mjs';
+import { normalizeObservability } from './observability.mjs';
 
 export function resolveAssistantEndpoint(endpoint, location = globalThis.location) {
   // O servidor estático local não possui rotas de API. Usa o FastAPI já iniciado.
@@ -46,6 +47,10 @@ export async function requestAssistant(endpoint, body, fetcher = fetch) {
   }
   if (!response.ok) {
     throw new Error(typeof result.detail === 'string' ? result.detail : 'Não foi possível atender ao pedido. Confira suas preferências e tente novamente.');
+  }
+  if (result.observability !== undefined && result.observability !== null
+      && !normalizeObservability(result.observability)) {
+    throw new Error('O assistente retornou uma resposta inválida. Tente novamente.');
   }
   if (result.calendar_dates !== undefined && (!Array.isArray(result.calendar_dates)
       || result.calendar_dates.length > 93 || result.calendar_dates.some(value => {

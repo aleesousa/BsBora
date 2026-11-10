@@ -141,6 +141,13 @@ class CinemaReference(Contract):
     verificado_em: date
 
 
+class ChatObservability(Contract):
+    request_id: str
+    total_elapsed_ms: Annotated[float, Field(ge=0, allow_inf_nan=False)]
+    model_called: bool
+    model_elapsed_ms: Annotated[float, Field(ge=0, allow_inf_nan=False)] | None = None
+
+
 class ChatResponse(Contract):
     message: str
     itinerary: list[ItineraryStep] = Field(default_factory=list)
@@ -149,3 +156,4 @@ class ChatResponse(Contract):
     cinema_references: list[CinemaReference] = Field(default_factory=list, max_length=10)
     warnings: list[str] = Field(default_factory=list)
     catalog_source: Literal["supabase", "demo"]
+    observability: ChatObservability | None = None
