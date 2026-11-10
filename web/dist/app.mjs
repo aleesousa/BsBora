@@ -3,7 +3,8 @@ import config from './config.mjs?v=20261105-catalogo-completo-1';
 import { loadCatalog, loadPlannedTrips } from './catalog.mjs?v=20261105-vibe-sample-2';
 import { renderCinemaReferences } from './cinema-references.mjs';
 import { formatResponseTiming } from './observability.mjs';
-import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261105-cinema-location-1';
+import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261110-auto-planning-1';
+import { stageAssistantPlan } from './chat-planning.mjs';
 import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261110-chat-options-1';
 
 const ICONS = {
@@ -461,7 +462,7 @@ function appendMessage(text, user = false) {
 function initializeConversation() {
   const conversation = conversationStore.active;
   const messages = conversation.messages.length ? conversation.messages : [{ content: usesLocalAssistant
-    ? 'Oi! Me conte que passeio você quer fazer no DF. Posso conversar sobre o catálogo e sugerir um roteiro para os dias livres marcados na agenda. As entradas usam os preços cadastrados; o roteiro não inclui o custo de transporte.'
+    ? 'Oi! Me conte que passeio você quer fazer no DF. Para marcar, diga o passeio e a data aqui no chat: eu preparo o roteiro e adiciono à sua agenda, se os horários e o orçamento permitirem. O transporte usa estimativas simuladas.'
     : 'Oi! Bora aproveitar o DF? Me diga se você quer natureza, cultura, gastronomia ou um passeio que custe pouco. Vou buscar opções no catálogo, usando seu grupo e seu saldo. O transporte é simulado.' }];
   $('#chat-messages').replaceChildren(...messages.map(message => messageElement(message.content, message.role === 'user', message.references, message.observability)));
   if (pendingReplies.has(conversation.id)) $('#chat-messages').append(messageElement('Consultando o catálogo e preparando a resposta no modelo local…'));
@@ -485,9 +486,34 @@ async function assistantReply(message) {
     pendingReplies.set(conversation.id, true);
     initializeConversation();
     try {
-      const body = buildChatRequest(message, conversationContext(conversation), state, trips, dateKey(calendarDate).slice(0, 7), config);
-      const result = await requestAssistant(config.assistantEndpoint, body);
+      let body = buildChatRequest(message, conversationContext(conversation), state, trips, dateKey(calendarDate).slice(0, 7), config);
+      let result = await requestAssistant(config.assistantEndpoint, body);
       if (!conversationStore.conversations.includes(conversation)) return;
+      // Uma data em outro mês consulta seu saldo e seus conflitos antes de gerar etapas.
+      if (result.required_context_month) {
+        body = buildChatRequest(message, conversationContext(conversation), state, trips, result.required_context_month, config);
+        result = await requestAssistant(config.assistantEndpoint, body);
+        if (!conversationStore.conversations.includes(conversation)) return;
+        if (result.required_context_month) throw new Error('Não consegui definir o mês do passeio. Informe a data completa e tente novamente.');
+      }
+      if (result.schedule_requested && result.itinerary.length) {
+        try {
+          const fresh = await loadPlannedTrips(config, result.itinerary.map(step => step.codigo));
+          if (!conversationStore.conversations.includes(conversation)) return;
+          // A amostra da tela pode não conter os passeios que o chat encontrou.
+          const codes = new Set(result.itinerary.map(step => step.codigo));
+          const updatedTrips = [...trips.filter(trip => !codes.has(trip.codigo)), ...fresh];
+          const staged = stageAssistantPlan(result, state, updatedTrips);
+          state.plan = staged.plan; state.freeDates = staged.freeDates; trips = updatedTrips;
+          calendarDate = new Date(`${result.itinerary[0].date.slice(0, 7)}-01T12:00:00`);
+          persist(); renderAll();
+          result = { ...result, agenda_saved: true, message: staged.added
+            ? `Pronto! Adicionei ${staged.added === 1 ? 'o passeio' : 'os passeios'} à sua agenda. Veja em “Meu mês” ou baixe o roteiro no menu de opções.`
+            : 'Esse roteiro já está na sua agenda. Veja em “Meu mês” ou baixe pelo menu de opções.' };
+        } catch (error) {
+          result = { ...result, message: `Preparei um roteiro, mas não consegui adicioná-lo à agenda: ${error.message}` };
+        }
+      }
       userMessage.context = true;
       conversationStore.append(conversation, { role: 'assistant', content: formatAssistantResponse({ ...result, cinema_references: [] }),
         context: true, contextContent: formatAssistantResponse(result), references: result.cinema_references,

@@ -156,4 +156,6 @@ class ChatResponse(Contract):
     cinema_references: list[CinemaReference] = Field(default_factory=list, max_length=10)
     warnings: list[str] = Field(default_factory=list)
     catalog_source: Literal["supabase", "demo"]
+    schedule_requested: bool = False
+    required_context_month: Annotated[str, Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")] | None = None
     observability: ChatObservability | None = None

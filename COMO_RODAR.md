@@ -145,9 +145,9 @@ Se aparecer “catálogos diferentes”, confira `/api/health` nesse mesmo ender
 
 1. Abra o site e confira se o catálogo aparece, com dados reais ou indicação de demonstração conforme a opção escolhida.
 2. Ajuste as preferências, o grupo e o orçamento.
-3. Marque uma data futura como livre na agenda.
+3. Escolha uma data futura. Você pode informá-la diretamente ao chat.
 4. No chat, pergunte sobre um passeio exibido no catálogo. Isso exercita a recuperação e a conversa com o modelo; uma saudação isolada não comprova a integração completa.
-5. Peça um roteiro para o dia livre e confira datas, fontes e custos. A sugestão não é adicionada automaticamente à agenda.
+5. Peça “marque esse passeio no dia 14 à tarde”, usando a data escolhida. Confira o roteiro no chat e a inclusão em “Meu mês”; o menu de três pontos permite baixá-lo. Pedidos explícitos de inclusão validam conflitos, preços, adequação do grupo e orçamento com transporte. Apenas pedir uma sugestão não altera a agenda.
 
 O primeiro carregamento do modelo pode demorar. Favoritos, preferências, agenda e histórico de conversas ficam no navegador; use o mesmo endereço para retomar esses dados.
 
