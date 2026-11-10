@@ -20,7 +20,9 @@ function normalizeMessage(message) {
       ? { placeReferences: message.placeReferences.filter(validPlaceReference).slice(0, 3) } : {}),
     ...(message.role === 'assistant' && normalizeObservability(message.observability)
       ? { observability: normalizeObservability(message.observability) } : {}),
-    ...(typeof message.contextContent === 'string' ? { contextContent: message.contextContent } : {}), references };
+    ...(typeof message.contextContent === 'string' ? { contextContent: message.contextContent } : {}),
+    ...(message.role === 'assistant' && typeof message.itineraryText === 'string' && message.itineraryText.trim()
+      ? { itineraryText: message.itineraryText } : {}), references };
 }
 
 export function conversationTitle(conversation) {
@@ -30,6 +32,10 @@ export function conversationTitle(conversation) {
 export function conversationContext(conversation) {
   return conversation.messages.filter(message => message.context)
     .slice(-12).map(message => ({ role: message.role, content: (message.contextContent ?? message.content).slice(0, 6000) }));
+}
+
+export function conversationItinerary(conversation) {
+  return conversation.messages.findLast(message => message.role === 'assistant' && message.itineraryText)?.itineraryText ?? '';
 }
 
 export function createConversationStore(config, { storage = {
@@ -71,7 +77,17 @@ export function createConversationStore(config, { storage = {
       if (!conversations.some(conversation => conversation.id === id)) return false;
       activeId = id; store.save(); return true;
     },
+    remove(id) {
+      if (!conversations.some(conversation => conversation.id === id)) return false;
+      conversations = conversations.filter(conversation => conversation.id !== id);
+      if (activeId === id) activeId = store.conversations[0]?.id;
+      if (!store.active) store.create();
+      else store.save();
+      return true;
+    },
     append(conversation, message) {
+      // Respostas pendentes não podem restaurar uma conversa que foi excluída.
+      if (!conversations.includes(conversation)) return null;
       const normalized = normalizeMessage(message);
       if (!normalized) throw new Error('Mensagem inválida.');
       conversation.messages.push(normalized); conversation.updatedAt = Date.now(); store.save(); return normalized;

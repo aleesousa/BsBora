@@ -25,6 +25,8 @@ from .embedding_profile import INPUT_VERSION, document_input, model_digest, quer
 from .embeddings import EmbeddingError, embed_texts
 from .errors import AssistantError
 from .search_documents import PROCESSING_VERSION, SearchDocument, build_document
+from .calendar_queries import is_calendar_only
+from .planning import asks_to_schedule, SCHEDULE_VERBS
 
 
 class SearchMatch(SearchDocument):
@@ -59,8 +61,10 @@ def effective_query(request: SearchRequest, *, include_hints: bool = True) -> st
         r"(?:e )?(?:(?:qual (?:e )?o |qual (?:e )?a |o |a ))?"
         r"(?:endereco|horario|preco|duracao|acessibilidade)(?:\s*[?!.])?", normalized.strip(),
     )
-    if reference or followup:
-        previous = next((message.content for message in reversed(request.history) if message.role == "user"), None)
+    previous = next((message.content for message in reversed(request.history) if message.role == "user"), None)
+    scheduling_followup = (asks_to_schedule(request.message) or (previous and asks_to_schedule(previous))) and is_calendar_only(
+        re.sub(rf"\b(?:{SCHEDULE_VERBS}|por favor|sim|entao|manha|tarde|noite)\b", "", normalized))
+    if reference or followup or scheduling_followup:
         if previous:
             return f"Pergunta atual: {request.message}\nReferência da conversa: {previous[:300]}"
     # Os atalhos da interface descrevem preferências sem mencionar passeios.
@@ -187,6 +191,7 @@ async def search_cinema(request: SearchRequest, settings: Settings, client: http
     for match in re.finditer(r"\b([01]?\d|2[0-3])(?:h([0-5]\d)?|:([0-5]\d))\b", text):
         times.add(f"{int(match[1]):02d}:{int(match[2] or match[3] or 0):02d}")
     stopwords = set("quero queria gostaria saber quais qual que como onde quando quanto custa custam tem temos tenho esta estao esse essa desse dessa nesse nessa dele dela para por com sem uma uns umas dos das nos nas meu meus minha minhas voce pode poderia sugerir sugira sugestao sugestoes indique indicar ver assistir ir fazer encontrar procure procurar mostre mostrar listar lista sobre sao sera seria hoje amanha dia dias feira segunda terca quarta quinta sexta sabado domingo horario horarios preco precos endereco duracao classificacao referencia conversa pergunta atual cinema cinemas filme filmes sessao sessoes programacao cartaz brasilia distrito federal opcoes opcao passeio passeios role roles disponivel disponiveis barato baratos barata baratas economico economicos gastar pouco gratuito gratuitos gratis ingresso ingressos noite tarde manha".split())
+    stopwords.update("marque marca marcar agende agenda agendar adicione adiciona adicionar inclua inclui incluir coloque coloca colocar roteiro roteiros favor entao".split())
     terms = {word for word in re.findall(r"[a-z]{3,}", text) if word not in stopwords}
     terms -= {"fim", "semana", "familia", "criancas", "mais", "menos", "melhor", "melhores", "algum", "alguma", "alguns", "algumas"}
     if request.requested_dates:

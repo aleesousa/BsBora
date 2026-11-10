@@ -60,13 +60,18 @@ export async function requestAssistant(endpoint, body, fetcher = fetch) {
         return Number.isNaN(date.valueOf()) || dateKey(date) !== value;
       }))) throw new Error('O assistente retornou datas inválidas. Tente novamente.');
   if (result.catalog_source !== body.catalog_source || typeof result.message !== 'string'
+      || (result.schedule_requested !== undefined && typeof result.schedule_requested !== 'boolean')
       || (result.place_references !== undefined && (!Array.isArray(result.place_references)
         || result.place_references.length > 3 || !result.place_references.every(validPlaceReference)))
+      || (result.required_context_month !== undefined && result.required_context_month !== null
+        && (typeof result.required_context_month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(result.required_context_month)))
       || (result.cinema_references !== undefined && (!Array.isArray(result.cinema_references)
         || result.cinema_references.length > 10 || result.cinema_references.some(reference =>
           !reference || ['codigo', 'nome', 'descricao', 'horarios', 'regras_preco', 'fonte_url', 'verificado_em'].some(field => typeof reference[field] !== 'string')
           || (reference.preco_inteira_centavos !== null && (!Number.isSafeInteger(reference.preco_inteira_centavos) || reference.preco_inteira_centavos < 0)))))
       || !Array.isArray(result.itinerary) || !Array.isArray(result.warnings)
+      || result.itinerary.length > 6
+      || (result.required_context_month && result.itinerary.length)
       || !result.warnings.every(warning => typeof warning === 'string')
       || !Number.isSafeInteger(result.total_entradas_centavos) || result.total_entradas_centavos < 0
       || result.itinerary.some(step => !step || typeof step.codigo !== 'string' || typeof step.nome !== 'string'
@@ -95,7 +100,7 @@ export function formatAssistantResponse(result) {
     parts.push(`Datas consultadas:\n${result.calendar_dates.map(writtenDate).join('\n')}`);
   }
   if (result.itinerary.length) {
-    parts.push('Seu roteiro sugerido');
+    parts.push(result.agenda_saved ? 'Seu roteiro na agenda' : 'Seu roteiro sugerido');
     parts.push(...result.itinerary.map((step, i) => [
       `${i + 1}. ${writtenDate(step.date)} · ${periods[step.period]}`,
       `${step.nome} — ${step.cinema_nome || step.regiao_administrativa}`,

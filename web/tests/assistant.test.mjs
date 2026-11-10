@@ -88,3 +88,24 @@ test('rejeita datas inexistentes ou fora do formato antes de apresentar a respos
     })), /datas inválidas/);
   }
 });
+
+test('rejeita comandos de agenda inválidos e aceita a consulta de contexto de outro mês', async () => {
+  for (const changes of [{ schedule_requested: 'sim' }, { required_context_month: '2026-13' }, { required_context_month: {} }]) {
+    await assert.rejects(requestAssistant('/api/chat', body, async () => Response.json({ ...result, ...changes })), /inválida/);
+  }
+  const response = { ...result, required_context_month: '2026-12' };
+  assert.deepEqual(await requestAssistant('/api/chat', body, async () => Response.json(response)), response);
+});
+
+test('ao consultar outro mês, envia o saldo e os conflitos daquele mês', () => {
+  const current = { ...state, plan: [
+    { code: 'P-01', date: '2026-11-14', period: 'manha' },
+    { code: 'P-01', date: '2026-12-05', period: 'tarde' },
+  ] };
+  const trip = { codigo: 'P-01', preco_minimo: 10, preco_maximo: 10, regiao_administrativa: 'Plano Piloto' };
+  const request = buildChatRequest('Marque para dezembro', [], current, [trip], '2026-12', { catalogSource: 'demo' }, '2026-11-10');
+  assert.equal(request.context.month, '2026-12');
+  assert.equal(request.context.available_centavos, 28000);
+  assert.deepEqual(request.context.free_dates, ['2026-12-05']);
+  assert.deepEqual(request.context.occupied_slots, [{ date: '2026-12-05', period: 'tarde' }]);
+});

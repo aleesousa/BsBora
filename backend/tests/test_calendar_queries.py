@@ -19,6 +19,7 @@ CONTEXT = SimpleNamespace(month="2026-11", free_dates=[date(2026, 11, 14), date(
     ("E 14 de novembro?", ["2026-11-14"]),
     ("sábado, 14 de novembro de 2026", ["2026-11-14"]),
     ("Quero ver o dia 14", ["2026-11-14"]),
+    ("Marque no dia 14 de manhã", ["2026-11-14"]),
     ("E amanhã?", ["2026-11-06"]),
     ("Depois de amanhã", ["2026-11-07"]),
     ("Hoje e amanhã", ["2026-11-05", "2026-11-06"]),
