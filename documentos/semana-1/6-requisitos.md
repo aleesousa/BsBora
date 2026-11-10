@@ -66,6 +66,7 @@
 | RF62 | O sistema deve permitir que o usuário aprove um passeio recomendado, registrando a escolha no seu histórico. | Alta |
 | RF63 | O sistema deve salvar no histórico do usuário cadastrado os passeios aprovados e as recomendações visualizadas. | Alta |
 | RF64 | O sistema deve, quando o tipo de passeio for restaurante, apresentar uma pergunta adicional de tipo de comida (lista fixa: hambúrguer, japonês, chinês, lanche etc.) antes de gerar a recomendação. | Alta |
+| RF65 | — O sistema deve exibir a opção de informar o teto mensal de lazer (planejamento mensal) exclusivamente para usuários autenticados. Para usuários visitantes ou no fluxo inicial de recomendação do dia, o sistema deve considerar apenas a faixa de valor por passeio. | Média |
 
 # REQUISITOS NÃO FUNCIONAIS
 
