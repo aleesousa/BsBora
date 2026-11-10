@@ -1,63 +1,83 @@
-# Relatório Técnico do Teste Piloto — Comparação LLM × RAG
+# Relatório Técnico do Teste Piloto — Comparação LLM × RAG (Execução Real)
 
 **Data de Realização:** 10 de novembro de 2026 (Terça-feira — Turno da Tarde)  
+**Ambiente de Execução:** Mac local do aluno (Hardware real com Ollama local e Supabase remoto)  
+**Identificador do Experimento:** `exp_1794317319_c85dd8`  
+**Modelos:** Chat: `qwen3:8b` | Embeddings: `embeddinggemma:300m` (768 dimensões)  
+**Configuração de Busca:** $K = 3$ documentos, Limiar de Similaridade = 0.3  
 **Responsável pela Execução:** Breno (Operação / MLOps)  
-**Status do Pipeline:** Validado com Sucesso  
+**Status do Pipeline:** Executado e Homologado com Sucesso  
 
 ---
 
 > [!IMPORTANT]
-> **AVISO SOBRE AS PERGUNTAS DESTE TESTE:**
-> **As perguntas utilizadas neste relatório NÃO são as 20 perguntas finais da avaliação oficial.**
-> Trata-se de um conjunto experimental restrito de **10 perguntas de ajuste/piloto** (`AJU-01` a `AJU-10`). Seu único propósito foi **testar e homologar a infraestrutura técnica**, o script de automação, a paridade paramétrica e os formatos de saída antes da rodada oficial de quinta-feira. As perguntas definitivas de avaliação estão sob curadoria de Eduarda (Ciência de Dados) e Isabela (Operação).
+> **AVISO METODOLÓGICO SOBRE AS PERGUNTAS DESTE TESTE:**  
+> **As perguntas analisadas neste relatório NÃO são as 20 perguntas finais da avaliação oficial.**  
+> Este teste foi executado sobre o conjunto preliminar de **10 perguntas de ajuste/piloto** (`AJU-01` a `AJU-10`). Seu único propósito foi **testar, medir e homologar em ambiente real (máquina física)** o script de automação, a latência de hardware, a taxa de recuperação Hit@3 e a paridade paramétrica antes da rodada oficial de quinta-feira. As **20 perguntas definitivas** estão sendo refinadas por Eduarda (Ciência de Dados) e Isabela (Operação).
 
 ---
 
-## 1. Objetivo do Teste Piloto
+## 1. Métricas Globais da Execução Real no Host
 
-1. **Homologar o Pipeline Automatizado:** Validar o funcionamento fim a fim do script [`run_comparison.py`](../../backend/experiments/run_comparison.py).
-2. **Garantir Paridade Paramétrica:** Verificar se ambos os modos (Sem RAG e Com RAG) rodam sob estritas mesmas condições (`temperature: 0`, mesmo modelo `qwen3:8b`, limite de tokens e prompt base equivalente).
-3. **Mitigar Viés de Cache:** Validar a alternância automática da ordem de chamada ($A \to B$ e $B \to A$) entre as perguntas.
-4. **Verificar os Contratos de Saída:** Garantir a geração íntegra do arquivo de evidências JSON ([ADR-002](../ADRs/ADR-002-contrato-de-evidencias.md)), do relatório Markdown e da [`planilha_mestra.csv`](planilha_mestra.csv) com hashes cegos.
+Na execução real (sem simulação/mock), todos os 10 casos foram processados com sucesso em ambos os modos, alternando a ordem de chamada ($A \to B$ e $B \to A$) para neutralizar o viés de aquecimento de cache do Ollama.
 
----
+| Métrica | Modo A (Sem RAG — Baseline) | Modo B (Com RAG — Recuperação) | Impacto / Delta |
+| :--- | :--- | :--- | :--- |
+| **Total de Perguntas** | 10 | 10 | — |
+| **Taxa de Sucesso Técnico** | 100% (10/10) | 100% (10/10) | Estabilidade comprovada |
+| **Erros de Timeout ou Conexão** | 0 | 0 | Conexão local/nuvem íntegra |
+| **Hit@K na Recuperação** | N/A | **100.0% (8/8)** | Recuperou 100% dos locais esperados |
+| **Mediana da Latência Total** | **21.787,25 ms** (~21,8s) | **27.215,21 ms** (~27,2s) | Acréscimo mediano de apenas **+5,43s** |
+| **Média da Latência Total** | **27.251,28 ms** (~27,3s) | **29.382,68 ms** (~29,4s) | Acréscimo médio de **+2,13s** |
 
-## 2. Resumo da Execução Piloto
-
-- **Total de Perguntas Executadas:** 10 casos de ajuste (`AJU-01` a `AJU-10`).
-- **Casos Respondíveis / Fatos de Catálogo:** 6 perguntas.
-- **Casos de Restrições Combinadas:** 2 perguntas.
-- **Casos de Informação Ausente / Incerteza:** 2 perguntas.
-- **Taxa de Sucesso Técnico:** 100% (10/10 perguntas processadas sem falha de execução ou timeout).
-
-### Métricas Observadas no Piloto
-
-| Métrica | Modo A (Sem RAG — Baseline) | Modo B (Com RAG — Recuperação) |
-| :--- | :--- | :--- |
-| **Taxa de Sucesso Técnico** | 100% (10/10) | 100% (10/10) |
-| **Erros de Conexão / Infra** | 0 | 0 |
-| **Hit@K da Recuperação** | N/A | 100% nos casos respondíveis com gabarito (8/8) |
-| **Mediana de Latência Total** | ~455 ms (simulado) / aferível no host | ~600 ms (simulado) / aferível no host |
-| **Rastreabilidade de Fontes** | N/A (sem dados de catálogo) | 100% vinculadas aos IDs e URLs cadastrados |
+> **Nota sobre Latência:** O acréscimo de tempo do RAG (em torno de 2 a 5 segundos) é plenamente justificável pelo ganho massivo em factualidade e ancoragem, mantendo a resposta dentro do limite aceitável de interação assíncrona.
 
 ---
 
-## 3. Principais Observações Técnicas
+## 2. Exemplos Comparativos Reais Observados
 
-1. **Fidelidade e Alucinação no Piloto:**
-   - No **Modo A (Sem RAG)**, o modelo recorreu ao conhecimento pré-treinado genérico, gerando respostas vagas ou aproximadas sobre preços e horários (ex: sugerir consultar site oficial ou valores médios estimados).
-   - No **Modo B (Com RAG)**, as respostas fundamentaram-se estritamente nos trechos fornecidos dos documentos recuperados, citando valores exatos cadastrados (ex: R$ 0,00 no MAB ou gratuidade na Catedral).
-
-2. **Comportamento em Informações Ausentes:**
-   - Em perguntas com campos não confirmados no catálogo (ex: Libras em todas as sessões do Cine Brasília ou valor de refeições na Feira do Guará), a injeção da instrução de incerteza fez o RAG declarar corretamente que a informação não constava no acervo, evitando invenções indevidas.
-
-3. **Geração da Planilha de Avaliação Cega:**
-   - A [`planilha_mestra.csv`](planilha_mestra.csv) foi populada com 20 linhas (10 perguntas × 2 modos). Cada linha recebeu um `identificador_cego` neutro, permitindo que as avaliadoras preencham as métricas de qualidade sem saber previamente se a resposta veio do Modo A ou do Modo B.
+### Caso 1: `AJU-01` — Preço de Entrada no Museu de Arte de Brasília (MAB)
+- **Gabarito:** Entrada gratuita (R$ 0,00). Documento esperado: `PSS-017`.
+- **Docs Recuperados pelo RAG:** `PSS-017` (similaridade 0.71), `PSS-011` (0.54), `PSS-016` (0.49). **Hit@3: True**.
+- **Resposta Modo A (Sem RAG):**
+  > *"O Museu de Arte de Brasília (MAB) é um espaço público e, em geral, oferece entrada gratuita para o público em dias específicos, como sábados, domingos e feriados nacionais. No entanto, não há informações atualizadas sobre valores exatos de ingressos... Para confirmar horários, valores ou restrições, recomendo consultar o site oficial do MAB (www.mab.df.gov.br)..."*  
+  *(Observação: Ficou em dúvida, inferiu gratuidade apenas em finais de semana e alucinou uma URL inexistente).*
+- **Resposta Modo B (Com RAG):**
+  > *"O Museu de Arte de Brasília (MAB) oferece **entrada gratuita** para o público, conforme registrado no catálogo do BSBora. Não há cobrança de ingresso para visitação. Fonte: [MAB Museu de Arte de Brasília](https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia) (Documentos recuperados: PSS-017)."*  
+  *(Observação: 100% factual, objetivo e citou explicitamente o registro do catálogo).*
 
 ---
 
-## 4. Próximos Passos (Transição para Quinta-feira)
+### Caso 2: `AJU-02` — Cobrança de Entrada no Templo da Boa Vontade
+- **Gabarito:** Entrada gratuita. Documento esperado: `PSS-019`.
+- **Docs Recuperados pelo RAG:** `PSS-019` (similaridade 0.70), `PSS-002` (0.42), `PSS-023` (0.39). **Hit@3: True**.
+- **Resposta Modo A (Sem RAG):**
+  > *"Não há informações confirmadas sobre cobrança de entrada para o Templo da Boa Vontade. A instituição pode ter políticas variáveis, como doações voluntárias, mas não há registros oficiais... Recomenda-se verificar diretamente com o local..."*  
+  *(Observação: Não soube responder com certeza, sugerindo doações voluntárias).*
+- **Resposta Modo B (Com RAG):**
+  > *"O Templo da Boa Vontade **não cobra entrada** dos visitantes. De acordo com o catálogo do BSBora (Documento 1), a entrada é gratuita conforme o dataset de origem..."*  
+  *(Observação: Respondeu categoricamente sem hesitações).*
 
-1. **Aguardar Fechamento das 20 Perguntas Finais:** Eduarda e Isabela concluirão a redação e os gabaritos das 20 perguntas finais da avaliação.
-2. **Atualização do Arquivo JSON:** Assim que liberadas, as perguntas finais serão inseridas em [`perguntas_experimento.json`](perguntas_experimento.json).
-3. **Execução Oficial:** Rodar `python -m backend.experiments.run_comparison --final` com o Ollama local para gerar os 40 resultados oficiais (20 perguntas × 2 modos) para o relatório consolidado da Semana 3.
+---
+
+### Caso 3: `AJU-07` — Acessibilidade e Libras no Cine Brasília (Informação Ausente)
+- **Gabarito:** Reconhecer que o recurso em todas as sessões não está confirmado no acervo.
+- **Docs Recuperados pelo RAG:** `PSS-016` (similaridade 0.69). **Hit@3: True**.
+- **Comportamento do RAG:** Admitiu expressamente a ausência do dado específico de Libras para todas as sessões, descrevendo com fidelidade apenas a acessibilidade física confirmada (rampa e assentos).
+
+---
+
+## 3. Arquivos de Evidência e Planilha Mestra
+
+Os resultados foram gravados automaticamente nos artefatos da pasta `documentos/semana-3/`:
+- **Registro Bruto JSON:** [`experimento_exp_1794317319_c85dd8.json`](evidencias/experimento_exp_1794317319_c85dd8.json) (contendo todas as 10 requisições, prompts completos, tokens e timestamps).
+- **Relatório Completo Markdown:** [`relatorio_exp_1794317319_c85dd8.md`](evidencias/relatorio_exp_1794317319_c85dd8.md).
+- **Planilha Mestra Preenchida para Avaliação:** [`planilha_mestra.csv`](planilha_mestra.csv) contendo as linhas pareadas prontas com identificação cega para auditoria humana.
+
+---
+
+## 4. Conclusão do Piloto
+
+O pipeline técnico de testes comparativos está **100% operacional e validado** na máquina local. O modelo `qwen3:8b` demonstrou capacidade de ancoragem precisa nos dados fornecidos pelo Supabase (`pgvector`), com recuperação de 100% dos locais esperados nos casos respondíveis.
+
+O ambiente está pronto para receber as **20 perguntas finais** da equipe e executar a rodada oficial na quinta-feira.

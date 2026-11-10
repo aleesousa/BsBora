@@ -121,3 +121,4 @@ class ExperimentReport(BaseModel):
     configuration: dict[str, Any]
     summary: dict[str, Any]
     records: list[ComparisonRecord]
+

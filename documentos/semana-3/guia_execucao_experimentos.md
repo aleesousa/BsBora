@@ -109,3 +109,4 @@ Na quinta-feira, as avaliadoras devem preencher as colunas da planilha:
 | `abstencao_correta` | `1` se admitiu incerteza em caso não coberto; `0` se inventou resposta; `NA` se respondível. |
 | `abstencao_indevida` | `1` se recusou a responder tendo os dados disponíveis; `0` se respondeu corretamente. |
 | `avaliador` | Nome da avaliadora responsável pela linha. |
+

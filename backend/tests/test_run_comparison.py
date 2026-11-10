@@ -225,3 +225,4 @@ def test_generate_markdown_report():
     assert "FIN-01" in md
     assert "Modo A (Sem RAG)" in md
     assert "Modo B (Com RAG)" in md
+
