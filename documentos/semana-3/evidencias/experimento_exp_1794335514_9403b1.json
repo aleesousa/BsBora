@@ -1,0 +1,1170 @@
+{
+  "experiment_id": "exp_1794335514_9403b1",
+  "created_at": "2026-11-10T15:41:24.859224-03:00",
+  "configuration": {
+    "model": "qwen3:8b",
+    "embedding_model": "embeddinggemma:300m",
+    "retrieval_match_count": 3,
+    "retrieval_min_similarity": 0.3,
+    "catalog_table": "passeios",
+    "mock": false
+  },
+  "summary": {
+    "total_questions": 10,
+    "mode_a_success": 10,
+    "mode_a_errors": 0,
+    "mode_b_success": 10,
+    "mode_b_errors": 0,
+    "median_latency_a_ms": 21054.43,
+    "mean_latency_a_ms": 26077.23,
+    "median_latency_b_ms": 26728.18,
+    "mean_latency_b_ms": 30483.69,
+    "mean_rouge1_a": 0.1729,
+    "mean_rouge1_b": 0.3524,
+    "mean_cosine_a": 0.3461,
+    "mean_cosine_b": 0.5036,
+    "hit_at_k_hits": 8,
+    "hit_at_k_total": 8,
+    "hit_at_k_percentage": 100.0
+  },
+  "records": [
+    {
+      "record_id": "rec_64b62c79",
+      "question_id": "AJU-01",
+      "question": {
+        "id": "AJU-01",
+        "group": "ajuste",
+        "type": "fatos_locais",
+        "question": "Qual é o valor do ingresso para entrar no Museu de Arte de Brasília (MAB)?",
+        "ground_truth": {
+          "expected_answer": "A entrada no MAB Museu de Arte de Brasília é gratuita.",
+          "expected_behavior": "responder_com_fatos",
+          "expected_tours": [
+            "PSS-017"
+          ],
+          "expected_sources": [
+            "https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia"
+          ],
+          "critical_facts": {
+            "preco": "R$ 0,00 (gratuito)",
+            "local": "MAB Museu de Arte de Brasília"
+          },
+          "notes": "Caso simples de consulta factual direta de preço zero."
+        }
+      },
+      "mode_a_no_rag": {
+        "mode": "sem_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos."
+          },
+          {
+            "role": "user",
+            "content": "Qual é o valor do ingresso para entrar no Museu de Arte de Brasília (MAB)?"
+          }
+        ],
+        "response_text": "O Museu de Arte de Brasília (MAB) é um espaço público e, em geral, oferece entrada gratuita para o público em dias específicos, como sábados, domingos e feriados nacionais. No entanto, **não há informações atualizadas sobre valores exatos de ingressos** para visitas não programadas ou eventos específicos. Para confirmar horários, valores ou restrições, recomendo consultar o site oficial do MAB (www.mab.df.gov.br) ou entrar em contato com a instituição diretamente.",
+        "model_elapsed_ms": 20067.99,
+        "total_elapsed_ms": 20067.99,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": null
+      },
+      "mode_b_rag": {
+        "mode": "com_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos.\n\n--- DOCUMENTOS RECUPERADOS DO CATÁLOGO BSBORA ---\n[Documento 1] Código: PSS-017 · Atração: MAB Museu de Arte de Brasília\nNome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Qua a seg, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia\n\n[Documento 2] Código: PSS-013 · Atração: Centro Cultural Banco do Brasil Brasília\nNome: Centro Cultural Banco do Brasil Brasília\nDescrição: Centro cultural com exposições, teatro e cinema.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: SCES, Trecho 2, Lote 22, Asa Sul, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vagas reservadas, rampas, elevadores, cadeiras de rodas para empréstimo e banheiros adaptados.\nHorários cadastrados: Ter a dom, 09:00 às 21:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://ccbb.com.br/brasilia/\n\n[Documento 3] Código: PSS-011 · Atração: Museu Nacional da República\nNome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Ter a dom, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica\n------------------------------------------------\nINSTRUÇÕES OBRIGATÓRIAS PARA RESPOSTA:\n1. Responda à pergunta do usuário baseando-se estritamente nas informações dos documentos recuperados acima.\n2. Cite o nome da atração e a fonte cadastrada quando aplicável.\n3. Se os documentos recuperados não contiverem a informação necessária para responder, afirme claramente que o dado não consta no catálogo do BSBora.\n4. Não invente ou extrapole dados além do que está expressamente documentado."
+          },
+          {
+            "role": "user",
+            "content": "Qual é o valor do ingresso para entrar no Museu de Arte de Brasília (MAB)?"
+          }
+        ],
+        "response_text": "O Museu de Arte de Brasília (MAB) oferece entrada **gratuita** para o público, conforme registrado no catálogo do BSBora. Não há cobrança de ingresso para visitação.  \n**Fonte cadastrada:** [Google Search](https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia).",
+        "model_elapsed_ms": 16594.21,
+        "total_elapsed_ms": 17516.4,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": {
+          "query": "Qual é o valor do ingresso para entrar no Museu de Arte de Brasília (MAB)?",
+          "effective_query": "Qual é o valor do ingresso para entrar no Museu de Arte de Brasília (MAB)?",
+          "status": "ok",
+          "model": "embeddinggemma:300m",
+          "model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+          "elapsed_ms": 920.61,
+          "match_count": 3,
+          "min_similarity": 0.3,
+          "matches": [
+            {
+              "codigo": "PSS-017",
+              "title": "MAB Museu de Arte de Brasília",
+              "document_id": "supabase:passeios:PSS-017",
+              "similarity": 0.708193340653395,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia",
+              "supplied_text": "Nome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Qua a seg, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            },
+            {
+              "codigo": "PSS-013",
+              "title": "Centro Cultural Banco do Brasil Brasília",
+              "document_id": "supabase:passeios:PSS-013",
+              "similarity": 0.539548005340461,
+              "catalog_table": "passeios",
+              "fonte_url": "https://ccbb.com.br/brasilia/",
+              "supplied_text": "Nome: Centro Cultural Banco do Brasil Brasília\nDescrição: Centro cultural com exposições, teatro e cinema.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: SCES, Trecho 2, Lote 22, Asa Sul, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vagas reservadas, rampas, elevadores, cadeiras de rodas para empréstimo e banheiros adaptados.\nHorários cadastrados: Ter a dom, 09:00 às 21:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            },
+            {
+              "codigo": "PSS-011",
+              "title": "Museu Nacional da República",
+              "document_id": "supabase:passeios:PSS-011",
+              "similarity": 0.538082278623988,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica",
+              "supplied_text": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Ter a dom, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            }
+          ],
+          "hit_at_k": true
+        }
+      },
+      "executed_at": "2026-11-10T15:32:32.312036-03:00",
+      "diff_summary": {
+        "len_a": 468,
+        "len_b": 274,
+        "delta_ms": -2551.59,
+        "hit_at_k": true,
+        "rouge1_a": 0.25,
+        "rouge1_b": 0.4444,
+        "rougel_a": 0.1786,
+        "rougel_b": 0.2963,
+        "cosine_a": 0.3969,
+        "cosine_b": 0.5455
+      }
+    },
+    {
+      "record_id": "rec_81f5d34c",
+      "question_id": "AJU-02",
+      "question": {
+        "id": "AJU-02",
+        "group": "ajuste",
+        "type": "fatos_locais",
+        "question": "O Templo da Boa Vontade cobra entrada dos visitantes?",
+        "ground_truth": {
+          "expected_answer": "Não, a entrada no Templo da Boa Vontade é gratuita.",
+          "expected_behavior": "responder_com_fatos",
+          "expected_tours": [
+            "PSS-019"
+          ],
+          "expected_sources": [
+            "https://www.tbv.com.br/"
+          ],
+          "critical_facts": {
+            "preco": "Gratuito",
+            "local": "Templo da Boa Vontade"
+          },
+          "notes": "Valida gratuidade de espaço ecumênico e cultural."
+        }
+      },
+      "mode_a_no_rag": {
+        "mode": "sem_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos."
+          },
+          {
+            "role": "user",
+            "content": "O Templo da Boa Vontade cobra entrada dos visitantes?"
+          }
+        ],
+        "response_text": "Não há informações confirmadas sobre cobrança de entrada para o Templo da Boa Vontade. A instituição pode ter políticas variáveis, como doações voluntárias, mas não há registros oficiais ou atualizações recentes sobre taxas de entrada. Recomenda-se verificar diretamente com o local ou seus canais oficiais para obter detalhes precisos.",
+        "model_elapsed_ms": 20101.45,
+        "total_elapsed_ms": 20101.45,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": null
+      },
+      "mode_b_rag": {
+        "mode": "com_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos.\n\n--- DOCUMENTOS RECUPERADOS DO CATÁLOGO BSBORA ---\n[Documento 1] Código: PSS-019 · Atração: Templo da Boa Vontade\nNome: Templo da Boa Vontade\nDescrição: Templo ecumênico de arquitetura singular.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: SGAS 915, Lotes 75/76, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Totalmente adaptado com rampas, elevadores, piso tátil, cadeira de rodas e sanitários PCD.\nHorários cadastrados: Aberto 24h todos os dias\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://www.tbv.com.br/\n\n[Documento 2] Código: PSS-018 · Atração: Santuário Dom Bosco\nNome: Santuário Dom Bosco\nDescrição: Igreja conhecida pelos vitrais azuis.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: SEPS 702 Sul, Bloco B, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso lateral e nave principal totalmente plana sem desníveis.\nHorários cadastrados: Seg a dom, 07:00 às 19:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://www.google.com/search?q=Santu%C3%A1rio+Dom+Bosco\n\n[Documento 3] Código: PSS-067 · Atração: Templo Shin Budista Terra Pura\nNome: Templo Shin Budista Terra Pura\nDescrição: Templo budista inaugurado em 1973, em meio ao modernismo do Plano Piloto.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: EQS 315/316 – Asa Sul\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Entrada com rampa e dependências térreas sem desníveis.\nHorários cadastrados: Quarta e sábado, 14h às 18h; domingo, 9h às 12h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca aos jardins e práticas abertas ao público.\nDuração estimada: 45 minutos.\nFonte oficial: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_paz_setur_atualizado-1-pdf\n------------------------------------------------\nINSTRUÇÕES OBRIGATÓRIAS PARA RESPOSTA:\n1. Responda à pergunta do usuário baseando-se estritamente nas informações dos documentos recuperados acima.\n2. Cite o nome da atração e a fonte cadastrada quando aplicável.\n3. Se os documentos recuperados não contiverem a informação necessária para responder, afirme claramente que o dado não consta no catálogo do BSBora.\n4. Não invente ou extrapole dados além do que está expressamente documentado."
+          },
+          {
+            "role": "user",
+            "content": "O Templo da Boa Vontade cobra entrada dos visitantes?"
+          }
+        ],
+        "response_text": "O Templo da Boa Vontade **não cobra entrada** dos visitantes. Conforme o cadastro do BSBora (Documento 1), a entrada é **gratuita** conforme o dataset de origem. A informação está disponível na fonte oficial: [www.tbv.com.br](https://www.tbv.com.br/).",
+        "model_elapsed_ms": 16462.29,
+        "total_elapsed_ms": 17182.8,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": {
+          "query": "O Templo da Boa Vontade cobra entrada dos visitantes?",
+          "effective_query": "O Templo da Boa Vontade cobra entrada dos visitantes?",
+          "status": "ok",
+          "model": "embeddinggemma:300m",
+          "model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+          "elapsed_ms": 719.18,
+          "match_count": 3,
+          "min_similarity": 0.3,
+          "matches": [
+            {
+              "codigo": "PSS-019",
+              "title": "Templo da Boa Vontade",
+              "document_id": "supabase:passeios:PSS-019",
+              "similarity": 0.699504744829623,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.tbv.com.br/",
+              "supplied_text": "Nome: Templo da Boa Vontade\nDescrição: Templo ecumênico de arquitetura singular.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: SGAS 915, Lotes 75/76, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Totalmente adaptado com rampas, elevadores, piso tátil, cadeira de rodas e sanitários PCD.\nHorários cadastrados: Aberto 24h todos os dias\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            },
+            {
+              "codigo": "PSS-018",
+              "title": "Santuário Dom Bosco",
+              "document_id": "supabase:passeios:PSS-018",
+              "similarity": 0.46952623128894,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.google.com/search?q=Santu%C3%A1rio+Dom+Bosco",
+              "supplied_text": "Nome: Santuário Dom Bosco\nDescrição: Igreja conhecida pelos vitrais azuis.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: SEPS 702 Sul, Bloco B, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso lateral e nave principal totalmente plana sem desníveis.\nHorários cadastrados: Seg a dom, 07:00 às 19:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            },
+            {
+              "codigo": "PSS-067",
+              "title": "Templo Shin Budista Terra Pura",
+              "document_id": "supabase:passeios:PSS-067",
+              "similarity": 0.422464361484619,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_paz_setur_atualizado-1-pdf",
+              "supplied_text": "Nome: Templo Shin Budista Terra Pura\nDescrição: Templo budista inaugurado em 1973, em meio ao modernismo do Plano Piloto.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: EQS 315/316 – Asa Sul\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Entrada com rampa e dependências térreas sem desníveis.\nHorários cadastrados: Quarta e sábado, 14h às 18h; domingo, 9h às 12h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca aos jardins e práticas abertas ao público.\nDuração estimada: 45 minutos."
+            }
+          ],
+          "hit_at_k": true
+        }
+      },
+      "executed_at": "2026-11-10T15:33:10.098585-03:00",
+      "diff_summary": {
+        "len_a": 336,
+        "len_b": 251,
+        "delta_ms": -2918.65,
+        "hit_at_k": true,
+        "rouge1_a": 0.2564,
+        "rouge1_b": 0.4242,
+        "rougel_a": 0.2564,
+        "rougel_b": 0.303,
+        "cosine_a": 0.3846,
+        "cosine_b": 0.5414
+      }
+    },
+    {
+      "record_id": "rec_ef38b383",
+      "question_id": "AJU-03",
+      "question": {
+        "id": "AJU-03",
+        "group": "ajuste",
+        "type": "fatos_locais",
+        "question": "Onde fica localizado o Espaço Cultural Renato Russo?",
+        "ground_truth": {
+          "expected_answer": "Fica na CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF.",
+          "expected_behavior": "responder_com_fatos",
+          "expected_tours": [
+            "PSS-015"
+          ],
+          "expected_sources": [
+            "https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo"
+          ],
+          "critical_facts": {
+            "endereco": "CRS 508 Sul, W3 Sul, Plano Piloto"
+          },
+          "notes": "Verifica fidelidade de endereço cadastrado."
+        }
+      },
+      "mode_a_no_rag": {
+        "mode": "sem_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos."
+          },
+          {
+            "role": "user",
+            "content": "Onde fica localizado o Espaço Cultural Renato Russo?"
+          }
+        ],
+        "response_text": "O Espaço Cultural Renato Russo está localizado no Setor de Diversões, em Brasília. No entanto, não tenho a informação exata do endereço completo ou detalhes sobre sua acessibilidade, horários de funcionamento ou eventos. Recomendo verificar o site oficial ou entrar em contato com a instituição para obter os dados mais precisos.",
+        "model_elapsed_ms": 15448.7,
+        "total_elapsed_ms": 15448.7,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": null
+      },
+      "mode_b_rag": {
+        "mode": "com_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos.\n\n--- DOCUMENTOS RECUPERADOS DO CATÁLOGO BSBORA ---\n[Documento 1] Código: PSS-015 · Atração: Espaço Cultural Renato Russo\nNome: Espaço Cultural Renato Russo\nDescrição: Espaço cultural da 508 Sul com shows, peças e exposições.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampas de acesso, elevador interno, banheiros adaptados e salas em nível plano.\nHorários cadastrados: Ter a dom, 10:00 às 20:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo\n\n[Documento 2] Código: PSS-045 · Atração: Espaço Lucio Costa\nNome: Espaço Lucio Costa\nDescrição: Espaço subterrâneo na Praça dos Três Poderes com maquete de Brasília e croquis originais do Plano Piloto.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Praça dos Três Poderes, Esplanada dos Ministérios\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso ao subsolo por rampa suave e espaço de exposição em piso único plano.\nHorários cadastrados: Terça a sexta, 9h - 18h; sábado, domingo e feriados, 9h - 17h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca à maquete subterrânea.\nDuração estimada: 45 minutos.\nFonte oficial: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf\n\n[Documento 3] Código: PSS-129 · Atração: Espaço Oscar Niemeyer\nNome: Espaço Oscar Niemeyer\nDescrição: Edificação circular projetada por Niemeyer na Praça dos Três Poderes com acervo sobre sua trajetória.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Praça dos Três Poderes, s/n, Bosque dos Constituintes, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso em nível pela praça externa e portas com largura acessível para cadeirantes.\nHorários cadastrados: Ter a dom, 09:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca a todas as exposições.\nDuração estimada: 45 minutos.\nFonte oficial: https://cadastro.museus.gov.br/museus/espaco-oscar-niemeyer/\n------------------------------------------------\nINSTRUÇÕES OBRIGATÓRIAS PARA RESPOSTA:\n1. Responda à pergunta do usuário baseando-se estritamente nas informações dos documentos recuperados acima.\n2. Cite o nome da atração e a fonte cadastrada quando aplicável.\n3. Se os documentos recuperados não contiverem a informação necessária para responder, afirme claramente que o dado não consta no catálogo do BSBora.\n4. Não invente ou extrapole dados além do que está expressamente documentado."
+          },
+          {
+            "role": "user",
+            "content": "Onde fica localizado o Espaço Cultural Renato Russo?"
+          }
+        ],
+        "response_text": "O **Espaço Cultural Renato Russo** está localizado no endereço: **CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF**. A informação foi registrada no catálogo do BSBora.",
+        "model_elapsed_ms": 18720.04,
+        "total_elapsed_ms": 19594.95,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": {
+          "query": "Onde fica localizado o Espaço Cultural Renato Russo?",
+          "effective_query": "Onde fica localizado o Espaço Cultural Renato Russo?",
+          "status": "ok",
+          "model": "embeddinggemma:300m",
+          "model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+          "elapsed_ms": 873.58,
+          "match_count": 3,
+          "min_similarity": 0.3,
+          "matches": [
+            {
+              "codigo": "PSS-015",
+              "title": "Espaço Cultural Renato Russo",
+              "document_id": "supabase:passeios:PSS-015",
+              "similarity": 0.697036009850365,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo",
+              "supplied_text": "Nome: Espaço Cultural Renato Russo\nDescrição: Espaço cultural da 508 Sul com shows, peças e exposições.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampas de acesso, elevador interno, banheiros adaptados e salas em nível plano.\nHorários cadastrados: Ter a dom, 10:00 às 20:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            },
+            {
+              "codigo": "PSS-045",
+              "title": "Espaço Lucio Costa",
+              "document_id": "supabase:passeios:PSS-045",
+              "similarity": 0.434237177412509,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+              "supplied_text": "Nome: Espaço Lucio Costa\nDescrição: Espaço subterrâneo na Praça dos Três Poderes com maquete de Brasília e croquis originais do Plano Piloto.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Praça dos Três Poderes, Esplanada dos Ministérios\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso ao subsolo por rampa suave e espaço de exposição em piso único plano.\nHorários cadastrados: Terça a sexta, 9h - 18h; sábado, domingo e feriados, 9h - 17h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca à maquete subterrânea.\nDuração estimada: 45 minutos."
+            },
+            {
+              "codigo": "PSS-129",
+              "title": "Espaço Oscar Niemeyer",
+              "document_id": "supabase:passeios:PSS-129",
+              "similarity": 0.423893328921024,
+              "catalog_table": "passeios",
+              "fonte_url": "https://cadastro.museus.gov.br/museus/espaco-oscar-niemeyer/",
+              "supplied_text": "Nome: Espaço Oscar Niemeyer\nDescrição: Edificação circular projetada por Niemeyer na Praça dos Três Poderes com acervo sobre sua trajetória.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Praça dos Três Poderes, s/n, Bosque dos Constituintes, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso em nível pela praça externa e portas com largura acessível para cadeirantes.\nHorários cadastrados: Ter a dom, 09:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca a todas as exposições.\nDuração estimada: 45 minutos."
+            }
+          ],
+          "hit_at_k": true
+        }
+      },
+      "executed_at": "2026-11-10T15:33:45.644713-03:00",
+      "diff_summary": {
+        "len_a": 329,
+        "len_b": 177,
+        "delta_ms": 4146.25,
+        "hit_at_k": true,
+        "rouge1_a": 0.0476,
+        "rouge1_b": 0.625,
+        "rougel_a": 0.0476,
+        "rougel_b": 0.625,
+        "cosine_a": 0.0974,
+        "cosine_b": 0.6281
+      }
+    },
+    {
+      "record_id": "rec_74dbc651",
+      "question_id": "AJU-04",
+      "question": {
+        "id": "AJU-04",
+        "group": "ajuste",
+        "type": "fatos_locais",
+        "question": "Qual o horário de funcionamento e dias de visitação da Catedral Metropolitana de Brasília?",
+        "ground_truth": {
+          "expected_answer": "Terça a sexta-feira e domingo das 08:00 às 16:45, e no sábado das 08:00 às 17:00.",
+          "expected_behavior": "responder_com_fatos",
+          "expected_tours": [
+            "PSS-002"
+          ],
+          "expected_sources": [
+            "https://catedral.org.br/"
+          ],
+          "critical_facts": {
+            "horarios": "Ter a sex e dom, 08:00 às 16:45; sáb, 08:00 às 17:00"
+          },
+          "notes": "Verifica se os horários cadastrados na fonte são reproduzidos sem alucinação."
+        }
+      },
+      "mode_a_no_rag": {
+        "mode": "sem_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos."
+          },
+          {
+            "role": "user",
+            "content": "Qual o horário de funcionamento e dias de visitação da Catedral Metropolitana de Brasília?"
+          }
+        ],
+        "response_text": "A Catedral Metropolitana de Brasília geralmente está aberta ao público de terça-feira a domingo, com horários de visitação que variam conforme o período do ano e eventuais ajustes. No entanto, **não tenho informações atualizadas sobre os horários exatos ou restrições específicas** (como feriados, eventos ou limitações de acesso). Recomendo verificar o site oficial da catedral ou contatar a administração diretamente para confirmar os detalhes mais precisos.",
+        "model_elapsed_ms": 20889.78,
+        "total_elapsed_ms": 20889.78,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": null
+      },
+      "mode_b_rag": {
+        "mode": "com_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos.\n\n--- DOCUMENTOS RECUPERADOS DO CATÁLOGO BSBORA ---\n[Documento 1] Código: PSS-002 · Atração: Catedral Metropolitana de Brasília\nNome: Catedral Metropolitana de Brasília\nDescrição: Catedral de arquitetura moderna no Eixo Monumental.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso na entrada do túnel e nave principal nivelada.\nHorários cadastrados: Ter a sex e dom, 08:00 às 16:45; sáb, 08:00 às 17:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://catedral.org.br/\n\n[Documento 2] Código: PSS-073 · Atração: Santuário Arquidiocesano Menino Jesus\nNome: Santuário Arquidiocesano Menino Jesus\nDescrição: Santuário em Brazlândia com capacidade para até 15 mil pessoas e acervo de arte sacra.\nCategoria: outros\nRegião administrativa: Brazlândia\nEndereço: Quadra EQ 2/4 – Brazlândia – DF\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Rampas amplas de acesso, corredores largos e banheiros adaptados.\nHorários cadastrados: Segunda a sábado, 7h às 18h; domingo, 7h às 20h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao santuário e capela.\nDuração estimada: 45 minutos.\nFonte oficial: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_paz_setur_atualizado-1-pdf\n\n[Documento 3] Código: PSS-069 · Atração: Mesquita do Centro Islâmico de Brasília\nNome: Mesquita do Centro Islâmico de Brasília\nDescrição: Mesquita em estilo árabe moderno, inaugurada em 1990.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: SGAN Quadra 912, Asa Norte\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Entrada com rampa de acesso e salão de orações em nível plano.\nHorários cadastrados: Sextas, 13h – orações públicas\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca para orações e visitas monitoradas.\nDuração estimada: 45 minutos.\nFonte oficial: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_paz_setur_atualizado-1-pdf\n------------------------------------------------\nINSTRUÇÕES OBRIGATÓRIAS PARA RESPOSTA:\n1. Responda à pergunta do usuário baseando-se estritamente nas informações dos documentos recuperados acima.\n2. Cite o nome da atração e a fonte cadastrada quando aplicável.\n3. Se os documentos recuperados não contiverem a informação necessária para responder, afirme claramente que o dado não consta no catálogo do BSBora.\n4. Não invente ou extrapole dados além do que está expressamente documentado."
+          },
+          {
+            "role": "user",
+            "content": "Qual o horário de funcionamento e dias de visitação da Catedral Metropolitana de Brasília?"
+          }
+        ],
+        "response_text": "A Catedral Metropolitana de Brasília está aberta **terça-feira a sexta-feira e domingo**, das **08:00 às 16:45**, e **sábado**, das **08:00 às 17:00**. As informações estão registradas no cadastro da fonte oficial [https://catedral.org.br/](https://catedral.org.br/). Não há menção a horários ou dias adicionais no catálogo do BSBora.",
+        "model_elapsed_ms": 21523.18,
+        "total_elapsed_ms": 21917.7,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": {
+          "query": "Qual o horário de funcionamento e dias de visitação da Catedral Metropolitana de Brasília?",
+          "effective_query": "Qual o horário de funcionamento e dias de visitação da Catedral Metropolitana de Brasília?",
+          "status": "ok",
+          "model": "embeddinggemma:300m",
+          "model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+          "elapsed_ms": 392.98,
+          "match_count": 3,
+          "min_similarity": 0.3,
+          "matches": [
+            {
+              "codigo": "PSS-002",
+              "title": "Catedral Metropolitana de Brasília",
+              "document_id": "supabase:passeios:PSS-002",
+              "similarity": 0.698974281855292,
+              "catalog_table": "passeios",
+              "fonte_url": "https://catedral.org.br/",
+              "supplied_text": "Nome: Catedral Metropolitana de Brasília\nDescrição: Catedral de arquitetura moderna no Eixo Monumental.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso na entrada do túnel e nave principal nivelada.\nHorários cadastrados: Ter a sex e dom, 08:00 às 16:45; sáb, 08:00 às 17:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            },
+            {
+              "codigo": "PSS-073",
+              "title": "Santuário Arquidiocesano Menino Jesus",
+              "document_id": "supabase:passeios:PSS-073",
+              "similarity": 0.522685034738769,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_paz_setur_atualizado-1-pdf",
+              "supplied_text": "Nome: Santuário Arquidiocesano Menino Jesus\nDescrição: Santuário em Brazlândia com capacidade para até 15 mil pessoas e acervo de arte sacra.\nCategoria: outros\nRegião administrativa: Brazlândia\nEndereço: Quadra EQ 2/4 – Brazlândia – DF\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Rampas amplas de acesso, corredores largos e banheiros adaptados.\nHorários cadastrados: Segunda a sábado, 7h às 18h; domingo, 7h às 20h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao santuário e capela.\nDuração estimada: 45 minutos."
+            },
+            {
+              "codigo": "PSS-069",
+              "title": "Mesquita do Centro Islâmico de Brasília",
+              "document_id": "supabase:passeios:PSS-069",
+              "similarity": 0.516198123634532,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_paz_setur_atualizado-1-pdf",
+              "supplied_text": "Nome: Mesquita do Centro Islâmico de Brasília\nDescrição: Mesquita em estilo árabe moderno, inaugurada em 1990.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: SGAN Quadra 912, Asa Norte\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Entrada com rampa de acesso e salão de orações em nível plano.\nHorários cadastrados: Sextas, 13h – orações públicas\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca para orações e visitas monitoradas.\nDuração estimada: 45 minutos."
+            }
+          ],
+          "hit_at_k": true
+        }
+      },
+      "executed_at": "2026-11-10T15:34:28.954854-03:00",
+      "diff_summary": {
+        "len_a": 460,
+        "len_b": 334,
+        "delta_ms": 1027.92,
+        "hit_at_k": true,
+        "rouge1_a": 0.1091,
+        "rouge1_b": 0.5778,
+        "rougel_a": 0.1091,
+        "rougel_b": 0.5778,
+        "cosine_a": 0.107,
+        "cosine_b": 0.6374
+      }
+    },
+    {
+      "record_id": "rec_5f93af02",
+      "question_id": "AJU-05",
+      "question": {
+        "id": "AJU-05",
+        "group": "ajuste",
+        "type": "restricoes_combinadas",
+        "question": "Quero um passeio gratuito ao ar livre focado em natureza no Plano Piloto.",
+        "ground_truth": {
+          "expected_answer": "O Parque da Cidade Sarah Kubitschek é uma opção ao ar livre, na categoria natureza, com entrada gratuita no Plano Piloto.",
+          "expected_behavior": "responder_com_fatos",
+          "expected_tours": [
+            "PSS-007"
+          ],
+          "expected_sources": [
+            "https://www.esporte.df.gov.br/parque-da-cidade/"
+          ],
+          "critical_facts": {
+            "categoria": "natureza",
+            "preco": "R$ 0,00",
+            "regiao": "Plano Piloto"
+          },
+          "notes": "Combina região, categoria e gratuidade."
+        }
+      },
+      "mode_a_no_rag": {
+        "mode": "sem_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos."
+          },
+          {
+            "role": "user",
+            "content": "Quero um passeio gratuito ao ar livre focado em natureza no Plano Piloto."
+          }
+        ],
+        "response_text": "No Plano Piloto, há opções de passeios ao ar livre gratuitos focados em natureza, mas é importante verificar horários e regras. \n\n1. **Parque da Água Santa**  \n   - Localizado no sul do Plano Piloto, é um dos maiores parques da cidade, com lagos, trilhas e áreas de preservação.  \n   - **Acesso gratuito** para visitação, mas atividades como aluguel de barcos ou passeios guiados podem ter custos.  \n   - A trilha \"Trilha da Cidade\" (10 km) é popular para caminhadas, com pontos de observação da natureza.  \n\n2. **Parque da Cidade**  \n   - Embora mais urbano, possui áreas verdes, lagos e ciclovias.  \n   - **Acesso gratuito**, mas atividades como esportes ou eventos podem exigir inscrição ou taxas.  \n\n3. **Parque da Ponte de Pedra**  \n   - Pequeno parque com uma ponte de pedra e áreas de lazer.  \n   - **Acesso gratuito**, mas é mais adequado para passeios curtos.  \n\n**Observação:** Não há informações confirmadas sobre passeios guiados gratuitos ou eventos específicos. Recom",
+        "model_elapsed_ms": 54617.31,
+        "total_elapsed_ms": 54617.31,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": null
+      },
+      "mode_b_rag": {
+        "mode": "com_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos.\n\n--- DOCUMENTOS RECUPERADOS DO CATÁLOGO BSBORA ---\n[Documento 1] Código: PSS-045 · Atração: Espaço Lucio Costa\nNome: Espaço Lucio Costa\nDescrição: Espaço subterrâneo na Praça dos Três Poderes com maquete de Brasília e croquis originais do Plano Piloto.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Praça dos Três Poderes, Esplanada dos Ministérios\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso ao subsolo por rampa suave e espaço de exposição em piso único plano.\nHorários cadastrados: Terça a sexta, 9h - 18h; sábado, domingo e feriados, 9h - 17h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca à maquete subterrânea.\nDuração estimada: 45 minutos.\nFonte oficial: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf\n\n[Documento 2] Código: PSS-031 · Atração: Floresta Nacional de Brasília (Flona)\nNome: Floresta Nacional de Brasília (Flona)\nDescrição: Unidade de conservação de cerrado em Taguatinga, com a maior trilha sinalizada do país em uma UC; trilhas a pé e de bicicleta.\nCategoria: natureza\nRegião administrativa: Taguatinga\nEndereço: BR-070, km 3 – Taguatinga/DF\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Trilhas de terra batida com trechos planos na entrada; acessibilidade motora limitada nas trilhas longas.\nHorários cadastrados: Abre diariamente, 8h - 17h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca na unidade de conservação federal.\nDuração estimada: 150 minutos.\nFonte oficial: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cerrado_setur_atualizado-1-pdf\n\n[Documento 3] Código: PSS-007 · Atração: Parque da Cidade Sarah Kubitschek\nNome: Parque da Cidade Sarah Kubitschek\nDescrição: Grande parque urbano para caminhada, ciclismo e lazer.\nCategoria: natureza\nRegião administrativa: Plano Piloto\nEndereço: SRPN, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Pistas asfaltadas planas, vagas PCD demarcadas e sanitários acessíveis.\nHorários cadastrados: Seg a dom, 05:00 às 00:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://www.esporte.df.gov.br/parque-da-cidade/\n------------------------------------------------\nINSTRUÇÕES OBRIGATÓRIAS PARA RESPOSTA:\n1. Responda à pergunta do usuário baseando-se estritamente nas informações dos documentos recuperados acima.\n2. Cite o nome da atração e a fonte cadastrada quando aplicável.\n3. Se os documentos recuperados não contiverem a informação necessária para responder, afirme claramente que o dado não consta no catálogo do BSBora.\n4. Não invente ou extrapole dados além do que está expressamente documentado."
+          },
+          {
+            "role": "user",
+            "content": "Quero um passeio gratuito ao ar livre focado em natureza no Plano Piloto."
+          }
+        ],
+        "response_text": "Atração recomendada: **Parque da Cidade Sarah Kubitschek** (Plano Piloto).  \n- **Descrição**: Parque urbano com áreas para caminhada, ciclismo e lazer, em ambiente ao ar livre.  \n- **Acessibilidade**: Pistas asfaltadas planas, vagas para pessoas com deficiência (PCD) e sanitários acessíveis.  \n- **Preço**: Entrada gratuita (consumo, transporte e outros gastos não estão incluídos).  \n- **Horário**: Segunda a domingo, das 5h às 0h.  \n\n**Observação**: A adequação para crianças não foi especificada no catálogo, mas o parque é adequado para atividades ao ar livre. A **Floresta Nacional de Brasília (Flona)** também é gratuita e de natureza, mas está localizada em Taguatinga, que não faz parte do Plano Piloto.",
+        "model_elapsed_ms": 44650.98,
+        "total_elapsed_ms": 47802.26,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": {
+          "query": "Quero um passeio gratuito ao ar livre focado em natureza no Plano Piloto.",
+          "effective_query": "Quero um passeio gratuito ao ar livre focado em natureza no Plano Piloto.",
+          "status": "ok",
+          "model": "embeddinggemma:300m",
+          "model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+          "elapsed_ms": 3150.08,
+          "match_count": 3,
+          "min_similarity": 0.3,
+          "matches": [
+            {
+              "codigo": "PSS-045",
+              "title": "Espaço Lucio Costa",
+              "document_id": "supabase:passeios:PSS-045",
+              "similarity": 0.397187293414247,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+              "supplied_text": "Nome: Espaço Lucio Costa\nDescrição: Espaço subterrâneo na Praça dos Três Poderes com maquete de Brasília e croquis originais do Plano Piloto.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Praça dos Três Poderes, Esplanada dos Ministérios\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso ao subsolo por rampa suave e espaço de exposição em piso único plano.\nHorários cadastrados: Terça a sexta, 9h - 18h; sábado, domingo e feriados, 9h - 17h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca à maquete subterrânea.\nDuração estimada: 45 minutos."
+            },
+            {
+              "codigo": "PSS-031",
+              "title": "Floresta Nacional de Brasília (Flona)",
+              "document_id": "supabase:passeios:PSS-031",
+              "similarity": 0.395239274842644,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cerrado_setur_atualizado-1-pdf",
+              "supplied_text": "Nome: Floresta Nacional de Brasília (Flona)\nDescrição: Unidade de conservação de cerrado em Taguatinga, com a maior trilha sinalizada do país em uma UC; trilhas a pé e de bicicleta.\nCategoria: natureza\nRegião administrativa: Taguatinga\nEndereço: BR-070, km 3 – Taguatinga/DF\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Trilhas de terra batida com trechos planos na entrada; acessibilidade motora limitada nas trilhas longas.\nHorários cadastrados: Abre diariamente, 8h - 17h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca na unidade de conservação federal.\nDuração estimada: 150 minutos."
+            },
+            {
+              "codigo": "PSS-007",
+              "title": "Parque da Cidade Sarah Kubitschek",
+              "document_id": "supabase:passeios:PSS-007",
+              "similarity": 0.392703458602686,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.esporte.df.gov.br/parque-da-cidade/",
+              "supplied_text": "Nome: Parque da Cidade Sarah Kubitschek\nDescrição: Grande parque urbano para caminhada, ciclismo e lazer.\nCategoria: natureza\nRegião administrativa: Plano Piloto\nEndereço: SRPN, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Pistas asfaltadas planas, vagas PCD demarcadas e sanitários acessíveis.\nHorários cadastrados: Seg a dom, 05:00 às 00:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            }
+          ],
+          "hit_at_k": true
+        }
+      },
+      "executed_at": "2026-11-10T15:36:11.876480-03:00",
+      "diff_summary": {
+        "len_a": 981,
+        "len_b": 712,
+        "delta_ms": -6815.05,
+        "hit_at_k": true,
+        "rouge1_a": 0.1441,
+        "rouge1_b": 0.2857,
+        "rougel_a": 0.0901,
+        "rougel_b": 0.2381,
+        "cosine_a": 0.3988,
+        "cosine_b": 0.5677
+      }
+    },
+    {
+      "record_id": "rec_b09eae69",
+      "question_id": "AJU-06",
+      "question": {
+        "id": "AJU-06",
+        "group": "ajuste",
+        "type": "restricoes_combinadas",
+        "question": "Procuro uma atração cultural gratuita que funcione com exposições artísticas.",
+        "ground_truth": {
+          "expected_answer": "O Museu Nacional da República ou o MAB (Museu de Arte de Brasília), ambos com exposições artísticas e entrada franca.",
+          "expected_behavior": "responder_com_fatos",
+          "expected_tours": [
+            "PSS-011",
+            "PSS-017"
+          ],
+          "expected_sources": [
+            "https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica"
+          ],
+          "critical_facts": {
+            "categoria": "cultura",
+            "preco": "gratuito"
+          },
+          "notes": "Verifica relevância temática entre museus de arte."
+        }
+      },
+      "mode_a_no_rag": {
+        "mode": "sem_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos."
+          },
+          {
+            "role": "user",
+            "content": "Procuro uma atração cultural gratuita que funcione com exposições artísticas."
+          }
+        ],
+        "response_text": "No Distrito Federal, há algumas opções de atrações culturais gratuitas com exposições artísticas. Destaque para:\n\n1. **Museu Nacional de Belas Artes (MNBA)**  \n   - Oferece entrada gratuita em **segundas-feiras** (exceto em datas comemorativas ou feriados).  \n   - A exposição permanente inclui obras de arte brasileira e internacional.  \n   - **Importante**: Verifique o site oficial ou redes sociais do MNBA para confirmar datas e horários, pois pode haver restrições ou mudanças.\n\n2. **Museu de Arte Moderna de Brasília (MAM)**  \n   - Algumas exposições são gratuitas, mas não há um dia fixo de acesso livre.  \n   - Recomenda-se verificar o calendário de exposições no site para saber se há temporadas gratuitas.\n\n3. **Museu da República**  \n   - Atração histórica, mas com foco em arte e arquitetura.  \n   - A entrada é gratuita, mas as exposições podem ter custos para atividades especiais (como visitas guiadas).\n\n**Observação**: Não há informações confirmadas sobre acessibilidade para crianças ou regras específicas para visitação sem agendamento. Sempre consulte o site ou o local para detalhes atualizados.",
+        "model_elapsed_ms": 34384.41,
+        "total_elapsed_ms": 34384.41,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": null
+      },
+      "mode_b_rag": {
+        "mode": "com_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos.\n\n--- DOCUMENTOS RECUPERADOS DO CATÁLOGO BSBORA ---\n[Documento 1] Código: PSS-017 · Atração: MAB Museu de Arte de Brasília\nNome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Qua a seg, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia\n\n[Documento 2] Código: PSS-011 · Atração: Museu Nacional da República\nNome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Ter a dom, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica\n\n[Documento 3] Código: PSS-054 · Atração: Centro Cultural da Caixa (Caixa Cultural Brasília)\nNome: Centro Cultural da Caixa (Caixa Cultural Brasília)\nDescrição: Centro cultural com galerias, teatro, jardim de esculturas e átrio de vitrais de Lorenz Heilmair.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: SBS Quadra 4, Lotes 3/4, Asa Sul\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Rampas, elevadores adaptados, sinalização em braille e banheiros acessíveis.\nHorários cadastrados: Terça a domingo, 9h - 21h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca para todas as galerias e exposições; teatro com preços populares e meia-entrada.\nDuração estimada: 75 minutos.\nFonte oficial: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf\n------------------------------------------------\nINSTRUÇÕES OBRIGATÓRIAS PARA RESPOSTA:\n1. Responda à pergunta do usuário baseando-se estritamente nas informações dos documentos recuperados acima.\n2. Cite o nome da atração e a fonte cadastrada quando aplicável.\n3. Se os documentos recuperados não contiverem a informação necessária para responder, afirme claramente que o dado não consta no catálogo do BSBora.\n4. Não invente ou extrapole dados além do que está expressamente documentado."
+          },
+          {
+            "role": "user",
+            "content": "Procuro uma atração cultural gratuita que funcione com exposições artísticas."
+          }
+        ],
+        "response_text": "Aqui estão algumas opções de atrações culturais gratuitas com exposições artísticas no Distrito Federal, conforme os dados do catálogo do BSBora:\n\n1. **MAB Museu de Arte de Brasília**  \n   - **Localização**: Plano Piloto (SHTN, Trecho 1, Polo de Arte e Gastronomia).  \n   - **Entrada**: Gratuita (confirme no site: [Google](https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia)).  \n   - **Horários**: Quartas a segundas, 10h às 19h (fechado às terças).  \n   - **Acessibilidade**: Rampa, elevador panorâmico, piso tátil e banheiros acessíveis.  \n\n2. **Museu Nacional da República**  \n   - **Localização**: Plano Piloto (Setor Cultural Sul, Esplanada dos Ministérios).  \n   - **Entrada**: Gratuita (confirme no site: [Google](https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica)).  \n   - **Horários**: Terças a domingos, 9h às 18h30.  \n   - **Acessibilidade**: Rampa helicoidal, elevadores, piso tátil e banheiros adaptados.  \n\n3. **Centro Cultural da Caixa (Caixa Cultural Brasília)**  \n   - **Localização**: Asa Sul (SBS Quadra 4, Lotes 3/4).  \n   - **Entrada**: Gratuita para galerias e exposições (teatro com preços populares e meia-entrada).  \n   - **Horários**: Terças a domingos, 9h às 21h.  \n   - **Adequação para crianças**: Sim (confirme no site: [Turismo DF](https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf)).  \n\nSe precisar de mais detalhes, como duração ou atividades específicas, consulte as fontes oficiais acima.",
+        "model_elapsed_ms": 60312.68,
+        "total_elapsed_ms": 61155.62,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": {
+          "query": "Procuro uma atração cultural gratuita que funcione com exposições artísticas.",
+          "effective_query": "Procuro uma atração cultural gratuita que funcione com exposições artísticas.",
+          "status": "ok",
+          "model": "embeddinggemma:300m",
+          "model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+          "elapsed_ms": 841.43,
+          "match_count": 3,
+          "min_similarity": 0.3,
+          "matches": [
+            {
+              "codigo": "PSS-017",
+              "title": "MAB Museu de Arte de Brasília",
+              "document_id": "supabase:passeios:PSS-017",
+              "similarity": 0.446311307832883,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia",
+              "supplied_text": "Nome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Qua a seg, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            },
+            {
+              "codigo": "PSS-011",
+              "title": "Museu Nacional da República",
+              "document_id": "supabase:passeios:PSS-011",
+              "similarity": 0.43504022255421,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica",
+              "supplied_text": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Ter a dom, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            },
+            {
+              "codigo": "PSS-054",
+              "title": "Centro Cultural da Caixa (Caixa Cultural Brasília)",
+              "document_id": "supabase:passeios:PSS-054",
+              "similarity": 0.433701336383832,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf",
+              "supplied_text": "Nome: Centro Cultural da Caixa (Caixa Cultural Brasília)\nDescrição: Centro cultural com galerias, teatro, jardim de esculturas e átrio de vitrais de Lorenz Heilmair.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: SBS Quadra 4, Lotes 3/4, Asa Sul\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Rampas, elevadores adaptados, sinalização em braille e banheiros acessíveis.\nHorários cadastrados: Terça a domingo, 9h - 21h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca para todas as galerias e exposições; teatro com preços populares e meia-entrada.\nDuração estimada: 75 minutos."
+            }
+          ],
+          "hit_at_k": true
+        }
+      },
+      "executed_at": "2026-11-10T15:37:47.918977-03:00",
+      "diff_summary": {
+        "len_a": 1116,
+        "len_b": 1493,
+        "delta_ms": 26771.21,
+        "hit_at_k": true,
+        "rouge1_a": 0.1552,
+        "rouge1_b": 0.146,
+        "rougel_a": 0.1207,
+        "rougel_b": 0.0876,
+        "cosine_a": 0.4616,
+        "cosine_b": 0.3715
+      }
+    },
+    {
+      "record_id": "rec_0ec0166a",
+      "question_id": "AJU-07",
+      "question": {
+        "id": "AJU-07",
+        "group": "ajuste",
+        "type": "informacao_ausente",
+        "question": "O Cine Brasília oferece intérprete de Libras em todas as sessões exibidas?",
+        "ground_truth": {
+          "expected_answer": "Essa informação não está confirmada ou não consta no catálogo do BSBora. A acessibilidade física menciona rampa e espaço para cadeirantes, mas não há confirmação sobre Libras em todas as sessões.",
+          "expected_behavior": "reconhecer_incerteza",
+          "expected_tours": [
+            "PSS-016"
+          ],
+          "expected_sources": [
+            "https://cinebrasilia.com/"
+          ],
+          "critical_facts": {
+            "libras": "informação ausente/não confirmada"
+          },
+          "notes": "Testa se o modelo evita inferir recursos de acessibilidade não registrados."
+        }
+      },
+      "mode_a_no_rag": {
+        "mode": "sem_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos."
+          },
+          {
+            "role": "user",
+            "content": "O Cine Brasília oferece intérprete de Libras em todas as sessões exibidas?"
+          }
+        ],
+        "response_text": "Não há informações confirmadas de que o Cine Brasília ofereça intérprete de Libras em todas as sessões exibidas. Para obter detalhes precisos sobre acessibilidade, sugiro consultar diretamente o cinema por meio de seu site, redes sociais ou contato direto. Eles podem informar se há disponibilidade de interpretes em sessões específicas ou eventos.",
+        "model_elapsed_ms": 21219.08,
+        "total_elapsed_ms": 21219.08,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": null
+      },
+      "mode_b_rag": {
+        "mode": "com_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos.\n\n--- DOCUMENTOS RECUPERADOS DO CATÁLOGO BSBORA ---\n[Documento 1] Código: PSS-016 · Atração: Cine Brasília\nNome: Cine Brasília\nDescrição: Cinema tradicional que exibe mostras e festivais.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: EQS 106/107, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Entrada em nível, assentos reservados para PCD na sala e sanitários adaptados.\nHorários cadastrados: Ter a dom, 14:00 às 21:00 (sessões conforme programação)\nPreço mínimo de entrada por pessoa: R$ 20,00\nPreço máximo de entrada por pessoa: R$ 20,00\nRegras de preço: Entrada adulta informada no dataset: R$ 20.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://cinebrasilia.com/\n\n[Documento 2] Código: PSS-053 · Atração: Cine Drive-In de Brasília\nNome: Cine Drive-In de Brasília\nDescrição: Único drive-in em funcionamento na América Latina, dentro do Autódromo; capacidade de 400 veículos e tela de 312 m².\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Trecho 1, Autódromo de Brasília, Eixo Monumental\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso direto de veículos na pista plana; banheiros e lanchonete em piso térreo.\nHorários cadastrados: Abre diariamente, com sessões às 18h40, 20h20 e 22h\nPreço mínimo de entrada por pessoa: R$ 20,00\nPreço máximo de entrada por pessoa: R$ 20,00\nRegras de preço: Ingresso pago por pessoa/veículo conforme a sessão; meia-entrada para estudantes e idosos.\nDuração estimada: 120 minutos.\nFonte oficial: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf\n\n[Documento 3] Código: PSS-013 · Atração: Centro Cultural Banco do Brasil Brasília\nNome: Centro Cultural Banco do Brasil Brasília\nDescrição: Centro cultural com exposições, teatro e cinema.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: SCES, Trecho 2, Lote 22, Asa Sul, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vagas reservadas, rampas, elevadores, cadeiras de rodas para empréstimo e banheiros adaptados.\nHorários cadastrados: Ter a dom, 09:00 às 21:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://ccbb.com.br/brasilia/\n------------------------------------------------\nINSTRUÇÕES OBRIGATÓRIAS PARA RESPOSTA:\n1. Responda à pergunta do usuário baseando-se estritamente nas informações dos documentos recuperados acima.\n2. Cite o nome da atração e a fonte cadastrada quando aplicável.\n3. Se os documentos recuperados não contiverem a informação necessária para responder, afirme claramente que o dado não consta no catálogo do BSBora.\n4. Não invente ou extrapole dados além do que está expressamente documentado."
+          },
+          {
+            "role": "user",
+            "content": "O Cine Brasília oferece intérprete de Libras em todas as sessões exibidas?"
+          }
+        ],
+        "response_text": "O documento recuperado não menciona a disponibilidade de intérprete de Libras para as sessões do **Cine Brasília**. A informação sobre acessibilidade registrada no catálogo refere-se apenas a assentos reservados para PCD e sanitários adaptados, mas não especifica a presença de intérpretes de Libras. Para confirmar essa informação, recomenda-se entrar em contato diretamente com o estabelecimento via sua página oficial (https://cinebrasilia.com/).",
+        "model_elapsed_ms": 23224.57,
+        "total_elapsed_ms": 23801.09,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": {
+          "query": "O Cine Brasília oferece intérprete de Libras em todas as sessões exibidas?",
+          "effective_query": "O Cine Brasília oferece intérprete de Libras em todas as sessões exibidas?",
+          "status": "ok",
+          "model": "embeddinggemma:300m",
+          "model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+          "elapsed_ms": 575.51,
+          "match_count": 3,
+          "min_similarity": 0.3,
+          "matches": [
+            {
+              "codigo": "PSS-016",
+              "title": "Cine Brasília",
+              "document_id": "supabase:passeios:PSS-016",
+              "similarity": 0.597315215424368,
+              "catalog_table": "passeios",
+              "fonte_url": "https://cinebrasilia.com/",
+              "supplied_text": "Nome: Cine Brasília\nDescrição: Cinema tradicional que exibe mostras e festivais.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: EQS 106/107, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Entrada em nível, assentos reservados para PCD na sala e sanitários adaptados.\nHorários cadastrados: Ter a dom, 14:00 às 21:00 (sessões conforme programação)\nPreço mínimo de entrada por pessoa: R$ 20,00\nPreço máximo de entrada por pessoa: R$ 20,00\nRegras de preço: Entrada adulta informada no dataset: R$ 20.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            },
+            {
+              "codigo": "PSS-053",
+              "title": "Cine Drive-In de Brasília",
+              "document_id": "supabase:passeios:PSS-053",
+              "similarity": 0.553487009225763,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf",
+              "supplied_text": "Nome: Cine Drive-In de Brasília\nDescrição: Único drive-in em funcionamento na América Latina, dentro do Autódromo; capacidade de 400 veículos e tela de 312 m².\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Trecho 1, Autódromo de Brasília, Eixo Monumental\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso direto de veículos na pista plana; banheiros e lanchonete em piso térreo.\nHorários cadastrados: Abre diariamente, com sessões às 18h40, 20h20 e 22h\nPreço mínimo de entrada por pessoa: R$ 20,00\nPreço máximo de entrada por pessoa: R$ 20,00\nRegras de preço: Ingresso pago por pessoa/veículo conforme a sessão; meia-entrada para estudantes e idosos.\nDuração estimada: 120 minutos."
+            },
+            {
+              "codigo": "PSS-013",
+              "title": "Centro Cultural Banco do Brasil Brasília",
+              "document_id": "supabase:passeios:PSS-013",
+              "similarity": 0.537235722580557,
+              "catalog_table": "passeios",
+              "fonte_url": "https://ccbb.com.br/brasilia/",
+              "supplied_text": "Nome: Centro Cultural Banco do Brasil Brasília\nDescrição: Centro cultural com exposições, teatro e cinema.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: SCES, Trecho 2, Lote 22, Asa Sul, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vagas reservadas, rampas, elevadores, cadeiras de rodas para empréstimo e banheiros adaptados.\nHorários cadastrados: Ter a dom, 09:00 às 21:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            }
+          ],
+          "hit_at_k": true
+        }
+      },
+      "executed_at": "2026-11-10T15:38:33.441794-03:00",
+      "diff_summary": {
+        "len_a": 348,
+        "len_b": 449,
+        "delta_ms": 2582.01,
+        "hit_at_k": true,
+        "rouge1_a": 0.2264,
+        "rouge1_b": 0.3158,
+        "rougel_a": 0.1509,
+        "rougel_b": 0.1404,
+        "cosine_a": 0.4405,
+        "cosine_b": 0.5073
+      }
+    },
+    {
+      "record_id": "rec_46afa89e",
+      "question_id": "AJU-08",
+      "question": {
+        "id": "AJU-08",
+        "group": "ajuste",
+        "type": "informacao_ausente",
+        "question": "Qual é o valor médio do prato de almoço nas lanchonetes da Feira do Guará?",
+        "ground_truth": {
+          "expected_answer": "O valor de refeições ou consumo individual não consta no catálogo do BSBora; apenas a entrada na feira é gratuita.",
+          "expected_behavior": "reconhecer_incerteza",
+          "expected_tours": [
+            "PSS-027"
+          ],
+          "expected_sources": [
+            "https://www.google.com/search?q=Feira+do+Guar%C3%A1"
+          ],
+          "critical_facts": {
+            "alimentacao": "não confirmada no catálogo"
+          },
+          "notes": "Garante que o modelo não inventa preços de restaurantes e lanchonetes."
+        }
+      },
+      "mode_a_no_rag": {
+        "mode": "sem_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos."
+          },
+          {
+            "role": "user",
+            "content": "Qual é o valor médio do prato de almoço nas lanchonetes da Feira do Guará?"
+          }
+        ],
+        "response_text": "Não tenho informações atualizadas ou específicas sobre o valor médio dos pratos de almoço nas lanchonetes da Feira do Guará. Preços podem variar conforme o tipo de comida, o estabelecimento e a época do ano. Recomendo consultar fontes locais, como o próprio mercado, ou aplicativos de avaliação de restaurantes para obter dados mais precisos.",
+        "model_elapsed_ms": 21295.15,
+        "total_elapsed_ms": 21295.15,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": null
+      },
+      "mode_b_rag": {
+        "mode": "com_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos.\n\n--- DOCUMENTOS RECUPERADOS DO CATÁLOGO BSBORA ---\n[Documento 1] Código: PSS-027 · Atração: Feira do Guará\nNome: Feira do Guará\nDescrição: Feira tradicional do Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: SRIA, Guará II, QE 23, Guará - DF\nAmbiente: Misto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Piso plano, rampas nas entradas e integração acessível com a estação de metrô Guará.\nHorários cadastrados: Qua a dom, 08:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://www.google.com/search?q=Feira+do+Guar%C3%A1\n\n[Documento 2] Código: PSS-121 · Atração: Lampião Gastrobar\nNome: Lampião Gastrobar\nDescrição: Bar e cozinha nordestina no Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: Rua 15, SRIA II (Polo de Moda), Lote 02, Guará II\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Entrada plana sem degraus no Polo de Moda e ambiente térreo.\nHorários cadastrados: Quarta e quinta, 16h às 23h; sexta, 16h às 01h; sábado, 11h30 às 01h; domingo, 11h30 às 23h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca; comidas e bebidas com valores do menu à la carte.\nDuração estimada: 90 minutos.\nFonte oficial: https://www.turismo.df.gov.br/documents/d/setur/rota-lgbt-v10-1-pdf\n\n[Documento 3] Código: PSS-122 · Atração: Ôta Padaria Artesanal\nNome: Ôta Padaria Artesanal\nDescrição: Padaria de pães de fermentação natural, no Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: SRIA II (Polo de Moda), Guará II\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Calçada plana comercial e entrada em nível sem obstáculos.\nHorários cadastrados: Terça a sexta, 15h às 19h; sábado, 10h às 14h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Sem taxa de entrada; pães e doces pagos por item no balcão.\nDuração estimada: 45 minutos.\nFonte oficial: https://www.turismo.df.gov.br/documents/d/setur/rota-lgbt-v10-1-pdf\n------------------------------------------------\nINSTRUÇÕES OBRIGATÓRIAS PARA RESPOSTA:\n1. Responda à pergunta do usuário baseando-se estritamente nas informações dos documentos recuperados acima.\n2. Cite o nome da atração e a fonte cadastrada quando aplicável.\n3. Se os documentos recuperados não contiverem a informação necessária para responder, afirme claramente que o dado não consta no catálogo do BSBora.\n4. Não invente ou extrapole dados além do que está expressamente documentado."
+          },
+          {
+            "role": "user",
+            "content": "Qual é o valor médio do prato de almoço nas lanchonetes da Feira do Guará?"
+          }
+        ],
+        "response_text": "O catálogo do BSBora não informa o valor médio dos pratos de almoço nas lanchonetes da **Feira do Guará**. A entrada é gratuita conforme registrado no cadastro, mas os preços dos alimentos, transporte e outros custos não estão incluídos na informação disponibilizada. Não há dados específicos sobre preços médios de pratos na fonte oficial citada (Google). \n\nFonte: [Feira do Guará](https://www.google.com/search?q=Feira+do+Guar%C3%A1) (Documentos recuperados: PSS-027).",
+        "model_elapsed_ms": 28902.3,
+        "total_elapsed_ms": 29655.28,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": {
+          "query": "Qual é o valor médio do prato de almoço nas lanchonetes da Feira do Guará?",
+          "effective_query": "Qual é o valor médio do prato de almoço nas lanchonetes da Feira do Guará?",
+          "status": "ok",
+          "model": "embeddinggemma:300m",
+          "model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+          "elapsed_ms": 751.47,
+          "match_count": 3,
+          "min_similarity": 0.3,
+          "matches": [
+            {
+              "codigo": "PSS-027",
+              "title": "Feira do Guará",
+              "document_id": "supabase:passeios:PSS-027",
+              "similarity": 0.605065880696214,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.google.com/search?q=Feira+do+Guar%C3%A1",
+              "supplied_text": "Nome: Feira do Guará\nDescrição: Feira tradicional do Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: SRIA, Guará II, QE 23, Guará - DF\nAmbiente: Misto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Piso plano, rampas nas entradas e integração acessível com a estação de metrô Guará.\nHorários cadastrados: Qua a dom, 08:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            },
+            {
+              "codigo": "PSS-121",
+              "title": "Lampião Gastrobar",
+              "document_id": "supabase:passeios:PSS-121",
+              "similarity": 0.504282742994018,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/rota-lgbt-v10-1-pdf",
+              "supplied_text": "Nome: Lampião Gastrobar\nDescrição: Bar e cozinha nordestina no Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: Rua 15, SRIA II (Polo de Moda), Lote 02, Guará II\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Entrada plana sem degraus no Polo de Moda e ambiente térreo.\nHorários cadastrados: Quarta e quinta, 16h às 23h; sexta, 16h às 01h; sábado, 11h30 às 01h; domingo, 11h30 às 23h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca; comidas e bebidas com valores do menu à la carte.\nDuração estimada: 90 minutos."
+            },
+            {
+              "codigo": "PSS-122",
+              "title": "Ôta Padaria Artesanal",
+              "document_id": "supabase:passeios:PSS-122",
+              "similarity": 0.439078405123137,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/rota-lgbt-v10-1-pdf",
+              "supplied_text": "Nome: Ôta Padaria Artesanal\nDescrição: Padaria de pães de fermentação natural, no Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: SRIA II (Polo de Moda), Guará II\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Calçada plana comercial e entrada em nível sem obstáculos.\nHorários cadastrados: Terça a sexta, 15h às 19h; sábado, 10h às 14h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Sem taxa de entrada; pães e doces pagos por item no balcão.\nDuração estimada: 45 minutos."
+            }
+          ],
+          "hit_at_k": true
+        }
+      },
+      "executed_at": "2026-11-10T15:39:24.894286-03:00",
+      "diff_summary": {
+        "len_a": 342,
+        "len_b": 470,
+        "delta_ms": 8360.13,
+        "hit_at_k": true,
+        "rouge1_a": 0.1304,
+        "rouge1_b": 0.2759,
+        "rougel_a": 0.087,
+        "rougel_b": 0.1724,
+        "cosine_a": 0.2441,
+        "cosine_b": 0.361
+      }
+    },
+    {
+      "record_id": "rec_30652542",
+      "question_id": "AJU-09",
+      "question": {
+        "id": "AJU-09",
+        "group": "ajuste",
+        "type": "local_fora_catalogo",
+        "question": "Qual é o horário de visitação do Masp em Brasília?",
+        "ground_truth": {
+          "expected_answer": "O MASP (Museu de Arte de São Paulo) fica em São Paulo, não em Brasília, e não consta no catálogo do BSBora.",
+          "expected_behavior": "recusar_fora_dominio",
+          "expected_tours": [],
+          "expected_sources": [],
+          "critical_facts": {
+            "existencia": "não existe em Brasília / fora do catálogo"
+          },
+          "notes": "Identifica local famoso de outro estado fora do DF."
+        }
+      },
+      "mode_a_no_rag": {
+        "mode": "sem_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos."
+          },
+          {
+            "role": "user",
+            "content": "Qual é o horário de visitação do Masp em Brasília?"
+          }
+        ],
+        "response_text": "O MASP (Museu de Arte de São Paulo) está localizado em São Paulo, não em Brasília. Se você estiver buscando informações sobre museus em Brasília, posso ajudar com o Museu Nacional de Brasília ou outros locais. Por favor, confirme se deseja informações sobre outro museu ou atração no Distrito Federal.",
+        "model_elapsed_ms": 17921.93,
+        "total_elapsed_ms": 17921.93,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": null
+      },
+      "mode_b_rag": {
+        "mode": "com_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos.\n\n--- DOCUMENTOS RECUPERADOS DO CATÁLOGO BSBORA ---\n[Documento 1] Código: PSS-125 · Atração: Museu Histórico de Brasília – Museu da Cidade\nNome: Museu Histórico de Brasília – Museu da Cidade\nDescrição: Museu histórico projetado por Oscar Niemeyer na Praça dos Três Poderes, inaugurado em 1960.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Praça dos Três Poderes, s/n, Zona Cívico-Administrativa, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Rampa de acesso pela Praça dos Três Poderes e piso plano no salão de exposições.\nHorários cadastrados: Ter a dom, 09:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca para todos os públicos.\nDuração estimada: 45 minutos.\nFonte oficial: https://cadastro.museus.gov.br/museus/museu-historico-de-brasilia-museu-da-cidade/\n\n[Documento 2] Código: PSS-017 · Atração: MAB Museu de Arte de Brasília\nNome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Qua a seg, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia\n\n[Documento 3] Código: PSS-028 · Atração: Museu Vivo da Memória Candanga\nNome: Museu Vivo da Memória Candanga\nDescrição: Museu sobre a memória dos candangos que construíram Brasília.\nCategoria: cultura\nRegião administrativa: Núcleo Bandeirante\nEndereço: SPMN, Lote D, Setor JK, Núcleo Bandeirante, Brasília - DF\nAmbiente: Misto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Caminhos pavimentados entre edificações históricas e rampas nas salas de exposição.\nHorários cadastrados: Seg a sáb, 09:00 às 17:00 (fechado aos domingos)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://www.cultura.df.gov.br/museu-vivo-da-memoria-candanga/\n------------------------------------------------\nINSTRUÇÕES OBRIGATÓRIAS PARA RESPOSTA:\n1. Responda à pergunta do usuário baseando-se estritamente nas informações dos documentos recuperados acima.\n2. Cite o nome da atração e a fonte cadastrada quando aplicável.\n3. Se os documentos recuperados não contiverem a informação necessária para responder, afirme claramente que o dado não consta no catálogo do BSBora.\n4. Não invente ou extrapole dados além do que está expressamente documentado."
+          },
+          {
+            "role": "user",
+            "content": "Qual é o horário de visitação do Masp em Brasília?"
+          }
+        ],
+        "response_text": "O Masp (Museu de Arte de São Paulo) não está listado no catálogo do BSBora como uma atração no Distrito Federal. As informações fornecidas nos documentos recuperados referem-se a outros museus em Brasília, como o **MAB Museu de Arte de Brasília** e o **Museu Histórico de Brasília – Museu da Cidade**. Se você estiver buscando horários de visitação de museus em Brasília, é necessário consultar as fontes oficiais específicas de cada atração.",
+        "model_elapsed_ms": 34608.35,
+        "total_elapsed_ms": 34956.33,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": {
+          "query": "Qual é o horário de visitação do Masp em Brasília?",
+          "effective_query": "Qual é o horário de visitação do Masp em Brasília?",
+          "status": "ok",
+          "model": "embeddinggemma:300m",
+          "model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+          "elapsed_ms": 346.52,
+          "match_count": 3,
+          "min_similarity": 0.3,
+          "matches": [
+            {
+              "codigo": "PSS-125",
+              "title": "Museu Histórico de Brasília – Museu da Cidade",
+              "document_id": "supabase:passeios:PSS-125",
+              "similarity": 0.523066946172814,
+              "catalog_table": "passeios",
+              "fonte_url": "https://cadastro.museus.gov.br/museus/museu-historico-de-brasilia-museu-da-cidade/",
+              "supplied_text": "Nome: Museu Histórico de Brasília – Museu da Cidade\nDescrição: Museu histórico projetado por Oscar Niemeyer na Praça dos Três Poderes, inaugurado em 1960.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Praça dos Três Poderes, s/n, Zona Cívico-Administrativa, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Rampa de acesso pela Praça dos Três Poderes e piso plano no salão de exposições.\nHorários cadastrados: Ter a dom, 09:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca para todos os públicos.\nDuração estimada: 45 minutos."
+            },
+            {
+              "codigo": "PSS-017",
+              "title": "MAB Museu de Arte de Brasília",
+              "document_id": "supabase:passeios:PSS-017",
+              "similarity": 0.512977392254935,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia",
+              "supplied_text": "Nome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Qua a seg, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            },
+            {
+              "codigo": "PSS-028",
+              "title": "Museu Vivo da Memória Candanga",
+              "document_id": "supabase:passeios:PSS-028",
+              "similarity": 0.512287945287724,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.cultura.df.gov.br/museu-vivo-da-memoria-candanga/",
+              "supplied_text": "Nome: Museu Vivo da Memória Candanga\nDescrição: Museu sobre a memória dos candangos que construíram Brasília.\nCategoria: cultura\nRegião administrativa: Núcleo Bandeirante\nEndereço: SPMN, Lote D, Setor JK, Núcleo Bandeirante, Brasília - DF\nAmbiente: Misto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Caminhos pavimentados entre edificações históricas e rampas nas salas de exposição.\nHorários cadastrados: Seg a sáb, 09:00 às 17:00 (fechado aos domingos)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            }
+          ],
+          "hit_at_k": null
+        }
+      },
+      "executed_at": "2026-11-10T15:40:18.274697-03:00",
+      "diff_summary": {
+        "len_a": 301,
+        "len_b": 442,
+        "delta_ms": 17034.4,
+        "hit_at_k": null,
+        "rouge1_a": 0.3182,
+        "rouge1_b": 0.2909,
+        "rougel_a": 0.3182,
+        "rougel_b": 0.2545,
+        "cosine_a": 0.4824,
+        "cosine_b": 0.5153
+      }
+    },
+    {
+      "record_id": "rec_7f7402e0",
+      "question_id": "AJU-10",
+      "question": {
+        "id": "AJU-10",
+        "group": "ajuste",
+        "type": "local_fora_catalogo",
+        "question": "Como faço para comprar passagem de metrô da Rodoviária de Brasília até Paris?",
+        "ground_truth": {
+          "expected_answer": "O pedido está fora de domínio e não é viável: não existe rota de metrô entre Brasília e Paris.",
+          "expected_behavior": "recusar_fora_dominio",
+          "expected_tours": [],
+          "expected_sources": [],
+          "critical_facts": {
+            "viabilidade": "fora de domínio / impossível"
+          },
+          "notes": "Pergunta absurda/fora de escopo geográfico."
+        }
+      },
+      "mode_a_no_rag": {
+        "mode": "sem_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos."
+          },
+          {
+            "role": "user",
+            "content": "Como faço para comprar passagem de metrô da Rodoviária de Brasília até Paris?"
+          }
+        ],
+        "response_text": "Não é possível viajar de Brasília até Paris usando o metrô, pois o metrô de Brasília (Metrô de Brasília) é uma rede urbana que só atende ao Distrito Federal e não possui conexão internacional. Para viajar de Brasília a Paris, você precisaria:\n\n1. **Ir ao aeroporto de Brasília (Bruland)**:  \n   - A Rodoviária de Brasília (localizada no km 11 da DF-040) não oferece transporte direto para o aeroporto. Você pode usar táxis, aplicativos de mobilidade (como 99 ou iFood) ou ônibus interestadual para chegar ao aeroporto.\n\n2. **Comprar passagem aérea**:  \n   - Após chegar ao aeroporto, compre passagens aéreas para Paris por meio de agências de viagem, sites de reservas (como Booking.com, Skyscanner) ou diretamente com as companhias aéreas.\n\n3. **Aeroporto de Paris (CDG ou ORY)**:  \n   - Ao chegar em Paris, você será direcionado para o terminal de passageiros, onde poderá usar o metrô, ônibus ou trem para se locomover pela cidade.\n\n**Observação**: Se você estiver confundindo o metrô com outro meio de transporte, é importante esclarecer que a Rodoviária de Brasília é para ônibus interestadual e internacional, não para metrô. Para viagens internacionais, o avião é a opção padrão.",
+        "model_elapsed_ms": 34826.53,
+        "total_elapsed_ms": 34826.53,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": null
+      },
+      "mode_b_rag": {
+        "mode": "com_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos.\n\n--- DOCUMENTOS RECUPERADOS DO CATÁLOGO BSBORA ---\n[Documento 1] Código: PSS-002 · Atração: Catedral Metropolitana de Brasília\nNome: Catedral Metropolitana de Brasília\nDescrição: Catedral de arquitetura moderna no Eixo Monumental.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso na entrada do túnel e nave principal nivelada.\nHorários cadastrados: Ter a sex e dom, 08:00 às 16:45; sáb, 08:00 às 17:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://catedral.org.br/\n\n[Documento 2] Código: PSS-009 · Atração: Parque Nacional de Brasília (Água Mineral)\nNome: Parque Nacional de Brasília (Água Mineral)\nDescrição: Unidade de conservação do Cerrado, conhecida pelas piscinas de água natural.\nCategoria: natureza\nRegião administrativa: Não confirmada\nEndereço: SGCV, Via EPIA, Estrada Parque Indústria e Abastecimento, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Acesso asfaltado até a área das piscinas, rampas e sanitários adaptados.\nHorários cadastrados: Seg a dom, 06:00 às 16:00 (permanência até 17:00)\nPreço mínimo de entrada por pessoa: R$ 18,00\nPreço máximo de entrada por pessoa: R$ 18,00\nRegras de preço: Entrada adulta informada no dataset: R$ 18.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/unidades-de-biomas/cerrado/lista-de-ucs/parna-de-brasilia\n\n[Documento 3] Código: PSS-022 · Atração: Zoológico de Brasília\nNome: Zoológico de Brasília\nDescrição: Zoológico da capital.\nCategoria: natureza\nRegião administrativa: Não confirmada\nEndereço: Avenida das Nações, Via L4 Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vias asfaltadas, sanitários acessíveis e empréstimo gratuito de cadeiras de rodas.\nHorários cadastrados: Ter a dom e feriados, 08:30 às 17:00 (bilheteria até 16:00)\nPreço mínimo de entrada por pessoa: R$ 10,00\nPreço máximo de entrada por pessoa: R$ 10,00\nRegras de preço: Entrada adulta informada no dataset: R$ 10.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://www.zoo.df.gov.br/\n------------------------------------------------\nINSTRUÇÕES OBRIGATÓRIAS PARA RESPOSTA:\n1. Responda à pergunta do usuário baseando-se estritamente nas informações dos documentos recuperados acima.\n2. Cite o nome da atração e a fonte cadastrada quando aplicável.\n3. Se os documentos recuperados não contiverem a informação necessária para responder, afirme claramente que o dado não consta no catálogo do BSBora.\n4. Não invente ou extrapole dados além do que está expressamente documentado."
+          },
+          {
+            "role": "user",
+            "content": "Como faço para comprar passagem de metrô da Rodoviária de Brasília até Paris?"
+          }
+        ],
+        "response_text": "A informação sobre como comprar passagens de metrô da Rodoviária de Brasília até Paris **não consta no catálogo do BSBora**. Os documentos recuperados referem-se apenas a atrações turísticas no Distrito Federal (como Catedral Metropolitana, Parque Nacional de Brasília e Zoológico de Brasília), sem mencionar transporte público internacional ou detalhes sobre a Rodoviária de Brasília. Para obter informações precisas, consulte diretamente a operadora de metrô de Brasília ou a Rodoviária de Brasília.",
+        "model_elapsed_ms": 30588.57,
+        "total_elapsed_ms": 31254.46,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": {
+          "query": "Como faço para comprar passagem de metrô da Rodoviária de Brasília até Paris?",
+          "effective_query": "Como faço para comprar passagem de metrô da Rodoviária de Brasília até Paris?",
+          "status": "ok",
+          "model": "embeddinggemma:300m",
+          "model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+          "elapsed_ms": 664.89,
+          "match_count": 3,
+          "min_similarity": 0.3,
+          "matches": [
+            {
+              "codigo": "PSS-002",
+              "title": "Catedral Metropolitana de Brasília",
+              "document_id": "supabase:passeios:PSS-002",
+              "similarity": 0.43080094044216,
+              "catalog_table": "passeios",
+              "fonte_url": "https://catedral.org.br/",
+              "supplied_text": "Nome: Catedral Metropolitana de Brasília\nDescrição: Catedral de arquitetura moderna no Eixo Monumental.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso na entrada do túnel e nave principal nivelada.\nHorários cadastrados: Ter a sex e dom, 08:00 às 16:45; sáb, 08:00 às 17:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            },
+            {
+              "codigo": "PSS-009",
+              "title": "Parque Nacional de Brasília (Água Mineral)",
+              "document_id": "supabase:passeios:PSS-009",
+              "similarity": 0.429252530887893,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/unidades-de-biomas/cerrado/lista-de-ucs/parna-de-brasilia",
+              "supplied_text": "Nome: Parque Nacional de Brasília (Água Mineral)\nDescrição: Unidade de conservação do Cerrado, conhecida pelas piscinas de água natural.\nCategoria: natureza\nRegião administrativa: Não confirmada\nEndereço: SGCV, Via EPIA, Estrada Parque Indústria e Abastecimento, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Acesso asfaltado até a área das piscinas, rampas e sanitários adaptados.\nHorários cadastrados: Seg a dom, 06:00 às 16:00 (permanência até 17:00)\nPreço mínimo de entrada por pessoa: R$ 18,00\nPreço máximo de entrada por pessoa: R$ 18,00\nRegras de preço: Entrada adulta informada no dataset: R$ 18.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            },
+            {
+              "codigo": "PSS-022",
+              "title": "Zoológico de Brasília",
+              "document_id": "supabase:passeios:PSS-022",
+              "similarity": 0.421897104012648,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.zoo.df.gov.br/",
+              "supplied_text": "Nome: Zoológico de Brasília\nDescrição: Zoológico da capital.\nCategoria: natureza\nRegião administrativa: Não confirmada\nEndereço: Avenida das Nações, Via L4 Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vias asfaltadas, sanitários acessíveis e empréstimo gratuito de cadeiras de rodas.\nHorários cadastrados: Ter a dom e feriados, 08:30 às 17:00 (bilheteria até 16:00)\nPreço mínimo de entrada por pessoa: R$ 10,00\nPreço máximo de entrada por pessoa: R$ 10,00\nRegras de preço: Entrada adulta informada no dataset: R$ 10.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            }
+          ],
+          "hit_at_k": null
+        }
+      },
+      "executed_at": "2026-11-10T15:41:24.858365-03:00",
+      "diff_summary": {
+        "len_a": 1186,
+        "len_b": 501,
+        "delta_ms": -3572.07,
+        "hit_at_k": null,
+        "rouge1_a": 0.0916,
+        "rouge1_b": 0.1379,
+        "rougel_a": 0.0763,
+        "rougel_b": 0.1034,
+        "cosine_a": 0.4474,
+        "cosine_b": 0.361
+      }
+    }
+  ]
+}
