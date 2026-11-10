@@ -34,7 +34,7 @@ def calendar_dates(message, context, today):
         d, m, y = match.groups()
         add(y or year, MONTHS.index(m) + 1, d)
     # "Dia 14" usa o mês que está selecionado na interface.
-    for match in re.finditer(r"\bdia\s+(\d{1,2})(?![\d/\-]|\s+de\s+\w)", text):
+    for match in re.finditer(rf"\bdia\s+(\d{{1,2}})(?![\d/\-]|\s+de\s+(?:{names})\b)", text):
         add(year, month, match.group(1))
     if "depois de amanha" in text:
         dates.add(today + timedelta(days=2))

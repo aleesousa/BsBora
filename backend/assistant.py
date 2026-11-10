@@ -12,9 +12,10 @@ import httpx
 from .catalog import load_catalog
 from .errors import AssistantError
 from .config import Settings
-from .contracts import ChatObservability, ChatRequest, ChatResponse, CinemaReference, CinemaTour, Draft, ItineraryStep, SearchRequest, Tour, parse_tour, today_local
+from .contracts import ChatObservability, ChatRequest, ChatResponse, CinemaReference, CinemaTour, Draft, DraftStep, ItineraryStep, PlaceReference, SearchRequest, Tour, parse_tour, today_local
 from .retrieval import SearchResult, search
 from .calendar_queries import calendar_dates, is_calendar_only
+from .planning import scheduling_intent, normalized
 
 
 logger = logging.getLogger("uvicorn.error")
@@ -39,8 +40,11 @@ null ou false continuam disponíveis para consulta informativa, sem recomendaç�
 Use apenas codigos_permitidos_no_roteiro para as etapas. Se a lista estiver vazia, explique
 a condição que falta quando pertinente ao pedido e continue ajudando com informações do
 catálogo. Não peça para desmarcar crianças como forma de contornar essa condição.
-Só gere roteiro quando o usuário quiser uma sugestão e houver datas livres no contexto.
-Sem datas livres, pergunte qual dia a pessoa pode marcar na agenda e retorne itinerary vazio.
+Gere roteiro quando o usuário pedir uma sugestão ou solicitar marcar, agendar ou incluir
+um passeio. Quando agendamento_solicitado=true, as datas solicitadas já foram autorizadas
+pelo usuário e estão em contexto.free_dates: gere as etapas agora. Não peça para marcar
+o dia manualmente, abrir outra aba ou confirmar novamente. Respeite periodo_solicitado.
+Sem uma data definida, pergunte qual dia a pessoa deseja e retorne itinerary vazio.
 Proponha no máximo 6 etapas, cada uma com codigo do catálogo, date YYYY-MM-DD,
 period (manha, tarde ou noite) e motivo curto. Use somente dias livres, sem períodos
 ocupados, sem repetir passeio e respeitando crianças quando solicitado.
@@ -48,8 +52,12 @@ Sessões de cinema têm sessao_data e sessao_horario fixos. Nunca altere esses v
 Use manha antes de 12h, tarde de 12h até antes de 18h e noite a partir de 18h.
 Os dados de programação de cinema vêm da Ingresso.com; indique a fonte ao responder.
 Meia-entrada é estimativa do BSBora. O orçamento usa a inteira com taxa online.
-Em consultas informativas de cinema, o servidor exibirá as sessões consultadas com
-horários, preços e fontes. Use message para contextualizar esses resultados.
+Em consultas sobre locais, apresente até 3 locais distintos compatíveis com a pergunta
+atual, priorizando as evidências da busca. Para pedidos de locais parecidos, explique
+brevemente a semelhança usando a categoria e as características cadastradas.
+O servidor exibirá os locais consultados com descrição, endereço, horários, preços e
+fontes. Use message para contextualizar esses resultados. Não desvie para cinema quando
+o usuário pedir outra atividade. Se houver menos de 3 locais, use apenas os disponíveis.
 Só inclua etapas com ambos os preços conhecidos. A soma do maior preço de entrada por
 pessoa vezes participantes deve caber em available_centavos. Esse saldo é informado
 pelo protótipo, não é uma comprovação financeira. Não prometa custo total de viagem.
@@ -120,6 +128,21 @@ def model_catalog(tours: list[Tour]):
     return catalog
 
 
+def distinct_places(tours: list[Tour]) -> list[Tour]:
+    """Preserva a relevância da busca sem contar horários do mesmo cinema como locais."""
+    places, seen = [], set()
+    for tour in tours:
+        key = ("cinema", normalized(tour.cinema_nome)) if isinstance(tour, CinemaTour) else (
+            "local", normalized(tour.nome), normalized(tour.endereco or tour.regiao_administrativa))
+        if key in seen:
+            continue
+        seen.add(key)
+        places.append(tour)
+        if len(places) == 3:
+            break
+    return places
+
+
 def validate_itinerary(draft: Draft, tours: list[Tour], request: ChatRequest) -> ChatResponse:
     by_code = {tour.codigo: tour for tour in tours}
     occupied = {(slot.date, slot.period) for slot in request.context.occupied_slots}
@@ -154,16 +177,64 @@ def validate_itinerary(draft: Draft, tours: list[Tour], request: ChatRequest) ->
                         "Posso informar os dados disponíveis, mas não incluir essas opções em um roteiro com crianças.")
     if request.catalog_source == "demo":
         warnings.insert(0, "DEMONSTRAÇÃO: todos os locais e valores deste catálogo são fictícios.")
+    places = distinct_places(tours) if not steps else []
+    place_references = [PlaceReference(
+        codigo=tour.codigo, nome=tour.nome, descricao=tour.descricao, categoria=tour.categoria,
+        regiao_administrativa=tour.regiao_administrativa, endereco=tour.endereco,
+        horarios=tour.horarios, preco_maximo_centavos=entry_cost(tour, 1), regras_preco=tour.regras_preco,
+        fonte_url=tour.fonte_url, verificado_em=tour.verificado_em,
+        cinema_nome=getattr(tour, "cinema_nome", None),
+    ) for tour in places]
     references = [CinemaReference(
         codigo=tour.codigo, nome=tour.nome, descricao=tour.descricao, endereco=tour.endereco,
         horarios=tour.horarios, preco_inteira_centavos=entry_cost(tour, 1), regras_preco=tour.regras_preco,
         fonte_url=tour.fonte_url, verificado_em=tour.verificado_em,
-    ) for tour in tours if isinstance(tour, CinemaTour)] if not steps else []
+    ) for tour in places if isinstance(tour, CinemaTour)]
     return ChatResponse(message=draft.message, itinerary=steps, total_entradas_centavos=total,
                         cinema_references=references,
+                        place_references=place_references,
                         calendar_dates=sorted(set(calendar_dates(request.message, request.context, today_local())
                                                   or draft.calendar_dates) | {step.date for step in steps}),
                         warnings=warnings, catalog_source=request.catalog_source)
+
+
+def complete_scheduling_draft(draft, tours, request, intent):
+    """Conclui um pedido explícito se o modelo responder apenas com instruções manuais."""
+    if draft.itinerary:
+        if intent.period and any(step.period != intent.period for step in draft.itinerary):
+            raise AssistantError(502, "O modelo não respeitou o período solicitado. Tente novamente.")
+        return draft
+    candidates = tours
+    # Um local citado pelo nome não pode ser trocado por uma opção mais barata.
+    named = [tour for tour in tours if normalized(tour.nome) in normalized(request.message)]
+    if named:
+        candidates = named
+    occupied = {(slot.date, slot.period) for slot in request.context.occupied_slots}
+    remaining = request.context.available_centavos
+    steps, seen = [], set()
+    for day in intent.dates:
+        for tour in candidates:
+            cost = entry_cost(tour, request.context.participants)
+            if tour.codigo in seen or cost is None or cost > remaining:
+                continue
+            if request.context.children and tour.adequado_criancas is not True:
+                continue
+            periods = [intent.period] if intent.period else ["tarde", "manha", "noite"]
+            if isinstance(tour, CinemaTour):
+                if not tour.upcoming or tour.sessao_data != day or (intent.period and intent.period != tour.sessao_periodo):
+                    continue
+                periods = [tour.sessao_periodo]
+            period = next((p for p in periods if (day, p) not in occupied), None)
+            if period is None:
+                continue
+            steps.append(DraftStep(codigo=tour.codigo, date=day, period=period,
+                                   motivo="Passeio do catálogo para a data solicitada."))
+            seen.add(tour.codigo); occupied.add((day, period)); remaining -= cost
+            break
+    message = ("Preparei o roteiro para inclusão na sua agenda." if steps else
+               "Não encontrei uma opção que respeite a data, o período, os preços confirmados, "
+               "a adequação do grupo e o saldo disponível. Tente outro horário ou passeio.")
+    return draft.model_copy(update={"message": message, "itinerary": steps})
 
 
 @dataclass
@@ -219,7 +290,25 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
                 (len(set(requested_tables)) != len(requested_tables) or set(requested_tables) != set(settings.enabled_tables)))):
         raise AssistantError(409, "O chat e o site estão usando catálogos diferentes. Confira a configuração dos dois.")
     dates = calendar_dates(request.message, request.context, today_local())
-    if dates and is_calendar_only(request.message):
+    intent = scheduling_intent(request, today_local())
+    if intent.requested:
+        if not intent.dates:
+            return ChatResponse(message="Qual dia você quer que eu marque? Pode informar a data aqui no chat, sem abrir o calendário.",
+                                schedule_requested=True, catalog_source=request.catalog_source)
+        if any(day < today_local() for day in intent.dates):
+            return ChatResponse(message="Escolha uma data de hoje em diante para eu marcar o passeio.",
+                                calendar_dates=list(intent.dates), catalog_source=request.catalog_source)
+        months = {day.strftime("%Y-%m") for day in intent.dates}
+        if len(months) > 1 or len(intent.dates) > 6:
+            return ChatResponse(message="Posso montar até seis etapas de um mês por vez. Quais datas você quer usar primeiro?",
+                                calendar_dates=list(intent.dates), catalog_source=request.catalog_source)
+        month = next(iter(months))
+        if month != request.context.month:
+            return ChatResponse(message="Vou consultar a agenda do mês solicitado.", required_context_month=month,
+                                calendar_dates=list(intent.dates), catalog_source=request.catalog_source)
+        dates = list(intent.dates)
+        request = request.model_copy(update={"context": request.context.model_copy(update={"free_dates": dates})})
+    if dates and is_calendar_only(request.message) and not intent.requested:
         return ChatResponse(message="Confira as datas abaixo.",
                             calendar_dates=dates, catalog_source=request.catalog_source)
     if re.fullmatch(r"(?:oi|ol[aá]|bom dia|boa tarde|boa noite)[!.,?\s]*", request.message, re.IGNORECASE):
@@ -250,15 +339,24 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
                             "A equipe precisa publicar registros para que eu possa responder sobre os locais.",
                             calendar_dates=dates,
                             catalog_source=request.catalog_source)
+    if intent.requested:
+        named = [tour for tour in tours if normalized(tour.nome) in normalized(request.message)]
+        if named:
+            tours = named
+    elif not re.search(r"\broteiro\b", normalized(request.message)):
+        tours = distinct_places(tours)
     schema = ollama_schema()
     context = {
         "hoje": today_local().isoformat(), "contexto": request.context.model_dump(mode="json"),
         "catalogo_ficticio": settings.catalog_source == "demo",
+        "agendamento_solicitado": intent.requested,
+        "periodo_solicitado": intent.period,
         "catalogo": model_catalog(tours),
         "metodo_busca": evidence.retrieval_method if evidence else "demo_text",
         "evidencias_busca": ([{"codigo": match.codigo, "tabela": match.catalog_table,
                                "similaridade": match.similarity, "termos_encontrados": match.text_score}
-                              for match in evidence.matches] if evidence else []),
+                              for match in evidence.matches if match.codigo in {tour.codigo for tour in tours}]
+                             if evidence else []),
         "codigos_permitidos_no_roteiro": [
             tour.codigo for tour in tours
             if (not request.context.children or tour.adequado_criancas is True)
@@ -300,4 +398,10 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
     finally:
         if trace is not None:
             trace.model_elapsed_ms = round((perf_counter() - model_started) * 1000, 2)
-    return validate_itinerary(draft, tours, request)
+    if intent.requested:
+        draft = complete_scheduling_draft(draft, tours, request, intent)
+    result = validate_itinerary(draft, tours, request)
+    result.schedule_requested = intent.requested
+    if intent.requested and result.itinerary:
+        result.warnings.remove(WARNINGS[0])
+    return result

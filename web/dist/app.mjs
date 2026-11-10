@@ -2,9 +2,11 @@ import { CATEGORIES, REGIONS, TRANSPORTS, DEFAULT_PROFILE, money, dateKey, forma
 import config from './config.mjs?v=20261105-catalogo-completo-1';
 import { loadCatalog, loadPlannedTrips } from './catalog.mjs?v=20261105-vibe-sample-2';
 import { renderCinemaReferences } from './cinema-references.mjs';
+import { renderPlaceReferences } from './place-references.mjs';
 import { formatResponseTiming } from './observability.mjs';
-import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261105-cinema-location-1';
-import { createConversationStore, conversationTitle, conversationContext } from './conversations.mjs';
+import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261110-auto-planning-1';
+import { stageAssistantPlan } from './chat-planning.mjs';
+import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261110-chat-options-1';
 
 const ICONS = {
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -33,6 +35,7 @@ const ICONS = {
   filter: '<path d="M4 7h16M7 12h10m-7 5h4"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   'check-circle': '<circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',
@@ -400,10 +403,11 @@ function autoPlan() {
   persist(); renderAll(); navigate('meu-mes');
   toast(`${added.length} ${added.length === 1 ? 'rolê sugerido' : 'rolês sugeridos'} para seu mês, dentro do orçamento. Você pode remover qualquer um.`);
 }
-function messageElement(text, user = false, references = [], observability = null) {
+function messageElement(text, user = false, references = [], observability = null, placeReferences = []) {
   const element = document.createElement('div'); element.className = `chat-message${user ? ' user' : ''}`;
   element.textContent = text;
-  renderCinemaReferences(element, references);
+  if (placeReferences.length) renderPlaceReferences(element, placeReferences);
+  else renderCinemaReferences(element, references);
   const timing = !user && formatResponseTiming(observability);
   if (timing) {
     const footer = document.createElement('small');
@@ -439,6 +443,16 @@ function updateChatControls() {
     .forEach(control => { control.disabled = busy; });
   $('#chat-form').setAttribute('aria-busy', String(busy));
   $('#chat-screen .quick-prompts').hidden = conversationStore.active.messages.some(message => message.role === 'user');
+  $('#chat-delete').disabled = !conversationStore.active.messages.length;
+  const itinerary = conversationItinerary(conversationStore.active);
+  $('#chat-download').disabled = busy || !itinerary;
+  $('#chat-download-hint').textContent = busy ? 'Aguarde a resposta do assistente.'
+    : itinerary ? 'Arquivo de texto com o último roteiro pronto.' : 'Disponível quando o roteiro estiver pronto.';
+}
+function setChatOptionsOpen(open, focus = false) {
+  $('#chat-options-panel').hidden = !open;
+  $('#chat-options-toggle').setAttribute('aria-expanded', String(open));
+  if (focus) $('#chat-options-toggle').focus({ preventScroll: true });
 }
 function appendMessage(text, user = false) {
   conversationStore.append(conversationStore.active, { role: user ? 'user' : 'assistant', content: text });
@@ -450,9 +464,9 @@ function appendMessage(text, user = false) {
 function initializeConversation() {
   const conversation = conversationStore.active;
   const messages = conversation.messages.length ? conversation.messages : [{ content: usesLocalAssistant
-    ? 'Oi! Me conte que passeio você quer fazer no DF. Posso conversar sobre o catálogo e sugerir um roteiro para os dias livres marcados na agenda. As entradas usam os preços cadastrados; o roteiro não inclui o custo de transporte.'
+    ? 'Oi! Me conte que passeio você quer fazer no DF. Para marcar, diga o passeio e a data aqui no chat: eu preparo o roteiro e adiciono à sua agenda, se os horários e o orçamento permitirem. O transporte usa estimativas simuladas.'
     : 'Oi! Bora aproveitar o DF? Me diga se você quer natureza, cultura, gastronomia ou um passeio que custe pouco. Vou buscar opções no catálogo, usando seu grupo e seu saldo. O transporte é simulado.' }];
-  $('#chat-messages').replaceChildren(...messages.map(message => messageElement(message.content, message.role === 'user', message.references, message.observability)));
+  $('#chat-messages').replaceChildren(...messages.map(message => messageElement(message.content, message.role === 'user', message.references, message.observability, message.placeReferences)));
   if (pendingReplies.has(conversation.id)) $('#chat-messages').append(messageElement('Consultando o catálogo e preparando a resposta no modelo local…'));
   renderConversationHistory(); updateChatControls();
   $('#chat-messages').scrollTop = $('#chat-messages').scrollHeight;
@@ -474,12 +488,40 @@ async function assistantReply(message) {
     pendingReplies.set(conversation.id, true);
     initializeConversation();
     try {
-      const body = buildChatRequest(message, conversationContext(conversation), state, trips, dateKey(calendarDate).slice(0, 7), config);
-      const result = await requestAssistant(config.assistantEndpoint, body);
+      let body = buildChatRequest(message, conversationContext(conversation), state, trips, dateKey(calendarDate).slice(0, 7), config);
+      let result = await requestAssistant(config.assistantEndpoint, body);
+      if (!conversationStore.conversations.includes(conversation)) return;
+      // Uma data em outro mês consulta seu saldo e seus conflitos antes de gerar etapas.
+      if (result.required_context_month) {
+        body = buildChatRequest(message, conversationContext(conversation), state, trips, result.required_context_month, config);
+        result = await requestAssistant(config.assistantEndpoint, body);
+        if (!conversationStore.conversations.includes(conversation)) return;
+        if (result.required_context_month) throw new Error('Não consegui definir o mês do passeio. Informe a data completa e tente novamente.');
+      }
+      if (result.schedule_requested && result.itinerary.length) {
+        try {
+          const fresh = await loadPlannedTrips(config, result.itinerary.map(step => step.codigo));
+          if (!conversationStore.conversations.includes(conversation)) return;
+          // A amostra da tela pode não conter os passeios que o chat encontrou.
+          const codes = new Set(result.itinerary.map(step => step.codigo));
+          const updatedTrips = [...trips.filter(trip => !codes.has(trip.codigo)), ...fresh];
+          const staged = stageAssistantPlan(result, state, updatedTrips);
+          state.plan = staged.plan; state.freeDates = staged.freeDates; trips = updatedTrips;
+          calendarDate = new Date(`${result.itinerary[0].date.slice(0, 7)}-01T12:00:00`);
+          persist(); renderAll();
+          result = { ...result, agenda_saved: true, message: staged.added
+            ? `Pronto! Adicionei ${staged.added === 1 ? 'o passeio' : 'os passeios'} à sua agenda. Veja em “Meu mês” ou baixe o roteiro no menu de opções.`
+            : 'Esse roteiro já está na sua agenda. Veja em “Meu mês” ou baixe pelo menu de opções.' };
+        } catch (error) {
+          result = { ...result, message: `Preparei um roteiro, mas não consegui adicioná-lo à agenda: ${error.message}` };
+        }
+      }
       userMessage.context = true;
-      conversationStore.append(conversation, { role: 'assistant', content: formatAssistantResponse({ ...result, cinema_references: [] }),
+      conversationStore.append(conversation, { role: 'assistant', content: formatAssistantResponse({ ...result, cinema_references: [], place_references: [] }),
         context: true, contextContent: formatAssistantResponse(result), references: result.cinema_references,
-        observability: result.observability });
+        placeReferences: result.place_references,
+        observability: result.observability,
+        itineraryText: result.itinerary.length ? formatAssistantResponse(result) : undefined });
     } catch (error) {
       conversationStore.append(conversation, { role: 'assistant', content: error.message });
     } finally {
@@ -520,6 +562,40 @@ function bindChatEvents() {
   setChatHistoryOpen(!compactChat.matches);
   compactChat.addEventListener('change', () => setChatHistoryOpen(!compactChat.matches));
   $('#chat-history-toggle').addEventListener('click', () => setChatHistoryOpen($('#chat-history').hidden, true));
+  $('#chat-options-toggle').addEventListener('click', () => setChatOptionsOpen($('#chat-options-panel').hidden));
+  document.addEventListener('click', event => {
+    if (!$('#chat-options').contains(event.target)) setChatOptionsOpen(false);
+  });
+  $('#chat-options').addEventListener('focusout', event => {
+    if (!$('#chat-options').contains(event.relatedTarget)) setChatOptionsOpen(false);
+  });
+  $('#chat-delete').addEventListener('click', () => {
+    const conversation = conversationStore.active;
+    if (!conversation.messages.length) return;
+    setChatOptionsOpen(false, true);
+    $('#chat-delete-dialog').dataset.conversationId = conversation.id;
+    $('#chat-delete-name').textContent = conversationTitle(conversation);
+    openDialog('#chat-delete-dialog');
+  });
+  $('#chat-delete-confirm').addEventListener('click', () => {
+    const dialog = $('#chat-delete-dialog');
+    if (!conversationStore.remove(dialog.dataset.conversationId)) return;
+    dialog.close();
+    initializeConversation(); $('#chat-input').value = ''; $('#chat-start-input').value = '';
+    if (compactChat.matches) setChatHistoryOpen(false);
+    $(pendingReplies.has(conversationStore.active.id) ? '#chat-messages' : '#chat-input').focus({ preventScroll: true });
+    toast('Conversa excluída do histórico.');
+  });
+  $('#chat-download').addEventListener('click', () => {
+    const conversation = conversationStore.active, itinerary = conversationItinerary(conversation);
+    if (!itinerary || pendingReplies.has(conversation.id)) return;
+    const content = ['BSBora — Roteiro da conversa', conversationTitle(conversation), '', itinerary].join('\n');
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
+    const anchor = document.createElement('a'); anchor.href = url; anchor.download = `bsbora-roteiro-chat-${dateKey(new Date())}.txt`;
+    anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setChatOptionsOpen(false, true);
+    toast('Seu roteiro foi preparado para download.');
+  });
   $('#chat-new').addEventListener('click', () => {
     conversationStore.create(); initializeConversation(); $('#chat-input').value = '';
     if (compactChat.matches) setChatHistoryOpen(false);
@@ -533,6 +609,7 @@ function bindChatEvents() {
     $(pendingReplies.has(conversationStore.active.id) ? '#chat-messages' : '#chat-input').focus({ preventScroll: true });
   });
   $('#chat-screen').addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !$('#chat-options-panel').hidden) { setChatOptionsOpen(false, true); event.preventDefault(); return; }
     if (event.key === 'Escape' && !$('#chat-history').hidden) { setChatHistoryOpen(false, true); event.preventDefault(); }
   });
   $('#chat-start-form').addEventListener('submit', event => {

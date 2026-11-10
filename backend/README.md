@@ -14,6 +14,8 @@ O modelo conversa, esclarece preferências e propõe as etapas. O backend confer
 
 Informação ausente não bloqueia a conversa: o modelo pode explicar os dados de um passeio mesmo que preço ou adequação infantil não estejam preenchidos. Com crianças no perfil, apenas opções com `adequado_criancas=true` podem entrar no roteiro. O backend envia ao modelo os códigos permitidos e valida as etapas; os demais locais continuam disponíveis para perguntas, com as limitações informadas. A resposta de catálogo vazio é usada somente quando não há registros publicados.
 
+Consultas informativas retornam `place_references` com até três locais distintos, na ordem de relevância da recuperação, de qualquer categoria habilitada. As referências incluem descrição, região, endereço, funcionamento, maior preço cadastrado por pessoa e fonte, preenchidos pelo servidor; campos desconhecidos continuam nulos. Sessões diferentes do mesmo cinema contam como um local. Em catálogos mistos, pedidos genéricos de preço ou data não incluem cinema sem assunto ou termos correspondentes. O campo `cinema_references` continua disponível para compatibilidade, mas a interface prioriza os locais para evitar repetição.
+
 ## Executar
 
 Requer Python 3.11+ e [Ollama](https://ollama.com). Na raiz do repositório:
@@ -257,7 +259,11 @@ Em 05/11/2026, a migração foi aplicada no Supabase e a inspeção real recuper
 - `catalog_source` e `catalog_table`: fonte e tabela selecionadas no site.
 - `context`: mês, participantes, região de partida, interesses, presença de crianças, saldo em centavos, dias livres e períodos ocupados.
 
-Retorna `message`, `itinerary`, `calendar_dates`, `total_entradas_centavos`, `warnings`, `catalog_source` e `observability`. Cada etapa inclui código, nome, data, período, motivo, endereço, funcionamento cadastrado, duração, entrada para o grupo, regras de preço, fonte e data do registro.
+Retorna `message`, `itinerary`, `calendar_dates`, `total_entradas_centavos`, `warnings`, `catalog_source`, `schedule_requested`, `required_context_month` e `observability`. Cada etapa inclui código, nome, data, período, motivo, endereço, funcionamento cadastrado, duração, entrada para o grupo, regras de preço, fonte e data do registro.
+
+Pedidos explícitos como “marque o Parque da Cidade no dia 14 à tarde” usam a data informada como disponibilidade, sem exigir marcação manual no calendário. `schedule_requested` autoriza a interface a incluir as etapas; perguntas informativas, negativas e pedidos de sugestão não autorizam inclusão. Se faltar a data, o chat pergunta e aceita a resposta na conversa. Para uma data de outro mês, `required_context_month` solicita o saldo e os conflitos daquele mês; a interface refaz a chamada automaticamente, antes da inferência.
+
+O modelo recebe a ação, as datas e o período solicitados. Se responder apenas com instruções manuais, o backend monta etapas a partir dos passeios recuperados, preservando preços, adequação infantil, sessões fixas, períodos ocupados e limite de entradas. A interface consulta os códigos no catálogo publicado e valida novamente o roteiro inteiro com o perfil e a agenda atuais, incluindo o transporte simulado. Só então salva os passeios, os dias livres e o histórico no navegador. Uma falha não inclui etapas parcialmente; uma conversa apagada enquanto a resposta está pendente não altera a agenda.
 
 ### Tempo de resposta e observabilidade
 
@@ -280,7 +286,7 @@ O terminal da API recebe um evento JSON `chat_response` por chamada, pelo logger
 
 `calendar_dates` contém datas consultadas no formato `YYYY-MM-DD`, inclusive quando `itinerary` está vazio. A interface apresenta essas datas em texto, com dia numérico, mês por extenso e ano numérico (por exemplo, “14 de novembro de 2026”). Perguntas simples sobre datas explícitas, hoje/amanhã, dias livres, dias da semana e meses são resolvidas sem consultar o catálogo ou o Ollama. Datas sem ano usam o ano do mês selecionado; “dia 14” usa esse mês. Perguntas sobre locais e passeios continuam consultando o catálogo e podem incluir datas retornadas pelo modelo. Consultar uma data fora dos dias livres não permite incluir um passeio nela automaticamente.
 
-O roteiro é uma **sugestão**. Não altera a agenda, não faz reservas e não calcula rota de transporte. A inclusão continua pelo fluxo existente de passeios, com as regras do protótipo.
+Um roteiro solicitado como sugestão permanece informativo. Um pedido explícito para marcar ou adicionar passeios permite a inclusão automática em “Meu mês”, após as validações da interface. Não há reserva de ingressos nem cálculo real de rotas.
 
 ## Limites desta etapa
 
