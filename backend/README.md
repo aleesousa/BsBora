@@ -257,7 +257,26 @@ Em 05/11/2026, a migração foi aplicada no Supabase e a inspeção real recuper
 - `catalog_source` e `catalog_table`: fonte e tabela selecionadas no site.
 - `context`: mês, participantes, região de partida, interesses, presença de crianças, saldo em centavos, dias livres e períodos ocupados.
 
-Retorna `message`, `itinerary`, `calendar_dates`, `total_entradas_centavos`, `warnings` e `catalog_source`. Cada etapa inclui código, nome, data, período, motivo, endereço, funcionamento cadastrado, duração, entrada para o grupo, regras de preço, fonte e data do registro.
+Retorna `message`, `itinerary`, `calendar_dates`, `total_entradas_centavos`, `warnings`, `catalog_source` e `observability`. Cada etapa inclui código, nome, data, período, motivo, endereço, funcionamento cadastrado, duração, entrada para o grupo, regras de preço, fonte e data do registro.
+
+### Tempo de resposta e observabilidade
+
+Cada resposta do chat inclui metadados medidos pelo backend com relógio monotônico, em milissegundos:
+
+```json
+"observability": {
+  "request_id": "identificador único da chamada",
+  "total_elapsed_ms": 1500.0,
+  "model_called": true,
+  "model_elapsed_ms": 1250.0
+}
+```
+
+`total_elapsed_ms` mede o processamento da conversa, incluindo busca, preparação do prompt, chamada ao modelo e validação do roteiro. Não inclui transporte entre navegador e API nem renderização. `model_elapsed_ms` mede a chamada HTTP ao Ollama e a leitura/validação da resposta estruturada, incluindo eventual carregamento do modelo. Não representa apenas o tempo de geração de tokens. Saudações, consultas de datas e respostas sem evidência suficiente usam `model_called: false` e `model_elapsed_ms: null`.
+
+O chat mostra os tempos em segundos no rodapé da mensagem e preserva os metadados no histórico local. Eles ficam separados do texto e não são enviados como contexto nas próximas perguntas. Mensagens antigas continuam disponíveis, sem tempo estimado retroativamente.
+
+O terminal da API recebe um evento JSON `chat_response` por chamada, pelo logger `uvicorn.error` em nível `INFO`, com os mesmos metadados, `status_code`, `provider`, `model` e `catalog_source`. O `request_id` identifica a resposta e seu evento. Falhas de busca, respostas inválidas e timeouts também registram duração e status no log; o contrato HTTP de erro continua usando `detail`. Os eventos não incluem mensagens, histórico ou credenciais. A coleta e retenção dos logs ficam a cargo do ambiente que executa a API.
 
 `calendar_dates` contém datas consultadas no formato `YYYY-MM-DD`, inclusive quando `itinerary` está vazio. A interface apresenta essas datas em texto, com dia numérico, mês por extenso e ano numérico (por exemplo, “14 de novembro de 2026”). Perguntas simples sobre datas explícitas, hoje/amanhã, dias livres, dias da semana e meses são resolvidas sem consultar o catálogo ou o Ollama. Datas sem ano usam o ano do mês selecionado; “dia 14” usa esse mês. Perguntas sobre locais e passeios continuam consultando o catálogo e podem incluir datas retornadas pelo modelo. Consultar uma data fora dos dias livres não permite incluir um passeio nela automaticamente.
 

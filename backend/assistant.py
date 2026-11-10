@@ -1,6 +1,8 @@
 import json
+import logging
 import re
 import unicodedata
+from uuid import uuid4
 from dataclasses import dataclass, field
 from decimal import Decimal, ROUND_HALF_UP
 from time import perf_counter
@@ -10,10 +12,12 @@ import httpx
 from .catalog import load_catalog
 from .errors import AssistantError
 from .config import Settings
-from .contracts import ChatRequest, ChatResponse, CinemaReference, CinemaTour, Draft, ItineraryStep, SearchRequest, Tour, parse_tour, today_local
+from .contracts import ChatObservability, ChatRequest, ChatResponse, CinemaReference, CinemaTour, Draft, ItineraryStep, SearchRequest, Tour, parse_tour, today_local
 from .retrieval import SearchResult, search
 from .calendar_queries import calendar_dates, is_calendar_only
 
+
+logger = logging.getLogger("uvicorn.error")
 
 WARNINGS = [
     "Roteiro sugerido; nenhum passeio foi adicionado à agenda automaticamente.",
@@ -164,7 +168,7 @@ def validate_itinerary(draft: Draft, tours: list[Tour], request: ChatRequest) ->
 
 @dataclass
 class ReplyTrace:
-    """Registro opcional, por chamada, para a demonstração local do RAG."""
+    """Registro por chamada, compartilhado pela observabilidade e demonstração do RAG."""
 
     retrieval: SearchResult | None = None
     model_catalog: list[dict] = field(default_factory=list)
@@ -174,6 +178,36 @@ class ReplyTrace:
 
 async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncClient,
                 *, trace: ReplyTrace | None = None) -> ChatResponse:
+    trace = trace if trace is not None else ReplyTrace()
+    request_id = uuid4().hex
+    started = perf_counter()
+    result = None
+    status_code = 500
+    try:
+        result = await _reply(request, settings, client, trace=trace)
+        status_code = 200
+        return result
+    except AssistantError as exc:
+        status_code = exc.status
+        raise
+    finally:
+        metrics = ChatObservability(
+            request_id=request_id,
+            total_elapsed_ms=round((perf_counter() - started) * 1000, 2),
+            model_called=trace.model_called, model_elapsed_ms=trace.model_elapsed_ms,
+        )
+        if result is not None:
+            result.observability = metrics
+        # JSON permite coletar latência e falhas sem registrar mensagens ou credenciais.
+        logger.info(json.dumps({
+            "event": "chat_response", **metrics.model_dump(), "status_code": status_code,
+            "provider": "ollama", "model": settings.ollama_model if trace.model_called else None,
+            "catalog_source": request.catalog_source,
+        }))
+
+
+async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncClient,
+                 *, trace: ReplyTrace | None = None) -> ChatResponse:
     if trace is not None:
         trace.retrieval = None
         trace.model_catalog = []
