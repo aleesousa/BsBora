@@ -1,4 +1,4 @@
-# metricas2-3b — Qwen2.5:3b após o PR #20
+# experimento2-3b — Qwen2.5:3b após o PR #20
 
 Avaliação real das 30 perguntas em dois modos: sem RAG e com RAG, usando a
 política `validated` (`local-campos-v2`). Configuração: K=3, similaridade mínima

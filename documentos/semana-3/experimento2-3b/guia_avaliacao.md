@@ -1,4 +1,4 @@
-# Avaliar a rodada metricas2-3b
+# Avaliar a rodada experimento2-3b
 
 Configuração: Qwen2.5 3B, embeddinggemma 300M, catálogo `passeios`, no máximo
 3 documentos recuperados e similaridade mínima 0,3, política `validated` do PR #20. São 30 perguntas, cada uma
