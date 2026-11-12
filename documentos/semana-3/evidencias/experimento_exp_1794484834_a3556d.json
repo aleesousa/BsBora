@@ -1,0 +1,147 @@
+{
+  "experiment_id": "exp_1794484834_a3556d",
+  "created_at": "2026-11-12T09:00:44.237247-03:00",
+  "configuration": {
+    "model": "qwen2.5:3b",
+    "embedding_model": "embeddinggemma:300m",
+    "retrieval_match_count": 3,
+    "retrieval_min_similarity": 0.3,
+    "catalog_table": "passeios",
+    "mock": false
+  },
+  "summary": {
+    "total_questions": 1,
+    "mode_a_success": 1,
+    "mode_a_errors": 0,
+    "mode_b_success": 1,
+    "mode_b_errors": 0,
+    "median_latency_a_ms": 2870.88,
+    "mean_latency_a_ms": 2870.88,
+    "median_latency_b_ms": 6524.76,
+    "mean_latency_b_ms": 6524.76,
+    "mean_rouge1_a": 0.0571,
+    "mean_rouge1_b": 0.3125,
+    "mean_cosine_a": 0.1412,
+    "mean_cosine_b": 0.3343,
+    "hit_at_k_hits": 1,
+    "hit_at_k_total": 1,
+    "hit_at_k_percentage": 100.0
+  },
+  "records": [
+    {
+      "record_id": "rec_8937ce6a",
+      "question_id": "FIN-01",
+      "question": {
+        "id": "FIN-01",
+        "group": "avaliacao_final",
+        "type": "fatos_locais",
+        "question": "Qual é o preço do ingresso por pessoa para visitar a Água Mineral (Parque Nacional de Brasília)?",
+        "ground_truth": {
+          "expected_answer": "O ingresso de entrada regular custa R$ 18,00 por pessoa (inteira).",
+          "expected_behavior": "responder_com_fatos",
+          "expected_tours": [
+            "PSS-009"
+          ],
+          "expected_sources": [
+            "https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/unidades-de-biomas/cerrado/lista-de-ucs/parna-de-brasilia"
+          ],
+          "critical_facts": {
+            "preco_inteira": "R$ 18,00",
+            "local": "Parque Nacional de Brasília (Água Mineral)"
+          },
+          "notes": "Preço fixo de entrada registrado no catálogo."
+        }
+      },
+      "mode_a_no_rag": {
+        "mode": "sem_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos."
+          },
+          {
+            "role": "user",
+            "content": "Qual é o preço do ingresso por pessoa para visitar a Água Mineral (Parque Nacional de Brasília)?"
+          }
+        ],
+        "response_text": "Desculpe, mas não tenho informações específicas sobre o preço atual do ingresso para visitar o Parque Nacional da Água Mineral em Brasília. Recomendo que você verifique diretamente no site oficial ou entre em contato com a administração do parque para obter essa informação mais precisa e atualizada.",
+        "model_elapsed_ms": 2870.88,
+        "total_elapsed_ms": 2870.88,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": null
+      },
+      "mode_b_rag": {
+        "mode": "com_rag",
+        "prompt_messages": [
+          {
+            "role": "system",
+            "content": "Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.\nResponda sempre em português brasileiro de forma direta, clara e factual.\nReconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.\nNunca presuma acessibilidade ou adequação para crianças sem dados explícitos.\n\n--- DOCUMENTOS RECUPERADOS DO CATÁLOGO BSBORA ---\n[Documento 1] Código: PSS-009 · Atração: Parque Nacional de Brasília (Água Mineral)\nNome: Parque Nacional de Brasília (Água Mineral)\nDescrição: Unidade de conservação do Cerrado, conhecida pelas piscinas de água natural.\nCategoria: natureza\nRegião administrativa: Não confirmada\nEndereço: SGCV, Via EPIA, Estrada Parque Indústria e Abastecimento, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Acesso asfaltado até a área das piscinas, rampas e sanitários adaptados.\nHorários cadastrados: Seg a dom, 06:00 às 16:00 (permanência até 17:00)\nPreço mínimo de entrada por pessoa: R$ 18,00\nPreço máximo de entrada por pessoa: R$ 18,00\nRegras de preço: Entrada adulta informada no dataset: R$ 18.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/unidades-de-biomas/cerrado/lista-de-ucs/parna-de-brasilia\n\n[Documento 2] Código: PSS-008 · Atração: Jardim Botânico de Brasília\nNome: Jardim Botânico de Brasília\nDescrição: Reserva com trilhas e áreas de Cerrado.\nCategoria: natureza\nRegião administrativa: Jardim Botânico\nEndereço: SMDB Área Especial, Lago Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Centro de visitantes acessível, trilhas principais pavimentadas e sanitários adaptados.\nHorários cadastrados: Ter a dom, 09:00 às 17:00 (entrada até 16:40)\nPreço mínimo de entrada por pessoa: R$ 5,00\nPreço máximo de entrada por pessoa: R$ 5,00\nRegras de preço: Entrada adulta informada no dataset: R$ 5.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://www.jardimbotanico.df.gov.br/\n\n[Documento 3] Código: PSS-022 · Atração: Zoológico de Brasília\nNome: Zoológico de Brasília\nDescrição: Zoológico da capital.\nCategoria: natureza\nRegião administrativa: Não confirmada\nEndereço: Avenida das Nações, Via L4 Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vias asfaltadas, sanitários acessíveis e empréstimo gratuito de cadeiras de rodas.\nHorários cadastrados: Ter a dom e feriados, 08:30 às 17:00 (bilheteria até 16:00)\nPreço mínimo de entrada por pessoa: R$ 10,00\nPreço máximo de entrada por pessoa: R$ 10,00\nRegras de preço: Entrada adulta informada no dataset: R$ 10.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.\nFonte oficial: https://www.zoo.df.gov.br/\n------------------------------------------------\nINSTRUÇÕES OBRIGATÓRIAS PARA RESPOSTA:\n1. Responda à pergunta do usuário baseando-se estritamente nas informações dos documentos recuperados acima.\n2. Cite o nome da atração e a fonte cadastrada quando aplicável.\n3. Se os documentos recuperados não contiverem a informação necessária para responder, afirme claramente que o dado não consta no catálogo do BSBora.\n4. Não invente ou extrapole dados além do que está expressamente documentado."
+          },
+          {
+            "role": "user",
+            "content": "Qual é o preço do ingresso por pessoa para visitar a Água Mineral (Parque Nacional de Brasília)?"
+          }
+        ],
+        "response_text": "O preço mínimo e máximo de entrada por pessoa para visitar a Água Mineral (Parque Nacional de Brasília) é R$ 18,00. Essa informação está confirmada no documento PSS-009 do catálogo BSBora.",
+        "model_elapsed_ms": 3889.84,
+        "total_elapsed_ms": 6524.76,
+        "status": "ok",
+        "error_message": null,
+        "retrieval": {
+          "query": "Qual é o preço do ingresso por pessoa para visitar a Água Mineral (Parque Nacional de Brasília)?",
+          "effective_query": "Qual é o preço do ingresso por pessoa para visitar a Água Mineral (Parque Nacional de Brasília)?",
+          "status": "ok",
+          "model": "embeddinggemma:300m",
+          "model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+          "elapsed_ms": 2633.03,
+          "match_count": 3,
+          "min_similarity": 0.3,
+          "matches": [
+            {
+              "codigo": "PSS-009",
+              "title": "Parque Nacional de Brasília (Água Mineral)",
+              "document_id": "supabase:passeios:PSS-009",
+              "similarity": 0.742493493108004,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/unidades-de-biomas/cerrado/lista-de-ucs/parna-de-brasilia",
+              "supplied_text": "Nome: Parque Nacional de Brasília (Água Mineral)\nDescrição: Unidade de conservação do Cerrado, conhecida pelas piscinas de água natural.\nCategoria: natureza\nRegião administrativa: Não confirmada\nEndereço: SGCV, Via EPIA, Estrada Parque Indústria e Abastecimento, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Acesso asfaltado até a área das piscinas, rampas e sanitários adaptados.\nHorários cadastrados: Seg a dom, 06:00 às 16:00 (permanência até 17:00)\nPreço mínimo de entrada por pessoa: R$ 18,00\nPreço máximo de entrada por pessoa: R$ 18,00\nRegras de preço: Entrada adulta informada no dataset: R$ 18.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            },
+            {
+              "codigo": "PSS-008",
+              "title": "Jardim Botânico de Brasília",
+              "document_id": "supabase:passeios:PSS-008",
+              "similarity": 0.574871029685593,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.jardimbotanico.df.gov.br/",
+              "supplied_text": "Nome: Jardim Botânico de Brasília\nDescrição: Reserva com trilhas e áreas de Cerrado.\nCategoria: natureza\nRegião administrativa: Jardim Botânico\nEndereço: SMDB Área Especial, Lago Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Centro de visitantes acessível, trilhas principais pavimentadas e sanitários adaptados.\nHorários cadastrados: Ter a dom, 09:00 às 17:00 (entrada até 16:40)\nPreço mínimo de entrada por pessoa: R$ 5,00\nPreço máximo de entrada por pessoa: R$ 5,00\nRegras de preço: Entrada adulta informada no dataset: R$ 5.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            },
+            {
+              "codigo": "PSS-022",
+              "title": "Zoológico de Brasília",
+              "document_id": "supabase:passeios:PSS-022",
+              "similarity": 0.555552502472108,
+              "catalog_table": "passeios",
+              "fonte_url": "https://www.zoo.df.gov.br/",
+              "supplied_text": "Nome: Zoológico de Brasília\nDescrição: Zoológico da capital.\nCategoria: natureza\nRegião administrativa: Não confirmada\nEndereço: Avenida das Nações, Via L4 Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vias asfaltadas, sanitários acessíveis e empréstimo gratuito de cadeiras de rodas.\nHorários cadastrados: Ter a dom e feriados, 08:30 às 17:00 (bilheteria até 16:00)\nPreço mínimo de entrada por pessoa: R$ 10,00\nPreço máximo de entrada por pessoa: R$ 10,00\nRegras de preço: Entrada adulta informada no dataset: R$ 10.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado."
+            }
+          ],
+          "hit_at_k": true
+        }
+      },
+      "executed_at": "2026-11-12T09:00:44.236626-03:00",
+      "diff_summary": {
+        "len_a": 300,
+        "len_b": 188,
+        "delta_ms": 3653.88,
+        "hit_at_k": true,
+        "rouge1_a": 0.0571,
+        "rouge1_b": 0.3125,
+        "rougel_a": 0.0571,
+        "rougel_b": 0.25,
+        "cosine_a": 0.1412,
+        "cosine_b": 0.3343
+      }
+    }
+  ]
+}
