@@ -65,7 +65,7 @@ async function loadCatalogPage(config, fetcher, query = {}, window = {}) {
     let data;
     try { data = await response.json(); } catch { throw new Error('O catálogo retornou uma resposta inválida.'); }
     if (!Array.isArray(data)) throw new Error('O catálogo não está no formato esperado.');
-    if (cinema) return data.map(adaptCinemaSession).filter(trip => trip.publicado && upcomingSession(trip));
+    if (cinema) return data.map(adaptCinemaSession).filter(trip => trip.publicado && upcomingSession(trip, new Date(), query.userRegion));
     if (data.some(trip => !trip || ['codigo', 'nome', 'descricao', 'categoria', 'regiao_administrativa'].some(field => typeof trip[field] !== 'string'))) {
       throw new Error('O catálogo não está no formato esperado. Confira a estrutura da tabela passeios.');
     }
@@ -107,8 +107,11 @@ async function loadCatalogPage(config, fetcher, query = {}, window = {}) {
     params.set('order', cinema ? 'data.asc,horario.asc,id.asc' : 'nome.asc,codigo.asc');
     if (cinema) {
       const now = new Date(), day = cinemaToday(now);
-      const clock = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(now);
-      params.set('data', `gte.${day}`);
+      const toleranceMs = 20 * 60 * 1000;
+      const thresholdTime = new Date(now.getTime() - toleranceMs);
+      const thresholdDay = cinemaToday(thresholdTime);
+      const clock = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(thresholdTime);
+      params.set('data', `gte.${thresholdDay}`);
       params.append('and', `(or(data.gt.${day},and(data.eq.${day},horario.gt.${clock})))`);
     } else {
       if (query.category) params.set('categoria', `eq.${query.category}`);

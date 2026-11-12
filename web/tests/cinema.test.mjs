@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { adaptCinemaSession, cinemaToday } from '../dist/cinema.mjs';
+import { adaptCinemaSession, cinemaToday, upcomingSession, sessionStatus, sessionMinutesDiff, isCinemaNear, nextSessionForFilm, getCinemaRegions } from '../dist/cinema.mjs';
 import { loadCatalog } from '../dist/catalog.mjs';
 import { DEFAULT_PROFILE, planningDates, validatePlanItem } from '../dist/model.mjs';
 import { buildChatRequest, formatAssistantResponse, requestAssistant } from '../dist/assistant.mjs';
@@ -117,4 +117,88 @@ test('sessões consultadas permanecem disponíveis quando o modelo retorna só u
   await assert.rejects(requestAssistant('/api/chat', { catalog_source: 'supabase' }, async () => Response.json({
     ...data, cinema_references: [{ ...reference, preco_inteira_centavos: -1 }],
   })), /resposta inválida/);
+});
+
+test('proximidade regional mapeia cinemas para RAs do DF corretamente', () => {
+  const tripBrasilia = adaptCinemaSession(row); // Cine Brasília -> Plano Piloto
+  assert.ok(isCinemaNear(tripBrasilia, 'Plano Piloto'));
+  assert.ok(!isCinemaNear(tripBrasilia, 'Ceilândia'));
+
+  const tripParkShopping = adaptCinemaSession({
+    ...row, cinema_nome: 'Kinoplex ParkShopping', cinema_endereco: 'SAI/SO, 6580, CCCV Cine 1, Guará',
+  });
+  assert.ok(isCinemaNear(tripParkShopping, 'Guará'));
+  assert.ok(!isCinemaNear(tripParkShopping, 'Planaltina'));
+
+  const tripPier21 = adaptCinemaSession({
+    ...row, cinema_nome: 'Cinemark Pier 21', cinema_endereco: 'Setor de Clubes Esportivos Sul, Trecho 2 - Cj. 32, Lago Sul',
+  });
+  assert.ok(isCinemaNear(tripPier21, 'Lago Sul'));
+  assert.ok(isCinemaNear(tripPier21, 'Plano Piloto'));
+});
+
+test('janela de tolerância de 15 minutos: exibe com aviso se na mesma região e oculta após 15-20 min', () => {
+  const todayStr = '2026-11-12';
+  const sessionTrip = adaptCinemaSession({
+    ...row, data: todayStr, horario: '19:30:00', cinema_nome: 'Kinoplex ParkShopping',
+  });
+
+  // Caso 1: Antes do início (19:20) -> upcoming (válida para qualquer região)
+  const beforeTime = new Date(`${todayStr}T19:20:00-03:00`);
+  assert.equal(sessionStatus(sessionTrip, beforeTime, 'Guará'), 'upcoming');
+  assert.equal(sessionStatus(sessionTrip, beforeTime, 'Ceilândia'), 'upcoming');
+  assert.equal(upcomingSession(sessionTrip, beforeTime), true);
+  assert.equal(upcomingSession(sessionTrip, beforeTime, 'Ceilândia'), true);
+
+  // Caso 2: 10 minutos após início (19:40) com usuário no Guará (mesma RA do cinema) -> started
+  const tenMinAfter = new Date(`${todayStr}T19:40:00-03:00`);
+  assert.equal(sessionStatus(sessionTrip, tenMinAfter, 'Guará'), 'started');
+  assert.equal(upcomingSession(sessionTrip, tenMinAfter, 'Guará'), true);
+
+  // Caso 3: 10 minutos após início (19:40) com usuário em Ceilândia (outra RA) -> expired (oculta)
+  assert.equal(sessionStatus(sessionTrip, tenMinAfter, 'Ceilândia'), 'expired');
+  assert.equal(upcomingSession(sessionTrip, tenMinAfter, 'Ceilândia'), false);
+
+  // Caso 4: 10 minutos após início sem informar região -> expired (comportamento estrito legado)
+  assert.equal(upcomingSession(sessionTrip, tenMinAfter), false);
+
+  // Caso 5: 16 minutos após início (19:46) no Guará -> expired (> 15 min, oculta)
+  const sixteenMinAfter = new Date(`${todayStr}T19:46:00-03:00`);
+  assert.equal(sessionStatus(sessionTrip, sixteenMinAfter, 'Guará'), 'expired');
+  assert.equal(upcomingSession(sessionTrip, sixteenMinAfter, 'Guará'), false);
+
+  // Caso 6: 25 minutos após início (19:55) -> expired (> 20 min, oculta)
+  const twentyFiveMinAfter = new Date(`${todayStr}T19:55:00-03:00`);
+  assert.equal(sessionStatus(sessionTrip, twentyFiveMinAfter, 'Guará'), 'expired');
+  assert.equal(upcomingSession(sessionTrip, twentyFiveMinAfter, 'Guará'), false);
+});
+
+test('nextSessionForFilm localiza a próxima sessão do mesmo filme no mesmo cinema', () => {
+  const todayStr = '2026-11-12';
+  const sess1 = adaptCinemaSession({
+    ...row, id: '00000000-0000-0000-0000-000000000010', filme: 'Duna 2',
+    cinema_nome: 'Kinoplex ParkShopping', data: todayStr, horario: '16:00:00',
+  });
+  const sess2 = adaptCinemaSession({
+    ...row, id: '00000000-0000-0000-0000-000000000011', filme: 'Duna 2',
+    cinema_nome: 'Kinoplex ParkShopping', data: todayStr, horario: '18:30:00',
+  });
+  const sess3 = adaptCinemaSession({
+    ...row, id: '00000000-0000-0000-0000-000000000012', filme: 'Outro Filme',
+    cinema_nome: 'Kinoplex ParkShopping', data: todayStr, horario: '17:00:00',
+  });
+  const sessOtherCinema = adaptCinemaSession({
+    ...row, id: '00000000-0000-0000-0000-000000000013', filme: 'Duna 2',
+    cinema_nome: 'Cine Brasília', data: todayStr, horario: '16:30:00',
+  });
+
+  const all = [sess1, sess2, sess3, sessOtherCinema];
+  const now = new Date(`${todayStr}T16:10:00-03:00`);
+
+  const next = nextSessionForFilm(sess1, all, now);
+  assert.ok(next);
+  assert.equal(next.codigo, sess2.codigo);
+  assert.equal(next.sessao_horario, '18:30');
+
+  assert.equal(nextSessionForFilm(sess2, all, now), null);
 });
