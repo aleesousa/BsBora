@@ -16,6 +16,7 @@ from .contracts import ChatObservability, ChatRequest, ChatResponse, CinemaRefer
 from .retrieval import SearchResult, normalized_text, search
 from .calendar_queries import calendar_dates, is_calendar_only
 from .planning import scheduling_intent, normalized
+from .grounding import GROUNDING_VERSION, factual_answer, requested_fields, select_places
 
 
 logger = logging.getLogger("uvicorn.error")
@@ -296,6 +297,8 @@ class ReplyTrace:
     model_catalog: list[dict] = field(default_factory=list)
     model_called: bool = False
     model_elapsed_ms: float | None = None
+    raw_response_text: str | None = None
+    grounding: dict = field(default_factory=dict)
 
 
 async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncClient,
@@ -335,6 +338,8 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
         trace.model_catalog = []
         trace.model_called = False
         trace.model_elapsed_ms = None
+        trace.raw_response_text = None
+        trace.grounding = {}
     requested_tables = request.catalog_tables or [request.catalog_table]
     if (request.catalog_source != settings.catalog_source
             or (request.catalog_source == "supabase" and
@@ -390,11 +395,24 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
                             "A equipe precisa publicar registros para que eu possa responder sobre os locais.",
                             calendar_dates=dates,
                             catalog_source=request.catalog_source)
-    if intent.requested:
-        named = [tour for tour in tours if normalized(tour.nome) in normalized(request.message)]
-        if named:
-            tours = named
-    elif not re.search(r"\broteiro\b", normalized_text(request.message)):
+    selection = select_places(request.message, tours)
+    # A busca só inclui a referência anterior em perguntas de continuação. Uma
+    # nova menção explícita prevalece, evitando prender a conversa ao local antigo.
+    if (selection.status == "retrieval" and evidence is not None
+            and "Referência da conversa:" in evidence.effective_query):
+        selection = select_places(evidence.effective_query, tours)
+    tours = selection.tours
+    if trace is not None:
+        trace.grounding = {"version": GROUNDING_VERSION, "selection_status": selection.status,
+                           "selected_codes": selection.codes, "requested_fields": requested_fields(request.message),
+                           "action": "not_applicable"}
+    if selection.status == "ambiguous":
+        if trace is not None:
+            trace.grounding["action"] = "clarification"
+        return ChatResponse(message=factual_answer(request.message, selection),
+                            calendar_dates=dates, schedule_requested=intent.requested,
+                            catalog_source=request.catalog_source)
+    if not intent.requested and not re.search(r"\broteiro\b", normalized_text(request.message)):
         tours = distinct_places(tours)
     schema = ollama_schema()
     context = {
@@ -403,6 +421,7 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
         "agendamento_solicitado": intent.requested,
         "periodo_solicitado": intent.period,
         "catalogo": model_catalog(tours),
+        "campos_consultados": requested_fields(request.message),
         "metodo_busca": evidence.retrieval_method if evidence else "demo_text",
         "evidencias_busca": ([{"codigo": match.codigo, "tabela": match.catalog_table,
                                "similaridade": match.similarity, "termos_encontrados": match.text_score}
@@ -440,6 +459,8 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
         if not isinstance(data, dict) or data.get("done") is not True or data.get("done_reason") == "length":
             raise ValueError("Resposta incompleta.")
         draft = Draft.model_validate_json(data["message"]["content"])
+        if trace is not None:
+            trace.raw_response_text = draft.message
     except httpx.TimeoutException as exc:
         raise AssistantError(504, "O modelo local demorou para responder. Tente novamente ou use um modelo menor.") from exc
     except httpx.HTTPError as exc:
@@ -452,6 +473,12 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
     if intent.requested:
         draft = complete_scheduling_draft(draft, tours, request, intent)
     result = validate_itinerary(draft, tours, request)
+    if not intent.requested and not result.itinerary:
+        validated = factual_answer(request.message, selection)
+        if validated is not None:
+            result.message = validated
+            if trace is not None:
+                trace.grounding.update(action="catalog_fields", response_changed=validated != draft.message)
     result.schedule_requested = intent.requested
     if intent.requested and result.itinerary:
         result.warnings.remove(WARNINGS[0])

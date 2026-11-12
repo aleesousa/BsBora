@@ -7,6 +7,8 @@ import subprocess
 import sys
 from uuid import uuid4
 
+from backend.grounding import RAG_POLICIES
+
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -16,6 +18,7 @@ def main(argv=None):
     parser.add_argument("--k", type=int, default=5, help="Máximo de documentos recuperados (padrão: 5).")
     parser.add_argument("--threshold", type=float, default=0.5, help="Limiar de similaridade (padrão: 0.5).")
     parser.add_argument("--mock", action="store_true", help="Validação simulada do fluxo; não mede qualidade do RAG.")
+    parser.add_argument("--rag-policy", choices=RAG_POLICIES, default="validated")
     args = parser.parse_args(argv)
     if not 1 <= args.k <= 10 or not -1 <= args.threshold <= 1:
         parser.error("Use K entre 1 e 10 e limiar entre -1 e 1.")
@@ -26,6 +29,7 @@ def main(argv=None):
     command = [
         sys.executable, "-X", "utf8", "-m", "backend.experiments.run_comparison", "--all",
         "--k", str(args.k), "--threshold", str(args.threshold),
+        "--rag-policy", args.rag_policy,
         "--output-dir", str(output), "--csv-file", str(output / "avaliacao.csv"),
     ]
     if args.mock:

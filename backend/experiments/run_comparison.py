@@ -31,10 +31,11 @@ import uuid
 import httpx
 
 from backend.config import ROOT, Settings
-from backend.contracts import SearchRequest
+from backend.contracts import SearchRequest, parse_tour
 from backend.errors import AssistantError
 from backend.embeddings import EmbeddingError
 from backend.retrieval import search
+from backend.grounding import GROUNDING_VERSION, RAG_POLICIES, factual_answer, requested_fields, select_places
 from backend.experiments.calculate_metrics import (
     cosine_similarity_text,
     rouge_1_f1,
@@ -197,8 +198,11 @@ async def execute_mode_b(
     client: httpx.AsyncClient,
     *,
     mock: bool = False,
+    rag_policy: str = "validated",
 ) -> ModeResult:
     """Modo B: Execução com RAG (recuperação semântica + injeção de evidências)."""
+    if rag_policy not in RAG_POLICIES:
+        raise ValueError(f"Política RAG inválida: {rag_policy}")
     t_start = time.perf_counter()
 
     if mock:
@@ -252,6 +256,7 @@ async def execute_mode_b(
             total_elapsed_ms=600.0,
             status="ok",
             retrieval=trace,
+            grounding={"policy": rag_policy, "version": GROUNDING_VERSION, "action": "simulation"},
         )
 
     # Execução real com RAG
@@ -305,8 +310,18 @@ async def execute_mode_b(
             error_message=f"Falha na recuperação RAG: {exc}",
         )
 
-    # Montagem do prompt com contexto RAG
-    docs_text = format_rag_documents(matches_list)
+    # A seleção usa somente a pergunta e os metadados recuperados, nunca o gabarito.
+    # A trace de recuperação mantém todos os hits; o contexto registra os selecionados.
+    selection = None
+    grounding = {"policy": rag_policy, "version": GROUNDING_VERSION, "action": "not_applicable"}
+    context_matches = matches_list
+    if rag_policy != "legacy":
+        selection = select_places(question.question, [parse_tour(m.metadata) for m in matches_list])
+        selected_codes = set(selection.codes)
+        context_matches = [m for m in matches_list if m.codigo in selected_codes]
+        grounding.update(selection_status=selection.status, selected_codes=selection.codes,
+                         requested_fields=requested_fields(question.question))
+    docs_text = format_rag_documents(context_matches)
     system_content = RAG_SYSTEM_TEMPLATE.format(
         base_prompt=BASE_SYSTEM_PROMPT,
         documents_text=docs_text,
@@ -317,6 +332,7 @@ async def execute_mode_b(
     ]
 
     model_start = time.perf_counter()
+    raw_content = None
     try:
         response = await client.post(
             f"{settings.ollama_url}/api/chat",
@@ -343,14 +359,31 @@ async def execute_mode_b(
                 status="error",
                 error_message=f"Modelo {settings.ollama_model} não encontrado no Ollama.",
                 retrieval=retrieval_trace,
+                grounding=grounding,
             )
         response.raise_for_status()
         data = response.json()
+        candidate = data.get("message", {}).get("content")
+        raw_content = candidate if isinstance(candidate, str) else None
+        if data.get("done") is not True or data.get("done_reason") == "length":
+            raise ValueError("Resposta incompleta do modelo.")
         content = data.get("message", {}).get("content", "")
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError("Resposta vazia ou inválida do modelo.")
+        raw_content = content
+        if rag_policy == "validated" and selection is not None:
+            validated = factual_answer(question.question, selection)
+            if validated is not None:
+                content = validated
+                grounding["action"] = ("clarification" if selection.status == "ambiguous" else "catalog_fields")
+        grounding["response_changed"] = content != raw_content
+        total_ms = round((time.perf_counter() - t_start) * 1000, 2)
         return ModeResult(
             mode="com_rag",
             prompt_messages=messages,
             response_text=content,
+            raw_response_text=raw_content,
+            grounding=grounding,
             model_elapsed_ms=model_elapsed,
             total_elapsed_ms=total_ms,
             status="ok",
@@ -365,6 +398,8 @@ async def execute_mode_b(
             status="error",
             error_message=str(exc),
             retrieval=retrieval_trace,
+            grounding=grounding,
+            raw_response_text=raw_content,
         )
 
 
@@ -375,16 +410,17 @@ async def run_single_comparison(
     *,
     mock: bool = False,
     order: str = "ab",
+    rag_policy: str = "validated",
 ) -> ComparisonRecord:
     """Executa os dois modos para uma pergunta, com ordem alternável."""
     rec_id = f"rec_{uuid.uuid4().hex[:8]}"
 
     if order == "ba":
-        res_b = await execute_mode_b(question, settings, client, mock=mock)
+        res_b = await execute_mode_b(question, settings, client, mock=mock, rag_policy=rag_policy)
         res_a = await execute_mode_a(question, settings, client, mock=mock)
     else:
         res_a = await execute_mode_a(question, settings, client, mock=mock)
-        res_b = await execute_mode_b(question, settings, client, mock=mock)
+        res_b = await execute_mode_b(question, settings, client, mock=mock, rag_policy=rag_policy)
 
     gt_text = question.ground_truth.expected_answer
     diff = {
@@ -399,6 +435,9 @@ async def run_single_comparison(
         "cosine_a": cosine_similarity_text(gt_text, res_a.response_text),
         "cosine_b": cosine_similarity_text(gt_text, res_b.response_text),
     }
+    if res_b.raw_response_text is not None:
+        diff.update(rouge1_b_raw=rouge_1_f1(gt_text, res_b.raw_response_text),
+                    cosine_b_raw=cosine_similarity_text(gt_text, res_b.raw_response_text))
 
     return ComparisonRecord(
         record_id=rec_id,
@@ -509,23 +548,32 @@ def generate_markdown_report(report: ExperimentReport) -> str:
         f"- **Modelo de Embeddings:** `{report.configuration.get('embedding_model')}`",
         f"- **Match Count (K):** {report.configuration.get('retrieval_match_count')}",
         f"- **Similaridade Mínima:** {report.configuration.get('retrieval_min_similarity')}",
+        f"- **Política RAG:** `{report.configuration.get('rag_policy', 'legacy')}`",
+        f"- **Versão de seleção/validação:** `{report.configuration.get('grounding_version', 'não registrada')}`",
         f"",
         f"## Resumo Executivo",
         f"",
         f"| Métrica | Modo A (Sem RAG) | Modo B (Com RAG) |",
         f"| :--- | :--- | :--- |",
         f"| Total de Perguntas | {report.summary.get('total_questions')} | {report.summary.get('total_questions')} |",
-        f"| Sucessos | {report.summary.get('mode_a_success')} | {report.summary.get('mode_b_success')} |",
+        f"| Sucessos técnicos | {report.summary.get('mode_a_success')} | {report.summary.get('mode_b_success')} |",
         f"| Falhas / Erros | {report.summary.get('mode_a_errors')} | {report.summary.get('mode_b_errors')} |",
         f"| Mediana Latência Total (ms) | {report.summary.get('median_latency_a_ms')} ms | {report.summary.get('median_latency_b_ms')} ms |",
         f"| Média Latência Total (ms) | {report.summary.get('mean_latency_a_ms')} ms | {report.summary.get('mean_latency_b_ms')} ms |",
         f"| Média ROUGE-1 (F1) | {report.summary.get('mean_rouge1_a', 0.0)} | {report.summary.get('mean_rouge1_b', 0.0)} |",
         f"| Média Similaridade Cosseno | {report.summary.get('mean_cosine_a', 0.0)} | {report.summary.get('mean_cosine_b', 0.0)} |",
         f"| Hit@K na Recuperação | N/A | {report.summary.get('hit_at_k_percentage')}% ({report.summary.get('hit_at_k_hits')}/{report.summary.get('hit_at_k_total')}) |",
-        f"",
-        f"## Resultados Detalhados por Pergunta",
+        f"| Respostas montadas com campos do catálogo | N/A | {report.summary.get('mode_b_catalog_answers', 0)} |",
         f"",
     ]
+    if report.configuration.get("rag_policy") == "validated":
+        lines.extend([
+            "A política `validated` avalia o sistema com seleção de locais e respostas factuais montadas pelo servidor.",
+            "As métricas principais usam a resposta final; a resposta original permanece no JSON em `raw_response_text`.",
+            "Hit@K considera todos os documentos recuperados, antes da seleção. Recomendações e campos não cobertos ainda exigem revisão humana.",
+            "",
+        ])
+    lines.extend(["## Resultados Detalhados por Pergunta", ""])
 
     for rec in report.records:
         q = rec.question
@@ -549,6 +597,10 @@ def generate_markdown_report(report: ExperimentReport) -> str:
             docs_summary = ", ".join(f"{m.codigo} ({m.similarity:.2f})" for m in ret.matches) or "Nenhum"
             lines.append(f"| **Docs Recuperados** | N/A | {docs_summary} |")
             lines.append(f"| **Hit@K** | N/A | `{ret.hit_at_k}` |")
+        if rec.mode_b_rag.grounding:
+            grounding = rec.mode_b_rag.grounding
+            lines.append(f"| **Locais enviados ao modelo** | N/A | {', '.join(grounding.get('selected_codes', [])) or 'Ver prompt'} |")
+            lines.append(f"| **Tratamento da resposta** | N/A | `{grounding.get('action')}` |")
 
         lines.append(f"")
         lines.append(f"**Resposta Modo A (Sem RAG):**")
@@ -556,6 +608,11 @@ def generate_markdown_report(report: ExperimentReport) -> str:
         lines.append(f"")
         lines.append(f"**Resposta Modo B (Com RAG):**")
         lines.append(f"> {rec.mode_b_rag.response_text}")
+        if (rec.mode_b_rag.raw_response_text is not None
+                and rec.mode_b_rag.raw_response_text != rec.mode_b_rag.response_text):
+            lines.append("")
+            lines.append("**Resposta original do modelo, antes do tratamento pelo servidor:**")
+            lines.append(f"> {rec.mode_b_rag.raw_response_text}")
         lines.append(f"")
         lines.append(f"---")
         lines.append(f"")
@@ -583,6 +640,7 @@ async def main_async(args: argparse.Namespace) -> int:
     print(f"Modo de simulação (--mock): {args.mock}")
     print(f"Modelo LLM: {settings.ollama_model} | Embeddings: {settings.ollama_embedding_model}")
     print(f"Match Count (K): {settings.retrieval_match_count} | Threshold: {settings.retrieval_min_similarity}")
+    print(f"Política RAG: {args.rag_policy} | Seleção/validação: {GROUNDING_VERSION}")
 
     # Carrega perguntas
     questions_file = Path(args.questions_file)
@@ -618,7 +676,8 @@ async def main_async(args: argparse.Namespace) -> int:
 
             # Alterna ordem entre A->B e B->A para mitigar viés de aquecimento
             order = "ba" if idx % 2 == 0 else "ab"
-            rec = await run_single_comparison(q, settings, client, mock=args.mock, order=order)
+            rec = await run_single_comparison(q, settings, client, mock=args.mock, order=order,
+                                              rag_policy=args.rag_policy)
             records.append(rec)
 
             print(f"  Modo A (Sem RAG): {rec.mode_a_no_rag.status} | {rec.mode_a_no_rag.total_elapsed_ms}ms")
@@ -642,6 +701,7 @@ async def main_async(args: argparse.Namespace) -> int:
         "mode_a_errors": sum(1 for r in records if r.mode_a_no_rag.status == "error"),
         "mode_b_success": sum(1 for r in records if r.mode_b_rag.status == "ok"),
         "mode_b_errors": sum(1 for r in records if r.mode_b_rag.status == "error"),
+        "mode_b_catalog_answers": sum(1 for r in records if (r.mode_b_rag.grounding or {}).get("action") == "catalog_fields"),
         "median_latency_a_ms": round(statistics.median(latencies_a), 2) if latencies_a else 0,
         "mean_latency_a_ms": round(statistics.mean(latencies_a), 2) if latencies_a else 0,
         "median_latency_b_ms": round(statistics.median(latencies_b), 2) if latencies_b else 0,
@@ -654,6 +714,12 @@ async def main_async(args: argparse.Namespace) -> int:
         "hit_at_k_total": len(hits),
         "hit_at_k_percentage": round((sum(1 for h in hits if h is True) / len(hits) * 100), 2) if hits else 0,
     }
+    raw_records = [r for r in records if r.mode_b_rag.raw_response_text is not None]
+    if raw_records:
+        summary.update(
+            mean_rouge1_b_raw=round(statistics.mean(r.diff_summary["rouge1_b_raw"] for r in raw_records), 4),
+            mean_cosine_b_raw=round(statistics.mean(r.diff_summary["cosine_b_raw"] for r in raw_records), 4),
+        )
 
     report = ExperimentReport(
         experiment_id=exp_id,
@@ -665,6 +731,9 @@ async def main_async(args: argparse.Namespace) -> int:
             "retrieval_min_similarity": settings.retrieval_min_similarity,
             "catalog_table": settings.catalog_table,
             "mock": args.mock,
+            "rag_policy": args.rag_policy,
+            "grounding_version": GROUNDING_VERSION,
+            "ollama_num_ctx": settings.ollama_num_ctx,
         },
         summary=summary,
         records=records,
@@ -711,6 +780,8 @@ def main():
     parser.add_argument("--k", type=int, help="Número de documentos recuperados (top K).")
     parser.add_argument("--threshold", type=float, help="Similaridade mínima para recuperação.")
     parser.add_argument("--model", type=str, help="Substitui temporariamente o modelo Ollama nesta execução (ex: qwen2.5:3b).")
+    parser.add_argument("--rag-policy", choices=RAG_POLICIES, default="validated",
+                        help="legacy: contexto original; selected: seleciona local; validated: seleciona e usa campos do catálogo (padrão).")
     parser.add_argument("--delay", type=float, default=0.5, help="Tempo de espera em segundos entre requisições.")
 
     args = parser.parse_args()
