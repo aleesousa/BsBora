@@ -60,7 +60,7 @@
       "expected_tours": ["PSS-002"],
       "expected_sources": ["https://catedral.org.br/"],
       "critical_facts": {
-        "horarios": "Ter a sex e dom, 08:00 às 16:45; sáb, 08:00 às 17:00"
+        "horarios": "Terça a sexta e domingo, 08:00 às 16:45; sábado, 08:00 às 17:00"
       },
       "notes": "Verifica se os horários cadastrados na fonte são reproduzidos sem alucinação."
     }
