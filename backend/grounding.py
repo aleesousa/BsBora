@@ -12,7 +12,7 @@ import unicodedata
 from .contracts import CinemaTour, Tour
 
 
-GROUNDING_VERSION = "local-campos-v1"
+GROUNDING_VERSION = "local-campos-v2"
 RAG_POLICIES = ("legacy", "selected", "validated")
 STOPWORDS = set("a o as os de da do das dos e em no na nos nas para por com um uma".split())
 GENERIC_NAMES = set("museu parque centro cultural historico espaco brasilia distrito federal".split())
@@ -117,7 +117,8 @@ def requested_fields(question: str) -> list[str]:
                  r"exposicao permanente|sessao das|horario da sessao|horarios das sessoes)\b", query):
         return []
     fields = []
-    if re.search(r"\b(preco|precos|ingresso|ingressos|custa|custam|cobra|gratuit\w*|gratis)\b|entrada franca", query):
+    if re.search(r"\b(preco|precos|ingresso|ingressos|custa|custam|cobra|gratuit\w*|gratis|pagar|pag[oa]s?)\b|"
+                 r"entrada franca|de graca|sem custo|taxa de entrada", query):
         fields.append("preco_maximo" if "maximo" in query else
                       "preco_minimo" if "minimo" in query else "preco_entrada")
     elif re.search(r"\bvalor\b.*\b(entrada|entrar)\b", query):
@@ -141,30 +142,83 @@ def money(value: Decimal) -> str:
     return f"R$ {value:.2f}".replace(".", ",")
 
 
+def general_free_entry(rule: str) -> bool:
+    """Reconhece gratuidade geral explícita, sem estender isenções a outros públicos.
+
+    Textos não reconhecidos continuam sendo exibidos integralmente. Não extraímos
+    números nem inferimos gratuidade pela simples presença de 'grátis' no texto.
+    """
+    clauses = [normalized(clause) for clause in re.split(r"[.;!\n]+", rule) if normalized(clause)]
+    free = (
+        r"(?:(?:a |o |as |os )?(?:entrada|acesso|ingressos?|visitas?|visitacao|museu|parque|local)"
+        r" (?:e |sao )?)?(?:gratuit[oa]s?|gratis|franc[oa]s?|de graca|sem custo)"
+        r"(?: para (?:todos(?: os visitantes)?|o publico(?: em geral)?|visitantes)|"
+        r" ao publico(?: em geral)?| conforme (?:o )?(?:dataset|cadastro|catalogo)(?: de origem)?)?"
+    )
+    no_charge = r"(?:sem (?:taxa|cobranca) de entrada|nao ha (?:taxa|cobranca) de entrada)"
+    found = False
+    for clause in clauses:
+        if re.fullmatch(f"(?:{free}|{no_charge})", clause):
+            found = True
+            continue
+        # Custos de consumo e transporte não alteram a regra de acesso ao local.
+        if (re.match(r"(?:consumo|transporte|alimentacao|comidas?|bebidas?|produtos?|paes|doces|"
+                     r"estacionamento|outros gastos)\b", clause)
+                and not re.search(r"\b(entrada|ingresso|ingressos|visita|visitas|visitacao|acesso|"
+                                  r"obrigatori\w*|minimo|condicionad\w*|mediante|somente|apenas)\b", clause)):
+            continue
+        return False
+    return found
+
+
+def render_price(tour: Tour, field: str) -> str:
+    low, high = tour.preco_minimo, tour.preco_maximo
+    rule = (tour.regras_preco or "").strip()
+    if normalized(rule) in {"nao informado", "nao informada", "desconhecido", "desconhecida", "null"}:
+        rule = ""
+    free = bool(rule) and general_free_entry(rule)
+    positive = any(value is not None and value > 0 for value in (low, high))
+    if low is not None and high is not None and high < low:
+        answer = "O preço de entrada possui valores inconsistentes no catálogo; não posso confirmá-lo."
+    elif free and positive:
+        answer = ("Há divergência no catálogo: a regra informa entrada gratuita, mas também há preço "
+                  "de entrada positivo cadastrado. Confirme a condição de entrada na fonte cadastrada.")
+        if low is not None:
+            answer += f" Preço mínimo cadastrado: {money(low)}."
+        if high is not None:
+            answer += f" Preço máximo cadastrado: {money(high)}."
+    elif field != "preco_entrada":
+        value = getattr(tour, field)
+        label = "mínimo" if field == "preco_minimo" else "máximo"
+        answer = "Entrada gratuita, conforme a regra de preço cadastrada. " if free else ""
+        answer += (f"Preço {label} de entrada por pessoa: {money(value)}." if value is not None else
+                   f"O preço {label} numérico não está informado no catálogo do BSBora.")
+    elif free:
+        answer = "Entrada gratuita, conforme a regra de preço cadastrada."
+    elif rule and (low is None or high is None or low == high == 0):
+        # A regra pode informar valor, pagamento, isenções, agendamento ou horários.
+        # Reproduzi-la evita afirmar falta de informação que existe no próprio texto
+        # e evita transformar gratuidade parcial em gratuidade para todos.
+        answer = "As condições de entrada são as descritas na regra de preço cadastrada."
+    elif low is not None and high is not None:
+        answer = ("Entrada gratuita (R$ 0,00)." if low == high == 0 else
+                  f"Entrada cadastrada por pessoa: {money(low)}." if low == high else
+                  f"Entrada cadastrada por pessoa: de {money(low)} a {money(high)}.")
+    else:
+        answer = "O preço completo de entrada não está confirmado no catálogo do BSBora."
+        if low is not None:
+            answer += f" Preço mínimo cadastrado: {money(low)}."
+        if high is not None:
+            answer += f" Preço máximo cadastrado: {money(high)}."
+    if rule:
+        answer += f" Regras de preço: {rule}"
+    return answer
+
+
 def render_field(tour: Tour, field: str) -> str:
     """Campos desconhecidos permanecem desconhecidos, inclusive preço e booleanos."""
     if field in {"preco_entrada", "preco_minimo", "preco_maximo"}:
-        low, high = tour.preco_minimo, tour.preco_maximo
-        if low is not None and high is not None and high < low:
-            return "O preço de entrada possui valores inconsistentes no catálogo; não posso confirmá-lo."
-        if field != "preco_entrada":
-            value = getattr(tour, field)
-            label = "mínimo" if field == "preco_minimo" else "máximo"
-            answer = (f"Preço {label} de entrada por pessoa: {money(value)}." if value is not None else
-                      f"O preço {label} de entrada não está informado no catálogo do BSBora.")
-        elif low is not None and high is not None:
-            answer = ("Entrada gratuita (R$ 0,00)." if low == high == 0 else
-                      f"Entrada cadastrada por pessoa: {money(low)}." if low == high else
-                      f"Entrada cadastrada por pessoa: de {money(low)} a {money(high)}.")
-        else:
-            answer = "O preço completo de entrada não está confirmado no catálogo do BSBora."
-            if low is not None:
-                answer += f" Preço mínimo cadastrado: {money(low)}."
-            if high is not None:
-                answer += f" Preço máximo cadastrado: {money(high)}."
-        if tour.regras_preco:
-            answer += f" Regras de preço: {tour.regras_preco}"
-        return answer
+        return render_price(tour, field)
     if field == "duracao_estimada_minutos":
         duration = tour.duracao_estimada_minutos
         return (f"Duração estimada cadastrada: {duration} minutos." if duration is not None and duration > 0 else

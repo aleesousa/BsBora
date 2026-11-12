@@ -99,6 +99,30 @@ def test_continuacao_de_preco_usa_o_local_anterior_sem_prender_uma_nova_consulta
     assert 'R$ 20,00' in another.json()['message']
 
 
+@pytest.mark.parametrize('rule,expected', [
+    ('Entrada de graça.', 'Entrada gratuita, conforme a regra de preço cadastrada.'),
+    ('Entrada gratuita para crianças até 5 anos.', 'Entrada gratuita para crianças até 5 anos.'),
+    ('Inteira R$ 20; meia R$ 10 conforme grupos elegíveis.', 'Inteira R$ 20; meia R$ 10'),
+])
+def test_chat_responde_com_regra_de_preco_recuperada_do_supabase_com_maximo_nulo(rule, expected):
+    tour = place(preco_maximo=None, regras_preco=rule)
+    captured = []
+    with client_for(tours=[tour.model_dump(mode='json')],
+                    draft={'message': 'Não há informação de preço. Fonte: https://inventada.example', 'itinerary': []},
+                    capture=captured) as client:
+        response = client.post('/api/chat', json={**BODY, 'message': 'O Museu Nacional da República é de graça?'})
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert expected in result['message']
+    assert 'não está confirmado' not in result['message']
+    assert 'inventada.example' not in result['message']
+    assert tour.fonte_url in result['message']
+    assert result['place_references'][0]['preco_maximo_centavos'] is None
+    context = json.loads(captured[0]['messages'][0]['content'].split('\n')[-1])
+    assert context['catalogo'][0]['regras_preco'] == rule
+    assert context['catalogo'][0]['preco_maximo'] is None
+
+
 @pytest.mark.parametrize('message,cinema_count', [
     ('Quero gastar pouco', 0), ('Quais passeios são gratuitos?', 0), ('Quero natureza', 0),
     ('Quero cultura', 0), ('Quero cinema barato', 1), ('Quero ver comédia', 1),

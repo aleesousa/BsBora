@@ -99,6 +99,36 @@ sem identidade reconhecida ainda exigem revisão humana. No chat, a mesma seleç
 e montagem de respostas se aplica às consultas diretas, preservando a validação
 existente dos roteiros e sessões de cinema.
 
+#### Preço e regras textuais do Supabase (`local-campos-v2`)
+
+O campo `regras_preco` dos metadados recuperados também é evidência sobre a entrada.
+A resposta não depende apenas do preenchimento de `preco_minimo` e `preco_maximo`.
+Exemplos de comportamento na política `validated`:
+
+| Cadastro do local | Resposta |
+| --- | --- |
+| Mínimo 0, máximo desconhecido, regra `Entrada de graça` | Informa entrada gratuita, conforme a regra cadastrada |
+| Ambos os limites desconhecidos, regra `Entrada franca` | Informa a gratuidade documentada |
+| Regra `Entrada gratuita para crianças até 5 anos` | Apresenta a regra completa sem afirmar gratuidade para todos |
+| Regra `Entrada gratuita, mediante agendamento` | Preserva a exigência de agendamento |
+| Limites desconhecidos, regra `Inteira R$ 20; meia R$ 10` | Apresenta os valores e condições do texto, sem inventar limites numéricos |
+| Regra de gratuidade geral com algum limite numérico positivo | Informa a divergência e preserva os valores e a regra para conferência |
+| Mínimo 0, máximo desconhecido e regra ausente | Continua sem confirmar o preço completo ou a gratuidade |
+
+Expressões como `de graça`, `grátis`, `entrada franca` e `sem taxa de entrada`
+passam a ser reconhecidas nas perguntas e/ou nas regras de gratuidade geral.
+O reconhecimento é conservador: textos não reconhecidos como gratuidade geral
+são apresentados integralmente nas consultas com dados numéricos incompletos ou
+com ambos os limites iguais a zero. Assim, isenções de dias/públicos específicos,
+negativas e gratuidade de serviços acessórios não viram gratuidade geral de entrada.
+Faixas numéricas completas e consistentes continuam disponíveis junto das regras.
+
+Essa interpretação usa o próprio registro recuperado do Supabase, sem dados do
+gabarito, sem pesquisa externa e sem alterar o banco. O máximo desconhecido
+permanece `null` nas referências e nas regras de orçamento/agendamento. Uma pergunta
+específica pelo limite máximo pode informar a gratuidade documentada e, ao mesmo
+tempo, esclarecer que o campo numérico máximo não foi preenchido.
+
 Exemplo para executar a nova versão em uma pasta separada:
 
 ```sh

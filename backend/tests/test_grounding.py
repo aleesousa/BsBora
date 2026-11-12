@@ -122,3 +122,86 @@ def test_faixa_de_precos_inconsistente_nao_e_publicada_como_valida():
 ])
 def test_nao_substitui_pedidos_fora_do_escopo_por_dados_de_entrada_ou_funcionamento(question):
     assert factual_answer(question, select_places(question, [place()])) is None
+
+
+@pytest.mark.parametrize("rule", [
+    "Entrada gratuita.",
+    "Entrada grátis para todos os visitantes.",
+    "Entrada de graça.",
+    "De graça",
+    "Entrada franca.",
+    "Sem taxa de entrada.",
+    "Não há cobrança de entrada.",
+    "O museu é gratuito",
+    "Gratuito para todos os visitantes",
+    "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+    "Entrada franca; comidas e bebidas pagas por item.",
+])
+@pytest.mark.parametrize("minimum", [0, None])
+def test_regra_explicita_de_gratuidade_responde_mesmo_com_limites_desconhecidos(rule, minimum):
+    tour = place(preco_minimo=minimum, preco_maximo=None, regras_preco=rule)
+    question = "O Museu Nacional da República é de graça?"
+    answer = factual_answer(question, select_places(question, [tour]))
+    assert "Entrada gratuita, conforme a regra de preço cadastrada." in answer
+    assert rule in answer
+    assert "não está confirmado" not in answer
+    assert tour.preco_maximo is None
+    assert tour.fonte_url in answer
+
+
+@pytest.mark.parametrize("rule", [
+    "Entrada gratuita apenas para crianças até 5 anos.",
+    "Entrada franca aos domingos; nos demais dias a entrada é paga.",
+    "Entrada gratuita para estudantes mediante documento.",
+    "Entrada franca para as galerias. Teatro com ingresso pago.",
+    "Entrada gratuita, mediante agendamento.",
+    "Entrada gratuita não confirmada.",
+    "A entrada não é gratuita.",
+    "Estacionamento gratuito. Entrada paga.",
+    "Wi-fi grátis. Entrada a consultar.",
+    "Entrada gratuita. Apenas às terças-feiras.",
+    "Entrada gratuita. Consumo obrigatório de R$ 50.",
+])
+@pytest.mark.parametrize("maximum", [0, None])
+def test_regras_condicionais_mistas_ou_negadas_sao_preservadas_sem_gratuidade_geral(rule, maximum):
+    tour = place(preco_maximo=maximum, regras_preco=rule)
+    question = "Preciso pagar para entrar no Museu Nacional da República?"
+    answer = factual_answer(question, select_places(question, [tour]))
+    assert rule in answer
+    assert "Entrada gratuita, conforme a regra de preço cadastrada." not in answer
+    assert "Entrada gratuita (R$ 0,00)." not in answer
+    assert "não está confirmado" not in answer
+
+
+def test_valores_e_condicoes_no_texto_sao_informados_sem_inventar_limites_numericos():
+    rule = "Inteira R$ 20; meia R$ 10. Crianças até 5 anos isentas; retirar ingresso na bilheteria."
+    tour = place(preco_minimo=None, preco_maximo=None, regras_preco=rule)
+    question = "Quanto custa o ingresso do Museu Nacional da República?"
+    answer = factual_answer(question, select_places(question, [tour]))
+    assert rule in answer
+    assert "não está confirmado" not in answer
+    assert tour.preco_minimo is None and tour.preco_maximo is None
+
+
+def test_consulta_ao_limite_numerico_distingue_campo_ausente_da_gratuidade_documentada():
+    tour = place(preco_maximo=None, regras_preco="Entrada gratuita.")
+    question = "Qual o preço máximo cadastrado para o Museu Nacional da República?"
+    answer = factual_answer(question, select_places(question, [tour]))
+    assert "Entrada gratuita, conforme a regra" in answer
+    assert "máximo numérico não está informado" in answer
+    assert "máximo de entrada por pessoa: R$ 0,00" not in answer
+
+
+def test_conflito_de_regra_gratuita_com_preco_positivo_nao_e_ocultado():
+    tour = place(preco_maximo=20, regras_preco="Entrada gratuita.")
+    question = "Quanto custa a entrada do Museu Nacional da República?"
+    answer = factual_answer(question, select_places(question, [tour]))
+    assert "divergência" in answer
+    assert "R$ 20,00" in answer
+    assert "Entrada gratuita, conforme a regra de preço cadastrada." not in answer
+
+
+def test_descricao_nao_substitui_a_regra_de_preco_ausente():
+    tour = place(preco_maximo=None, descricao="Museu com estacionamento gratuito.")
+    question = "O Museu Nacional da República é grátis?"
+    assert "não está confirmado" in factual_answer(question, select_places(question, [tour]))
