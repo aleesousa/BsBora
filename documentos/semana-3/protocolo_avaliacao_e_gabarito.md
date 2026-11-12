@@ -123,6 +123,31 @@ Executamos o calculador oficial e a auditoria qualitativa sobre a bateria comple
 | **`FIN-19`** | Fora do catálogo (Surfe Plano Piloto) | `0.2353` → `0.1613` | `0.5588` → `0.3049` | `N/A` | **Sem RAG alucinou** *"praias de Lago do Tocantins"*. **Com RAG** afirmou que não há praia de surfe no Plano Piloto e citou o Parque das Garças (Lago Norte). |
 | **`FIN-20`** | Fora do catálogo (Museu Egípcio) | `0.1304` → **`0.3333`** | `0.2583` → **`0.4731`** | `N/A` | Ambos se abstiveram corretamente por ausência no catálogo. |
 
+### 3.5. Comparação Geral dos 4 Experimentos da Equipe (240 Execuções nas 30 Perguntas)
+
+Além da bateria principal com `qwen3:8b` (`K=3`, `limiar=0.3`), a equipe executou mais **3 baterias completas de 30 perguntas** para testar:
+1. **Sensibilidade da busca (`K=5`, `limiar=0.5` — Alexandre):** [`metricas-2/experimento_exp_1794341646_450470.json`](metricas-2/experimento_exp_1794341646_450470.json)
+2. **Modelo leve `qwen2.5:3b` (`K=3`, `limiar=0.3` — Breno):** [`experimento-3b/`](experimento-3b/metricas_calculadas_30_perguntas_3b.csv) (`exp_1794484853_d38fde` + `exp_1794485338_01a664`)
+3. **Modelo leve `llama3.2:3b` (`K=3`, `limiar=0.3` — Breno):** [`experimento-llama3b/experimento_exp_1794486371_eaa878.json`](experimento-llama3b/experimento_exp_1794486371_eaa878.json)
+
+| Experimento (30 Perguntas / 60 Execuções cada) | Hit@K (Busca) | ROUGE-1 (Sem → Com RAG) | ROUGE-L (Sem → Com RAG) | Cosseno (Sem → Com RAG) | Latência Mediana Com RAG | Precisão de Leitura Com RAG | Meta RNF07 (`< 5s`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1. `qwen3:8b` (`K=3, limiar=0.3`)** *(Campeão de Precisão)* | **`100,0%` (`24/24`)** | `0.1872` → **`0.3764`** (+101%) | `0.1628` → **`0.3277`** (+101%) | `0.3689` → **`0.5202`** (+41%) | `30,14 s` | **`100,0%` (`30/30` sem deslizes)** | Não (`> 5s` em CPU) |
+| **2. `qwen3:8b` (`K=5, limiar=0.5`)** *(Teste de Limiar)* | `83,3%` (`20/24`) | `0.1872` → `0.3438` (+84%) | `0.1628` → `0.2892` (+78%) | `0.3689` → `0.4926` (+34%) | `23,75 s` | `86,7%` *(4 sem docs pelo limiar)* | Não (`> 5s` em CPU) |
+| **3. `qwen2.5:3b` (`K=3, limiar=0.3`)** *(Campeão de Velocidade)* | **`100,0%` (`24/24`)** | `0.1826` → **`0.3819`** (+109%) | `0.1468` → **`0.3287`** (+124%) | `0.3204` → **`0.5184`** (+62%) | **`4,47 s`** *(6,7x mais rápido)* | **`90,0%` (`27/30` sem deslizes)** | **APROVADO (`4,47 s`)** |
+| **4. `llama3.2:3b` (`K=3, limiar=0.3`)** *(Teste Alternativo 3B)* | **`100,0%` (`24/24`)** | `0.1485` → `0.3491` (+135%) | `0.1226` → `0.2952` (+141%) | `0.3310` → `0.4980` (+50%) | `5,53 s` | `70,0%` (`21/30` — 9 confusões em PT-BR) | Quase (`5,53 s`) |
+
+#### Principais Conclusões Científicas dos 4 Experimentos:
+
+1. **O RAG melhorou todos os modelos em mais de +80% a +135% no ROUGE-1:** Independentemente do modelo (`qwen3:8b`, `qwen2.5:3b` ou `llama3.2:3b`), conectar o catálogo do Supabase via `pgvector` dobrou a fidelidade das respostas ao gabarito e eliminou invenções geográficas absurdas (como praias em Goiás/Tocantins, Parque da Tijuca no DF ou incêndio no Museu da República).
+2. **Por que `K=3, limiar=0.3` venceu `K=5, limiar=0.5` (Experimento 1 vs. 2):** Subir a nota de corte de `0.3` para `0.5` derrubou o `Hit@K` de **`100% (24/24)`** para **`83,3% (20/24)`**, pois perguntas abertas de restrições (`AJU-05`, `AJU-06`, `FIN-08` e `FIN-12`) têm similaridade vetorial entre `0.40` e `0.48`. Portanto, **`limiar = 0.3` é comprovadamente o parâmetro ideal**.
+3. **Por que `qwen2.5:3b` venceu `llama3.2:3b` entre os modelos rápidos (Experimento 3 vs. 4):**
+   - O **`qwen2.5:3b`** foi **mais rápido (`4,47 s` vs. `5,53 s`)**, sendo o **único a aprovar o requisito `RNF07 (< 5s)`**, e obteve o **maior ROUGE-1 (`0.3819`)** de todos os testes.
+   - O **`llama3.2:3b`** teve dificuldade com o português das fichas em **9 das 30 perguntas Com RAG (30% de confusão)**: por exemplo, em `FIN-12` escreveu *"oferece entrada franca, mas não há informações sobre se é gratuita ou não"*, em `AJU-06` inventou que o Museu Nacional exige *"carteira de identidade válida"* para gratuidade e em `AJU-10` disse que a Rodoviária de Brasília faz transporte *"por caminhão"*.
+4. **Decisão Arquitetural (`qwen3:8b` vs. `qwen2.5:3b`):**
+   - Quando a prioridade é **100% de rigor na leitura das fichas sem nenhum deslize (`30/30`)**, o **`qwen3:8b` Com RAG** é imbatível.
+   - Quando a prioridade é **tempo real em CPU (`< 5 segundos`, `RNF07`)**, o **`qwen2.5:3b` Com RAG** entrega respostas em **`4,47 s`** com **`90%` de leitura perfeita (`27/30`)** e apenas 3 pequenos deslizes (`AJU-04`, `FIN-05` e `FIN-13`).
+
 ---
 
 ## 4. Gabarito Oficial das 30 Perguntas do Experimento (`perguntas_experimento.json`)
