@@ -73,6 +73,91 @@ python -m backend.experiments.run_comparison --question-id FIN-01
 python -m backend.experiments.run_comparison --pilot --k 5 --threshold 0.4
 ```
 
+### Seleção de local e validação dos campos (nova versão)
+
+O executor agora usa `--rag-policy validated` por padrão. Há três políticas para
+comparar as mudanças, mantendo modelo, K, limiar e perguntas iguais:
+
+| Política | Contexto do modelo | Resposta apresentada |
+| --- | --- | --- |
+| `legacy` | Todos os hits, como na versão anterior | Texto original do modelo |
+| `selected` | Locais citados reconhecidos; vários candidatos em recomendações | Texto original do modelo |
+| `validated` | Mesma seleção de `selected` | Campos do catálogo nas consultas diretas cobertas; texto do modelo nos demais casos |
+
+A seleção usa somente a pergunta e os metadados recuperados, nunca o gabarito,
+tipo ou ID da pergunta. Nomes, códigos, siglas e aliases são derivados do cadastro.
+Não procura um local ausente do top-K em outra fonte nem escolhe automaticamente
+o primeiro hit como identidade. Nomes ambíguos exigem esclarecimento.
+
+Na política `validated`, preço de entrada, horários de funcionamento, endereço,
+acessibilidade, duração e adequação infantil de um local identificado são
+apresentados diretamente a partir dos campos completos do catálogo. A duração
+desconhecida continua desconhecida mesmo que outro museu tenha duração conhecida.
+A fonte é anexada pelo servidor. Isso não valida semanticamente qualquer texto:
+recomendações, serviços específicos, programação de eventos/sessões e consultas
+sem identidade reconhecida ainda exigem revisão humana. No chat, a mesma seleção
+e montagem de respostas se aplica às consultas diretas, preservando a validação
+existente dos roteiros e sessões de cinema.
+
+#### Preço e regras textuais do Supabase (`local-campos-v2`)
+
+O campo `regras_preco` dos metadados recuperados também é evidência sobre a entrada.
+A resposta não depende apenas do preenchimento de `preco_minimo` e `preco_maximo`.
+Exemplos de comportamento na política `validated`:
+
+| Cadastro do local | Resposta |
+| --- | --- |
+| Mínimo 0, máximo desconhecido, regra `Entrada de graça` | Informa entrada gratuita, conforme a regra cadastrada |
+| Ambos os limites desconhecidos, regra `Entrada franca` | Informa a gratuidade documentada |
+| Regra `Entrada gratuita para crianças até 5 anos` | Apresenta a regra completa sem afirmar gratuidade para todos |
+| Regra `Entrada gratuita, mediante agendamento` | Preserva a exigência de agendamento |
+| Limites desconhecidos, regra `Inteira R$ 20; meia R$ 10` | Apresenta os valores e condições do texto, sem inventar limites numéricos |
+| Regra de gratuidade geral com algum limite numérico positivo | Informa a divergência e preserva os valores e a regra para conferência |
+| Mínimo 0, máximo desconhecido e regra ausente | Continua sem confirmar o preço completo ou a gratuidade |
+
+Expressões como `de graça`, `grátis`, `entrada franca` e `sem taxa de entrada`
+passam a ser reconhecidas nas perguntas e/ou nas regras de gratuidade geral.
+O reconhecimento é conservador: textos não reconhecidos como gratuidade geral
+são apresentados integralmente nas consultas com dados numéricos incompletos ou
+com ambos os limites iguais a zero. Assim, isenções de dias/públicos específicos,
+negativas e gratuidade de serviços acessórios não viram gratuidade geral de entrada.
+Faixas numéricas completas e consistentes continuam disponíveis junto das regras.
+
+Essa interpretação usa o próprio registro recuperado do Supabase, sem dados do
+gabarito, sem pesquisa externa e sem alterar o banco. O máximo desconhecido
+permanece `null` nas referências e nas regras de orçamento/agendamento. Uma pergunta
+específica pelo limite máximo pode informar a gratuidade documentada e, ao mesmo
+tempo, esclarecer que o campo numérico máximo não foi preenchido.
+
+Exemplo para executar a nova versão em uma pasta separada:
+
+```sh
+.venv/bin/python -m backend.experiments.run_comparison --pilot \
+  --model qwen2.5:3b --k 3 --threshold 0.3 --rag-policy validated \
+  --output-dir resultados/rag-validado --csv-file resultados/rag-validado/avaliacao.csv
+```
+
+Use outras pastas e `--rag-policy legacy` ou `--rag-policy selected` para isolar
+o efeito de cada alteração. `repeat_all` também aceita `--rag-policy`.
+Cada JSON/Markdown do executor recebe um ID novo; os arquivos históricos não são
+reescritos. O CSV é acrescentado ao arquivo escolhido, por isso use um caminho
+separado por política ou `--no-export-csv` para evitar misturar avaliações.
+
+Os novos registros guardam `raw_response_text` (resposta original), `response_text`
+(resposta final), `grounding` (seleção, campos consultados e tratamento aplicado),
+política, versão e tamanho de contexto. Hit@K continua sendo calculado sobre todos
+os documentos recuperados, antes da seleção. As métricas principais avaliam a
+resposta final do sistema; `rouge1_b_raw`/`cosine_b_raw` por pergunta e suas médias
+no resumo permitem conferir a saída original. Uma diferença entre os textos não
+comprova que havia erro: o servidor pode reformular uma resposta já correta.
+
+Essa versão avalia um sistema RAG com processamento pelo servidor, não apenas a
+capacidade do modelo de ler o contexto. O modo sem RAG permanece inalterado.
+Rodadas com as perguntas já utilizadas são exploratórias; uma avaliação
+independente requer perguntas novas. `--mock` continua sendo uma simulação e não
+exercita a seleção ou a validação real dos campos; esses caminhos têm testes com
+transporte HTTP simulado e metadados reais do contrato.
+
 ### Repetir todas as perguntas em outra máquina com o RAG ajustado
 
 As evidências reais existentes incluem as 10 perguntas de ajuste e as 20 finais,
@@ -90,8 +175,9 @@ com `K=3` e limiar `0.3`. Para repetir as 30 perguntas nos dois modos, usando
 ```
 
 O comando usa os executores existentes, faz 60 avaliações (30 perguntas em cada
-modo) e recalcula as métricas. Não altera o `.env`, os prompts, os modelos ou o
-índice. Cada execução cria uma pasta exclusiva em `resultados/rag-k5-<id>/`,
+modo) e recalcula as métricas. Não altera o `.env`, os modelos ou o índice.
+Por padrão, aplica a política `validated` descrita acima; use `--rag-policy legacy`
+para reproduzir a montagem de contexto anterior. Cada execução cria uma pasta exclusiva em `resultados/rag-k5-<id>/`,
 contendo o JSON de evidências, o relatório Markdown, `avaliacao.csv` para revisão
 humana, `metricas.csv` e `resumo_metricas.json`. Erros nas respostas ficam
 registrados e fazem o comando terminar com código diferente de zero.

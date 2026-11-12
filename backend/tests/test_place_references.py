@@ -12,6 +12,7 @@ from backend.contracts import ChatRequest, Draft, SearchRequest, Tour
 from backend.retrieval import search
 from backend.tests.test_assistant import BODY, SETTINGS, TOUR, client_for, retrieval_payload
 from backend.tests.test_cinema import ROW, pages, run
+from backend.tests.test_grounding import place
 
 
 @pytest.mark.parametrize('count', [1, 2, 3, 5])
@@ -59,6 +60,67 @@ def test_fontes_repetidas_do_mesmo_local_nao_duplicam_referencia():
              Tour.model_validate({**TOUR, 'codigo': 'OUTRO', 'nome': 'Outro museu'})]
     result = validate_itinerary(Draft(message='Locais.', itinerary=[]), tours, ChatRequest.model_validate(BODY))
     assert [ref.codigo for ref in result.place_references] == [TOUR['codigo'], 'OUTRO']
+
+
+@pytest.mark.parametrize('message,fields,wrong,expected', [
+    ('Qual a duração da visita ao Museu Nacional da República?', {}, 'A visita dura 1 hora.', 'não está informada'),
+    ('Em quais dias o Museu Nacional da República funciona?', {'horarios': 'Qua a dom, 08:00 às 18:00'},
+     'Funciona de segunda a domingo.', 'Qua a dom, 08:00 às 18:00'),
+    ('Quanto custa o ingresso do Museu Nacional da República?', {'preco_minimo': 20, 'preco_maximo': 20},
+     'O preço não está informado. Fonte: https://inventada.example', 'R$ 20,00'),
+])
+def test_chat_seleciona_o_local_e_substitui_fatos_inventados(message, fields, wrong, expected):
+    tours = [place('OUTRO', 'Museu de Valores', duracao_estimada_minutos=60), place(**fields)]
+    captured = []
+    with client_for(tours=[tour.model_dump(mode='json') for tour in tours],
+                    draft={'message': wrong, 'itinerary': []}, capture=captured) as client:
+        response = client.post('/api/chat', json={**BODY, 'message': message})
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert expected in result['message']
+    assert wrong not in result['message']
+    assert 'inventada.example' not in result['message']
+    assert [ref['codigo'] for ref in result['place_references']] == ['PSS-011']
+    context = json.loads(captured[0]['messages'][0]['content'].split('\n')[-1])
+    assert [row['codigo'] for row in context['catalogo']] == ['PSS-011']
+
+
+def test_continuacao_de_preco_usa_o_local_anterior_sem_prender_uma_nova_consulta():
+    tours = [place(), place('CINE', 'Cine Brasília', preco_minimo=20, preco_maximo=20)]
+    body = {**BODY, 'message': 'E o preço?',
+            'history': [{'role': 'user', 'content': 'Onde fica o Museu Nacional da República?'}]}
+    with client_for(tours=[tour.model_dump(mode='json') for tour in tours],
+                    draft={'message': 'R$ 500,00', 'itinerary': []}) as client:
+        response = client.post('/api/chat', json=body)
+        another = client.post('/api/chat', json={**body, 'message': 'Quanto custa o Cine Brasília?'})
+    assert response.status_code == 200
+    assert 'Entrada gratuita' in response.json()['message']
+    assert another.status_code == 200
+    assert 'R$ 20,00' in another.json()['message']
+
+
+@pytest.mark.parametrize('rule,expected', [
+    ('Entrada de graça.', 'Entrada gratuita, conforme a regra de preço cadastrada.'),
+    ('Entrada gratuita para crianças até 5 anos.', 'Entrada gratuita para crianças até 5 anos.'),
+    ('Inteira R$ 20; meia R$ 10 conforme grupos elegíveis.', 'Inteira R$ 20; meia R$ 10'),
+])
+def test_chat_responde_com_regra_de_preco_recuperada_do_supabase_com_maximo_nulo(rule, expected):
+    tour = place(preco_maximo=None, regras_preco=rule)
+    captured = []
+    with client_for(tours=[tour.model_dump(mode='json')],
+                    draft={'message': 'Não há informação de preço. Fonte: https://inventada.example', 'itinerary': []},
+                    capture=captured) as client:
+        response = client.post('/api/chat', json={**BODY, 'message': 'O Museu Nacional da República é de graça?'})
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert expected in result['message']
+    assert 'não está confirmado' not in result['message']
+    assert 'inventada.example' not in result['message']
+    assert tour.fonte_url in result['message']
+    assert result['place_references'][0]['preco_maximo_centavos'] is None
+    context = json.loads(captured[0]['messages'][0]['content'].split('\n')[-1])
+    assert context['catalogo'][0]['regras_preco'] == rule
+    assert context['catalogo'][0]['preco_maximo'] is None
 
 
 @pytest.mark.parametrize('message,cinema_count', [

@@ -90,6 +90,8 @@ class ModeResult(BaseModel):
     mode: Literal["sem_rag", "com_rag"]
     prompt_messages: list[dict[str, Any]] = Field(default_factory=list)
     response_text: str = ""
+    raw_response_text: str | None = None
+    grounding: dict[str, Any] | None = None
     model_elapsed_ms: float | None = None
     total_elapsed_ms: float = 0.0
     status: Literal["ok", "abstained", "error"] = "ok"

@@ -1,6 +1,9 @@
 """Testes unitários para o script de comparação de experimentos (Semana 3)."""
 
 from pathlib import Path
+import json
+
+import httpx
 import pytest
 
 from backend.config import ROOT, Settings
@@ -24,6 +27,9 @@ from backend.experiments.run_comparison import (
     run_single_comparison,
     write_csv_rows,
 )
+from backend.retrieval import SearchMatch, SearchResult
+from backend.search_documents import build_document
+from backend.tests.test_grounding import place
 
 
 def test_load_questions():
@@ -225,4 +231,70 @@ def test_generate_markdown_report():
     assert "FIN-01" in md
     assert "Modo A (Sem RAG)" in md
     assert "Modo B (Com RAG)" in md
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("policy,expected_codes,validated", [
+    ("legacy", ["OUTRO", "PSS-011"], False),
+    ("selected", ["PSS-011"], False),
+    ("validated", ["PSS-011"], True),
+])
+async def test_selecao_e_validacao_preservam_recuperacao_e_resposta_original(monkeypatch, policy, expected_codes, validated):
+    settings = Settings()
+    tours = [place("OUTRO", "Museu de Valores", duracao_estimada_minutos=60), place()]
+    matches = [SearchMatch(**build_document(tour, settings).model_dump(), similarity=0.8) for tour in tours]
+    evidence = SearchResult(status="ok", query="q", effective_query="q", catalog_table="passeios",
+                            model="embeddinggemma:300m", model_digest="digest", match_count=3,
+                            min_similarity=0.3, published_count=2, indexed_count=2, elapsed_ms=1, matches=matches)
+
+    async def search(*args):
+        return evidence
+
+    monkeypatch.setattr("backend.experiments.run_comparison.search", search)
+    raw = "A visita dura 1 hora. Fonte: https://inventada.example/duracao"
+    calls = []
+
+    def handle(request):
+        calls.append(json.loads(request.content))
+        return httpx.Response(200, json={"done": True, "message": {"content": raw}})
+
+    # O gabarito propositalmente errado não pode orientar a seleção nem a resposta.
+    question = QuestionItem(id="FIN-13", group="avaliacao_final", type="informacao_ausente",
+                            question="Qual a duração da visita ao Museu Nacional da República?",
+                            ground_truth=GroundTruth(expected_answer="GABARITO NÃO DEVE SER ENVIADO",
+                                                     expected_behavior="reconhecer_incerteza", expected_tours=["OUTRO"]))
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+        result = await execute_mode_b(question, settings, client, rag_policy=policy)
+    assert result.status == "ok"
+    assert len(calls) == 1
+    prompt = calls[0]["messages"][0]["content"]
+    assert [tour.codigo for tour in tours if tour.codigo in prompt] == expected_codes
+    assert "GABARITO NÃO DEVE SER ENVIADO" not in prompt
+    assert len(result.retrieval.matches) == 2
+    assert result.raw_response_text == raw
+    if validated:
+        assert "não está informada" in result.response_text
+        assert "1 hora" not in result.response_text
+        assert "inventada.example" not in result.response_text
+        assert result.grounding["action"] == "catalog_fields"
+        assert result.grounding["response_changed"] is True
+    else:
+        assert result.response_text == raw
+
+
+@pytest.mark.anyio
+async def test_validacao_nao_mascara_resposta_incompleta_como_sucesso(monkeypatch):
+    async def search(*args):
+        return SearchResult(status="no_match", query="q", effective_query="q", catalog_table="passeios",
+                            model="embeddinggemma:300m", model_digest="digest", match_count=3,
+                            min_similarity=0.3, published_count=1, indexed_count=1, elapsed_ms=1, matches=[])
+
+    monkeypatch.setattr("backend.experiments.run_comparison.search", search)
+    question = load_questions(DEFAULT_QUESTIONS_FILE)[0]
+    async with httpx.AsyncClient(transport=httpx.MockTransport(lambda request: httpx.Response(
+        200, json={"done": True, "done_reason": "length", "message": {"content": "Resposta interrompida"}},
+    ))) as client:
+        result = await execute_mode_b(question, Settings(), client)
+    assert result.status == "error"
+    assert "incompleta" in result.error_message
 
