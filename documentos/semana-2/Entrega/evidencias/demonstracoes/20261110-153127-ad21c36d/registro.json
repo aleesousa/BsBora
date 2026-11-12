@@ -1,0 +1,274 @@
+{
+  "created_at": "2026-11-10T15:31:27.812655-03:00",
+  "configuration": {
+    "catalog_source": "supabase",
+    "catalog_tables": [
+      "passeios"
+    ],
+    "chat_model": "qwen3:8b",
+    "embedding_model": "embeddinggemma:300m",
+    "match_count": 3,
+    "min_similarity": 0.3
+  },
+  "request": {
+    "message": "Qual o horário e preço do Jardim Botânico de Brasília?",
+    "history": [],
+    "catalog_source": "supabase",
+    "catalog_table": "passeios",
+    "catalog_tables": [
+      "passeios"
+    ],
+    "context": {
+      "month": "2026-11",
+      "participants": 1,
+      "available_centavos": 10000,
+      "origin": "Plano Piloto",
+      "interests": [],
+      "children": false,
+      "free_dates": [],
+      "occupied_slots": []
+    }
+  },
+  "trace": {
+    "retrieval": {
+      "status": "ok",
+      "query": "Qual o horário e preço do Jardim Botânico de Brasília?",
+      "effective_query": "Qual o horário e preço do Jardim Botânico de Brasília?",
+      "catalog_table": "passeios",
+      "model": "embeddinggemma:300m",
+      "model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+      "processing_version": "passeio-documento-v1",
+      "input_version": "embeddinggemma-retrieval-v1",
+      "match_count": 3,
+      "min_similarity": 0.3,
+      "published_count": 138,
+      "indexed_count": 138,
+      "elapsed_ms": 633.2,
+      "matches": [
+        {
+          "document_id": "supabase:passeios:PSS-008",
+          "catalog_source": "supabase",
+          "catalog_table": "passeios",
+          "codigo": "PSS-008",
+          "title": "Jardim Botânico de Brasília",
+          "content": "Nome: Jardim Botânico de Brasília\nDescrição: Reserva com trilhas e áreas de Cerrado.\nCategoria: natureza\nRegião administrativa: Jardim Botânico\nEndereço: SMDB Área Especial, Lago Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Centro de visitantes acessível, trilhas principais pavimentadas e sanitários adaptados.\nHorários cadastrados: Ter a dom, 09:00 às 17:00 (entrada até 16:40)\nPreço mínimo de entrada por pessoa: R$ 5,00\nPreço máximo de entrada por pessoa: R$ 5,00\nRegras de preço: Entrada adulta informada no dataset: R$ 5.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+          "processing_version": "passeio-documento-v1",
+          "content_hash": "e37aeaafa5d24de01cb5e5205dc0a53caf946874e87282da0aec1ffbe068fb42",
+          "metadata": {
+            "codigo": "PSS-008",
+            "nome": "Jardim Botânico de Brasília",
+            "descricao": "Reserva com trilhas e áreas de Cerrado.",
+            "categoria": "natureza",
+            "regiao_administrativa": "Jardim Botânico",
+            "endereco": "SMDB Área Especial, Lago Sul, Brasília - DF",
+            "ambiente": "ao_ar_livre",
+            "adequado_criancas": null,
+            "acessibilidade": "Centro de visitantes acessível, trilhas principais pavimentadas e sanitários adaptados.",
+            "horarios": "Ter a dom, 09:00 às 17:00 (entrada até 16:40)",
+            "preco_minimo": "5.0",
+            "preco_maximo": "5.0",
+            "regras_preco": "Entrada adulta informada no dataset: R$ 5.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.",
+            "duracao_estimada_minutos": null,
+            "fonte_url": "https://www.jardimbotanico.df.gov.br/",
+            "verificado_em": "2026-11-03",
+            "publicado": true
+          },
+          "similarity": 0.775465015252694,
+          "text_score": null
+        },
+        {
+          "document_id": "supabase:passeios:PSS-022",
+          "catalog_source": "supabase",
+          "catalog_table": "passeios",
+          "codigo": "PSS-022",
+          "title": "Zoológico de Brasília",
+          "content": "Nome: Zoológico de Brasília\nDescrição: Zoológico da capital.\nCategoria: natureza\nRegião administrativa: Não confirmada\nEndereço: Avenida das Nações, Via L4 Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vias asfaltadas, sanitários acessíveis e empréstimo gratuito de cadeiras de rodas.\nHorários cadastrados: Ter a dom e feriados, 08:30 às 17:00 (bilheteria até 16:00)\nPreço mínimo de entrada por pessoa: R$ 10,00\nPreço máximo de entrada por pessoa: R$ 10,00\nRegras de preço: Entrada adulta informada no dataset: R$ 10.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+          "processing_version": "passeio-documento-v1",
+          "content_hash": "371571deadda15ab49abf509e0d5df289b2de1809f91d9bb7a4932d94e679af2",
+          "metadata": {
+            "codigo": "PSS-022",
+            "nome": "Zoológico de Brasília",
+            "descricao": "Zoológico da capital.",
+            "categoria": "natureza",
+            "regiao_administrativa": "Não confirmada",
+            "endereco": "Avenida das Nações, Via L4 Sul, Brasília - DF",
+            "ambiente": "ao_ar_livre",
+            "adequado_criancas": null,
+            "acessibilidade": "Vias asfaltadas, sanitários acessíveis e empréstimo gratuito de cadeiras de rodas.",
+            "horarios": "Ter a dom e feriados, 08:30 às 17:00 (bilheteria até 16:00)",
+            "preco_minimo": "10.0",
+            "preco_maximo": "10.0",
+            "regras_preco": "Entrada adulta informada no dataset: R$ 10.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.",
+            "duracao_estimada_minutos": null,
+            "fonte_url": "https://www.zoo.df.gov.br/",
+            "verificado_em": "2026-11-03",
+            "publicado": true
+          },
+          "similarity": 0.634495951801352,
+          "text_score": null
+        },
+        {
+          "document_id": "supabase:passeios:PSS-138",
+          "catalog_source": "supabase",
+          "catalog_table": "passeios",
+          "codigo": "PSS-138",
+          "title": "Museu de Histórias",
+          "content": "Nome: Museu de Histórias\nDescrição: Museu dedicado à arte sacra, memória histórica e educação patrimonial, localizado no Jardim Botânico.\nCategoria: cultura\nRegião administrativa: Jardim Botânico\nEndereço: Avenida das Paineiras Sul, 9/10, Jardim Botânico, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acessos planos em nível e ambientes térreos acessíveis.\nHorários cadastrados: Visitações sob agendamento prévio com acompanhamento de guia\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca com guia mediante agendamento prévio.\nDuração estimada: 60 minutos.",
+          "processing_version": "passeio-documento-v1",
+          "content_hash": "072af56df49306629aa1d756691b55ee51ec4b9eae3bdecb44ace0fa43b6ca1b",
+          "metadata": {
+            "codigo": "PSS-138",
+            "nome": "Museu de Histórias",
+            "descricao": "Museu dedicado à arte sacra, memória histórica e educação patrimonial, localizado no Jardim Botânico.",
+            "categoria": "cultura",
+            "regiao_administrativa": "Jardim Botânico",
+            "endereco": "Avenida das Paineiras Sul, 9/10, Jardim Botânico, Brasília - DF",
+            "ambiente": "coberto",
+            "adequado_criancas": true,
+            "acessibilidade": "Acessos planos em nível e ambientes térreos acessíveis.",
+            "horarios": "Visitações sob agendamento prévio com acompanhamento de guia",
+            "preco_minimo": "0.0",
+            "preco_maximo": "0.0",
+            "regras_preco": "Entrada franca com guia mediante agendamento prévio.",
+            "duracao_estimada_minutos": 60,
+            "fonte_url": "https://cadastro.museus.gov.br/museus/museu-de-historias/",
+            "verificado_em": "2026-11-03",
+            "publicado": true
+          },
+          "similarity": 0.618561679553486,
+          "text_score": null
+        }
+      ],
+      "retrieval_method": "semantic",
+      "catalog_tables": [
+        "passeios"
+      ]
+    },
+    "model_catalog": [
+      {
+        "codigo": "PSS-008",
+        "nome": "Jardim Botânico de Brasília",
+        "descricao": "Reserva com trilhas e áreas de Cerrado.",
+        "categoria": "natureza",
+        "regiao_administrativa": "Jardim Botânico",
+        "endereco": "SMDB Área Especial, Lago Sul, Brasília - DF",
+        "ambiente": "ao_ar_livre",
+        "adequado_criancas": null,
+        "acessibilidade": "Centro de visitantes acessível, trilhas principais pavimentadas e sanitários adaptados.",
+        "horarios": "Ter a dom, 09:00 às 17:00 (entrada até 16:40)",
+        "preco_minimo": "5.0",
+        "preco_maximo": "5.0",
+        "regras_preco": "Entrada adulta informada no dataset: R$ 5.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão inclu [texto abreviado]",
+        "duracao_estimada_minutos": null,
+        "fonte_url": "https://www.jardimbotanico.df.gov.br/",
+        "verificado_em": "2026-11-03",
+        "publicado": true
+      },
+      {
+        "codigo": "PSS-022",
+        "nome": "Zoológico de Brasília",
+        "descricao": "Zoológico da capital.",
+        "categoria": "natureza",
+        "regiao_administrativa": "Não confirmada",
+        "endereco": "Avenida das Nações, Via L4 Sul, Brasília - DF",
+        "ambiente": "ao_ar_livre",
+        "adequado_criancas": null,
+        "acessibilidade": "Vias asfaltadas, sanitários acessíveis e empréstimo gratuito de cadeiras de rodas.",
+        "horarios": "Ter a dom e feriados, 08:30 às 17:00 (bilheteria até 16:00)",
+        "preco_minimo": "10.0",
+        "preco_maximo": "10.0",
+        "regras_preco": "Entrada adulta informada no dataset: R$ 10.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incl [texto abreviado]",
+        "duracao_estimada_minutos": null,
+        "fonte_url": "https://www.zoo.df.gov.br/",
+        "verificado_em": "2026-11-03",
+        "publicado": true
+      },
+      {
+        "codigo": "PSS-138",
+        "nome": "Museu de Histórias",
+        "descricao": "Museu dedicado à arte sacra, memória histórica e educação patrimonial, localizado no Jardim Botânico.",
+        "categoria": "cultura",
+        "regiao_administrativa": "Jardim Botânico",
+        "endereco": "Avenida das Paineiras Sul, 9/10, Jardim Botânico, Brasília - DF",
+        "ambiente": "coberto",
+        "adequado_criancas": true,
+        "acessibilidade": "Acessos planos em nível e ambientes térreos acessíveis.",
+        "horarios": "Visitações sob agendamento prévio com acompanhamento de guia",
+        "preco_minimo": "0.0",
+        "preco_maximo": "0.0",
+        "regras_preco": "Entrada franca com guia mediante agendamento prévio.",
+        "duracao_estimada_minutos": 60,
+        "fonte_url": "https://cadastro.museus.gov.br/museus/museu-de-historias/",
+        "verificado_em": "2026-11-03",
+        "publicado": true
+      }
+    ],
+    "model_called": true,
+    "model_elapsed_ms": 19977.05
+  },
+  "response": {
+    "message": "O Jardim Botânico de Brasília está aberto de terça-feira a domingo, das 09:00 às 17:00 (entrada até 16:40). O preço da entrada é R$ 5,00 para adultos.",
+    "itinerary": [],
+    "calendar_dates": [
+      "2026-11-10"
+    ],
+    "total_entradas_centavos": 0,
+    "cinema_references": [],
+    "place_references": [
+      {
+        "codigo": "PSS-008",
+        "nome": "Jardim Botânico de Brasília",
+        "descricao": "Reserva com trilhas e áreas de Cerrado.",
+        "categoria": "natureza",
+        "regiao_administrativa": "Jardim Botânico",
+        "endereco": "SMDB Área Especial, Lago Sul, Brasília - DF",
+        "horarios": "Ter a dom, 09:00 às 17:00 (entrada até 16:40)",
+        "preco_maximo_centavos": 500,
+        "regras_preco": "Entrada adulta informada no dataset: R$ 5.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.",
+        "fonte_url": "https://www.jardimbotanico.df.gov.br/",
+        "verificado_em": "2026-11-03",
+        "cinema_nome": null
+      },
+      {
+        "codigo": "PSS-022",
+        "nome": "Zoológico de Brasília",
+        "descricao": "Zoológico da capital.",
+        "categoria": "natureza",
+        "regiao_administrativa": "Não confirmada",
+        "endereco": "Avenida das Nações, Via L4 Sul, Brasília - DF",
+        "horarios": "Ter a dom e feriados, 08:30 às 17:00 (bilheteria até 16:00)",
+        "preco_maximo_centavos": 1000,
+        "regras_preco": "Entrada adulta informada no dataset: R$ 10.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.",
+        "fonte_url": "https://www.zoo.df.gov.br/",
+        "verificado_em": "2026-11-03",
+        "cinema_nome": null
+      },
+      {
+        "codigo": "PSS-138",
+        "nome": "Museu de Histórias",
+        "descricao": "Museu dedicado à arte sacra, memória histórica e educação patrimonial, localizado no Jardim Botânico.",
+        "categoria": "cultura",
+        "regiao_administrativa": "Jardim Botânico",
+        "endereco": "Avenida das Paineiras Sul, 9/10, Jardim Botânico, Brasília - DF",
+        "horarios": "Visitações sob agendamento prévio com acompanhamento de guia",
+        "preco_maximo_centavos": 0,
+        "regras_preco": "Entrada franca com guia mediante agendamento prévio.",
+        "fonte_url": "https://cadastro.museus.gov.br/museus/museu-de-historias/",
+        "verificado_em": "2026-11-03",
+        "cinema_nome": null
+      }
+    ],
+    "warnings": [],
+    "catalog_source": "supabase",
+    "schedule_requested": false,
+    "required_context_month": null,
+    "observability": {
+      "request_id": "6acb359cdd6e4ccaaf912865528aaae1",
+      "total_elapsed_ms": 20615.4,
+      "model_called": true,
+      "model_elapsed_ms": 19977.05
+    }
+  },
+  "error": null,
+  "elapsed_ms": 20615.88
+}
