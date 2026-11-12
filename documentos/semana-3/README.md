@@ -1,6 +1,6 @@
 # Semana 3 — Comparação LLM sem RAG × LLM com RAG
 
-[← README do projeto](../../README.md) · [Protocolo, Métricas e Gabarito Oficial](protocolo_avaliacao_e_gabarito.md) · [Guia de Execução](guia_execucao_experimentos.md) · [Relatório do Piloto de Terça](relatorio_piloto_terca.md) · [Métricas Calculadas do Piloto (CSV)](metricas_calculadas_piloto.csv)
+[← README do projeto](../../README.md) · [Comparativo geral dos experimentos e métricas](comparativo_geral_experimentos_metricas.md) · [Protocolo, Métricas e Gabarito Oficial](protocolo_avaliacao_e_gabarito.md) · [Guia de Execução](guia_execucao_experimentos.md) · [Relatório do Piloto de Terça](relatorio_piloto_terca.md) · [Métricas Calculadas do Piloto (CSV)](metricas_calculadas_piloto.csv)
 
 **Dias de trabalho:** terça-feira, 10/11/2026; quinta-feira, 12/11/2026; sexta-feira, 13/11/2026.
 
