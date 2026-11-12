@@ -1,0 +1,240 @@
+id_pergunta,grupo,acao,resposta_anterior,rascunho_atual,resposta_final_atual,rouge1_anterior,rouge1_original_atual,rouge1_final_atual,rouge1_delta_final_anterior,rougel_anterior,rougel_original_atual,rougel_final_atual,rougel_delta_final_anterior,cosseno_anterior,cosseno_original_atual,cosseno_final_atual,cosseno_delta_final_anterior,hit_anterior,hit_atual,docs_iguais,docs_anteriores,docs_atuais
+AJU-01,ajuste,catalog_fields,"O valor do ingresso para entrar no Museu de Arte de Brasília (MAB) não consta no catálogo do BSBora. Todos os preços mencionados nas informações disponíveis são R$ 0,00, indicando que a entrada é gratuita.",O valor do ingresso para entrar no Museu de Arte de Brasília (MAB) não consta nos documentos recuperados do catálogo BSBora. A fonte cadastrada para este museu é https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia.,"MAB Museu de Arte de Brasília
+Entrada gratuita, conforme a regra de preço cadastrada. Regras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.
+Fonte cadastrada: https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia",0.4667,0.4167,0.3636,-0.1031,0.3333,0.3333,0.303,-0.0303,0.5444,0.5514,0.5573,0.0129,True,True,True,"PSS-017, PSS-013, PSS-011","PSS-017, PSS-013, PSS-011"
+AJU-02,ajuste,catalog_fields,"Baseado nos documentos recuperados, o Templo da Boa Vontade não cobra entrada para os visitantes. A fonte oficial informa que a entrada é gratuita conforme o dataset de origem.","Baseado nos documentos recuperados, o Templo da Boa Vontade não cobra entrada para os visitantes. A fonte de informação é a página oficial do Templo da Boa Vontade (https://www.tbv.com.br/), que informa que a entrada é gratuita conforme o dataset de origem.","Templo da Boa Vontade
+Entrada gratuita, conforme a regra de preço cadastrada. Regras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.
+Fonte cadastrada: https://www.tbv.com.br/",0.5385,0.4375,0.375,-0.1635,0.3846,0.4375,0.25,-0.1346,0.6203,0.7091,0.5526,-0.0677,True,True,True,"PSS-019, PSS-018, PSS-067","PSS-019, PSS-018, PSS-067"
+AJU-03,ajuste,catalog_fields,"O Espaço Cultural Renato Russo está localizado na CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF. Esta informação foi retirada da fonte oficial do documento PSS-015.","O Espaço Cultural Renato Russo está localizado na rua CRS 508 Sul, no Plano Piloto de Brasília. A fonte oficial para esta informação é a pesquisa realizada em um motor de busca Google.","Espaço Cultural Renato Russo
+Endereço cadastrado: CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF
+Fonte cadastrada: https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo",0.5882,0.3636,0.6897,0.1015,0.5882,0.3636,0.6897,0.1015,0.6212,0.4143,0.6522,0.031,True,True,True,"PSS-015, PSS-045, PSS-129","PSS-015, PSS-045, PSS-129"
+AJU-04,ajuste,catalog_fields,"A Catedral Metropolitana de Brasília funciona nos seguintes horários:
+
+- Terça a Sexta-feira: das 08:00 às 16:45
+- Sábado e Domingo: das 08:00 às 17:00
+
+Os dias de visitação são de terça a sexta-feira, com fechamento aos sábados e domingos. Essas informações estão disponíveis no documento PSS-002 do catálogo BSBora.","A Catedral Metropolitana de Brasília opera nos seguintes horários:
+
+- Terça a sexta-feira: das 08:00 às 16:45
+- Domingo: das 08:00 às 16:45
+- Sábado: das 08:00 às 17:00
+
+Estes horários estão registrados no catálogo do BSBora.","Catedral Metropolitana de Brasília
+Horários cadastrados: Terça a sexta e domingo, 08:00 às 16:45; sábado, 08:00 às 17:00
+Fonte cadastrada: https://catedral.org.br/",0.5417,0.6341,0.75,0.2083,0.5,0.6341,0.75,0.25,0.6923,0.7685,0.7111,0.0188,True,True,True,"PSS-002, PSS-073, PSS-069","PSS-002, PSS-073, PSS-069"
+AJU-05,ajuste,not_applicable,"Para um passeio ao ar livre focado em natureza no Plano Piloto, você pode considerar o Parque da Cidade Sarah Kubuschek. Este parque oferece caminhadas e ciclismo e é gratuito para entrada.
+
+Fonte: https://www.esporte.df.gov.br/parque-da-cidade/
+
+No entanto, a adequação para crianças não foi informada no catálogo do BSBora. Para garantir que o parque seja adequado para você ou sua família, seria melhor verificar diretamente com o local.
+
+O Parque da Cidade Sarah Kubuschek está localizado na SRPN, Asa Sul, Plano Piloto, Brasília - DF.","Para um passeio ao ar livre focado em natureza no Plano Piloto, você pode considerar o Parque da Cidade Sarah Kubuschek. Este parque oferece caminhadas e ciclismo e é gratuito para entrada.
+
+Fonte: https://www.esporte.df.gov.br/parque-da-cidade/
+
+No entanto, a adequação para crianças não foi informada no catálogo do BSBora. Para garantir que o parque seja adequado para você ou sua família, seria melhor verificar diretamente com o local.
+
+O Parque da Cidade Sarah Kubuschek está localizado na SRPN, Asa Sul, Plano Piloto, Brasília - DF.","Para um passeio ao ar livre focado em natureza no Plano Piloto, você pode considerar o Parque da Cidade Sarah Kubuschek. Este parque oferece caminhadas e ciclismo e é gratuito para entrada.
+
+Fonte: https://www.esporte.df.gov.br/parque-da-cidade/
+
+No entanto, a adequação para crianças não foi informada no catálogo do BSBora. Para garantir que o parque seja adequado para você ou sua família, seria melhor verificar diretamente com o local.
+
+O Parque da Cidade Sarah Kubuschek está localizado na SRPN, Asa Sul, Plano Piloto, Brasília - DF.",0.3125,0.3125,0.3125,0.0,0.2188,0.2188,0.2188,0.0,0.5905,0.5905,0.5905,0.0,True,True,True,"PSS-045, PSS-031, PSS-007","PSS-045, PSS-031, PSS-007"
+AJU-06,ajuste,not_applicable,"Para atrações culturais gratuitas no Distrito Federal (DF) que funcionam como museus de arte com exposições, você pode considerar o MAB Museu de Arte de Brasília e o Museu Nacional da República.
+
+- **Museu de Arte de Brasília (MAB):**
+  - Localização: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF
+  - Horário: Quarta-feira a Segunda-feira, das 10h às 19h (fechado na terça-feira)
+  - Fonte: https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia
+
+- **Museu Nacional da República:**
+  - Localização: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF
+  - Horário: Terça-feira a Domingo, das 9h às 18h30
+  - Fonte: https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica
+
+Ambas as atrações oferecem exposições artísticas gratuitamente e são adequadas para visitantes com necessidades especiais, incluindo rampas de acesso, elevadores panorâmicos e banheiros acessíveis.","Para atrações culturais gratuitas no Distrito Federal (DF) que funcionam como museus de arte com exposições, você pode considerar o MAB Museu de Arte de Brasília e o Museu Nacional da República.
+
+- **Museu de Arte de Brasília (MAB):**
+  - Localização: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF
+  - Horários: Quarta a segunda-feira, das 10h às 19h (fechado às terças)
+  - Fonte oficial: https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia
+
+- **Museu Nacional da República:**
+  - Localização: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF
+  - Horários: Terça a domingo, das 9h às 18h30
+  - Fonte oficial: https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica
+
+Ambas as atrações oferecem exposições artísticas gratuitamente. A MAB não possui informações específicas sobre adequação para crianças, enquanto o Museu Nacional da República é adequado para elas.","Para atrações culturais gratuitas no Distrito Federal (DF) que funcionam como museus de arte com exposições, você pode considerar o MAB Museu de Arte de Brasília e o Museu Nacional da República.
+
+- **Museu de Arte de Brasília (MAB):**
+  - Localização: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF
+  - Horários: Quarta a segunda-feira, das 10h às 19h (fechado às terças)
+  - Fonte oficial: https://www.google.com/search?q=MAB+Museu+de+Arte+de+Bras%C3%ADlia
+
+- **Museu Nacional da República:**
+  - Localização: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF
+  - Horários: Terça a domingo, das 9h às 18h30
+  - Fonte oficial: https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica
+
+Ambas as atrações oferecem exposições artísticas gratuitamente. A MAB não possui informações específicas sobre adequação para crianças, enquanto o Museu Nacional da República é adequado para elas.",0.2476,0.243,0.243,-0.0046,0.2476,0.243,0.243,-0.0046,0.6127,0.6669,0.6669,0.0542,True,True,True,"PSS-017, PSS-011, PSS-054","PSS-017, PSS-011, PSS-054"
+AJU-07,ajuste,not_applicable,"Baseado nos documentos recuperados, não há informações específicas sobre a disponibilidade de intérpretes de Libras no Cine Brasília. O documento apenas menciona que o cinema exibe mostras e festivais, sem fornecer detalhes sobre acessibilidade ou serviços especiais como intérpretes de Libras.",Os documentos recuperados não contêm informações sobre a disponibilidade de intérpretes de Libras no Cine Brasília. Não há dados sobre essa característica específica do cinema na fonte oficial fornecida.,Os documentos recuperados não contêm informações sobre a disponibilidade de intérpretes de Libras no Cine Brasília. Não há dados sobre essa característica específica do cinema na fonte oficial fornecida.,0.2128,0.2,0.2,-0.0128,0.1702,0.15,0.15,-0.0202,0.3692,0.3981,0.3981,0.0289,True,True,True,"PSS-016, PSS-053, PSS-013","PSS-016, PSS-053, PSS-013"
+AJU-08,ajuste,not_applicable,Não há informações sobre os preços dos pratos de almoço na Feira do Guará no catálogo BSBora. O documento apenas menciona que a entrada é gratuita e não fornece detalhes sobre o valor médio ou tipo de comidas oferecidas nas lanchonetes da feira.,"Desculpe, mas os documentos recuperados não contêm informações sobre o valor médio dos pratos de almoço nas lanchonetes da Feira do Guará. Não há dados específicos sobre preços ou categorias de serviços como lanches dentro deste catálogo.","Desculpe, mas os documentos recuperados não contêm informações sobre o valor médio dos pratos de almoço nas lanchonetes da Feira do Guará. Não há dados específicos sobre preços ou categorias de serviços como lanches dentro deste catálogo.",0.45,0.2105,0.2105,-0.2395,0.35,0.1579,0.1579,-0.1921,0.5208,0.2758,0.2758,-0.245,True,True,True,"PSS-027, PSS-121, PSS-122","PSS-027, PSS-121, PSS-122"
+AJU-09,ajuste,not_applicable,"Desculpe, mas os documentos recuperados não contêm informações sobre o Museu de Arte Moderna e Contemporâneo (MASP) em Brasília. Portanto, não posso fornecer horários de visita para esse museu com base nas fontes disponíveis no catálogo do BSBora.","Desculpe, mas os documentos recuperados não contêm informações sobre o Museu de Arte Moderna e Contemporâneo (MASP) em Brasília. Portanto, não posso fornecer horários de visita para esse museu com base nas fontes disponíveis no catálogo do BSBora.","Desculpe, mas os documentos recuperados não contêm informações sobre o Museu de Arte Moderna e Contemporâneo (MASP) em Brasília. Portanto, não posso fornecer horários de visita para esse museu com base nas fontes disponíveis no catálogo do BSBora.",0.4324,0.4324,0.4324,0.0,0.3243,0.3243,0.3243,0.0,0.4647,0.4647,0.4647,0.0,,,True,"PSS-125, PSS-017, PSS-028","PSS-125, PSS-017, PSS-028"
+AJU-10,ajuste,not_applicable,"Desculpe, mas não há informações sobre viagens internacionais como a mencionada no seu pedido nos documentos recuperados. Os dados disponíveis são apenas relacionados às atrações turísticas em Brasília e aos horários do metrô na cidade. Para comprar uma passagem de metrô da Rodoviária de Brasília até Paris, você precisaria consultar um site ou aplicativo específico para viagens internacionais ou entrar em contato diretamente com as operadoras de transporte internacional.","Desculpe, mas não há informações sobre viagens internacionais como a mencionada no seu pedido nos documentos recuperados. Os dados disponíveis são apenas relacionados a atrações turísticas e serviços locais em Brasília. Para comprar uma passagem de metrô da Rodoviária de Brasília até Paris, você precisaria consultar um site ou aplicativo de viagens internacionais que oferecem esses tipos de itinerários.","Desculpe, mas não há informações sobre viagens internacionais como a mencionada no seu pedido nos documentos recuperados. Os dados disponíveis são apenas relacionados a atrações turísticas e serviços locais em Brasília. Para comprar uma passagem de metrô da Rodoviária de Brasília até Paris, você precisaria consultar um site ou aplicativo de viagens internacionais que oferecem esses tipos de itinerários.",0.1923,0.2128,0.2128,0.0205,0.1538,0.1702,0.1702,0.0164,0.2894,0.2804,0.2804,-0.009,,,False,"PSS-002, PSS-009, PSS-022","PSS-009, PSS-002, PSS-022"
+FIN-01,avaliacao_final,catalog_fields,"O preço mínimo e máximo de entrada por pessoa para visitar a Água Mineral (Parque Nacional de Brasília) é R$ 18,00. Essa informação está confirmada no documento PSS-009 do catálogo BSBora.","O preço mínimo e máximo de entrada por pessoa para visitar a Água Mineral (Parque Nacional de Brasília) é R$ 18,00. Essa informação está confirmada no catálogo do BSBora e na fonte oficial fornecida pelo ICMBio.","Parque Nacional de Brasília (Água Mineral)
+Entrada cadastrada por pessoa: R$ 18,00. Regras de preço: Entrada adulta informada no dataset: R$ 18.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.
+Fonte cadastrada: https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/unidades-de-biomas/cerrado/lista-de-ucs/parna-de-brasilia",0.3125,0.303,0.1852,-0.1273,0.25,0.2424,0.1481,-0.1019,0.3343,0.3185,0.4004,0.0661,True,True,True,"PSS-009, PSS-008, PSS-022","PSS-009, PSS-008, PSS-022"
+FIN-02,avaliacao_final,catalog_fields,"O valor do ingresso inteiro para uma sessão de cinema no Cine Brasília é R$ 20,00, conforme informado nos documentos recuperados.","O valor do ingresso inteiro para uma sessão de cinema no Cine Brasília, conforme informações disponíveis nos documentos recuperados do catálogo BSBora, é R$ 20,00. A fonte oficial utilizada para essa informação é o próprio site do Cine Brasília (https://cinebrasilia.com/).","Cine Brasília
+Entrada cadastrada por pessoa: R$ 20,00. Regras de preço: Entrada adulta informada no dataset: R$ 20.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.
+Fonte cadastrada: https://cinebrasilia.com/",0.56,0.3784,0.3462,-0.2138,0.56,0.3784,0.1923,-0.3677,0.4968,0.4834,0.5293,0.0325,True,True,True,"PSS-016, PSS-053, PSS-013","PSS-016, PSS-053, PSS-013"
+FIN-03,avaliacao_final,catalog_fields,"O preço mínimo e máximo de entrada para o Zoológico de Brasília é R$ 10,00 por pessoa, conforme consta na fonte oficial do zoológico disponível em https://www.zoo.df.gov.br/. Não foram informados descontos, meia-entrada ou outras modalidades de preços.","O preço mínimo de entrada por pessoa no Zoológico de Brasília é R$ 10,00 e o preço máximo também é R$ 10,00. Esses valores foram informados diretamente na fonte cadastrada do zoológico, que é https://www.zoo.df.gov.br/. Não há informações sobre descontos ou meia-entrada no catálogo do BSBora.","Zoológico de Brasília
+Entrada cadastrada por pessoa: R$ 10,00. Regras de preço: Entrada adulta informada no dataset: R$ 10.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.
+Fonte cadastrada: https://www.zoo.df.gov.br/",0.303,0.2564,0.2,-0.103,0.303,0.2564,0.2,-0.103,0.3947,0.4346,0.2961,-0.0986,True,True,True,"PSS-022, PSS-008, PSS-009","PSS-022, PSS-008, PSS-009"
+FIN-04,avaliacao_final,catalog_fields,"O Museu Nacional da República está localizado no Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF. Segundo os documentos recuperados, a condição de acessibilidade para o museu é:
+
+- Acessível por rampa externa helicoidal.
+- Possui elevadores internos.
+- Disponibiliza piso tátil.
+- Oferece banheiros adaptados.
+
+Não há informações sobre adequação para crianças no catálogo do BSBora.","O Museu Nacional da República localiza-se no Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF. Segundo os documentos recuperados do catálogo BSBora, a condição de acessibilidade é boa e inclui rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.","Museu Nacional da República
+Endereço cadastrado: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF
+Acessibilidade cadastrada: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.
+Fonte cadastrada: https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica",0.625,0.6786,0.7451,0.1201,0.5625,0.6786,0.7451,0.1826,0.6963,0.7607,0.7422,0.0459,True,True,True,"PSS-011, PSS-127, PSS-126","PSS-011, PSS-127, PSS-126"
+FIN-05,avaliacao_final,catalog_fields,"A Feira do Guará funciona de segunda-feira à domingo, das 08:00 às 18:00, conforme consta no documento PSS-027.","A Feira do Guará funciona de quarta a domingo, das 08:00 às 18:00, conforme os horários cadastrados no catálogo BSBora.","Feira do Guará
+Horários cadastrados: Quarta a domingo, 08:00 às 18:00
+Fonte cadastrada: https://www.google.com/search?q=Feira+do+Guar%C3%A1",0.6667,0.7826,0.7619,0.0952,0.6667,0.7826,0.7619,0.0952,0.7236,0.7674,0.6687,-0.0549,True,True,True,"PSS-027, PSS-122, PSS-121","PSS-027, PSS-122, PSS-121"
+FIN-06,avaliacao_final,catalog_fields,"O preço máximo de entrada por pessoa registrada para o Estádio Nacional Mané Garrincha, conforme os documentos recuperados no catálogo BSBora, é R$ 30,00.","O preço máximo de entrada registrado para o Estádio Nacional Mané Garrincha no catálogo BSBora é R$ 30,00 por pessoa.","Estádio Nacional Mané Garrincha
+Preço máximo de entrada por pessoa: R$ 30,00. Regras de preço: Entrada adulta informada no dataset: R$ 30.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.
+Fonte cadastrada: https://www.google.com/search?q=Est%C3%A1dio+Nacional+Man%C3%A9+Garrincha",0.7097,0.7857,0.3448,-0.3649,0.6452,0.7857,0.2414,-0.4038,0.6955,0.7797,0.5876,-0.1079,True,True,True,"PSS-030, PSS-058, PSS-073","PSS-030, PSS-058, PSS-073"
+FIN-07,avaliacao_final,not_applicable,"Para sua visita, o Centro Cultural Banco do Brasil Brasília é uma opção adequada. Ele possui rampas de acesso e banheiros adaptados, além de ser coberto e gratuitamente aberto ao público das 9h às 21h nos dias terça a domingo.
+
+Fonte: https://ccbb.com.br/brasilia/","Para sua visita, o Centro Cultural Banco do Brasil Brasília é uma opção adequada com base nos documentos recuperados. Ele possui rampas de acesso e banheiros adaptados, além de ser um local cultural gratuito no Plano Piloto. Seu horário de funcionamento é de terça a domingo, das 09:00 às 21:00, e não há custo para entrada.
+
+No entanto, é importante verificar diretamente com o centro ou consultar novamente os documentos do BSBora caso você precise de mais informações específicas sobre acessibilidade.","Para sua visita, o Centro Cultural Banco do Brasil Brasília é uma opção adequada com base nos documentos recuperados. Ele possui rampas de acesso e banheiros adaptados, além de ser um local cultural gratuito no Plano Piloto. Seu horário de funcionamento é de terça a domingo, das 09:00 às 21:00, e não há custo para entrada.
+
+No entanto, é importante verificar diretamente com o centro ou consultar novamente os documentos do BSBora caso você precise de mais informações específicas sobre acessibilidade.",0.2041,0.2133,0.2133,0.0092,0.2041,0.1867,0.1867,-0.0174,0.3806,0.418,0.418,0.0374,True,True,True,"PSS-011, PSS-015, PSS-013","PSS-011, PSS-015, PSS-013"
+FIN-08,avaliacao_final,not_applicable,"Com base nos documentos recuperados, o Parque Olhos d'Água é uma boa opção para um passeio ligado à natureza com seu orçamento de R$ 15 por pessoa. Ele oferece entrada franca e tem horários de funcionamento que se adequam a sua disponibilidade, sendo aberto todos os dias das 6h às 20h.","Com base nos documentos recuperados, o Parque Olhos d'Água é uma boa opção para um passeio ligado à natureza com R$ 15 de entrada por pessoa. Ele está localizado na Asa Norte e oferece lagoa, nascentes, pistas de caminhada, trilhas acessíveis e capivaras. A atração é adequada para crianças conforme o cadastro no sistema do BSBora.","Com base nos documentos recuperados, o Parque Olhos d'Água é uma boa opção para um passeio ligado à natureza com R$ 15 de entrada por pessoa. Ele está localizado na Asa Norte e oferece lagoa, nascentes, pistas de caminhada, trilhas acessíveis e capivaras. A atração é adequada para crianças conforme o cadastro no sistema do BSBora.",0.2857,0.2078,0.2078,-0.0779,0.1714,0.1558,0.1558,-0.0156,0.42,0.2911,0.2911,-0.1289,True,True,True,"PSS-033, PSS-008, PSS-009","PSS-033, PSS-008, PSS-009"
+FIN-09,avaliacao_final,not_applicable,"No Guará, há duas atrações gastronômicas com entrada franca:
+
+1. **Lampião Gastrobar**:
+   - Nome: Lampião Gastrobar
+   - Endereço: Rua 15, SRIA II (Polo de Moda), Lote 02, Guará II
+   - Fonte cadastrada: https://www.turismo.df.gov.br/documents/d/setur/rota-lgbt-v10-1-pdf
+
+Este é um bar e cozinha nordestina que permite entrada franca. Os consumos de comida e bebida são pagos por item no menu à la carte.
+
+2. **Ôta Padaria Artesanal**:
+   - Nome: Ôta Padaria Artesanal
+   - Endereço: SRIA II (Polo de Moda), Guará II
+   - Fonte cadastrada: https://www.turismo.df.gov.br/documents/d/setur/rota-lgbt-v10-1-pdf
+
+Este é um estabelecimento de pães de fermentação natural que também oferece entrada franca. Os produtos são pagos por item no balcão.
+
+Ambas as atrações estão localizadas no Guará e permitem acesso gratuito, sem necessidade de pagar ingresso para entrar.","No Guará, há duas atrações gastronômicas com entrada franca:
+
+1. **Lampião Gastrobar**:
+   - Nome: Lampião Gastrobar
+   - Endereço: Rua 15, SRIA II (Polo de Moda), Lote 02, Guará II
+   - Fonte cadastrada: https://www.turismo.df.gov.br/documents/d/setur/rota-lgbt-v10-1-pdf
+
+Este é um bar e cozinha nordestina que permite entrada franca. Os consumos de comida e bebida são pagos por item no menu à la carte.
+
+2. **Ôta Padaria Artesanal**:
+   - Nome: Ôta Padaria Artesanal
+   - Endereço: SRIA II (Polo de Moda), Guará II
+   - Fonte cadastrada: https://www.turismo.df.gov.br/documents/d/setur/rota-lgbt-v10-1-pdf
+
+Este é um estabelecimento de pães de fermentação natural que também oferece entrada franca. Os produtos são pagos por item no balcão.
+
+Ambas as atrações estão localizadas no Guará e permitem acesso gratuito, sem necessidade de pagar ingresso para entrar.","No Guará, há duas atrações gastronômicas com entrada franca:
+
+1. **Lampião Gastrobar**:
+   - Nome: Lampião Gastrobar
+   - Endereço: Rua 15, SRIA II (Polo de Moda), Lote 02, Guará II
+   - Fonte cadastrada: https://www.turismo.df.gov.br/documents/d/setur/rota-lgbt-v10-1-pdf
+
+Este é um bar e cozinha nordestina que permite entrada franca. Os consumos de comida e bebida são pagos por item no menu à la carte.
+
+2. **Ôta Padaria Artesanal**:
+   - Nome: Ôta Padaria Artesanal
+   - Endereço: SRIA II (Polo de Moda), Guará II
+   - Fonte cadastrada: https://www.turismo.df.gov.br/documents/d/setur/rota-lgbt-v10-1-pdf
+
+Este é um estabelecimento de pães de fermentação natural que também oferece entrada franca. Os produtos são pagos por item no balcão.
+
+Ambas as atrações estão localizadas no Guará e permitem acesso gratuito, sem necessidade de pagar ingresso para entrar.",0.1895,0.1895,0.1895,0.0,0.1684,0.1684,0.1684,0.0,0.5878,0.5878,0.5878,0.0,True,True,True,"PSS-027, PSS-121, PSS-122","PSS-027, PSS-121, PSS-122"
+FIN-10,avaliacao_final,not_applicable,"Para uma experiência de passeio ao ar livre com bela vista na região administrativa do Lago Sul, sem custos adicionais para a entrada, você pode considerar o Parque Ecológico Península Sul (Península dos Ministros). Este parque oferece trilhas e acesso à orla do lago, além de atividades como natação, canoagem e kitesurf. Através da fonte oficial do Turismo DF, a entrada é franca.
+
+O horário de funcionamento é diário das 6h às 22h. O passeio estimado dura cerca de 90 minutos.","Para uma experiência de passeio ao ar livre com bela vista na região administrativa do Lago Sul, sem custos adicionais para entrada, você pode considerar o Parque Ecológico Península Sul (Península dos Ministros). Este parque oferece vistas do lago e possui trilhas de cerca de 6,5 km até o Pontão e o Morro da Asa-Delta. A atração é adequada para crianças e tem acesso facilitado à orla.
+
+Fonte: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_nautica_setur_visualizacao_atualizado-1-pdf","Para uma experiência de passeio ao ar livre com bela vista na região administrativa do Lago Sul, sem custos adicionais para entrada, você pode considerar o Parque Ecológico Península Sul (Península dos Ministros). Este parque oferece vistas do lago e possui trilhas de cerca de 6,5 km até o Pontão e o Morro da Asa-Delta. A atração é adequada para crianças e tem acesso facilitado à orla.
+
+Fonte: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_nautica_setur_visualizacao_atualizado-1-pdf",0.3117,0.4412,0.4412,0.1295,0.2597,0.3824,0.3824,0.1227,0.5254,0.6108,0.6108,0.0854,True,True,True,"PSS-037, PSS-021, PSS-038","PSS-037, PSS-021, PSS-038"
+FIN-11,avaliacao_final,not_applicable,"O catálogo do BSBora lista duas atrações culturais e históricas na região de Planaltina:
+
+1. **Museu Histórico e Artístico de Planaltina**
+   - Localizado em um casarão colonial dos séculos XIX e XX, preservando a memória e tradições de Planaltina.
+   - Endereço: Praça Salviano Guimarães, 24, Setor Tradicional, Planaltina - DF
+   - Horários: Quarta-feira à domingo, das 08:00 às 12:00 e das 14:00 às 18:00
+   - Preço de entrada: Gratuito para o casarão histórico
+
+2. **Centro Histórico de Planaltina**
+   - Núcleo histórico com construções centenárias em adobe, palha e madeira, entre elas a Igrejinha São Sebastião.
+   - Endereço: Setor Tradicional Quadra 57, 1, Praça Salviano Guimarães, Planaltina
+   - Horários: Quarta-feira à domingo, das 08:00 às 12:00 e das 14:00 às 18:00
+   - Preço de entrada: Gratuito para as ruas históricas
+
+Não foram encontradas outras atrações culturais ou históricas na região de Planaltina no catálogo do BSBora.","O catálogo do BSBora lista duas atrações culturais e históricas na região de Planaltina:
+
+1. **Museu Histórico e Artístico de Planaltina**
+   - Localizado em um casarão colonial dos séculos XIX e XX, preservando a memória e tradições de Planaltina.
+   - Endereço: Praça Salviano Guimarães, 24, Setor Tradicional, Planaltina - DF
+   - Horários cadastrados: Quarta a domingo, das 08:00 às 12:00 e das 14:00 às 18:00
+   - Acesso para crianças é adequado conforme cadastro.
+   - Fonte oficial: https://cadastro.museus.gov.br/museus/museu-historico-e-artistico-de-planaltina/
+
+2. **Centro Histórico de Planaltina**
+   - Núcleo histórico com construções centenárias em adobe, palha e madeira, entre elas a Igrejinha São Sebastião.
+   - Endereço: Setor Tradicional Quadra 57, 1, Praça Salviano Guimarães, Planaltina
+   - Horários cadastrados: Quarta a domingo, das 08:00 às 12:00 e das 14:00 às 18:00
+   - Acesso para crianças é adequado conforme cadastro.
+   - Fonte oficial: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_fora_eixos_setur_atualizado-1-pdf
+
+Não foram encontradas outras atrações culturais ou históricas na região de Planaltina no catálogo do BSBora.","O catálogo do BSBora lista duas atrações culturais e históricas na região de Planaltina:
+
+1. **Museu Histórico e Artístico de Planaltina**
+   - Localizado em um casarão colonial dos séculos XIX e XX, preservando a memória e tradições de Planaltina.
+   - Endereço: Praça Salviano Guimarães, 24, Setor Tradicional, Planaltina - DF
+   - Horários cadastrados: Quarta a domingo, das 08:00 às 12:00 e das 14:00 às 18:00
+   - Acesso para crianças é adequado conforme cadastro.
+   - Fonte oficial: https://cadastro.museus.gov.br/museus/museu-historico-e-artistico-de-planaltina/
+
+2. **Centro Histórico de Planaltina**
+   - Núcleo histórico com construções centenárias em adobe, palha e madeira, entre elas a Igrejinha São Sebastião.
+   - Endereço: Setor Tradicional Quadra 57, 1, Praça Salviano Guimarães, Planaltina
+   - Horários cadastrados: Quarta a domingo, das 08:00 às 12:00 e das 14:00 às 18:00
+   - Acesso para crianças é adequado conforme cadastro.
+   - Fonte oficial: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_fora_eixos_setur_atualizado-1-pdf
+
+Não foram encontradas outras atrações culturais ou históricas na região de Planaltina no catálogo do BSBora.",0.2167,0.1905,0.1905,-0.0262,0.1667,0.1429,0.1429,-0.0238,0.6478,0.5876,0.5876,-0.0602,True,True,True,"PSS-128, PSS-078, PSS-025","PSS-128, PSS-078, PSS-025"
+FIN-12,avaliacao_final,not_applicable,"Para você procurar uma opção cultural em ambiente coberto e gratuita no Plano Piloto, recomendo o Espaço Lucio Costa (Código PSS-045). Este espaço oferece maquete de Brasília e croquis originais do Plano Piloto. Ele está disponível todos os dias das 9h às 18h, com entrada franca à maquete subterrânea.
+
+Fonte: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf","Para você procurar uma opção cultural em ambiente coberto e gratuita no Plano Piloto, recomendo o Espaço Lucio Costa (Código PSS-045). Este espaço oferece maquete de Brasília e croquis originais do Plano Piloto. Ele está disponível todos os dias das 9h às 18h, com entrada franca à maquete subterrânea.
+
+Fonte: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf","Para você procurar uma opção cultural em ambiente coberto e gratuita no Plano Piloto, recomendo o Espaço Lucio Costa (Código PSS-045). Este espaço oferece maquete de Brasília e croquis originais do Plano Piloto. Ele está disponível todos os dias das 9h às 18h, com entrada franca à maquete subterrânea.
+
+Fonte: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",0.4286,0.4286,0.4286,0.0,0.3929,0.3929,0.3929,0.0,0.6203,0.6203,0.6203,0.0,True,True,True,"PSS-045, PSS-015, PSS-011","PSS-045, PSS-015, PSS-011"
+FIN-13,avaliacao_final,catalog_fields,"A duração estimada exata da visita ao Museu Nacional da República cadastrada no BSBora é de 1 hora, conforme informado na fonte oficial: https://cadastro.museus.gov.br/museus/museu-nacional-da-republica/.",Não há informação sobre a duração estimada exata da visita ao Museu Nacional da República no catálogo do BSBora. A duração não está documentada nos dados recuperados.,"Museu Nacional da República
+A duração estimada da visita não está informada no catálogo do BSBora.
+Fonte cadastrada: https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica",0.2963,0.4828,0.6667,0.3704,0.2963,0.3448,0.6667,0.3704,0.4682,0.6127,0.7037,0.2355,True,True,True,"PSS-011, PSS-126, PSS-138","PSS-011, PSS-126, PSS-138"
+FIN-14,avaliacao_final,catalog_fields,"Não há confirmação no catálogo do BSBora sobre a adequação do Parque da Cidade Sarah Kuboschek para crianças pequenas. O documento menciona apenas que não há informações específicas sobre sua adequação para esse público, sem fornecer ou negar tal informação.",Não há confirmação no catálogo do BSBora sobre a adequação do Parque da Cidade Sarah Kuboschek para crianças pequenas. A informação está ausente nos documentos recuperados.,"Parque da Cidade Sarah Kubitschek
+A adequação para crianças não está confirmada no catálogo do BSBora.
+Fonte cadastrada: https://www.esporte.df.gov.br/parque-da-cidade/",0.2979,0.359,0.4,0.1021,0.2128,0.2564,0.2857,0.0729,0.4441,0.5292,0.5621,0.118,True,True,True,"PSS-007, PSS-083, PSS-008","PSS-007, PSS-083, PSS-008"
+FIN-15,avaliacao_final,not_applicable,"Os documentos recuperados não contêm informações sobre as linhas de ônibus que passam perto ou pela porta da Ermida Dom Bosco. Portanto, infelizmente, não posso fornecer esse detalhe específico com base nos dados disponíveis no catálogo do BSBora.","Os documentos recuperados não contêm informações sobre as linhas de ônibus que passam perto ou pela porta da Ermida Dom Bosco. Portanto, não posso fornecer esse detalhe específico com base nas informações disponíveis no catálogo do BSBora.","Os documentos recuperados não contêm informações sobre as linhas de ônibus que passam perto ou pela porta da Ermida Dom Bosco. Portanto, não posso fornecer esse detalhe específico com base nas informações disponíveis no catálogo do BSBora.",0.5,0.5128,0.5128,0.0128,0.4,0.4103,0.4103,0.0103,0.5678,0.6164,0.6164,0.0486,True,True,True,"PSS-023, PSS-018, PSS-073","PSS-023, PSS-018, PSS-073"
+FIN-16,avaliacao_final,not_applicable,"Não há informações sobre serviços como valet ou manobrista disponíveis na Catedral Metropolitana de Brasília, conforme os documentos recuperados do catálogo BSBora. O documento menciona apenas que a entrada é gratuita e não contém dados sobre acessibilidade para veículos ou serviços adicionais no local.","Os documentos recuperados não contêm informações sobre serviços como serviço de valet ou manobrista na Catedral Metropolitana de Brasília. Portanto, não posso fornecer dados sobre esses serviços sem confirmação no catálogo do BSBora.","Os documentos recuperados não contêm informações sobre serviços como serviço de valet ou manobrista na Catedral Metropolitana de Brasília. Portanto, não posso fornecer dados sobre esses serviços sem confirmação no catálogo do BSBora.",0.35,0.4848,0.4848,0.1348,0.3,0.4242,0.4242,0.1242,0.5084,0.6327,0.6327,0.1243,True,True,True,"PSS-002, PSS-012, PSS-053","PSS-002, PSS-012, PSS-053"
+FIN-17,avaliacao_final,not_applicable,"O Museu do Amanhã não consta nos documentos recuperados do catálogo BSBora. Portanto, não há informações disponíveis sobre a visita ao Museu do Amanhã ou os valores de entrada para essa atração específica em Brasília.","O Museu do Amanhã não consta nos documentos recuperados do catálogo BSBora. Portanto, não há informações disponíveis sobre a visita ao Museu do Amanhã ou os valores de entrada para essa atração específica em Brasília.","O Museu do Amanhã não consta nos documentos recuperados do catálogo BSBora. Portanto, não há informações disponíveis sobre a visita ao Museu do Amanhã ou os valores de entrada para essa atração específica em Brasília.",0.4118,0.4118,0.4118,0.0,0.2941,0.2941,0.2941,0.0,0.523,0.523,0.523,0.0,,,False,"PSS-125, PSS-132, PSS-011","PSS-125, PSS-011, PSS-132"
+FIN-18,avaliacao_final,not_applicable,"O documento recuperado não contém informações sobre preços para acessar qualquer atração no Parque Beto Carrero World na Asa Sul. Todos os documentos disponíveis listam as entradas como gratuitas para os parques públicos mencionados, incluindo o Parque Deck Sul (Parque dos Pioneiros Cláudio Sant'Anna), que está localizado na Asa Sul.","O documento recuperado não contém informações sobre preços para acessar qualquer atração no Parque Beto Carrero World na Asa Sul. Todos os documentos disponíveis listam as entradas como gratuitas para os parques públicos mencionados, incluindo o Parque Deck Sul (Parque dos Pioneiros Cláudio Sant'Anna), que está localizado na Asa Sul.","O documento recuperado não contém informações sobre preços para acessar qualquer atração no Parque Beto Carrero World na Asa Sul. Todos os documentos disponíveis listam as entradas como gratuitas para os parques públicos mencionados, incluindo o Parque Deck Sul (Parque dos Pioneiros Cláudio Sant'Anna), que está localizado na Asa Sul.",0.2222,0.2222,0.2222,0.0,0.1852,0.1852,0.1852,0.0,0.2658,0.2658,0.2658,0.0,,,True,"PSS-038, PSS-033, PSS-043","PSS-038, PSS-033, PSS-043"
+FIN-19,avaliacao_final,not_applicable,"Desculpe, mas o Parque das Garças não oferece uma praia natural com ondas para surfe. As informações disponíveis no catálogo do BSBora sobre este parque ecológico não mencionam nenhuma praia ou onda de surf. O Parque das Garças é conhecido por suas aves, gramado para piquenique e esportes náuticos como stand-up paddle, caiaque e kitesurf, mas não possui características de uma praia com ondas para surfe no Plano Piloto.","Desculpe, mas o Parque das Garças não oferece uma praia natural com ondas para surfe. As informações disponíveis no catálogo do BSBora sobre este parque ecológico não mencionam nenhuma praia ou onda de surf. O Parque das Garças é conhecido por suas aves, gramado para piquenique e esportes náuticos como stand-up paddle, caiaque e kitesurf, mas não possui características de uma praia com ondas para surfe no Plano Piloto.","Desculpe, mas o Parque das Garças não oferece uma praia natural com ondas para surfe. As informações disponíveis no catálogo do BSBora sobre este parque ecológico não mencionam nenhuma praia ou onda de surf. O Parque das Garças é conhecido por suas aves, gramado para piquenique e esportes náuticos como stand-up paddle, caiaque e kitesurf, mas não possui características de uma praia com ondas para surfe no Plano Piloto.",0.1935,0.1935,0.1935,0.0,0.1613,0.1613,0.1613,0.0,0.4016,0.4016,0.4016,0.0,,,True,PSS-034,PSS-034
+FIN-20,avaliacao_final,not_applicable,"O Museu Egípcio Rosa-Cruz não consta nos documentos recuperados para a região de Ceilândia no catálogo BSBora. Portanto, infelizmente, não há informações sobre horários ou outras características específicas deste museu em Ceilândia.","Desculpe, mas o Museu Egípcio Rosa-Cruz não foi mencionado nos documentos recuperados para o catálogo BSBora. Portanto, não há informações sobre os horários desta atração específica no conjunto de dados fornecido.","Desculpe, mas o Museu Egípcio Rosa-Cruz não foi mencionado nos documentos recuperados para o catálogo BSBora. Portanto, não há informações sobre os horários desta atração específica no conjunto de dados fornecido.",0.3889,0.2941,0.2941,-0.0948,0.3889,0.2941,0.2941,-0.0948,0.5258,0.3855,0.3855,-0.1403,,,False,"PSS-029, PSS-132, PSS-051","PSS-029, PSS-132, PSS-011"

@@ -1,0 +1,98 @@
+{
+  "catalog_source": "supabase",
+  "catalog_table": "passeios",
+  "catalog_tables": [
+    "passeios"
+  ],
+  "ollama_model": "qwen2.5:3b",
+  "ollama_timeout_seconds": 120,
+  "ollama_num_ctx": 16384,
+  "ollama_embedding_model": "embeddinggemma:300m",
+  "ollama_embedding_dimensions": 768,
+  "retrieval_match_count": 3,
+  "retrieval_min_similarity": 0.3,
+  "started_at": "2026-11-12T11:22:49.443112-03:00",
+  "mock": false,
+  "rag_policy": "validated",
+  "temperature": 0,
+  "num_predict": 1024,
+  "history": "limpo por pergunta e modo",
+  "mode_order": "ab para índices ímpares, ba para pares",
+  "total_questions": 30,
+  "python": "3.14.6",
+  "platform": "macOS-26.6-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "git_commit": "f2a877933bd1c6b1b894cb35d4ee21aef82d6b81",
+  "pr": "https://github.com/aleesousa/BsBora/pull/20",
+  "questions_sha256": "f56735013156fb8669e33b3179c484efad7fcf3c4b6a90298cba0354831970ff",
+  "dependencies": {
+    "httpx": "0.28.1",
+    "pydantic": "2.14.2",
+    "python-dotenv": "1.2.4"
+  },
+  "source_sha256": {
+    "backend/grounding.py": "a92b9aa9de35906543f95e02aa95d20f16aa2de1795f1da45be6e5d7ecb803c9",
+    "backend/experiments/run_comparison.py": "7a57aa96aa7448dc39542f16346625d22145947a635d91a9d5683c484f75d935",
+    "backend/retrieval.py": "5964a0f3f832cf8e3ac145a4f8628dd5d9d970b219a2c9c46c8d324a6f12dd6f"
+  },
+  "models": [
+    {
+      "name": "embeddinggemma:300m",
+      "model": "embeddinggemma:300m",
+      "modified_at": "2026-11-05T09:31:00.495167969-03:00",
+      "size": 621875917,
+      "digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+      "details": {
+        "parent_model": "embeddinggemma:300m-bf16",
+        "format": "gguf",
+        "family": "gemma3",
+        "families": [
+          "gemma3"
+        ],
+        "parameter_size": "307.58M",
+        "quantization_level": "BF16",
+        "context_length": 2048,
+        "embedding_length": 768
+      },
+      "capabilities": [
+        "embedding"
+      ]
+    },
+    {
+      "name": "qwen2.5:3b",
+      "model": "qwen2.5:3b",
+      "modified_at": "2026-10-06T14:43:19.06229831-03:00",
+      "size": 1929912432,
+      "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen2",
+        "families": [
+          "qwen2"
+        ],
+        "parameter_size": "3.1B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 32768,
+        "embedding_length": 2048
+      },
+      "capabilities": [
+        "completion",
+        "tools"
+      ]
+    }
+  ],
+  "ollama_version": {
+    "version": "0.32.5"
+  },
+  "catalog_before_sha256": "80364d14eddb85ea87777edfe15bf36cd60d48eb1453b756675f25da4d55b9c3",
+  "preflight_published_count": 138,
+  "preflight_indexed_count": 138,
+  "warmup": "Consulta de recuperação antes da rodada; sem aquecimento explícito do chat.",
+  "catalog_after_sha256": "80364d14eddb85ea87777edfe15bf36cd60d48eb1453b756675f25da4d55b9c3",
+  "catalog_unchanged": true,
+  "finished_at": "2026-11-12T11:26:37.455724-03:00",
+  "experiment_id": "exp_1794493372_18c66b",
+  "technical_errors": [],
+  "empty_responses": []
+}

@@ -1,0 +1,16 @@
+{
+  "checks": {
+    "30_unique_questions": true,
+    "60_successful_nonempty_results": true,
+    "record_metrics_and_clean_history": true,
+    "60_distinct_evaluation_rows_without_invented_human_grades": true,
+    "csv_json_and_executor_summaries_agree": true,
+    "138_catalog_records_unchanged_before_after": true,
+    "evaluated_backend_sources_unchanged": true,
+    "historical_evidence_preserved_byte_for_byte": true,
+    "no_configured_credentials_in_artifacts": true,
+    "relative_document_links_exist": true
+  },
+  "technical_unit_tests_passed": 110,
+  "experiment_id": "exp_1794493372_18c66b"
+}
