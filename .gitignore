@@ -26,3 +26,6 @@ __pycache__/
 /dados/busca/vetores.json
 /dados/busca/aplicar_indice.sql
 /dados/busca/verificacao_recuperacao.json
+
+scripts/saida_imagens/
+passeios_export.csv
