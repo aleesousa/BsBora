@@ -55,7 +55,7 @@
 | RF51 | O sistema deve somar os custos dos passeios aprovados (RF62) e exibir o total acumulado. | Média |
 | RF52 | O sistema deve calcular o custo de comida obrigatoriamente quando o tipo de passeio for restaurante, incluindo o tipo de comida escolhido pelo usuário (lista fixa). | Alta |
 | RF53 | O sistema deve exibir informação opcional de valores médios de comida/bebida para passeios que não sejam restaurante, com aviso de que não estão inclusos no custo da recomendação. | Média |
-| RF54 | O sistema deve retornar custo de transporte R$ 0quando o deslocamento ocorrer em domingo ou feriadoe o meio escolhido for transporte público (ônibus/metrô). | Alta |
+| RF54 | O sistema deve retornar custo de transporte R$ 0 quando o deslocamento ocorrer em domingo ou feriado e o meio escolhido for transporte público (ônibus/metrô), em conformidade com o programa distrital "Vai de Graça" do DF. | Alta |
 | RF55 | O sistema deve exibir link direto para compra/retirada de ingresso quando o passeio exigir ingresso (pago ou gratuito com retirada antecipada), a partir de campo preenchido pela equipe de dados no catálogo. | Média |
 | RF56 | O sistema deve exibir "não confirmado" quando uma informação factual não tiver fonte verificada. | Alta |
 | RF57 | O sistema deve exibir "estimativa" em todo valor calculado (transporte, custo) e "estimativa indisponível"quando faltarem dados. | Alta |

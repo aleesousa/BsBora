@@ -15,6 +15,16 @@ test('preço desconhecido impede estimativa e inclusão, sem virar gratuidade', 
 test('entrada gratuita ainda inclui ida e volta de todas as pessoas', () => {
   assert.deepEqual(estimateTrip(free, profile), { entry:0, transport:2000, total:2000, distance:6 });
 });
+test('RF54 - Programa Vai de Graça: transporte por ônibus é gratuito aos domingos e feriados no DF', () => {
+  // 2026-11-08 é domingo
+  assert.deepEqual(estimateTrip(free, profile, '2026-11-08'), { entry: 0, transport: 0, total: 0, distance: 6 });
+  // 2026-11-15 é domingo e feriado (Proclamação da República)
+  assert.deepEqual(estimateTrip(free, profile, '2026-11-15'), { entry: 0, transport: 0, total: 0, distance: 6 });
+  // 2026-11-30 é feriado distrital do DF (Dia do Evangélico)
+  assert.deepEqual(estimateTrip(free, profile, '2026-11-30'), { entry: 0, transport: 0, total: 0, distance: 6 });
+  // 2026-11-07 é sábado (dia tarifado normalmente: 2 pessoas * R$ 5 ida e volta = R$ 20,00)
+  assert.deepEqual(estimateTrip(free, profile, '2026-11-07'), { entry: 0, transport: 2000, total: 2000, distance: 6 });
+});
 test('orçamento usa o maior preço da faixa de entrada', () => {
   const cost = estimateTrip(paid, profile);
   assert.equal(cost.entry, 4000);

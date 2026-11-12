@@ -12,12 +12,37 @@ export function demoDistance(trip, origin) {
   const base = { 'WEB-001': 6, 'WEB-002': 9, 'WEB-003': 14, 'WEB-004': 18, 'WEB-005': 22, 'WEB-006': 12 }[trip.codigo] ?? 10;
   return base + (origin === trip.regiao_administrativa ? 0 : origin === 'Plano Piloto' ? 3 : 12);
 }
-export function estimateTrip(trip, profile) {
+export function isSundayOrHoliday(dateStr) {
+  if (!dateStr || typeof dateStr !== 'string') return false;
+  const d = new Date(`${dateStr}T12:00:00`);
+  if (Number.isNaN(d.valueOf())) return false;
+  if (d.getDay() === 0) return true; // Domingo
+  const m = d.getMonth() + 1;
+  const day = d.getDate();
+  const fixedHolidays = [
+    [1, 1],   // Confraternização Universal
+    [4, 21],  // Tiradentes e Aniversário de Brasília
+    [5, 1],   // Dia do Trabalho
+    [9, 7],   // Independência do Brasil
+    [10, 12], // Nossa Senhora Aparecida
+    [11, 2],  // Finados
+    [11, 15], // Proclamação da República
+    [11, 20], // Dia da Consciência Negra
+    [11, 30], // Dia do Evangélico (DF)
+    [12, 25]  // Natal
+  ];
+  return fixedHolidays.some(([hm, hd]) => hm === m && hd === day);
+}
+
+export function estimateTrip(trip, profile, date = null) {
   if (!Number.isFinite(trip.preco_minimo) || !Number.isFinite(trip.preco_maximo)) return null;
   const entry = Math.round(trip.preco_maximo * 100) * profile.participants;
   const distance = demoDistance(trip, profile.origin);
   let transport;
-  if (profile.transport === 'onibus') transport = 500 * 2 * profile.participants;
+  if (profile.transport === 'onibus') {
+    // RF54 - Programa Vai de Graça do DF: tarifa zero aos domingos e feriados
+    transport = (date && isSundayOrHoliday(date)) ? 0 : 500 * 2 * profile.participants;
+  }
   else if (profile.transport === 'carro') transport = Math.ceil(((distance * 2 / 10) * 650 + 500) * Math.ceil(profile.participants / 4));
   else transport = Math.ceil((800 + distance * 210) * 2 * Math.ceil(profile.participants / 4));
   return { entry, transport, total: entry + transport, distance };
@@ -27,13 +52,13 @@ export function summarize(plan, trips, profile, month = dateKey(new Date()).slic
   for (const item of plan) {
     if (!item.date.startsWith(month)) continue;
     const trip = trips.find(trip => trip.codigo === item.code);
-    const cost = trip && estimateTrip(trip, profile);
+    const cost = trip && estimateTrip(trip, profile, item.date);
     if (cost) total += cost.total;
   }
   return { total, reserve: profile.reserve, available: profile.budget - profile.reserve - total };
 }
 export function validatePlanItem({ trip, date, period, plan, trips, profile, freeDates, today = dateKey(new Date()) }) {
-  if (!trip || !estimateTrip(trip, profile)) return 'Este passeio ainda não tem preço confirmado. Escolha outro para planejar o orçamento.';
+  if (!trip || !estimateTrip(trip, profile, date)) return 'Este passeio ainda não tem preço confirmado. Escolha outro para planejar o orçamento.';
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(`${date}T12:00:00`).valueOf()) || dateKey(new Date(`${date}T12:00:00`)) !== date || date < today) return 'Escolha uma data de hoje em diante.';
   if (!freeDates.includes(date)) return 'Marque esse dia como livre na agenda antes de adicionar o passeio.';
   if (!['manha', 'tarde', 'noite'].includes(period)) return 'Escolha um período para o passeio.';
@@ -41,7 +66,7 @@ export function validatePlanItem({ trip, date, period, plan, trips, profile, fre
   if (trip.sessao_data && !upcomingSession(trip)) return 'Esta sessão já começou. Atualize o catálogo e escolha outra sessão.';
   if (profile.children && trip.adequado_criancas !== true) return 'A adequação infantil deste passeio ainda não está confirmada.';
   if (plan.some(item => item.date === date && item.period === period)) return 'Você já tem um passeio nesse dia e período. Escolha outro horário.';
-  if (summarize(plan, trips, profile, date.slice(0, 7)).available < estimateTrip(trip, profile).total) return 'Esse passeio ultrapassa o saldo disponível. Ajuste o transporte, o grupo ou o orçamento.';
+  if (summarize(plan, trips, profile, date.slice(0, 7)).available < estimateTrip(trip, profile, date).total) return 'Esse passeio ultrapassa o saldo disponível. Ajuste o transporte, o grupo ou o orçamento.';
   return null;
 }
 export function planningDates(trip, freeDates, today = dateKey(new Date())) {

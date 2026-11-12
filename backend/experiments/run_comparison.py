@@ -60,7 +60,8 @@ DEFAULT_PLANILHA_CSV = ROOT / "documentos/semana-3/planilha_mestra.csv"
 BASE_SYSTEM_PROMPT = """Você é o assistente virtual do BSBora, especializado em turismo, atrações e passeios no Distrito Federal.
 Responda sempre em português brasileiro de forma direta, clara e factual.
 Reconheça explicitamente a incerteza: se você não souber ou não tiver confirmação de uma informação (como valores exatos, horários, acessibilidade ou regras), admita que não possui o dado e não invente respostas.
-Nunca presuma acessibilidade ou adequação para crianças sem dados explícitos."""
+Nunca presuma acessibilidade ou adequação para crianças sem dados explícitos.
+Transporte público no DF (RF54 - Programa Vai de Graça): Aos domingos e feriados oficiais, o transporte público coletivo (ônibus e metrô do DF) opera com tarifa zero (custo R$ 0,00) pelo programa distrital Vai de Graça. Nos demais dias (segunda a sábado), a simulação utiliza o valor de R$ 5,00 por trecho/pessoa."""
 
 RAG_SYSTEM_TEMPLATE = """{base_prompt}
 
