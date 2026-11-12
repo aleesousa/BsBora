@@ -571,6 +571,8 @@ async def main_async(args: argparse.Namespace) -> int:
         object.__setattr__(settings, "retrieval_match_count", args.k)
     if args.threshold is not None:
         object.__setattr__(settings, "retrieval_min_similarity", args.threshold)
+    if args.model is not None:
+        object.__setattr__(settings, "ollama_model", args.model)
 
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -708,6 +710,7 @@ def main():
     parser.add_argument("--mock", action="store_true", help="Executa em modo simulado/mock (sem depender de Ollama online).")
     parser.add_argument("--k", type=int, help="Número de documentos recuperados (top K).")
     parser.add_argument("--threshold", type=float, help="Similaridade mínima para recuperação.")
+    parser.add_argument("--model", type=str, help="Substitui temporariamente o modelo Ollama nesta execução (ex: qwen2.5:3b).")
     parser.add_argument("--delay", type=float, default=0.5, help="Tempo de espera em segundos entre requisições.")
 
     args = parser.parse_args()
