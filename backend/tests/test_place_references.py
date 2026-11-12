@@ -31,7 +31,7 @@ def test_consulta_informativa_exibe_ate_tres_locais_reais_em_ordem_de_relevancia
     assert references[0]['fonte_url'] == TOUR['fonte_url']
     assert references[0]['preco_maximo_centavos'] == 1500
     assert result['cinema_references'] == []
-    context = json.loads(captured[0]['messages'][0]['content'].split('\n')[-1])
+    context = json.loads(captured[0]['messages'][1]['content'])['contexto']
     assert [row['codigo'] for row in context['catalogo']] == [ref['codigo'] for ref in references]
     assert len(context['evidencias_busca']) == min(count, 3)
 
@@ -81,7 +81,7 @@ def test_chat_seleciona_o_local_e_substitui_fatos_inventados(message, fields, wr
     assert wrong not in result['message']
     assert 'inventada.example' not in result['message']
     assert [ref['codigo'] for ref in result['place_references']] == ['PSS-011']
-    context = json.loads(captured[0]['messages'][0]['content'].split('\n')[-1])
+    context = json.loads(captured[0]['messages'][1]['content'])['contexto']
     assert [row['codigo'] for row in context['catalogo']] == ['PSS-011']
 
 
@@ -118,7 +118,7 @@ def test_chat_responde_com_regra_de_preco_recuperada_do_supabase_com_maximo_nulo
     assert 'inventada.example' not in result['message']
     assert tour.fonte_url in result['message']
     assert result['place_references'][0]['preco_maximo_centavos'] is None
-    context = json.loads(captured[0]['messages'][0]['content'].split('\n')[-1])
+    context = json.loads(captured[0]['messages'][1]['content'])['contexto']
     assert context['catalogo'][0]['regras_preco'] == rule
     assert context['catalogo'][0]['preco_maximo'] is None
 

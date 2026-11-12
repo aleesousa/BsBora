@@ -45,7 +45,7 @@ def test_relatorio_usa_a_busca_da_propria_geracao_e_os_campos_realmente_enviados
     long_tour = {**TOUR, "descricao": "Museu de arte. " * 100}
     record, searches, calls = run_demo(tours=[long_tour])
     assert len(searches) == len(calls) == 1
-    context = json.loads(calls[0]["messages"][0]["content"].rsplit("\n", 1)[1])
+    context = json.loads(calls[0]["messages"][1]["content"])["contexto"]
     assert record["trace"]["model_catalog"] == context["catalogo"]
     assert record["trace"]["retrieval"]["matches"][0]["metadata"]["descricao"] == long_tour["descricao"].strip()
     assert context["catalogo"][0]["descricao"].endswith(" [texto abreviado]")

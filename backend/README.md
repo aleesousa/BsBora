@@ -22,6 +22,22 @@ Na versão `local-campos-v2`, `regras_preco` recebido do Supabase também fundam
 
 Consultas informativas retornam `place_references` com até três locais distintos, na ordem de relevância da recuperação, de qualquer categoria habilitada. As referências incluem descrição, região, endereço, funcionamento, maior preço cadastrado por pessoa e fonte, preenchidos pelo servidor; campos desconhecidos continuam nulos. Sessões diferentes do mesmo cinema contam como um local. Em catálogos mistos, pedidos genéricos de preço ou data não incluem cinema sem assunto ou termos correspondentes. O campo `cinema_references` continua disponível para compatibilidade, mas a interface prioriza os locais para evitar repetição.
 
+## Defesa contra prompt injection no chat
+
+O fluxo de conversa em assistant.reply aplica as barreiras de [security.py](security.py), sem serviço externo ou dependência adicional:
+
+- Somente o prompt fixo recebe papel de sistema. O catálogo e o histórico são enviados em uma mensagem de usuário com JSON identificado como dados_nao_confiaveis. Mensagens de assistente recebidas do navegador permanecem dentro desse JSON, sem assumir o papel de respostas autênticas do modelo.
+- Antes de consultar serviços, verifica a mensagem, todo o histórico recebido e os campos do perfil. Padrões conhecidos de substituição de instruções, falsificação de papéis, extração de instruções/credenciais e execução de instruções codificadas bloqueiam o pedido com HTTP 400.
+- Verifica todos os campos textuais dos registros recuperados, antes de selecionar locais, abreviar textos ou construir respostas factuais. Um registro suspeito bloqueia a consulta com HTTP 502, sem encaminhá-lo ao modelo nem devolvê-lo nas referências. Os dados originais não são alterados; precisam ser revisados pela equipe.
+- Verifica também o texto e os motivos do roteiro gerados pelo modelo antes de retorná-los. Conteúdo suspeito gera HTTP 502. As validações de códigos, datas, orçamento e adequação infantil continuam independentes dessa verificação.
+- A detecção normaliza acentos, caracteres Unicode de compatibilidade, entidades HTML e caracteres invisíveis. Os logs prompt_injection_blocked registram somente origem (request, catalog ou response) e identificador da regra, sem copiar o conteúdo suspeito.
+
+O detector usa heurísticas em português e inglês: pode rejeitar textos legítimos e não cobre todas as paráfrases, codificações ou ataques. JSON e separação de papéis não garantem isolamento semântico da LLM. Não há garantia de impedir toda prompt injection nem verificação factual de toda prosa livre. A proteção descrita se aplica ao chat e à demonstração que usa assistant.reply; os scripts de comparação em backend/experiments mantêm seus prompts e fluxos próprios.
+
+As regressões adversariais estão em [tests/test_security.py](tests/test_security.py), com serviços simulados. Executar na raiz:
+
+    .venv/bin/python -m pytest backend/tests/test_security.py -q
+
 ## Executar
 
 Requer Python 3.11+ e [Ollama](https://ollama.com). Na raiz do repositório:

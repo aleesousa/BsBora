@@ -35,7 +35,7 @@ def test_pedido_com_data_libera_dia_sem_marcacao_manual_e_gera_etapas():
     assert data["schedule_requested"] is True
     assert data["itinerary"][0]["date"] == DAY.isoformat()
     assert data["itinerary"][0]["period"] == "manha"
-    assert '"agendamento_solicitado": true' in capture[0]["messages"][0]["content"]
+    assert '"agendamento_solicitado": true' in capture[0]["messages"][1]["content"]
     assert "nenhum passeio foi adicionado" not in " ".join(data["warnings"])
 
 

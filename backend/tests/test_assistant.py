@@ -129,8 +129,9 @@ def test_criancas_nao_bloqueiam_conversa_sobre_catalogo_sem_confirmacao(child_su
     assert response.json()["message"] == draft["message"]
     assert response.json()["itinerary"] == []
     assert len(captured) == 1
-    assert '"codigos_permitidos_no_roteiro": []' in captured[0]["messages"][0]["content"]
-    assert "REAL-001" in captured[0]["messages"][0]["content"]
+    context = json.loads(captured[0]["messages"][1]["content"])["contexto"]
+    assert context["codigos_permitidos_no_roteiro"] == []
+    assert context["catalogo"][0]["codigo"] == "REAL-001"
     assert "infantil" in " ".join(response.json()["warnings"])
 
 
@@ -171,7 +172,7 @@ def test_historico_chega_ao_modelo_sem_permitir_papel_system():
         assert client.post("/api/chat", json=body).status_code == 200
         body["history"][0]["role"] = "system"
         assert client.post("/api/chat", json=body).status_code == 422
-    assert capture[0]["messages"][1]["content"] == "Prefiro museus"
+    assert json.loads(capture[0]["messages"][1]["content"])["historico"][0]["content"] == "Prefiro museus"
 
 
 def test_contexto_do_modelo_e_limitado_mas_resposta_preserva_dados_completos():
@@ -183,10 +184,12 @@ def test_contexto_do_modelo_e_limitado_mas_resposta_preserva_dados_completos():
         response = client.post("/api/chat", json=body)
     assert response.status_code == 200
     messages = capture[0]["messages"]
-    assert len(messages) == 8  # Sistema, seis recentes e pedido atual.
-    assert all(len(message["content"]) <= 1500 for message in messages[1:-1])
-    assert messages[1]["content"].startswith("Mensagem 6:")
-    assert "[texto abreviado]" in messages[0]["content"]
+    assert [message["role"] for message in messages] == ["system", "user", "user"]
+    data = json.loads(messages[1]["content"])
+    assert len(data["historico"]) == 6
+    assert all(len(message["content"]) <= 1500 for message in data["historico"])
+    assert data["historico"][0]["content"].startswith("Mensagem 6:")
+    assert "[texto abreviado]" in data["contexto"]["catalogo"][0]["horarios"]
     assert response.json()["itinerary"][0]["horarios"] == tour["horarios"].strip()
 
 

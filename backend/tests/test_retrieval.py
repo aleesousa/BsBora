@@ -35,10 +35,10 @@ def test_chat_usa_somente_as_evidencias_da_busca_e_nao_le_catalogo_inteiro():
     with client_for(search_data=payload, capture=captured, draft=draft) as client:
         response = client.post("/api/chat", json=BODY)
     assert response.status_code == 200
-    system = captured[0]["messages"][0]["content"]
-    assert "REAL-002" in system
-    assert "REAL-001" not in system
-    assert '"similaridade": 0.9' in system
+    data = captured[0]["messages"][1]["content"]
+    assert "REAL-002" in data
+    assert "REAL-001" not in data
+    assert '"similaridade": 0.9' in data
 
 
 def test_sem_correspondencia_nao_chama_qwen_nem_confunde_com_catalogo_vazio():
@@ -63,7 +63,7 @@ def test_pedido_generico_com_similaridade_realista_chega_ao_chat():
         response = client.post("/api/chat", json={**BODY, "message": "Quero um passeio ao ar livre"})
     assert response.status_code == 200, response.text
     assert len(captured) == 1
-    assert '"similaridade": 0.3291' in captured[0]["messages"][0]["content"]
+    assert '"similaridade": 0.3291' in captured[0]["messages"][1]["content"]
 
 
 @pytest.mark.parametrize("message,expected", [
