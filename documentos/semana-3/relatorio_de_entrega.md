@@ -1,5 +1,12 @@
 # Relatório de Entrega — Semana 3: Comparação LLM × RAG
 
+> **Versão consolidada em 13/11/2026:** [PDF da entrega](Entrega/BsBora_Semana_3.pdf)
+> e [relatório detalhado](Entrega/entregavel-semana-3.md). A versão consolidada
+> inclui seis baterias e todas as doze execuções únicas, com denominadores,
+> limitações e correções de interpretação. A síntese inicial abaixo foi preservada
+> como histórico; afirmações sobre zero alucinações, precisão de leitura e aprovação
+> integral do RNF07 devem ser interpretadas conforme a revisão consolidada.
+
 - **Projeto:** BSBora — Plataforma de Recomendação de Lazer no DF
 - **Data de Entrega:** 13 de novembro de 2026
 - **Equipe:** Larissa (Arquiteta de Software), Eduarda (Ciência de Dados), Alexandre (Engenharia de Dados), Breno (MLOps/Operação) e Isabela (Operação).
