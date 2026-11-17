@@ -26,6 +26,8 @@ def test_cinema_regions_mapping():
     assert "Lago Sul" in get_cinema_regions("Cinemark Pier 21")
     assert "Taguatinga" in get_cinema_regions("Cinemark Taguatinga")
     assert "Lago Norte" in get_cinema_regions("Cinemark Iguatemi Brasília")
+    assert "Plano Piloto" in get_cinema_regions("Cine Drive-in")
+    assert "Plano Piloto" in get_cinema_regions("Cine Drive-in de Brasília")
     # Cinema desconhecido com endereço
     assert "Plano Piloto" in get_cinema_regions("Cine Desconhecido", "Asa Norte, Brasília")
 

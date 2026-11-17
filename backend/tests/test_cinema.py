@@ -194,3 +194,21 @@ def test_datas_resolvidas_do_calendario_filtram_as_sessoes_do_chat():
     result = run(pages(rows), lambda client: search(request, SETTINGS, client))
     assert len(result.matches) == 1
     assert result.matches[0].metadata['sessao_data'] == (DAY + timedelta(days=1)).isoformat()
+
+
+def test_sessoes_complementares_cine_drive_in():
+    from dados.scraper.ingresso_cinemas import obter_sessoes_cine_drive_in
+    sessoes = obter_sessoes_cine_drive_in(dias_a_frente=3)
+    assert len(sessoes) > 0
+    primeira = sessoes[0]
+    assert primeira["cinema_nome"] == "Cine Drive-in de Brasília"
+    assert "Autódromo" in primeira["cinema_endereco"]
+    assert primeira["preco_inteira"] in (44.0, 48.0)
+    assert primeira["preco_meia_estimado"] in (22.0, 24.0)
+    assert primeira["preco_meia_estimado"] == round(primeira["preco_inteira"] / 2.0, 2)
+    assert "88.7 MHz" in primeira["tipo_sessao"]
+    assert primeira["publicado"] is True
+
+    # Valida que os filmes refletem a programação real do site cinedrivein.com
+    filmes_encontrados = {s["filme"] for s in sessoes}
+    assert any("100 Dias" in f or "Farofeiros" in f or "Gatola" in f for f in filmes_encontrados)

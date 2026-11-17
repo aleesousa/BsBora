@@ -25,8 +25,9 @@ A equipe definiu a seguinte arquitetura (4 Agentes):
 *   **Manhã (8h–12h):** Integração final dos 4 agentes (Orquestrador chamando os demais). Testes do fluxo completo com a API de Clima.
 *   **Tarde (14h–18h):** Gravação/registro da demonstração do fluxo completo. Finalização dos diagramas, documentação das evidências e upload no Teams (canal 4_Second Challenge). 
 
-## 3. Entregáveis (Até Quinta-feira)
+## 3. Entregáveis e Documentações Técnicas
 *   Implementação dos quatro agentes e instruções para executar o fluxo.
 *   Diagrama da arquitetura, responsabilidades e descrição da colaboração (Larissa).
 *   Demonstração de um fluxo completo (gravação de tela ou logs) com registros de entradas e decisões.
 *   Caso de revisão por orçamento (evidenciando como o Agente Financeiro barra um passeio caro e o Planejador propõe um alternativo).
+*   [Integração Meteorológica Open-Meteo e 37 Regiões Administrativas](integracao-clima-open-meteo.md)
