@@ -27,9 +27,9 @@ Horários de Brasília (America/Sao_Paulo).
 - Construção incremental, começando pela colaboração entre Orquestrador e Eventos e chegando ao fluxo dos quatro agentes.
 - Registro das interações, revisões, fontes e tempos para sustentar a demonstração.
 
-## Entrega de sexta-feira — 20/11/2026
+## Entrega de sexta-feira — 20/11/2026 (feriado)
 
-Até o encerramento do trabalho às **18h**, preparar e enviar os artefatos para a **pasta da equipe no Teams, no canal `4_Second Challenge`**. O envio será feito pela equipe.
+Finalizar até quinta- feira. Sexta-feira não haverá aula, preparar e enviar os artefatos para a **pasta da equipe no Teams, no canal `4_Second Challenge`**. O envio será feito pela equipe.
 
 - Implementação dos quatro agentes e instruções para executar o fluxo.
 - Diagrama da arquitetura, responsabilidades e descrição da colaboração.
