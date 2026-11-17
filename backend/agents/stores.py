@@ -9,6 +9,7 @@ Combina:
 
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 import re
@@ -205,24 +206,71 @@ def gerar_links_google_maps(
     }
 
 
-def carregar_catalogo_passeios() -> list[dict[str, Any]]:
-    """Carrega o catálogo de documentos de passeios em cache a partir de dados/busca/vetores.json."""
+def _carregar_catalogo_de_csv(caminho_csv: Path) -> list[dict[str, Any]]:
+    """Carrega locais fixos versionados do CSV de catálogo como fallback resiliente."""
+    if not caminho_csv.is_file():
+        return []
+
+    documentos: list[dict[str, Any]] = []
+    try:
+        with open(caminho_csv, "r", encoding="utf-8-sig", newline="") as f:
+            for row in csv.DictReader(f):
+                nome = (row.get("nome") or "").strip()
+                if not nome:
+                    continue
+                documentos.append(
+                    {
+                        "title": nome,
+                        "metadata": {
+                            "codigo": (row.get("id_passeio") or row.get("codigo") or "").strip(),
+                            "nome": nome,
+                            "regiao_administrativa": (row.get("regiao_administrativa") or "").strip(),
+                            "endereco": (row.get("endereco") or "").strip(),
+                            "horarios": (row.get("horarios") or "").strip(),
+                            "categoria": (row.get("categoria") or "").strip(),
+                        },
+                    }
+                )
+    except Exception:
+        return []
+
+    return documentos
+
+
+def carregar_catalogo_passeios(
+    caminho_vetores: Path | None = None,
+    caminho_csv: Path | None = None,
+    usar_cache: bool = True,
+) -> list[dict[str, Any]]:
+    """Carrega o catálogo de passeios a partir de dados/busca/vetores.json com fallback para o CSV versionado."""
     global _CATALOG_CACHE
-    if _CATALOG_CACHE is not None:
+    if usar_cache and caminho_vetores is None and caminho_csv is None and _CATALOG_CACHE is not None:
         return _CATALOG_CACHE
 
-    caminho = Path(__file__).resolve().parents[2] / "dados" / "busca" / "vetores.json"
-    if caminho.exists():
-        try:
-            with open(caminho, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                _CATALOG_CACHE = data.get("documents", [])
-        except Exception:
-            _CATALOG_CACHE = []
-    else:
-        _CATALOG_CACHE = []
+    raiz = Path(__file__).resolve().parents[2]
+    vetores_path = caminho_vetores if caminho_vetores is not None else raiz / "dados" / "busca" / "vetores.json"
+    csv_path = (
+        caminho_csv
+        if caminho_csv is not None
+        else raiz / "dados" / "catalogo" / "locais-fixos" / "catalogo_locais_fixos.csv"
+    )
 
-    return _CATALOG_CACHE
+    documentos: list[dict[str, Any]] = []
+    if vetores_path.exists():
+        try:
+            with open(vetores_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                documentos = data.get("documents", []) or []
+        except Exception:
+            documentos = []
+
+    if not documentos:
+        documentos = _carregar_catalogo_de_csv(csv_path)
+
+    if usar_cache and caminho_vetores is None and caminho_csv is None:
+        _CATALOG_CACHE = documentos
+
+    return documentos
 
 
 def buscar_local_catalogo(
