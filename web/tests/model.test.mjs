@@ -22,8 +22,26 @@ test('RF54 - Programa Vai de Graça: transporte por ônibus é gratuito aos domi
   assert.deepEqual(estimateTrip(free, profile, '2026-11-15'), { entry: 0, transport: 0, total: 0, distance: 6 });
   // 2026-11-30 é feriado distrital do DF (Dia do Evangélico)
   assert.deepEqual(estimateTrip(free, profile, '2026-11-30'), { entry: 0, transport: 0, total: 0, distance: 6 });
+  // 2026-04-03 é Sexta-feira Santa / Paixão de Cristo (feriado móvel)
+  assert.deepEqual(estimateTrip(free, profile, '2026-04-03'), { entry: 0, transport: 0, total: 0, distance: 6 });
+  // 2026-06-04 é Corpus Christi (feriado móvel)
+  assert.deepEqual(estimateTrip(free, profile, '2026-06-04'), { entry: 0, transport: 0, total: 0, distance: 6 });
   // 2026-11-07 é sábado (dia tarifado normalmente: 2 pessoas * R$ 5 ida e volta = R$ 20,00)
   assert.deepEqual(estimateTrip(free, profile, '2026-11-07'), { entry: 0, transport: 2000, total: 2000, distance: 6 });
+
+  // Feriados de 2027
+  // 2027-01-01 é sexta-feira (Ano Novo / Confraternização Universal)
+  assert.deepEqual(estimateTrip(free, profile, '2027-01-01'), { entry: 0, transport: 0, total: 0, distance: 6 });
+  // 2027-03-26 é Sexta-feira Santa / Paixão de Cristo de 2027
+  assert.deepEqual(estimateTrip(free, profile, '2027-03-26'), { entry: 0, transport: 0, total: 0, distance: 6 });
+  // 2027-04-21 é quarta-feira (Tiradentes / Aniversário de Brasília)
+  assert.deepEqual(estimateTrip(free, profile, '2027-04-21'), { entry: 0, transport: 0, total: 0, distance: 6 });
+  // 2027-05-27 é Corpus Christi de 2027
+  assert.deepEqual(estimateTrip(free, profile, '2027-05-27'), { entry: 0, transport: 0, total: 0, distance: 6 });
+  // 2027-11-30 é terça-feira (Dia do Evangélico DF)
+  assert.deepEqual(estimateTrip(free, profile, '2027-11-30'), { entry: 0, transport: 0, total: 0, distance: 6 });
+  // 2027-03-25 é quinta-feira comum (tarifado normal)
+  assert.deepEqual(estimateTrip(free, profile, '2027-03-25'), { entry: 0, transport: 2000, total: 2000, distance: 6 });
 });
 test('orçamento usa o maior preço da faixa de entrada', () => {
   const cost = estimateTrip(paid, profile);
