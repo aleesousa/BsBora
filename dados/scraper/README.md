@@ -22,7 +22,7 @@ Este módulo automatiza a coleta da **programação dos cinemas de Brasília** a
 
 ## 📋 Dados Coletados
 
-> **🎬 Suporte ao Cine Drive-in de Brasília:** Como o Cine Drive-in de Brasília opera com bilheteria própria presencial e não comercializa ingressos via Ingresso.com, o coletor possui uma rotina complementar que inclui a programação do drive-in (com sessões diárias, áudio transmitido via rádio FM 88.7 MHz e preço promocional às terças-feiras), garantindo a cobertura integral dos cinemas do DF.
+> **🎬 Suporte ao Cine Drive-in de Brasília (Fonte Oficial: cinedrivein.com):** Como o Cine Drive-in de Brasília opera com bilheteria própria e não comercializa ingressos via Ingresso.com, o coletor consome diretamente o backend oficial do site do cinema (`cinedrivein.com` via API pública do Firestore `cinedrivein-admin`). A rotina extrai os filmes reais em cartaz, sinopses, classificação indicativa, horários e a tabela oficial de ingressos (Segunda/Terça: Meia R$ 22,00 / Inteira R$ 44,00; Quarta a Domingo: Meia R$ 24,00 / Inteira R$ 48,00), além de detalhar a transmissão de áudio em FM 88.7 MHz e o direcionamento de compra online para a Velox Tickets. Em situações offline ou sem conexão, o coletor utiliza um fallback estruturado fiel da programação oficial.
 
 | Campo | Descrição | Exemplo |
 |---|---|---|

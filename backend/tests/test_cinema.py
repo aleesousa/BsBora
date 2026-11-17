@@ -203,6 +203,12 @@ def test_sessoes_complementares_cine_drive_in():
     primeira = sessoes[0]
     assert primeira["cinema_nome"] == "Cine Drive-in de Brasília"
     assert "Autódromo" in primeira["cinema_endereco"]
-    assert primeira["preco_inteira"] > 0
+    assert primeira["preco_inteira"] in (44.0, 48.0)
+    assert primeira["preco_meia_estimado"] in (22.0, 24.0)
     assert primeira["preco_meia_estimado"] == round(primeira["preco_inteira"] / 2.0, 2)
+    assert "88.7 MHz" in primeira["tipo_sessao"]
     assert primeira["publicado"] is True
+
+    # Valida que os filmes refletem a programação real do site cinedrivein.com
+    filmes_encontrados = {s["filme"] for s in sessoes}
+    assert any("100 Dias" in f or "Farofeiros" in f or "Gatola" in f for f in filmes_encontrados)
