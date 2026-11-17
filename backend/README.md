@@ -319,6 +319,18 @@ Um roteiro solicitado como sugestão permanece informativo. Um pedido explícito
 - A inferência fica no Ollama local; em modo Supabase a leitura do catálogo continua acessando o serviço remoto. `OLLAMA_URL` aceita apenas loopback HTTP nesta versão.
 - Execução de desenvolvimento em `127.0.0.1`. Publicação exige definir hospedagem do modelo/backend, autenticação e limites de uso. Um site acessado em outro dispositivo não passa a alcançar o Ollama desta máquina automaticamente.
 
+## Agente Financeiro
+
+`POST /api/agents/financial/evaluate` avalia entradas, transporte, alimentação e
+outros gastos, distinguindo cobrança por pessoa ou pelo grupo. Recebe orçamento e
+valores em centavos inteiros e devolve custos discriminados, saldo, excesso,
+restrições para revisão e um dos estados `aprovado`, `revisao_necessaria` ou
+`dados_insuficientes`.
+
+O cálculo é determinístico em Python. Esta primeira versão tem endpoint próprio;
+a integração com o Orquestrador e o chat está pendente. Consulte o
+[contrato e exemplos](agents/README.md).
+
 ## Testes
 
 ```sh

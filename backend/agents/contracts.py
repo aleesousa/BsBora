@@ -1,7 +1,6 @@
 """Contratos de dados para o sistema multiagentes (Semana 4).
 
-Define os modelos Pydantic para entrada e saída do Agente de Eventos/Entretenimento,
-garantindo compatibilidade com o Orquestrador, Transporte, Financeiro e Planejador.
+Define os modelos Pydantic de entrada e saída dos agentes especializados.
 """
 
 from datetime import date, time
@@ -13,6 +12,54 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class AgentContract(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+Centavos = Annotated[int, Field(ge=0, strict=True)]
+CostCategory = Literal["entradas", "transporte", "alimentacao", "outros"]
+CostIncidence = Literal["por_pessoa", "grupo"]
+
+
+class FinancialCost(AgentContract):
+    """Valor por participante ou pelo grupo inteiro; desconhecido permanece null."""
+
+    descricao: Annotated[str, Field(min_length=1, max_length=300)]
+    categoria: CostCategory
+    valor_centavos: Centavos | None = None
+    incidencia: CostIncidence | None = None
+
+
+class FinancialRequest(AgentContract):
+    """Proposta completa de gastos; [] declara que não há custos previstos."""
+
+    participantes: Annotated[int, Field(ge=1, strict=True)] | None = None
+    orcamento_disponivel_centavos: Centavos | None = None
+    custos: list[FinancialCost] | None = Field(default=None, max_length=200)
+
+
+class FinancialCostBreakdown(FinancialCost):
+    quantidade: Annotated[int, Field(ge=1, strict=True)] | None
+    subtotal_centavos: Centavos | None
+
+
+class FinancialRevisionConstraints(AgentContract):
+    """Limites que devem ser respeitados ao substituir a proposta."""
+
+    custo_maximo_total_centavos: Centavos | None
+    reducao_minima_centavos: Centavos | None
+    participantes_a_manter: Annotated[int, Field(ge=1, strict=True)] | None
+    orientacoes: list[str] = Field(default_factory=list)
+
+
+class FinancialResponse(AgentContract):
+    status: Literal["aprovado", "revisao_necessaria", "dados_insuficientes"]
+    custos_discriminados: list[FinancialCostBreakdown]
+    totais_por_categoria_centavos: dict[CostCategory, Centavos | None]
+    total_conhecido_centavos: Centavos
+    total_centavos: Centavos | None
+    saldo_restante_centavos: Annotated[int, Field(strict=True)] | None
+    excedente_orcamento_centavos: Centavos | None
+    dados_faltantes: list[str]
+    restricoes_nova_proposta: FinancialRevisionConstraints
 
 
 class EventsFilter(AgentContract):
