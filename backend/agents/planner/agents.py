@@ -1,0 +1,176 @@
+"""Chamadas do Planejador aos outros agentes, com timeout, fallback e registro.
+
+Os agentes do BSBora são módulos Python no mesmo processo (não serviços HTTP).
+Por isso a concorrência usa asyncio.gather, o timeout usa asyncio.wait_for e os
+agentes síncronos (Transporte e Financeiro) rodam em threads com asyncio.to_thread.
+
+Se um agente falhar ou estourar o tempo, o resultado dele vira None e a falha é
+registrada em AgentStatus; o Planejador segue com o que tiver.
+"""
+
+import asyncio
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from decimal import Decimal
+import logging
+import time
+from typing import Any
+
+import httpx
+
+from ...config import Settings
+from ...contracts import SearchRequest
+from ..contracts import EventCandidate, EventsFilter, EventsResponse, FinancialRequest, FinancialResponse, WeatherForecast
+from . import mocks
+from .config import PlannerSettings
+from .schemas import AgentStatus, PlanRequest, TransportEstimate
+
+logger = logging.getLogger("uvicorn.error")
+
+
+@dataclass
+class Chamada:
+    """Uma chamada pendente a um agente: nome e fábrica da corrotina."""
+
+    agente: str
+    executar: Callable[[], Awaitable[Any]]
+
+
+class AgentGateway:
+    def __init__(self, planner: PlannerSettings, client: httpx.AsyncClient | None = None,
+                 settings: Settings | None = None, overrides: dict[str, Callable] | None = None):
+        self.planner = planner
+        self.client = client
+        self._settings = settings
+        # overrides permite que testes injetem um agente que falha ou demora.
+        self.overrides = overrides or {}
+        self._transport_lock = asyncio.Semaphore(planner.transport_concurrency)
+
+    @property
+    def settings(self) -> Settings:
+        # Só carrega o backend/.env quando algum agente real for usado.
+        if self._settings is None:
+            self._settings = Settings.from_env()
+        return self._settings
+
+    def fonte(self, agente: str) -> str:
+        return "mock" if self.planner.usa_mock(agente) and agente not in self.overrides else "real"
+
+    # ------------------------------------------------------------ execução paralela
+
+    async def em_paralelo(self, chamadas: list[Chamada]) -> tuple[list[Any], list[AgentStatus]]:
+        """Executa as chamadas ao mesmo tempo e devolve (resultados, registros).
+
+        A posição de cada resultado corresponde à da chamada; falhas viram None.
+        """
+        inicio = [0.0] * len(chamadas)
+
+        async def com_timeout(i: int, chamada: Chamada):
+            inicio[i] = time.perf_counter()
+            return await asyncio.wait_for(chamada.executar(), timeout=self.planner.agent_timeout_seconds)
+
+        brutos = await asyncio.gather(*(com_timeout(i, c) for i, c in enumerate(chamadas)),
+                                      return_exceptions=True)
+        resultados, registros = [], []
+        for i, (chamada, bruto) in enumerate(zip(chamadas, brutos)):
+            ms = int((time.perf_counter() - inicio[i]) * 1000)
+            fonte = self.fonte(chamada.agente)
+            if isinstance(bruto, TimeoutError):
+                detalhe = f"Sem resposta em {self.planner.agent_timeout_seconds:g}s."
+                registros.append(AgentStatus(agente=chamada.agente, situacao="timeout", fonte=fonte,
+                                             duracao_ms=ms, detalhe=detalhe))
+                resultados.append(None)
+            elif isinstance(bruto, BaseException):
+                # A mensagem vai para o log; a resposta recebe só o tipo do erro.
+                logger.warning("Agente %s falhou: %r", chamada.agente, bruto)
+                registros.append(AgentStatus(agente=chamada.agente, situacao="falhou", fonte=fonte,
+                                             duracao_ms=ms, detalhe=type(bruto).__name__))
+                resultados.append(None)
+            else:
+                registros.append(AgentStatus(agente=chamada.agente, situacao="ok", fonte=fonte, duracao_ms=ms))
+                resultados.append(bruto)
+        return resultados, registros
+
+    def _escolher(self, agente: str, real: Callable, mock: Callable) -> Callable:
+        if agente in self.overrides:
+            return self.overrides[agente]
+        return mock if self.planner.usa_mock(agente) else real
+
+    # ------------------------------------------------------------ agentes
+
+    def rag(self, pedido: PlanRequest) -> Chamada:
+        return Chamada("rag", lambda: self._escolher("rag", self._rag_real, mocks.rag)(pedido))
+
+    def eventos(self, pedido: PlanRequest) -> Chamada:
+        filtros = EventsFilter(
+            categorias=pedido.categorias, criancas=pedido.criancas, acessibilidade=pedido.acessibilidade,
+            # Teto por pessoa, em reais, como o Agente de Eventos espera.
+            preco_maximo=Decimal(pedido.orcamento_centavos) / 100 / pedido.participantes,
+            data_desejada=pedido.data,
+            checar_clima=False,  # o clima é consultado em paralelo pelo próprio Planejador
+            limite=20,
+        )
+        return Chamada("eventos", lambda: self._escolher("eventos", self._eventos_real, mocks.eventos)(filtros))
+
+    def clima(self, pedido: PlanRequest) -> Chamada:
+        return Chamada("clima", lambda: self._escolher("clima", self._clima_real, mocks.clima)(pedido))
+
+    def transporte(self, pedido: PlanRequest, candidato: EventCandidate) -> Chamada:
+        return Chamada("transporte", lambda: self._escolher(
+            "transporte", self._transporte_real, mocks.transporte)(pedido, candidato))
+
+    def financeiro(self, proposta: FinancialRequest) -> Chamada:
+        return Chamada("financeiro", lambda: self._escolher(
+            "financeiro", self._financeiro_real, mocks.financeiro)(proposta))
+
+    # ------------------------------------------------------------ adaptadores reais
+
+    async def _rag_real(self, pedido: PlanRequest) -> list[str]:
+        from ...retrieval import search
+
+        resultado = await search(SearchRequest(message=pedido.mensagem, preferred_dates=[pedido.data]),
+                                 self.settings, self._client())
+        return [match.codigo for match in resultado.matches]
+
+    async def _eventos_real(self, filtros: EventsFilter) -> EventsResponse:
+        from ..events import EventsAgent
+
+        resposta = await EventsAgent(self.settings).discover(filtros, self._client())
+        if resposta.status == "error":
+            raise RuntimeError("; ".join(resposta.mensagens_aviso) or "Agente de Eventos retornou erro.")
+        return resposta
+
+    async def _clima_real(self, pedido: PlanRequest) -> WeatherForecast:
+        from ..weather import get_weather_forecast
+
+        return await get_weather_forecast(pedido.origem, pedido.data, self._client())
+
+    async def _transporte_real(self, pedido: PlanRequest, candidato: EventCandidate) -> TransportEstimate:
+        # Import tardio: transport.py depende de 'requests', que ainda não está no
+        # backend/requirements.txt. Se faltar, só o Transporte falha.
+        from ..transport import calcular_transporte
+
+        destino = candidato.endereco or candidato.regiao_administrativa
+        # Feriados ainda não são considerados; só domingo libera a tarifa zero do ônibus.
+        domingo = pedido.data.weekday() == 6
+        async with self._transport_lock:
+            resposta = await asyncio.to_thread(calcular_transporte, pedido.meio_transporte,
+                                               pedido.participantes, pedido.origem, destino, domingo)
+        if "erro" in resposta:
+            raise RuntimeError(resposta["erro"])
+        return TransportEstimate(
+            meio=resposta["meio"], distancia_km=resposta.get("distancia_km"),
+            tempo_estimado_min=resposta.get("tempo_estimado_min"),
+            # O Transporte devolve reais em float; o Planejador trabalha em centavos inteiros.
+            custo_trecho_centavos=int(round(Decimal(str(resposta["custo_total_brl"])) * 100)),
+        )
+
+    async def _financeiro_real(self, proposta: FinancialRequest) -> FinancialResponse:
+        from ..financial import FinancialAgent
+
+        return await asyncio.to_thread(FinancialAgent().evaluate, proposta)
+
+    def _client(self) -> httpx.AsyncClient:
+        if self.client is None:
+            raise RuntimeError("Agentes reais precisam de um httpx.AsyncClient.")
+        return self.client

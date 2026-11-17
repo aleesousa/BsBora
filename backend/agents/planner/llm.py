@@ -1,0 +1,133 @@
+"""Cliente de LLM do Planejador.
+
+Segue o mesmo padrão de backend/assistant.py: Ollama local via /api/chat, com
+'format' = JSON Schema do pydantic e temperatura 0. A URL e o modelo vêm do
+Settings do backend (OLLAMA_URL e OLLAMA_MODEL).
+
+Modos (PLANNER_LLM_MODE):
+- ollama: usa o Ollama; se falhar, levanta LLMError.
+- fake:   devolve JSON fixo, sem rede, para testar o fluxo sem Ollama.
+- auto:   tenta o Ollama e, se ele não responder, usa o fake e avisa.
+"""
+
+import json
+from typing import Literal, TypeVar
+
+import httpx
+from pydantic import BaseModel, Field, ValidationError
+
+from ...config import Settings
+from .config import PlannerSettings
+
+Tarefa = Literal["sugestoes", "roteiro"]
+M = TypeVar("M", bound=BaseModel)
+
+
+class LLMError(Exception):
+    pass
+
+
+# ---------------------------------------------------------------- Formatos que a LLM deve devolver
+
+class SugestaoLLM(BaseModel):
+    codigo: str = Field(description="Código exato de um dos candidatos recebidos.")
+    motivo: str = Field(description="Uma ou duas frases explicando por que combina com o pedido.")
+
+
+class SugestoesLLM(BaseModel):
+    sugestoes: list[SugestaoLLM] = Field(min_length=1, max_length=3)
+
+
+class EtapaLLM(BaseModel):
+    horario: str = Field(pattern=r"^\d{2}:\d{2}$")
+    atividade: str
+    observacao: str | None = None
+
+
+class RoteiroLLM(BaseModel):
+    etapas: list[EtapaLLM] = Field(min_length=1, max_length=12)
+    plano_b: str = Field(description="O que fazer se chover, usando a alternativa coberta informada.")
+
+
+INSTRUCOES = {
+    "sugestoes": (
+        "Você é o Agente Planejador do BSBora, que sugere passeios no Distrito Federal. "
+        "Escolha exatamente 3 candidatos diferentes da lista recebida, priorizando os aprovados "
+        "pelo financeiro, o clima previsto e o pedido do usuário. Use apenas códigos da lista. "
+        "Não invente preços, horários nem locais. Responda em português, somente no JSON pedido."
+    ),
+    "roteiro": (
+        "Você é o Agente Planejador do BSBora. Monte um roteiro de um dia para o passeio escolhido, "
+        "com horários HH:MM em ordem: saída, deslocamento, atividades, refeição e retorno. "
+        "Use apenas o tempo de transporte, os custos e o clima recebidos; não invente valores. "
+        "Escreva o plano B para chuva usando a alternativa coberta informada. "
+        "Responda em português, somente no JSON pedido."
+    ),
+}
+
+
+class PlannerLLM:
+    def __init__(self, planner: PlannerSettings, client: httpx.AsyncClient | None = None,
+                 settings: Settings | None = None):
+        self.planner = planner
+        self.client = client
+        self._settings = settings
+        self.avisos: list[str] = []
+
+    async def gerar(self, tarefa: Tarefa, dados: dict, formato: type[M]) -> tuple[M, str]:
+        """Devolve (resposta validada, origem), onde origem é 'ollama' ou 'fake'."""
+        if self.planner.llm_mode == "fake":
+            return formato.model_validate(fake(tarefa, dados)), "fake"
+        try:
+            return await self._ollama(tarefa, dados, formato), "ollama"
+        except LLMError:
+            if self.planner.llm_mode == "ollama":
+                raise
+            self.avisos.append("O Ollama não respondeu; o Planejador usou respostas fixas (modo fake).")
+            return formato.model_validate(fake(tarefa, dados)), "fake"
+
+    async def _ollama(self, tarefa: Tarefa, dados: dict, formato: type[M]) -> M:
+        settings = self._settings or Settings.from_env()
+        mensagens = [
+            {"role": "system", "content": INSTRUCOES[tarefa]},
+            # Os dados vão como JSON no papel de usuário, separados das instruções.
+            {"role": "user", "content": json.dumps(dados, ensure_ascii=False, default=str)},
+        ]
+        corpo = {"model": settings.ollama_model, "messages": mensagens, "stream": False,
+                 "format": formato.model_json_schema(), "think": False,
+                 "options": {"temperature": 0, "num_ctx": settings.ollama_num_ctx, "num_predict": 2048}}
+        try:
+            if self.client is None:
+                async with httpx.AsyncClient(trust_env=False) as client:
+                    resposta = await client.post(f"{settings.ollama_url}/api/chat", json=corpo,
+                                                 timeout=settings.ollama_timeout_seconds)
+            else:
+                resposta = await self.client.post(f"{settings.ollama_url}/api/chat", json=corpo,
+                                                  timeout=settings.ollama_timeout_seconds)
+            resposta.raise_for_status()
+            return formato.model_validate_json(resposta.json()["message"]["content"])
+        except (httpx.HTTPError, KeyError, ValueError, ValidationError) as exc:
+            raise LLMError(f"Falha ao consultar o Ollama ({type(exc).__name__}).") from exc
+
+
+def fake(tarefa: Tarefa, dados: dict) -> dict:
+    """JSON fixo no formato que a LLM deveria devolver.
+
+    Para as sugestões, usa os 3 primeiros códigos recebidos, porque códigos
+    inventados seriam rejeitados pela validação do orquestrador.
+    """
+    if tarefa == "sugestoes":
+        return {"sugestoes": [
+            {"codigo": c["codigo"], "motivo": "Sugestão do modo fake: combina com o pedido e cabe no orçamento."}
+            for c in dados.get("candidatos", [])[:3]
+        ]}
+    return {
+        "etapas": [
+            {"horario": "08:30", "atividade": "Saída do ponto de partida", "observacao": "Leve água e protetor solar."},
+            {"horario": "09:30", "atividade": "Chegada e início do passeio", "observacao": None},
+            {"horario": "12:00", "atividade": "Pausa para almoço nas proximidades", "observacao": None},
+            {"horario": "13:30", "atividade": "Continuação do passeio", "observacao": None},
+            {"horario": "16:00", "atividade": "Retorno para casa", "observacao": None},
+        ],
+        "plano_b": "Se chover, troque pela alternativa coberta indicada, mantendo os mesmos horários.",
+    }
