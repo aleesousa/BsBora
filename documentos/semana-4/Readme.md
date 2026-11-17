@@ -25,6 +25,8 @@ A equipe definiu a seguinte arquitetura (4 Agentes):
 *   **Manhã (8h–12h):** Integração final dos 4 agentes (Orquestrador chamando os demais). Testes do fluxo completo com a API de Clima.
 *   **Tarde (14h–18h):** Gravação/registro da demonstração do fluxo completo. Finalização dos diagramas, documentação das evidências e upload no Teams (canal 4_Second Challenge). 
 
+O [plano de melhoras para quinta-feira](melhoras/README.md) detalha as correções de cada agente e da ferramenta de clima, as prioridades, a ordem de execução, as dependências e os critérios de validação até as 18h. As configurações locais já concluídas estão separadas das correções ainda planejadas.
+
 ## 3. Entregáveis e Documentações Técnicas
 *   Implementação dos quatro agentes e instruções para executar o fluxo.
 *   Diagrama da arquitetura, responsabilidades e descrição da colaboração (Larissa).
