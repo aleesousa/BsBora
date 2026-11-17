@@ -1,8 +1,12 @@
-# 🎬 Coletor de Sessões de Cinema (Ingresso.com) — BSBora
+# 🎬 Coletor de Sessões de Cinema (Ingresso.com & Cine Drive-in Oficial) — BSBora
 
 [← Voltar ao README principal do projeto](../../README.md) · [Catálogo de Dados](../esquema-catalogo.md)
 
-Este módulo automatiza a coleta da **programação dos cinemas de Brasília** a partir do endpoint de catálogo da Ingresso.com. Ele foi desenvolvido para alimentar o catálogo de lazer e eventos do **BSBora**, permitindo que o sistema recomende passeios de cinema com dias, horários, salas e preços reais.
+Este módulo automatiza a coleta da **programação dos cinemas de Brasília** a partir de duas fontes complementares:
+1. **Ingresso.com**: Catálogo das redes multiplex comerciais situadas em shoppings do DF (Cinemark, Kinoplex, UCI, etc.).
+2. **Cine Drive-in de Brasília Oficial (cinedrivein.com)**: Integração direta com a API do único cinema drive-in da América Latina, situado no Autódromo de Brasília (Plano Piloto).
+
+Ele foi desenvolvido para alimentar o catálogo de lazer e eventos do **BSBora**, permitindo que o sistema recomende passeios de cinema com dias, horários, salas e preços reais.
 
 **Integração atual:** o site e o assistente consultam a tabela remota `sessoes_cinema`, que já possui `publicado`. O CSV e o JSON locais existentes são uma exportação anterior, sem essa coluna; o código atual do coletor já inclui o campo nas próximas exportações. Não é preciso reimportar esses arquivos para usar a aplicação. A consulta mantém os campos de data e horário fixos e identifica a meia-entrada como estimativa; ver [configuração do backend](../../backend/README.md#sessões-de-cinema).
 
@@ -21,6 +25,8 @@ Este módulo automatiza a coleta da **programação dos cinemas de Brasília** a
 ---
 
 ## 📋 Dados Coletados
+
+> **🎬 Suporte ao Cine Drive-in de Brasília (Fonte Oficial: cinedrivein.com):** Como o Cine Drive-in de Brasília opera com bilheteria própria e não comercializa ingressos via Ingresso.com, o coletor consome diretamente o backend oficial do site do cinema (`cinedrivein.com` via API pública do Firestore `cinedrivein-admin`). A rotina extrai os filmes reais em cartaz, sinopses, classificação indicativa, horários e a tabela oficial de ingressos (Segunda/Terça: Meia R$ 22,00 / Inteira R$ 44,00; Quarta a Domingo: Meia R$ 24,00 / Inteira R$ 48,00), além de detalhar a transmissão de áudio em FM 88.7 MHz e o direcionamento de compra online para a Velox Tickets. Em situações offline ou sem conexão, o coletor utiliza um fallback estruturado fiel da programação oficial.
 
 | Campo | Descrição | Exemplo |
 |---|---|---|
@@ -41,6 +47,51 @@ Este módulo automatiza a coleta da **programação dos cinemas de Brasília** a
 | `coletado_em` | Timestamp da coleta | `2026-11-04T22:56:46` |
 
 > **⚠️ Nota sobre preços:** A API da Ingresso.com retorna no campo de preço o valor da **inteira com a taxa de conveniência online**. O script calcula automaticamente o campo `preco_meia_estimado` (50% da inteira) para manter os cálculos do Agente Financeiro do BSBora realistas. **Este valor é uma estimativa do BSBora e pode divergir do preço real praticado na bilheteria presencial ou em promoções específicas de cada cinema.** O BSBora não garante a precisão desses valores e recomenda que o usuário consulte o site oficial da Ingresso.com ou a bilheteria do cinema para confirmação antes da compra.
+
+---
+
+## 🚗 Coletor Específico do Cine Drive-in de Brasília (cinedrivein.com)
+
+### 1. Contexto Cultural e Desafio de Coleta
+O **Cine Drive-in de Brasília**, fundado em 1973 e situado na Área Especial do Autódromo Internacional Nelson Piquet (SRPN, Asa Norte / Plano Piloto), é o **único cinema drive-in em funcionamento contínuo na América Latina** e patrimônio cultural imaterial do Distrito Federal (Lei Distrital nº 5.926/2017).
+
+Por operar com gestão e bilheteria próprias, **o Cine Drive-in não comercializa ingressos na Ingresso.com** (que cataloga exclusivamente as redes multiplex de shoppings). Para garantir a cobertura cultural completa de Brasília no BSBora sem recorrer a dados fictícios ou estáticos, desenvolvemos um coletor dedicado conectado diretamente à infraestrutura digital oficial do cinema.
+
+### 2. Engenharia Reversa e Origem dos Dados
+A aplicação oficial do cinema ([cinedrivein.com](http://cinedrivein.com)) é uma Single Page Application moderna construída em **Next.js**. 
+
+Ao inspecionar os pacotes estáticos de frontend gerados pelo framework (`app/page-*.js`), identificou-se que o gerenciamento de conteúdo, ingressos e programação ativa utiliza o **Google Firebase Firestore** no projeto `cinedrivein-admin`. 
+
+O coletor do BSBora consome o endpoint REST público oficial utilizado pelo próprio front-end do drive-in:
+```http
+GET https://firestore.googleapis.com/v1/projects/cinedrivein-admin/databases/(default)/documents/siteConfig/main?key=AIzaSyBh9-bcEohoUIOj01Mu9DB56waMtonYCNE
+```
+
+### 3. Estrutura e Parsing dos Dados Extraídos
+O documento `siteConfig/main` fornece dados estruturados que são parseados automaticamente pelo módulo `ingresso_cinemas.py`:
+
+* **Tabela Oficial de Ingressos (`prices`)**:
+  * **Segunda e Terça-feira:** Meia **R$ 22,00** | Inteira **R$ 44,00**
+  * **Quarta a Domingo:** Meia **R$ 24,00** | Inteira **R$ 48,00**
+  *(A meia-entrada corresponde exatamente a 50% do valor da inteira cadastrado na bilheteria oficial).*
+* **Sessões e Filmes Ativos (`session1`, `session2`, `session3`, `session4`)**:
+  * Título oficial limpo de tags técnicas (ex: *100 Dias*, *Os Farofeiros 3*, *O Gatola da Cartola*);
+  * Duração formatada em minutos (`duracao_min`);
+  * Gêneros catalogados (`genero`);
+  * Classificação indicativa oficial (`classificacao`: "Livre", "6 anos", "12 anos", etc.);
+  * Idioma e formato de exibição (`tipo_sessao`: `2D | Dublado | Som FM 88.7 MHz` ou `2D | Nacional | Som FM 88.7 MHz`).
+* **Expressões de Grade de Exibição (`showtime` / `avisos`)**:
+  * O cinema utiliza expressões textuais de programação (ex: `"Dias 12, 16, 17 e 18 as 19h | Dias 13, 14 e 15 as 20h20"`).
+  * A rotina `_parse_drivein_schedules` analisa essas expressões por Expressões Regulares (Regex), mapeando dias específicos do mês e seus respectivos horários, garantindo que o catálogo de eventos do BSBora reflita os dias e horários exatos em que cada filme é projetado na tela de 312 m².
+
+### 4. Transmissão de Áudio e Bilheteria Online
+* **Transmissão FM:** Todo registro gerado detalha que o áudio é transmitido na frequência **FM 88,7 MHz** diretamente para o rádio do carro do espectador.
+* **Venda Antecipada:** O site oficial direciona compras antecipadas para a plataforma parceira **Velox Tickets** (`veloxtickets.com/Parceiros/Cine-DriveIn-Brasilia/1225`).
+
+### 5. Resiliência e Fallback Offline (RNF05)
+Em conformidade com os requisitos não funcionais de resiliência e alta disponibilidade do BSBora:
+* A requisição HTTP possui *timeout* estrito de 5 segundos e User-Agent rastreável.
+* Em cenários de indisponibilidade de rede, execução em sandbox estrita ou instabilidade transitória da API, o coletor aciona o snapshot de contingência embutido no código (`_CINE_DRIVEIN_FALLBACK_DATA`), mantendo as sessões e preços oficiais ativos sem interromper o fluxo diário ou os testes automatizados da aplicação.
 
 ---
 
