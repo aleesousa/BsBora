@@ -14,7 +14,7 @@ Horários de Brasília (America/Sao_Paulo).
 | --- | --- | --- | --- | --- |
 | Terça-feira — 17/11/2026 | 8h–12h | 12h–14h | 14h–18h | 8h |
 | Quinta-feira — 19/11/2026 | 8h–12h | 12h–14h | 14h–18h | 8h |
-| Sexta-feira — 20/11/2026 | Sem atividade prevista | — | 14h–18h | 4h |
+| Sexta-feira — 20/11/2026 | Sem atividade prevista | — | - | - |
 
 **Total: 20 horas por integrante.** Não há atividades previstas para quarta-feira. A distribuição dos blocos e os resultados esperados estão no [cronograma](cronograma.md).
 
