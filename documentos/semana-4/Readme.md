@@ -31,4 +31,3 @@ A equipe definiu a seguinte arquitetura (4 Agentes):
 *   Demonstração de um fluxo completo (gravação de tela ou logs) com registros de entradas e decisões.
 *   Caso de revisão por orçamento (evidenciando como o Agente Financeiro barra um passeio caro e o Planejador propõe um alternativo).
 *   [Integração Meteorológica Open-Meteo e 37 Regiões Administrativas](integracao-clima-open-meteo.md)
-*   [Coletor de Dados do Cine Drive-in de Brasília Oficial](coletor-cine-drive-in.md)
