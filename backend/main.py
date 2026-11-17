@@ -16,6 +16,7 @@ from .contracts import ChatRequest, ChatResponse, SearchRequest
 from .retrieval import SearchResult, search
 from .auto_index import logger, watch_catalog
 from .index_catalog import IndexingError, write_headers
+from .agents import EventsAgent, EventsFilter, EventsResponse
 
 
 class RevalidatedStaticFiles(StaticFiles):
@@ -84,6 +85,15 @@ def create_app(settings: Settings | None = None, transport=None):
     @app.post("/api/chat", response_model=ChatResponse)
     async def chat(body: ChatRequest):
         return await reply(body, settings, app.state.client)
+
+    @app.post("/api/agents/events/discover", response_model=EventsResponse)
+    async def discover_events(body: EventsFilter):
+        agent = EventsAgent(settings)
+        client = getattr(app.state, "client", None)
+        if client is not None:
+            return await agent.discover(body, client)
+        async with httpx.AsyncClient(trust_env=False) as temp_client:
+            return await agent.discover(body, temp_client)
 
     # Um comando serve a API e o frontend; somente dist fica acessível ao navegador.
     app.mount("/", RevalidatedStaticFiles(directory=ROOT / "web/dist", html=True), name="web")

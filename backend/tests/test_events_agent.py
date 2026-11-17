@@ -1,0 +1,186 @@
+from datetime import date, timedelta
+from decimal import Decimal
+from uuid import UUID
+
+from fastapi.testclient import TestClient
+import httpx
+import pytest
+
+from backend.agents import CINEMA_REGIONS, EventCandidate, EventsAgent, EventsFilter, EventsResponse, get_cinema_regions
+from backend.config import Settings
+from backend.contracts import today_local
+from backend.main import create_app
+
+DEMO_SETTINGS = Settings(catalog_source="demo")
+DAY = today_local() + timedelta(days=1)
+
+
+def test_cinema_regions_mapping():
+    assert "Plano Piloto" in get_cinema_regions("Cine Brasília")
+    assert "Guará" in get_cinema_regions("Kinoplex ParkShopping")
+    assert "Lago Sul" in get_cinema_regions("Cinemark Pier 21")
+    assert "Taguatinga" in get_cinema_regions("Cinemark Taguatinga")
+    assert "Lago Norte" in get_cinema_regions("Cinemark Iguatemi Brasília")
+    # Cinema desconhecido com endereço
+    assert "Plano Piloto" in get_cinema_regions("Cine Desconhecido", "Asa Norte, Brasília")
+
+
+@pytest.mark.anyio
+async def test_events_agent_demo_discover_sem_filtros():
+    agent = EventsAgent(DEMO_SETTINGS)
+    async with httpx.AsyncClient() as client:
+        response = await agent.discover(EventsFilter(), client)
+
+    assert response.status == "ok"
+    assert response.total_encontrados > 0
+    assert len(response.candidatos) == response.total_encontrados
+    first = response.candidatos[0]
+    assert isinstance(first, EventCandidate)
+    assert first.codigo
+    assert first.nome
+    assert first.fonte_url
+
+
+@pytest.mark.anyio
+async def test_events_agent_filtra_por_categoria():
+    agent = EventsAgent(DEMO_SETTINGS)
+    async with httpx.AsyncClient() as client:
+        response = await agent.discover(EventsFilter(categorias=["natureza"]), client)
+
+    assert response.status == "ok"
+    assert len(response.candidatos) > 0
+    assert all(c.categoria.lower() == "natureza" for c in response.candidatos)
+
+
+@pytest.mark.anyio
+async def test_events_agent_filtra_por_regiao():
+    agent = EventsAgent(DEMO_SETTINGS)
+    async with httpx.AsyncClient() as client:
+        # Busca sem acento para testar normalização
+        response = await agent.discover(EventsFilter(regiao="lago sul"), client)
+
+    assert response.status == "ok"
+    assert len(response.candidatos) > 0
+    assert all("lago sul" in c.regiao_administrativa.lower() for c in response.candidatos)
+
+
+@pytest.mark.anyio
+async def test_events_agent_filtra_por_criancas_estrito():
+    agent = EventsAgent(DEMO_SETTINGS)
+    async with httpx.AsyncClient() as client:
+        response = await agent.discover(EventsFilter(criancas=True), client)
+
+    assert response.status == "ok"
+    # Regra estrita: apenas adequado_criancas == True
+    assert all(c.adequado_criancas is True for c in response.candidatos)
+    assert any("desconsideradas" in aviso for aviso in response.mensagens_aviso)
+
+
+@pytest.mark.anyio
+async def test_events_agent_filtra_por_preco_maximo():
+    agent = EventsAgent(DEMO_SETTINGS)
+    async with httpx.AsyncClient() as client:
+        # Passeios totalmente gratuitos (teto 0)
+        response = await agent.discover(EventsFilter(preco_maximo=Decimal("0.00")), client)
+
+    assert response.status == "ok"
+    assert len(response.candidatos) > 0
+    assert all(c.preco_minimo == Decimal("0") or c.preco_minimo is None for c in response.candidatos)
+
+
+@pytest.mark.anyio
+async def test_events_agent_no_match():
+    agent = EventsAgent(DEMO_SETTINGS)
+    async with httpx.AsyncClient() as client:
+        response = await agent.discover(EventsFilter(regiao="Regiao Inexistente no DF 999"), client)
+
+    assert response.status == "no_match"
+    assert response.total_encontrados == 0
+    assert len(response.candidatos) == 0
+    assert any("Nenhum passeio" in aviso for aviso in response.mensagens_aviso)
+
+
+@pytest.mark.anyio
+async def test_events_agent_com_sessoes_cinema_e_resolucao_de_regiao():
+    # Simula mock de retorno do Supabase com sessão de cinema
+    cinema_row = {
+        "id": str(UUID(int=42)),
+        "cinema_nome": "Kinoplex ParkShopping",
+        "cinema_endereco": "Guará, Brasília - DF",
+        "filme": "Filme de Teste",
+        "genero": "Aventura",
+        "duracao_min": 120,
+        "classificacao": "10 anos",
+        "data": DAY.isoformat(),
+        "horario": "15:00:00",
+        "sala": "Sala 2",
+        "tipo_sessao": "2D",
+        "preco_inteira": 35.00,
+        "preco_meia_estimado": 17.50,
+        "publicado": True,
+        "coletado_em": "2026-11-17T08:00:00+00:00",
+    }
+
+    settings = Settings(
+        supabase_url="https://mock.supabase.co",
+        supabase_publishable_key="sb_publishable_test",
+        catalog_table="passeios",
+        catalog_tables=["passeios", "sessoes_cinema"],
+    )
+
+    def handler(request: httpx.Request):
+        url = str(request.url)
+        if "sessoes_cinema" in url:
+            offset = int(request.url.params.get("offset", 0))
+            rows = [cinema_row]
+            return httpx.Response(200, json=rows[offset:offset + 100])
+        if "passeios" in url:
+            return httpx.Response(200, json=[])
+        return httpx.Response(404)
+
+    transport = httpx.MockTransport(handler)
+    async with httpx.AsyncClient(transport=transport) as client:
+        agent = EventsAgent(settings)
+        # Busca especificando a região do cinema (Guará)
+        response = await agent.discover(EventsFilter(regiao="Guará"), client)
+
+    assert response.status == "ok"
+    assert response.total_encontrados == 1
+    cinema_candidate = response.candidatos[0]
+    assert cinema_candidate.tipo == "cinema"
+    assert cinema_candidate.cinema_nome == "Kinoplex ParkShopping"
+    assert cinema_candidate.regiao_administrativa == "Guará"
+    assert cinema_candidate.sessao_data == DAY
+
+
+def test_events_agent_api_endpoint():
+    app = create_app(DEMO_SETTINGS)
+    client = TestClient(app)
+
+    payload = {"regiao": "Plano Piloto", "categorias": ["cultura"], "limite": 5}
+    response = client.post("/api/agents/events/discover", json=payload)
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] in {"ok", "no_match"}
+    assert "candidatos" in data
+    assert "filtros_aplicados" in data
+    assert data["filtros_aplicados"]["regiao"] == "Plano Piloto"
+
+
+def test_events_agent_json_serialization_para_orquestrador():
+    agent = EventsAgent(DEMO_SETTINGS)
+
+    async def run():
+        async with httpx.AsyncClient() as client:
+            return await agent.discover(EventsFilter(limite=2), client)
+
+    import asyncio
+    resp = asyncio.run(run())
+    dumped = resp.model_dump(mode="json")
+
+    # Garante que serializa perfeitamente para JSON nativo (troca de mensagens HTTP/JSON)
+    import json
+    json_str = json.dumps(dumped)
+    assert "candidatos" in json_str
+    assert "status" in json_str
