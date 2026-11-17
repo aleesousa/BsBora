@@ -123,14 +123,17 @@ virem primeiro. `aviso` é repassado ao usuário.
 
 ## Transporte
 
-**O Planejador envia**, por candidato (argumentos posicionais):
+**O Planejador envia**, por candidato (argumentos posicionais). O destino é a
+**Região Administrativa** do passeio, porque o Nominatim não encontrou os
+endereços completos do catálogo (ex.: "SDS Bloco C, Edifício Conchita de Moraes,
+Conic"). O endereço só é usado quando a RA vem como "Não informada".
 
 ```json
 {
   "meio_de_transporte": "onibus",
   "pessoas": 2,
   "origem": "Taguatinga",
-  "destino": "Setor Cultural Sul, Lote 2",
+  "destino": "Plano Piloto",
   "is_domingo_ou_feriado": true
 }
 ```
@@ -153,8 +156,10 @@ Para validar com a Larissa:
 1. Devolver `custo_centavos: int` em vez de `custo_total_brl: float`, seguindo a convenção do Financeiro.
 2. Devolver ida e volta, ou deixar explícito que é só a ida (hoje o Planejador estima a volta igual à ida).
 3. Considerar feriados, além do domingo (o Planejador hoje só detecta domingo).
-4. Adicionar `requests` a `backend/requirements.txt`, ou trocar por `httpx`, que já é dependência.
+4. `requests==2.34.2` já foi adicionado a `backend/requirements.txt`. Avaliar a troca por `httpx`, que já é dependência.
 5. Criar um modelo pydantic em `contracts.py` e uma versão async, para não bloquear threads.
+6. Melhorar a busca de endereços completos (ex.: tentar o endereço e cair para a RA), ou aceitar coordenadas do catálogo.
+7. Fazer cache das coordenadas da origem, que hoje é geocodificada de novo a cada candidato.
 
 ---
 

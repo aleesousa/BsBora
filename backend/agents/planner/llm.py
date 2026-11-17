@@ -94,7 +94,7 @@ class PlannerLLM:
             {"role": "user", "content": json.dumps(dados, ensure_ascii=False, default=str)},
         ]
         corpo = {"model": settings.ollama_model, "messages": mensagens, "stream": False,
-                 "format": formato.model_json_schema(), "think": False,
+                 "format": schema_ollama(formato), "think": False,
                  "options": {"temperature": 0, "num_ctx": settings.ollama_num_ctx, "num_predict": 2048}}
         try:
             if self.client is None:
@@ -108,6 +108,25 @@ class PlannerLLM:
             return formato.model_validate_json(resposta.json()["message"]["content"])
         except (httpx.HTTPError, KeyError, ValueError, ValidationError) as exc:
             raise LLMError(f"Falha ao consultar o Ollama ({type(exc).__name__}).") from exc
+
+
+def schema_ollama(formato: type[BaseModel]) -> dict:
+    """JSON Schema sem as restrições que a gramática do Ollama não aceita.
+
+    'pattern', por exemplo, faz o Ollama responder 400 ("failed to parse grammar").
+    As restrições removidas continuam valendo na validação pydantic da resposta.
+    Mesmo critério de ollama_schema() em backend/assistant.py.
+    """
+    removidas = {"title", "pattern", "format", "minLength", "maxLength", "minItems", "maxItems"}
+
+    def simplificar(valor):
+        if isinstance(valor, dict):
+            return {k: simplificar(v) for k, v in valor.items() if k not in removidas}
+        if isinstance(valor, list):
+            return [simplificar(v) for v in valor]
+        return valor
+
+    return simplificar(formato.model_json_schema())
 
 
 def fake(tarefa: Tarefa, dados: dict) -> dict:

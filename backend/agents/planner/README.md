@@ -4,9 +4,10 @@ O Planejador recebe o pedido do usuário, consulta os outros agentes do BSBora,
 sugere **3 passeios** e, quando o usuário escolhe um, monta um **roteiro do dia**
 com horários, custos, transporte e plano B para chuva.
 
-> **Status:** esqueleto funcional. Com os mocks, as duas fases funcionam de ponta a
-> ponta. As rotas ainda **não** estão registradas em `backend/main.py` (veja
-> [Integração com a API principal](#integração-com-a-api-principal)).
+> **Status:** as duas fases funcionam de ponta a ponta, tanto com os mocks quanto
+> com os agentes reais (RAG, Eventos, Clima, Transporte e Financeiro, com Ollama
+> `qwen3:8b`). As rotas estão registradas na API principal (`backend/main.py`).
+> O site (`web/`) ainda não chama essas rotas.
 
 ## Como funciona
 
@@ -117,22 +118,36 @@ Coloque as linhas desejadas em `backend/.env`. O modelo está em [.env.example](
 
 ## Integração com a API principal
 
-Quando a equipe aprovar, adicione em `backend/main.py`, dentro de `create_app`:
+As rotas já estão registradas em `backend/main.py`. Com a API principal rodando
+(`python -m uvicorn backend.main:app --port 8000`), o Planejador responde em
+`http://127.0.0.1:8000/api/agents/planner/planejar` e `/detalhar`, reaproveitando
+as configurações e o `httpx.AsyncClient` da API.
 
-```python
-from .agents.planner.router import router as planner_router
-app.include_router(planner_router)  # antes do app.mount("/", ...)
-```
+Para usar os agentes reais na API principal, `backend/.env` precisa de
+`PLANNER_AGENTS_MODE=real`. **O padrão é `mock`.**
 
-O router reaproveita o `httpx.AsyncClient` do lifespan da API.
+## Tempo de resposta medido (agentes reais, Ollama `qwen3:8b`)
+
+| Etapa | Tempo aproximado |
+| --- | --- |
+| RAG, Eventos e Clima (em paralelo) | 4 a 6 s |
+| Transporte (6 candidatos, em fila) | 1 a 3 s cada; uma chamada levou 9,99 s |
+| Financeiro | menos de 5 ms |
+| LLM, fase 1 | cerca de 20 s |
+| **Total da fase 1** | **30 a 40 s** |
+| **Fase 2** (só a LLM) | **cerca de 17 s** |
 
 ## Pendências conhecidas
 
-- **Transporte real:** `backend/agents/transport.py` importa `requests`, que não
-  está em `backend/requirements.txt`. Sem ele, o Transporte real falha e o
-  Planejador segue sem custos de deslocamento. As chamadas ao Nominatim e ao OSRM
-  são bloqueantes e podem passar de 10 s. Nesse caso, o Planejador registra
-  `timeout`, mas a thread termina em segundo plano.
+- **Clima:** o `weather.py` usa `logger` sem defini-lo. Quando a Open-Meteo
+  demora mais de 4 s, o erro vira `NameError` em vez de "previsão indisponível".
+  O Planejador segue sem clima. A correção é uma linha no arquivo:
+  `logger = logging.getLogger(__name__)`.
+- **Transporte:** o Nominatim não encontra os endereços completos do catálogo.
+  Por isso o destino é a Região Administrativa do passeio, e passeios na mesma
+  RA ficam com o mesmo custo de deslocamento. As chamadas são bloqueantes e
+  feitas uma por vez, por causa do limite do Nominatim. Se uma passar de 10 s, o
+  Planejador registra `timeout`, mas a thread termina em segundo plano.
 - **Volta:** o Transporte calcula só a ida. O Planejador estima a volta igual à
   ida e avisa o usuário.
 - **Feriados:** apenas o domingo libera a tarifa zero do ônibus.

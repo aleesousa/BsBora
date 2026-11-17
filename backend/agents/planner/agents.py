@@ -30,10 +30,15 @@ logger = logging.getLogger("uvicorn.error")
 
 @dataclass
 class Chamada:
-    """Uma chamada pendente a um agente: nome e fábrica da corrotina."""
+    """Uma chamada pendente a um agente: nome e fábrica da corrotina.
+
+    fila limita quantas chamadas do mesmo agente rodam ao mesmo tempo; o tempo
+    esperando na fila não conta para o timeout.
+    """
 
     agente: str
     executar: Callable[[], Awaitable[Any]]
+    fila: asyncio.Semaphore | None = None
 
 
 class AgentGateway:
@@ -63,17 +68,26 @@ class AgentGateway:
 
         A posição de cada resultado corresponde à da chamada; falhas viram None.
         """
-        inicio = [0.0] * len(chamadas)
+        duracao = [0.0] * len(chamadas)
 
         async def com_timeout(i: int, chamada: Chamada):
-            inicio[i] = time.perf_counter()
-            return await asyncio.wait_for(chamada.executar(), timeout=self.planner.agent_timeout_seconds)
+            async def medir():
+                inicio = time.perf_counter()
+                try:
+                    return await asyncio.wait_for(chamada.executar(), timeout=self.planner.agent_timeout_seconds)
+                finally:
+                    duracao[i] = time.perf_counter() - inicio
+
+            if chamada.fila is None:
+                return await medir()
+            async with chamada.fila:
+                return await medir()
 
         brutos = await asyncio.gather(*(com_timeout(i, c) for i, c in enumerate(chamadas)),
                                       return_exceptions=True)
         resultados, registros = [], []
         for i, (chamada, bruto) in enumerate(zip(chamadas, brutos)):
-            ms = int((time.perf_counter() - inicio[i]) * 1000)
+            ms = int(duracao[i] * 1000)
             fonte = self.fonte(chamada.agente)
             if isinstance(bruto, TimeoutError):
                 detalhe = f"Sem resposta em {self.planner.agent_timeout_seconds:g}s."
@@ -116,8 +130,9 @@ class AgentGateway:
         return Chamada("clima", lambda: self._escolher("clima", self._clima_real, mocks.clima)(pedido))
 
     def transporte(self, pedido: PlanRequest, candidato: EventCandidate) -> Chamada:
+        fila = None if self.fonte("transporte") == "mock" else self._transport_lock
         return Chamada("transporte", lambda: self._escolher(
-            "transporte", self._transporte_real, mocks.transporte)(pedido, candidato))
+            "transporte", self._transporte_real, mocks.transporte)(pedido, candidato), fila)
 
     def financeiro(self, proposta: FinancialRequest) -> Chamada:
         return Chamada("financeiro", lambda: self._escolher(
@@ -150,12 +165,15 @@ class AgentGateway:
         # backend/requirements.txt. Se faltar, só o Transporte falha.
         from ..transport import calcular_transporte
 
-        destino = candidato.endereco or candidato.regiao_administrativa
+        # O Nominatim costuma não encontrar os endereços completos do catálogo
+        # (ex.: "SDS Bloco C, Edifício..."), mas encontra a Região Administrativa.
+        # Por isso a RA é o destino; a distância fica aproximada ao centro da RA.
+        regiao = candidato.regiao_administrativa
+        destino = regiao if regiao and regiao != "Não informada" else (candidato.endereco or regiao)
         # Feriados ainda não são considerados; só domingo libera a tarifa zero do ônibus.
         domingo = pedido.data.weekday() == 6
-        async with self._transport_lock:
-            resposta = await asyncio.to_thread(calcular_transporte, pedido.meio_transporte,
-                                               pedido.participantes, pedido.origem, destino, domingo)
+        resposta = await asyncio.to_thread(calcular_transporte, pedido.meio_transporte,
+                                           pedido.participantes, pedido.origem, destino, domingo)
         if "erro" in resposta:
             raise RuntimeError(resposta["erro"])
         return TransportEstimate(

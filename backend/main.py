@@ -20,6 +20,7 @@ from .agents import (
     EventsAgent, EventsFilter, EventsResponse,
     FinancialAgent, FinancialRequest, FinancialResponse,
 )
+from .agents.planner.router import router as planner_router
 
 
 class RevalidatedStaticFiles(StaticFiles):
@@ -101,6 +102,11 @@ def create_app(settings: Settings | None = None, transport=None):
     @app.post("/api/agents/financial/evaluate", response_model=FinancialResponse)
     def evaluate_finances(body: FinancialRequest):
         return FinancialAgent().evaluate(body)
+
+    # Agente Planejador: POST /api/agents/planner/planejar e /detalhar.
+    # Reaproveita as configurações e o httpx.AsyncClient desta API.
+    app.state.settings = settings
+    app.include_router(planner_router)
 
     # Um comando serve a API e o frontend; somente dist fica acessível ao navegador.
     app.mount("/", RevalidatedStaticFiles(directory=ROOT / "web/dist", html=True), name="web")

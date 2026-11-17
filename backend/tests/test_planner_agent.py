@@ -109,6 +109,34 @@ def test_pedido_com_prompt_injection_e_bloqueado():
         assert resposta.status_code == 400
 
 
+@pytest.mark.anyio
+async def test_espera_na_fila_do_transporte_nao_conta_para_o_timeout():
+    # 5 candidatos em fila única, 0,2 s cada: 1 s no total, mas cada chamada cabe em 0,5 s.
+    settings = PlannerSettings(agents_mode="real", mock_agents=frozenset({"rag", "eventos", "clima", "financeiro"}),
+                               llm_mode="fake", agent_timeout_seconds=0.5, transport_concurrency=1)
+
+    async def transporte_lento(pedido, candidato):
+        await asyncio.sleep(0.2)
+        from backend.agents.planner.schemas import TransportEstimate
+        return TransportEstimate(meio="onibus", custo_trecho_centavos=0)
+
+    gateway = AgentGateway(settings, overrides={"transporte": transporte_lento})
+    gateway._transport_lock = asyncio.Semaphore(1)
+    candidatos = (await gateway.eventos(PlanRequest.model_validate(PEDIDO)).executar()).candidatos
+    chamadas = [gateway.transporte(PlanRequest.model_validate(PEDIDO), c) for c in candidatos]
+    for chamada in chamadas:
+        chamada.fila = gateway._transport_lock
+    _, registros = await gateway.em_paralelo(chamadas)
+    assert [r.situacao for r in registros] == ["ok"] * len(candidatos)
+    assert all(150 <= r.duracao_ms < 500 for r in registros)
+
+
+def test_schema_enviado_ao_ollama_nao_tem_pattern():
+    from backend.agents.planner.llm import RoteiroLLM, schema_ollama
+
+    assert "pattern" not in str(schema_ollama(RoteiroLLM))
+
+
 def test_configuracao_rejeita_agente_desconhecido():
     with pytest.raises(ValueError):
         PlannerSettings(mock_agents=frozenset({"hotel"})).validate()
