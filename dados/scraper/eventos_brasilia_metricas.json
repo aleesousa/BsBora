@@ -1,0 +1,46 @@
+{
+  "executado_em": "2026-11-17T15:10:05-03:00",
+  "paginas_solicitadas": 2,
+  "paginas_sucesso": 2,
+  "paginas_falha": 0,
+  "estrategias_usadas": [
+    "nextjs_rsc"
+  ],
+  "eventos_brutos": 117,
+  "eventos_validos": 103,
+  "eventos_descartados": 0,
+  "duplicatas_removidas": 14,
+  "usou_fallback": false,
+  "duracao_segundos": 1.375,
+  "distribuicao_ra": {
+    "Plano Piloto": 54,
+    "Núcleo Bandeirante": 7,
+    "Taguatinga": 6,
+    "Ceilândia": 6,
+    "Lago Sul": 6,
+    "Sudoeste/Octogonal": 5,
+    "Sol Nascente/Pôr do Sol": 2,
+    "Cruzeiro": 2,
+    "Samambaia": 2,
+    "SIA": 2,
+    "Águas Claras": 2,
+    "Candangolândia": 1,
+    "Vicente Pires": 1,
+    "Sobradinho": 1,
+    "Lago Norte": 1,
+    "Santa Maria": 1,
+    "Itapoã": 1,
+    "Guará": 1,
+    "Planaltina": 1,
+    "São Sebastião": 1
+  },
+  "distribuicao_categoria": {
+    "Eventos Culturais": 71,
+    "Música e Vida Noturna": 25,
+    "Teatro e Comédia": 3,
+    "Cultura e Feiras": 2,
+    "Cursos e Palestras": 1,
+    "Gastronomia": 1
+  },
+  "erros": []
+}
