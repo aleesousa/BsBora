@@ -21,6 +21,7 @@ from .agents import (
     FinancialAgent, FinancialRequest, FinancialResponse,
     StoreCheckRequest, StoreCheckResponse, consultar_lojas_comercio,
 )
+from .agents.planner.router import router as planner_router
 
 
 class RevalidatedStaticFiles(StaticFiles):
@@ -110,6 +111,11 @@ def create_app(settings: Settings | None = None, transport=None):
             regiao_administrativa=body.regiao_administrativa,
             data_hora=body.data_hora,
         )
+
+    # Agente Planejador: POST /api/agents/planner/planejar e /detalhar.
+    # Reaproveita as configurações e o httpx.AsyncClient desta API.
+    app.state.settings = settings
+    app.include_router(planner_router)
 
     # Um comando serve a API e o frontend; somente dist fica acessível ao navegador.
     app.mount("/", RevalidatedStaticFiles(directory=ROOT / "web/dist", html=True), name="web")

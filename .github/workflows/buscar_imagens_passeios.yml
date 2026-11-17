@@ -1,0 +1,102 @@
+name: Buscar Imagens dos Passeios (BSBora)
+
+on:
+  schedule:
+    # Todos os dias às 07:47 (horário de Brasília = 10:47 UTC), depois da atualização dos cinemas
+    - cron: '47 10 * * *'
+  workflow_dispatch: # Permite disparar manualmente pelo botão "Run workflow" no GitHub
+    inputs:
+      gravar:
+        description: 'Gravar os aceitos no Supabase (desmarque para só gerar o relatório)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write # para abrir/comentar a issue de revisão das fotos gravadas
+
+concurrency:
+  group: buscar-imagens-passeios
+  cancel-in-progress: false
+
+jobs:
+  buscar-imagens:
+    name: Buscar fotos na Wikimedia e gravar no Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # O script usa só a biblioteca padrão; o cache evita repetir consultas à Wikimedia entre execuções.
+      - name: Restaurar cache de consultas
+        uses: actions/cache@v4
+        with:
+          path: scripts/saida_imagens/cache.json
+          key: imagens-wikimedia-${{ github.run_id }}
+          restore-keys: imagens-wikimedia-
+
+      - name: Buscar imagens dos passeios sem foto
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GRAVAR: ${{ github.event_name == 'schedule' || inputs.gravar }}
+        run: |
+          if [ "$GRAVAR" = "true" ]; then
+            python scripts/buscar_imagens_wikimedia.py --supabase --gravar
+          else
+            python scripts/buscar_imagens_wikimedia.py --supabase
+          fi
+
+      # Avisa o time: comenta na issue de revisão aberta (ou cria uma) com miniaturas e como desfazer.
+      # Só roda quando alguma foto foi gravada. Se falhar (ex.: issues desativadas), o resto continua.
+      - name: Avisar o time na issue de revisão
+        if: success() && hashFiles('scripts/saida_imagens/revisao_gravados.md') != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITULO: Fotos automáticas dos passeios para revisar
+          EXECUCAO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          corpo=scripts/saida_imagens/revisao_gravados.md
+          printf '\nExecução: %s\n' "$EXECUCAO" >> "$corpo"
+          numero=$(gh issue list --state open --limit 100 --json number,title \
+            --jq '.[] | select(.title == env.TITULO) | .number' | head -n 1)
+          if [ -n "$numero" ]; then
+            gh issue comment "$numero" --body-file "$corpo"
+          else
+            gh issue create --title "$TITULO" --body-file "$corpo"
+          fi
+
+      - name: Resumo da execução
+        if: always()
+        run: |
+          if [ -f scripts/saida_imagens/revisao_gravados.md ]; then
+            cat scripts/saida_imagens/revisao_gravados.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f scripts/saida_imagens/relatorio.txt ]; then
+            { echo '```'; cat scripts/saida_imagens/relatorio.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Relatório, CSV de revisão (duvidosos) e SQL ficam disponíveis para download na página da execução.
+      - name: Guardar relatórios
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-imagens-passeios
+          path: |
+            scripts/saida_imagens/relatorio.txt
+            scripts/saida_imagens/imagens_revisao.csv
+            scripts/saida_imagens/imagens_sem_resultado.csv
+            scripts/saida_imagens/atualizar_imagens.sql
+            scripts/saida_imagens/desfazer.sql
+            scripts/saida_imagens/revisao_gravados.md
+          retention-days: 30
+          if-no-files-found: ignore
