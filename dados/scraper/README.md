@@ -199,29 +199,32 @@ O script gera automaticamente na pasta `dados/scraper/`:
 
 ## 🗄️ Sincronização Opcional com o Supabase
 
-Se a equipe quiser persistir as sessões diretamente no banco de dados na nuvem:
+Se a equipe quiser persistir sessões de cinema e eventos da Sympla diretamente no banco de dados na nuvem:
 
-1. Acesse o **SQL Editor** do projeto Supabase e execute a migration:
+1. Acesse o **SQL Editor** do projeto Supabase e execute as migrations correspondentes:
    ```
    supabase/migrations/20261104000100_criar_sessoes_cinema.sql
+   supabase/migrations/20261117000100_criar_eventos_sympla.sql
    ```
 2. Adicione a chave de serviço no arquivo `backend/.env` (atenção: usar a chave `service_role`, que tem permissão de escrita):
    ```env
    SUPABASE_URL=https://seu-projeto.supabase.co
    SUPABASE_SERVICE_KEY=eyJhbGciOi...
    ```
-3. Ao rodar `python -m dados.scraper.ingresso_cinemas`, o robô detectará as variáveis e fará o envio em lotes automaticamente com suporte a *upsert* (não duplica dados se rodar várias vezes no mesmo dia).
+3. Ao rodar `python -m dados.scraper.ingresso_cinemas` ou `python -m dados.scraper.sympla_eventos`, os coletores detectarão as variáveis e farão o envio em lotes automaticamente com suporte a *upsert* idempotente (não duplicam registros se rodarem várias vezes no mesmo dia).
 
 ---
 
 ## ⏰ Agendamento Automático Diário
 
-Para manter a programação de cinemas sempre atualizada:
+Para manter cinemas, Cine Drive-in e eventos da Sympla sempre atualizados:
 
 ### 1. GitHub Actions (Recomendado — 100% em Nuvem)
-O projeto conta com o workflow [`.github/workflows/atualizar_cinemas.yml`](../../.github/workflows/atualizar_cinemas.yml) que roda **todos os dias às 07:23 (horário de Brasília)** nos servidores do GitHub, sem depender de computador local ligado.
+O projeto conta com dois workflows independentes que rodam automaticamente nos servidores do GitHub, sem depender de computador local ligado:
+* **Cinemas + Cine Drive-in:** [`.github/workflows/atualizar_cinemas.yml`](../../.github/workflows/atualizar_cinemas.yml) — executa **todos os dias às 07:23 (horário de Brasília)**.
+* **Eventos Sympla:** [`.github/workflows/atualizar_eventos_sympla.yml`](../../.github/workflows/atualizar_eventos_sympla.yml) — executa **todos os dias às 07:41 (horário de Brasília)** (escalonado para evitar conflito de push), com resumo de telemetria no *Job Summary* e suporte a escolha do número de páginas no disparo manual.
 * **Segredos necessários:** Cadastre no repositório GitHub (**Settings** → **Secrets and variables** → **Actions**) as chaves `SUPABASE_URL` e `SUPABASE_SERVICE_KEY`.
-* **Disparo manual:** Pode ser acionado a qualquer momento pela aba **Actions** → **Atualizar Cinemas Diariamente** → **Run workflow**.
+* **Disparo manual:** Pode ser acionado a qualquer momento pela aba **Actions** → selecione o workflow desejado → **Run workflow**.
 
 ### 2. Linux / macOS (Cron Local)
 Adicione ao `crontab -e` caso queira rodar localmente na máquina:
