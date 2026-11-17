@@ -41,9 +41,9 @@ Avaliamos as fontes candidatas previstas no documento de fontes do projeto ([`da
 
 ---
 
-## 3. Cobertura Geográfica: Mapeamento das 35 RAs do DF
+## 3. Cobertura Geográfica: Mapeamento das 37 RAs do DF
 
-Como a divisão por **Regiões Administrativas (RAs)** é a principal estrutura territorial do BSBora, mapeamos o centroide geográfico de todas as **35 RAs do Distrito Federal** (com base nos dados cartográficos da CODEPLAN / IPEDF):
+Como a divisão por **Regiões Administrativas (RAs)** é a principal estrutura territorial do BSBora, mapeamos o centroide geográfico de todas as **37 RAs do Distrito Federal** (incluindo as recém-criadas RA-36 26 de Setembro e RA-37 Ponte Alta, com base nos dados cartográficos da CODEPLAN / IPEDF e legislação distrital):
 
 ```python
 RA_COORDINATES: dict[str, tuple[float, float]] = {
@@ -57,7 +57,9 @@ RA_COORDINATES: dict[str, tuple[float, float]] = {
     "planaltina": (-15.6200, -47.6500),
     "lago sul": (-15.8450, -47.8719),
     "lago norte": (-15.7333, -47.8500),
-    # ... demais 25 RAs cadastradas
+    "26 de setembro": (-15.7889, -48.0650),  # RA-36
+    "ponte alta": (-15.9889, -48.1028),      # RA-37
+    # ... todas as 37 RAs cadastradas
 }
 ```
 
@@ -156,3 +158,4 @@ O módulo conta com testes automatizados dedicados em [`backend/tests/test_event
 * `test_events_agent_integra_clima_e_alerta_chuva`: teste de ponta a ponta da integração entre o agente de eventos e o clima.
 
 **Resultado da suite de testes:** 435 testes passando com sucesso (100% de aprovação).
+

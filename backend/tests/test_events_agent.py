@@ -230,13 +230,18 @@ def test_events_agent_json_serialization_para_orquestrador():
 
 
 def test_ra_coordinates_mapping():
-    assert len(RA_COORDINATES) == 35
+    assert len(RA_COORDINATES) == 37
     # RAs periféricas e centrais possuem coordenadas distintas
     ceilandia = get_ra_coordinates("Ceilândia")
     gama = get_ra_coordinates("Gama")
     plano = get_ra_coordinates("Plano Piloto")
     assert ceilandia != gama
     assert ceilandia != plano
+
+    # RA-36 (26 de Setembro) e RA-37 (Ponte Alta)
+    assert get_ra_coordinates("26 de Setembro") == (-15.7889, -48.0650)
+    assert get_ra_coordinates("Ponte Alta") == (-15.9889, -48.1028)
+
     # RA desconhecida cai no fallback de Brasília Centro
     assert get_ra_coordinates("RA Inexistente") == plano
 

@@ -13,7 +13,7 @@ import httpx
 
 from .contracts import WeatherForecast
 
-# Coordenadas geográficas das 35 Regiões Administrativas do DF (centroide aproximado)
+# Coordenadas geográficas das 37 Regiões Administrativas do DF (centroide aproximado)
 # Fonte de base: CODEPLAN / IPEDF — Georreferenciamento do Distrito Federal
 RA_COORDINATES: dict[str, tuple[float, float]] = {
     "plano piloto": (-15.7975, -47.8919),
@@ -51,6 +51,8 @@ RA_COORDINATES: dict[str, tuple[float, float]] = {
     "vicente pires": (-15.8056, -48.0333),
     "arapoanga": (-15.6350, -47.6050),
     "agua quente": (-15.9800, -48.2100),
+    "26 de setembro": (-15.7889, -48.0650),
+    "ponte alta": (-15.9889, -48.1028),
 }
 
 # Coordenada padrão de Brasília (Plano Piloto / Centro)
