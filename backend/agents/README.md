@@ -130,3 +130,34 @@ completude da lista são responsabilidade de quem prepara a proposta.
 Os testes cobrem discriminação, revisão e reavaliação, limites de orçamento,
 gratuidade explícita, dados ausentes, validação estrita, precisão inteira e o
 contrato HTTP sem dependências externas.
+
+---
+
+# Ferramenta de Lojas e Funcionamento Comercial (`StoresTool`)
+
+Módulo que avalia o status de funcionamento de lojas, feiras e pontos comerciais em Brasília e gera links universais do Google Maps para navegação e descoberta no entorno.
+
+## Como funciona (Arquitetura Híbrida)
+1. **Verificação Determinística Local:** Analisa o horário cadastrado do local no BSBora e verifica se está aberto agora (fuso `America/Sao_Paulo`), fechado ou mediante agendamento.
+2. **Deep Links Universais do Google Maps:** Constrói links oficiais pré-filtrados (`maps_local`, `maps_lojas_entorno`, `maps_como_chegar`) sem necessidade de chave de API.
+3. **Preservação de Grounding:** Se o usuário consultar um local fora do catálogo interno, o sistema informa com transparência que o dado não consta no BSBora e monta a busca em tempo real no Google Maps.
+
+## Endpoint HTTP
+`POST /api/agents/stores/check`
+Payload:
+```json
+{
+  "termo": "Feira da Torre de TV",
+  "regiao_administrativa": "Plano Piloto"
+}
+```
+
+## Uso em Python
+```python
+from backend.agents import StoresTool
+
+tool = StoresTool()
+resp = tool.check("Feira do Guará")
+print(resp.status)              # "aberto" ou "fechado"
+print(resp.maps_lojas_entorno)  # Link para ver lojas abertas no Google Maps
+```

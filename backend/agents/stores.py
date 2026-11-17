@@ -1,0 +1,444 @@
+"""Módulo de Consulta de Lojas e Funcionamento Comercial — BSBora.
+
+Combina:
+1. Análise determinística interna do catálogo BSBora (horários cadastrados de feiras,
+   mercados, artesanato e pontos comerciais no DF).
+2. Geração dinâmica de Universal Deep Links do Google Maps para navegação,
+   rotas e descoberta de lojas abertas no entorno em tempo real (100% gratuito e sem API Key).
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import re
+import unicodedata
+import urllib.parse
+from datetime import datetime, time
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from backend.agents.contracts import StoreCheckRequest, StoreCheckResponse
+from backend.agents.weather import normalize_ra_name
+
+TZ_BRASILIA = ZoneInfo("America/Sao_Paulo")
+
+WEEKDAYS_PT = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"]
+WEEKDAYS_MAP = {
+    "seg": 0, "segunda": 0, "segunda-feira": 0,
+    "ter": 1, "terca": 1, "terça": 1, "terça-feira": 1,
+    "qua": 2, "quarta": 2, "quarta-feira": 2,
+    "qui": 3, "quinta": 3, "quinta-feira": 3,
+    "sex": 4, "sexta": 4, "sexta-feira": 4,
+    "sab": 5, "sabado": 5, "sábado": 5,
+    "dom": 6, "domingo": 6,
+}
+
+_CATALOG_CACHE: list[dict[str, Any]] | None = None
+
+
+def normalize_text(text: str | None) -> str:
+    """Remove acentuação, caracteres especiais e converte para minúsculas."""
+    if not text:
+        return ""
+    norm = unicodedata.normalize("NFKD", str(text).lower())
+    clean = "".join(c for c in norm if not unicodedata.combining(c))
+    return clean.replace("—", "-").replace("–", "-").strip()
+
+
+def parse_time_str(time_str: str) -> time | None:
+    """Converte trechos como '9h', '18h45', '09:00', '18:00' para objeto datetime.time."""
+    m = re.search(r"(\d{1,2})(?:h(\d{2})?|:(\d{2}))?", time_str.strip())
+    if not m:
+        return None
+    hour = int(m.group(1))
+    minute = int(m.group(2) or m.group(3) or 0)
+    if 0 <= hour <= 23 and 0 <= minute <= 59:
+        return time(hour, minute)
+    return None
+
+
+def verificar_funcionamento(
+    horarios_texto: str | None,
+    data_hora: datetime | None = None,
+) -> dict[str, Any]:
+    """
+    Avalia deterministicamente se um horário de funcionamento informado
+    está aberto no momento especificado (por padrão, hora atual de Brasília).
+    """
+    if data_hora is None:
+        data_hora = datetime.now(TZ_BRASILIA)
+    elif data_hora.tzinfo is None:
+        data_hora = data_hora.replace(tzinfo=TZ_BRASILIA)
+
+    if not horarios_texto or not str(horarios_texto).strip():
+        return {
+            "status": "desconhecido",
+            "aberto_agora": None,
+            "mensagem": "Horário de funcionamento não informado no cadastro.",
+            "horario_cadastrado": None,
+        }
+
+    texto = str(horarios_texto).strip()
+    texto_l = normalize_text(texto)
+
+    # 1. Caso 24 horas
+    if "24h" in texto_l or "24 horas" in texto_l:
+        return {
+            "status": "aberto",
+            "aberto_agora": True,
+            "mensagem": "Aberto 24 horas por dia.",
+            "horario_cadastrado": texto,
+        }
+
+    # 2. Caso de agendamento ou reserva prévia
+    if any(k in texto_l for k in ["agendamento", "reserva", "mediante agendamento", "com reserva"]):
+        return {
+            "status": "agendamento",
+            "aberto_agora": None,
+            "mensagem": f"Funcionamento sob demanda: {texto}. Recomenda-se contato prévio.",
+            "horario_cadastrado": texto,
+        }
+
+    dia_semana = data_hora.weekday()  # 0 = segunda, 6 = domingo
+    hora_atual = data_hora.time()
+
+    # Divide em cláusulas (separadas por ponto-e-vírgula ou quebra de linha)
+    clausulas = [c.strip() for c in re.split(r"[;\n]", texto) if c.strip()]
+
+    for clause in clausulas:
+        cl_norm = normalize_text(clause)
+        dias: set[int] = set()
+
+        if "diariamente" in cl_norm or "todos os dias" in cl_norm or "abre diariamente" in cl_norm:
+            dias = set(range(7))
+        elif "fim de semana" in cl_norm or "fins de semana" in cl_norm:
+            dias = {5, 6}
+        else:
+            # Intervalo entre dias: "terca a domingo", "segunda a sexta", etc.
+            m_range = re.search(
+                r"(seg(?:unda)?|ter(?:ca)?|qua(?:rta)?|qui(?:nta)?|sex(?:ta)?|sab(?:ado)?|dom(?:ingo)?)\s+a\s+(seg(?:unda)?|ter(?:ca)?|qua(?:rta)?|qui(?:nta)?|sex(?:ta)?|sab(?:ado)?|dom(?:ingo)?)",
+                cl_norm,
+            )
+            if m_range:
+                d_ini = WEEKDAYS_MAP[m_range.group(1)[:3]]
+                d_fim = WEEKDAYS_MAP[m_range.group(2)[:3]]
+                if d_ini <= d_fim:
+                    dias = set(range(d_ini, d_fim + 1))
+                else:
+                    dias = set(range(d_ini, 7)) | set(range(0, d_fim + 1))
+            else:
+                # Dias pontuais
+                for k, v in WEEKDAYS_MAP.items():
+                    if re.search(r"\b" + k + r"\b", cl_norm):
+                        dias.add(v)
+
+        if dia_semana in dias:
+            # Extrai horários de abertura e fechamento
+            matches = [m.group(1) for m in re.finditer(r"(\d{1,2}(?:h\d{2}|:\d{2}|h))", cl_norm)]
+            times = [parse_time_str(m) for m in matches if parse_time_str(m) is not None]
+
+            if len(times) >= 2:
+                t_ini, t_fim = times[0], times[1]
+                if t_ini <= hora_atual <= t_fim:
+                    return {
+                        "status": "aberto",
+                        "aberto_agora": True,
+                        "mensagem": f"Aberto agora! Funciona hoje até às {t_fim.strftime('%H:%M')}.",
+                        "horario_cadastrado": texto,
+                    }
+                elif hora_atual < t_ini:
+                    return {
+                        "status": "fechado",
+                        "aberto_agora": False,
+                        "mensagem": f"Fechado no momento. Abre hoje às {t_ini.strftime('%H:%M')}.",
+                        "horario_cadastrado": texto,
+                    }
+                else:
+                    return {
+                        "status": "fechado",
+                        "aberto_agora": False,
+                        "mensagem": f"Fechado no momento. Encerrou hoje às {t_fim.strftime('%H:%M')}.",
+                        "horario_cadastrado": texto,
+                    }
+            elif len(times) == 1:
+                return {
+                    "status": "aberto",
+                    "aberto_agora": True,
+                    "mensagem": f"Aberto hoje a partir das {times[0].strftime('%H:%M')}.",
+                    "horario_cadastrado": texto,
+                }
+
+    # Se o dia atual não está nos dias de atendimento
+    dia_nome = WEEKDAYS_PT[dia_semana]
+    return {
+        "status": "fechado",
+        "aberto_agora": False,
+        "mensagem": f"Fechado às {dia_nome}s. Horário habitual: {texto}.",
+        "horario_cadastrado": texto,
+    }
+
+
+def gerar_links_google_maps(
+    termo: str,
+    regiao_administrativa: str | None = None,
+    categoria: str = "lojas e comercio",
+) -> dict[str, str]:
+    """
+    Gera URLs universais do Google Maps para busca direta, comércios no entorno
+    e rotas de navegação (compatível com web e celulares, sem chave de API).
+    """
+    termo_limpo = termo.strip()
+    ra_str = f", {regiao_administrativa}" if regiao_administrativa else ""
+
+    query_local = f"{termo_limpo}{ra_str}, Brasília - DF"
+    query_lojas = f"{categoria} abertos perto de {termo_limpo}{ra_str}, Brasília - DF"
+
+    url_local = f"https://www.google.com/maps/search/?api=1&query={urllib.parse.quote(query_local)}"
+    url_lojas = f"https://www.google.com/maps/search/?api=1&query={urllib.parse.quote(query_lojas)}"
+    url_rota = f"https://www.google.com/maps/dir/?api=1&destination={urllib.parse.quote(query_local)}"
+
+    return {
+        "maps_local": url_local,
+        "maps_lojas_entorno": url_lojas,
+        "maps_como_chegar": url_rota,
+    }
+
+
+def carregar_catalogo_passeios() -> list[dict[str, Any]]:
+    """Carrega o catálogo de documentos de passeios em cache a partir de dados/busca/vetores.json."""
+    global _CATALOG_CACHE
+    if _CATALOG_CACHE is not None:
+        return _CATALOG_CACHE
+
+    caminho = Path(__file__).resolve().parents[2] / "dados" / "busca" / "vetores.json"
+    if caminho.exists():
+        try:
+            with open(caminho, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                _CATALOG_CACHE = data.get("documents", [])
+        except Exception:
+            _CATALOG_CACHE = []
+    else:
+        _CATALOG_CACHE = []
+
+    return _CATALOG_CACHE
+
+
+def buscar_local_catalogo(
+    termo: str,
+    catalogo: list[dict[str, Any]] | None = None,
+) -> dict[str, Any] | None:
+    """Busca um local no catálogo por nome, código ou termos-chave normalizados."""
+    if catalogo is None:
+        catalogo = carregar_catalogo_passeios()
+
+    termo_norm = normalize_text(termo)
+    if not termo_norm:
+        return None
+
+    # 1. Correspondência exata de código ou nome
+    for doc in catalogo:
+        meta = doc.get("metadata", {})
+        codigo = normalize_text(meta.get("codigo", ""))
+        nome = normalize_text(meta.get("nome", ""))
+        if termo_norm in (codigo, nome):
+            return doc
+
+    # 2. Correspondência direta de substring no título ou nome
+    for doc in catalogo:
+        meta = doc.get("metadata", {})
+        nome = normalize_text(meta.get("nome", ""))
+        titulo = normalize_text(doc.get("title", ""))
+        if termo_norm in nome or termo_norm in titulo:
+            return doc
+
+    # 3. Correspondência se o nome do local estiver contido na busca (ex: "passeio na Torre de TV")
+    for doc in catalogo:
+        meta = doc.get("metadata", {})
+        nome = normalize_text(meta.get("nome", ""))
+        if len(nome) >= 4 and nome in termo_norm:
+            return doc
+
+    # 4. Correspondência por sobreposição de termos-chave (ex: "Feira da Torre de TV" -> "Torre de TV de Brasília")
+    stopwords = {"de", "da", "do", "das", "dos", "em", "no", "na", "nos", "nas", "o", "a", "os", "as", "e", "para", "com"}
+    palavras_busca = {p for p in termo_norm.split() if p not in stopwords and len(p) >= 2}
+    if palavras_busca:
+        melhor_doc = None
+        melhor_score = 0
+        for doc in catalogo:
+            meta = doc.get("metadata", {})
+            nome = normalize_text(meta.get("nome", ""))
+            titulo = normalize_text(doc.get("title", ""))
+            doc_words = set(nome.split()) | set(titulo.split())
+            inter = palavras_busca.intersection(doc_words)
+            if len(inter) > melhor_score:
+                melhor_score = len(inter)
+                melhor_doc = doc
+        if melhor_doc and melhor_score >= 2:
+            return melhor_doc
+
+    return None
+
+
+def formatar_resposta_chat(
+    termo: str,
+    no_catalogo: bool,
+    status: str,
+    aberto_agora: bool | None,
+    mensagem: str,
+    nome_local: str | None,
+    regiao: str | None,
+    endereco: str | None,
+    maps_links: dict[str, str],
+) -> str:
+    """Monta a resposta em Markdown formatada com emojis e links para o chat."""
+    linhas = []
+
+    if no_catalogo and nome_local:
+        if status == "aberto":
+            icone = "🟢"
+            status_txt = "Aberto agora!"
+        elif status == "fechado":
+            icone = "🔴"
+            status_txt = "Fechado no momento"
+        elif status == "agendamento":
+            icone = "📅"
+            status_txt = "Sob agendamento / reserva"
+        else:
+            icone = "ℹ️"
+            status_txt = "Horário sob consulta"
+
+        linhas.append(f"{icone} **{nome_local} — {status_txt}**")
+        linhas.append(f"* **Situação:** {mensagem}")
+        if regiao:
+            linhas.append(f"* **Região Administrativa:** {regiao}")
+        if endereco:
+            linhas.append(f"* **Endereço:** {endereco}")
+
+        linhas.append("\n🗺️ **Ações Rápidas no Google Maps:**")
+        linhas.append(f"* 📍 [Ver local no Google Maps]({maps_links['maps_local']})")
+        linhas.append(f"* 🛍️ [Ver lojas e comércio abertos no entorno]({maps_links['maps_lojas_entorno']})")
+        linhas.append(f"* 🚗 [Traçar rota / Como chegar]({maps_links['maps_como_chegar']})")
+    else:
+        linhas.append(f"🔍 **Busca de Lojas e Comércio: '{termo}'**")
+        linhas.append("* Esse estabelecimento ou região específica não consta no catálogo interno do BSBora, mas preparamos a busca oficial para você consultar o que está aberto agora no Google Maps:")
+        linhas.append("\n🗺️ **Explorar no Google Maps:**")
+        linhas.append(f"* 🛍️ [Ver lojas e comércios abertos agora]({maps_links['maps_lojas_entorno']})")
+        linhas.append(f"* 📍 [Ver mapa da região]({maps_links['maps_local']})")
+
+    return "\n".join(linhas)
+
+
+def consultar_lojas_comercio(
+    termo: str,
+    regiao_administrativa: str | None = None,
+    data_hora: datetime | None = None,
+    catalogo: list[dict[str, Any]] | None = None,
+) -> StoreCheckResponse:
+    """
+    Ponto de entrada principal:
+    - Se estiver no catálogo: avalia horários deterministicamente + gera links Google Maps.
+    - Se não estiver no catálogo: preserva grounding e constrói link inteligente para busca em tempo real.
+    """
+    termo_limpo = termo.strip()
+    doc = buscar_local_catalogo(termo_limpo, catalogo=catalogo)
+
+    if doc:
+        meta = doc.get("metadata", {})
+        nome_local = meta.get("nome") or doc.get("title") or termo_limpo
+        codigo_local = meta.get("codigo")
+        ra = meta.get("regiao_administrativa") or regiao_administrativa or "Brasília"
+        endereco = meta.get("endereco")
+        horarios = meta.get("horarios")
+
+        avaliacao = verificar_funcionamento(horarios, data_hora=data_hora)
+        maps_links = gerar_links_google_maps(nome_local, regiao_administrativa=ra)
+
+        chat_resp = formatar_resposta_chat(
+            termo=termo_limpo,
+            no_catalogo=True,
+            status=avaliacao["status"],
+            aberto_agora=avaliacao["aberto_agora"],
+            mensagem=avaliacao["mensagem"],
+            nome_local=nome_local,
+            regiao=ra,
+            endereco=endereco,
+            maps_links=maps_links,
+        )
+
+        return StoreCheckResponse(
+            termo_buscado=termo_limpo,
+            no_catalogo=True,
+            status=avaliacao["status"],
+            aberto_agora=avaliacao["aberto_agora"],
+            mensagem=avaliacao["mensagem"],
+            nome_local=nome_local,
+            codigo_local=codigo_local,
+            regiao_administrativa=ra,
+            endereco=endereco,
+            horario_cadastrado=horarios,
+            maps_local=maps_links["maps_local"],
+            maps_lojas_entorno=maps_links["maps_lojas_entorno"],
+            maps_como_chegar=maps_links["maps_como_chegar"],
+            resposta_formatada_chat=chat_resp,
+        )
+
+    # Cenário B: Não encontrado no catálogo interno
+    # Verifica se o termo cita uma RA conhecida
+    ra_resolvida = regiao_administrativa
+    if not ra_resolvida:
+        ra_tentativa = normalize_ra_name(termo_limpo)
+        if ra_tentativa != termo_limpo:
+            ra_resolvida = ra_tentativa
+
+    maps_links = gerar_links_google_maps(termo_limpo, regiao_administrativa=ra_resolvida)
+    msg_fora_catalogo = (
+        f"Estabelecimento ou termo '{termo_limpo}' não cadastrado no catálogo do BSBora. "
+        "Acesso fornecido via busca em tempo real do Google Maps."
+    )
+
+    chat_resp = formatar_resposta_chat(
+        termo=termo_limpo,
+        no_catalogo=False,
+        status="desconhecido",
+        aberto_agora=None,
+        mensagem=msg_fora_catalogo,
+        nome_local=None,
+        regiao=ra_resolvida,
+        endereco=None,
+        maps_links=maps_links,
+    )
+
+    return StoreCheckResponse(
+        termo_buscado=termo_limpo,
+        no_catalogo=False,
+        status="desconhecido",
+        aberto_agora=None,
+        mensagem=msg_fora_catalogo,
+        nome_local=None,
+        codigo_local=None,
+        regiao_administrativa=ra_resolvida,
+        endereco=None,
+        horario_cadastrado=None,
+        maps_local=maps_links["maps_local"],
+        maps_lojas_entorno=maps_links["maps_lojas_entorno"],
+        maps_como_chegar=maps_links["maps_como_chegar"],
+        resposta_formatada_chat=chat_resp,
+    )
+
+
+class StoresTool:
+    """Ferramenta de Lojas e Comércio para chamada pelos Agentes (Eventos ou Orquestrador)."""
+
+    def check(
+        self,
+        termo: str,
+        regiao_administrativa: str | None = None,
+        data_hora: datetime | None = None,
+    ) -> StoreCheckResponse:
+        return consultar_lojas_comercio(
+            termo=termo,
+            regiao_administrativa=regiao_administrativa,
+            data_hora=data_hora,
+        )
