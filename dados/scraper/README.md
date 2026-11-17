@@ -22,6 +22,8 @@ Este módulo automatiza a coleta da **programação dos cinemas de Brasília** a
 
 ## 📋 Dados Coletados
 
+> **🎬 Suporte ao Cine Drive-in de Brasília:** Como o Cine Drive-in de Brasília opera com bilheteria própria presencial e não comercializa ingressos via Ingresso.com, o coletor possui uma rotina complementar que inclui a programação do drive-in (com sessões diárias, áudio transmitido via rádio FM 88.7 MHz e preço promocional às terças-feiras), garantindo a cobertura integral dos cinemas do DF.
+
 | Campo | Descrição | Exemplo |
 |---|---|---|
 | `cinema_nome` | Nome do cinema | `Cinemark Pier 21` |

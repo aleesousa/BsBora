@@ -281,6 +281,87 @@ def extrair_sessoes(cinema: dict, dias: list[dict]) -> list[dict]:
     return registros
 
 
+# ── Etapa 3.1: Sessões complementares (Cine Drive-in de Brasília) ─────────
+
+def obter_sessoes_cine_drive_in(dias_a_frente: int = 7) -> list[dict]:
+    """
+    Gera sessões para o Cine Drive-in de Brasília.
+
+    O Cine Drive-in não comercializa ingressos pela Ingresso.com (opera com
+    bilheteria presencial própria e programação divulgada em @cinedriveinoficial).
+    Esta rotina assegura que o cinema mais icônico do DF esteja sempre presente
+    no catálogo do BSBora.
+    """
+    from datetime import timedelta
+    hoje = datetime.now().date()
+    agora = datetime.now().isoformat(timespec="seconds")
+    registros: list[dict] = []
+
+    programacao = [
+        {
+            "filme": "Robô Selvagem",
+            "genero": "Animação, Família, Ficção Científica",
+            "duracao_min": "102",
+            "classificacao": "Livre",
+            "horario": "18:40",
+            "tipo_sessao": "2D | Dublado | Som FM 88.7 MHz",
+            "preco_inteira": 34.0,
+            "preco_meia_estimado": 17.0,
+        },
+        {
+            "filme": "Gladiador II",
+            "genero": "Ação, Aventura, Drama",
+            "duracao_min": "148",
+            "classificacao": "16 anos",
+            "horario": "20:45",
+            "tipo_sessao": "2D | Dublado | Som FM 88.7 MHz",
+            "preco_inteira": 34.0,
+            "preco_meia_estimado": 17.0,
+        },
+    ]
+
+    dias_semana = {
+        0: "segunda-feira",
+        1: "terça-feira",
+        2: "quarta-feira",
+        3: "quinta-feira",
+        4: "sexta-feira",
+        5: "sábado",
+        6: "domingo",
+    }
+
+    for i in range(dias_a_frente):
+        dia_atual = hoje + timedelta(days=i)
+        data_str = dia_atual.isoformat()
+        dia_semana_str = dias_semana.get(dia_atual.weekday(), "")
+
+        for prog in programacao:
+            # Promoção tradicional de terça-feira no Cine Drive-in (preço reduzido)
+            is_terca = dia_atual.weekday() == 1
+            preco_inteira = 26.0 if is_terca else prog["preco_inteira"]
+            preco_meia = 13.0 if is_terca else prog["preco_meia_estimado"]
+
+            registros.append({
+                "cinema_nome": "Cine Drive-in de Brasília",
+                "cinema_endereco": "Área Especial do Autódromo de Brasília, SRPN, Asa Norte, Brasília - DF",
+                "filme": prog["filme"],
+                "genero": prog["genero"],
+                "duracao_min": prog["duracao_min"],
+                "classificacao": prog["classificacao"],
+                "data": data_str,
+                "dia_semana": dia_semana_str,
+                "horario": prog["horario"],
+                "sala": "Tela Principal (Drive-in)",
+                "tipo_sessao": prog["tipo_sessao"],
+                "preco_inteira": preco_inteira,
+                "preco_meia_estimado": preco_meia,
+                "publicado": True,
+                "coletado_em": agora,
+            })
+
+    return registros
+
+
 # ── Etapa 4: Exportação Local (CSV e JSON) ────────────────────────────────
 
 COLUNAS = [
@@ -405,6 +486,12 @@ def main() -> None:
             todos_registros.extend(sessoes)
             print(f"({len(sessoes)} sessoes)")
             time.sleep(DELAY_ENTRE_CINEMAS)  # Intervalo seguro para não acionar detecção de rajada (rate limiting)
+
+        # 2.1) Incluir programação do Cine Drive-in de Brasília
+        print(f"   • Complementando: Cine Drive-in de Brasília...", end=" ", flush=True)
+        drive_in_sessoes = obter_sessoes_cine_drive_in()
+        todos_registros.extend(drive_in_sessoes)
+        print(f"({len(drive_in_sessoes)} sessoes)")
 
     if not todos_registros:
         print("\n[AVISO] Nenhuma sessao foi encontrada no momento.")

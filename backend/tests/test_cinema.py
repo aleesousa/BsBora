@@ -194,3 +194,15 @@ def test_datas_resolvidas_do_calendario_filtram_as_sessoes_do_chat():
     result = run(pages(rows), lambda client: search(request, SETTINGS, client))
     assert len(result.matches) == 1
     assert result.matches[0].metadata['sessao_data'] == (DAY + timedelta(days=1)).isoformat()
+
+
+def test_sessoes_complementares_cine_drive_in():
+    from dados.scraper.ingresso_cinemas import obter_sessoes_cine_drive_in
+    sessoes = obter_sessoes_cine_drive_in(dias_a_frente=3)
+    assert len(sessoes) > 0
+    primeira = sessoes[0]
+    assert primeira["cinema_nome"] == "Cine Drive-in de Brasília"
+    assert "Autódromo" in primeira["cinema_endereco"]
+    assert primeira["preco_inteira"] > 0
+    assert primeira["preco_meia_estimado"] == round(primeira["preco_inteira"] / 2.0, 2)
+    assert primeira["publicado"] is True
