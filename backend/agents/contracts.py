@@ -3,7 +3,7 @@
 Define os modelos Pydantic de entrada e saída dos agentes especializados.
 """
 
-from datetime import date, time
+from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Annotated, Literal
 
@@ -143,3 +143,30 @@ class EventsResponse(AgentContract):
     previsao_clima: WeatherForecast | None = None
     filtros_aplicados: EventsFilter
     mensagens_aviso: list[str] = Field(default_factory=list)
+
+
+class StoreCheckRequest(AgentContract):
+    """Requisição de consulta de funcionamento de lojas e comércios."""
+
+    termo: Annotated[str, Field(min_length=1, max_length=200)]
+    regiao_administrativa: str | None = None
+    data_hora: datetime | None = None
+
+
+class StoreCheckResponse(AgentContract):
+    """Resposta padronizada sobre funcionamento de lojas e links do Google Maps."""
+
+    termo_buscado: str
+    no_catalogo: bool
+    status: Literal["aberto", "fechado", "agendamento", "desconhecido"]
+    aberto_agora: bool | None = None
+    mensagem: str
+    nome_local: str | None = None
+    codigo_local: str | None = None
+    regiao_administrativa: str | None = None
+    endereco: str | None = None
+    horario_cadastrado: str | None = None
+    maps_local: str
+    maps_lojas_entorno: str
+    maps_como_chegar: str
+    resposta_formatada_chat: str
