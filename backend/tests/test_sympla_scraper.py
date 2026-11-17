@@ -20,6 +20,7 @@ from dados.scraper.sympla_eventos import (
     salvar_csv,
     salvar_json,
     salvar_metricas,
+    sincronizar_supabase,
 )
 
 
@@ -212,3 +213,34 @@ def test_salvar_csv_json_e_metricas_atomico(tmp_path: Path):
     with open(met_file, "r", encoding="utf-8") as f:
         met_data = json.load(f)
         assert met_data["eventos_validos"] == len(eventos)
+
+
+def test_sincronizar_supabase_converte_vazios_e_usa_on_conflict(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://exemplo.supabase.co")
+    monkeypatch.setenv("SUPABASE_SERVICE_KEY", "chave-teste")
+
+    registro = normalizar_evento(
+        {
+            "id": 444555,
+            "name": "Evento Sem Data Fim",
+            "start_date": "2026-11-22T20:00:00-03:00",
+            "location": {"name": "Teatro", "neighborhood": "Asa Sul", "state": "DF"},
+        },
+        agora="2026-11-17T15:00:00",
+    )
+    assert registro is not None
+    assert registro["data_fim"] == ""
+
+    mock_resp = MagicMock(status_code=201, text="")
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value.post.return_value = mock_resp
+
+    with patch("dados.scraper.sympla_eventos.httpx.Client", return_value=mock_client):
+        total = sincronizar_supabase([registro])
+
+    assert total == 1
+    args, kwargs = mock_client.__enter__.return_value.post.call_args
+    assert args[0] == "https://exemplo.supabase.co/rest/v1/eventos_sympla?on_conflict=id_evento"
+    payload_enviado = kwargs["json"][0]
+    assert payload_enviado["data_fim"] is None
+    assert payload_enviado["hora_fim"] is None

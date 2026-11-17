@@ -1095,15 +1095,25 @@ def salvar_metricas(metricas: ColetaMetricas, destino: Path | None = None) -> Pa
     return _escrever_atomico(destino, _write)
 
 
+def _preparar_registro_supabase(registro: dict[str, Any]) -> dict[str, Any]:
+    """Converte strings vazias em None para colunas date/time/text opcionais no PostgreSQL."""
+    campos_nullable = {"data_inicio", "hora_inicio", "data_fim", "hora_fim", "dia_semana", "endereco", "bairro", "organizador", "imagem_url"}
+    payload = dict(registro)
+    for campo in campos_nullable:
+        if payload.get(campo) == "":
+            payload[campo] = None
+    return payload
+
+
 def sincronizar_supabase(registros: list[dict[str, Any]]) -> int:
-    """Sincroniza os eventos em lotes com o Supabase (upsert idempotente em eventos_sympla)."""
+    """Sincroniza os eventos em lotes com o Supabase (upsert idempotente por id_evento)."""
     supabase_url = os.getenv("SUPABASE_URL")
     service_key = os.getenv("SUPABASE_SERVICE_KEY")
 
     if not supabase_url or not service_key or not registros or httpx is None:
         return 0
 
-    endpoint = f"{supabase_url.rstrip('/')}/rest/v1/eventos_sympla"
+    endpoint = f"{supabase_url.rstrip('/')}/rest/v1/eventos_sympla?on_conflict=id_evento"
     headers = {
         "apikey": service_key,
         "Authorization": f"Bearer {service_key}",
@@ -1112,14 +1122,21 @@ def sincronizar_supabase(registros: list[dict[str, Any]]) -> int:
     }
 
     total_sincronizado = 0
+    preparados = [_preparar_registro_supabase(r) for r in registros]
     with httpx.Client(timeout=15.0) as client:
-        for i in range(0, len(registros), 50):
-            batch = registros[i : i + 50]
+        for i in range(0, len(preparados), 50):
+            batch = preparados[i : i + 50]
             resp = client.post(endpoint, headers=headers, json=batch)
             if resp.status_code in (200, 201):
                 total_sincronizado += len(batch)
             else:
-                logger.warning("Lote Supabase %d-%d falhou com HTTP %s", i, i + len(batch), resp.status_code)
+                logger.warning(
+                    "Lote Supabase %d-%d falhou com HTTP %s: %s",
+                    i,
+                    i + len(batch),
+                    resp.status_code,
+                    resp.text[:300],
+                )
 
     return total_sincronizado
 
