@@ -1,32 +1,25 @@
 """
-Coletor de sessões de cinema em Brasília — ingresso.com
-=======================================================
+Coletor de sessões de cinema em Brasília — Ingresso.com & Cine Drive-in Oficial
+==============================================================================
 
 Módulo de coleta automatizada de dados para o projeto BSBora (Challenge 2).
 Compatível com Windows, macOS e Linux.
 
 O que faz:
-  1. Consulta o endpoint de catálogo da Ingresso.com para Brasília (cityId=12).
-     NOTA: Esse endpoint NÃO é uma API aberta oficialmente documentada para
-     terceiros. Trata-se de um serviço interno (backend-for-frontend) que o
-     próprio site da Ingresso.com consome. O uso aqui é exclusivamente para
-     fins didáticos e de prototipagem acadêmica (FIAP Challenge Sprint 2).
-  2. Coleta cinemas ativos, filmes em cartaz, datas, salas, horários e preços.
+  1. Consulta o catálogo da Ingresso.com para cinemas de shoppings de Brasília (cityId=12).
+  2. Consulta a API oficial do Cine Drive-in de Brasília (cinedrivein.com via Firebase
+     Firestore público no projeto cinedrivein-admin), extraindo filmes em cartaz,
+     classificação, horários, preços oficiais por dia da semana e áudio FM 88.7 MHz.
   3. Gera arquivos locais portáteis (CSV com UTF-8-sig para Excel/Sheets e JSON para IA/Backend).
   4. (Opcional) Sincroniza diretamente com o Supabase da equipe, se configurado no .env.
 
 Aviso Legal e Ético:
-  - Os Termos de Uso da Ingresso.com proíbem o uso de robôs e scrapers.
-    Este script é utilizado APENAS em contexto acadêmico e NÃO deve ser
-    implantado em produção comercial sem autorização formal da empresa.
-  - Os dados coletados (filmes, horários, salas e preços) são informações
-    factuais de mercado, não protegidas por direito autoral (Art. 8º da
-    Lei 9.610/1998). Nenhum dado pessoal de usuários é coletado (LGPD).
-  - Os preços de meia-entrada são ESTIMATIVAS calculadas pelo BSBora
-    (50% da inteira) e podem divergir dos valores reais praticados na
-    bilheteria ou em promoções específicas de cada cinema.
-  - Todo uso dos dados no BSBora deve incluir atribuição à Ingresso.com
-    e redirecionar o usuário final para compra no site oficial.
+  - Ingresso.com: coletor acadêmico para fins de prototipagem (FIAP Challenge Sprint 2).
+  - Cine Drive-in: dados públicos factuais consumidos do backend do site oficial do cinema
+    (cinedrivein.com) para valorização do patrimônio cultural imaterial do Distrito Federal.
+  - Dados pessoais (LGPD): nenhum dado pessoal de clientes ou compradores é coletado.
+  - Preços: valores oficiais da bilheteria (Drive-in) ou obtidos com taxa de conveniência
+    online (Ingresso.com), mantendo transparência para o Agente Financeiro do BSBora.
 
 Como executar (a partir de qualquer pasta):
   python -m dados.scraper.ingresso_cinemas
