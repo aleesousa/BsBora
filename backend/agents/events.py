@@ -123,6 +123,8 @@ class EventsAgent:
                     all_tours.extend(cinema_tours)
             except Exception as exc:
                 return EventsResponse(
+                    execution_id=filters.execution_id,
+                    situacao="erro",
                     status="error",
                     total_encontrados=0,
                     candidatos=[],
@@ -148,6 +150,9 @@ class EventsAgent:
                 if regiao == "Não informada" and regions:
                     regiao = regions[0]
 
+            preco_min_cents = int(round(tour.preco_minimo * 100)) if tour.preco_minimo is not None else None
+            preco_max_cents = int(round(tour.preco_maximo * 100)) if tour.preco_maximo is not None else None
+
             candidate = EventCandidate(
                 codigo=tour.codigo,
                 nome=tour.nome,
@@ -158,6 +163,9 @@ class EventsAgent:
                 horarios=tour.horarios,
                 preco_minimo=tour.preco_minimo,
                 preco_maximo=tour.preco_maximo,
+                preco_minimo_centavos=preco_min_cents,
+                preco_maximo_centavos=preco_max_cents,
+                custo_base_tipo="por_pessoa",
                 regras_preco=tour.regras_preco,
                 ambiente=tour.ambiente,
                 adequado_criancas=tour.adequado_criancas,
@@ -180,10 +188,13 @@ class EventsAgent:
         filtered = filtered[: filters.limite]
 
         status = "ok" if filtered else "no_match"
+        situacao = "ok" if filtered else "dados_insuficientes"
         if not filtered and not warnings:
             warnings.append("Nenhum passeio ou evento atendeu a todos os filtros informados.")
 
         return EventsResponse(
+            execution_id=filters.execution_id,
+            situacao=situacao,
             status=status,
             total_encontrados=len(filtered),
             candidatos=filtered,
@@ -203,8 +214,13 @@ class EventsAgent:
         norm_filter_region = normalize_text(filters.regiao)
         norm_filter_categories = [normalize_text(c) for c in filters.categorias if c]
         norm_access = normalize_text(filters.acessibilidade)
+        excluded_codes = set(filters.exclude_codigos)
 
         for item in candidates:
+            # Exclusão de códigos anteriores (apoio à substituição e revisão por orçamento)
+            if item.codigo in excluded_codes:
+                continue
+
             # Filtro por Região Administrativa
             if norm_filter_region:
                 item_region = normalize_text(item.regiao_administrativa)

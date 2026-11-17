@@ -18,6 +18,7 @@ class AgentContract(BaseModel):
 class EventsFilter(AgentContract):
     """Filtros de perfil recebidos pelo Agente de Eventos."""
 
+    execution_id: Annotated[str, Field(max_length=100)] | None = None
     query: Annotated[str, Field(max_length=500)] | None = None
     regiao: Annotated[str, Field(max_length=100)] | None = None
     categorias: list[Annotated[str, Field(max_length=40)]] = Field(default_factory=list, max_length=10)
@@ -27,6 +28,7 @@ class EventsFilter(AgentContract):
     ambiente: Literal["aberto", "coberto"] | None = None
     preco_maximo: Annotated[Decimal, Field(ge=0, allow_inf_nan=False)] | None = None
     data_desejada: date | None = None
+    exclude_codigos: list[Annotated[str, Field(max_length=80)]] = Field(default_factory=list, max_length=50)
     limite: Annotated[int, Field(ge=1, le=50)] = 10
 
 
@@ -44,6 +46,9 @@ class EventCandidate(BaseModel):
     horarios: str | None = None
     preco_minimo: Annotated[Decimal, Field(ge=0, allow_inf_nan=False)] | None = None
     preco_maximo: Annotated[Decimal, Field(ge=0, allow_inf_nan=False)] | None = None
+    preco_minimo_centavos: int | None = None
+    preco_maximo_centavos: int | None = None
+    custo_base_tipo: Literal["por_pessoa", "grupo"] = "por_pessoa"
     regras_preco: str | None = None
     ambiente: str | None = None
     adequado_criancas: bool | None = None
@@ -60,7 +65,12 @@ class EventCandidate(BaseModel):
 class EventsResponse(AgentContract):
     """Resposta padronizada do Agente de Eventos para o Orquestrador."""
 
-    status: Literal["ok", "no_match", "error"]
+    execution_id: str | None = None
+    agente_origem: Literal["eventos"] = "eventos"
+    agente_destino: str = "orquestrador"
+    tarefa: str = "descobrir_candidatos"
+    situacao: Literal["ok", "revisao_necessaria", "dados_insuficientes", "erro"] = "ok"
+    status: Literal["ok", "no_match", "error"] = "ok"
     total_encontrados: Annotated[int, Field(ge=0)]
     candidatos: list[EventCandidate]
     filtros_aplicados: EventsFilter

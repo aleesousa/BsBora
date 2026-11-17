@@ -153,6 +153,44 @@ async def test_events_agent_com_sessoes_cinema_e_resolucao_de_regiao():
     assert cinema_candidate.sessao_data == DAY
 
 
+@pytest.mark.anyio
+async def test_events_agent_substituicao_com_exclude_codigos():
+    agent = EventsAgent(DEMO_SETTINGS)
+    async with httpx.AsyncClient() as client:
+        # Busca inicial
+        initial = await agent.discover(EventsFilter(limite=5), client)
+        assert initial.status == "ok"
+        assert len(initial.candidatos) > 1
+        first_code = initial.candidatos[0].codigo
+
+        # Pedido de substituição (excluindo o primeiro código)
+        revision = await agent.discover(EventsFilter(exclude_codigos=[first_code], limite=5), client)
+        assert revision.status == "ok"
+        returned_codes = [c.codigo for c in revision.candidatos]
+        assert first_code not in returned_codes
+
+
+@pytest.mark.anyio
+async def test_events_agent_campos_centavos_e_situacao():
+    agent = EventsAgent(DEMO_SETTINGS)
+    async with httpx.AsyncClient() as client:
+        response = await agent.discover(EventsFilter(execution_id="exec-123", limite=2), client)
+
+    assert response.situacao == "ok"
+    assert response.status == "ok"
+    assert response.execution_id == "exec-123"
+    assert response.agente_origem == "eventos"
+    assert response.agente_destino == "orquestrador"
+    assert response.tarefa == "descobrir_candidatos"
+
+    for candidate in response.candidatos:
+        assert candidate.custo_base_tipo == "por_pessoa"
+        if candidate.preco_minimo is not None:
+            assert candidate.preco_minimo_centavos == int(round(candidate.preco_minimo * 100))
+        if candidate.preco_maximo is not None:
+            assert candidate.preco_maximo_centavos == int(round(candidate.preco_maximo * 100))
+
+
 def test_events_agent_api_endpoint():
     app = create_app(DEMO_SETTINGS)
     client = TestClient(app)
