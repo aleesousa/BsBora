@@ -1,0 +1,87 @@
+name: Atualizar Eventos Sympla Diariamente (BSBora)
+
+on:
+  schedule:
+    # Executa todos os dias às 07:41 (horário de Brasília = 10:41 UTC)
+    # Horário escalonado em relação ao workflow de cinemas (07:23) para evitar conflito de push
+    - cron: '41 10 * * *'
+  workflow_dispatch:
+    inputs:
+      paginas:
+        description: 'Número de páginas do catálogo Sympla Brasília a coletar'
+        required: false
+        default: '2'
+        type: string
+
+concurrency:
+  group: atualizar-eventos-sympla
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar-eventos-sympla:
+    name: Coletar Sympla e Sincronizar com Supabase
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Instalar dependências do coletor
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r dados/scraper/requirements.txt pydantic
+
+      - name: Executar coletor Sympla e sincronizar com Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SYMPLA_PAGINAS: ${{ inputs.paginas || '2' }}
+        run: python -m dados.scraper.sympla_eventos --paginas "$SYMPLA_PAGINAS" --salvar-metricas
+
+      - name: Publicar resumo de telemetria no Job Summary
+        if: always()
+        run: |
+          python - << 'EOF'
+          import json, os
+          from pathlib import Path
+
+          metricas_path = Path("dados/scraper/eventos_brasilia_metricas.json")
+          summary_path = os.getenv("GITHUB_STEP_SUMMARY")
+          if metricas_path.is_file() and summary_path:
+              m = json.loads(metricas_path.read_text(encoding="utf-8"))
+              modo = "Fallback Offline (RNF05)" if m.get("usou_fallback") else ", ".join(m.get("estrategias_usadas", []))
+              top_ras = ", ".join(f"{k} ({v})" for k, v in list(m.get("distribuicao_ra", {}).items())[:6])
+              lines = [
+                  "### 🎟️ Relatório de Coleta — Sympla Brasília (BSBora)",
+                  "",
+                  f"- **Executado em:** `{m.get('executado_em')}`",
+                  f"- **Modo / Estratégia:** `{modo}`",
+                  f"- **Eventos válidos:** `{m.get('eventos_validos')}` (duplicatas removidas: `{m.get('duplicatas_removidas')}`, descartados: `{m.get('eventos_descartados')}`)",
+                  f"- **Duração:** `{m.get('duracao_segundos')}s`",
+                  f"- **Principais RAs:** {top_ras or 'N/A'}",
+              ]
+              with open(summary_path, "a", encoding="utf-8") as f:
+                  f.write("\n".join(lines) + "\n")
+          EOF
+
+      - name: Atualizar arquivos CSV, JSON e métricas no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dados/scraper/eventos_brasilia.csv dados/scraper/eventos_brasilia.json dados/scraper/eventos_brasilia_metricas.json
+          if ! git diff --quiet || ! git diff --staged --quiet; then
+            git commit -m "data(scraper): atualizar eventos sympla brasilia [skip ci]"
+            git pull --rebase || true
+            git push || echo "Aviso: Sem permissão para push no repositório; os dados já foram salvos no Supabase com sucesso."
+          else
+            echo "Nenhuma alteração nos arquivos da Sympla."
+          fi
