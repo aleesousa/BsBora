@@ -155,23 +155,16 @@ No fluxo técnico proposto, a interface web consulta a API, o motor de IA recupe
 
 ### Papéis dos agentes (Semanas 4 e 5)
 
-O sistema conta com **5 agentes especializados que reportam para um agente principal**, responsável por gerar a resposta final personalizada ao usuário. Seguindo o roadmap do Challenge, a primeira versão dos agentes é entregue na **Semana 4** (primeiro sistema multiagentes) e a integração de cada agente com suas fontes de dados e APIs é concluída na **Semana 5** (agentes multimodais):
+A [decisão da Semana 4](documentos/semana-4/decisao-multiagentes.md), registrada em 17/11/2026, prevê **quatro agentes**, com implementação e demonstração ainda pendentes:
 
-- **Agente Principal (Orquestrador):** recebe as preferências e restrições do usuário, distribui as demandas para os especialistas, consolida os resultados e formula o roteiro final personalizado e justificado.
-- **Lazer e Eventos:** recupera passeios e eventos do catálogo curado (RAG com `pgvector`), validando categorias (incluindo rotinas para famílias com crianças), horários, preços e regras de visitação.
-- **Mobilidade:** consulta distâncias e rotas para estimar custos e opções de deslocamento (ônibus, carro, aplicativo).
-- **Clima:** consome uma **API de previsão do tempo** para checar as condições climáticas nas datas planejadas e avaliar a viabilidade de passeios abertos ou cobertos.
-- **Financeiro:** valida o cumprimento estrito do teto orçamentário mensal, custos por participante, reserva de imprevistos e saldo restante (regras determinísticas).
-- **Planejador:** aloca os passeios nos dias e turnos livres marcados na agenda mensal, propondo substituições viáveis.
+- **Orquestrador:** interpreta o pedido, distribui as tarefas, organiza datas e horários com apoio de validações por código, solicita revisões e consolida o roteiro.
+- **Eventos:** recupera passeios e eventos do catálogo por RAG, avalia preferências e utiliza a API de clima para considerar as condições de passeios abertos ou cobertos.
+- **Transporte:** compara alternativas de deslocamento e informa custos e duração estimados, com fontes, hipóteses e dados indisponíveis identificados.
+- **Financeiro:** utiliza cálculos determinísticos para avaliar o orçamento, informar total e saldo e indicar ajustes necessários.
 
-> **Estratégia de desenvolvimento (em fases):**
-> 1. **Início — foco no Agente Principal:** o desenvolvimento começa apenas pelo agente principal, com uma **base pequena de passeios (demo) com 30 passeios**, suficiente para acompanhar se ele responde de forma eficiente. A divisão da pesquisa entre os 5 integrantes será definida na Semana 2.
-> 2. **Semana 4 em diante (multiagentes) — um agente por vez:** com o agente principal funcionando, a equipe passa a desenvolver cada agente especialista individualmente (Lazer e Eventos, Mobilidade, Clima, Financeiro, Planejador) e a ampliar a base de dados.
->
-> **Clima — decisão adiada para o início dos multiagentes (Semana 4):** há duas opções a testar na prática, e nenhuma será implementada antes disso.
-> - **Opção 1 (recomendada para testar primeiro) — Lazer + Clima:** o agente de Lazer, com duas ferramentas (busca no catálogo e API de clima), já sugere alternativa coberta quando houver previsão de chuva em passeio ao ar livre, evitando troca excessiva de mensagens com o Orquestrador. Mobilidade fica só com rotas e custos de deslocamento.
-> - **Opção 2 (contingência) — Mobilidade + Clima:** o agente de Mobilidade agrupa rotas e previsão do tempo, apenas sinalizando o risco de chuva; o Orquestrador pede outro passeio ao Lazer, que fica só com a busca vetorial. Adotar se a Opção 1 ficar pesada ou lenta.
-> - Em ambas, o ideal é manter no máximo 1 ou 2 ferramentas por agente.
+**Clima será uma ferramenta de Eventos**, sem agente exclusivo. A organização da agenda ficará com o Orquestrador. Essa decisão substitui o planejamento anterior de cinco especialistas mais um agente principal.
+
+A construção começará pela colaboração entre Orquestrador e Eventos, reaproveitando o backend existente; depois serão integrados Transporte, Financeiro, revisão por orçamento e API de clima. O [cronograma](documentos/semana-4/cronograma.md) prevê trabalho na terça (17/11) e quinta (19/11), das 8h às 12h e das 14h às 18h, e na sexta (20/11), das 14h às 18h: **20 horas por integrante**. A Semana 5 mantém o foco na evolução das integrações e da multimodalidade.
 
 Somas, limites financeiros e validações de datas devem ser implementados com **regras determinísticas e testes**. A IA apoia a recuperação, a interpretação e a explicação das opções.
 
@@ -210,7 +203,7 @@ O cronograma segue o roadmap oficial do Challenge 2, com **7 semanas**. Cada sem
 | 1 | Problema, stakeholders, riscos e métricas | Definições do projeto | [Documentos da Semana 1](documentos/semana-1/README.md) e wireframes. |
 | 2 | Base de conhecimento e recuperação | Primeiro mecanismo RAG | [Catálogo, planilha e integração](documentos/semana-2/README.md), recuperação com pgvector e telas básicas. |
 | 3 | Comparação LLM x RAG | Respostas baseadas em evidências | Mesmo conjunto de perguntas para o LLM com e sem RAG. |
-| 4 | Sistema multiagentes | Primeiro sistema multiagentes | Primeira versão dos 5 agentes especializados (lazer/eventos, mobilidade, clima, financeiro, planejador) reportando ao agente principal orquestrador, com regras de negócio determinísticas. |
+| 4 | Sistema multiagentes | Primeiro sistema multiagentes | Primeira versão dos quatro agentes (Orquestrador, Eventos, Transporte e Financeiro), clima como ferramenta de Eventos e regras de negócio determinísticas. [Decisão e cronograma](documentos/semana-4/README.md). |
 | 5 | Multimodalidade | Agentes multimodais | Cada agente passa a combinar diferentes fontes de dados por APIs (catálogo, mapas e rotas, previsão do clima). |
 | 6 | Integração completa | Aplicação funcional | Telas, API e IA no fluxo completo do sistema web. |
 | 7 | Testes e refinamento | Relatório final + apresentação | Testes de usabilidade, avaliação das métricas e apresentação. |
@@ -252,6 +245,7 @@ Essas evoluções dependem de tempo, disponibilidade de dados e consentimento qu
 - [Semana 1 — Definições do projeto](documentos/semana-1/README.md): problema, requisitos, stakeholders, riscos e métricas.
 - [Semana 2 — Catálogo e primeiro RAG](documentos/semana-2/README.md): divisão do trabalho e campos compartilhados pela planilha e pelo frontend.
 - [Semana 3 — Comparação LLM sem RAG × LLM com RAG](documentos/semana-3/README.md): planejamento de terça, quinta e sexta, avaliação e pacote de evidências.
+- [Semana 4 — Primeiro sistema multiagentes](documentos/semana-4/README.md): decisão dos quatro agentes, diagrama, fluxo de colaboração e cronograma de 17, 19 e 20/11/2026.
 - [Decisão técnica — Recuperação semântica local](documentos/semana-2/decisao-rag-semantico-local.md) ([PDF](documentos/semana-2/decisao-rag-semantico-local.pdf)): modelo de embeddings candidato, arquitetura, alternativas e critérios de validação do primeiro RAG.
 - [Banco inicial — Supabase](supabase/README.md): aplicação da estrutura SQL, importação do catálogo e consulta dos passeios publicados.
 - [Assistente local — FastAPI e Ollama](backend/README.md): configuração, conversa, roteiro, testes e limites da primeira integração com LLM.

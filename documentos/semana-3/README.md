@@ -1,5 +1,13 @@
 # Semana 3 — Comparação LLM sem RAG × LLM com RAG
 
+## Relatório consolidado da entrega
+
+A [pasta Entrega](Entrega/README.md) reúne o [PDF da Semana 3](Entrega/BsBora_Semana_3.pdf),
+a [versão textual revisada](Entrega/entregavel-semana-3.md) e as métricas recalculadas.
+O relatório segue o modelo da Semana 2, abrange seis baterias completas e todas
+as doze execuções distintas, e registra a escolha de E6 com os limites observados.
+Os materiais e resultados históricos abaixo foram preservados.
+
 [← README do projeto](../../README.md) · [Comparativo geral dos experimentos e métricas](comparativo_geral_experimentos_metricas.md) · [Protocolo, Métricas e Gabarito Oficial](protocolo_avaliacao_e_gabarito.md) · [Guia de Execução](guia_execucao_experimentos.md) · [Relatório do Piloto de Terça](relatorio_piloto_terca.md) · [Métricas Calculadas do Piloto (CSV)](metricas_calculadas_piloto.csv)
 
 **Dias de trabalho:** terça-feira, 10/11/2026; quinta-feira, 12/11/2026; sexta-feira, 13/11/2026.

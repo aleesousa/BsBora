@@ -1,7 +1,7 @@
 import { upcomingSession } from './cinema.mjs';
 
 export const CATEGORIES = { natureza: 'Natureza', cultura: 'Cultura', gastronomia: 'Gastronomia', esporte: 'Esporte', entretenimento: 'Entretenimento', outros: 'Outros' };
-export const REGIONS = ['Plano Piloto', 'Águas Claras', 'Arniqueira', 'Brazlândia', 'Candangolândia', 'Ceilândia', 'Cruzeiro', 'Fercal', 'Gama', 'Guará', 'Itapoã', 'Jardim Botânico', 'Lago Norte', 'Lago Sul', 'Núcleo Bandeirante', 'Paranoá', 'Park Way', 'Planaltina', 'Recanto das Emas', 'Riacho Fundo', 'Riacho Fundo II', 'Samambaia', 'Santa Maria', 'São Sebastião', 'SCIA/Estrutural', 'SIA', 'Sobradinho', 'Sobradinho II', 'Sol Nascente/Pôr do Sol', 'Sudoeste/Octogonal', 'Taguatinga', 'Varjão', 'Vicente Pires', 'Arapoanga', 'Água Quente'];
+export const REGIONS = ['Plano Piloto', 'Águas Claras', 'Arniqueira', 'Brazlândia', 'Candangolândia', 'Ceilândia', 'Cruzeiro', 'Fercal', 'Gama', 'Guará', 'Itapoã', 'Jardim Botânico', 'Lago Norte', 'Lago Sul', 'Núcleo Bandeirante', 'Paranoá', 'Park Way', 'Planaltina', 'Recanto das Emas', 'Riacho Fundo', 'Riacho Fundo II', 'Samambaia', 'Santa Maria', 'São Sebastião', 'SCIA/Estrutural', 'SIA', 'Sobradinho', 'Sobradinho II', 'Sol Nascente/Pôr do Sol', 'Sudoeste/Octogonal', 'Taguatinga', 'Varjão', 'Vicente Pires', 'Arapoanga', 'Água Quente', '26 de Setembro', 'Ponte Alta'];
 export const DEFAULT_PROFILE = { name: '', origin: 'Plano Piloto', participants: 2, budget: 35000, reserve: 3000, transport: 'onibus', interests: ['natureza', 'cultura'], children: false };
 export const TRANSPORTS = { onibus: 'Ônibus', carro: 'Carro', aplicativo: 'Aplicativo' };
 export const money = cents => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100);
@@ -12,26 +12,64 @@ export function demoDistance(trip, origin) {
   const base = { 'WEB-001': 6, 'WEB-002': 9, 'WEB-003': 14, 'WEB-004': 18, 'WEB-005': 22, 'WEB-006': 12 }[trip.codigo] ?? 10;
   return base + (origin === trip.regiao_administrativa ? 0 : origin === 'Plano Piloto' ? 3 : 12);
 }
+// Feriados móveis mapeados de 2026 e 2027 no DF (Paixão de Cristo e Corpus Christi)
+export const MOBILE_HOLIDAYS_MAP = {
+  '2026-04-03': 'Paixão de Cristo',
+  '2026-06-04': 'Corpus Christi',
+  '2027-03-26': 'Paixão de Cristo',
+  '2027-05-27': 'Corpus Christi',
+};
+
+// Cálculo do Domingo de Páscoa e feriados móveis derivados (algoritmo Butcher/Meeus)
+export function getMobileHolidaysForYear(year) {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  const easter = new Date(year, month - 1, day, 12, 0, 0);
+
+  const paixao = new Date(easter.getTime() - 2 * 24 * 60 * 60 * 1000);
+  const corpus = new Date(easter.getTime() + 60 * 24 * 60 * 60 * 1000);
+
+  const fmt = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  return {
+    [fmt(paixao)]: 'Paixão de Cristo',
+    [fmt(corpus)]: 'Corpus Christi',
+  };
+}
+
+export const FIXED_HOLIDAYS = [
+  [1, 1, 'Confraternização Universal'],
+  [4, 21, 'Tiradentes e Aniversário de Brasília'],
+  [5, 1, 'Dia Mundial do Trabalho'],
+  [9, 7, 'Independência do Brasil'],
+  [10, 12, 'Nossa Senhora Aparecida'],
+  [11, 2, 'Finados'],
+  [11, 15, 'Proclamação da República'],
+  [11, 20, 'Dia da Consciência Negra'],
+  [11, 30, 'Dia do Evangélico (DF)'],
+  [12, 25, 'Natal']
+];
+
 export function isSundayOrHoliday(dateStr) {
   if (!dateStr || typeof dateStr !== 'string') return false;
   const d = new Date(`${dateStr}T12:00:00`);
   if (Number.isNaN(d.valueOf())) return false;
   if (d.getDay() === 0) return true; // Domingo
+
+  // Feriados móveis conhecidos (2026, 2027) ou calculados dinamicamente
+  if (MOBILE_HOLIDAYS_MAP[dateStr]) return true;
+  const year = d.getFullYear();
+  const mobileYear = getMobileHolidaysForYear(year);
+  if (mobileYear[dateStr]) return true;
+
+  // Feriados fixos anuais
   const m = d.getMonth() + 1;
   const day = d.getDate();
-  const fixedHolidays = [
-    [1, 1],   // Confraternização Universal
-    [4, 21],  // Tiradentes e Aniversário de Brasília
-    [5, 1],   // Dia do Trabalho
-    [9, 7],   // Independência do Brasil
-    [10, 12], // Nossa Senhora Aparecida
-    [11, 2],  // Finados
-    [11, 15], // Proclamação da República
-    [11, 20], // Dia da Consciência Negra
-    [11, 30], // Dia do Evangélico (DF)
-    [12, 25]  // Natal
-  ];
-  return fixedHolidays.some(([hm, hd]) => hm === m && hd === day);
+  return FIXED_HOLIDAYS.some(([hm, hd]) => hm === m && hd === day);
 }
 
 export function estimateTrip(trip, profile, date = null) {
