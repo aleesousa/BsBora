@@ -1,0 +1,126 @@
+"""Testes unitários para o módulo de Lojas e Funcionamento Comercial (StoresTool)."""
+
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from fastapi.testclient import TestClient
+
+from backend.agents.contracts import StoreCheckRequest, StoreCheckResponse
+from backend.agents.stores import (
+    StoresTool,
+    consultar_lojas_comercio,
+    gerar_links_google_maps,
+    normalize_text,
+    verificar_funcionamento,
+)
+from backend.main import create_app
+
+TZ = ZoneInfo("America/Sao_Paulo")
+
+
+def test_normalize_text():
+    assert normalize_text("Feira da Torre de TV") == "feira da torre de tv"
+    assert normalize_text("Brasília — Águas Claras") == "brasilia - aguas claras"
+    assert normalize_text(None) == ""
+
+
+def test_verificar_funcionamento_24h():
+    res = verificar_funcionamento("Aberto 24h todos os dias")
+    assert res["status"] == "aberto"
+    assert res["aberto_agora"] is True
+    assert "24 horas" in res["mensagem"]
+
+
+def test_verificar_funcionamento_agendamento():
+    res = verificar_funcionamento("Sábados e domingos, 9h às 17h (mediante agendamento)")
+    assert res["status"] == "agendamento"
+    assert res["aberto_agora"] is None
+    assert "agendamento" in res["mensagem"].lower()
+
+
+def test_verificar_funcionamento_aberto():
+    # Terça-feira, 17/11/2026 às 14:30
+    dt = datetime(2026, 11, 17, 14, 30, tzinfo=TZ)
+    res = verificar_funcionamento("Terça a domingo, 09:00 às 18:45", data_hora=dt)
+    assert res["status"] == "aberto"
+    assert res["aberto_agora"] is True
+    assert "18:45" in res["mensagem"]
+
+
+def test_verificar_funcionamento_fechado_fora_do_horario():
+    # Terça-feira, 17/11/2026 às 21:00 (após o fechamento das 18:45)
+    dt = datetime(2026, 11, 17, 21, 0, tzinfo=TZ)
+    res = verificar_funcionamento("Terça a domingo, 09:00 às 18:45", data_hora=dt)
+    assert res["status"] == "fechado"
+    assert res["aberto_agora"] is False
+    assert "18:45" in res["mensagem"]
+
+
+def test_verificar_funcionamento_fechado_dia_da_semana():
+    # Segunda-feira, 16/11/2026 às 10:00 (Feira do Guará funciona quarta a domingo)
+    dt = datetime(2026, 11, 16, 10, 0, tzinfo=TZ)
+    res = verificar_funcionamento("Quarta a domingo, 08:00 às 18:00", data_hora=dt)
+    assert res["status"] == "fechado"
+    assert res["aberto_agora"] is False
+    assert "segunda" in res["mensagem"].lower()
+
+
+def test_gerar_links_google_maps():
+    links = gerar_links_google_maps("Torre de TV", regiao_administrativa="Plano Piloto")
+    assert "maps.google.com" in links["maps_local"] or "google.com/maps" in links["maps_local"]
+    assert "Torre%20de%20TV" in links["maps_local"]
+    assert "Plano%20Piloto" in links["maps_local"]
+    assert "lojas" in links["maps_lojas_entorno"].lower()
+    assert "destination=" in links["maps_como_chegar"]
+
+
+def test_consultar_local_no_catalogo():
+    # Feira da Torre de TV está presente no catálogo
+    resp = consultar_lojas_comercio("Torre de TV de Brasília")
+    assert isinstance(resp, StoreCheckResponse)
+    assert resp.no_catalogo is True
+    assert "Torre de TV" in (resp.nome_local or "")
+    assert resp.regiao_administrativa == "Plano Piloto"
+    assert "maps.google.com" in resp.maps_local or "google.com/maps" in resp.maps_local
+    assert "Ações Rápidas no Google Maps" in resp.resposta_formatada_chat
+
+
+def test_consultar_local_fora_do_catalogo():
+    # Sobradinho não é um ponto individual cadastrado como atração com horário
+    resp = consultar_lojas_comercio("Sobradinho")
+    assert isinstance(resp, StoreCheckResponse)
+    assert resp.no_catalogo is False
+    assert resp.status == "desconhecido"
+    assert resp.aberto_agora is None
+    assert "google.com/maps" in resp.maps_lojas_entorno
+    assert "Sobradinho" in resp.maps_lojas_entorno
+    assert "não consta no catálogo interno" in resp.resposta_formatada_chat
+
+
+def test_stores_tool_wrapper():
+    tool = StoresTool()
+    resp = tool.check("Feira do Guará")
+    assert resp.no_catalogo is True
+    assert resp.nome_local is not None
+
+
+def test_endpoint_api_stores_check():
+    app = create_app()
+    client = TestClient(app)
+
+    # Consulta de atração existente
+    req_payload = {"termo": "Feira da Torre de TV"}
+    res = client.post("/api/agents/stores/check", json=req_payload)
+    assert res.status_code == 200
+    data = res.json()
+    assert data["termo_buscado"] == "Feira da Torre de TV"
+    assert data["no_catalogo"] is True
+    assert "maps_local" in data
+    assert "maps_lojas_entorno" in data
+
+    # Consulta de termo genérico fora do catálogo
+    req_payload_fora = {"termo": "Padaria em Samambaia Norte"}
+    res_fora = client.post("/api/agents/stores/check", json=req_payload_fora)
+    assert res_fora.status_code == 200
+    data_fora = res_fora.json()
+    assert data_fora["no_catalogo"] is False
+    assert "Samambaia" in data_fora["maps_lojas_entorno"]

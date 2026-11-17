@@ -19,6 +19,7 @@ from .index_catalog import IndexingError, write_headers
 from .agents import (
     EventsAgent, EventsFilter, EventsResponse,
     FinancialAgent, FinancialRequest, FinancialResponse,
+    StoreCheckRequest, StoreCheckResponse, consultar_lojas_comercio,
 )
 from .agents.planner.router import router as planner_router
 
@@ -102,6 +103,14 @@ def create_app(settings: Settings | None = None, transport=None):
     @app.post("/api/agents/financial/evaluate", response_model=FinancialResponse)
     def evaluate_finances(body: FinancialRequest):
         return FinancialAgent().evaluate(body)
+
+    @app.post("/api/agents/stores/check", response_model=StoreCheckResponse)
+    def check_stores(body: StoreCheckRequest):
+        return consultar_lojas_comercio(
+            termo=body.termo,
+            regiao_administrativa=body.regiao_administrativa,
+            data_hora=body.data_hora,
+        )
 
     # Agente Planejador: POST /api/agents/planner/planejar e /detalhar.
     # Reaproveita as configurações e o httpx.AsyncClient desta API.

@@ -1,6 +1,66 @@
-# 🎬 Coletor de Sessões de Cinema (Ingresso.com & Cine Drive-in Oficial) — BSBora
+# 🎬 Coletores de Dados Culturais e Entretenimento — BSBora
 
 [← Voltar ao README principal do projeto](../../README.md) · [Catálogo de Dados](../esquema-catalogo.md)
+
+Este diretório centraliza os módulos de engenharia de dados e web scraping do **BSBora**, automatizando a ingestão contínua de programação cultural, cinema e eventos no Distrito Federal:
+
+1. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
+2. **`sympla_eventos.py`**: Coletor sênior de eventos culturais, shows, espetáculos teatrais, gastronomia e feiras em Brasília via **Sympla (sympla.com.br/eventos/brasilia-df)** com parsing multi-camada e georreferenciamento para as 37 RAs.
+
+---
+
+## 🎟️ Coletor Sênior de Eventos de Brasília (Sympla)
+
+### 1. Visão Geral e Arquitetura
+
+O módulo [`sympla_eventos.py`](sympla_eventos.py) extrai a programação pública de eventos em Brasília disponibilizada na vitrine da Sympla.
+
+> **💡 Por que Scraper em vez da API Oficial da Sympla?**
+> A API oficial da Sympla (`api.sympla.com.br`) é estritamente voltada a **produtores e organizadores de eventos**, exigindo autenticação por token de produtor e retornando exclusivamente os eventos e ingressos sob gestão daquela conta. Ela **não disponibiliza busca pública de catálogo de terceiros por cidade**. Por essa razão técnica e arquitetural, a extração ética do catálogo público web é a abordagem padrão e necessária para agregadores de turismo e lazer.
+
+### 2. Destaques de Engenharia Sênior
+
+* **Extração Multi-Camada (Defense in Depth):**
+  1. *Camada 1 (Principal):* Decodifica os payloads JSON de Server Components do **Next.js App Router** (`self.__next_f.push`) utilizando um analisador de colchetes balanceados ciente de strings e escapes JSON.
+  2. *Camada 2 (Fallback):* Inspeciona tags `<script id="__NEXT_DATA__">` convencionais.
+  3. *Camada 3 (Semântica):* Extrai metadados estruturados Schema.org (`application/ld+json`, `@type: Event`).
+* **Resiliência e Polite Scraping (RNF05):**
+  - Cliente HTTP com pooling de conexões (`httpx`), retry com backoff exponencial + jitter, e respeito a cabeçalhos `Retry-After` (HTTP 429/503).
+  - Delays polidos entre páginas com variação randômica (jitter).
+  - Snapshot de contingência embutido (`_FALLBACK_SYMPLA_EVENTS`) garantindo **zero falhas em pipelines CI/CD, sandboxes e ambientes offline**.
+* **Georreferenciamento para as 37 RAs Oficiais do DF:**
+  - Validação estrita por **bounding box geográfico do DF** (`-16.12 <= lat <= -15.42`, `-48.35 <= lon <= -47.22`).
+  - Mapeamento de sub-bairros e setores (ex.: *Asa Sul*, *SAAN*, *Setor Comercial Sul*, *SOF Norte* -> **Plano Piloto**; *Guará II* -> **Guará**; *Pistão Sul* -> **Taguatinga**).
+  - Busca regex com fronteira de palavra (`\b`) ordenando termos mais longos primeiro (evita falsos positivos como 'SIA' dentro de 'Fantasia' ou 'Sobradinho' ao casar 'Sobradinho II').
+  - Resolução espacial euclidiana contra os centroides geográficos oficiais do CODEPLAN/IPEDF para as 37 RAs quando há GPS válido.
+* **Integridade e Deduplicação:**
+  - Deduplicação determinística por ID do evento.
+  - Geração de fingerprint de integridade (`hash_conteudo`, SHA-256 de 16 caracteres) para detecção de alterações (CDC) e upserts idempotentes.
+  - Classificação priorizada de categorias (*Teatro e Comédia*, *Gastronomia*, *Cultura e Feiras*, *Esporte e Bem-Estar*, *Cursos e Palestras*, *Música e Vida Noturna*).
+* **Carga Atômica e Observabilidade:**
+  - Gravação atômica (`.tmp` + `os.replace`), prevenindo corrupção de arquivos em encerramentos abruptos.
+  - Exportação em **CSV (`utf-8-sig`)** (compatível nativamente com Excel e Planilhas sem corromper acentuação) e **JSON estruturado** para o agente RAG do BSBora.
+  - Telemetria de execução (`eventos_brasilia_metricas.json`) com contagem de válidos, duplicatas, tempo de resposta e distribuição por RA e categoria.
+
+### 3. Como Executar
+
+```bash
+# Execução padrão (2 páginas, sem supabase):
+python -m dados.scraper.sympla_eventos
+
+# Execução avançada com telemetria e mais páginas:
+python -m dados.scraper.sympla_eventos --paginas 3 --salvar-metricas --verbose
+```
+
+### 4. Estrutura dos Arquivos Gerados
+
+* `eventos_brasilia.csv`: Planilha em formato UTF-8 com BOM (`utf-8-sig`) com colunas padronizadas (`id_evento`, `fonte`, `nome_evento`, `categoria`, `data_inicio`, `hora_inicio`, `local_nome`, `endereco`, `bairro`, `regiao_administrativa`, `latitude`, `longitude`, `organizador`, `gratuito`, `preco_minimo`, `url_evento`, `hash_conteudo`, `coletado_em`).
+* `eventos_brasilia.json`: Array JSON de objetos completos para RAG e consultas semânticas.
+* `eventos_brasilia_metricas.json`: Relatório de observabilidade com latência, estratégias ativadas e qualidade dos dados.
+
+---
+
+## 🎬 Coletor de Sessões de Cinema (Ingresso.com & Cine Drive-in Oficial)
 
 Este módulo automatiza a coleta da **programação dos cinemas de Brasília** a partir de duas fontes complementares:
 1. **Ingresso.com**: Catálogo das redes multiplex comerciais situadas em shoppings do DF (Cinemark, Kinoplex, UCI, etc.).
@@ -18,13 +78,13 @@ Ele foi desenvolvido para alimentar o catálogo de lazer e eventos do **BSBora**
 
 ## 👥 Para os Membros da Equipe
 
-- **Eduarda (Ciência de Dados / Curadoria):** Pode abrir o arquivo `sessoes_brasilia.csv` diretamente no Excel ou Google Planilhas. O arquivo foi salvo em `utf-8-sig` para abrir sem problemas de acentuação no português.
-- **Alexandre (Engenharia de Dados) / Larissa (Arquitetura):** A estrutura em `sessoes_brasilia.json` ou a tabela Supabase `sessoes_cinema` podem ser consumidas diretamente pelo pipeline ou pelo mecanismo RAG do backend.
-- **Breno / Isabela (Operação / MLOps):** O script é idempotente (pode rodar todo dia sem duplicar) e funciona em qualquer sistema operacional sem exigir chaves pagas.
+- **Eduarda (Ciência de Dados / Curadoria):** Pode abrir os arquivos `sessoes_brasilia.csv` e `eventos_brasilia.csv` diretamente no Excel ou Google Planilhas. Os arquivos são salvos em `utf-8-sig` para abrir sem problemas de acentuação no português.
+- **Alexandre (Engenharia de Dados) / Larissa (Arquitetura):** A estrutura em `sessoes_brasilia.json`, `eventos_brasilia.json` ou as tabelas Supabase (`sessoes_cinema` / `eventos_sympla`) podem ser consumidas diretamente pelo pipeline ou pelo mecanismo RAG do backend.
+- **Breno / Isabela (Operação / MLOps):** Os scripts são idempotentes (podem rodar todo dia sem duplicar) e funcionam em qualquer sistema operacional sem exigir chaves pagas.
 
 ---
 
-## 📋 Dados Coletados
+## 📋 Dados Coletados (Cinemas)
 
 > **🎬 Suporte ao Cine Drive-in de Brasília (Fonte Oficial: cinedrivein.com):** Como o Cine Drive-in de Brasília opera com bilheteria própria e não comercializa ingressos via Ingresso.com, o coletor consome diretamente o backend oficial do site do cinema (`cinedrivein.com` via API pública do Firestore `cinedrivein-admin`). A rotina extrai os filmes reais em cartaz, sinopses, classificação indicativa, horários e a tabela oficial de ingressos (Segunda/Terça: Meia R$ 22,00 / Inteira R$ 44,00; Quarta a Domingo: Meia R$ 24,00 / Inteira R$ 48,00), além de detalhar a transmissão de áudio em FM 88.7 MHz e o direcionamento de compra online para a Velox Tickets. Em situações offline ou sem conexão, o coletor utiliza um fallback estruturado fiel da programação oficial.
 
@@ -139,29 +199,32 @@ O script gera automaticamente na pasta `dados/scraper/`:
 
 ## 🗄️ Sincronização Opcional com o Supabase
 
-Se a equipe quiser persistir as sessões diretamente no banco de dados na nuvem:
+Se a equipe quiser persistir sessões de cinema e eventos da Sympla diretamente no banco de dados na nuvem:
 
-1. Acesse o **SQL Editor** do projeto Supabase e execute a migration:
+1. Acesse o **SQL Editor** do projeto Supabase e execute as migrations correspondentes:
    ```
    supabase/migrations/20261104000100_criar_sessoes_cinema.sql
+   supabase/migrations/20261117000100_criar_eventos_sympla.sql
    ```
 2. Adicione a chave de serviço no arquivo `backend/.env` (atenção: usar a chave `service_role`, que tem permissão de escrita):
    ```env
    SUPABASE_URL=https://seu-projeto.supabase.co
    SUPABASE_SERVICE_KEY=eyJhbGciOi...
    ```
-3. Ao rodar `python -m dados.scraper.ingresso_cinemas`, o robô detectará as variáveis e fará o envio em lotes automaticamente com suporte a *upsert* (não duplica dados se rodar várias vezes no mesmo dia).
+3. Ao rodar `python -m dados.scraper.ingresso_cinemas` ou `python -m dados.scraper.sympla_eventos`, os coletores detectarão as variáveis e farão o envio em lotes automaticamente com suporte a *upsert* idempotente (não duplicam registros se rodarem várias vezes no mesmo dia).
 
 ---
 
 ## ⏰ Agendamento Automático Diário
 
-Para manter a programação de cinemas sempre atualizada:
+Para manter cinemas, Cine Drive-in e eventos da Sympla sempre atualizados:
 
 ### 1. GitHub Actions (Recomendado — 100% em Nuvem)
-O projeto conta com o workflow [`.github/workflows/atualizar_cinemas.yml`](../../.github/workflows/atualizar_cinemas.yml) que roda **todos os dias às 07:23 (horário de Brasília)** nos servidores do GitHub, sem depender de computador local ligado.
+O projeto conta com dois workflows independentes que rodam automaticamente nos servidores do GitHub, sem depender de computador local ligado:
+* **Cinemas + Cine Drive-in:** [`.github/workflows/atualizar_cinemas.yml`](../../.github/workflows/atualizar_cinemas.yml) — executa **todos os dias às 07:23 (horário de Brasília)**.
+* **Eventos Sympla:** [`.github/workflows/atualizar_eventos_sympla.yml`](../../.github/workflows/atualizar_eventos_sympla.yml) — executa **todos os dias às 07:41 (horário de Brasília)** (escalonado para evitar conflito de push), com resumo de telemetria no *Job Summary* e suporte a escolha do número de páginas no disparo manual.
 * **Segredos necessários:** Cadastre no repositório GitHub (**Settings** → **Secrets and variables** → **Actions**) as chaves `SUPABASE_URL` e `SUPABASE_SERVICE_KEY`.
-* **Disparo manual:** Pode ser acionado a qualquer momento pela aba **Actions** → **Atualizar Cinemas Diariamente** → **Run workflow**.
+* **Disparo manual:** Pode ser acionado a qualquer momento pela aba **Actions** → selecione o workflow desejado → **Run workflow**.
 
 ### 2. Linux / macOS (Cron Local)
 Adicione ao `crontab -e` caso queira rodar localmente na máquina:
