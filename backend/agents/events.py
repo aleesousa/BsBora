@@ -20,6 +20,7 @@ from ..config import Settings
 from ..contracts import CinemaTour, SearchRequest, Tour
 from ..retrieval import search
 from .contracts import EventCandidate, EventsFilter, EventsResponse
+from .weather import get_weather_forecast
 
 # Mapeamento de cinemas do DF para suas respectivas Regiões Administrativas (RAs)
 CINEMA_REGIONS: dict[str, list[str]] = {
@@ -183,7 +184,19 @@ class EventsAgent:
         # 4. Aplicação de filtros determinísticos
         filtered = self._apply_filters(candidates, filters, warnings)
 
-        # 5. Ordenação e limitação
+        # 5. Consulta da ferramenta de Clima (Open-Meteo) para a RA e data do passeio
+        weather_info = None
+        if filters.data_desejada and filters.checar_clima:
+            weather_info = await get_weather_forecast(filters.regiao, filters.data_desejada, client)
+            if weather_info.aviso:
+                warnings.append(weather_info.aviso)
+            if weather_info.chove and not filters.ambiente:
+                # Se há previsão de chuva e o usuário não exigiu ar livre, prioriza locais cobertos
+                filtered.sort(
+                    key=lambda c: 0 if c.ambiente == "coberto" or c.tipo == "cinema" else 1
+                )
+
+        # 6. Ordenação e limitação
         # Prioriza passeios com preços confirmados e boa aderência
         filtered = filtered[: filters.limite]
 
@@ -198,6 +211,7 @@ class EventsAgent:
             status=status,
             total_encontrados=len(filtered),
             candidatos=filtered,
+            previsao_clima=weather_info,
             filtros_aplicados=filters,
             mensagens_aviso=warnings,
         )

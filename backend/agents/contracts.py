@@ -75,8 +75,28 @@ class EventsFilter(AgentContract):
     ambiente: Literal["aberto", "coberto"] | None = None
     preco_maximo: Annotated[Decimal, Field(ge=0, allow_inf_nan=False)] | None = None
     data_desejada: date | None = None
+    checar_clima: bool = True
     exclude_codigos: list[Annotated[str, Field(max_length=80)]] = Field(default_factory=list, max_length=50)
     limite: Annotated[int, Field(ge=1, le=50)] = 10
+
+
+class WeatherForecast(BaseModel):
+    """Contrato de previsão do tempo retornado pela ferramenta de clima."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    regiao: str
+    data: date
+    status: Literal["disponivel", "indisponivel", "fora_da_cobertura"]
+    temperatura_maxima: float | None = None
+    temperatura_minima: float | None = None
+    probabilidade_chuva: int | None = Field(default=None, ge=0, le=100)
+    precipitacao_mm: float | None = None
+    codigo_clima: int | None = None
+    descricao_clima: str | None = None
+    chove: bool = False
+    recomendacao_ambiente: Literal["aberto", "coberto", "indiferente"] = "indiferente"
+    aviso: str | None = None
 
 
 class EventCandidate(BaseModel):
@@ -120,5 +140,6 @@ class EventsResponse(AgentContract):
     status: Literal["ok", "no_match", "error"] = "ok"
     total_encontrados: Annotated[int, Field(ge=0)]
     candidatos: list[EventCandidate]
+    previsao_clima: WeatherForecast | None = None
     filtros_aplicados: EventsFilter
     mensagens_aviso: list[str] = Field(default_factory=list)
