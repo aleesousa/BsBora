@@ -66,11 +66,9 @@ As mensagens entre agentes devem usar JSON validado, com identificação da exec
 
 ## Clima, estimativas e informação ausente
 
-A API de clima fornece dados; o agente de Eventos interpreta sua relevância para os candidatos. Registrar localização, data/período da previsão, fonte e momento da consulta. Não usar condições atuais como previsão para outra data.
-
-Se a consulta falhar ou a data estiver fora da cobertura, informar previsão indisponível e manter a incerteza na recomendação. Dados simulados devem estar identificados na execução e na documentação.
-
-Custos e tempos de transporte devem indicar fontes ou hipóteses de simulação. Sem dados suficientes, informar estimativa indisponível. Não declarar custo completo validado quando faltar transporte ou outro custo necessário. Preços e cálculos não devem ser inventados pelo modelo.
+Ainda a decidir a partir de testes
+Primeira opção: API - se funcionar bem não há a necessidade do agente, 
+Segunda opção: Agente para clima
 
 ## Demonstração proposta
 
