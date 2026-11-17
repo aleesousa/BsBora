@@ -7,6 +7,11 @@ import httpx
 import pytest
 
 from backend.agents import CINEMA_REGIONS, EventCandidate, EventsAgent, EventsFilter, EventsResponse, get_cinema_regions
+from backend.agents.weather import (
+    RA_COORDINATES,
+    get_ra_coordinates,
+    get_weather_forecast,
+)
 from backend.config import Settings
 from backend.contracts import today_local
 from backend.main import create_app
@@ -222,3 +227,114 @@ def test_events_agent_json_serialization_para_orquestrador():
     json_str = json.dumps(dumped)
     assert "candidatos" in json_str
     assert "status" in json_str
+
+
+def test_ra_coordinates_mapping():
+    assert len(RA_COORDINATES) == 35
+    # RAs periféricas e centrais possuem coordenadas distintas
+    ceilandia = get_ra_coordinates("Ceilândia")
+    gama = get_ra_coordinates("Gama")
+    plano = get_ra_coordinates("Plano Piloto")
+    assert ceilandia != gama
+    assert ceilandia != plano
+    # RA desconhecida cai no fallback de Brasília Centro
+    assert get_ra_coordinates("RA Inexistente") == plano
+
+
+@pytest.mark.anyio
+async def test_weather_forecast_mock_chuva():
+    mock_data = {
+        "daily": {
+            "time": [DAY.isoformat()],
+            "weather_code": [81],  # Pancadas de chuva moderadas
+            "temperature_2m_max": [25.0],
+            "temperature_2m_min": [18.0],
+            "precipitation_probability_max": [85],
+            "precipitation_sum": [12.5],
+        }
+    }
+
+    def handler(request: httpx.Request):
+        return httpx.Response(200, json=mock_data)
+
+    transport = httpx.MockTransport(handler)
+    async with httpx.AsyncClient(transport=transport) as client:
+        forecast = await get_weather_forecast("Taguatinga", DAY, client)
+
+    assert forecast.status == "disponivel"
+    assert forecast.chove is True
+    assert forecast.recomendacao_ambiente == "coberto"
+    assert forecast.probabilidade_chuva == 85
+    assert "Atenção ao clima" in (forecast.aviso or "")
+
+
+@pytest.mark.anyio
+async def test_weather_forecast_mock_ceu_limpo():
+    mock_data = {
+        "daily": {
+            "time": [DAY.isoformat()],
+            "weather_code": [0],  # Céu limpo
+            "temperature_2m_max": [28.0],
+            "temperature_2m_min": [17.0],
+            "precipitation_probability_max": [10],
+            "precipitation_sum": [0.0],
+        }
+    }
+
+    def handler(request: httpx.Request):
+        return httpx.Response(200, json=mock_data)
+
+    transport = httpx.MockTransport(handler)
+    async with httpx.AsyncClient(transport=transport) as client:
+        forecast = await get_weather_forecast("Plano Piloto", DAY, client)
+
+    assert forecast.status == "disponivel"
+    assert forecast.chove is False
+    assert forecast.recomendacao_ambiente == "aberto"
+    assert forecast.aviso is None
+
+
+@pytest.mark.anyio
+async def test_weather_forecast_offline_resiliencia_rnf05():
+    def handler(request: httpx.Request):
+        return httpx.Response(500)
+
+    transport = httpx.MockTransport(handler)
+    async with httpx.AsyncClient(transport=transport) as client:
+        forecast = await get_weather_forecast("Guará", DAY, client)
+
+    assert forecast.status == "indisponivel"
+    assert "indisponível" in (forecast.aviso or "").lower()
+
+
+@pytest.mark.anyio
+async def test_events_agent_integra_clima_e_alerta_chuva():
+    mock_weather = {
+        "daily": {
+            "time": [DAY.isoformat()],
+            "weather_code": [95],  # Tempestade
+            "temperature_2m_max": [24.0],
+            "temperature_2m_min": [19.0],
+            "precipitation_probability_max": [90],
+            "precipitation_sum": [15.0],
+        }
+    }
+
+    def handler(request: httpx.Request):
+        if "open-meteo" in str(request.url):
+            return httpx.Response(200, json=mock_weather)
+        return httpx.Response(404)
+
+    transport = httpx.MockTransport(handler)
+    async with httpx.AsyncClient(transport=transport) as client:
+        agent = EventsAgent(DEMO_SETTINGS)
+        response = await agent.discover(
+            EventsFilter(regiao="Plano Piloto", data_desejada=DAY, checar_clima=True),
+            client,
+        )
+
+    assert response.status == "ok"
+    assert response.previsao_clima is not None
+    assert response.previsao_clima.chove is True
+    assert any("Atenção ao clima" in aviso for aviso in response.mensagens_aviso)
+
