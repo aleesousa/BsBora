@@ -110,6 +110,11 @@ def get_ra_coordinates(ra_name: str | None) -> tuple[float, float]:
     for key, coords in RA_COORDINATES.items():
         if key in norm or norm in key:
             return coords
+    # Suporte a identificadores oficiais por código ou numeração romana
+    if "36" in norm or "xxxvi" in norm:
+        return RA_COORDINATES["26 de setembro"]
+    if "37" in norm or "xxxvii" in norm:
+        return RA_COORDINATES["ponte alta"]
     return DEFAULT_DF_COORDINATES
 
 

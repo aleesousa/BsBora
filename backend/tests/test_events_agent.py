@@ -240,7 +240,9 @@ def test_ra_coordinates_mapping():
 
     # RA-36 (26 de Setembro) e RA-37 (Ponte Alta)
     assert get_ra_coordinates("26 de Setembro") == (-15.7889, -48.0650)
+    assert get_ra_coordinates("RA-36") == (-15.7889, -48.0650)
     assert get_ra_coordinates("Ponte Alta") == (-15.9889, -48.1028)
+    assert get_ra_coordinates("RA-37") == (-15.9889, -48.1028)
 
     # RA desconhecida cai no fallback de Brasília Centro
     assert get_ra_coordinates("RA Inexistente") == plano

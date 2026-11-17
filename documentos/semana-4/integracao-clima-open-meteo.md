@@ -91,7 +91,7 @@ O resultado refletiu com precisão o padrão meteorológico de tempestades típi
 ```
 backend/agents/
 ├── contracts.py       # Contrato WeatherForecast com validação Pydantic
-├── weather.py         # Módulo cliente Open-Meteo e mapa de 35 RAs
+├── weather.py         # Módulo cliente Open-Meteo e mapa das 37 RAs
 └── events.py          # Agente de Eventos consumindo a ferramenta de clima
 ```
 
@@ -151,7 +151,7 @@ No método `discover()` do [`EventsAgent`](../../backend/agents/events.py):
 ## 7. Evidências de Teste
 
 O módulo conta com testes automatizados dedicados em [`backend/tests/test_events_agent.py`](../../backend/tests/test_events_agent.py):
-* `test_ra_coordinates_mapping`: validação do georreferenciamento de todas as 35 RAs e do fallback.
+* `test_ra_coordinates_mapping`: validação do georreferenciamento de todas as **37 RAs** (incluindo explicitamente a **RA-36 26 de Setembro** e a **RA-37 Ponte Alta**) e do fallback para Brasília Centro.
 * `test_weather_forecast_mock_chuva`: validação da detecção de chuva (código WMO 81) e recomendação de ambiente coberto.
 * `test_weather_forecast_mock_ceu_limpo`: validação de dia ensolarado e ambiente aberto.
 * `test_weather_forecast_offline_resiliencia_rnf05`: validação de resiliência quando o serviço meteorológico falha.
