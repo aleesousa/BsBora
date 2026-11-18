@@ -1,28 +1,28 @@
 {
-  "executado_em": "2026-11-17T15:10:05-03:00",
+  "executado_em": "2026-11-18T16:01:55-03:00",
   "paginas_solicitadas": 2,
   "paginas_sucesso": 2,
   "paginas_falha": 0,
   "estrategias_usadas": [
     "nextjs_rsc"
   ],
-  "eventos_brutos": 117,
-  "eventos_validos": 103,
+  "eventos_brutos": 121,
+  "eventos_validos": 104,
   "eventos_descartados": 0,
-  "duplicatas_removidas": 14,
+  "duplicatas_removidas": 17,
   "usou_fallback": false,
-  "duracao_segundos": 1.375,
+  "duracao_segundos": 1.394,
   "distribuicao_ra": {
-    "Plano Piloto": 54,
-    "Núcleo Bandeirante": 7,
-    "Taguatinga": 6,
+    "Plano Piloto": 55,
+    "Núcleo Bandeirante": 8,
+    "Lago Sul": 7,
     "Ceilândia": 6,
-    "Lago Sul": 6,
     "Sudoeste/Octogonal": 5,
+    "Taguatinga": 3,
+    "SIA": 3,
     "Sol Nascente/Pôr do Sol": 2,
     "Cruzeiro": 2,
     "Samambaia": 2,
-    "SIA": 2,
     "Águas Claras": 2,
     "Candangolândia": 1,
     "Vicente Pires": 1,
@@ -35,11 +35,11 @@
     "São Sebastião": 1
   },
   "distribuicao_categoria": {
-    "Eventos Culturais": 71,
-    "Música e Vida Noturna": 25,
+    "Eventos Culturais": 69,
+    "Música e Vida Noturna": 29,
     "Teatro e Comédia": 3,
-    "Cultura e Feiras": 2,
     "Cursos e Palestras": 1,
+    "Cultura e Feiras": 1,
     "Gastronomia": 1
   },
   "erros": []
