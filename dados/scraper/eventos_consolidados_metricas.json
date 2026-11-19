@@ -1,7 +1,7 @@
 {
-  "executado_em": "2026-11-19T11:26:14-03:00",
-  "duracao_total_segundos": 13.961,
-  "total_eventos_consolidados": 143,
+  "executado_em": "2026-11-19T16:08:58-03:00",
+  "duracao_total_segundos": 7.343,
+  "total_eventos_consolidados": 144,
   "total_duplicatas_removidas": 0,
   "fontes_executadas": [
     "sympla",
@@ -13,21 +13,21 @@
   ],
   "detalhes_por_fonte": {
     "sympla": {
-      "executado_em": "2026-11-19T11:26:14-03:00",
+      "executado_em": "2026-11-19T16:08:58-03:00",
       "paginas_solicitadas": 2,
       "paginas_sucesso": 2,
       "paginas_falha": 0,
       "estrategias_usadas": [
         "nextjs_rsc"
       ],
-      "eventos_brutos": 118,
-      "eventos_validos": 101,
+      "eventos_brutos": 119,
+      "eventos_validos": 102,
       "eventos_descartados": 0,
       "duplicatas_removidas": 17,
       "usou_fallback": false,
-      "duracao_segundos": 1.595,
+      "duracao_segundos": 1.111,
       "distribuicao_ra": {
-        "Plano Piloto": 48,
+        "Plano Piloto": 49,
         "Núcleo Bandeirante": 10,
         "Ceilândia": 6,
         "Sudoeste/Octogonal": 6,
@@ -48,7 +48,7 @@
         "Planaltina": 1
       },
       "distribuicao_categoria": {
-        "Eventos Culturais": 66,
+        "Eventos Culturais": 67,
         "Música e Vida Noturna": 28,
         "Teatro e Comédia": 4,
         "Cursos e Palestras": 1,
@@ -58,7 +58,7 @@
       "erros": []
     },
     "geek_torneios": {
-      "executado_em": "2026-11-19T11:26:16-03:00",
+      "executado_em": "2026-11-19T16:09:00-03:00",
       "fontes_consultadas": [
         "fallback_oficial_brasilia"
       ],
@@ -67,7 +67,7 @@
       "eventos_descartados": 0,
       "duplicatas_removidas": 0,
       "usou_fallback": true,
-      "duracao_segundos": 0.324,
+      "duracao_segundos": 0.111,
       "distribuicao_ra": {
         "Plano Piloto": 4,
         "Águas Claras": 1
@@ -81,12 +81,12 @@
       "erros": []
     },
     "ccbb_brasilia": {
-      "executado_em": "2026-11-19T11:26:16-03:00",
+      "executado_em": "2026-11-19T16:09:00-03:00",
       "eventos_brutos": 6,
       "eventos_validos": 6,
       "eventos_descartados": 0,
       "usou_fallback": true,
-      "duracao_segundos": 4.272,
+      "duracao_segundos": 4.778,
       "distribuicao_categoria": {
         "Exposições e Artes Visuais": 2,
         "Infantil e Oficinas": 1,
@@ -97,8 +97,8 @@
       "erros": []
     },
     "espacos_culturais": {
-      "executado_em": "2026-11-19T11:26:20-03:00",
-      "duracao_segundos": 0.002,
+      "executado_em": "2026-11-19T16:09:04-03:00",
+      "duracao_segundos": 0.007,
       "total_coletados": 9,
       "total_validos": 9,
       "eventos_validos": 9,
@@ -127,8 +127,8 @@
       }
     },
     "tech_rpg_comunidades": {
-      "executado_em": "2026-11-19T11:26:20-03:00",
-      "duracao_segundos": 7.766,
+      "executado_em": "2026-11-19T16:09:04-03:00",
+      "duracao_segundos": 1.336,
       "total_coletados": 10,
       "total_validos": 10,
       "eventos_validos": 10,
@@ -148,7 +148,7 @@
       }
     },
     "esportes_corridas": {
-      "executado_em": "2026-11-19T11:26:28-03:00",
+      "executado_em": "2026-11-19T16:09:06-03:00",
       "eventos_validos": 12,
       "total_coletados": 12,
       "total_duplicatas": 0,
@@ -169,7 +169,7 @@
     }
   },
   "distribuicao_ra": {
-    "Plano Piloto": 84,
+    "Plano Piloto": 85,
     "Núcleo Bandeirante": 10,
     "Lago Sul": 7,
     "Ceilândia": 6,
@@ -191,7 +191,7 @@
     "Planaltina": 1
   },
   "distribuicao_categoria": {
-    "Eventos Culturais": 66,
+    "Eventos Culturais": 67,
     "Música e Vida Noturna": 29,
     "Esporte e Bem-Estar": 12,
     "Tecnologia e Inovação": 8,
