@@ -349,6 +349,105 @@ async def test_events_agent_integra_clima_e_alerta_chuva():
 
 
 @pytest.mark.anyio
+async def test_events_agent_chuva_com_filtro_ar_livre_emite_alerta_conflito():
+    mock_weather = {
+        "daily": {
+            "time": [DAY.isoformat()],
+            "weather_code": [63],  # Chuva moderada
+            "temperature_2m_max": [22.0],
+            "temperature_2m_min": [18.0],
+            "precipitation_probability_max": [85],
+            "precipitation_sum": [10.0],
+        }
+    }
+
+    def handler(request: httpx.Request):
+        if "open-meteo" in str(request.url):
+            return httpx.Response(200, json=mock_weather)
+        return httpx.Response(404)
+
+    transport = httpx.MockTransport(handler)
+    async with httpx.AsyncClient(transport=transport) as client:
+        agent = EventsAgent(DEMO_SETTINGS)
+        response = await agent.discover(
+            EventsFilter(regiao="Plano Piloto", data_desejada=DAY, checar_clima=True, ambiente="aberto"),
+            client,
+        )
+
+    assert response.previsao_clima is not None
+    assert response.previsao_clima.chove is True
+    assert any("Alerta de Clima Desfavorável" in aviso for aviso in response.mensagens_aviso)
+
+
+@pytest.mark.anyio
+async def test_events_agent_infere_regiao_da_query_para_clima():
+    mock_weather = {
+        "daily": {
+            "time": [DAY.isoformat()],
+            "weather_code": [0],  # Céu limpo
+            "temperature_2m_max": [28.0],
+            "temperature_2m_min": [20.0],
+            "precipitation_probability_max": [10],
+            "precipitation_sum": [0.0],
+        }
+    }
+
+    url_capturada = []
+
+    def handler(request: httpx.Request):
+        if "open-meteo" in str(request.url):
+            url_capturada.append(str(request.url))
+            return httpx.Response(200, json=mock_weather)
+        return httpx.Response(404)
+
+    transport = httpx.MockTransport(handler)
+    async with httpx.AsyncClient(transport=transport) as client:
+        agent = EventsAgent(DEMO_SETTINGS)
+        response = await agent.discover(
+            EventsFilter(query="Quero passear em Taguatinga no sábado", data_desejada=DAY, checar_clima=True),
+            client,
+        )
+
+    assert response.previsao_clima is not None
+    assert response.previsao_clima.regiao == "Taguatinga"
+    assert len(url_capturada) > 0
+    # Coordenadas aproximadas de Taguatinga (-15.8333, -48.0567)
+    assert "latitude=-15.8333" in url_capturada[0]
+
+
+@pytest.mark.anyio
+async def test_events_adapter_classifica_esportes_e_eixao_como_ao_ar_livre():
+    from backend.events_adapter import EventRecord
+
+    rec_eixao = EventRecord(
+        id_evento="teste_eixao",
+        nome_evento="Eixão do Lazer — Domingo de Caminhada e Bike",
+        local_nome="Eixo Rodoviário DF-002",
+        regiao_administrativa="Plano Piloto",
+    )
+    tour_eixao = rec_eixao.as_tour()
+    assert tour_eixao.ambiente == "ao_ar_livre"
+
+    rec_corrida = EventRecord(
+        id_evento="teste_corrida",
+        nome_evento="Circuito das Estações 2026 — Etapa Brasília",
+        local_nome="Esplanada dos Ministérios",
+        regiao_administrativa="Plano Piloto",
+    )
+    tour_corrida = rec_corrida.as_tour()
+    assert tour_corrida.ambiente == "ao_ar_livre"
+
+    rec_ccbb = EventRecord(
+        id_evento="teste_ccbb",
+        nome_evento="Exposição de Arte Contemporânea",
+        local_nome="CCBB Brasília (Galeria 1)",
+        regiao_administrativa="Plano Piloto",
+    )
+    tour_ccbb = rec_ccbb.as_tour()
+    assert tour_ccbb.ambiente == "coberto"
+
+
+@pytest.mark.anyio
 async def test_events_agent_integra_eventos_sympla_e_brasilia():
     evento_row = {
         "id_evento": "GEEK-x1arena-df",

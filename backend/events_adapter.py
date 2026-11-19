@@ -86,11 +86,13 @@ class EventRecord(BaseModel):
         else:
             horarios = "Horário sob consulta"
 
-        texto_loc = f"{self.local_nome or ''} {self.endereco or ''} {self.categoria or ''}".lower()
-        if any(k in texto_loc for k in ["parque da cidade", "ar livre", "estadio", "orla", "estacionamento"]):
+        texto_loc = f"{self.local_nome or ''} {self.endereco or ''} {self.categoria or ''} {self.nome_evento or ''}".lower()
+        if any(k in texto_loc for k in ["corrida", "maratona", "trail run", "eixao", "eixão", "trilha", "caminhada ecologica", "caminhada ecológica", "canoa", "sup", "remada", "deck", "agua mineral", "água mineral"]):
             ambiente = "ao_ar_livre"
-        elif any(k in texto_loc for k in ["ccbb", "teatro", "luderia", "shopping", "arena", "clube", "cinema", "galeria"]):
+        elif any(k in texto_loc for k in ["ccbb", "teatro", "luderia", "shopping", "cinema", "galeria", "museu", "caixa cultural", "renato russo", "cine brasilia", "conic", "infinu"]):
             ambiente = "coberto"
+        elif any(k in texto_loc for k in ["parque", "ar livre", "ao ar livre", "orla", "estacionamento", "esplanada", "lago paranoa", "lago paranoá", "jardim botanico", "jardim botânico", "ermida", "praca", "praça", "zoologico", "zoológico", "flona"]):
+            ambiente = "ao_ar_livre"
         else:
             ambiente = "coberto"
 

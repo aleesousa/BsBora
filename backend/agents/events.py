@@ -21,7 +21,7 @@ from ..contracts import CinemaTour, EventTour, SearchRequest, Tour, parse_tour
 from ..events_adapter import load_events
 from ..retrieval import search
 from .contracts import EventCandidate, EventsFilter, EventsResponse
-from .weather import get_weather_forecast
+from .weather import RA_COORDINATES, get_weather_forecast, normalize_ra_name
 
 # Mapeamento de cinemas do DF para suas respectivas Regiões Administrativas (RAs)
 CINEMA_REGIONS: dict[str, list[str]] = {
@@ -80,6 +80,17 @@ def get_cinema_regions(cinema_nome: str | None, endereco: str | None = None) -> 
         found.append("Águas Claras")
 
     return found if found else ["Não informada"]
+
+
+def extract_mentioned_ra(text: str | None) -> str | None:
+    """Extrai o nome de uma das 37 RAs do DF mencionadas no texto."""
+    if not text:
+        return None
+    norm = normalize_text(text)
+    for ra in sorted(RA_COORDINATES.keys(), key=len, reverse=True):
+        if re.search(rf"\b{re.escape(ra)}\b", norm):
+            return ra.title()
+    return None
 
 
 class EventsAgent:
@@ -215,14 +226,39 @@ class EventsAgent:
         # 5. Consulta da ferramenta de Clima (Open-Meteo) para a RA e data do passeio
         weather_info = None
         if filters.data_desejada and filters.checar_clima:
-            weather_info = await get_weather_forecast(filters.regiao, filters.data_desejada, client)
+            regiao_alvo = filters.regiao
+            if not regiao_alvo or regiao_alvo == "Não informada":
+                if filters.query:
+                    ra_query = extract_mentioned_ra(filters.query)
+                    if ra_query:
+                        regiao_alvo = ra_query
+                if not regiao_alvo or regiao_alvo == "Não informada":
+                    ras_candidatos = [
+                        c.regiao_administrativa
+                        for c in filtered
+                        if c.regiao_administrativa and c.regiao_administrativa != "Não informada"
+                    ]
+                    if ras_candidatos:
+                        from collections import Counter
+
+                        regiao_alvo = Counter(ras_candidatos).most_common(1)[0][0]
+
+            weather_info = await get_weather_forecast(regiao_alvo, filters.data_desejada, client)
             if weather_info.aviso:
                 warnings.append(weather_info.aviso)
-            if weather_info.chove and not filters.ambiente:
-                # Se há previsão de chuva e o usuário não exigiu ar livre, prioriza locais cobertos
-                filtered.sort(
-                    key=lambda c: 0 if c.ambiente == "coberto" or c.tipo == "cinema" else 1
-                )
+            if weather_info.chove:
+                norm_filt_amb = normalize_text(filters.ambiente) if filters.ambiente else ""
+                if norm_filt_amb in ("aberto", "ao_ar_livre", "ar_livre"):
+                    warnings.append(
+                        f"Alerta de Clima Desfavorável: Você solicitou opções ao ar livre, mas há previsão de chuva "
+                        f"({weather_info.probabilidade_chuva or 0}%) em {weather_info.regiao} para {filters.data_desejada.strftime('%d/%m/%Y')}. "
+                        f"Recomendamos avaliar alternativas cobertas (cinemas, teatros e museus)."
+                    )
+                else:
+                    # Se há previsão de chuva e o usuário não exigiu ar livre, prioriza locais cobertos
+                    filtered.sort(
+                        key=lambda c: 0 if c.ambiente == "coberto" or c.tipo == "cinema" else 1
+                    )
 
         # 6. Ordenação e limitação
         # Prioriza passeios com preços confirmados e boa aderência
