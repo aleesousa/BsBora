@@ -1,12 +1,14 @@
 """Testes unitários para o módulo de Lojas e Funcionamento Comercial (StoresTool)."""
 
 from datetime import datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 from fastapi.testclient import TestClient
 
 from backend.agents.contracts import StoreCheckRequest, StoreCheckResponse
 from backend.agents.stores import (
     StoresTool,
+    carregar_catalogo_passeios,
     consultar_lojas_comercio,
     gerar_links_google_maps,
     normalize_text,
@@ -124,3 +126,23 @@ def test_endpoint_api_stores_check():
     data_fora = res_fora.json()
     assert data_fora["no_catalogo"] is False
     assert "Samambaia" in data_fora["maps_lojas_entorno"]
+
+
+def test_fallback_catalogo_csv_quando_sem_vetores_json(tmp_path: Path):
+    """Garante funcionamento em clones limpos / CI sem dados/busca/vetores.json."""
+    vetores_inexistente = tmp_path / "vetores_inexistente.json"
+    catalogo_csv = carregar_catalogo_passeios(caminho_vetores=vetores_inexistente, usar_cache=False)
+
+    assert len(catalogo_csv) > 0
+    dt = datetime(2026, 11, 17, 14, 30, tzinfo=TZ)
+
+    resp_torre = consultar_lojas_comercio("Torre de TV de Brasília", data_hora=dt, catalogo=catalogo_csv)
+    assert resp_torre.no_catalogo is True
+    assert resp_torre.codigo_local == "PSS-001"
+    assert resp_torre.regiao_administrativa == "Plano Piloto"
+    assert resp_torre.aberto_agora is True
+
+    resp_feira = consultar_lojas_comercio("Feira do Guará", data_hora=dt, catalogo=catalogo_csv)
+    assert resp_feira.no_catalogo is True
+    assert resp_feira.codigo_local == "PSS-027"
+    assert resp_feira.regiao_administrativa == "Guará"
