@@ -1,0 +1,20 @@
+{
+  "executado_em": "2026-11-19T11:24:19-03:00",
+  "total_coletados": 12,
+  "total_validos": 12,
+  "total_duplicatas": 0,
+  "total_gratuitos": 3,
+  "total_corridas": 7,
+  "total_ao_ar_livre": 5,
+  "usou_fallback": false,
+  "duracao_segundos": 0.0,
+  "distribuicao_ra": {
+    "Plano Piloto": 8,
+    "Lago Sul": 2,
+    "Taguatinga": 1,
+    "Jardim Botânico": 1
+  },
+  "distribuicao_categoria": {
+    "Esporte e Bem-Estar": 12
+  }
+}

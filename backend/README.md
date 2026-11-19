@@ -334,6 +334,22 @@ composição, estimativas, pendências e seleção somente de aprovados. O chat 
 e a agenda mensal mantêm seus fluxos próprios. Consulte o
 [contrato e exemplos](agents/README.md).
 
+## Eventos na recuperação e no fluxo financeiro
+
+As fontes `eventos_sympla` e `eventos_brasilia` podem ser habilitadas em
+`SUPABASE_CATALOG_TABLES`, por exemplo `passeios,eventos_sympla`. A recuperação
+consulta essas fontes pelo adaptador de eventos e faz a seleção textual por
+assunto e datas; elas não são enviadas à RPC vetorial `buscar_passeios`.
+Quando ambas estão habilitadas, os eventos são reunidos sem repetir `id_evento`,
+preservando a tabela de origem. O adaptador mantém o fallback para snapshots
+locais quando não obtém eventos remotos utilizáveis.
+
+Um preço de evento anunciado como "a partir de" permanece somente como mínimo:
+o máximo fica desconhecido. O Financeiro retorna `dados_insuficientes` até haver
+tarifa aplicável ou teto confirmado. Apenas `gratuito=true` confirma entrada de
+valor zero. Nos testes do fluxo com carro e aplicativo, o Transporte entrega
+centavos para o grupo e o trecho `ida_e_volta` é contabilizado uma única vez.
+
 ## Testes
 
 ```sh

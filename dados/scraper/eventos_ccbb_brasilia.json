@@ -22,7 +22,7 @@
     "url_evento": "https://ccbb.com.br/brasilia/programacao/vik-muniz-a-olho-nu/",
     "publicado": true,
     "hash_conteudo": "e95ca9a4c5e04b35",
-    "coletado_em": "2026-11-19T09:04:25-03:00"
+    "coletado_em": "2026-11-19T11:26:16-03:00"
   },
   {
     "id_evento": "CCB-educativo-ccbb-infantil",
@@ -47,7 +47,7 @@
     "url_evento": "https://ccbb.com.br/brasilia/programacao/programa-educativo-ccbb/",
     "publicado": true,
     "hash_conteudo": "8a75e8ccf3b99230",
-    "coletado_em": "2026-11-19T09:04:25-03:00"
+    "coletado_em": "2026-11-19T11:26:16-03:00"
   },
   {
     "id_evento": "CCB-festival-cinema-italiano",
@@ -72,7 +72,7 @@
     "url_evento": "https://ccbb.com.br/brasilia/programacao/festival-de-cinema-italiano/",
     "publicado": true,
     "hash_conteudo": "0b6798073b2302ca",
-    "coletado_em": "2026-11-19T09:04:25-03:00"
+    "coletado_em": "2026-11-19T11:26:16-03:00"
   },
   {
     "id_evento": "CCB-teatro-locomotiva",
@@ -97,7 +97,7 @@
     "url_evento": "https://ccbb.com.br/brasilia/programacao/eu-quero-ser-uma-locomotiva/",
     "publicado": true,
     "hash_conteudo": "226799f95cd5012a",
-    "coletado_em": "2026-11-19T09:04:25-03:00"
+    "coletado_em": "2026-11-19T11:26:16-03:00"
   },
   {
     "id_evento": "CCB-mostra-se-rasgum-musica",
@@ -122,7 +122,7 @@
     "url_evento": "https://ccbb.com.br/brasilia/programacao/mostra-se-rasgum/",
     "publicado": true,
     "hash_conteudo": "629d6f90366509aa",
-    "coletado_em": "2026-11-19T09:04:25-03:00"
+    "coletado_em": "2026-11-19T11:26:16-03:00"
   },
   {
     "id_evento": "CCB-corpos-territorios-indigena",
@@ -147,6 +147,6 @@
     "url_evento": "https://ccbb.com.br/brasilia/programacao/corpos-territorios/",
     "publicado": true,
     "hash_conteudo": "9e58b69f0e60acf0",
-    "coletado_em": "2026-11-19T09:04:25-03:00"
+    "coletado_em": "2026-11-19T11:26:16-03:00"
   }
 ]

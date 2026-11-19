@@ -17,10 +17,11 @@ import httpx
 from ..catalog import load_catalog
 from ..cinema import load_cinema
 from ..config import Settings
-from ..contracts import CinemaTour, SearchRequest, Tour
+from ..contracts import CinemaTour, EventTour, SearchRequest, Tour, parse_tour
+from ..events_adapter import load_events
 from ..retrieval import search
 from .contracts import EventCandidate, EventsFilter, EventsResponse
-from .weather import get_weather_forecast
+from .weather import RA_COORDINATES, get_weather_forecast, normalize_ra_name
 
 # Mapeamento de cinemas do DF para suas respectivas Regiões Administrativas (RAs)
 CINEMA_REGIONS: dict[str, list[str]] = {
@@ -81,6 +82,17 @@ def get_cinema_regions(cinema_nome: str | None, endereco: str | None = None) -> 
     return found if found else ["Não informada"]
 
 
+def extract_mentioned_ra(text: str | None) -> str | None:
+    """Extrai o nome de uma das 37 RAs do DF mencionadas no texto."""
+    if not text:
+        return None
+    norm = normalize_text(text)
+    for ra in sorted(RA_COORDINATES.keys(), key=len, reverse=True):
+        if re.search(rf"\b{re.escape(ra)}\b", norm):
+            return ra.title()
+    return None
+
+
 class EventsAgent:
     """Agente especialista em eventos, cinema e lazer do BSBora."""
 
@@ -104,9 +116,9 @@ class EventsAgent:
                     preferred_dates=[filters.data_desejada] if filters.data_desejada else [],
                 )
                 search_res = await search(search_req, self.settings, client)
-                # Extrai os metadados dos matches retornados
+                # Extrai os metadados dos matches retornados preservando discriminadores de Tour/Cinema/Evento
                 for match in search_res.matches:
-                    all_tours.append(Tour.model_validate(match.metadata))
+                    all_tours.append(parse_tour(match.metadata))
             except Exception as exc:
                 warnings.append(f"A busca semântica não pôde ser completada: {exc}. Usando catálogo direto.")
 
@@ -118,14 +130,25 @@ class EventsAgent:
                 all_tours.extend(tours)
 
                 # Se a busca envolve entretenimento ou cinema, inclui sessões de cinema se configurado
+                norm_cats = [normalize_text(c) for c in filters.categorias if c]
                 if (
                     self.settings.catalog_source == "supabase"
                     and "sessoes_cinema" in self.settings.enabled_tables
-                    and (not filters.categorias or "entretenimento" in [normalize_text(c) for c in filters.categorias])
+                    and (not filters.categorias or "entretenimento" in norm_cats)
                 ):
                     cinema_settings = replace(self.settings, catalog_table="sessoes_cinema", catalog_tables=())
                     cinema_tours = await load_cinema(cinema_settings, client)
                     all_tours.extend(cinema_tours)
+
+                # Se busca envolve agenda cultural, entretenimento ou geek, carrega eventos se habilitado (E-02 e E-08)
+                tabelas_eventos = {"eventos_sympla", "eventos_brasilia"}
+                tem_fonte_eventos = bool(tabelas_eventos & set(self.settings.enabled_tables))
+                if tem_fonte_eventos and self.settings.catalog_table not in tabelas_eventos:
+                    try:
+                        event_tours = await load_events(self.settings, client)
+                        all_tours.extend(event_tours)
+                    except Exception as exc:
+                        warnings.append(f"Aviso ao consultar agenda de eventos: {exc}")
             except Exception as exc:
                 return EventsResponse(
                     execution_id=filters.execution_id,
@@ -137,18 +160,27 @@ class EventsAgent:
                     mensagens_aviso=[f"Erro ao consultar catálogo: {exc}"],
                 )
 
-        # 3. Converter para candidatos e enriquecer regiões de cinema
+        # 3. Converter para candidatos e enriquecer regiões de cinema e eventos
         candidates: list[EventCandidate] = []
         for tour in all_tours:
             if self.settings.catalog_source != "demo" and not tour.publicado:
                 continue
 
-            tipo = "cinema" if isinstance(tour, CinemaTour) or getattr(tour, "origem_tabela", "") == "sessoes_cinema" else "passeio"
+            tipo = (
+                "cinema"
+                if isinstance(tour, CinemaTour) or getattr(tour, "origem_tabela", "") == "sessoes_cinema"
+                else "evento"
+                if isinstance(tour, EventTour) or getattr(tour, "origem_tabela", "") in ("eventos_sympla", "eventos_brasilia")
+                else "passeio"
+            )
             regiao = tour.regiao_administrativa
 
             cinema_nome = getattr(tour, "cinema_nome", None)
             sessao_data = getattr(tour, "sessao_data", None)
             sessao_horario = getattr(tour, "sessao_horario", None)
+            data_inicio = getattr(tour, "data_inicio", None)
+            data_fim = getattr(tour, "data_fim", None)
+            fonte = getattr(tour, "fonte", None)
 
             if tipo == "cinema":
                 regions = get_cinema_regions(cinema_nome, tour.endereco)
@@ -182,6 +214,9 @@ class EventsAgent:
                 sessao_data=sessao_data,
                 sessao_horario=sessao_horario,
                 cinema_nome=cinema_nome,
+                data_inicio=data_inicio,
+                data_fim=data_fim,
+                fonte=fonte,
             )
             candidates.append(candidate)
 
@@ -191,14 +226,39 @@ class EventsAgent:
         # 5. Consulta da ferramenta de Clima (Open-Meteo) para a RA e data do passeio
         weather_info = None
         if filters.data_desejada and filters.checar_clima:
-            weather_info = await get_weather_forecast(filters.regiao, filters.data_desejada, client)
+            regiao_alvo = filters.regiao
+            if not regiao_alvo or regiao_alvo == "Não informada":
+                if filters.query:
+                    ra_query = extract_mentioned_ra(filters.query)
+                    if ra_query:
+                        regiao_alvo = ra_query
+                if not regiao_alvo or regiao_alvo == "Não informada":
+                    ras_candidatos = [
+                        c.regiao_administrativa
+                        for c in filtered
+                        if c.regiao_administrativa and c.regiao_administrativa != "Não informada"
+                    ]
+                    if ras_candidatos:
+                        from collections import Counter
+
+                        regiao_alvo = Counter(ras_candidatos).most_common(1)[0][0]
+
+            weather_info = await get_weather_forecast(regiao_alvo, filters.data_desejada, client)
             if weather_info.aviso:
                 warnings.append(weather_info.aviso)
-            if weather_info.chove and not filters.ambiente:
-                # Se há previsão de chuva e o usuário não exigiu ar livre, prioriza locais cobertos
-                filtered.sort(
-                    key=lambda c: 0 if c.ambiente == "coberto" or c.tipo == "cinema" else 1
-                )
+            if weather_info.chove:
+                norm_filt_amb = normalize_text(filters.ambiente) if filters.ambiente else ""
+                if norm_filt_amb in ("aberto", "ao_ar_livre", "ar_livre"):
+                    warnings.append(
+                        f"Alerta de Clima Desfavorável: Você solicitou opções ao ar livre, mas há previsão de chuva "
+                        f"({weather_info.probabilidade_chuva or 0}%) em {weather_info.regiao} para {filters.data_desejada.strftime('%d/%m/%Y')}. "
+                        f"Recomendamos avaliar alternativas cobertas (cinemas, teatros e museus)."
+                    )
+                else:
+                    # Se há previsão de chuva e o usuário não exigiu ar livre, prioriza locais cobertos
+                    filtered.sort(
+                        key=lambda c: 0 if c.ambiente == "coberto" or c.tipo == "cinema" else 1
+                    )
 
         # 6. Ordenação e limitação
         # Prioriza passeios com preços confirmados e boa aderência
@@ -259,27 +319,66 @@ class EventsAgent:
                         excluded_for_children_unverified += 1
                     continue
 
-            # Filtro por Acessibilidade
+            # Filtro por Acessibilidade (E-04: confirmação positiva estrita, rejeita negações)
             if norm_access:
                 item_access = normalize_text(item.acessibilidade)
-                if not item_access or norm_access not in item_access:
+                if not item_access:
+                    continue
+                if re.search(rf"\b(nao|sem)\s+(possui\s+)?{re.escape(norm_access)}\b", item_access):
+                    continue
+                if norm_access not in item_access:
                     continue
 
-            # Filtro por Ambiente (aberto / coberto)
+            # Filtro por Ambiente (E-03: mapeia aberto para ao_ar_livre; misto não vira coberto)
             if filters.ambiente:
-                if normalize_text(item.ambiente) != normalize_text(filters.ambiente):
-                    continue
+                norm_item_amb = normalize_text(item.ambiente)
+                norm_filt_amb = normalize_text(filters.ambiente)
+                if norm_filt_amb in ("aberto", "ao_ar_livre", "ar_livre"):
+                    if norm_item_amb not in ("aberto", "ao_ar_livre", "ar_livre"):
+                        continue
+                elif norm_filt_amb == "coberto":
+                    if norm_item_amb != "coberto" and item.tipo != "cinema":
+                        continue
+                else:
+                    if norm_item_amb != norm_filt_amb:
+                        continue
 
-            # Filtro por Preço Máximo por pessoa
+            # Filtro por Preço Máximo por pessoa (E-05: teto zero exige gratuidade confirmada)
             if filters.preco_maximo is not None:
-                # Se o preço mínimo do local for maior que o teto aceito, descarta
-                if item.preco_minimo is not None and item.preco_minimo > filters.preco_maximo:
+                if filters.preco_maximo == Decimal("0.00"):
+                    # Preço confirmado maior que zero descarta
+                    if item.preco_minimo is not None and item.preco_minimo > Decimal("0.00"):
+                        continue
+                elif item.preco_minimo is not None and item.preco_minimo > filters.preco_maximo:
                     continue
 
-            # Filtro por Data Desejada (especialmente para cinema ou eventos pontuais)
+            # Filtro por Público-Alvo (E-06)
+            if filters.publico_alvo:
+                norm_target = normalize_text(filters.publico_alvo)
+                texto_item = normalize_text(f"{item.nome} {item.descricao} {item.categoria}")
+                atende_publico = True
+                if norm_target in ("geek", "nerd", "gamer"):
+                    atende_publico = any(k in texto_item for k in ["geek", "nerd", "gamer", "jogos", "card games", "tcg", "rpg", "board game", "tabuleiro", "torneios e esports", "anime", "cinema"])
+                elif norm_target in ("familia", "infantil"):
+                    atende_publico = item.adequado_criancas is True or any(k in texto_item for k in ["infantil", "crianca", "familia", "oficina"])
+                elif norm_target in ("jovem", "universitario"):
+                    atende_publico = any(k in texto_item for k in ["festa", "musica", "balada", "vida noturna", "show", "dj", "esporte", "universit"])
+                if not atende_publico:
+                    continue
+
+            # Filtro por Data Desejada (E-08: compatível com cinema e eventos com período)
             if filters.data_desejada:
                 if item.sessao_data and item.sessao_data != filters.data_desejada:
-                    continue
+                    if item.data_inicio and item.data_fim and (item.data_inicio <= filters.data_desejada <= item.data_fim):
+                        pass
+                    else:
+                        continue
+                elif item.data_inicio and item.data_fim:
+                    if not (item.data_inicio <= filters.data_desejada <= item.data_fim):
+                        continue
+                elif item.data_inicio and not item.data_fim:
+                    if item.data_inicio > filters.data_desejada:
+                        continue
 
             result.append(item)
 

@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG_TABLES = {"passeios", "passeios_catalogo", "sessoes_cinema"}
+CATALOG_TABLES = {"passeios", "passeios_catalogo", "sessoes_cinema", "eventos_sympla", "eventos_brasilia"}
 
 
 @dataclass(frozen=True)
@@ -91,7 +91,7 @@ class Settings:
 
     @property
     def vector_tables(self):
-        return tuple(table for table in self.enabled_tables if table != "sessoes_cinema")
+        return tuple(table for table in self.enabled_tables if table not in ("sessoes_cinema", "eventos_sympla", "eventos_brasilia"))
 
     @property
     def catalog_configured(self):

@@ -130,10 +130,13 @@ class EventCandidate(BaseModel):
     duracao_estimada_minutos: int | None = None
     fonte_url: str
     verificado_em: date
-    tipo: Literal["passeio", "cinema"] = "passeio"
+    tipo: Literal["passeio", "cinema", "evento"] = "passeio"
     sessao_data: date | None = None
     sessao_horario: time | None = None
     cinema_nome: str | None = None
+    data_inicio: date | None = None
+    data_fim: date | None = None
+    fonte: str | None = None
 
 
 class EventsResponse(AgentContract):
