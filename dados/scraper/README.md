@@ -6,6 +6,44 @@ Este diretório centraliza os módulos de engenharia de dados e web scraping do 
 
 1. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
 2. **`sympla_eventos.py`**: Coletor sênior de eventos culturais, shows, espetáculos teatrais, gastronomia e feiras em Brasília via **Sympla (sympla.com.br/eventos/brasilia-df)** com parsing multi-camada e georreferenciamento para as 37 RAs.
+3. **`geek_eventos.py`**: Coletor sênior de torneios presenciais de eSports (Start.gg), campeonatos de TCGs (Pokémon, Magic, One Piece), encontros em luderias e lojas geek de Brasília (Asgard Jogos, Ludoteca BGC, Gruta BSB, Quadrado ao Cubo) e grandes convenções nerds (Anime Summit, BGF).
+4. **`ccbb_eventos.py`**: Coletor sênior da programação cultural oficial do **CCBB Brasília** (Centro Cultural Banco do Brasil), cobrindo exposições, cinema de arte, espetáculos teatrais, música e oficinas infantis do Educativo com indicação de gratuidade/preços populares e transporte gratuito de van.
+
+---
+
+## 🎮 Coletor de Eventos Geek, Torneios e Luderias (geek_eventos.py)
+
+### 1. Visão Geral e Fontes Cobertas
+O módulo [`geek_eventos.py`](geek_eventos.py) atende à comunidade nerd, gamer e de jogos de tabuleiro de Brasília com o mesmo contrato padronizado `COLUNAS_EVENTOS`:
+* **Torneios de eSports e Fighting Games (Start.gg):** Integração com a API do Start.gg para campeonatos presenciais em arenas e hubs gamers de Brasília (Tekken 8, Street Fighter 6, Super Smash Bros, Pokémon VGC/TCG).
+* **Luderias e Bares de Tabuleiro do DF:** Encontros semanais de board games modernos na **Ludoteca BGC** (Asa Sul), noites temáticas de RPG/Commander na **Asgard Jogos** (Águas Claras) e eventos do **Tem Mesa Clube**.
+* **Lojas Especializadas em Card Games (TCGs):** Torneios semanais de Pokémon TCG, Magic: The Gathering e One Piece na **Gruta BSB** e **Quadrado ao Cubo** (Asa Norte).
+* **Grandes Festivais Pop:** **Anime Summit Brasília** (Pavilhão do Parque da Cidade), **Brasília Game Festival (BGF)** e **Geek Prime**.
+
+### 2. Como Executar
+```bash
+python -m dados.scraper.geek_eventos --sem-supabase --salvar-metricas
+```
+* **Arquivos gerados:** `eventos_geek_brasilia.csv`, `eventos_geek_brasilia.json` e `eventos_geek_brasilia_metricas.json`.
+
+---
+
+## 🏛️ Coletor da Programação Cultural do CCBB Brasília (ccbb_eventos.py)
+
+### 1. Visão Geral e Destaques
+O módulo [`ccbb_eventos.py`](ccbb_eventos.py) monitora a grade ativa do mais emblemático centro cultural da capital federal (SCES Trecho 2, Plano Piloto):
+* **Exposições e Artes Visuais:** Grandes mostras nacionais e internacionais (ex: *Vik Muniz – A Olho Nu*, *Corpos-Territórios*, *Acervo BB*);
+* **Cinema de Arte e Audiovisual:** Festivais e retrospectivas (ex: *Festival de Cinema Italiano*);
+* **Teatro e Artes Cênicas:** Temporadas teatrais (ex: *Eu Quero Ser Uma Locomotiva*);
+* **Programa Educativo e Ações Infantis:** Visitas mediadas, contação de histórias e oficinas artísticas gratuitas para crianças;
+* **Preços e Acessibilidade:** Identificação clara de gratuidade e ingressos a preços populares oficiais (R$ 10 inteira / R$ 5 meia);
+* **Transporte Gratuito:** Referência à van do **"Programa Vem pro CCBB"** (itinerário gratuito Biblioteca Nacional <-> CCBB de quinta a domingo).
+
+### 2. Como Executar
+```bash
+python -m dados.scraper.ccbb_eventos --sem-supabase --salvar-metricas
+```
+* **Arquivos gerados:** `eventos_ccbb_brasilia.csv`, `eventos_ccbb_brasilia.json` e `eventos_ccbb_brasilia_metricas.json`.
 
 ---
 

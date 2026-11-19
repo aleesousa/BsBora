@@ -1,0 +1,23 @@
+{
+  "executado_em": "2026-11-19T08:41:34-03:00",
+  "fontes_consultadas": [
+    "fallback_oficial_brasilia"
+  ],
+  "eventos_brutos": 5,
+  "eventos_validos": 5,
+  "eventos_descartados": 0,
+  "duplicatas_removidas": 0,
+  "usou_fallback": true,
+  "duracao_segundos": 0.015,
+  "distribuicao_ra": {
+    "Plano Piloto": 4,
+    "Águas Claras": 1
+  },
+  "distribuicao_categoria": {
+    "Card Games (TCG)": 2,
+    "Jogos de Tabuleiro e RPG": 1,
+    "Torneios e eSports": 1,
+    "Cultura Pop e Anime": 1
+  },
+  "erros": []
+}
