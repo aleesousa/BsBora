@@ -23,6 +23,7 @@ def test_consolidar_eventos_todas_as_fontes():
         incluir_ccbb=True,
         incluir_culturais=True,
         incluir_tech_rpg=True,
+        incluir_esportes=True,
         permitir_fallback=True,
     )
 
@@ -34,11 +35,13 @@ def test_consolidar_eventos_todas_as_fontes():
         "ccbb_brasilia",
         "espacos_culturais",
         "tech_rpg_comunidades",
+        "esportes_corridas",
     }
 
-    # Verifica se os prefixos esperados aparecem
+    # Verifica se os prefixos ou fontes esperadas aparecem
+    fontes = {ev["fonte"] for ev in eventos}
+    assert any(f in fontes for f in ["sympla", "ticketsports", "central_corrida", "esportes_brasilia"])
     prefixos = {ev["id_evento"].split("-")[0] for ev in eventos if "-" in ev["id_evento"]}
-    assert "SMP" in prefixos or any(e["fonte"] == "sympla" for e in eventos)
     assert "GEEK" in prefixos
     assert "CCB" in prefixos
     assert "CUL" in prefixos

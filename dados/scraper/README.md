@@ -4,13 +4,14 @@
 
 Este diretório centraliza os módulos de engenharia de dados e web scraping do **BSBora**, automatizando a ingestão contínua de programação cultural, cinema e eventos no Distrito Federal:
 
-0. **`coletar_todos_eventos.py`**: **Orquestrador unificado** que executa todos os coletores de eventos de Brasília (Sympla, Geek/Torneios, CCBB, Espaços Culturais Públicos e Comunidades Tech/RPG), gerando relatórios atômicos por fonte e um catálogo unificado consolidado (`eventos_consolidados_brasilia.csv/json`).
+0. **`coletar_todos_eventos.py`**: **Orquestrador unificado** que executa todos os coletores de eventos de Brasília (Sympla, Geek/Torneios, CCBB, Espaços Culturais Públicos, Comunidades Tech/RPG e Esportes/Corridas), gerando relatórios atômicos por fonte e um catálogo unificado consolidado (`eventos_consolidados_brasilia.csv/json`).
 1. **`sympla_eventos.py`**: Coletor sênior de eventos culturais, shows, espetáculos teatrais, gastronomia e feiras em Brasília via **Sympla (sympla.com.br/eventos/brasilia-df)** com parsing multi-camada e georreferenciamento para as 37 RAs.
 2. **`geek_eventos.py`**: Coletor sênior de torneios presenciais de eSports (Start.gg), campeonatos de TCGs (Pokémon, Magic, One Piece), encontros em luderias e lojas geek de Brasília (Asgard Jogos, Ludoteca BGC, Gruta BSB, Quadrado ao Cubo) e grandes convenções nerds (Anime Summit, BGF).
 3. **`ccbb_eventos.py`**: Coletor sênior da programação cultural oficial do **CCBB Brasília** (Centro Cultural Banco do Brasil), cobrindo exposições, cinema de arte, espetáculos teatrais, música e oficinas infantis do Educativo com indicação de gratuidade/preços populares e transporte gratuito de van.
 4. **`espacos_culturais_eventos.py`**: Coletor sênior de espaços culturais públicos e da cena independente do DF: **Caixa Cultural Brasília** (Setor Bancário Sul), **Espaço Cultural Renato Russo** (508 Sul), **Cine Brasília** (cinema de autor) e **Cena Independente / Shotgun** (Infinu 506 Sul, Galpão 17 e Conic).
 5. **`luma_meetup_eventos.py`**: Coletor sênior de comunidades de tecnologia, inteligência artificial, programação e mesas abertas de RPG no DF via **Luma (lu.ma)** e **Meetup (meetup.com)**: encontros do GDG Brasília, PyDF, AI Brasília Meetup e Guilda de RPG do Cerrado.
-6. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
+6. **`esportes_corridas_eventos.py`**: Coletor sênior de corridas de rua oficiais no DF (Ticket Sports, Central da Corrida), circuito do **Eixão do Lazer** (DF-002 Norte e Sul), treinos matinais no **Parque da Cidade**, esportes náuticos no **Lago Paranoá** (SUP, canoa havaiana) e trilhas rústicas no **Parque Nacional (Água Mineral)** e **Jardim Botânico**.
+7. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
 
 ---
 
@@ -119,6 +120,40 @@ O módulo [`luma_meetup_eventos.py`](luma_meetup_eventos.py) captura a efervesc�
 python -m dados.scraper.luma_meetup_eventos --sem-supabase --salvar-metricas
 ```
 * **Arquivos gerados:** `eventos_comunidades_brasilia.csv`, `eventos_comunidades_brasilia.json` e `eventos_comunidades_metricas.json`.
+
+---
+
+## 🏃 Coletor de Corridas de Rua, Esportes e Lazer ao Ar Livre (esportes_corridas_eventos.py)
+
+### 1. Visão Geral e Fontes Cobertas
+O módulo [`esportes_corridas_eventos.py`](esportes_corridas_eventos.py) atende a um dos maiores polos esportivos ao ar livre do Brasil, monitorando e integrando o ecossistema ativo de atletas, famílias e praticantes de atividades no DF:
+* **Corridas de Rua Oficiais do DF (Ticket Sports e Central da Corrida):**
+  - **Circuito das Estações Brasília** (Esplanada dos Ministérios, 5k, 10k e 13k);
+  - **Meia Maratona Internacional de Brasília** (Eixo Monumental / Museu Nacional, 21k);
+  - **BSB Night Run** (Complexo Arena BRB Mané Garrincha, corrida noturna com DJ);
+  - **Corrida da Mulher Brasília** (Parque da Cidade - Estacionamento 9/10);
+  - **Tradicional Corrida do Fogo CBMDF** (Complexo Quartel Geral dos Bombeiros no Setor Policial Sul);
+  - **Desafio das Pontes** (Orla da Ponte JK / Lago Sul);
+  - **Desafio Trail Run FLONA** (Trilhas rústicas na Floresta Nacional de Brasília).
+* **Circuitos Semanais e Lazer ao Ar Livre (100% Gratuitos ou Populares):**
+  - **Eixão do Lazer (DF-002 Norte e Sul):** Toda semana, aos domingos e feriados (06h às 18h), com o Eixão fechado a carros para caminhadas, treinos de corrida, bike, patins e feirinhas comunitárias;
+  - **Circuito do Parque da Cidade:** Pistas pavimentadas de cooper de 10 km, treinos funcionais e futevôlei nos estacionamentos 4 e 7 (Parque dos Patins);
+  - **Remada Matinal no Lago Paranoá:** Prática de Stand Up Paddle (SUP) e Canoa Havaiana no Deck Sul e Orla da Ponte JK;
+  - **Trilhas Ecológicas e Piscinas Naturais:** Trilha da Capivara no **Parque Nacional de Brasília (Água Mineral)** e circuito ecológico no **Jardim Botânico de Brasília**.
+
+### 2. Destaques de Engenharia
+* **Georreferenciamento e Bounding Box do DF:**
+  - Coordenadas de GPS validadas e mapeamento para as RAs oficiais (*Plano Piloto*, *Lago Sul*, *Jardim Botânico*, *Taguatinga*).
+* **Classificação Financeira e Gratuidade:**
+  - Sinalização estrita para os agentes (ex.: Eixão e Parque da Cidade com `gratuito=True` e `preco_minimo=0.0`; corridas oficiais com faixa de inscrição em reais).
+* **Datas Dinâmicas:**
+  - Recálculo contínuo de datas para as próximas semanas a fim de manter o catálogo de fim de semana sempre vivo.
+
+### 3. Como Executar
+```bash
+python -m dados.scraper.esportes_corridas_eventos --sem-supabase --salvar-metricas
+```
+* **Arquivos gerados:** `eventos_esportes_brasilia.csv`, `eventos_esportes_brasilia.json` e `eventos_esportes_brasilia_metricas.json`.
 
 ---
 
