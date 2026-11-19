@@ -1,0 +1,1181 @@
+{
+  "natureza": "Demonstração controlada com dados fictícios; não valida serviços externos ao vivo.",
+  "implementacoes_reais": [
+    "Planejador",
+    "Transporte",
+    "Financeiro"
+  ],
+  "simulados": [
+    "Eventos/catálogo",
+    "ranking RAG",
+    "clima",
+    "Nominatim/OSRM",
+    "LLM"
+  ],
+  "entrada": {
+    "session_id": null,
+    "mensagem": "Quero um passeio cultural ou na natureza, sem alimentação",
+    "origem": "Taguatinga",
+    "data": "2026-11-19",
+    "participantes": 2,
+    "orcamento_centavos": 5000,
+    "meio_transporte": "carro",
+    "categorias": [],
+    "criancas": null,
+    "acessibilidade": null,
+    "alimentacao_prevista": false,
+    "gastos_adicionais": []
+  },
+  "fase_1": {
+    "session_id": "f556fb28eafd435899f9b5fd143236d7",
+    "sugestoes": [
+      {
+        "opcao": 1,
+        "codigo": "mock-museu",
+        "nome": "Museu Fictício de Arte",
+        "motivo": "Sugestão do modo fake: combina com o pedido e cabe no orçamento.",
+        "regiao_administrativa": "Plano Piloto",
+        "ambiente": "coberto",
+        "preco_entrada_centavos": 1000,
+        "transporte": {
+          "meio": "carro",
+          "distancia_km": 10.0,
+          "tempo_estimado_min": 20,
+          "custo_trecho_centavos": null,
+          "trechos": [
+            {
+              "sentido": "ida_e_volta",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null
+            }
+          ]
+        },
+        "custo_total_centavos": 3300,
+        "status_financeiro": "aprovado",
+        "fonte_url": "https://exemplo.invalid/bsbora-mock",
+        "versao_proposta": "baf3601a29a0d10a9f409388c5ec3426a19384d41ca5d775e6b8c635f2dd86a8",
+        "custos": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Museu Fictício de Arte",
+              "categoria": "entradas",
+              "valor_centavos": 1000,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado.",
+              "quantidade": 2,
+              "subtotal_centavos": 2000
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": 1300
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 2000,
+            "transporte": 1300,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 3300,
+          "total_centavos": 3300,
+          "saldo_restante_centavos": 1700,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 5000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 2,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+              "Manter os 2 participantes informados."
+            ]
+          }
+        }
+      },
+      {
+        "opcao": 2,
+        "codigo": "mock-parque",
+        "nome": "Parque Fictício da Cidade",
+        "motivo": "Sugestão do modo fake: combina com o pedido e cabe no orçamento.",
+        "regiao_administrativa": "Plano Piloto",
+        "ambiente": "aberto",
+        "preco_entrada_centavos": 0,
+        "transporte": {
+          "meio": "carro",
+          "distancia_km": 10.0,
+          "tempo_estimado_min": 20,
+          "custo_trecho_centavos": null,
+          "trechos": [
+            {
+              "sentido": "ida_e_volta",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null
+            }
+          ]
+        },
+        "custo_total_centavos": 1300,
+        "status_financeiro": "aprovado",
+        "fonte_url": "https://exemplo.invalid/bsbora-mock",
+        "versao_proposta": "14e64b53085f5f035f0740266e28e992e12db9c9bdfff3deec37d0474dcdb913",
+        "custos": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Parque Fictício da Cidade",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado.",
+              "quantidade": 2,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": 1300
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1300,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1300,
+          "total_centavos": 1300,
+          "saldo_restante_centavos": 3700,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 5000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 2,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+              "Manter os 2 participantes informados."
+            ]
+          }
+        }
+      },
+      {
+        "opcao": 3,
+        "codigo": "mock-feira",
+        "nome": "Feira Fictícia de Artesanato",
+        "motivo": "Sugestão do modo fake: combina com o pedido e cabe no orçamento.",
+        "regiao_administrativa": "Guará",
+        "ambiente": "aberto",
+        "preco_entrada_centavos": 0,
+        "transporte": {
+          "meio": "carro",
+          "distancia_km": 10.0,
+          "tempo_estimado_min": 20,
+          "custo_trecho_centavos": null,
+          "trechos": [
+            {
+              "sentido": "ida_e_volta",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null
+            }
+          ]
+        },
+        "custo_total_centavos": 1300,
+        "status_financeiro": "aprovado",
+        "fonte_url": "https://exemplo.invalid/bsbora-mock",
+        "versao_proposta": "e8907d0d2e26b95873fb105d9fda6b0efb6c9a2abc5b7c2a6488eff9b8f0b799",
+        "custos": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Feira Fictícia de Artesanato",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado.",
+              "quantidade": 2,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": 1300
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1300,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1300,
+          "total_centavos": 1300,
+          "saldo_restante_centavos": 3700,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 5000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 2,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+              "Manter os 2 participantes informados."
+            ]
+          }
+        }
+      }
+    ],
+    "clima": {
+      "regiao": "Taguatinga",
+      "data": "2026-11-19",
+      "status": "disponivel",
+      "temperatura_maxima": 29.0,
+      "temperatura_minima": 18.0,
+      "probabilidade_chuva": 60,
+      "precipitacao_mm": 4.0,
+      "codigo_clima": null,
+      "descricao_clima": "Pancadas de chuva (mock)",
+      "chove": true,
+      "recomendacao_ambiente": "coberto",
+      "aviso": "Previsão fictícia de chuva à tarde: prefira opções cobertas como plano B."
+    },
+    "agentes": [
+      {
+        "agente": "rag",
+        "situacao": "ok",
+        "fonte": "mock",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "eventos",
+        "situacao": "ok",
+        "fonte": "mock",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "clima",
+        "situacao": "ok",
+        "fonte": "mock",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "transporte",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 3,
+        "detalhe": null
+      },
+      {
+        "agente": "transporte",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "transporte",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "financeiro",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "financeiro",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "financeiro",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "eventos",
+        "situacao": "ok",
+        "fonte": "mock",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "transporte",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "transporte",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "financeiro",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "financeiro",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      }
+    ],
+    "avisos": [
+      "Previsão fictícia de chuva à tarde: prefira opções cobertas como plano B.",
+      "Revisão financeira 1: manter 2 participantes e teto de 5000 centavos; buscar outra opção após a reprovação.",
+      "mock-museu: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "mock-teatro: excede o orçamento em 2300 centavos.",
+      "mock-teatro: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "mock-parque: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "mock-cachoeira: excede o orçamento em 1300 centavos.",
+      "mock-cachoeira: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "mock-feira: o cálculo inclui estimativas identificadas nos itens de custo."
+    ],
+    "llm": "fake",
+    "execution_id": "8f0f13df6e934992bd39ae2f8cf32465",
+    "avaliacoes_financeiras": [
+      {
+        "execution_id": "8f0f13df6e934992bd39ae2f8cf32465",
+        "codigo": "mock-museu",
+        "versao_proposta": "baf3601a29a0d10a9f409388c5ec3426a19384d41ca5d775e6b8c635f2dd86a8",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 2,
+          "orcamento_disponivel_centavos": 5000,
+          "custos": [
+            {
+              "descricao": "Entrada: Museu Fictício de Arte",
+              "categoria": "entradas",
+              "valor_centavos": 1000,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null
+            }
+          ]
+        },
+        "resultado": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Museu Fictício de Arte",
+              "categoria": "entradas",
+              "valor_centavos": 1000,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado.",
+              "quantidade": 2,
+              "subtotal_centavos": 2000
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": 1300
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 2000,
+            "transporte": 1300,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 3300,
+          "total_centavos": 3300,
+          "saldo_restante_centavos": 1700,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 5000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 2,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+              "Manter os 2 participantes informados."
+            ]
+          }
+        }
+      },
+      {
+        "execution_id": "8f0f13df6e934992bd39ae2f8cf32465",
+        "codigo": "mock-teatro",
+        "versao_proposta": "b21744d2932417bd8acb6889bd4b5793f44f21b76d138a5efecd1e4e45d0e0bf",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 2,
+          "orcamento_disponivel_centavos": 5000,
+          "custos": [
+            {
+              "descricao": "Entrada: Teatro Fictício Popular",
+              "categoria": "entradas",
+              "valor_centavos": 3000,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null
+            }
+          ]
+        },
+        "resultado": {
+          "status": "revisao_necessaria",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Teatro Fictício Popular",
+              "categoria": "entradas",
+              "valor_centavos": 3000,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado.",
+              "quantidade": 2,
+              "subtotal_centavos": 6000
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": 1300
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 6000,
+            "transporte": 1300,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 7300,
+          "total_centavos": 7300,
+          "saldo_restante_centavos": -2300,
+          "excedente_orcamento_centavos": 2300,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 5000,
+            "reducao_minima_centavos": 2300,
+            "participantes_a_manter": 2,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+              "Manter os 2 participantes informados.",
+              "Reduzir os gastos em pelo menos 2300 centavos.",
+              "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+            ]
+          }
+        }
+      },
+      {
+        "execution_id": "8f0f13df6e934992bd39ae2f8cf32465",
+        "codigo": "mock-parque",
+        "versao_proposta": "14e64b53085f5f035f0740266e28e992e12db9c9bdfff3deec37d0474dcdb913",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 2,
+          "orcamento_disponivel_centavos": 5000,
+          "custos": [
+            {
+              "descricao": "Entrada: Parque Fictício da Cidade",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null
+            }
+          ]
+        },
+        "resultado": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Parque Fictício da Cidade",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado.",
+              "quantidade": 2,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": 1300
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1300,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1300,
+          "total_centavos": 1300,
+          "saldo_restante_centavos": 3700,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 5000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 2,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+              "Manter os 2 participantes informados."
+            ]
+          }
+        }
+      },
+      {
+        "execution_id": "8f0f13df6e934992bd39ae2f8cf32465",
+        "codigo": "mock-cachoeira",
+        "versao_proposta": "ecb1e49dacb008921b9874da414e2c03c895270646e736bc9cbafc498c6ba549",
+        "tentativa": 1,
+        "proposta": {
+          "participantes": 2,
+          "orcamento_disponivel_centavos": 5000,
+          "custos": [
+            {
+              "descricao": "Entrada: Cachoeira Fictícia",
+              "categoria": "entradas",
+              "valor_centavos": 2500,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null
+            }
+          ]
+        },
+        "resultado": {
+          "status": "revisao_necessaria",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Cachoeira Fictícia",
+              "categoria": "entradas",
+              "valor_centavos": 2500,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado.",
+              "quantidade": 2,
+              "subtotal_centavos": 5000
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": 1300
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 5000,
+            "transporte": 1300,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 6300,
+          "total_centavos": 6300,
+          "saldo_restante_centavos": -1300,
+          "excedente_orcamento_centavos": 1300,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 5000,
+            "reducao_minima_centavos": 1300,
+            "participantes_a_manter": 2,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+              "Manter os 2 participantes informados.",
+              "Reduzir os gastos em pelo menos 1300 centavos.",
+              "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+            ]
+          }
+        }
+      },
+      {
+        "execution_id": "8f0f13df6e934992bd39ae2f8cf32465",
+        "codigo": "mock-feira",
+        "versao_proposta": "e8907d0d2e26b95873fb105d9fda6b0efb6c9a2abc5b7c2a6488eff9b8f0b799",
+        "tentativa": 1,
+        "proposta": {
+          "participantes": 2,
+          "orcamento_disponivel_centavos": 5000,
+          "custos": [
+            {
+              "descricao": "Entrada: Feira Fictícia de Artesanato",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null
+            }
+          ]
+        },
+        "resultado": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Feira Fictícia de Artesanato",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado.",
+              "quantidade": 2,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": 1300
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1300,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1300,
+          "total_centavos": 1300,
+          "saldo_restante_centavos": 3700,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 5000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 2,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+              "Manter os 2 participantes informados."
+            ]
+          }
+        }
+      }
+    ],
+    "revisoes_realizadas": 1
+  },
+  "fase_2": {
+    "session_id": "f556fb28eafd435899f9b5fd143236d7",
+    "opcao": 1,
+    "passeio": {
+      "opcao": 1,
+      "codigo": "mock-museu",
+      "nome": "Museu Fictício de Arte",
+      "motivo": "Sugestão do modo fake: combina com o pedido e cabe no orçamento.",
+      "regiao_administrativa": "Plano Piloto",
+      "ambiente": "coberto",
+      "preco_entrada_centavos": 1000,
+      "transporte": {
+        "meio": "carro",
+        "distancia_km": 10.0,
+        "tempo_estimado_min": 20,
+        "custo_trecho_centavos": null,
+        "trechos": [
+          {
+            "sentido": "ida_e_volta",
+            "valor_centavos": 1300,
+            "incidencia": "grupo",
+            "tipo_valor": "estimado",
+            "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+            "observacao": null
+          }
+        ]
+      },
+      "custo_total_centavos": 3300,
+      "status_financeiro": "aprovado",
+      "fonte_url": "https://exemplo.invalid/bsbora-mock",
+      "versao_proposta": "baf3601a29a0d10a9f409388c5ec3426a19384d41ca5d775e6b8c635f2dd86a8",
+      "custos": {
+        "status": "aprovado",
+        "custos_discriminados": [
+          {
+            "descricao": "Entrada: Museu Fictício de Arte",
+            "categoria": "entradas",
+            "valor_centavos": 1000,
+            "incidencia": "por_pessoa",
+            "tipo_valor": "confirmado",
+            "fonte": "https://exemplo.invalid/bsbora-mock",
+            "observacao": "Preço único cadastrado.",
+            "quantidade": 2,
+            "subtotal_centavos": 2000
+          },
+          {
+            "descricao": "Transporte (ida e volta)",
+            "categoria": "transporte",
+            "valor_centavos": 1300,
+            "incidencia": "grupo",
+            "tipo_valor": "estimado",
+            "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+            "observacao": null,
+            "quantidade": 1,
+            "subtotal_centavos": 1300
+          }
+        ],
+        "totais_por_categoria_centavos": {
+          "entradas": 2000,
+          "transporte": 1300,
+          "alimentacao": 0,
+          "outros": 0
+        },
+        "total_conhecido_centavos": 3300,
+        "total_centavos": 3300,
+        "saldo_restante_centavos": 1700,
+        "excedente_orcamento_centavos": 0,
+        "dados_faltantes": [],
+        "restricoes_nova_proposta": {
+          "custo_maximo_total_centavos": 5000,
+          "reducao_minima_centavos": 0,
+          "participantes_a_manter": 2,
+          "orientacoes": [
+            "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+            "Manter os 2 participantes informados."
+          ]
+        }
+      }
+    },
+    "data": "2026-11-19",
+    "participantes": 2,
+    "etapas": [
+      {
+        "horario": "08:30",
+        "atividade": "Saída do ponto de partida",
+        "observacao": "Leve água e protetor solar."
+      },
+      {
+        "horario": "09:30",
+        "atividade": "Chegada e início do passeio",
+        "observacao": null
+      },
+      {
+        "horario": "16:00",
+        "atividade": "Retorno para casa",
+        "observacao": null
+      }
+    ],
+    "custos": {
+      "status": "aprovado",
+      "custos_discriminados": [
+        {
+          "descricao": "Entrada: Museu Fictício de Arte",
+          "categoria": "entradas",
+          "valor_centavos": 1000,
+          "incidencia": "por_pessoa",
+          "tipo_valor": "confirmado",
+          "fonte": "https://exemplo.invalid/bsbora-mock",
+          "observacao": "Preço único cadastrado.",
+          "quantidade": 2,
+          "subtotal_centavos": 2000
+        },
+        {
+          "descricao": "Transporte (ida e volta)",
+          "categoria": "transporte",
+          "valor_centavos": 1300,
+          "incidencia": "grupo",
+          "tipo_valor": "estimado",
+          "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+          "observacao": null,
+          "quantidade": 1,
+          "subtotal_centavos": 1300
+        }
+      ],
+      "totais_por_categoria_centavos": {
+        "entradas": 2000,
+        "transporte": 1300,
+        "alimentacao": 0,
+        "outros": 0
+      },
+      "total_conhecido_centavos": 3300,
+      "total_centavos": 3300,
+      "saldo_restante_centavos": 1700,
+      "excedente_orcamento_centavos": 0,
+      "dados_faltantes": [],
+      "restricoes_nova_proposta": {
+        "custo_maximo_total_centavos": 5000,
+        "reducao_minima_centavos": 0,
+        "participantes_a_manter": 2,
+        "orientacoes": [
+          "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+          "Manter os 2 participantes informados."
+        ]
+      }
+    },
+    "plano_b_chuva": {
+      "codigo": "mock-museu",
+      "nome": "Museu Fictício de Arte",
+      "descricao": "O passeio escolhido já é coberto; a chuva não deve atrapalhar a visita.",
+      "transporte": {
+        "meio": "carro",
+        "distancia_km": 10.0,
+        "tempo_estimado_min": 20,
+        "custo_trecho_centavos": null,
+        "trechos": [
+          {
+            "sentido": "ida_e_volta",
+            "valor_centavos": 1300,
+            "incidencia": "grupo",
+            "tipo_valor": "estimado",
+            "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+            "observacao": null
+          }
+        ]
+      },
+      "custos": {
+        "status": "aprovado",
+        "custos_discriminados": [
+          {
+            "descricao": "Entrada: Museu Fictício de Arte",
+            "categoria": "entradas",
+            "valor_centavos": 1000,
+            "incidencia": "por_pessoa",
+            "tipo_valor": "confirmado",
+            "fonte": "https://exemplo.invalid/bsbora-mock",
+            "observacao": "Preço único cadastrado.",
+            "quantidade": 2,
+            "subtotal_centavos": 2000
+          },
+          {
+            "descricao": "Transporte (ida e volta)",
+            "categoria": "transporte",
+            "valor_centavos": 1300,
+            "incidencia": "grupo",
+            "tipo_valor": "estimado",
+            "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+            "observacao": null,
+            "quantidade": 1,
+            "subtotal_centavos": 1300
+          }
+        ],
+        "totais_por_categoria_centavos": {
+          "entradas": 2000,
+          "transporte": 1300,
+          "alimentacao": 0,
+          "outros": 0
+        },
+        "total_conhecido_centavos": 3300,
+        "total_centavos": 3300,
+        "saldo_restante_centavos": 1700,
+        "excedente_orcamento_centavos": 0,
+        "dados_faltantes": [],
+        "restricoes_nova_proposta": {
+          "custo_maximo_total_centavos": 5000,
+          "reducao_minima_centavos": 0,
+          "participantes_a_manter": 2,
+          "orientacoes": [
+            "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+            "Manter os 2 participantes informados."
+          ]
+        }
+      },
+      "versao_proposta": "baf3601a29a0d10a9f409388c5ec3426a19384d41ca5d775e6b8c635f2dd86a8"
+    },
+    "clima": {
+      "regiao": "Taguatinga",
+      "data": "2026-11-19",
+      "status": "disponivel",
+      "temperatura_maxima": 29.0,
+      "temperatura_minima": 18.0,
+      "probabilidade_chuva": 60,
+      "precipitacao_mm": 4.0,
+      "codigo_clima": null,
+      "descricao_clima": "Pancadas de chuva (mock)",
+      "chove": true,
+      "recomendacao_ambiente": "coberto",
+      "aviso": "Previsão fictícia de chuva à tarde: prefira opções cobertas como plano B."
+    },
+    "avisos": [
+      "Previsão fictícia de chuva à tarde: prefira opções cobertas como plano B.",
+      "Revisão financeira 1: manter 2 participantes e teto de 5000 centavos; buscar outra opção após a reprovação.",
+      "mock-museu: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "mock-teatro: excede o orçamento em 2300 centavos.",
+      "mock-teatro: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "mock-parque: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "mock-cachoeira: excede o orçamento em 1300 centavos.",
+      "mock-cachoeira: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "mock-feira: o cálculo inclui estimativas identificadas nos itens de custo."
+    ],
+    "llm": "fake",
+    "execution_id": "12911dbbd8c647b9aef9d98ddbb0c9e6",
+    "avaliacoes_financeiras": [
+      {
+        "execution_id": "12911dbbd8c647b9aef9d98ddbb0c9e6",
+        "codigo": "mock-museu",
+        "versao_proposta": "baf3601a29a0d10a9f409388c5ec3426a19384d41ca5d775e6b8c635f2dd86a8",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 2,
+          "orcamento_disponivel_centavos": 5000,
+          "custos": [
+            {
+              "descricao": "Entrada: Museu Fictício de Arte",
+              "categoria": "entradas",
+              "valor_centavos": 1000,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null
+            }
+          ]
+        },
+        "resultado": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Museu Fictício de Arte",
+              "categoria": "entradas",
+              "valor_centavos": 1000,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado.",
+              "quantidade": 2,
+              "subtotal_centavos": 2000
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": 1300
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 2000,
+            "transporte": 1300,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 3300,
+          "total_centavos": 3300,
+          "saldo_restante_centavos": 1700,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 5000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 2,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+              "Manter os 2 participantes informados."
+            ]
+          }
+        }
+      },
+      {
+        "execution_id": "12911dbbd8c647b9aef9d98ddbb0c9e6",
+        "codigo": "mock-teatro",
+        "versao_proposta": "b21744d2932417bd8acb6889bd4b5793f44f21b76d138a5efecd1e4e45d0e0bf",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 2,
+          "orcamento_disponivel_centavos": 5000,
+          "custos": [
+            {
+              "descricao": "Entrada: Teatro Fictício Popular",
+              "categoria": "entradas",
+              "valor_centavos": 3000,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null
+            }
+          ]
+        },
+        "resultado": {
+          "status": "revisao_necessaria",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Teatro Fictício Popular",
+              "categoria": "entradas",
+              "valor_centavos": 3000,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://exemplo.invalid/bsbora-mock",
+              "observacao": "Preço único cadastrado.",
+              "quantidade": 2,
+              "subtotal_centavos": 6000
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1300,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": 1300
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 6000,
+            "transporte": 1300,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 7300,
+          "total_centavos": 7300,
+          "saldo_restante_centavos": -2300,
+          "excedente_orcamento_centavos": 2300,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 5000,
+            "reducao_minima_centavos": 2300,
+            "participantes_a_manter": 2,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+              "Manter os 2 participantes informados.",
+              "Reduzir os gastos em pelo menos 2300 centavos.",
+              "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
