@@ -207,3 +207,4 @@ async def load_events(settings: Settings, client: httpx.AsyncClient | None = Non
                 continue
 
     return tours
+
