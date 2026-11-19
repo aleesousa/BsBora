@@ -55,6 +55,12 @@ from dados.scraper.espacos_culturais_eventos import (
     salvar_json_culturais,
     salvar_metricas_culturais,
 )
+from dados.scraper.luma_meetup_eventos import (
+    coletar_eventos_tech_rpg_com_metricas,
+    salvar_csv_tech_rpg,
+    salvar_json_tech_rpg,
+    salvar_metricas_tech_rpg,
+)
 from dados.scraper.geek_eventos import (
     coletar_eventos_geek_com_metricas,
     salvar_csv_geek,
@@ -100,6 +106,7 @@ def consolidar_eventos(
     incluir_geek: bool = True,
     incluir_ccbb: bool = True,
     incluir_culturais: bool = True,
+    incluir_tech_rpg: bool = True,
     permitir_fallback: bool = True,
 ) -> tuple[list[dict[str, Any]], MetricasConsolidadas]:
     """Executa a coleta de todas as fontes habilitadas e gera dataset consolidado."""
@@ -193,6 +200,24 @@ def consolidar_eventos(
             logger.error("Falha ao coletar Espaços Culturais: %s", exc)
             metricas.detalhes_por_fonte["espacos_culturais"] = {"erro": str(exc)}
 
+    # 5. Coletor Comunidades Tech & RPG (Luma e Meetup Brasília)
+    if incluir_tech_rpg:
+        try:
+            evs_tech, met_tech = coletar_eventos_tech_rpg_com_metricas(
+                permitir_fallback=permitir_fallback,
+            )
+            metricas.fontes_executadas.append("tech_rpg_comunidades")
+            metricas.detalhes_por_fonte["tech_rpg_comunidades"] = met_tech.to_dict()
+            for ev in evs_tech:
+                if ev["id_evento"] not in ids_vistos:
+                    ids_vistos.add(ev["id_evento"])
+                    todos_eventos.append(ev)
+                else:
+                    metricas.total_duplicatas_removidas += 1
+        except Exception as exc:
+            logger.error("Falha ao coletar Comunidades Tech/RPG: %s", exc)
+            metricas.detalhes_por_fonte["tech_rpg_comunidades"] = {"erro": str(exc)}
+
     # Ordenação canônica por data, horário e título
     todos_eventos.sort(
         key=lambda r: (
@@ -259,6 +284,7 @@ def main() -> None:
     parser.add_argument("--somente-geek", action="store_true", help="Executa apenas o coletor Geek/Torneios")
     parser.add_argument("--somente-ccbb", action="store_true", help="Executa apenas o coletor do CCBB Brasília")
     parser.add_argument("--somente-culturais", action="store_true", help="Executa apenas os Espaços Culturais Públicos e Independentes")
+    parser.add_argument("--somente-tech-rpg", action="store_true", help="Executa apenas Comunidades Tech e RPG (Luma e Meetup)")
     parser.add_argument("--sem-supabase", action="store_true", help="Desabilita sincronização com Supabase")
     parser.add_argument("--salvar-metricas", action="store_true", help="Salva relatório JSON consolidado")
     parser.add_argument("--saida-dir", type=Path, default=None, help="Diretório de destino para arquivos")
@@ -273,11 +299,18 @@ def main() -> None:
     saida_dir = args.saida_dir or Path(__file__).resolve().parent
 
     # Configura seleção de fontes
-    tem_filtro = args.somente_sympla or args.somente_geek or args.somente_ccbb or args.somente_culturais
+    tem_filtro = (
+        args.somente_sympla
+        or args.somente_geek
+        or args.somente_ccbb
+        or args.somente_culturais
+        or args.somente_tech_rpg
+    )
     inc_sympla = args.somente_sympla if tem_filtro else True
     inc_geek = args.somente_geek if tem_filtro else True
     inc_ccbb = args.somente_ccbb if tem_filtro else True
     inc_culturais = args.somente_culturais if tem_filtro else True
+    inc_tech_rpg = args.somente_tech_rpg if tem_filtro else True
 
     print("═══════════════════════════════════════════════════════════════════")
     print(" 🌟 BSBora — Orquestrador Unificado de Coleta Cultural e Lazer")
@@ -286,7 +319,8 @@ def main() -> None:
           f"{'Sympla ' if inc_sympla else ''}"
           f"{'Geek/Torneios ' if inc_geek else ''}"
           f"{'CCBB ' if inc_ccbb else ''}"
-          f"{'Espaços Culturais ' if inc_culturais else ''}")
+          f"{'Espaços Culturais ' if inc_culturais else ''}"
+          f"{'Comunidades Tech/RPG ' if inc_tech_rpg else ''}")
 
     eventos, metricas = consolidar_eventos(
         paginas_sympla=args.paginas_sympla,
@@ -294,6 +328,7 @@ def main() -> None:
         incluir_geek=inc_geek,
         incluir_ccbb=inc_ccbb,
         incluir_culturais=inc_culturais,
+        incluir_tech_rpg=inc_tech_rpg,
     )
 
     print(f" • Total de eventos consolidados: {metricas.total_eventos_consolidados}")
@@ -338,6 +373,12 @@ def main() -> None:
         if evs_cult:
             salvar_csv_culturais(evs_cult, caminho=saida_dir / "eventos_culturais_brasilia.csv")
             salvar_json_culturais(evs_cult, caminho=saida_dir / "eventos_culturais_brasilia.json")
+
+    if inc_tech_rpg and "tech_rpg_comunidades" in metricas.detalhes_por_fonte:
+        evs_tech = [e for e in eventos if e.get("id_evento", "").startswith("TEC-")]
+        if evs_tech:
+            salvar_csv_tech_rpg(evs_tech, caminho=saida_dir / "eventos_comunidades_brasilia.csv")
+            salvar_json_tech_rpg(evs_tech, caminho=saida_dir / "eventos_comunidades_brasilia.json")
 
     # Salva arquivos consolidados
     csv_p = salvar_csv_consolidado(eventos, destino=saida_dir / "eventos_consolidados_brasilia.csv")

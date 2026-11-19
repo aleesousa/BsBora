@@ -22,12 +22,19 @@ def test_consolidar_eventos_todas_as_fontes():
         incluir_geek=True,
         incluir_ccbb=True,
         incluir_culturais=True,
+        incluir_tech_rpg=True,
         permitir_fallback=True,
     )
 
     assert len(eventos) > 0
     assert metricas.total_eventos_consolidados == len(eventos)
-    assert set(metricas.fontes_executadas) == {"sympla", "geek_torneios", "ccbb_brasilia", "espacos_culturais"}
+    assert set(metricas.fontes_executadas) == {
+        "sympla",
+        "geek_torneios",
+        "ccbb_brasilia",
+        "espacos_culturais",
+        "tech_rpg_comunidades",
+    }
 
     # Verifica se os prefixos esperados aparecem
     prefixos = {ev["id_evento"].split("-")[0] for ev in eventos if "-" in ev["id_evento"]}
@@ -35,6 +42,7 @@ def test_consolidar_eventos_todas_as_fontes():
     assert "GEEK" in prefixos
     assert "CCB" in prefixos
     assert "CUL" in prefixos
+    assert "TEC" in prefixos
 
     # Verifica o contrato canônico de colunas
     for ev in eventos:

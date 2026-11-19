@@ -4,12 +4,13 @@
 
 Este diretório centraliza os módulos de engenharia de dados e web scraping do **BSBora**, automatizando a ingestão contínua de programação cultural, cinema e eventos no Distrito Federal:
 
-0. **`coletar_todos_eventos.py`**: **Orquestrador unificado** que executa todos os coletores de eventos de Brasília (Sympla, Geek/Torneios, CCBB, Espaços Culturais Públicos e Cena Independente), gerando relatórios atômicos por fonte e um catálogo unificado consolidado (`eventos_consolidados_brasilia.csv/json`).
+0. **`coletar_todos_eventos.py`**: **Orquestrador unificado** que executa todos os coletores de eventos de Brasília (Sympla, Geek/Torneios, CCBB, Espaços Culturais Públicos e Comunidades Tech/RPG), gerando relatórios atômicos por fonte e um catálogo unificado consolidado (`eventos_consolidados_brasilia.csv/json`).
 1. **`sympla_eventos.py`**: Coletor sênior de eventos culturais, shows, espetáculos teatrais, gastronomia e feiras em Brasília via **Sympla (sympla.com.br/eventos/brasilia-df)** com parsing multi-camada e georreferenciamento para as 37 RAs.
 2. **`geek_eventos.py`**: Coletor sênior de torneios presenciais de eSports (Start.gg), campeonatos de TCGs (Pokémon, Magic, One Piece), encontros em luderias e lojas geek de Brasília (Asgard Jogos, Ludoteca BGC, Gruta BSB, Quadrado ao Cubo) e grandes convenções nerds (Anime Summit, BGF).
 3. **`ccbb_eventos.py`**: Coletor sênior da programação cultural oficial do **CCBB Brasília** (Centro Cultural Banco do Brasil), cobrindo exposições, cinema de arte, espetáculos teatrais, música e oficinas infantis do Educativo com indicação de gratuidade/preços populares e transporte gratuito de van.
 4. **`espacos_culturais_eventos.py`**: Coletor sênior de espaços culturais públicos e da cena independente do DF: **Caixa Cultural Brasília** (Setor Bancário Sul), **Espaço Cultural Renato Russo** (508 Sul), **Cine Brasília** (cinema de autor) e **Cena Independente / Shotgun** (Infinu 506 Sul, Galpão 17 e Conic).
-5. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
+5. **`luma_meetup_eventos.py`**: Coletor sênior de comunidades de tecnologia, inteligência artificial, programação e mesas abertas de RPG no DF via **Luma (lu.ma)** e **Meetup (meetup.com)**: encontros do GDG Brasília, PyDF, AI Brasília Meetup e Guilda de RPG do Cerrado.
+6. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
 
 ---
 
@@ -90,6 +91,34 @@ O módulo [`espacos_culturais_eventos.py`](espacos_culturais_eventos.py) complem
 python -m dados.scraper.espacos_culturais_eventos --sem-supabase --salvar-metricas
 ```
 * **Arquivos gerados:** `eventos_culturais_brasilia.csv`, `eventos_culturais_brasilia.json` e `eventos_culturais_brasilia_metricas.json`.
+
+---
+
+## 💻 Coletor de Comunidades Tech, IA e Mesas de RPG (luma_meetup_eventos.py)
+
+### 1. Visão Geral e Comunidades Cobertas
+O módulo [`luma_meetup_eventos.py`](luma_meetup_eventos.py) captura a efervescência das comunidades presenciais de tecnologia, inovação e jogos de RPG de mesa no DF através das plataformas **Luma (lu.ma)** e **Meetup (meetup.com)**:
+* **Inteligência Artificial e Desenvolvimento:**
+  - Meetups de GenAI, LLMs e Machine Learning na prática (**AI Brasília Meetup** no SebraeLab do Parque da Cidade);
+  - Encontros mensais de Python e Data Science (**PyDF** no Parque Tecnológico Biotic);
+  - Eventos de Google Cloud, Flutter e Firebase (**GDG Brasília** no Espaço Multiplicidade);
+  - Watch & Build Parties da AWS (**AWS User Group Brasília** no Brasília Game Hub).
+* **Comunidades Presenciais de RPG e Tabuleiro:**
+  - Mesas abertas de D&D 5e e Tormenta 20 (**Guilda de RPG do Cerrado** na Asa Norte);
+  - Encontros universitários de board games modernos (**Clube de Jogos da Colina** no Centro Comunitário da UnB).
+
+### 2. Destaques Técnicos
+* **Integração Dupla Luma + Meetup:**
+  - Consulta ao endpoint de geolocalização da Luma (`/discover/get-paginated-events`) filtrado por coordenadas de Brasília e eventos presenciais (`location_type: offline`);
+  - Parser semântico de metadados Schema.org (`application/ld+json`, `@type: Event`) das páginas do Meetup Brasília.
+* **Resiliência e Continuidade (RNF05):**
+  - Snapshot de contingência verificado cobrindo as comunidades ativas do DF, garantindo execução perfeita sem falhas de rede.
+
+### 3. Como Executar
+```bash
+python -m dados.scraper.luma_meetup_eventos --sem-supabase --salvar-metricas
+```
+* **Arquivos gerados:** `eventos_comunidades_brasilia.csv`, `eventos_comunidades_brasilia.json` e `eventos_comunidades_metricas.json`.
 
 ---
 

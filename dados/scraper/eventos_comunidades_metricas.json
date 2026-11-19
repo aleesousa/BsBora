@@ -1,0 +1,21 @@
+{
+  "executado_em": "2026-11-19T11:08:22-03:00",
+  "duracao_segundos": 6.885,
+  "total_coletados": 10,
+  "total_validos": 10,
+  "eventos_validos": 10,
+  "total_gratuitos": 10,
+  "total_pagos": 0,
+  "usou_fallback": false,
+  "distribuicao_ra": {
+    "Plano Piloto": 10
+  },
+  "distribuicao_categoria": {
+    "Tecnologia e Inovação": 8,
+    "Geek e Tecnologia": 2
+  },
+  "detalhes_fontes": {
+    "luma": 8,
+    "meetup": 2
+  }
+}
