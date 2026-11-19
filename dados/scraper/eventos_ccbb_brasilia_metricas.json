@@ -1,0 +1,16 @@
+{
+  "executado_em": "2026-11-19T08:41:34-03:00",
+  "eventos_brutos": 6,
+  "eventos_validos": 6,
+  "eventos_descartados": 0,
+  "usou_fallback": true,
+  "duracao_segundos": 0.014,
+  "distribuicao_categoria": {
+    "Exposições e Artes Visuais": 2,
+    "Infantil e Oficinas": 1,
+    "Cinema e Audiovisual": 1,
+    "Teatro e Artes Cênicas": 1,
+    "Música e Shows": 1
+  },
+  "erros": []
+}

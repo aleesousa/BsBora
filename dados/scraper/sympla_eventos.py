@@ -72,7 +72,50 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend.agents.weather import RA_COORDINATES  # noqa: E402
+_RA_COORDINATES_STANDALONE: dict[str, tuple[float, float]] = {
+    "plano piloto": (-15.7975, -47.8919),
+    "aguas claras": (-15.8398, -48.0267),
+    "arniqueira": (-15.8650, -48.0280),
+    "brazlandia": (-15.6694, -48.2003),
+    "candangolandia": (-15.8503, -47.9511),
+    "ceilandia": (-15.8178, -48.1097),
+    "cruzeiro": (-15.7925, -47.9372),
+    "fercal": (-15.5975, -47.8761),
+    "gama": (-16.0178, -48.0647),
+    "guara": (-15.8236, -47.9806),
+    "itapoa": (-15.7483, -47.7694),
+    "jardim botanico": (-15.8756, -47.8250),
+    "lago norte": (-15.7333, -47.8500),
+    "lago sul": (-15.8450, -47.8719),
+    "nucleo bandeirante": (-15.8708, -47.9678),
+    "paranoa": (-15.7725, -47.7761),
+    "park way": (-15.8900, -47.9500),
+    "planaltina": (-15.6200, -47.6500),
+    "recanto das emas": (-15.9083, -48.0722),
+    "riacho fundo": (-15.8822, -48.0167),
+    "riacho fundo ii": (-15.9056, -48.0389),
+    "samambaia": (-15.8744, -48.0872),
+    "santa maria": (-16.0189, -47.9944),
+    "sao sebastiao": (-15.9050, -47.7722),
+    "scia/estrutural": (-15.7861, -47.9939),
+    "sia": (-15.8111, -47.9556),
+    "sobradinho": (-15.6547, -47.7942),
+    "sobradinho ii": (-15.6289, -47.8181),
+    "sol nascente/por do sol": (-15.8250, -48.1300),
+    "sudoeste/octogonal": (-15.7981, -47.9250),
+    "taguatinga": (-15.8333, -48.0567),
+    "varjao": (-15.7167, -47.8806),
+    "vicente pires": (-15.8056, -48.0333),
+    "arapoanga": (-15.6350, -47.6050),
+    "agua quente": (-15.9800, -48.2100),
+    "26 de setembro": (-15.7889, -48.0650),
+    "ponte alta": (-15.9889, -48.1028),
+}
+
+try:
+    from backend.agents.weather import RA_COORDINATES  # noqa: E402
+except (ImportError, Exception):
+    RA_COORDINATES = _RA_COORDINATES_STANDALONE
 
 try:
     import httpx
