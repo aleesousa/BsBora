@@ -13,6 +13,8 @@ import httpx
 
 from .contracts import WeatherForecast
 
+logger = logging.getLogger(__name__)
+
 # Coordenadas geográficas das 37 Regiões Administrativas do DF (centroide aproximado)
 # Fonte de base: CODEPLAN / IPEDF — Georreferenciamento do Distrito Federal
 RA_COORDINATES: dict[str, tuple[float, float]] = {
@@ -157,7 +159,14 @@ async def get_weather_forecast(
             )
 
         data = response.json()
-        daily = data.get("daily", {})
+        if not isinstance(data, dict):
+            return WeatherForecast(
+                regiao=ra_display,
+                data=data_consulta,
+                status="indisponivel",
+                aviso="Resposta inválida do serviço meteorológico.",
+            )
+        daily = data.get("daily", {}) if isinstance(data.get("daily"), dict) else {}
         dates_list = daily.get("time", [])
 
         if date_str not in dates_list:

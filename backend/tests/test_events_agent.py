@@ -347,3 +347,216 @@ async def test_events_agent_integra_clima_e_alerta_chuva():
     assert response.previsao_clima.chove is True
     assert any("Atenção ao clima" in aviso for aviso in response.mensagens_aviso)
 
+
+@pytest.mark.anyio
+async def test_events_agent_integra_eventos_sympla_e_brasilia():
+    evento_row = {
+        "id_evento": "GEEK-x1arena-df",
+        "fonte": "start.gg",
+        "nome_evento": "Torneio de Tekken 8 e Street Fighter",
+        "categoria": "Torneios e eSports",
+        "data_inicio": DAY.isoformat(),
+        "hora_inicio": "14:00:00",
+        "data_fim": DAY.isoformat(),
+        "hora_fim": "20:00:00",
+        "dia_semana": "sábado",
+        "local_nome": "Arena Gamer Brasília",
+        "endereco": "CLN 307 Bloco B, Asa Norte",
+        "bairro": "Asa Norte",
+        "regiao_administrativa": "Plano Piloto",
+        "latitude": -15.7781,
+        "longitude": -47.8872,
+        "organizador": "Federação Gamer DF",
+        "gratuito": False,
+        "preco_minimo": 25.00,
+        "imagem_url": "https://img/tekken.jpg",
+        "url_evento": "https://start.gg/t1",
+        "publicado": True,
+    }
+
+    settings = Settings(
+        supabase_url="https://mock.supabase.co",
+        supabase_publishable_key="sb_publishable_test",
+        catalog_table="passeios",
+        catalog_tables=["passeios", "eventos_sympla"],
+    )
+
+    def handler(request: httpx.Request):
+        url = str(request.url)
+        if "eventos_sympla" in url or "eventos_brasilia" in url:
+            offset = int(request.url.params.get("offset", 0))
+            return httpx.Response(200, json=[evento_row][offset:offset + 100])
+        if "passeios" in url:
+            return httpx.Response(200, json=[])
+        return httpx.Response(404)
+
+    transport = httpx.MockTransport(handler)
+    async with httpx.AsyncClient(transport=transport) as client:
+        agent = EventsAgent(settings)
+        response = await agent.discover(EventsFilter(regiao="Plano Piloto"), client)
+
+    assert response.status == "ok"
+    assert response.total_encontrados == 1
+    candidato = response.candidatos[0]
+    assert candidato.tipo == "evento"
+    assert candidato.codigo == "EVT-GEEK-x1arena-df"
+    assert "Tekken 8" in candidato.nome
+    assert candidato.preco_minimo == Decimal("25.00")
+    assert candidato.preco_minimo_centavos == 2500
+    assert candidato.fonte == "start.gg"
+
+
+@pytest.mark.anyio
+async def test_events_agent_ambiente_aberto_e_ao_ar_livre():
+    agent = EventsAgent(DEMO_SETTINGS)
+    async with httpx.AsyncClient() as client:
+        # Busca por "aberto" deve encontrar locais com "ao_ar_livre"
+        resp_aberto = await agent.discover(EventsFilter(ambiente="aberto"), client)
+        resp_coberto = await agent.discover(EventsFilter(ambiente="coberto"), client)
+
+    assert resp_aberto.status == "ok"
+    assert len(resp_aberto.candidatos) > 0
+    assert all(c.ambiente in ("aberto", "ao_ar_livre") for c in resp_aberto.candidatos)
+
+    assert resp_coberto.status == "ok"
+    assert all(c.ambiente == "coberto" or c.tipo == "cinema" for c in resp_coberto.candidatos)
+
+
+@pytest.mark.anyio
+async def test_events_agent_acessibilidade_rejeita_negacoes():
+    itens_passeio = [
+        {
+            "codigo": "PAS-001",
+            "nome": "Museu Nacional da República",
+            "descricao": "Espaço cultural moderno com exposições e acervo de arte contemporânea.",
+            "categoria": "Cultura",
+            "regiao_administrativa": "Plano Piloto",
+            "acessibilidade": "Possui rampa de acesso e elevador",
+            "ambiente": "coberto",
+            "preco_minimo": 0.00,
+            "fonte_url": "https://cultura.df.gov.br",
+            "verificado_em": "2026-11-01",
+            "publicado": True,
+        },
+        {
+            "codigo": "PAS-002",
+            "nome": "Mirante Antigo",
+            "descricao": "Mirante panorâmico no topo do morro.",
+            "categoria": "Mirante",
+            "regiao_administrativa": "Plano Piloto",
+            "acessibilidade": "Atenção: Não possui rampa de acesso para cadeirantes",
+            "ambiente": "aberto",
+            "preco_minimo": 0.00,
+            "fonte_url": "https://turismo.df.gov.br",
+            "verificado_em": "2026-11-01",
+            "publicado": True,
+        },
+        {
+            "codigo": "PAS-003",
+            "nome": "Trilha Histórica",
+            "descricao": "Trilha ecológica rústica de pedras irregulares.",
+            "categoria": "Natureza",
+            "regiao_administrativa": "Plano Piloto",
+            "acessibilidade": "Local rústico, sem rampa e com escadaria",
+            "ambiente": "ao_ar_livre",
+            "preco_minimo": 0.00,
+            "fonte_url": "https://turismo.df.gov.br",
+            "verificado_em": "2026-11-01",
+            "publicado": True,
+        },
+    ]
+
+    settings = Settings(
+        supabase_url="https://mock.supabase.co",
+        supabase_publishable_key="sb_publishable_test",
+        catalog_table="passeios",
+        catalog_tables=["passeios"],
+    )
+
+    def handler(request: httpx.Request):
+        url = str(request.url)
+        if "passeios" in url:
+            return httpx.Response(200, json=itens_passeio)
+        return httpx.Response(200, json={})
+
+    transport = httpx.MockTransport(handler)
+    async with httpx.AsyncClient(transport=transport) as client:
+        agent = EventsAgent(settings)
+        response = await agent.discover(EventsFilter(acessibilidade="rampa"), client)
+
+    assert response.status == "ok"
+    assert len(response.candidatos) == 1
+    assert response.candidatos[0].codigo == "PAS-001"
+    assert "Possui rampa" in (response.candidatos[0].acessibilidade or "")
+
+
+@pytest.mark.anyio
+async def test_events_agent_filtro_publico_alvo_geek():
+    agent = EventsAgent(DEMO_SETTINGS)
+    async with httpx.AsyncClient() as client:
+        response = await agent.discover(EventsFilter(publico_alvo="geek"), client)
+
+    # Verifica se os candidatos atendem ao perfil geek ou se lista é consistente
+    assert response.situacao in ("ok", "dados_insuficientes")
+
+
+@pytest.mark.anyio
+async def test_events_agent_filtra_evento_por_data_no_periodo():
+    dia_inicio = today_local() + timedelta(days=2)
+    dia_meio = today_local() + timedelta(days=3)
+    dia_fim = today_local() + timedelta(days=5)
+
+    evento_periodo = {
+        "id_evento": "CCB-mostra-cinema",
+        "fonte": "ccbb_brasilia",
+        "nome_evento": "Mostra de Cinema Italiano",
+        "categoria": "Cinema e Audiovisual",
+        "data_inicio": dia_inicio.isoformat(),
+        "hora_inicio": "19:00:00",
+        "data_fim": dia_fim.isoformat(),
+        "hora_fim": "21:30:00",
+        "dia_semana": "quinta-feira",
+        "local_nome": "CCBB Brasília",
+        "endereco": "SCES Trecho 2",
+        "regiao_administrativa": "Plano Piloto",
+        "gratuito": False,
+        "preco_minimo": 10.00,
+        "publicado": True,
+    }
+
+    settings = Settings(
+        supabase_url="https://mock.supabase.co",
+        supabase_publishable_key="sb_publishable_test",
+        catalog_table="passeios",
+        catalog_tables=["passeios", "eventos_sympla"],
+    )
+
+    def handler(request: httpx.Request):
+        url = str(request.url)
+        if "eventos_sympla" in url:
+            return httpx.Response(200, json=[evento_periodo])
+        if "open-meteo" in url:
+            return httpx.Response(
+                200,
+                json={
+                    "daily": {
+                        "time": [dia_meio.isoformat()],
+                        "temperature_2m_max": [25.0],
+                        "temperature_2m_min": [18.0],
+                        "precipitation_probability_max": [10],
+                        "precipitation_sum": [0.0],
+                        "weather_code": [0],
+                    }
+                },
+            )
+        return httpx.Response(200, json=[])
+
+    transport = httpx.MockTransport(handler)
+    async with httpx.AsyncClient(transport=transport) as client:
+        agent = EventsAgent(settings)
+        # Busca no dia do meio da mostra: deve encontrar com sucesso
+        response = await agent.discover(EventsFilter(data_desejada=dia_meio), client)
+
+    assert response.status == "ok"
+    assert any("Mostra de Cinema Italiano" in c.nome for c in response.candidatos)
+

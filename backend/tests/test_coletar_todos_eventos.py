@@ -102,3 +102,4 @@ def test_tolerancia_a_falha_parcial():
         assert len(eventos) >= 5  # Geek ainda deve ser coletado
         assert "ccbb_brasilia" in metricas.detalhes_por_fonte
         assert "erro" in metricas.detalhes_por_fonte["ccbb_brasilia"]
+
