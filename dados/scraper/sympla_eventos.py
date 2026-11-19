@@ -1148,7 +1148,7 @@ def _preparar_registro_supabase(registro: dict[str, Any]) -> dict[str, Any]:
     return payload
 
 
-def sincronizar_supabase(registros: list[dict[str, Any]]) -> int:
+def sincronizar_supabase(registros: list[dict[str, Any]], nome_tabela: str | None = None) -> int:
     """Sincroniza os eventos em lotes com o Supabase (upsert idempotente por id_evento)."""
     supabase_url = os.getenv("SUPABASE_URL")
     service_key = os.getenv("SUPABASE_SERVICE_KEY")
@@ -1156,7 +1156,8 @@ def sincronizar_supabase(registros: list[dict[str, Any]]) -> int:
     if not supabase_url or not service_key or not registros or httpx is None:
         return 0
 
-    endpoint = f"{supabase_url.rstrip('/')}/rest/v1/eventos_sympla?on_conflict=id_evento"
+    tabela = nome_tabela or os.getenv("SUPABASE_EVENTOS_TABELA") or "eventos_sympla"
+    endpoint = f"{supabase_url.rstrip('/')}/rest/v1/{tabela}?on_conflict=id_evento"
     headers = {
         "apikey": service_key,
         "Authorization": f"Bearer {service_key}",
@@ -1172,6 +1173,17 @@ def sincronizar_supabase(registros: list[dict[str, Any]]) -> int:
             resp = client.post(endpoint, headers=headers, json=batch)
             if resp.status_code in (200, 201):
                 total_sincronizado += len(batch)
+            elif resp.status_code == 404:
+                # Tenta alternar entre eventos_brasilia e eventos_sympla
+                tabela_alt = "eventos_brasilia" if tabela == "eventos_sympla" else "eventos_sympla"
+                endpoint_alt = f"{supabase_url.rstrip('/')}/rest/v1/{tabela_alt}?on_conflict=id_evento"
+                resp_alt = client.post(endpoint_alt, headers=headers, json=batch)
+                if resp_alt.status_code in (200, 201):
+                    total_sincronizado += len(batch)
+                    tabela = tabela_alt
+                    endpoint = endpoint_alt
+                else:
+                    logger.warning("Lote Supabase na tabela alternativa falhou com HTTP %s: %s", resp_alt.status_code, resp_alt.text[:300])
             else:
                 logger.warning(
                     "Lote Supabase %d-%d falhou com HTTP %s: %s",

@@ -4,11 +4,12 @@
 
 Este diretório centraliza os módulos de engenharia de dados e web scraping do **BSBora**, automatizando a ingestão contínua de programação cultural, cinema e eventos no Distrito Federal:
 
-0. **`coletar_todos_eventos.py`**: **Orquestrador unificado** que executa todos os coletores de eventos de Brasília (Sympla, Geek/Torneios, CCBB), gerando relatórios atômicos por fonte e um catálogo unificado consolidado (`eventos_consolidados_brasilia.csv/json`).
+0. **`coletar_todos_eventos.py`**: **Orquestrador unificado** que executa todos os coletores de eventos de Brasília (Sympla, Geek/Torneios, CCBB, Espaços Culturais Públicos e Cena Independente), gerando relatórios atômicos por fonte e um catálogo unificado consolidado (`eventos_consolidados_brasilia.csv/json`).
 1. **`sympla_eventos.py`**: Coletor sênior de eventos culturais, shows, espetáculos teatrais, gastronomia e feiras em Brasília via **Sympla (sympla.com.br/eventos/brasilia-df)** com parsing multi-camada e georreferenciamento para as 37 RAs.
 2. **`geek_eventos.py`**: Coletor sênior de torneios presenciais de eSports (Start.gg), campeonatos de TCGs (Pokémon, Magic, One Piece), encontros em luderias e lojas geek de Brasília (Asgard Jogos, Ludoteca BGC, Gruta BSB, Quadrado ao Cubo) e grandes convenções nerds (Anime Summit, BGF).
 3. **`ccbb_eventos.py`**: Coletor sênior da programação cultural oficial do **CCBB Brasília** (Centro Cultural Banco do Brasil), cobrindo exposições, cinema de arte, espetáculos teatrais, música e oficinas infantis do Educativo com indicação de gratuidade/preços populares e transporte gratuito de van.
-4. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
+4. **`espacos_culturais_eventos.py`**: Coletor sênior de espaços culturais públicos e da cena independente do DF: **Caixa Cultural Brasília** (Setor Bancário Sul), **Espaço Cultural Renato Russo** (508 Sul), **Cine Brasília** (cinema de autor) e **Cena Independente / Shotgun** (Infinu 506 Sul, Galpão 17 e Conic).
+5. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
 
 ---
 
@@ -62,6 +63,33 @@ O módulo [`ccbb_eventos.py`](ccbb_eventos.py) monitora a grade ativa do mais em
 python -m dados.scraper.ccbb_eventos --sem-supabase --salvar-metricas
 ```
 * **Arquivos gerados:** `eventos_ccbb_brasilia.csv`, `eventos_ccbb_brasilia.json` e `eventos_ccbb_brasilia_metricas.json`.
+
+---
+
+## 🎨 Coletor de Espaços Culturais Públicos e Cena Independente (espacos_culturais_eventos.py)
+
+### 1. Visão Geral e Polos Cobertos
+O módulo [`espacos_culturais_eventos.py`](espacos_culturais_eventos.py) complementa a malha de eventos de Brasília cobrindo os centros culturais públicos gratuitos e os principais espaços da cena independente:
+* **Caixa Cultural Brasília (Setor Bancário Sul - SBS Quadra 4):**
+  - Exposições de artes visuais e fotográficas com entrada franca nas Galerias Piccola e Principal;
+  - Mostras de cinema de arte e teatro contemporâneo com ingressos populares (R$ 10 a R$ 20);
+  - Oficinas artísticas e visitas mediadas gratuitas para famílias e crianças do **Programa Gente Arteira**.
+* **Espaço Cultural Renato Russo (508 Sul - W3 Sul):**
+  - Mostras cênicas de teatro e dança no Teatro Galpão;
+  - Feiras de publicações, fanzines e quadrinhos independentes (Dente Feira de Zines);
+  - Oficinas gratuitas de artes plásticas e roteiro de quadrinhos.
+* **Cine Brasília (EQS 106/107 Sul):**
+  - Mostras públicas de cinema independente, clássicos restaurados e cinema de autor a preços populares (R$ 10 meia / R$ 20 inteira).
+* **Cena Independente e Alternativa / Shotgun Brasília:**
+  - Encontros de economia criativa e gastronomia na **Infinu Comunidade Criativa** (506 Sul);
+  - Feiras de vinil, encontros de coletivos e rock autoral no **Galpão 17** (SIA);
+  - Noites de jazz e música instrumental na **Birosca do Conic** (Setor de Diversões Sul).
+
+### 2. Como Executar
+```bash
+python -m dados.scraper.espacos_culturais_eventos --sem-supabase --salvar-metricas
+```
+* **Arquivos gerados:** `eventos_culturais_brasilia.csv`, `eventos_culturais_brasilia.json` e `eventos_culturais_brasilia_metricas.json`.
 
 ---
 

@@ -49,6 +49,12 @@ from dados.scraper.ccbb_eventos import (
     salvar_metricas_ccbb,
     sincronizar_supabase_ccbb,
 )
+from dados.scraper.espacos_culturais_eventos import (
+    coletar_eventos_culturais_com_metricas,
+    salvar_csv_culturais,
+    salvar_json_culturais,
+    salvar_metricas_culturais,
+)
 from dados.scraper.geek_eventos import (
     coletar_eventos_geek_com_metricas,
     salvar_csv_geek,
@@ -93,6 +99,7 @@ def consolidar_eventos(
     incluir_sympla: bool = True,
     incluir_geek: bool = True,
     incluir_ccbb: bool = True,
+    incluir_culturais: bool = True,
     permitir_fallback: bool = True,
 ) -> tuple[list[dict[str, Any]], MetricasConsolidadas]:
     """Executa a coleta de todas as fontes habilitadas e gera dataset consolidado."""
@@ -168,6 +175,24 @@ def consolidar_eventos(
             logger.error("Falha ao coletar CCBB: %s", exc)
             metricas.detalhes_por_fonte["ccbb_brasilia"] = {"erro": str(exc)}
 
+    # 4. Coletor Espaços Culturais Públicos & Cena Independente (Caixa, Renato Russo, Cine Brasília, Shotgun)
+    if incluir_culturais:
+        try:
+            evs_cult, met_cult = coletar_eventos_culturais_com_metricas(
+                permitir_fallback=permitir_fallback,
+            )
+            metricas.fontes_executadas.append("espacos_culturais")
+            metricas.detalhes_por_fonte["espacos_culturais"] = met_cult.to_dict()
+            for ev in evs_cult:
+                if ev["id_evento"] not in ids_vistos:
+                    ids_vistos.add(ev["id_evento"])
+                    todos_eventos.append(ev)
+                else:
+                    metricas.total_duplicatas_removidas += 1
+        except Exception as exc:
+            logger.error("Falha ao coletar Espaços Culturais: %s", exc)
+            metricas.detalhes_por_fonte["espacos_culturais"] = {"erro": str(exc)}
+
     # Ordenação canônica por data, horário e título
     todos_eventos.sort(
         key=lambda r: (
@@ -233,6 +258,7 @@ def main() -> None:
     parser.add_argument("--somente-sympla", action="store_true", help="Executa apenas o coletor da Sympla")
     parser.add_argument("--somente-geek", action="store_true", help="Executa apenas o coletor Geek/Torneios")
     parser.add_argument("--somente-ccbb", action="store_true", help="Executa apenas o coletor do CCBB Brasília")
+    parser.add_argument("--somente-culturais", action="store_true", help="Executa apenas os Espaços Culturais Públicos e Independentes")
     parser.add_argument("--sem-supabase", action="store_true", help="Desabilita sincronização com Supabase")
     parser.add_argument("--salvar-metricas", action="store_true", help="Salva relatório JSON consolidado")
     parser.add_argument("--saida-dir", type=Path, default=None, help="Diretório de destino para arquivos")
@@ -247,10 +273,11 @@ def main() -> None:
     saida_dir = args.saida_dir or Path(__file__).resolve().parent
 
     # Configura seleção de fontes
-    tem_filtro = args.somente_sympla or args.somente_geek or args.somente_ccbb
+    tem_filtro = args.somente_sympla or args.somente_geek or args.somente_ccbb or args.somente_culturais
     inc_sympla = args.somente_sympla if tem_filtro else True
     inc_geek = args.somente_geek if tem_filtro else True
     inc_ccbb = args.somente_ccbb if tem_filtro else True
+    inc_culturais = args.somente_culturais if tem_filtro else True
 
     print("═══════════════════════════════════════════════════════════════════")
     print(" 🌟 BSBora — Orquestrador Unificado de Coleta Cultural e Lazer")
@@ -258,13 +285,15 @@ def main() -> None:
     print(f" • Fontes ativas: "
           f"{'Sympla ' if inc_sympla else ''}"
           f"{'Geek/Torneios ' if inc_geek else ''}"
-          f"{'CCBB ' if inc_ccbb else ''}")
+          f"{'CCBB ' if inc_ccbb else ''}"
+          f"{'Espaços Culturais ' if inc_culturais else ''}")
 
     eventos, metricas = consolidar_eventos(
         paginas_sympla=args.paginas_sympla,
         incluir_sympla=inc_sympla,
         incluir_geek=inc_geek,
         incluir_ccbb=inc_ccbb,
+        incluir_culturais=inc_culturais,
     )
 
     print(f" • Total de eventos consolidados: {metricas.total_eventos_consolidados}")
@@ -304,6 +333,12 @@ def main() -> None:
             salvar_csv_ccbb(evs_c, destino=saida_dir / "eventos_ccbb_brasilia.csv")
             salvar_json_ccbb(evs_c, destino=saida_dir / "eventos_ccbb_brasilia.json")
 
+    if inc_culturais and "espacos_culturais" in metricas.detalhes_por_fonte:
+        evs_cult = [e for e in eventos if e.get("id_evento", "").startswith("CUL-")]
+        if evs_cult:
+            salvar_csv_culturais(evs_cult, caminho=saida_dir / "eventos_culturais_brasilia.csv")
+            salvar_json_culturais(evs_cult, caminho=saida_dir / "eventos_culturais_brasilia.json")
+
     # Salva arquivos consolidados
     csv_p = salvar_csv_consolidado(eventos, destino=saida_dir / "eventos_consolidados_brasilia.csv")
     json_p = salvar_json_consolidado(eventos, destino=saida_dir / "eventos_consolidados_brasilia.json")
@@ -318,7 +353,7 @@ def main() -> None:
     if not args.sem_supabase and os.getenv("SUPABASE_URL") and os.getenv("SUPABASE_SERVICE_KEY"):
         print(" • Sincronizando catálogo completo com Supabase...", end=" ", flush=True)
         try:
-            total_sync = sincronizar_supabase_sympla(eventos)
+            total_sync = sincronizar_supabase_sympla(eventos, nome_tabela="eventos_brasilia")
             metricas.total_sincronizado_supabase = total_sync
             print(f"OK ({total_sync} registros atualizados)")
         except Exception as exc:

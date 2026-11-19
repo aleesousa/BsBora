@@ -1,40 +1,62 @@
 {
-  "executado_em": "2026-11-19T09:04:23-03:00",
-  "duracao_total_segundos": 2.871,
-  "total_eventos_consolidados": 115,
+  "executado_em": "2026-11-19T10:49:25-03:00",
+  "duracao_total_segundos": 8.161,
+  "total_eventos_consolidados": 121,
   "total_duplicatas_removidas": 0,
   "fontes_executadas": [
     "sympla",
     "geek_torneios",
-    "ccbb_brasilia"
+    "ccbb_brasilia",
+    "espacos_culturais"
   ],
   "detalhes_por_fonte": {
     "sympla": {
-      "executado_em": "2026-11-19T09:04:23-03:00",
+      "executado_em": "2026-11-19T10:49:25-03:00",
       "paginas_solicitadas": 2,
-      "paginas_sucesso": 0,
-      "paginas_falha": 1,
+      "paginas_sucesso": 2,
+      "paginas_falha": 0,
       "estrategias_usadas": [
-        "fallback_offline"
+        "nextjs_rsc"
       ],
-      "eventos_brutos": 3,
-      "eventos_validos": 3,
+      "eventos_brutos": 118,
+      "eventos_validos": 101,
       "eventos_descartados": 0,
-      "duplicatas_removidas": 0,
-      "usou_fallback": true,
-      "duracao_segundos": 2.852,
+      "duplicatas_removidas": 17,
+      "usou_fallback": false,
+      "duracao_segundos": 1.22,
       "distribuicao_ra": {
-        "Plano Piloto": 3
+        "Plano Piloto": 48,
+        "Núcleo Bandeirante": 10,
+        "Ceilândia": 6,
+        "Sudoeste/Octogonal": 6,
+        "Lago Sul": 5,
+        "Águas Claras": 4,
+        "Taguatinga": 3,
+        "Guará": 3,
+        "Sol Nascente/Pôr do Sol": 2,
+        "Cruzeiro": 2,
+        "Samambaia": 2,
+        "SIA": 2,
+        "São Sebastião": 2,
+        "Candangolândia": 1,
+        "Vicente Pires": 1,
+        "Lago Norte": 1,
+        "Santa Maria": 1,
+        "Itapoã": 1,
+        "Planaltina": 1
       },
       "distribuicao_categoria": {
-        "Música e Vida Noturna": 3
+        "Eventos Culturais": 66,
+        "Música e Vida Noturna": 28,
+        "Teatro e Comédia": 4,
+        "Cursos e Palestras": 1,
+        "Cultura e Feiras": 1,
+        "Gastronomia": 1
       },
-      "erros": [
-        "Página 1: erro de rede (ConnectError: [Errno 8] nodename nor servname provided, or not known)"
-      ]
+      "erros": []
     },
     "geek_torneios": {
-      "executado_em": "2026-11-19T09:04:25-03:00",
+      "executado_em": "2026-11-19T10:49:26-03:00",
       "fontes_consultadas": [
         "fallback_oficial_brasilia"
       ],
@@ -43,7 +65,7 @@
       "eventos_descartados": 0,
       "duplicatas_removidas": 0,
       "usou_fallback": true,
-      "duracao_segundos": 0.009,
+      "duracao_segundos": 0.26,
       "distribuicao_ra": {
         "Plano Piloto": 4,
         "Águas Claras": 1
@@ -57,12 +79,12 @@
       "erros": []
     },
     "ccbb_brasilia": {
-      "executado_em": "2026-11-19T09:04:25-03:00",
+      "executado_em": "2026-11-19T10:49:27-03:00",
       "eventos_brutos": 6,
       "eventos_validos": 6,
       "eventos_descartados": 0,
       "usou_fallback": true,
-      "duracao_segundos": 0.007,
+      "duracao_segundos": 6.678,
       "distribuicao_categoria": {
         "Exposições e Artes Visuais": 2,
         "Infantil e Oficinas": 1,
@@ -71,40 +93,72 @@
         "Música e Shows": 1
       },
       "erros": []
+    },
+    "espacos_culturais": {
+      "executado_em": "2026-11-19T10:49:33-03:00",
+      "duracao_segundos": 0.002,
+      "total_coletados": 9,
+      "total_validos": 9,
+      "eventos_validos": 9,
+      "total_gratuitos": 4,
+      "total_pagos": 5,
+      "usou_fallback": true,
+      "distribuicao_ra": {
+        "Plano Piloto": 8,
+        "SIA": 1
+      },
+      "distribuicao_categoria": {
+        "Exposições e Artes Visuais": 1,
+        "Infantil e Oficinas": 1,
+        "Cinema e Audiovisual": 2,
+        "Geek, Quadrinhos e Feiras": 1,
+        "Teatro e Artes Cênicas": 1,
+        "Gastronomia, Lazer e Feiras": 1,
+        "Shows e Vida Noturna": 1,
+        "Música e Vida Noturna": 1
+      },
+      "detalhes_fontes": {
+        "caixa_cultural": 3,
+        "renato_russo": 2,
+        "cine_brasilia": 1,
+        "shotgun_cena_indie": 3
+      }
     }
   },
   "distribuicao_ra": {
-    "Plano Piloto": 65,
-    "Núcleo Bandeirante": 8,
-    "Lago Sul": 7,
+    "Plano Piloto": 66,
+    "Núcleo Bandeirante": 10,
     "Ceilândia": 6,
-    "Sudoeste/Octogonal": 5,
+    "Sudoeste/Octogonal": 6,
+    "Águas Claras": 5,
+    "Lago Sul": 5,
     "Taguatinga": 3,
-    "Águas Claras": 3,
     "SIA": 3,
+    "Guará": 3,
     "Sol Nascente/Pôr do Sol": 2,
     "Cruzeiro": 2,
     "Samambaia": 2,
+    "São Sebastião": 2,
     "Candangolândia": 1,
     "Vicente Pires": 1,
-    "Sobradinho": 1,
     "Lago Norte": 1,
     "Santa Maria": 1,
     "Itapoã": 1,
-    "Guará": 1,
-    "Planaltina": 1,
-    "São Sebastião": 1
+    "Planaltina": 1
   },
   "distribuicao_categoria": {
-    "Eventos Culturais": 69,
+    "Eventos Culturais": 66,
     "Música e Vida Noturna": 29,
-    "Teatro e Comédia": 3,
-    "Exposições e Artes Visuais": 2,
+    "Teatro e Comédia": 4,
+    "Exposições e Artes Visuais": 3,
+    "Cinema e Audiovisual": 3,
+    "Infantil e Oficinas": 2,
+    "Teatro e Artes Cênicas": 2,
     "Card Games (TCG)": 2,
-    "Infantil e Oficinas": 1,
-    "Cinema e Audiovisual": 1,
-    "Teatro e Artes Cênicas": 1,
     "Cursos e Palestras": 1,
+    "Shows e Vida Noturna": 1,
+    "Gastronomia, Lazer e Feiras": 1,
+    "Geek, Quadrinhos e Feiras": 1,
     "Jogos de Tabuleiro e RPG": 1,
     "Cultura e Feiras": 1,
     "Música e Shows": 1,

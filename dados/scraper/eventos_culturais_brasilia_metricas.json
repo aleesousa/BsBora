@@ -1,0 +1,30 @@
+{
+  "executado_em": "2026-11-19T10:47:36-03:00",
+  "duracao_segundos": 0.001,
+  "total_coletados": 9,
+  "total_validos": 9,
+  "eventos_validos": 9,
+  "total_gratuitos": 4,
+  "total_pagos": 5,
+  "usou_fallback": true,
+  "distribuicao_ra": {
+    "Plano Piloto": 8,
+    "SIA": 1
+  },
+  "distribuicao_categoria": {
+    "Exposições e Artes Visuais": 1,
+    "Infantil e Oficinas": 1,
+    "Cinema e Audiovisual": 2,
+    "Geek, Quadrinhos e Feiras": 1,
+    "Teatro e Artes Cênicas": 1,
+    "Gastronomia, Lazer e Feiras": 1,
+    "Shows e Vida Noturna": 1,
+    "Música e Vida Noturna": 1
+  },
+  "detalhes_fontes": {
+    "caixa_cultural": 3,
+    "renato_russo": 2,
+    "cine_brasilia": 1,
+    "shotgun_cena_indie": 3
+  }
+}
