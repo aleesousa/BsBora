@@ -1,4 +1,4 @@
-name: Atualizar Eventos Sympla Diariamente (BSBora)
+name: Atualizar Eventos Culturais e Lazer Diariamente (BSBora)
 
 on:
   schedule:
@@ -14,15 +14,15 @@ on:
         type: string
 
 concurrency:
-  group: atualizar-eventos-sympla
+  group: atualizar-eventos-bsbora
   cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
-  atualizar-eventos-sympla:
-    name: Coletar Sympla e Sincronizar com Supabase
+  atualizar-eventos-brasilia:
+    name: Coletar Eventos (Sympla, Geek, CCBB) e Sincronizar com Supabase
     runs-on: ubuntu-latest
 
     steps:
@@ -40,12 +40,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r dados/scraper/requirements.txt pydantic
 
-      - name: Executar coletor Sympla e sincronizar com Supabase
+      - name: Executar orquestrador de eventos e sincronizar com Supabase
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          STARTGG_API_KEY: ${{ secrets.STARTGG_API_KEY }}
           SYMPLA_PAGINAS: ${{ inputs.paginas || '2' }}
-        run: python -m dados.scraper.sympla_eventos --paginas "$SYMPLA_PAGINAS" --salvar-metricas
+        run: python -m dados.scraper.coletar_todos_eventos --paginas-sympla "$SYMPLA_PAGINAS" --salvar-metricas
 
       - name: Publicar resumo de telemetria no Job Summary
         if: always()
@@ -54,20 +55,21 @@ jobs:
           import json, os
           from pathlib import Path
 
-          metricas_path = Path("dados/scraper/eventos_brasilia_metricas.json")
+          metricas_path = Path("dados/scraper/eventos_consolidados_metricas.json")
           summary_path = os.getenv("GITHUB_STEP_SUMMARY")
           if metricas_path.is_file() and summary_path:
               m = json.loads(metricas_path.read_text(encoding="utf-8"))
-              modo = "Fallback Offline (RNF05)" if m.get("usou_fallback") else ", ".join(m.get("estrategias_usadas", []))
               top_ras = ", ".join(f"{k} ({v})" for k, v in list(m.get("distribuicao_ra", {}).items())[:6])
+              fontes = ", ".join(m.get("fontes_executadas", []))
               lines = [
-                  "### 🎟️ Relatório de Coleta — Sympla Brasília (BSBora)",
+                  "### 🌟 Relatório de Coleta de Eventos — BSBora",
                   "",
                   f"- **Executado em:** `{m.get('executado_em')}`",
-                  f"- **Modo / Estratégia:** `{modo}`",
-                  f"- **Eventos válidos:** `{m.get('eventos_validos')}` (duplicatas removidas: `{m.get('duplicatas_removidas')}`, descartados: `{m.get('eventos_descartados')}`)",
-                  f"- **Duração:** `{m.get('duracao_segundos')}s`",
+                  f"- **Fontes processadas:** `{fontes}`",
+                  f"- **Total consolidado:** `{m.get('total_eventos_consolidados')}` eventos válidos (duplicatas evitadas: `{m.get('total_duplicatas_removidas')}`)",
+                  f"- **Duração total:** `{m.get('duracao_total_segundos')}s`",
                   f"- **Principais RAs:** {top_ras or 'N/A'}",
+                  f"- **Sincronizados no Supabase:** `{m.get('total_sincronizado_supabase')}`",
               ]
               with open(summary_path, "a", encoding="utf-8") as f:
                   f.write("\n".join(lines) + "\n")
@@ -77,11 +79,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add dados/scraper/eventos_brasilia.csv dados/scraper/eventos_brasilia.json dados/scraper/eventos_brasilia_metricas.json
+          git add dados/scraper/eventos_*.csv dados/scraper/eventos_*.json
           if ! git diff --quiet || ! git diff --staged --quiet; then
-            git commit -m "data(scraper): atualizar eventos sympla brasilia [skip ci]"
+            git commit -m "data(scraper): atualizar eventos culturais e lazer brasilia [skip ci]"
             git pull --rebase || true
             git push || echo "Aviso: Sem permissão para push no repositório; os dados já foram salvos no Supabase com sucesso."
           else
-            echo "Nenhuma alteração nos arquivos da Sympla."
+            echo "Nenhuma alteração nos arquivos de eventos."
           fi

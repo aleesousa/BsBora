@@ -4,10 +4,28 @@
 
 Este diretório centraliza os módulos de engenharia de dados e web scraping do **BSBora**, automatizando a ingestão contínua de programação cultural, cinema e eventos no Distrito Federal:
 
-1. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
-2. **`sympla_eventos.py`**: Coletor sênior de eventos culturais, shows, espetáculos teatrais, gastronomia e feiras em Brasília via **Sympla (sympla.com.br/eventos/brasilia-df)** com parsing multi-camada e georreferenciamento para as 37 RAs.
-3. **`geek_eventos.py`**: Coletor sênior de torneios presenciais de eSports (Start.gg), campeonatos de TCGs (Pokémon, Magic, One Piece), encontros em luderias e lojas geek de Brasília (Asgard Jogos, Ludoteca BGC, Gruta BSB, Quadrado ao Cubo) e grandes convenções nerds (Anime Summit, BGF).
-4. **`ccbb_eventos.py`**: Coletor sênior da programação cultural oficial do **CCBB Brasília** (Centro Cultural Banco do Brasil), cobrindo exposições, cinema de arte, espetáculos teatrais, música e oficinas infantis do Educativo com indicação de gratuidade/preços populares e transporte gratuito de van.
+0. **`coletar_todos_eventos.py`**: **Orquestrador unificado** que executa todos os coletores de eventos de Brasília (Sympla, Geek/Torneios, CCBB), gerando relatórios atômicos por fonte e um catálogo unificado consolidado (`eventos_consolidados_brasilia.csv/json`).
+1. **`sympla_eventos.py`**: Coletor sênior de eventos culturais, shows, espetáculos teatrais, gastronomia e feiras em Brasília via **Sympla (sympla.com.br/eventos/brasilia-df)** com parsing multi-camada e georreferenciamento para as 37 RAs.
+2. **`geek_eventos.py`**: Coletor sênior de torneios presenciais de eSports (Start.gg), campeonatos de TCGs (Pokémon, Magic, One Piece), encontros em luderias e lojas geek de Brasília (Asgard Jogos, Ludoteca BGC, Gruta BSB, Quadrado ao Cubo) e grandes convenções nerds (Anime Summit, BGF).
+3. **`ccbb_eventos.py`**: Coletor sênior da programação cultural oficial do **CCBB Brasília** (Centro Cultural Banco do Brasil), cobrindo exposições, cinema de arte, espetáculos teatrais, música e oficinas infantis do Educativo com indicação de gratuidade/preços populares e transporte gratuito de van.
+4. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
+
+---
+
+## 🌟 Orquestrador Unificado de Eventos (coletar_todos_eventos.py)
+
+Para executar todos os scrapers de eventos de Brasília em um único pipeline coordenado com telemetria consolidada:
+
+```bash
+# Executa todas as fontes (Sympla + Geek + CCBB) e gera catálogos consolidados:
+python -m dados.scraper.coletar_todos_eventos --sem-supabase --salvar-metricas
+
+# Ou execute apenas fontes específicas:
+python -m dados.scraper.coletar_todos_eventos --somente-geek --somente-ccbb
+```
+
+* **Arquivos individuais gerados:** `eventos_brasilia.csv/json`, `eventos_geek_brasilia.csv/json`, `eventos_ccbb_brasilia.csv/json`.
+* **Arquivos consolidados unificados:** `eventos_consolidados_brasilia.csv` (utf-8-sig com BOM para Excel), `eventos_consolidados_brasilia.json` e `eventos_consolidados_metricas.json`.
 
 ---
 
@@ -56,7 +74,7 @@ O módulo [`sympla_eventos.py`](sympla_eventos.py) extrai a programação públi
 > **💡 Por que Scraper em vez da API Oficial da Sympla?**
 > A API oficial da Sympla (`api.sympla.com.br`) é estritamente voltada a **produtores e organizadores de eventos**, exigindo autenticação por token de produtor e retornando exclusivamente os eventos e ingressos sob gestão daquela conta. Ela **não disponibiliza busca pública de catálogo de terceiros por cidade**. Por essa razão técnica e arquitetural, a extração ética do catálogo público web é a abordagem padrão e necessária para agregadores de turismo e lazer.
 
-### 2. Destaques de Engenharia Sênior
+### 2. Destaques de Engenharia
 
 * **Extração Multi-Camada (Defense in Depth):**
   1. *Camada 1 (Principal):* Decodifica os payloads JSON de Server Components do **Next.js App Router** (`self.__next_f.push`) utilizando um analisador de colchetes balanceados ciente de strings e escapes JSON.

@@ -226,26 +226,103 @@ RA_OFICIAL_MAP: dict[str, str] = {
 }
 
 BAIRROS_RA_MAP: dict[str, str] = {
-    "asa norte": "Plano Piloto",
     "asa sul": "Plano Piloto",
+    "asa norte": "Plano Piloto",
     "plano piloto": "Plano Piloto",
     "parque da cidade": "Plano Piloto",
     "pavilhao do parque da cidade": "Plano Piloto",
     "eixo monumental": "Plano Piloto",
-    "setor comercial norte": "Plano Piloto",
     "setor comercial sul": "Plano Piloto",
-    "scn": "Plano Piloto",
+    "setor comercial norte": "Plano Piloto",
     "scs": "Plano Piloto",
-    "aguas claras": "Águas Claras",
-    "taguatinga": "Taguatinga",
-    "taguatinga norte": "Taguatinga",
-    "taguatinga sul": "Taguatinga",
-    "guara": "Guará",
-    "guara ii": "Guará",
+    "scn": "Plano Piloto",
+    "setor hoteleiro sul": "Plano Piloto",
+    "setor hoteleiro norte": "Plano Piloto",
+    "shs": "Plano Piloto",
+    "shn": "Plano Piloto",
+    "setor bancario sul": "Plano Piloto",
+    "setor bancario norte": "Plano Piloto",
+    "sbs": "Plano Piloto",
+    "sbn": "Plano Piloto",
+    "setor de clubes esportivos sul": "Plano Piloto",
+    "setor de clubes esportivos norte": "Plano Piloto",
+    "sces": "Plano Piloto",
+    "scen": "Plano Piloto",
+    "setor de diversoes sul": "Plano Piloto",
+    "setor de diversoes norte": "Plano Piloto",
+    "setor militar urbano": "Plano Piloto",
+    "smu": "Plano Piloto",
+    "noroeste": "Plano Piloto",
+    "saan": "Plano Piloto",
+    "sof norte": "Plano Piloto",
+    "vila planalto": "Plano Piloto",
+    "granja do torto": "Plano Piloto",
+    "esplanada dos ministerios": "Plano Piloto",
+    "varjao": "Varjão",
+    "lago sul": "Lago Sul",
+    "shis": "Lago Sul",
+    "qi": "Lago Sul",
+    "lago norte": "Lago Norte",
+    "shin": "Lago Norte",
+    "sudoeste/octogonal": "Sudoeste/Octogonal",
     "sudoeste": "Sudoeste/Octogonal",
     "octogonal": "Sudoeste/Octogonal",
+    "sig": "Sudoeste/Octogonal",
+    "cruzeiro velho": "Cruzeiro",
+    "cruzeiro novo": "Cruzeiro",
+    "cruzeiro": "Cruzeiro",
+    "guara ii": "Guará",
+    "guara i": "Guará",
+    "guara": "Guará",
+    "sof sul": "Guará",
+    "aguas claras": "Águas Claras",
+    "taguatinga norte": "Taguatinga",
+    "taguatinga sul": "Taguatinga",
+    "taguatinga centro": "Taguatinga",
+    "pistao sul": "Taguatinga",
+    "pistao norte": "Taguatinga",
+    "taguatinga": "Taguatinga",
+    "ceilandia norte": "Ceilândia",
+    "ceilandia sul": "Ceilândia",
+    "ceilandia centro": "Ceilândia",
     "ceilandia": "Ceilândia",
+    "samambaia norte": "Samambaia",
+    "samambaia sul": "Samambaia",
+    "samambaia": "Samambaia",
+    "gama": "Gama",
+    "sobradinho ii": "Sobradinho II",
     "sobradinho": "Sobradinho",
+    "planaltina": "Planaltina",
+    "santa maria": "Santa Maria",
+    "sao sebastiao": "São Sebastião",
+    "recanto das emas": "Recanto das Emas",
+    "riacho fundo ii": "Riacho Fundo II",
+    "riacho fundo i": "Riacho Fundo",
+    "riacho fundo": "Riacho Fundo",
+    "vicente pires": "Vicente Pires",
+    "arniqueira": "Arniqueira",
+    "areal": "Águas Claras",
+    "nucleo bandeirante": "Núcleo Bandeirante",
+    "candangolandia": "Candangolândia",
+    "brazlandia": "Brazlândia",
+    "paranoa": "Paranoá",
+    "itapoa": "Itapoã",
+    "jardim botanico": "Jardim Botânico",
+    "park way": "Park Way",
+    "smpw": "Park Way",
+    "fercal": "Fercal",
+    "sol nascente/por do sol": "Sol Nascente/Pôr do Sol",
+    "sol nascente": "Sol Nascente/Pôr do Sol",
+    "por do sol": "Sol Nascente/Pôr do Sol",
+    "arapoanga": "Arapoanga",
+    "agua quente": "Água Quente",
+    "scia/estrutural": "SCIA/Estrutural",
+    "cidade estrutural": "SCIA/Estrutural",
+    "estrutural": "SCIA/Estrutural",
+    "scia": "SCIA/Estrutural",
+    "sia": "SIA",
+    "26 de setembro": "26 de Setembro",
+    "ponte alta": "Ponte Alta",
 }
 
 _BAIRRO_PATTERNS = [
@@ -496,9 +573,15 @@ def normalizar_evento_geek(raw: dict[str, Any], agora: str) -> dict[str, Any] | 
     dt_inicio = _parse_dt(str(raw.get("start_date") or ""))
     dt_fim = _parse_dt(str(raw.get("end_date") or ""))
 
-    data_inicio_str = dt_inicio.date().isoformat() if dt_inicio else ""
-    hora_inicio_str = dt_inicio.strftime("%H:%M") if dt_inicio else ""
-    dia_semana_str = DIAS_SEMANA_MAP.get(dt_inicio.weekday(), "") if dt_inicio else ""
+    if dt_inicio:
+        data_inicio_str = dt_inicio.date().isoformat()
+        hora_inicio_str = dt_inicio.strftime("%H:%M")
+        dia_semana_str = DIAS_SEMANA_MAP.get(dt_inicio.weekday(), "")
+    else:
+        # Se ativo sem data de início explícita, adota a data da extração para viabilizar indexação
+        data_inicio_str = agora[:10] if agora else ""
+        hora_inicio_str = ""
+        dia_semana_str = ""
 
     data_fim_str = dt_fim.date().isoformat() if dt_fim else ""
     hora_fim_str = dt_fim.strftime("%H:%M") if dt_fim else ""
@@ -612,15 +695,25 @@ def coletar_eventos_geek_com_metricas(
 
     if httpx is not None:
         try:
+            token = os.getenv("STARTGG_API_KEY") or os.getenv("STARTGG_TOKEN")
+            headers = {
+                "User-Agent": "BSBora-Academic-Project/1.0",
+                "Content-Type": "application/json",
+            }
+            if token:
+                headers["Authorization"] = f"Bearer {token}"
+
             with httpx.Client(timeout=timeout) as client:
                 resp = client.post(
                     startgg_api_url,
                     json={"query": query_startgg},
-                    headers={"User-Agent": "BSBora-Academic-Project/1.0"},
+                    headers=headers,
                 )
                 if resp.status_code == 200:
                     data = resp.json().get("data", {}).get("tournaments", {}).get("nodes", [])
                     for node in data:
+                        images = node.get("images") or []
+                        img_url = images[0].get("url") if isinstance(images, list) and images and isinstance(images[0], dict) else ""
                         raw_list.append(
                             {
                                 "id": f"startgg-{node.get('id')}",
@@ -634,6 +727,7 @@ def coletar_eventos_geek_com_metricas(
                                 "neighborhood": node.get("city") or "Asa Norte",
                                 "lat": node.get("lat"),
                                 "lon": node.get("lng"),
+                                "image_url": img_url,
                                 "url": f"https://www.start.gg/{node.get('slug')}" if node.get("slug") else "",
                             }
                         )
@@ -826,3 +920,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

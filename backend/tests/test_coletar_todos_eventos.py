@@ -1,0 +1,104 @@
+"""Testes unitários para o Orquestrador Unificado de Eventos (dados/scraper/coletar_todos_eventos.py)."""
+
+import csv
+import json
+from pathlib import Path
+from unittest.mock import patch
+
+from dados.scraper.coletar_todos_eventos import (
+    COLUNAS_EVENTOS,
+    MetricasConsolidadas,
+    consolidar_eventos,
+    salvar_csv_consolidado,
+    salvar_json_consolidado,
+    salvar_metricas_consolidadas,
+)
+
+
+def test_consolidar_eventos_todas_as_fontes():
+    eventos, metricas = consolidar_eventos(
+        paginas_sympla=1,
+        incluir_sympla=True,
+        incluir_geek=True,
+        incluir_ccbb=True,
+        permitir_fallback=True,
+    )
+
+    assert len(eventos) > 0
+    assert metricas.total_eventos_consolidados == len(eventos)
+    assert set(metricas.fontes_executadas) == {"sympla", "geek_torneios", "ccbb_brasilia"}
+
+    # Verifica se os prefixos esperados aparecem
+    prefixos = {ev["id_evento"].split("-")[0] for ev in eventos if "-" in ev["id_evento"]}
+    assert "SMP" in prefixos or any(e["fonte"] == "sympla" for e in eventos)
+    assert "GEEK" in prefixos
+    assert "CCB" in prefixos
+
+    # Verifica o contrato canônico de colunas
+    for ev in eventos:
+        for col in COLUNAS_EVENTOS:
+            assert col in ev
+
+
+def test_consolidar_eventos_apenas_geek_e_ccbb():
+    eventos, metricas = consolidar_eventos(
+        incluir_sympla=False,
+        incluir_geek=True,
+        incluir_ccbb=True,
+        permitir_fallback=True,
+    )
+
+    assert len(eventos) >= 10
+    assert "sympla" not in metricas.fontes_executadas
+    assert "geek_torneios" in metricas.fontes_executadas
+    assert "ccbb_brasilia" in metricas.fontes_executadas
+
+    fontes = {ev["fonte"] for ev in eventos}
+    assert "sympla" not in fontes
+
+
+def test_salvar_arquivos_consolidados_atomico(tmp_path: Path):
+    eventos, metricas = consolidar_eventos(
+        incluir_sympla=False,
+        incluir_geek=True,
+        incluir_ccbb=True,
+        permitir_fallback=True,
+    )
+
+    csv_out = tmp_path / "consolidados.csv"
+    json_out = tmp_path / "consolidados.json"
+    met_out = tmp_path / "consolidados_met.json"
+
+    salvar_csv_consolidado(eventos, destino=csv_out)
+    salvar_json_consolidado(eventos, destino=json_out)
+    salvar_metricas_consolidadas(metricas, destino=met_out)
+
+    assert csv_out.exists()
+    assert json_out.exists()
+    assert met_out.exists()
+
+    with open(csv_out, "r", encoding="utf-8-sig") as f:
+        header = next(csv.reader(f))
+        assert header == COLUNAS_EVENTOS
+
+    with open(json_out, "r", encoding="utf-8") as f:
+        dados = json.load(f)
+        assert len(dados) == len(eventos)
+
+
+def test_tolerancia_a_falha_parcial():
+    """Se um coletor falhar de forma catastrófica, os outros devem continuar funcionando (RNF05)."""
+    with patch(
+        "dados.scraper.coletar_todos_eventos.coletar_eventos_ccbb_com_metricas",
+        side_effect=RuntimeError("Falha de rede simulada no CCBB"),
+    ):
+        eventos, metricas = consolidar_eventos(
+            incluir_sympla=False,
+            incluir_geek=True,
+            incluir_ccbb=True,
+            permitir_fallback=True,
+        )
+
+        assert len(eventos) >= 5  # Geek ainda deve ser coletado
+        assert "ccbb_brasilia" in metricas.detalhes_por_fonte
+        assert "erro" in metricas.detalhes_por_fonte["ccbb_brasilia"]

@@ -111,3 +111,4 @@ def test_sincronizar_supabase_geek(monkeypatch):
     assert total == 1
     args, kwargs = mock_client.__enter__.return_value.post.call_args
     assert "on_conflict=id_evento" in args[0]
+

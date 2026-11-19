@@ -304,9 +304,16 @@ def normalizar_evento_ccbb(raw: dict[str, Any], agora: str) -> dict[str, Any] | 
     dt_fim = _parse_dt(str(raw.get("end_date") or ""))
 
     default_time = str(raw.get("default_time") or "09:00")
-    hora_inicio_str = dt_inicio.strftime("%H:%M") if dt_inicio else default_time
-    data_inicio_str = dt_inicio.date().isoformat() if dt_inicio else ""
-    dia_semana_str = DIAS_SEMANA_MAP.get(dt_inicio.weekday(), "") if dt_inicio else ""
+    if dt_inicio:
+        hora_inicio_str = dt_inicio.strftime("%H:%M")
+        data_inicio_str = dt_inicio.date().isoformat()
+        dia_semana_str = DIAS_SEMANA_MAP.get(dt_inicio.weekday(), "")
+    else:
+        # Se ativo na programação do CCBB sem data explícita no card,
+        # adota a data da extração para viabilizar indexação temporal imediata
+        data_inicio_str = agora[:10] if agora else ""
+        hora_inicio_str = default_time
+        dia_semana_str = ""
 
     data_fim_str = dt_fim.date().isoformat() if dt_fim else ""
     hora_fim_str = dt_fim.strftime("%H:%M") if dt_fim else "21:00"
@@ -314,9 +321,9 @@ def normalizar_evento_ccbb(raw: dict[str, Any], agora: str) -> dict[str, Any] | 
     is_gratuito = bool(raw.get("is_free"))
     preco = raw.get("min_price")
     try:
-        preco_minimo = float(preco) if preco is not None else (0.0 if is_gratuito else 10.0)
+        preco_minimo = float(preco) if preco is not None else (0.0 if is_gratuito else None)
     except (TypeError, ValueError):
-        preco_minimo = 0.0 if is_gratuito else 10.0
+        preco_minimo = 0.0 if is_gratuito else None
 
     id_evento = raw_id if raw_id.startswith("CCB-") else f"CCB-{raw_id}"
 
@@ -353,12 +360,19 @@ def extrair_eventos_html_ccbb(html: str) -> list[dict[str, Any]]:
     """Extrai itens da programação estruturada a partir do HTML do CCBB."""
     eventos: list[dict[str, Any]] = []
 
-    # Procura por cards/itens de eventos no HTML
+    # Procura por cards/itens de eventos no HTML (compatível com article ou div com variações de classe)
     cards = re.findall(
-        r'<article[^>]+class="[^"]*card-programacao[^"]*"[^>]*>(.*?)</article>',
+        r'<(?:article|div)[^>]+class="[^"]*(?:card-programacao|item-programacao|programacao-card)[^"]*"[^>]*>(.*?)</(?:article|div)>',
         html,
         flags=re.DOTALL | re.IGNORECASE,
     )
+    if not cards:
+        # Fallback amplo caso a classe do tema mude
+        cards = re.findall(
+            r'<article[^>]*>(.*?)</article>',
+            html,
+            flags=re.DOTALL | re.IGNORECASE,
+        )
     for card in cards:
         title_m = re.search(r'<h[23][^>]*>(.*?)</h[23]>', card, flags=re.DOTALL | re.IGNORECASE)
         url_m = re.search(r'href="([^"]+)"', card)
