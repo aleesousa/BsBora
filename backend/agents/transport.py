@@ -1,6 +1,8 @@
 import math
 import requests
 import urllib.parse
+import datetime
+import time
 
 # ==========================================
 # 1. CONEXÃO COM API DE MAPAS (Nominatim + OSRM)
@@ -11,98 +13,158 @@ def obter_coordenadas(endereco):
     url = f"https://nominatim.openstreetmap.org/search?q={busca}&format=json&limit=1"
     headers = {"User-Agent": "BSBora-Academic-Project/1.0"}
     
-    resposta = requests.get(url, headers=headers, timeout=10)
-    dados = resposta.json()
-    
-    if not dados:
-        raise Exception(f"Endereço não encontrado: {endereco}")
-        
-    return f"{dados[0]['lon']},{dados[0]['lat']}"
+    max_tentativas = 3
+    for tentativa in range(max_tentativas):
+        try:
+            time.sleep(1.1) # Respeitar limite de 1 req/s do Nominatim
+            # Aumentei o timeout para 20 segundos
+            resposta = requests.get(url, headers=headers, timeout=20)
+            resposta.raise_for_status()
+            dados = resposta.json()
+            
+            if not dados:
+                raise Exception(f"Endereço não encontrado: {endereco}")
+                
+            return f"{dados[0]['lon']},{dados[0]['lat']}"
+            
+        except requests.exceptions.RequestException as e:
+            if tentativa == max_tentativas - 1:
+                raise Exception(f"Falha na Geocodificação após {max_tentativas} tentativas: {e}")
+            
+            print(f"   [Aviso] Nominatim demorou. Tentando novamente ({tentativa + 1}/{max_tentativas})...")
+            time.sleep(2)
 
 def buscar_rota_api(origem, destino):
-    """Busca distância e tempo reais usando a API OSRM (gratuita, sem chave)."""
+    """Busca distância e tempo reais usando a API OSRM (gratuita)."""
     print(f"   [OSRM] Calculando rota de '{origem}' para '{destino}'...")
     
     try:
         coord_origem = obter_coordenadas(origem)
         coord_destino = obter_coordenadas(destino)
     except Exception as e:
-        raise Exception(f"Erro ao buscar coordenadas: {e}")
+        raise Exception(str(e))
     
-    url = f"http://router.project-osrm.org/route/v1/driving/{coord_origem};{coord_destino}?overview=false"
+    url = f"https://router.project-osrm.org/route/v1/driving/{coord_origem};{coord_destino}?overview=false"
     
-    try:
-        resposta = requests.get(url, timeout=10)
-        dados = resposta.json()
-        
-        if dados.get("code") != "Ok":
-            raise Exception("Erro ao calcular rota na OSRM.")
+    max_tentativas = 3
+    for tentativa in range(max_tentativas):
+        try:
+            # Aumentei o timeout para 20 segundos
+            resposta = requests.get(url, timeout=20) 
+            resposta.raise_for_status()
+            dados = resposta.json()
             
-        rota = dados["routes"][0]
-        return round(rota["distance"] / 1000, 2), round(rota["duration"] / 60, 0)
-    except Exception as e:
-        raise Exception(f"Falha na comunicação com a API de rotas: {e}")
+            if dados.get("code") != "Ok":
+                raise Exception("Não foi possível calcular a rota.")
+                
+            rota = dados["routes"][0]
+            return round(rota["distance"] / 1000, 2), round(rota["duration"] / 60, 0)
+            
+        except requests.exceptions.RequestException as e:
+            if tentativa == max_tentativas - 1:
+                # Se for a última tentativa e ainda der erro, aí sim avisa o usuário
+                raise Exception(f"Erro na API de Rotas após {max_tentativas} tentativas: {e}")
+            
+            # Se não for a última, avisa que vai tentar de novo
+            print(f"   [Aviso] API OSRM demorou. Tentando novamente ({tentativa + 1}/{max_tentativas})...")
+            time.sleep(2) # Espera 2 segundos antes de tentar de novo
 
 # ==========================================
 # 2. REGRAS DETERMINÍSTICAS (A sua matemática)
 # ==========================================
-def calcular_onibus(pessoas, is_domingo_ou_feriado):
-    if is_domingo_ou_feriado:
-        return 0.0
-    return 5.50 * pessoas
+def calcular_onibus(pessoas, is_gratis):
+    if is_gratis:
+        return 0
+    return 550 * pessoas # R$ 5,50
 
-def calcular_carro(distancia_km, pessoas):
+def calcular_carro(distancia_ida_km, pessoas):
     qtd_carros = math.ceil(pessoas / 5)
-    custo_combustivel = (distancia_km / 10) * 6.50
-    return custo_combustivel * qtd_carros
+    distancia_total = distancia_ida_km * 2 # T-05: Ida e Volta
+    custo_por_carro = round((distancia_total / 10) * 650)
+    return custo_por_carro * qtd_carros
 
-def calcular_moto(distancia_km, pessoas):
+def calcular_moto(distancia_ida_km, pessoas):
     qtd_motos = math.ceil(pessoas / 2)
-    custo_combustivel = (distancia_km / 30) * 6.50
-    return custo_combustivel * qtd_motos
+    distancia_total = distancia_ida_km * 2
+    custo_por_moto = round((distancia_total / 30) * 650)
+    return custo_por_moto * qtd_motos
 
-def calcular_uber(distancia_km, pessoas):
+def calcular_uber(distancia_ida_km, pessoas):
     qtd_carros = math.ceil(pessoas / 4)
-    custo_uma_corrida = 5.00 + (distancia_km * 2.00)
+    distancia_total = distancia_ida_km * 2
+    custo_uma_corrida = 500 + (round(distancia_total) * 200)
     return custo_uma_corrida * qtd_carros
 
 # ==========================================
 # 3. FUNÇÃO PRINCIPAL (Chamada pelo Orquestrador)
 # ==========================================
-def calcular_transporte(meio_de_transporte, pessoas, origem, destino, is_domingo_ou_feriado):
+def verificar_gratuidade(data_str):
+    """T-06: Verifica se é domingo ou feriado."""
     try:
-        distancia_km, tempo_min = buscar_rota_api(origem, destino)
+        data = datetime.datetime.strptime(data_str, "%Y-%m-%d").date()
+    except ValueError:
+        return False
+
+    if data.weekday() == 6: # Domingo
+        return True
+    
+    feriados = ["2026-11-20", "2026-12-25", "2027-01-01"] 
+    if data_str in feriados:
+        return True
+        
+    return False
+
+def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viagem):
+    try:
+        distancia_ida_km, tempo_min = buscar_rota_api(origem, destino)
     except Exception as e:
         return {"erro": str(e)}
 
+    is_gratis = verificar_gratuidade(data_viagem)
+
     if meio_de_transporte == "onibus":
-        custo = calcular_onibus(pessoas, is_domingo_ou_feriado)
+        custo_centavos = calcular_onibus(pessoas, is_gratis)
+        aviso = "Tempo estimado baseado em rotas de carro."
     elif meio_de_transporte == "carro":
-        custo = calcular_carro(distancia_km, pessoas)
+        custo_centavos = calcular_carro(distancia_ida_km, pessoas)
+        aviso = None
     elif meio_de_transporte == "moto":
-        custo = calcular_moto(distancia_km, pessoas)
+        custo_centavos = calcular_moto(distancia_ida_km, pessoas)
+        aviso = None
     elif meio_de_transporte == "uber":
-        custo = calcular_uber(distancia_km, pessoas)
+        custo_centavos = calcular_uber(distancia_ida_km, pessoas)
+        aviso = None
     else:
         return {"erro": "Meio de transporte não suportado"}
 
-    return {
+    resultado = {
         "meio": meio_de_transporte,
-        "distancia_km": distancia_km,
+        "distancia_ida_km": distancia_ida_km,
         "tempo_estimado_min": int(tempo_min),
-        "custo_total_brl": round(custo, 2)
+        "custo_total_centavos": custo_centavos,
+        "gratuidade_aplicada": is_gratis,
+        "aviso": aviso
     }
+    
+    if not aviso:
+        del resultado["aviso"]
+        
+    return resultado
 
 # ==========================================
 # 4. TESTES LOCAIS
 # ==========================================
 if __name__ == "__main__":
-    print("--- INICIANDO TESTES REAIS DO AGENTE DE TRANSPORTE ---")
+    print("--- INICIANDO TESTES REAIS DO AGENTE DE TRANSPORTE (V2) ---")
     
-    # Teste 1: Carro de Taguatinga ao Plano Piloto
-    resultado1 = calcular_transporte("carro", 2, "Taguatinga", "Plano Piloto", False)
-    print(f"Teste Carro: {resultado1}\n")
+    # Teste 1: Carro num dia útil (19/11/2026)
+    res1 = calcular_transporte("carro", 2, "Taguatinga", "Plano Piloto", "2026-11-19")
+    print(f"Teste Carro: {res1}\n")
     
-    # Teste 2: Ônibus de Ceilândia ao Plano Piloto no Domingo
-    resultado2 = calcular_transporte("onibus", 2, "Ceilândia", "Plano Piloto", True)
-    print(f"Teste Ônibus Domingo: {resultado2}\n")
+    # Teste 2: Ônibus no Domingo (22/11/2026)
+    res2 = calcular_transporte("onibus", 2, "Ceilândia", "Plano Piloto", "2026-11-22")
+    print(f"Teste Ônibus Domingo: {res2}\n")
+    
+    # Teste 3: Ônibus no Feriado (20/11/2026 - Zumbi dos Palmares)
+    res3 = calcular_transporte("onibus", 2, "Ceilândia", "Plano Piloto", "2026-11-20")
+    print(f"Teste Ônibus Feriado: {res3}\n")

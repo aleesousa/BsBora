@@ -38,6 +38,39 @@ Com FastAPI também em execução na porta `8000`, o chat local funciona nas ori
 
 O orçamento e a reserva são mensais e valem para todo o grupo. Os cálculos usam centavos inteiros; o maior valor da faixa é usado para a entrada. O saldo de cada mês desconta apenas seus passeios. Alterações no perfil são recusadas se tornarem um mês já planejado mais caro que o limite. Datas passadas e registros incompatíveis são descartados ao restaurar o estado.
 
+## Planejar com custos — Agente Financeiro
+
+Abra **Planejar com custos** no chat ou junto ao orçamento, ou acesse
+`http://127.0.0.1:8000/#financeiro`. Essa área consulta as duas fases do Planejador
+e a avaliação financeira completa, incluindo entradas, ida/volta, alimentação e
+extras. O chat geral e a agenda mensal continuam disponíveis em seus fluxos próprios.
+
+- Data, origem, participantes, transporte e teto são declarados para o passeio;
+  as preferências atuais fornecem os valores iniciais quando disponíveis.
+- Declare todos os gastos adicionais. Valor vazio significa desconhecido;
+  gratuidade confirmada usa zero. Cada gasto identifica cobrança por pessoa/grupo
+  e se o valor foi confirmado ou é uma estimativa.
+- Opções aprovadas exibem itens, incidências, fontes, estimativas e total previsto.
+  Opções caras ou incompletas ficam nas outras avaliações, sem botão de seleção.
+  Se faltar custo, o subtotal conhecido é apresentado como parcial, com pendências.
+- **Escolher e ver roteiro** preserva o `session_id` e chama o detalhamento. Os
+  custos são reavaliados; a alternativa de chuva tem sua própria composição.
+- Há estados de espera, cancelamento, erro e nova tentativa. Mudança no formulário
+  ou saída da tela invalida respostas pendentes. Sessão expirada/reiniciada ou
+  aprovação perdida pede novas opções, sem reutilizar o roteiro anterior.
+- Resultados com agentes mock ou LLM fake são identificados como demonstração.
+  O roteiro dessa área não é gravado automaticamente na agenda mensal.
+
+`plannerEndpoint` em `dist/config.mjs` define o endereço das duas fases. Nas
+origens locais da porta `4173`, o padrão usa a API na porta `8000`, como o chat.
+Sessões ficam em memória no backend: use um worker; após reinício/recarregamento,
+busque novas opções. A aritmética financeira é feita no servidor; o navegador
+rejeita custos inválidos, aprovações contraditórias e inteiros sem precisão segura.
+
+Prévia com serviços simulados: [desktop](previews/financeiro-desktop.png) e
+[celular](previews/financeiro-celular.png). A validação controlada incluiu Chrome
+em 1440 px e 390 px, teclado, foco, temas claro/escuro e ausência de overflow.
+
 ## Supabase
 
 O site consulta as fontes publicadas pela Data API, usando URL, chave pública e `catalogTables` em [dist/config.mjs](dist/config.mjs). A configuração atual é `['passeios', 'sessoes_cinema']`; a API usa `SUPABASE_CATALOG_TABLES=passeios,sessoes_cinema`. Assim, natureza, cultura e os demais passeios continuam disponíveis junto dos cinemas. As fontes aceitas são `passeios`, `passeios_catalogo` e `sessoes_cinema`. Para combinar fontes já publicadas, usar a mesma lista no site e no backend. `catalogTable` continua aceito quando não há lista. As validações anteriores de `passeios` documentadas abaixo são históricas. O [guia do banco](../supabase/README.md) orienta a aplicação das migrações pelo SQL Editor.

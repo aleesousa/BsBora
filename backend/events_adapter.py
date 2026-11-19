@@ -51,7 +51,7 @@ class EventRecord(BaseModel):
     publicado: bool = True
     coletado_em: datetime | None = None
 
-    def as_tour(self) -> EventTour:
+    def as_tour(self, origem_tabela: str = "eventos_sympla") -> EventTour:
         partes_desc = []
         if self.local_nome:
             partes_desc.append(self.local_nome)
@@ -64,14 +64,15 @@ class EventRecord(BaseModel):
         descricao = " · ".join(partes_desc) or "Evento cultural em Brasília."
 
         # Regras de preço determinísticas (E-05 e E-08)
-        if self.gratuito or (self.preco_minimo is not None and self.preco_minimo == Decimal("0.00")):
+        if self.gratuito:
             regras = "Entrada franca / gratuito confirmado."
             preco_min = Decimal("0.00")
             preco_max = Decimal("0.00")
         elif self.preco_minimo is not None:
             regras = f"A partir de R$ {self.preco_minimo:.2f} (conferir taxa e lotes na fonte oficial)."
             preco_min = self.preco_minimo
-            preco_max = self.preco_minimo
+            # O menor lote não confirma o valor aplicável nem um teto de gasto.
+            preco_max = None
         else:
             regras = "Valor sob consulta / não informado pela organização."
             preco_min = None
@@ -115,7 +116,7 @@ class EventRecord(BaseModel):
             fonte_url=self.url_evento or "https://www.sympla.com.br",
             verificado_em=verificado,
             publicado=self.publicado,
-            origem_tabela="eventos_sympla",
+            origem_tabela=origem_tabela,
             fonte=self.fonte,
             data_inicio=self.data_inicio,
             hora_inicio=self.hora_inicio,
@@ -138,7 +139,7 @@ async def load_events(settings: Settings, client: httpx.AsyncClient | None = Non
 
     # 1. Tentativa de carregamento via Supabase REST API (se configurado)
     if settings.catalog_source == "supabase" and settings.catalog_configured and client is not None:
-        tabelas_candidatas = ["eventos_brasilia", "eventos_sympla"]
+        tabelas_candidatas = [t for t in settings.enabled_tables if t in ("eventos_brasilia", "eventos_sympla")]
         for tabela in tabelas_candidatas:
             offset = 0
             try:
@@ -166,7 +167,7 @@ async def load_events(settings: Settings, client: httpx.AsyncClient | None = Non
                                     continue
                                 seen.add(rec.id_evento)
                                 if rec.publicado:
-                                    tour = rec.as_tour()
+                                    tour = rec.as_tour(origem_tabela=tabela)
                                     if tour.upcoming:
                                         tours.append(tour)
                             except ValidationError:
@@ -176,16 +177,17 @@ async def load_events(settings: Settings, client: httpx.AsyncClient | None = Non
                             break
                     else:
                         break
-                if tours:
-                    return tours
             except Exception as exc:
                 logger.debug("Tentativa Supabase na tabela %s falhou: %s", tabela, exc)
+        if tours:
+            return tours
 
     # 2. Fallback offline local em JSON (RNF05)
     caminhos_locais = [
         ROOT / "dados" / "scraper" / "eventos_consolidados_brasilia.json",
         ROOT / "dados" / "scraper" / "eventos_brasilia.json",
     ]
+    origem_local = next((t for t in settings.enabled_tables if t in ("eventos_sympla", "eventos_brasilia")), "eventos_sympla")
     for caminho in caminhos_locais:
         if caminho.is_file():
             try:
@@ -198,7 +200,7 @@ async def load_events(settings: Settings, client: httpx.AsyncClient | None = Non
                                 continue
                             seen.add(rec.id_evento)
                             if rec.publicado:
-                                tour = rec.as_tour()
+                                tour = rec.as_tour(origem_tabela=origem_local)
                                 if tour.upcoming:
                                     tours.append(tour)
                         except ValidationError:

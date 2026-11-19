@@ -24,7 +24,7 @@ from backend.agents.contracts import (
 from backend.agents.events import EventsAgent
 from backend.agents.financial import FinancialAgent
 from backend.agents.planner.orchestrator import proposta_financeira
-from backend.agents.planner.schemas import PlanRequest, TransportEstimate
+from backend.agents.planner.schemas import PlanRequest, TransportEstimate, TransportLeg
 from backend.agents.transport import (
     calcular_carro,
     calcular_moto,
@@ -198,11 +198,9 @@ def test_fluxo_revisao_necessaria_por_estouro_orcamentario():
         meio_transporte="uber",
     )
 
-    # Rota longa de Planaltina até Asa Sul de Uber: ~40 km
-    custo_uber = calcular_uber(distancia_km=40.0, pessoas=4)  # 5.00 + (40 * 2) = R$ 85,00 por trecho
-    assert custo_uber == 85.00
-
-    trecho_centavos = int(round(Decimal(str(custo_uber)) * 100))  # 8500 centavos
+    # O Transporte retorna centavos para o grupo, incluindo ida e volta.
+    custo_uber = calcular_uber(distancia_ida_km=40.0, pessoas=4)
+    assert custo_uber == 16500  # R$ 5,00 + (80 km * R$ 2,00)
 
     candidato = EventCandidate(
         codigo="EVT-SHOW-01",
@@ -215,6 +213,7 @@ def test_fluxo_revisao_necessaria_por_estouro_orcamentario():
         preco_minimo=Decimal("15.00"),
         preco_maximo=Decimal("15.00"),
         preco_minimo_centavos=1500,
+        preco_maximo_centavos=1500,
         custo_base_tipo="por_pessoa",
         fonte_url="https://sympla.com.br/exemplo",
         verificado_em=today_local(),
@@ -224,7 +223,7 @@ def test_fluxo_revisao_necessaria_por_estouro_orcamentario():
         meio="uber",
         distancia_km=40.0,
         tempo_estimado_min=50,
-        custo_trecho_centavos=trecho_centavos,
+        trechos=[TransportLeg(sentido="ida_e_volta", valor_centavos=custo_uber)],
     )
 
     proposta = proposta_financeira(pedido, candidato, estimativa_transporte)
@@ -232,13 +231,12 @@ def test_fluxo_revisao_necessaria_por_estouro_orcamentario():
 
     # Custos:
     # Entradas: 4 * 1500 = 6000 centavos
-    # Ida Uber: 8500 centavos
-    # Volta Uber: 8500 centavos
-    # Total: 23000 centavos (R$ 230,00) > Orçamento 5000 centavos (R$ 50,00)
+    # Uber ida e volta: 16500 centavos, contado uma vez.
+    # Total: 22500 centavos (R$ 225,00) > orçamento de R$ 50,00
     assert avaliacao.status == "revisao_necessaria"
-    assert avaliacao.excedente_orcamento_centavos == 23000 - 5000  # 18000 centavos (R$ 180,00 de excesso)
-    assert avaliacao.saldo_restante_centavos == -18000
-    assert any("Reduzir os gastos em pelo menos 18000 centavos" in orientacao
+    assert avaliacao.excedente_orcamento_centavos == 22500 - 5000  # 17500 centavos (R$ 175,00 de excesso)
+    assert avaliacao.saldo_restante_centavos == -17500
+    assert any("Reduzir os gastos em pelo menos 17500 centavos" in orientacao
                for orientacao in avaliacao.restricoes_nova_proposta.orientacoes)
 
 
@@ -264,6 +262,7 @@ def test_fluxo_com_evento_geek_luderia():
         preco_minimo=Decimal("25.00"),
         preco_maximo=Decimal("25.00"),
         preco_minimo_centavos=2500,  # R$ 25,00 day use
+        preco_maximo_centavos=2500,
         custo_base_tipo="por_pessoa",
         fonte_url="https://ludotecabgc.com.br",
         verificado_em=today_local(),
@@ -271,8 +270,8 @@ def test_fluxo_com_evento_geek_luderia():
 
     # Carro particular de Águas Claras até Asa Sul: ~18 km
     distancia = 18.0
-    custo_gasolina = calcular_carro(distancia_km=distancia, pessoas=participantes)
-    trecho_centavos = int(round(Decimal(str(custo_gasolina)) * 100))
+    custo_gasolina = calcular_carro(distancia_ida_km=distancia, pessoas=participantes)
+    assert custo_gasolina == 2340  # Centavos de ida e volta para um carro.
 
     pedido = PlanRequest(
         mensagem="Tarde jogando board games modernos",
@@ -287,7 +286,7 @@ def test_fluxo_com_evento_geek_luderia():
         meio="carro",
         distancia_km=distancia,
         tempo_estimado_min=25,
-        custo_trecho_centavos=trecho_centavos,
+        trechos=[TransportLeg(sentido="ida_e_volta", valor_centavos=custo_gasolina)],
     )
 
     proposta = proposta_financeira(pedido, candidato_luderia, transporte)

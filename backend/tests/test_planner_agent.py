@@ -58,13 +58,16 @@ async def test_agente_que_falha_ou_demora_nao_derruba_o_planejador():
     plano = await planner({"transporte": transporte_quebrado, "clima": clima_lento}).planejar(
         PlanRequest.model_validate(PEDIDO))
 
-    assert len(plano.sugestoes) == 3
+    assert plano.sugestoes == []
+    assert len(plano.avaliacoes_financeiras) == 5
     situacao = {r.agente: r.situacao for r in plano.agentes}
     assert situacao["transporte"] == "falhou" and situacao["clima"] == "timeout"
     assert situacao["eventos"] == "ok"
     assert plano.clima is None
     # Sem transporte, o Financeiro não confirma o total.
-    assert all(s.transporte is None and s.status_financeiro == "dados_insuficientes" for s in plano.sugestoes)
+    assert all(a.resultado.status == "dados_insuficientes" and a.resultado.total_centavos is None
+               for a in plano.avaliacoes_financeiras)
+    assert all(a.proposta.custos[1].valor_centavos is None for a in plano.avaliacoes_financeiras)
     assert any("Transporte" in a for a in plano.avisos) and any("Clima" in a for a in plano.avisos)
 
 

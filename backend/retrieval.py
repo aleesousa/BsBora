@@ -21,6 +21,7 @@ from .config import Settings
 from .contracts import SearchRequest, Tour
 from .contracts import today_local
 from .cinema import load_cinema
+from .events_adapter import load_events
 from .embedding_profile import INPUT_VERSION, document_input, model_digest, query_input
 from .embeddings import EmbeddingError, embed_texts
 from .errors import AssistantError
@@ -243,13 +244,74 @@ async def search_cinema(request: SearchRequest, settings: Settings, client: http
     )
 
 
+async def search_events(request: SearchRequest, settings: Settings, client: httpx.AsyncClient) -> SearchResult:
+    """Consulta eventos pelo adaptador, sem enviar tabelas não indexadas à RPC vetorial."""
+    start = perf_counter()
+    tours = await load_events(settings, client)
+    query = effective_query(request, include_hints=False)
+    text = normalized_text(query)
+    dates = set(request.requested_dates)
+    if not dates:
+        for value in re.findall(r"\b\d{4}-\d{2}-\d{2}\b", text):
+            try:
+                dates.add(date.fromisoformat(value))
+            except ValueError:
+                raise AssistantError(422, "Informe uma data válida para consultar os eventos.")
+        if re.search(r"\bhoje\b", text):
+            dates.add(today_local())
+        if re.search(r"\bamanha\b", text):
+            dates.add(today_local() + timedelta(days=1))
+    stopwords = set((
+        "quero queria gostaria quais qual que como onde quando quanto custa tem para por com sem uma uns umas "
+        "dos das nos nas meu minha pode poderia sugerir sugira sugestoes ver ir fazer encontrar mostre mostrar "
+        "listar lista sobre sao sera hoje amanha dia dias horario horarios preco precos endereco brasilia "
+        "distrito federal opcoes opcao passeio passeios evento eventos agenda cultural culturais programacao "
+        "disponivel disponiveis gratuito gratuitos gratis ingresso ingressos"
+    ).split())
+    terms = set(re.findall(r"[a-z]{3,}", text)) - stopwords
+    free = bool(re.search(r"\b(gratis|gratuit\w*)\b", text))
+    ranked = []
+    for tour in tours:
+        inicio, fim = tour.data_inicio, tour.data_fim or tour.data_inicio
+        if dates and (inicio is None or not any(inicio <= d <= fim for d in dates)):
+            continue
+        if free and not tour.gratuito:
+            continue
+        description = f"{tour.nome} {tour.descricao} {tour.categoria} {tour.endereco or ''} {tour.regiao_administrativa}"
+        words = set(re.findall(r"[a-z]{3,}", normalized_text(description)))
+        score = len(terms & words)
+        if terms and not score:
+            continue
+        preferred = bool(request.preferred_dates) and not (
+            inicio and any(inicio <= d <= fim for d in request.preferred_dates)
+        )
+        ranked.append((tour, score, preferred))
+    ranked.sort(key=lambda item: (-item[1], item[2], item[0].data_inicio or date.max, item[0].codigo))
+    matches = [SearchMatch(**build_document(tour, settings).model_dump(), similarity=None, text_score=score)
+               for tour, score, _ in ranked[:settings.retrieval_match_count]]
+    return SearchResult(
+        status="ok" if matches else "no_match" if tours else "catalog_empty", query=request.message,
+        effective_query=query, catalog_table=settings.catalog_table, catalog_tables=list(settings.enabled_tables),
+        model="", model_digest="", match_count=settings.retrieval_match_count, min_similarity=0,
+        published_count=len(tours), indexed_count=0, elapsed_ms=round((perf_counter() - start) * 1000, 2),
+        matches=matches, retrieval_method="catalog_text",
+    )
+
+
 async def search(request: SearchRequest, settings: Settings, client: httpx.AsyncClient) -> SearchResult:
     settings.validate()
     if settings.catalog_source != "supabase" or not settings.catalog_configured:
         raise AssistantError(503, "Configure a conexão pública do Supabase para consultar o catálogo.")
     results = []
+    event_tables = tuple(t for t in settings.enabled_tables if t in ("eventos_sympla", "eventos_brasilia"))
+    events_loaded = False
     for table in settings.enabled_tables:
         source = replace(settings, catalog_table=table, catalog_tables=())
+        if table in event_tables:
+            if not events_loaded:
+                results.append(await search_events(request, replace(source, catalog_tables=event_tables), client))
+                events_loaded = True
+            continue
         result = await (search_cinema(request, source, client, require_subject=len(settings.enabled_tables) > 1)
                         if table == "sessoes_cinema"
                         else search_semantic(request, source, client))

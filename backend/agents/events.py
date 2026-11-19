@@ -143,7 +143,7 @@ class EventsAgent:
                 # Se busca envolve agenda cultural, entretenimento ou geek, carrega eventos se habilitado (E-02 e E-08)
                 tabelas_eventos = {"eventos_sympla", "eventos_brasilia"}
                 tem_fonte_eventos = bool(tabelas_eventos & set(self.settings.enabled_tables))
-                if tem_fonte_eventos:
+                if tem_fonte_eventos and self.settings.catalog_table not in tabelas_eventos:
                     try:
                         event_tours = await load_events(self.settings, client)
                         all_tours.extend(event_tours)
