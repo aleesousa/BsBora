@@ -327,8 +327,11 @@ valores em centavos inteiros e devolve custos discriminados, saldo, excesso,
 restrições para revisão e um dos estados `aprovado`, `revisao_necessaria` ou
 `dados_insuficientes`.
 
-O cálculo é determinístico em Python. Esta primeira versão tem endpoint próprio;
-a integração com o Orquestrador e o chat está pendente. Consulte o
+O cálculo é determinístico em Python e está integrado às duas fases do Planejador,
+com seleção somente de opções aprovadas, revisão limitada e reavaliação do plano B.
+O site consome essas rotas na área **Planejar com custos** (`#financeiro`), com
+composição, estimativas, pendências e seleção somente de aprovados. O chat geral
+e a agenda mensal mantêm seus fluxos próprios. Consulte o
 [contrato e exemplos](agents/README.md).
 
 ## Testes

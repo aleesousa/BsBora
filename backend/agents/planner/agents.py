@@ -20,10 +20,13 @@ import httpx
 
 from ...config import Settings
 from ...contracts import SearchRequest
-from ..contracts import EventCandidate, EventsFilter, EventsResponse, FinancialRequest, FinancialResponse, WeatherForecast
+from ..contracts import (
+    EventCandidate, EventsFilter, EventsResponse, FinancialRequest, FinancialResponse,
+    FinancialRevisionConstraints, WeatherForecast,
+)
 from . import mocks
 from .config import PlannerSettings
-from .schemas import AgentStatus, PlanRequest, TransportEstimate
+from .schemas import AgentStatus, PlanRequest, TransportEstimate, TransportLeg
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -115,11 +118,21 @@ class AgentGateway:
     def rag(self, pedido: PlanRequest) -> Chamada:
         return Chamada("rag", lambda: self._escolher("rag", self._rag_real, mocks.rag)(pedido))
 
-    def eventos(self, pedido: PlanRequest) -> Chamada:
+    def eventos(self, pedido: PlanRequest, *, execution_id: str | None = None,
+                exclude_codigos: list[str] | None = None,
+                restricoes: FinancialRevisionConstraints | None = None) -> Chamada:
+        teto = pedido.orcamento_centavos
+        if restricoes is not None:
+            if restricoes.participantes_a_manter != pedido.participantes:
+                raise ValueError("A revisão deve manter os participantes originais.")
+            if restricoes.custo_maximo_total_centavos is not None:
+                teto = min(teto, restricoes.custo_maximo_total_centavos)
         filtros = EventsFilter(
+            execution_id=execution_id, exclude_codigos=exclude_codigos or [],
             categorias=pedido.categorias, criancas=pedido.criancas, acessibilidade=pedido.acessibilidade,
-            # Teto por pessoa, em reais, como o Agente de Eventos espera.
-            preco_maximo=Decimal(pedido.orcamento_centavos) / 100 / pedido.participantes,
+            # Limite amplo: não excluir uma cobrança coletiva dividindo-a por pessoas.
+            # O Financeiro aplica a incidência e o teto total após reunir todos os gastos.
+            preco_maximo=Decimal(teto) / 100,
             data_desejada=pedido.data,
             checar_clima=False,  # o clima é consultado em paralelo pelo próprio Planejador
             limite=20,
@@ -161,8 +174,7 @@ class AgentGateway:
         return await get_weather_forecast(pedido.origem, pedido.data, self._client())
 
     async def _transporte_real(self, pedido: PlanRequest, candidato: EventCandidate) -> TransportEstimate:
-        # Import tardio: transport.py depende de 'requests', que ainda não está no
-        # backend/requirements.txt. Se faltar, só o Transporte falha.
+        # Import tardio mantém a avaliação financeira independente de requests.
         from ..transport import calcular_transporte
 
         # O Nominatim costuma não encontrar os endereços completos do catálogo
@@ -170,17 +182,31 @@ class AgentGateway:
         # Por isso a RA é o destino; a distância fica aproximada ao centro da RA.
         regiao = candidato.regiao_administrativa
         destino = regiao if regiao and regiao != "Não informada" else (candidato.endereco or regiao)
-        # Feriados ainda não são considerados; só domingo libera a tarifa zero do ônibus.
-        domingo = pedido.data.weekday() == 6
         resposta = await asyncio.to_thread(calcular_transporte, pedido.meio_transporte,
-                                           pedido.participantes, pedido.origem, destino, domingo)
+                                           pedido.participantes, pedido.origem, destino, pedido.data.isoformat())
         if "erro" in resposta:
             raise RuntimeError(resposta["erro"])
+        # O contrato novo já devolve centavos para o grupo inteiro. No ônibus,
+        # calcular_onibus ainda calcula uma tarifa por pessoa para apenas um trecho.
+        # Nos demais meios, o módulo já usa a distância de ida e volta.
+        custo = resposta.get("custo_total_centavos")
+        if resposta["meio"] == "onibus":
+            trechos = [TransportLeg(
+                sentido=sentido, valor_centavos=custo, incidencia="grupo", tipo_valor="estimado",
+                fonte="Agente de Transporte: tarifa de um trecho para o grupo.",
+                observacao=(resposta.get("aviso") or "") + (
+                    " Volta estimada com a mesma tarifa da ida." if sentido == "volta" else ""),
+            ) for sentido in ("ida", "volta")]
+        else:
+            trechos = [TransportLeg(
+                sentido="ida_e_volta", valor_centavos=custo, incidencia="grupo", tipo_valor="estimado",
+                fonte="Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                observacao=resposta.get("aviso"),
+            )]
         return TransportEstimate(
-            meio=resposta["meio"], distancia_km=resposta.get("distancia_km"),
+            meio=resposta["meio"], distancia_km=resposta.get("distancia_ida_km"),
             tempo_estimado_min=resposta.get("tempo_estimado_min"),
-            # O Transporte devolve reais em float; o Planejador trabalha em centavos inteiros.
-            custo_trecho_centavos=int(round(Decimal(str(resposta["custo_total_brl"])) * 100)),
+            trechos=trechos,
         )
 
     async def _financeiro_real(self, proposta: FinancialRequest) -> FinancialResponse:

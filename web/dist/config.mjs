@@ -6,6 +6,7 @@ export default {
   catalogTables: ['passeios', 'sessoes_cinema'], // Passeios e programação de cinema publicados no Supabase.
   assistantMode: 'local', // 'rules' mantém o assistente anterior por filtros.
   assistantEndpoint: '/api/chat', // Em localhost:4173, o chat usa a API local na porta 8000.
+  plannerEndpoint: '/api/agents/planner', // Planejar com custos: sugestões, seleção e roteiro.
   supabaseUrl: 'https://pbnrtxmsjpddczybeosa.supabase.co',
   supabasePublishableKey: 'sb_publishable_Z8CNOBUJah5mcJ3udWmS-A_yPt7EQ77',
 };

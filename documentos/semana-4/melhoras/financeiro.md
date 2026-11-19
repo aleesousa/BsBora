@@ -6,21 +6,38 @@
 
 Arquivos principais: [financial.py](../../../backend/agents/financial.py), [contracts.py](../../../backend/agents/contracts.py), [montagem da proposta](../../../backend/agents/planner/orchestrator.py) e [contratos de integração](../../../backend/agents/planner/CONTRATOS.md).
 
+**Atualização de 19/11/2026:** F-01 a F-05 implementados. O backend foi verificado
+por testes e a área **Planejar com custos** (`#financeiro`) do site foi exercitada
+no Chrome com serviços simulados, nas duas fases, em desktop e celular. Essa área
+exibe custos, pendências e estimativas e só permite selecionar aprovados. O chat
+geral e a agenda mensal mantêm seus fluxos próprios; o checklist global de I-02
+não foi marcado como concluído. Resultados, cenários e limites estão em
+[Validação do Financeiro](validacao-financeiro.md).
+
 ## O que deve ser preservado
 
 A avaliação não identificou erro na aritmética do Financeiro nos cenários testados. Manter centavos inteiros, incidência individual/coletiva, ausência de coerção monetária, dados desconhecidos como `null`, precedência de `dados_insuficientes` e nova avaliação após alterar uma proposta. Não reescrever essa lógica para contornar erros de entrada do Planejador.
 
 ## Tarefas e critérios de aceite
 
-- [ ] **F-01 — P0 — Definir o preço aplicável antes da aprovação.** O Planejador envia `preco_minimo_centavos` como custo final. Foi reproduzida aprovação de uma faixa de R$ 10 a R$ 100 com orçamento de R$ 20. Alinhar com Eventos como resolver tarifa, categoria do participante e condições. Usar um limite conservador confirmado quando não houver tarifa específica; se o custo necessário não puder ser confirmado, mantê-lo desconhecido. **Aceite:** não há aprovação baseada apenas no menor preço possível nem desconto presumido por idade, promoção ou meia-entrada.
+- [x] **F-01 — P0 — Definir o preço aplicável antes da aprovação.** O Planejador enviava `preco_minimo_centavos` como custo final. Foi reproduzida aprovação de uma faixa de R$ 10 a R$ 100 com orçamento de R$ 20. Agora recebe tarifa confirmada para o perfil ou usa o máximo cadastrado como limite conservador; mínimo isolado permanece desconhecido. Regras e natureza do valor acompanham o custo. **Aceite verificado:** não há aprovação baseada apenas no menor preço possível nem desconto presumido por idade, promoção ou meia-entrada.
 
-- [ ] **F-02 — P0 — Incluir todos os gastos previstos.** A proposta atual contém entrada e dois trechos de transporte, mas o roteiro pode incluir almoço sem qualquer item de alimentação. Informar alimentação, transporte, entradas e extras efetivamente previstos, com incidência clara. Ausência de gasto só vale zero quando confirmada; um gasto previsto sem valor deve constar como desconhecido. **Aceite:** almoço incluído com custo desconhecido impede aprovação completa; orçamento de grupo usa participantes uma única vez; ida/volta não são duplicadas por dois módulos.
+- [x] **F-02 — P0 — Incluir todos os gastos previstos.** A proposta inclui entrada, transporte e os gastos adicionais declarados. Alimentação prevista sem valor vira pendência; almoço não cobre jantar. O roteiro padrão não inclui refeição, e uma refeição acrescentada pela LLM fora da composição é recusada. Trechos explícitos têm precedência sobre o valor legado e não são duplicados. **Aceite verificado:** almoço com custo desconhecido impede aprovação; refeições gratuitas exigem zero explícito; incidências individuais/coletivas e ida/volta são contabilizadas uma única vez.
 
-- [ ] **F-03 — P0 — Tornar a decisão financeira obrigatória no fluxo.** O Financeiro já produz restrições, mas o Planejador pode ignorá-las. Definir a interpretação dos três estados no contrato de integração e impedir que a LLM ou a interface tratem propostas incompletas ou reprovadas como aprovadas. **Aceite:** `aprovado` permite confirmar a opção; `revisao_necessaria` dispara a revisão limitada; `dados_insuficientes` solicita os dados necessários. Uma consulta informativa pode continuar, mas sem confirmação de viabilidade.
+- [x] **F-03 — P0 — Tornar a decisão financeira obrigatória no fluxo.** O Planejador filtra os aprovados antes da LLM e valida seus códigos após a resposta. Reprovação dispara revisão limitada com exclusões e custos novos, sem alterar teto ou participantes. Dados insuficientes ficam disponíveis para consulta nas avaliações, com indicação dos campos faltantes. **Aceite verificado na API e na área financeira do site:** somente `aprovado` permite selecionar; nenhuma vaga é completada com opção inviável; o detalhamento sem aprovação atual retorna HTTP 409.
 
-- [ ] **F-04 — P1 — Reavaliar alterações e o plano B.** Vincular cada resposta à versão da proposta/código do candidato. Alteração de preço, participantes, meio, trechos, alimentação ou passeio exige novo cálculo. **Aceite:** substituir uma opção não reutiliza o total da anterior, e o plano B de chuva recebe sua própria avaliação com custos de transporte correspondentes. Manter orçamento e participantes originais durante a revisão, salvo nova instrução explícita do usuário.
+- [x] **F-04 — P1 — Reavaliar alterações e o plano B.** Cada avaliação contém execução, código, tentativa e versão SHA-256 da proposta. O detalhamento consulta novamente Transporte e Financeiro para a opção e as alternativas cobertas. **Aceite verificado:** alteração de custo gera nova versão e avaliação; substituição não reutiliza total; plano B caro ou incompleto não é recomendado; orçamento e participantes originais são mantidos durante a revisão.
 
-- [ ] **F-05 — P2 — Explicar composição e incerteza do custo.** Exibir os itens, incidências, valores confirmados, estimativas identificadas e pendências junto do status. Correlacionar a avaliação ao planejamento sem quebrar o contrato HTTP existente. **Aceite:** o usuário entende o que entrou no total, e `total_conhecido_centavos` não é exibido como total definitivo quando falta algum item. Atualizar exemplos de proposta completa e incompleta na documentação.
+- [x] **F-05 — P2 — Explicar composição e incerteza do custo.** Exibir os itens, incidências, valores confirmados, estimativas identificadas e pendências junto do status. Correlacionar a avaliação ao planejamento sem quebrar o contrato HTTP existente. **Aceite verificado:** custos discriminados na API e no site, subtotal conhecido identificado como parcial, exemplos completos/incompletos atualizados, seleção e detalhamento usando o `session_id`.
+
+  **Entregue no backend:** composição completa nas sugestões, avaliações e roteiros;
+  tipo do valor, fonte e observações por item; avisos de subtotal parcial;
+  correlação sem alterar os campos obrigatórios do endpoint financeiro; exemplos
+  completos/incompletos atualizados e serialização HTTP verificada.
+  **Entregue no site:** área `#financeiro` acessível pelo chat e pelo orçamento,
+  com estados de espera, cancelamento, nova tentativa e sessão expirada;
+  somente aprovados selecionáveis, pendências e custos visíveis, resposta antiga
+  descartada após alterar o formulário. Validada em Chrome com serviços simulados.
 
 ## Dependências e ordem interna
 

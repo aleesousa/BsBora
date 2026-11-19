@@ -1,0 +1,143 @@
+// Contrato e sessão das duas fases. Valores desconhecidos permanecem null.
+export const FINANCIAL_STATUS = {
+  aprovado: 'Aprovado financeiramente', revisao_necessaria: 'Acima do orçamento',
+  dados_insuficientes: 'Custos pendentes',
+};
+const amount = value => Number.isSafeInteger(value) && value >= 0;
+const nullableAmount = value => value === null || amount(value);
+
+export function centavosFromInput(value) {
+  const match = String(value).trim().match(/^(\d+)(?:[.,](\d{1,2}))?$/);
+  if (!match) throw new Error('Informe valores positivos ou zero, com até duas casas decimais.');
+  const cents = Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'));
+  if (!amount(cents)) throw new Error('O valor informado está fora do limite permitido.');
+  return cents;
+}
+
+export function validFinancial(result) {
+  if (!result || !Object.hasOwn(FINANCIAL_STATUS, result.status)
+      || !amount(result.total_conhecido_centavos) || !nullableAmount(result.total_centavos)
+      || !nullableAmount(result.excedente_orcamento_centavos)
+      || !(result.saldo_restante_centavos === null || Number.isSafeInteger(result.saldo_restante_centavos))
+      || !Array.isArray(result.dados_faltantes) || !result.dados_faltantes.every(v => typeof v === 'string')
+      || !Array.isArray(result.custos_discriminados) || !result.custos_discriminados.every(cost => cost
+        && typeof cost.descricao === 'string' && ['entradas', 'transporte', 'alimentacao', 'outros'].includes(cost.categoria)
+        && [null, 'grupo', 'por_pessoa'].includes(cost.incidencia)
+        && nullableAmount(cost.valor_centavos) && nullableAmount(cost.subtotal_centavos)
+        && (cost.quantidade === null || (Number.isSafeInteger(cost.quantidade) && cost.quantidade > 0))
+        && [undefined, null, 'confirmado', 'estimado', 'limite_conservador'].includes(cost.tipo_valor)
+        && [cost.fonte, cost.observacao].every(v => v === undefined || v === null || typeof v === 'string'))) return false;
+  if (result.status === 'aprovado' && (result.dados_faltantes.length || result.total_centavos === null
+      || result.saldo_restante_centavos === null || result.saldo_restante_centavos < 0
+      || result.total_conhecido_centavos !== result.total_centavos
+      || result.excedente_orcamento_centavos !== 0
+      || result.custos_discriminados.some(c => c.valor_centavos === null || c.subtotal_centavos === null
+        || c.incidencia === null || c.quantidade === null))) return false;
+  return true;
+}
+
+function validAssessment(a) {
+  return a && typeof a.codigo === 'string' && typeof a.versao_proposta === 'string'
+    && typeof a.execution_id === 'string' && a.proposta && (a.resultado === null || validFinancial(a.resultado));
+}
+
+function validPlan(plan) {
+  return plan && typeof plan.session_id === 'string' && Array.isArray(plan.sugestoes) && plan.sugestoes.length <= 3
+    && new Set(plan.sugestoes.map(s => s?.codigo)).size === plan.sugestoes.length
+    && plan.sugestoes.every((s, i) => s && s.opcao === i + 1 && typeof s.codigo === 'string' && typeof s.nome === 'string'
+      && typeof s.motivo === 'string' && s.status_financeiro === 'aprovado' && validFinancial(s.custos)
+      && s.custos.status === 'aprovado' && s.custo_total_centavos === s.custos.total_centavos)
+    && Array.isArray(plan.avaliacoes_financeiras) && plan.avaliacoes_financeiras.every(validAssessment)
+    && Array.isArray(plan.avisos) && plan.avisos.every(v => typeof v === 'string');
+}
+
+function validDetail(detail, plan, option) {
+  const suggestion = plan.sugestoes.find(s => s.opcao === option);
+  return detail && detail.session_id === plan.session_id && detail.opcao === option
+    && detail.passeio?.codigo === suggestion?.codigo && detail.passeio.status_financeiro === 'aprovado'
+    && validFinancial(detail.custos) && detail.custos.status === 'aprovado'
+    && Array.isArray(detail.etapas) && detail.etapas.every(e => e && typeof e.horario === 'string'
+      && typeof e.atividade === 'string' && (e.observacao === null || typeof e.observacao === 'string'))
+    && detail.plano_b_chuva && typeof detail.plano_b_chuva.descricao === 'string'
+    && (!detail.plano_b_chuva.codigo || (validFinancial(detail.plano_b_chuva.custos)
+      && detail.plano_b_chuva.custos.status === 'aprovado'))
+    && Array.isArray(detail.avisos) && detail.avisos.every(v => typeof v === 'string');
+}
+
+export class PlannerError extends Error {
+  constructor(message, status = null) { super(message); this.status = status; }
+}
+
+export function plannerEndpoint(base, phase, location = globalThis.location) {
+  const endpoint = `${base.replace(/\/$/, '')}/${phase}`;
+  if (base === '/api/agents/planner' && location?.protocol === 'http:' && location.port === '4173'
+      && ['localhost', '127.0.0.1'].includes(location.hostname)) {
+    return `http://${location.hostname}:8000${endpoint}`;
+  }
+  return endpoint;
+}
+
+export async function requestPlanner(base, phase, body, { fetcher = globalThis.fetch, signal } = {}) {
+  let response;
+  try {
+    response = await fetcher(plannerEndpoint(base, phase), { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(300000)]) : AbortSignal.timeout(300000) });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new PlannerError('O planejamento não respondeu. Confira sua conexão e tente novamente.');
+  }
+  let result;
+  try { result = await response.json(); } catch {
+    throw new PlannerError('Não foi possível ler o planejamento. Abra o site pela API e tente novamente.');
+  }
+  if (!response.ok) throw new PlannerError(typeof result.detail === 'string' ? result.detail
+    : 'Não foi possível planejar. Confira os campos e tente novamente.', response.status);
+  return result;
+}
+
+// A geração impede uma resposta antiga de reaparecer mesmo se o transporte ignorar AbortSignal.
+export function createPlannerSession({ request = requestPlanner, endpoint = '/api/agents/planner', onChange = () => {} } = {}) {
+  let generation = 0, controller;
+  const state = { plan: null, detail: null, pending: null, error: null };
+  const notify = () => onChange({ ...state });
+  function cancel({ clear = false } = {}) {
+    generation++; controller?.abort(); controller = null;
+    state.pending = null; state.error = null;
+    if (clear) { state.plan = null; state.detail = null; }
+    notify();
+  }
+  async function execute(phase, body, validate) {
+    controller?.abort(); controller = new AbortController();
+    const current = ++generation;
+    state.pending = phase; state.error = null; state.detail = null;
+    if (phase === 'planejar') state.plan = null;
+    notify();
+    try {
+      const result = await request(endpoint, phase, body, { signal: controller.signal });
+      if (current !== generation) return;
+      if (!validate(result)) throw new PlannerError('O planejamento retornou custos ou opções inconsistentes. Faça uma nova consulta.');
+      if (phase === 'planejar') state.plan = result; else state.detail = result;
+    } catch (error) {
+      if (current !== generation) return;
+      state.error = error.message;
+      if (phase === 'detalhar') {
+        state.plan = null;
+        if (error.status === 404) state.error = 'A sessão expirou ou foi reiniciada. Busque novas opções para continuar.';
+        if (error.status === 409) state.error = `${error.message} Busque novas opções antes de selecionar.`;
+      }
+    } finally {
+      if (current === generation) { state.pending = null; controller = null; notify(); }
+    }
+  }
+  return {
+    get state() { return { ...state }; }, cancel,
+    invalidate() { cancel({ clear: true }); },
+    plan(body) { return execute('planejar', body, validPlan); },
+    detail(option) {
+      const plan = state.plan;
+      if (!plan?.sugestoes.some(s => s.opcao === option && s.status_financeiro === 'aprovado') || state.pending) return;
+      return execute('detalhar', { session_id: plan.session_id, opcao: option }, result => validDetail(result, plan, option));
+    },
+  };
+}

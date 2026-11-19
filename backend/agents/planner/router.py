@@ -1,9 +1,7 @@
 """Rotas HTTP do Planejador.
 
-Ainda não estão registradas em backend/main.py. Para integrar à API principal:
-    from .agents.planner.router import router as planner_router
-    app.include_router(planner_router)
-Enquanto isso, server.py sobe só o Planejador para testes manuais.
+Registradas em backend/main.py. server.py também permite subir somente o
+Planejador para testes manuais.
 """
 
 from fastapi import APIRouter, Request

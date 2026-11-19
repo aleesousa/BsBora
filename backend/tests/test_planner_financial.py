@@ -1,0 +1,413 @@
+"""Regressões F-01 a F-05, sem catálogo, LLM ou serviços de transporte externos."""
+
+from dataclasses import replace
+import importlib
+
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+import pytest
+
+from backend.agents.contracts import EventsResponse, FinancialCost
+from backend.agents.financial import FinancialAgent
+from backend.agents.planner import AgentGateway, Planner, PlannerLLM, PlannerSettings, SessionStore
+from backend.agents.planner.financial_proposals import proposta_financeira, versao_proposta
+from backend.agents.planner.llm import LLMError, RoteiroLLM, SugestoesLLM
+from backend.agents.planner.mocks import CANDIDATOS_MOCK
+from backend.agents.planner.schemas import DetailRequest, PlanRequest, TransportEstimate
+from backend.agents.planner.server import create_app
+from backend.errors import AssistantError
+
+SETTINGS = PlannerSettings(agents_mode="mock", llm_mode="fake", max_candidates=3)
+PEDIDO = dict(mensagem="Quero visitar o parque", origem="Taguatinga", data="2026-11-22",
+              participantes=2, orcamento_centavos=5000)
+
+
+def candidato(codigo="opcao", minimo=0, maximo=0, **campos):
+    return CANDIDATOS_MOCK[0].model_copy(update={
+        "codigo": codigo, "preco_minimo_centavos": minimo, "preco_maximo_centavos": maximo, **campos,
+    })
+
+
+def pedido(**campos):
+    return PlanRequest.model_validate({**PEDIDO, **campos})
+
+
+def controlado(candidatos, transporte=None, settings=SETTINGS):
+    consultas, viagens = [], []
+
+    async def eventos(filtros):
+        consultas.append(filtros)
+        filtrados = [c for c in candidatos if c.codigo not in filtros.exclude_codigos]
+        return EventsResponse(total_encontrados=len(filtrados), candidatos=filtrados,
+                              filtros_aplicados=filtros, execution_id=filtros.execution_id)
+
+    async def estimar(p, c):
+        viagens.append((p.model_copy(deep=True), c.codigo))
+        return (transporte(p, c) if transporte else TransportEstimate(meio=p.meio_transporte,
+                custo_trecho_centavos=100, tempo_estimado_min=20))
+
+    async def sem_clima(p):
+        return None
+
+    gateway = AgentGateway(settings, overrides={"eventos": eventos, "transporte": estimar, "clima": sem_clima})
+    return Planner(gateway, PlannerLLM(settings), SessionStore()), consultas, viagens
+
+
+@pytest.mark.parametrize("minimo,maximo,valor,status", [
+    (1000, 10000, 10000, "revisao_necessaria"),
+    (1000, None, None, "dados_insuficientes"),
+    (0, None, None, "dados_insuficientes"),
+    (None, None, None, "dados_insuficientes"),
+    (None, 1000, 1000, "aprovado"),
+    (1000, 500, None, "dados_insuficientes"),
+    (0, 0, 0, "aprovado"),
+])
+def test_preco_nao_usa_minimo_ou_gratuidade_sem_confirmacao(minimo, maximo, valor, status):
+    proposta = proposta_financeira(pedido(participantes=1, orcamento_centavos=2000, criancas=True),
+                                   candidato(minimo=minimo, maximo=maximo),
+                                   TransportEstimate(meio="onibus", custo_trecho_centavos=0))
+    entrada = proposta.custos[0]
+    assert entrada.valor_centavos == valor
+    assert FinancialAgent().evaluate(proposta).status == status
+
+
+@pytest.mark.parametrize("confirmado,esperado", [(False, 10000), (True, 1000)])
+def test_tarifa_especifica_exige_confirmacao_para_o_perfil(confirmado, esperado):
+    c = candidato(minimo=1000, maximo=10000, preco_aplicavel_centavos=1000,
+                  preco_aplicavel_confirmado=confirmado, regras_preco="Meia entrada sujeita a comprovação")
+    proposta = proposta_financeira(pedido(criancas=True), c, None)
+    assert proposta.custos[0].valor_centavos == esperado
+    assert proposta.custos[0].tipo_valor == ("confirmado" if confirmado else "limite_conservador")
+
+
+@pytest.mark.parametrize("mensagem,prevista", [
+    ("Passeio com almoço", True), ("Quero almoçar", True),
+    ("Passeio sem alimentação", False), ("Não quero incluir almoço", False),
+    ("Sem carro e com almoço", True), ("Não quero museu, quero almoçar", True),
+    ("Sem almoço, mas com jantar", True), ("Somente visitar o parque", False),
+    ("Passeio com pausa para café", True),
+])
+def test_alimentacao_prevista_sem_valor_nao_e_omitida(mensagem, prevista):
+    proposta = proposta_financeira(pedido(mensagem=mensagem), candidato(),
+                                   TransportEstimate(meio="onibus", custo_trecho_centavos=100))
+    result = FinancialAgent().evaluate(proposta)
+    assert result.total_conhecido_centavos == 200
+    assert result.status == ("dados_insuficientes" if prevista else "aprovado")
+    assert result.total_centavos == (None if prevista else 200)
+    assert result.totais_por_categoria_centavos["alimentacao"] == (None if prevista else 0)
+
+
+def test_alimentacao_e_extras_informados_nao_sao_duplicados():
+    p = pedido(mensagem="Passeio com almoço, estacionamento e aluguel de bicicleta", gastos_adicionais=[
+        {"descricao": "Almoço", "categoria": "alimentacao", "valor_centavos": 1000, "incidencia": "por_pessoa"},
+        {"descricao": "Estacionamento", "categoria": "outros", "valor_centavos": 500, "incidencia": "grupo"},
+        {"descricao": "Aluguel de bicicleta", "categoria": "outros", "valor_centavos": 300, "incidencia": "grupo"},
+    ])
+    proposta = proposta_financeira(p, candidato(), TransportEstimate(meio="carro", custo_trecho_centavos=100))
+    result = FinancialAgent().evaluate(proposta)
+    assert result.status == "aprovado"
+    assert result.total_centavos == 3000
+    assert len(proposta.custos) == 6
+    assert len(p.gastos_adicionais) == 3
+
+
+def test_alimentacao_gratuita_so_e_zero_quando_declarada():
+    proposta = proposta_financeira(pedido(alimentacao_prevista=True, gastos_adicionais=[
+        {"descricao": "Refeição fornecida sem cobrança", "categoria": "alimentacao",
+         "valor_centavos": 0, "incidencia": "grupo", "tipo_valor": "confirmado"},
+    ]), candidato(), TransportEstimate(meio="onibus", custo_trecho_centavos=100))
+    result = FinancialAgent().evaluate(proposta)
+    assert result.status == "aprovado"
+    assert result.totais_por_categoria_centavos["alimentacao"] == 0
+    assert result.total_centavos == 200
+
+
+def test_almoco_informado_nao_cobre_jantar_ainda_desconhecido():
+    proposta = proposta_financeira(pedido(mensagem="Passeio com almoço e jantar", gastos_adicionais=[
+        {"descricao": "Almoço", "categoria": "alimentacao", "valor_centavos": 1000, "incidencia": "por_pessoa"},
+    ]), candidato(), TransportEstimate(meio="onibus", custo_trecho_centavos=100))
+    result = FinancialAgent().evaluate(proposta)
+    assert result.status == "dados_insuficientes"
+    assert result.total_conhecido_centavos == 2200
+    assert result.total_centavos is None
+    assert result.custos_discriminados[-1].descricao == "Jantar"
+
+
+def test_total_de_alimentacao_explicitamente_declarado_cobre_refeicoes_do_pedido():
+    proposta = proposta_financeira(pedido(mensagem="Passeio com almoço e jantar", gastos_adicionais=[
+        {"descricao": "Alimentação total", "categoria": "alimentacao", "valor_centavos": 3000, "incidencia": "grupo"},
+    ]), candidato(), TransportEstimate(meio="onibus", custo_trecho_centavos=100))
+    result = FinancialAgent().evaluate(proposta)
+    assert result.status == "aprovado"
+    assert result.total_centavos == 3200
+
+
+@pytest.mark.parametrize("sentidos,esperado,status", [
+    ([{"sentido": "ida", "valor_centavos": 2000}, {"sentido": "volta", "valor_centavos": 3000}], 5000, "aprovado"),
+    ([{"sentido": "ida_e_volta", "valor_centavos": 5000}], 5000, "aprovado"),
+    ([{"sentido": "ida", "valor_centavos": 2000}], 2000, "dados_insuficientes"),
+    ([], 0, "dados_insuficientes"),
+])
+def test_transporte_de_varios_veiculos_e_dois_trechos_sem_duplicacao(sentidos, esperado, status):
+    t = TransportEstimate(meio="carro", custo_trecho_centavos=99999, trechos=sentidos)
+    proposta = proposta_financeira(pedido(participantes=6, orcamento_centavos=5000), candidato(), t)
+    result = FinancialAgent().evaluate(proposta)
+    assert result.status == status
+    assert result.total_conhecido_centavos == esperado
+    if status == "aprovado":
+        assert result.saldo_restante_centavos == 0
+
+
+def test_incidencias_por_pessoa_e_grupo_no_mesmo_transporte():
+    t = TransportEstimate(meio="onibus", trechos=[
+        {"sentido": "ida", "valor_centavos": 550, "incidencia": "por_pessoa"},
+        {"sentido": "volta", "valor_centavos": 1000, "incidencia": "grupo"},
+    ])
+    result = FinancialAgent().evaluate(proposta_financeira(pedido(participantes=6), candidato(), t))
+    assert result.total_centavos == 4300
+
+
+@pytest.mark.parametrize("trechos", [
+    [{"sentido": "ida"}, {"sentido": "ida"}],
+    [{"sentido": "ida_e_volta"}, {"sentido": "volta"}],
+])
+def test_contrato_recusa_trechos_duplicados(trechos):
+    with pytest.raises(ValidationError):
+        TransportEstimate(meio="onibus", trechos=trechos)
+
+
+@pytest.mark.anyio
+async def test_llm_nao_escolhe_codigo_real_mas_reprovado():
+    p, _, _ = controlado([candidato("caro", 1000, 10000), candidato("viavel")])
+
+    async def escolher(tarefa, dados, formato):
+        assert [c["codigo"] for c in dados["candidatos"]] == ["viavel"]
+        return SugestoesLLM(sugestoes=[{"codigo": "caro", "motivo": "É barato"}]), "fake"
+
+    p.llm.gerar = escolher
+    plano = await p.planejar(pedido())
+    assert [s.codigo for s in plano.sugestoes] == ["viavel"]
+    assert plano.sugestoes[0].custos.status == "aprovado"
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("viaveis", [0, 1, 2])
+async def test_nao_completa_tres_opcoes_com_propostas_inviaveis(viaveis):
+    candidatos = [candidato(str(i), 0, 0 if i < viaveis else 10000) for i in range(3)]
+    p, _, _ = controlado(candidatos)
+    plano = await p.planejar(pedido())
+    assert len(plano.sugestoes) == viaveis
+    assert all(s.status_financeiro == "aprovado" for s in plano.sugestoes)
+
+
+@pytest.mark.anyio
+async def test_revisao_busca_substituta_recalcula_transporte_e_preserva_teto_e_grupo():
+    candidatos = [candidato(f"caro{i}", 100, 10000) for i in range(3)] + [candidato("alternativa", 100, 100)]
+    p, consultas, viagens = controlado(candidatos)
+    plano = await p.planejar(pedido())
+    assert [s.codigo for s in plano.sugestoes] == ["alternativa"]
+    assert plano.sugestoes[0].custo_total_centavos == 400
+    assert 1 <= plano.revisoes_realizadas <= 2
+    assert set(consultas[1].exclude_codigos) == {f"caro{i}" for i in range(3)}
+    assert all(f.preco_maximo == 50 for f in consultas)
+    assert all(p.participantes == 2 and p.orcamento_centavos == 5000 for p, _ in viagens)
+    assert [codigo for _, codigo in viagens].count("alternativa") == 1
+    avaliacoes = {a.codigo: a for a in plano.avaliacoes_financeiras}
+    assert avaliacoes["caro0"].resultado.total_centavos == 20200
+    assert avaliacoes["alternativa"].resultado.total_centavos == 400
+    assert avaliacoes["alternativa"].tentativa == 1
+    assert len({a.execution_id for a in avaliacoes.values()}) == 1
+    assert len({a.versao_proposta for a in avaliacoes.values()}) == 4
+
+
+@pytest.mark.anyio
+async def test_entrada_coletiva_nao_multiplica_grupo_nem_e_excluida_por_teto_por_pessoa():
+    p, consultas, _ = controlado([candidato("coletivo", 4500, 4500, custo_base_tipo="grupo")])
+    plano = await p.planejar(pedido(participantes=6))
+    assert consultas[0].preco_maximo == 50
+    assert plano.sugestoes[0].custo_total_centavos == 4700
+    assert plano.sugestoes[0].custos.custos_discriminados[0].quantidade == 1
+
+
+@pytest.mark.anyio
+async def test_revisao_termina_no_limite_sem_elevar_orcamento():
+    p, consultas, _ = controlado([candidato(str(i), 0, 10000) for i in range(12)])
+    plano = await p.planejar(pedido())
+    assert plano.sugestoes == []
+    assert plano.revisoes_realizadas == 2
+    assert len(consultas) == 3
+    assert len(plano.avaliacoes_financeiras) == 9
+    assert all(a.proposta.orcamento_disponivel_centavos == 5000 for a in plano.avaliacoes_financeiras)
+    assert any("limite de 2" in aviso for aviso in plano.avisos)
+
+
+@pytest.mark.anyio
+async def test_dados_insuficientes_pedem_complemento_sem_revisao_por_orcamento():
+    p, consultas, _ = controlado([candidato()])
+    plano = await p.planejar(pedido(mensagem="Passeio com almoço"))
+    assert plano.sugestoes == []
+    assert len(consultas) == 1
+    avaliacao = plano.avaliacoes_financeiras[0]
+    assert avaliacao.resultado.status == "dados_insuficientes"
+    assert avaliacao.resultado.total_centavos is None
+    assert avaliacao.resultado.total_conhecido_centavos == 200
+    assert any("subtotal conhecido" in aviso and "não é o total definitivo" in aviso for aviso in plano.avisos)
+
+
+@pytest.mark.anyio
+async def test_falha_financeira_impede_confirmacao():
+    p, _, _ = controlado([candidato()])
+
+    async def falhar(proposta):
+        raise RuntimeError("indisponível")
+
+    p.gateway.overrides["financeiro"] = falhar
+    plano = await p.planejar(pedido())
+    assert plano.sugestoes == []
+    assert plano.avaliacoes_financeiras[0].resultado is None
+    assert any("sem avaliação financeira" in aviso for aviso in plano.avisos)
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("novo_custo", [200, 3000])
+async def test_detalhamento_reavalia_custo_alterado_e_bloqueia_reprovacao(novo_custo):
+    custo = 100
+    p, _, _ = controlado([candidato()], transporte=lambda p, c: TransportEstimate(meio="carro", custo_trecho_centavos=custo))
+    plano = await p.planejar(pedido())
+    assert plano.sugestoes[0].custo_total_centavos == 200
+    custo = novo_custo
+    if novo_custo == 3000:
+        with pytest.raises(AssistantError) as exc:
+            await p.detalhar(DetailRequest(session_id=plano.session_id, opcao=1))
+        assert exc.value.status == 409
+        assert "aprovação financeira" in exc.value.message
+    else:
+        roteiro = await p.detalhar(DetailRequest(session_id=plano.session_id, opcao=1))
+        assert roteiro.custos.total_centavos == 400
+        assert roteiro.passeio.versao_proposta != plano.sugestoes[0].versao_proposta
+        assert any("atualizados e reavaliados" in aviso for aviso in roteiro.avisos)
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("custo_coberto,esperado", [(3000, None), (800, "coberto")])
+async def test_plano_b_tem_transporte_e_avaliacao_proprios(custo_coberto, esperado):
+    p, _, viagens = controlado([candidato("parque"), candidato("coberto", ambiente="coberto")],
+        transporte=lambda p, c: TransportEstimate(meio="carro", custo_trecho_centavos=custo_coberto if c.codigo == "coberto" else 100))
+    plano = await p.planejar(pedido())
+    opcao = next(s.opcao for s in plano.sugestoes if s.codigo == "parque")
+    roteiro = await p.detalhar(DetailRequest(session_id=plano.session_id, opcao=opcao))
+    assert roteiro.custos.total_centavos == 200
+    assert roteiro.plano_b_chuva.codigo == esperado
+    assert [codigo for _, codigo in viagens].count("coberto") == 2
+    if esperado:
+        assert roteiro.plano_b_chuva.custos.total_centavos == 1600
+        assert roteiro.plano_b_chuva.transporte.custo_trecho_centavos == 800
+        assert roteiro.plano_b_chuva.versao_proposta != roteiro.passeio.versao_proposta
+    else:
+        assert roteiro.plano_b_chuva.custos is None
+        assert "Nenhuma alternativa" in roteiro.plano_b_chuva.descricao
+
+
+@pytest.mark.anyio
+async def test_llm_nao_acrescenta_almoco_nao_orcado_nem_substitui_plano_b():
+    p, _, _ = controlado([candidato()])
+    plano = await p.planejar(pedido())
+
+    async def inventar(tarefa, dados, formato):
+        return RoteiroLLM(etapas=[{"horario": "12:00", "atividade": "Almoço no restaurante"}],
+                          plano_b="Troque por uma opção cara inventada"), "fake"
+
+    p.llm.gerar = inventar
+    roteiro = await p.detalhar(DetailRequest(session_id=plano.session_id, opcao=1))
+    assert roteiro.llm == "deterministico"
+    assert all("almoço" not in e.atividade.casefold() for e in roteiro.etapas)
+    assert any("fora da avaliação financeira" in aviso for aviso in roteiro.avisos)
+    assert "inventada" not in roteiro.plano_b_chuva.descricao
+
+
+@pytest.mark.anyio
+async def test_ollama_indisponivel_preserva_aprovacao_e_avisos_de_estimativa():
+    p, _, _ = controlado([candidato()])
+    plano = await p.planejar(pedido())
+
+    async def falhar(*args):
+        raise LLMError("Ollama indisponível")
+
+    p.llm.gerar = falhar
+    roteiro = await p.detalhar(DetailRequest(session_id=plano.session_id, opcao=1))
+    assert roteiro.custos.status == "aprovado"
+    assert roteiro.custos.total_centavos == 200
+    assert all(aviso in roteiro.avisos for aviso in plano.avisos)
+
+
+def test_versao_muda_apos_alterar_qualquer_parte_financeira():
+    p, c = pedido(), candidato()
+    t = TransportEstimate(meio="carro", custo_trecho_centavos=100)
+
+    def versao(p, c, t):
+        return versao_proposta(p, c, t, proposta_financeira(p, c, t))
+
+    original = versao(p, c, t)
+    alteracoes = [
+        (p.model_copy(update={"participantes": 3}), c, t),
+        (p.model_copy(update={"meio_transporte": "uber"}), c, t),
+        (p.model_copy(update={"alimentacao_prevista": True}), c, t),
+        (p, c.model_copy(update={"preco_maximo_centavos": 1}), t),
+        (p, c.model_copy(update={"codigo": "outro"}), t),
+        (p, c, t.model_copy(update={"custo_trecho_centavos": 101})),
+    ]
+    assert all(versao(*args) != original for args in alteracoes)
+
+
+def test_http_preserva_pendencias_composicao_e_correlacao(monkeypatch):
+    router = importlib.import_module("backend.agents.planner.router")
+
+    p, _, _ = controlado([candidato()])
+    monkeypatch.setattr(router, "criar_planner", lambda request: p)
+    with TestClient(create_app(SETTINGS)) as client:
+        response = client.post("/api/agents/planner/planejar", json={**PEDIDO, "alimentacao_prevista": True})
+        assert response.status_code == 200
+        data = response.json()
+        assert data["sugestoes"] == []
+        a = data["avaliacoes_financeiras"][0]
+        assert a["execution_id"] == data["execution_id"]
+        assert a["resultado"]["status"] == "dados_insuficientes"
+        assert a["resultado"]["total_centavos"] is None
+        assert a["resultado"]["total_conhecido_centavos"] == 200
+        assert a["resultado"]["custos_discriminados"][1]["tipo_valor"] == "estimado"
+        assert a["resultado"]["dados_faltantes"] == ["custos[3].valor_centavos"]
+
+        response = client.post("/api/agents/planner/planejar", json=PEDIDO)
+        assert response.status_code == 200
+        plano = response.json()
+        roteiro = client.post("/api/agents/planner/detalhar", json={"session_id": plano["session_id"], "opcao": 1})
+        assert roteiro.status_code == 200
+        detalhe = roteiro.json()
+        assert detalhe["custos"] == detalhe["passeio"]["custos"]
+        assert detalhe["passeio"]["status_financeiro"] == "aprovado"
+        assert detalhe["avaliacoes_financeiras"][0]["codigo"] == detalhe["passeio"]["codigo"]
+
+
+def test_http_bloqueia_confirmacao_quando_custo_muda_entre_fases(monkeypatch):
+    router = importlib.import_module("backend.agents.planner.router")
+    custo = 100
+    p, _, _ = controlado([candidato()], transporte=lambda p, c: TransportEstimate(meio="carro", custo_trecho_centavos=custo))
+    monkeypatch.setattr(router, "criar_planner", lambda request: p)
+    with TestClient(create_app(SETTINGS)) as client:
+        plano = client.post("/api/agents/planner/planejar", json=PEDIDO).json()
+        custo = 3000
+        response = client.post("/api/agents/planner/detalhar", json={"session_id": plano["session_id"], "opcao": 1})
+    assert response.status_code == 409
+    assert "aprovação financeira" in response.json()["detail"]
+
+
+def test_configuracao_limita_rodadas_de_revisao():
+    for invalido in (-1, 3):
+        with pytest.raises(ValueError):
+            replace(SETTINGS, max_revision_rounds=invalido).validate()
+
+
+@pytest.mark.parametrize("categoria", ["entradas", "transporte"])
+def test_custos_automaticos_nao_podem_ser_duplicados_pelo_pedido(categoria):
+    with pytest.raises(ValidationError):
+        pedido(gastos_adicionais=[FinancialCost(descricao="Duplicado", categoria=categoria)])

@@ -1,0 +1,167 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { centavosFromInput, createPlannerSession, PlannerError, plannerEndpoint, requestPlanner, validFinancial } from '../dist/financial-planner.mjs';
+import { renderFinancialCosts, renderPlannerResults } from '../dist/financial-planner-view.mjs';
+
+const cost = { descricao: 'Transporte ida e volta', categoria: 'transporte', valor_centavos: 2200,
+  incidencia: 'grupo', quantidade: 1, subtotal_centavos: 2200, tipo_valor: 'estimado', fonte: 'Estimativa de rota', observacao: null };
+const approved = { status: 'aprovado', total_conhecido_centavos: 2200, total_centavos: 2200,
+  saldo_restante_centavos: 2800, excedente_orcamento_centavos: 0, dados_faltantes: [], custos_discriminados: [cost] };
+const incomplete = { ...approved, status: 'dados_insuficientes', total_centavos: null,
+  saldo_restante_centavos: null, excedente_orcamento_centavos: null, dados_faltantes: ['custos[1].valor_centavos'],
+  custos_discriminados: [cost, { ...cost, descricao: 'Almoço', categoria: 'alimentacao', valor_centavos: null, subtotal_centavos: null }] };
+const suggestion = { opcao: 1, codigo: 'parque', nome: 'Parque', motivo: 'Combina com o pedido',
+  status_financeiro: 'aprovado', custos: approved, custo_total_centavos: 2200 };
+const plan = { session_id: 'sessao', sugestoes: [suggestion], avisos: [], agentes: [], llm: 'ollama',
+  avaliacoes_financeiras: [{ execution_id: 'execucao', codigo: 'parque', versao_proposta: 'versao',
+    proposta: { custos: [cost] }, resultado: approved }] };
+const detail = { session_id: 'sessao', opcao: 1, passeio: suggestion, custos: approved,
+  etapas: [{ horario: '09:00', atividade: 'Saída', observacao: null }], avisos: [],
+  plano_b_chuva: { codigo: null, descricao: 'Sem alternativa coberta com aprovação financeira.' } };
+
+test('converte entrada decimal em centavos sem aceitar valores inválidos ou arredondar frações', () => {
+  for (const [input, cents] of [['20', 2000], ['0', 0], ['0.01', 1], ['12,34', 1234], ['1.1', 110]]) {
+    assert.equal(centavosFromInput(input), cents);
+  }
+  for (const input of ['', '-1', '1.001', 'true', 'NaN', 'Infinity', '9007199254740991']) {
+    assert.throws(() => centavosFromInput(input));
+  }
+});
+
+test('recusa aprovações com custos desconhecidos, pendências, excesso ou perda de precisão', () => {
+  assert.equal(validFinancial(approved), true);
+  assert.equal(validFinancial(incomplete), true);
+  for (const invalid of [{ ...approved, total_centavos: null }, { ...approved, saldo_restante_centavos: -1 },
+    { ...approved, dados_faltantes: ['custos'] }, { ...approved, custos_discriminados: incomplete.custos_discriminados },
+    { ...approved, total_centavos: 2 ** 53 }, { ...approved, total_centavos: '2200' }]) {
+    assert.equal(validFinancial(invalid), false);
+  }
+});
+
+test('resolve a API local em 4173 e preserva endpoints configurados', () => {
+  assert.equal(plannerEndpoint('/api/agents/planner', 'planejar', { protocol: 'http:', port: '4173', hostname: 'localhost' }),
+    'http://localhost:8000/api/agents/planner/planejar');
+  assert.equal(plannerEndpoint('https://api.example.org/planner/', 'detalhar'), 'https://api.example.org/planner/detalhar');
+});
+
+test('envia somente o contrato do planejamento e preserva custos parciais', async () => {
+  const body = { participantes: 2, orcamento_centavos: 5000 };
+  const result = await requestPlanner('/api/agents/planner', 'planejar', body, { fetcher: async (url, options) => {
+    assert.equal(url, '/api/agents/planner/planejar');
+    assert.deepEqual(JSON.parse(options.body), body);
+    assert.equal(options.headers['Content-Type'], 'application/json');
+    assert.ok(options.signal);
+    return Response.json({ ...plan, sugestoes: [], avaliacoes_financeiras: [{ ...plan.avaliacoes_financeiras[0], resultado: incomplete }] });
+  } });
+  assert.equal(result.avaliacoes_financeiras[0].resultado.total_centavos, null);
+  assert.equal(result.avaliacoes_financeiras[0].resultado.total_conhecido_centavos, 2200);
+});
+
+test('preserva o erro HTTP sem transformar sessão expirada ou reprovação em sucesso', async () => {
+  for (const status of [404, 409]) {
+    await assert.rejects(requestPlanner('/api/agents/planner', 'detalhar', {}, {
+      fetcher: async () => Response.json({ detail: 'Peça novas sugestões.' }, { status }),
+    }), error => error.status === status && error.message === 'Peça novas sugestões.');
+  }
+});
+
+test('seleciona com o session_id recebido e recusa opções sem aprovação', async () => {
+  const requests = [];
+  const session = createPlannerSession({ request: async (endpoint, phase, body) => {
+    requests.push({ phase, body }); return phase === 'planejar' ? plan : detail;
+  } });
+  await session.plan({ mensagem: 'Passeio' });
+  await session.detail(2);
+  assert.equal(requests.length, 1);
+  await session.detail(1);
+  assert.deepEqual(requests[1], { phase: 'detalhar', body: { session_id: 'sessao', opcao: 1 } });
+  assert.equal(session.state.detail.custos.status, 'aprovado');
+});
+
+test('a interface rejeita sugestões reprovadas ou com total inconsistente', async () => {
+  for (const invalid of [{ ...suggestion, status_financeiro: 'revisao_necessaria' },
+    { ...suggestion, custo_total_centavos: 1 }, { ...suggestion, custos: incomplete }]) {
+    const session = createPlannerSession({ request: async () => ({ ...plan, sugestoes: [invalid] }) });
+    await session.plan({});
+    assert.equal(session.state.plan, null);
+    assert.match(session.state.error, /inconsistentes/);
+  }
+});
+
+test('alterar o pedido ou cancelar impede resposta antiga, mesmo com fetch que ignora cancelamento', async () => {
+  for (const invalidate of [session => session.invalidate(), session => session.cancel()]) {
+    let resolve, signal;
+    const session = createPlannerSession({ request: (endpoint, phase, body, options) => {
+      signal = options.signal; return new Promise(done => { resolve = done; });
+    } });
+    const pending = session.plan({});
+    invalidate(session); resolve(plan); await pending;
+    assert.equal(signal.aborted, true);
+    assert.equal(session.state.plan, null);
+    assert.equal(session.state.error, null);
+  }
+});
+
+test('resposta de detalhamento antigo não aparece após mudar o pedido', async () => {
+  let resolve;
+  const session = createPlannerSession({ request: async (endpoint, phase) => phase === 'planejar' ? plan
+    : new Promise(done => { resolve = done; }) });
+  await session.plan({});
+  const pending = session.detail(1);
+  session.invalidate(); resolve(detail); await pending;
+  assert.equal(session.state.detail, null);
+  assert.equal(session.state.plan, null);
+});
+
+test('sessão expirada ou custo alterado pede nova consulta e remove opções antigas', async () => {
+  for (const status of [404, 409]) {
+    const session = createPlannerSession({ request: async (endpoint, phase) => {
+      if (phase === 'planejar') return plan;
+      throw new PlannerError('A opção deixou de ter aprovação financeira.', status);
+    } });
+    await session.plan({}); await session.detail(1);
+    assert.equal(session.state.plan, null);
+    assert.equal(session.state.detail, null);
+    assert.match(session.state.error, /novas opções/);
+  }
+});
+
+test('recusa plano B reprovado e roteiro com outro código', async () => {
+  for (const invalid of [{ ...detail, passeio: { ...suggestion, codigo: 'outro' } },
+    { ...detail, plano_b_chuva: { codigo: 'caro', descricao: 'Coberto', custos: { ...approved, status: 'revisao_necessaria' } } }]) {
+    const session = createPlannerSession({ request: async (endpoint, phase) => phase === 'planejar' ? plan : invalid });
+    await session.plan({}); await session.detail(1);
+    assert.equal(session.state.detail, null);
+    assert.match(session.state.error, /inconsistentes/);
+  }
+});
+
+// DOM mínimo, como nos testes de referências do catálogo, sem novas dependências.
+function container() {
+  const doc = { createElement: tag => ({ tag, textContent: '', children: [], ownerDocument: doc, dataset: {},
+    append(...nodes) { this.children.push(...nodes); }, replaceChildren(...nodes) { this.children = nodes; } }) };
+  return doc.createElement('div');
+}
+const descendants = node => [node, ...node.children.flatMap(descendants)];
+const textOf = node => descendants(node).map(n => n.textContent).join('\n');
+
+test('mostra subtotal conhecido, pendências, incidência e estimativa sem total definitivo', () => {
+  const root = container(); renderFinancialCosts(root, incomplete);
+  const text = textOf(root);
+  assert.match(text, /Subtotal conhecido do grupo/);
+  assert.match(text, /R\$.*22,00/);
+  assert.match(text, /Estimativa/);
+  assert.match(text, /Uma cobrança para o grupo/);
+  assert.match(text, /Almoço: informe o valor/);
+  assert.doesNotMatch(text, /Total previsto do grupo|null|undefined/);
+});
+
+test('usa texto seguro e não cria botão de confirmação para propostas incompletas', () => {
+  const root = container();
+  renderPlannerResults(root, { plan: { ...plan, sugestoes: [], agentes: [{ fonte: 'mock' }],
+    avaliacoes_financeiras: [{ ...plan.avaliacoes_financeiras[0], resultado: { ...incomplete,
+      custos_discriminados: [{ ...cost, descricao: '<script>alert(1)</script>' }, incomplete.custos_discriminados[1]] } }] } });
+  assert.equal(descendants(root).some(n => n.tag === 'button' || n.tag === 'script'), false);
+  assert.ok(textOf(root).includes('<script>alert(1)</script>'));
+  assert.match(textOf(root), /simuladas/);
+});
