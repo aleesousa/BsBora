@@ -1,13 +1,13 @@
 # Agente Planejador (Orquestrador)
 
 O Planejador recebe o pedido do usuário, consulta os outros agentes do BSBora,
-sugere **3 passeios** e, quando o usuário escolhe um, monta um **roteiro do dia**
+sugere **até 3 passeios aprovados financeiramente** e, quando o usuário escolhe um, monta um **roteiro do dia**
 com horários, custos, transporte e plano B para chuva.
 
-> **Status:** as duas fases funcionam de ponta a ponta, tanto com os mocks quanto
-> com os agentes reais (RAG, Eventos, Clima, Transporte e Financeiro, com Ollama
-> `qwen3:8b`). As rotas estão registradas na API principal (`backend/main.py`).
-> O site (`web/`) ainda não chama essas rotas.
+> **Status:** as duas fases estão registradas na API principal (`backend/main.py`)
+> e conectadas à área **Planejar com custos** (`#financeiro`) do site. As regressões
+> financeiras e o fluxo no navegador foram verificados com serviços simulados.
+> As medidas de serviços reais no fim deste documento são históricas.
 
 ## Como funciona
 
@@ -24,18 +24,21 @@ e `asyncio.to_thread` para os agentes síncronos.
 | 2 | Transporte, um por candidato | Precisa do endereço vindo do Eventos |
 | 3 | Financeiro, um por candidato | Precisa do preço e do custo de transporte |
 
-Em seguida, a LLM escolhe 3 candidatos e explica por quê. Ela **só escolhe e
+Em seguida, a LLM escolhe até 3 candidatos aprovados e explica por quê. Ela **só escolhe e
 explica**: custos, tempos e preços vêm sempre dos agentes. Se a LLM devolver um
-código que não está entre os candidatos, ou não responder, o Planejador completa
-as 3 opções por regra fixa (primeiro os aprovados pelo Financeiro, na ordem de
-relevância do RAG). Se o clima prevê chuva, os passeios cobertos vêm primeiro.
+código que não está entre os aprovados, ou não responder, o Planejador escolhe
+somente aprovados por regra fixa, na ordem de relevância do RAG. Nunca completa
+vagas com opções incompletas ou caras. Se faltarem opções e houver reprovação,
+busca candidatos diferentes por até duas rodadas, com novo transporte e avaliação,
+mantendo o orçamento e os participantes. Se o clima prevê chuva, os cobertos vêm primeiro.
 
-As 3 opções e os candidatos ficam guardados em memória por `session_id`.
+As opções, avaliações por versão, candidatos e avisos ficam em memória por `session_id`.
 
 ### Fase 2: `POST /api/agents/planner/detalhar`
 
-Recupera a opção escolhida da sessão e monta o roteiro. O plano B para chuva é
-uma alternativa coberta entre os candidatos já consultados. Se a LLM falhar, o
+Recupera a opção escolhida da sessão, recalcula transporte e custos e monta o roteiro
+somente se continuar aprovada (caso contrário, HTTP 409). O plano B para chuva é
+uma alternativa coberta com transporte e avaliação financeira próprios. Se a LLM falhar, o
 roteiro é montado por regra fixa com o tempo de deslocamento e a duração do passeio.
 
 ### Quando um agente falha
@@ -43,7 +46,8 @@ roteiro é montado por regra fixa com o tempo de deslocamento e a duração do p
 O Planejador segue sem ele. A resposta traz, em `agentes`, a situação de cada
 chamada (`ok`, `falhou` ou `timeout`, e se a fonte é `real` ou `mock`). Também
 inclui um aviso em `avisos`. Um dado ausente nunca vira zero: sem transporte, o
-Financeiro responde `dados_insuficientes`. Sem o Agente de Eventos não há
+Financeiro responde `dados_insuficientes` e a opção aparece apenas nas avaliações,
+com pendências e subtotal conhecido, sem sugestão confirmável. Sem Eventos não há
 candidatos, então a resposta vem sem sugestões e com o aviso.
 
 ## Arquivos
@@ -56,6 +60,7 @@ candidatos, então a resposta vem sem sugestões e com o aviso.
 | `mocks.py` | Agentes falsos, com dados fictícios |
 | `llm.py` | Cliente Ollama (mesmo padrão de `backend/assistant.py`) e modo fake |
 | `orchestrator.py` | Fluxo das fases 1 e 2 e regras determinísticas |
+| `financial_proposals.py` | Preço aplicável/conservador, gastos previstos, trechos e versão da proposta |
 | `sessions.py` | Sessões em memória, com expiração de 1 hora |
 | `router.py` | Rotas FastAPI |
 | `server.py` | Servidor só do Planejador, para testes manuais |
@@ -114,6 +119,7 @@ Coloque as linhas desejadas em `backend/.env`. O modelo está em [.env.example](
 | `PLANNER_LLM_MODE` | `auto` | `ollama`, `fake` (JSON fixo) ou `auto` (tenta o Ollama e usa o fake se ele não responder) |
 | `PLANNER_TRANSPORT_CONCURRENCY` | `1` | Chamadas simultâneas ao Transporte real (o Nominatim aceita 1 requisição por segundo) |
 | `PLANNER_MAX_CANDIDATES` | `6` | Quantos candidatos do Eventos seguem para Transporte e Financeiro |
+| `PLANNER_MAX_REVISION_ROUNDS` | `2` | Rodadas extras de revisão por orçamento (0 a 2) |
 | `OLLAMA_URL`, `OLLAMA_MODEL` | de `backend/.env` | Mesmo Ollama da API principal |
 
 ## Integração com a API principal
@@ -126,7 +132,10 @@ as configurações e o `httpx.AsyncClient` da API.
 Para usar os agentes reais na API principal, `backend/.env` precisa de
 `PLANNER_AGENTS_MODE=real`. **O padrão é `mock`.**
 
-## Tempo de resposta medido (agentes reais, Ollama `qwen3:8b`)
+## Tempos históricos, anteriores às correções financeiras
+
+As medidas abaixo não incluem revisões nem a nova consulta de Transporte no
+detalhamento. Não representam uma validação real da implementação atual.
 
 | Etapa | Tempo aproximado |
 | --- | --- |
@@ -135,7 +144,7 @@ Para usar os agentes reais na API principal, `backend/.env` precisa de
 | Financeiro | menos de 5 ms |
 | LLM, fase 1 | cerca de 20 s |
 | **Total da fase 1** | **30 a 40 s** |
-| **Fase 2** (só a LLM) | **cerca de 17 s** |
+| **Fase 2 antiga** (só a LLM) | **cerca de 17 s** |
 
 ## Pendências conhecidas
 
@@ -148,9 +157,14 @@ Para usar os agentes reais na API principal, `backend/.env` precisa de
   RA ficam com o mesmo custo de deslocamento. As chamadas são bloqueantes e
   feitas uma por vez, por causa do limite do Nominatim. Se uma passar de 10 s, o
   Planejador registra `timeout`, mas a thread termina em segundo plano.
-- **Volta:** o Transporte calcula só a ida. O Planejador estima a volta igual à
-  ida e avisa o usuário.
-- **Feriados:** apenas o domingo libera a tarifa zero do ônibus.
+- **Integração de Transporte:** o adaptador envia data ISO e recebe centavos.
+  Carro, moto e aplicativo fornecem um total de ida e volta, contado uma vez.
+  Ônibus fornece uma tarifa por trecho para o grupo; a volta é estimada na mesma
+  tarifa, com a limitação de tempo rodoviário identificada nas observações.
+- **Feriados:** a regra do Transporte considera domingos e uma lista limitada
+  de feriados, sem calendário completo. Os timeouts internos de 20 s e as
+  repetições ainda podem ultrapassar o timeout externo; a espera em thread
+  continua exigindo o trabalho de cancelamento da frente de Transporte.
 - **RAG:** o Planejador consulta `backend/retrieval.search` diretamente para
   ordenar os candidatos do Eventos por relevância. Se o RAG virar um agente
   próprio, basta trocar `_rag_real` em `agents.py`.

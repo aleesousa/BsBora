@@ -17,6 +17,7 @@ class AgentContract(BaseModel):
 Centavos = Annotated[int, Field(ge=0, strict=True)]
 CostCategory = Literal["entradas", "transporte", "alimentacao", "outros"]
 CostIncidence = Literal["por_pessoa", "grupo"]
+CostValueType = Literal["confirmado", "limite_conservador", "estimado"]
 
 
 class FinancialCost(AgentContract):
@@ -26,6 +27,9 @@ class FinancialCost(AgentContract):
     categoria: CostCategory
     valor_centavos: Centavos | None = None
     incidencia: CostIncidence | None = None
+    tipo_valor: CostValueType | None = None
+    fonte: Annotated[str, Field(min_length=1, max_length=1000)] | None = None
+    observacao: Annotated[str, Field(max_length=1000)] | None = None
 
 
 class FinancialRequest(AgentContract):
@@ -113,8 +117,11 @@ class EventCandidate(BaseModel):
     horarios: str | None = None
     preco_minimo: Annotated[Decimal, Field(ge=0, allow_inf_nan=False)] | None = None
     preco_maximo: Annotated[Decimal, Field(ge=0, allow_inf_nan=False)] | None = None
-    preco_minimo_centavos: int | None = None
-    preco_maximo_centavos: int | None = None
+    preco_minimo_centavos: Centavos | None = None
+    preco_maximo_centavos: Centavos | None = None
+    # Preenchido por Eventos somente após confirmar a tarifa para este perfil.
+    preco_aplicavel_centavos: Centavos | None = None
+    preco_aplicavel_confirmado: bool = False
     custo_base_tipo: Literal["por_pessoa", "grupo"] = "por_pessoa"
     regras_preco: str | None = None
     ambiente: str | None = None

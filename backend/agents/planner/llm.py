@@ -52,13 +52,14 @@ class RoteiroLLM(BaseModel):
 INSTRUCOES = {
     "sugestoes": (
         "Você é o Agente Planejador do BSBora, que sugere passeios no Distrito Federal. "
-        "Escolha exatamente 3 candidatos diferentes da lista recebida, priorizando os aprovados "
-        "pelo financeiro, o clima previsto e o pedido do usuário. Use apenas códigos da lista. "
+        "Escolha até 3 candidatos diferentes da lista recebida, todos aprovados pelo financeiro, "
+        "considerando o clima previsto e o pedido do usuário. Use apenas códigos da lista. "
         "Não invente preços, horários nem locais. Responda em português, somente no JSON pedido."
     ),
     "roteiro": (
         "Você é o Agente Planejador do BSBora. Monte um roteiro de um dia para o passeio escolhido, "
-        "com horários HH:MM em ordem: saída, deslocamento, atividades, refeição e retorno. "
+        "com horários HH:MM em ordem: saída, deslocamento, atividades e retorno. "
+        "Inclua refeições ou extras somente quando já estiverem na composição de custos aprovada. "
         "Use apenas o tempo de transporte, os custos e o clima recebidos; não invente valores. "
         "Escreva o plano B para chuva usando a alternativa coberta informada. "
         "Responda em português, somente no JSON pedido."
@@ -140,13 +141,15 @@ def fake(tarefa: Tarefa, dados: dict) -> dict:
             {"codigo": c["codigo"], "motivo": "Sugestão do modo fake: combina com o pedido e cabe no orçamento."}
             for c in dados.get("candidatos", [])[:3]
         ]}
-    return {
-        "etapas": [
+    etapas = [
             {"horario": "08:30", "atividade": "Saída do ponto de partida", "observacao": "Leve água e protetor solar."},
             {"horario": "09:30", "atividade": "Chegada e início do passeio", "observacao": None},
-            {"horario": "12:00", "atividade": "Pausa para almoço nas proximidades", "observacao": None},
-            {"horario": "13:30", "atividade": "Continuação do passeio", "observacao": None},
             {"horario": "16:00", "atividade": "Retorno para casa", "observacao": None},
-        ],
-        "plano_b": "Se chover, troque pela alternativa coberta indicada, mantendo os mesmos horários.",
+    ]
+    custos = (dados.get("passeio", {}).get("custos") or {}).get("custos_discriminados", [])
+    if any(c["categoria"] == "alimentacao" for c in custos):
+        etapas.insert(2, {"horario": "12:00", "atividade": "Alimentação prevista na proposta", "observacao": None})
+    return {
+        "etapas": etapas,
+        "plano_b": dados.get("alternativa_coberta", {}).get("descricao", "Sem alternativa coberta validada."),
     }

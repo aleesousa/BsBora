@@ -55,7 +55,8 @@ async def rag(pedido: PlanRequest) -> list[str]:
 
 async def eventos(filtros: EventsFilter) -> EventsResponse:
     candidatos = [c for c in CANDIDATOS_MOCK
-                  if (not filtros.categorias or c.categoria in filtros.categorias)
+                  if c.codigo not in filtros.exclude_codigos
+                  and (not filtros.categorias or c.categoria in filtros.categorias)
                   and (filtros.preco_maximo is None or (c.preco_minimo or 0) <= filtros.preco_maximo)]
     return EventsResponse(
         execution_id=filtros.execution_id, total_encontrados=len(candidatos),

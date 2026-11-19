@@ -225,3 +225,42 @@ def test_api_distinguishes_missing_data_from_invalid_input(proposal):
     proposal["custos"][0]["valor_centavos"] = 2550
     proposal["campo_desconhecido"] = True
     assert client.post("/api/agents/financial/evaluate", json=proposal).status_code == 422
+
+
+def test_known_transport_and_unknown_meal_keep_partial_total_and_provenance():
+    result = evaluate({
+        "participantes": 6, "orcamento_disponivel_centavos": 10000,
+        "custos": [
+            {"descricao": "Dois veículos, ida", "categoria": "transporte", "valor_centavos": 2000,
+             "incidencia": "grupo", "tipo_valor": "estimado", "fonte": "Estimativa para dois veículos"},
+            {"descricao": "Dois veículos, volta", "categoria": "transporte", "valor_centavos": 2000,
+             "incidencia": "grupo", "tipo_valor": "estimado"},
+            {"descricao": "Almoço", "categoria": "alimentacao", "incidencia": "por_pessoa"},
+        ],
+    })
+    assert result.status == "dados_insuficientes"
+    assert result.total_conhecido_centavos == 4000
+    assert result.total_centavos is result.saldo_restante_centavos is None
+    assert result.totais_por_categoria_centavos["alimentacao"] is None
+    assert result.dados_faltantes == ["custos[2].valor_centavos"]
+    assert result.custos_discriminados[0].quantidade == 1
+    assert result.custos_discriminados[0].tipo_valor == "estimado"
+    assert result.custos_discriminados[0].fonte == "Estimativa para dois veículos"
+
+
+def test_http_preserves_unknown_meal_and_known_subtotal():
+    with TestClient(create_app(Settings(catalog_source="demo"))) as client:
+        response = client.post("/api/agents/financial/evaluate", json={
+            "participantes": 2, "orcamento_disponivel_centavos": 5000,
+            "custos": [
+                {"descricao": "Ida e volta", "categoria": "transporte", "valor_centavos": 2200,
+                 "incidencia": "grupo", "tipo_valor": "estimado"},
+                {"descricao": "Almoço", "categoria": "alimentacao", "incidencia": "por_pessoa"},
+            ],
+        })
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "dados_insuficientes"
+    assert data["total_centavos"] is data["saldo_restante_centavos"] is None
+    assert data["total_conhecido_centavos"] == 2200
+    assert data["custos_discriminados"][0]["tipo_valor"] == "estimado"
