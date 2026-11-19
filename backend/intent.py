@@ -67,7 +67,41 @@ PASSEIO = (r"\b(passeios?|visitar|visita|visitacao|conhecer|atrac(?:ao|oes)|luga
            r"onde (?:posso|da pra|tem|ha|fazer|ir))\b")
 TRANSPORTE = (r"\b(passagem|passagens|linhas? de onibus|onibus|metro|uber|taxi|como chegar|"
               r"trajeto|rota|rotas|estacionar)\b")
-FORA_DO_DF = r"\b(paris|sao paulo|rio de janeiro|goiania|exterior|europa|nova york)\b"
+# Escopo do BSBora: somente o Distrito Federal. Cidades, estados e atrações famosas
+# de fora do DF (inclusive o Entorno goiano) ficam fora do fluxo de passeios e
+# nunca viram consulta externa. A semana 3 testa exatamente isso (AJU-09, FIN-17,
+# FIN-18, FIN-20: "local famoso de outro estado" atribuído a Brasília).
+#
+# Cidades, estados e exterior só contam como DESTINO ("em", "no", "para", "até"):
+# "Vou de SP para Brasília" é uma pergunta legítima sobre o DF, e "Edifício
+# Anápolis" é um endereço do Setor Comercial Sul.
+DESTINOS_FORA_DO_DF = (
+    # Cidades e regiões (inclui o Entorno de Goiás, que fica fora do DF).
+    r"sao paulo|rio de janeiro|belo horizonte|salvador|curitiba|florianopolis|porto alegre|recife|"
+    r"fortaleza|manaus|belem|goiania|anapolis|pirenopolis|caldas novas|alto paraiso|cavalcante|"
+    r"formosa|luziania|valparaiso de goias|aguas lindas|cidade ocidental|planaltina de goias|"
+    r"cristalina|santo antonio do descoberto|novo gama|gramado|"
+    # Estados e siglas.
+    r"goias|minas gerais|minas|bahia|parana|santa catarina|rio grande do sul|mato grosso|pernambuco|"
+    r"ceara|amazonas|espirito santo|tocantins|sp|rj|mg|go|pr|sc|rs|ba|"
+    # Exterior.
+    r"paris|europa|nova york|lisboa|buenos aires|disney|orlando|exterior"
+)
+# Atrações famosas de outros estados: contam em qualquer posição da frase.
+ATRACOES_FORA_DO_DF = (
+    r"masp|museu do amanha|beto carrero|museu egipcio|rosa cruz|cristo redentor|pao de acucar|"
+    r"cataratas do iguacu|ibirapuera|inhotim|pelourinho|chapada dos veadeiros|chapada diamantina|"
+    r"lencois maranhenses|fernando de noronha|jalapao|parque da monica"
+)
+ATRACAO_FORA_DO_DF = rf"\b(?:{ATRACOES_FORA_DO_DF})\b"
+DESTINO_FORA_DO_DF = rf"\b(?:em|no|na|nos|nas|para|pra|ate|a|ao)\s(?:{DESTINOS_FORA_DO_DF})\b"
+FORA_DO_DF = rf"{ATRACAO_FORA_DO_DF}|{DESTINO_FORA_DO_DF}"
+
+
+def menciona_fora_do_df(texto: str) -> bool:
+    """Também servirá para conferir endereços de páginas web na etapa 3."""
+    return bool(re.search(FORA_DO_DF, normalized(texto)))
+
 
 TIPOS: dict[Tipo, str] = {
     "natureza": r"\b(natureza|trilhas?|cachoeiras?|parques?|verde|ecologic\w*|ar livre|bosque|lago|mata)\b",
@@ -177,6 +211,8 @@ class ConsultaExterna(BaseModel):
             return value
         if len(value.split()) > 12 or not _SEGURO.fullmatch(value) or injection_rule(value):
             raise ValueError("A consulta externa aceita apenas um nome de local ou região.")
+        if menciona_fora_do_df(value):
+            raise ValueError("O BSBora só consulta locais do Distrito Federal.")
         return value
 
     @classmethod
@@ -354,8 +390,12 @@ def classificar(mensagem: str, tours: Sequence[Tour] = (), *, llm: Classificador
     if is_calendar_only(mensagem):
         return resultado("outro", "somente_calendario")
     # Transporte é do Agente de Transporte; o fluxo de passeios não deve ir à web por isso.
-    if re.search(FORA_DO_DF, texto) or (re.search(TRANSPORTE, texto) and not criterios.campos):
-        return resultado("outro", "transporte_ou_fora_do_df")
+    # "Moro em Goiânia e vou visitar o Catetinho" é sobre o DF: a cidade de origem
+    # só tira a pergunta do escopo quando nenhum local do catálogo foi identificado.
+    if re.search(ATRACAO_FORA_DO_DF, texto) or (re.search(DESTINO_FORA_DO_DF, texto) and not nomeado):
+        return resultado("outro", "fora_do_df")
+    if re.search(TRANSPORTE, texto) and not criterios.campos:
+        return resultado("outro", "transporte")
     if forte:
         return resultado("evento", "evento_forte")
     if fraco and (temporal or not nomeado):

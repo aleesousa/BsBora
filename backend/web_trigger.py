@@ -47,7 +47,7 @@ VAZIOS = {"", "nao informado", "nao informada", "desconhecido", "desconhecida", 
 # pergunta que o catálogo responde foi 0,397 (AJU-05). Abaixo de 0,35, nenhuma.
 LIMIAR_PADRAO = 0.35
 
-Sinal = Literal["local", "campo", "similaridade", "intencao"]
+Sinal = Literal["escopo", "local", "campo", "similaridade", "intencao"]
 
 
 @dataclass(frozen=True)
@@ -119,6 +119,10 @@ def avaliar(mensagem: str, resultados: Sequence[tuple[Tour, float | None]], stat
                 similaridade_max=None if sim_max is None else round(sim_max, 4),
                 limiar=config.limiar_similaridade)
 
+    if intencao.motivo == "fora_do_df":
+        # Guardrail de escopo: o BSBora só cobre o Distrito Federal. Nunca vai à web.
+        return DecisaoGatilho(iria_para_web=False, sinal_decisivo="escopo",
+                              motivo="fora_do_escopo_df", **base)
     if intencao.intencao != "passeio_fixo" or intencao.criterios is None:
         return DecisaoGatilho(iria_para_web=False, sinal_decisivo="intencao",
                               motivo=f"nao_aplicavel_{intencao.intencao}", **base)
@@ -158,10 +162,17 @@ def avaliar(mensagem: str, resultados: Sequence[tuple[Tour, float | None]], stat
     return decisao(False, "similaridade", "similaridade_suficiente")
 
 
-def registrar_sombra(mensagem: str, retrieval, config: ConfigGatilho | None = None) -> DecisaoGatilho | None:
+def registrar_sombra(mensagem: str, retrieval, config: ConfigGatilho | None = None, *,
+                     request_id: str | None = None) -> DecisaoGatilho | None:
     """Ponto único de chamada para o assistant.py. Nunca levanta exceção.
 
-    `retrieval` é o SearchResult guardado no ReplyTrace (None no catálogo demo).
+    `retrieval` é o SearchResult guardado no ReplyTrace (None quando não houve
+    busca: catálogo demo, saudação, calendário, agendamento). A mensagem é usada
+    só para classificar, em memória; o log nunca a grava.
+
+    Cada pergunta com busca gera exatamente uma linha "web_trigger_shadow", com
+    "com_busca": true, então a taxa real de acionamento sai só desses logs (ver
+    taxa_de_acionamento). O request_id liga a linha ao log "chat_response".
     """
     try:
         config = config or ConfigGatilho.from_env()
@@ -172,10 +183,43 @@ def registrar_sombra(mensagem: str, retrieval, config: ConfigGatilho | None = No
         inicio = perf_counter()
         resultados = [(parse_tour(m.metadata), m.similarity) for m in retrieval.matches]
         decisao = avaliar(mensagem, resultados, retrieval.status, config)
-        logger.info(json.dumps({"event": "web_trigger_shadow", **decisao.para_log(),
+        logger.info(json.dumps({"event": "web_trigger_shadow", "request_id": request_id, "com_busca": True,
+                                **decisao.para_log(),
                                 "elapsed_ms": round((perf_counter() - inicio) * 1000, 2)},
                                ensure_ascii=False))
         return decisao
     except Exception as exc:  # O modo sombra não pode afetar a resposta ao usuário.
         logger.warning(json.dumps({"event": "web_trigger_shadow_error", "error": type(exc).__name__}))
         return None
+
+
+def taxa_de_acionamento(linhas) -> dict:
+    """Taxa real = perguntas que iriam à web / perguntas com busca, a partir dos logs.
+
+    Aceita linhas de texto do log (ignora o que não for JSON "web_trigger_shadow").
+    """
+    eventos = []
+    for linha in linhas:
+        inicio = linha.find("{")
+        if inicio < 0:
+            continue
+        try:
+            dados = json.loads(linha[inicio:])
+        except ValueError:
+            continue
+        if isinstance(dados, dict) and dados.get("event") == "web_trigger_shadow":
+            eventos.append(dados)
+    web = [e for e in eventos if e.get("iria_para_web")]
+    passeios = [e for e in eventos if e.get("intencao") == "passeio_fixo"]
+    contar = lambda chave, itens: dict(sorted(  # noqa: E731
+        ((k, sum(1 for e in itens if e.get(chave) == k)) for k in {e.get(chave) for e in itens}),
+        key=lambda kv: -kv[1]))
+    return {
+        "perguntas_com_busca": len(eventos),
+        "iriam_a_web": len(web),
+        "taxa": round(len(web) / len(eventos), 4) if eventos else None,
+        "taxa_entre_passeios_fixos": round(len(web) / len(passeios), 4) if passeios else None,
+        "por_intencao": contar("intencao", eventos),
+        "por_motivo_web": contar("motivo", web),
+        "fora_do_escopo_df": sum(1 for e in eventos if e.get("motivo") == "fora_do_escopo_df"),
+    }
