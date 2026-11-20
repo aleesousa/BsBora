@@ -15,7 +15,9 @@ Prioridade = Literal[
 INSTRUCOES = (
     "Você é o Agente Financeiro do BSBora. Oriente a próxima decisão do Planejador com base "
     "nas avaliações em centavos. Escolha um código e uma prioridade da lista desse mesmo código. "
-    "Para revisão, escolha o gasto que vale atacar primeiro sem mudar o grupo ou o teto. "
+    "Para revisão, use reducao_minima_centavos como a economia necessária para manter o grupo e o teto. "
+    "Compare esse valor aos totais de entradas e transporte para escolher onde buscar economia primeiro. "
+    "Se nenhum desses totais atingir a redução mínima, prefira menor_custo_total. "
     "Se houver apenas dados insuficientes, indique a pendência mais relevante via código. "
     "Entre aprovadas, considere folga e a quantidade de valores estimados. "
     "Use apenas os resultados recebidos e devolva somente o JSON pedido."
@@ -75,6 +77,7 @@ def resumo_avaliacao(codigo: str, f: FinancialResponse) -> dict:
     return {
         "codigo": codigo, "status": f.status, "prioridades_permitidas": prioridades,
         "total_centavos": f.total_centavos, "saldo_restante_centavos": f.saldo_restante_centavos,
+        "reducao_minima_centavos": f.restricoes_nova_proposta.reducao_minima_centavos,
         "totais_por_categoria_centavos": f.totais_por_categoria_centavos,
         "dados_faltantes": f.dados_faltantes[:10],
         "itens_estimados": sum(c.tipo_valor == "estimado" for c in f.custos_discriminados),

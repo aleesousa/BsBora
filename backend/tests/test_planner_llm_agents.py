@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 import httpx
 import pytest
 
+from backend.agents.planner import mocks
 from backend.agents.planner.config import PlannerSettings
 from backend.agents.planner.server import create_app
 
@@ -19,7 +20,9 @@ def resposta_ollama(conteudo):
     return httpx.Response(200, json={"message": {"content": json.dumps(conteudo)}})
 
 
-def test_tres_agentes_colaboram_no_planejamento_http():
+def test_tres_agentes_colaboram_no_planejamento_http(monkeypatch):
+    monkeypatch.setitem(mocks.DISTANCIAS_KM, "Taguatinga", 10.0)
+    monkeypatch.setitem(mocks.DISTANCIAS_KM, "Plano Piloto", 10.0)
     chamadas = []
 
     def ollama(request):
@@ -37,13 +40,21 @@ def test_tres_agentes_colaboram_no_planejamento_http():
             assert revisao["codigo_reprovado"] == "mock-teatro"
             assert revisao["prioridade"] == "reduzir_entrada"
             assert revisao["restricoes"]["custo_maximo_total_centavos"] == 5000
+            assert revisao["restricoes"]["reducao_minima_centavos"] == 2300
             assert revisao["restricoes"]["participantes_a_manter"] == 2
             assert [c["codigo"] for c in dados["candidatos"]] == ["mock-museu"]
             return resposta_ollama({"selecao": [{"codigo": "mock-museu", "campo_evidencia": "categoria"}]})
         if papel == "Você é o Agente Financeiro":
             assert corpo["model"] == "financeiro:teste"
             avaliacao, = dados["avaliacoes"]
-            prioridade = "reduzir_entrada" if avaliacao["status"] == "revisao_necessaria" else "priorizar_aprovada"
+            if avaliacao["status"] == "revisao_necessaria":
+                assert avaliacao["total_centavos"] == 7300
+                assert avaliacao["reducao_minima_centavos"] == 2300
+                prioridade = "reduzir_entrada"
+            else:
+                assert avaliacao["total_centavos"] == 3300
+                assert avaliacao["reducao_minima_centavos"] == 0
+                prioridade = "priorizar_aprovada"
             return resposta_ollama({"codigo": avaliacao["codigo"], "prioridade": prioridade})
 
         assert papel == "Você é o Agente Planejador"
