@@ -99,11 +99,12 @@ class EventsAgent:
     def __init__(self, settings: Settings | None = None):
         self.settings = settings or Settings.from_env()
 
-    async def discover(self, filters: EventsFilter, client: httpx.AsyncClient | None = None) -> EventsResponse:
+    async def discover(self, filters: EventsFilter, client: httpx.AsyncClient | None = None, *,
+                       ranking_codigos: list[str] | None = None) -> EventsResponse:
         """Busca passeios e sessões no catálogo aplicando os filtros determinísticos solicitados."""
         if client is None:
             async with httpx.AsyncClient(trust_env=False) as auto_client:
-                return await self.discover(filters, auto_client)
+                return await self.discover(filters, auto_client, ranking_codigos=ranking_codigos)
 
         all_tours: list[Tour] = []
         warnings: list[str] = []
@@ -261,7 +262,9 @@ class EventsAgent:
                     )
 
         # 6. Ordenação e limitação
-        # Prioriza passeios com preços confirmados e boa aderência
+        if ranking_codigos:
+            posicoes = {codigo: i for i, codigo in enumerate(ranking_codigos)}
+            filtered.sort(key=lambda c: posicoes.get(c.codigo, len(posicoes)))
         filtered = filtered[: filters.limite]
 
         status = "ok" if filtered else "no_match"

@@ -302,9 +302,24 @@ ao código validado. Exemplos completos e incompletos: [Financeiro](../README.md
     { "agente": "transporte", "situacao": "timeout", "fonte": "real", "duracao_ms": 10002, "detalhe": "Sem resposta em 10s." }
   ],
   "avisos": ["Agente Transporte indisponível: o Planejador seguiu sem parte dos dados dele."],
-  "llm": "ollama"
+  "llm": "ollama",
+  "modelo_planejador": "bsbora-chat:4b",
+  "analises_eventos": [
+    { "tentativa": 0, "modelo": "bsbora-chat:4b", "selecao": [
+      { "codigo": "museu-nacional", "campo_evidencia": "ambiente", "evidencia": "coberto", "fonte_url": "https://..." }
+    ] }
+  ],
+  "orientacoes_financeiras": [
+    { "tentativa": 0, "modelo": "bsbora-chat:4b", "codigo": "museu-nacional", "prioridade": "priorizar_aprovada" }
+  ]
 }
 ```
+
+`analises_eventos` vincula a seleção do modelo a evidências do catálogo.
+`orientacoes_financeiras` vincula a prioridade escolhida pelo modelo a uma
+avaliação por código. Os custos e o status calculados ficam em
+`avaliacoes_financeiras`. Os registros dos especialistas contêm as respostas
+validadas do Ollama. O campo `avisos` informa os fallbacks.
 
 ### `POST /api/agents/planner/detalhar`
 

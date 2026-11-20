@@ -4,6 +4,14 @@
 **Meta de conclusão solicitada:** amanhã, **20/11/2026**, no horário de Brasília.  
 **Situação:** plano de trabalho; as tarefas abertas abaixo ainda precisam ser implementadas e verificadas.
 
+**Atualização de 20/11/2026.** O [pacote de entrega](README.md) registra a
+implementação com três agentes LLM no fluxo Planejar com custos. Além de Eventos
+e Planejador, o Financeiro orienta as revisões por LLM. A aprovação é calculada em
+centavos. O texto abaixo preserva a proposta anterior de dois agentes LLM.
+
+O [fluxo de evolução dos agentes](../evolucao-agentes/README.md) define as
+próximas mudanças de Eventos e Financeiro e os ajustes de integração no Planejador.
+
 Este documento atualiza as prioridades após a revisão da implementação e a
 discussão sobre agentes, LLMs e ferramentas. O [planejamento anterior](melhoras/README.md)
 continua como histórico e detalhamento técnico; suas listas não representam,

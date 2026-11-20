@@ -120,7 +120,8 @@ class AgentGateway:
 
     def eventos(self, pedido: PlanRequest, *, execution_id: str | None = None,
                 exclude_codigos: list[str] | None = None,
-                restricoes: FinancialRevisionConstraints | None = None) -> Chamada:
+                restricoes: FinancialRevisionConstraints | None = None,
+                ranking: list[str] | None = None) -> Chamada:
         teto = pedido.orcamento_centavos
         if restricoes is not None:
             if restricoes.participantes_a_manter != pedido.participantes:
@@ -137,7 +138,8 @@ class AgentGateway:
             checar_clima=False,  # o clima é consultado em paralelo pelo próprio Planejador
             limite=20,
         )
-        return Chamada("eventos", lambda: self._escolher("eventos", self._eventos_real, mocks.eventos)(filtros))
+        return Chamada("eventos", lambda: self._escolher(
+            "eventos", lambda f: self._eventos_real(f, ranking), mocks.eventos)(filtros))
 
     def clima(self, pedido: PlanRequest) -> Chamada:
         return Chamada("clima", lambda: self._escolher("clima", self._clima_real, mocks.clima)(pedido))
@@ -160,10 +162,10 @@ class AgentGateway:
                                  self.settings, self._client())
         return [match.codigo for match in resultado.matches]
 
-    async def _eventos_real(self, filtros: EventsFilter) -> EventsResponse:
+    async def _eventos_real(self, filtros: EventsFilter, ranking: list[str] | None) -> EventsResponse:
         from ..events import EventsAgent
 
-        resposta = await EventsAgent(self.settings).discover(filtros, self._client())
+        resposta = await EventsAgent(self.settings).discover(filtros, self._client(), ranking_codigos=ranking)
         if resposta.status == "error":
             raise RuntimeError("; ".join(resposta.mensagens_aviso) or "Agente de Eventos retornou erro.")
         return resposta

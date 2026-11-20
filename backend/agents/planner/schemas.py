@@ -14,6 +14,8 @@ from ..contracts import (
     CostIncidence, CostValueType, EventCandidate, FinancialCost, FinancialRequest,
     FinancialResponse, WeatherForecast,
 )
+from .eventos_llm import AnaliseEventos
+from .financeiro_llm import OrientacaoFinanceira
 
 Centavos = Annotated[int, Field(ge=0, strict=True)]
 MeioTransporte = Literal["onibus", "carro", "moto", "uber"]
@@ -135,6 +137,9 @@ class PlanResponse(PlannerContract):
     execution_id: str | None = None
     avaliacoes_financeiras: list[FinancialAssessment] = Field(default_factory=list)
     revisoes_realizadas: int = 0
+    analises_eventos: list[AnaliseEventos] = Field(default_factory=list)
+    orientacoes_financeiras: list[OrientacaoFinanceira] = Field(default_factory=list)
+    modelo_planejador: str | None = None
 
 
 # ---------------------------------------------------------------- Fase 2

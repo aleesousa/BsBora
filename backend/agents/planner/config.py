@@ -30,6 +30,8 @@ class PlannerSettings:
     transport_concurrency: int = 1
     max_candidates: int = 6
     max_revision_rounds: int = 2
+    events_model: str | None = None
+    financial_model: str | None = None
 
     @classmethod
     def from_env(cls) -> "PlannerSettings":
@@ -43,6 +45,8 @@ class PlannerSettings:
             transport_concurrency=int(os.getenv("PLANNER_TRANSPORT_CONCURRENCY", "1")),
             max_candidates=int(os.getenv("PLANNER_MAX_CANDIDATES", "6")),
             max_revision_rounds=int(os.getenv("PLANNER_MAX_REVISION_ROUNDS", "2")),
+            events_model=os.getenv("PLANNER_EVENTS_MODEL", "").strip() or None,
+            financial_model=os.getenv("PLANNER_FINANCIAL_MODEL", "").strip() or None,
         )
         settings.validate()
         return settings

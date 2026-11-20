@@ -1,4 +1,4 @@
-"""Cliente de LLM do Planejador.
+"""Cliente Ollama compartilhado e instruções do agente Planejador.
 
 Segue o mesmo padrão de backend/assistant.py: Ollama local via /api/chat, com
 'format' = JSON Schema do pydantic e temperatura 0. A URL e o modelo vêm do
@@ -54,12 +54,14 @@ INSTRUCOES = {
         "Você é o Agente Planejador do BSBora, que sugere passeios no Distrito Federal. "
         "Escolha até 3 candidatos diferentes da lista recebida, todos aprovados pelo financeiro, "
         "considerando o clima previsto e o pedido do usuário. Use apenas códigos da lista. "
+        "Use as evidências de Eventos para fundamentar a escolha e a prioridade do Financeiro como desempate. "
         "Não invente preços, horários nem locais. Responda em português, somente no JSON pedido."
     ),
     "roteiro": (
         "Você é o Agente Planejador do BSBora. Monte um roteiro de um dia para o passeio escolhido, "
         "com horários HH:MM em ordem: saída, deslocamento, atividades e retorno. "
         "Inclua refeições ou extras somente quando já estiverem na composição de custos aprovada. "
+        "Quando estiverem ausentes dos custos, omita qualquer menção a refeições ou extras nas etapas. "
         "Use apenas o tempo de transporte, os custos e o clima recebidos; não invente valores. "
         "Escreva o plano B para chuva usando a alternativa coberta informada. "
         "Responda em português, somente no JSON pedido."
@@ -71,8 +73,7 @@ class PlannerLLM:
     def __init__(self, planner: PlannerSettings, client: httpx.AsyncClient | None = None,
                  settings: Settings | None = None):
         self.planner = planner
-        self.client = client
-        self._settings = settings
+        self.ollama = OllamaLLM(client, settings)
         self.avisos: list[str] = []
 
     async def gerar(self, tarefa: Tarefa, dados: dict, formato: type[M]) -> tuple[M, str]:
@@ -88,15 +89,35 @@ class PlannerLLM:
             return formato.model_validate(fake(tarefa, dados)), "fake"
 
     async def _ollama(self, tarefa: Tarefa, dados: dict, formato: type[M]) -> M:
-        settings = self._settings or Settings.from_env()
+        return await self.ollama.consultar(INSTRUCOES[tarefa], dados, formato)
+
+
+class OllamaLLM:
+    def __init__(self, client: httpx.AsyncClient | None, settings: Settings | None):
+        self.client = client
+        self._settings = settings
+
+    @property
+    def settings(self) -> Settings:
+        if self._settings is None:
+            self._settings = Settings.from_env()
+        return self._settings
+
+    @property
+    def modelo(self) -> str:
+        return self.settings.ollama_model
+
+    async def consultar(self, instrucoes: str, dados: dict, formato: type[M], *,
+                        modelo: str | None = None, num_predict: int = 2048) -> M:
+        settings = self.settings
         mensagens = [
-            {"role": "system", "content": INSTRUCOES[tarefa]},
+            {"role": "system", "content": instrucoes},
             # Os dados vão como JSON no papel de usuário, separados das instruções.
             {"role": "user", "content": json.dumps(dados, ensure_ascii=False, default=str)},
         ]
-        corpo = {"model": settings.ollama_model, "messages": mensagens, "stream": False,
+        corpo = {"model": modelo or settings.ollama_model, "messages": mensagens, "stream": False,
                  "format": schema_ollama(formato), "think": False,
-                 "options": {"temperature": 0, "num_ctx": settings.ollama_num_ctx, "num_predict": 2048}}
+                 "options": {"temperature": 0, "num_ctx": settings.ollama_num_ctx, "num_predict": num_predict}}
         try:
             if self.client is None:
                 async with httpx.AsyncClient(trust_env=False) as client:
@@ -107,7 +128,7 @@ class PlannerLLM:
                                                   timeout=settings.ollama_timeout_seconds)
             resposta.raise_for_status()
             return formato.model_validate_json(resposta.json()["message"]["content"])
-        except (httpx.HTTPError, KeyError, ValueError, ValidationError) as exc:
+        except (httpx.HTTPError, KeyError, TypeError, ValueError, ValidationError) as exc:
             raise LLMError(f"Falha ao consultar o Ollama ({type(exc).__name__}).") from exc
 
 

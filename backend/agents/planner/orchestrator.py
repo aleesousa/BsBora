@@ -1,11 +1,8 @@
 """Fluxo do Agente Planejador.
 
-Fase 1 (planejar): consulta os agentes em 3 etapas, cada uma em paralelo:
-  1. RAG + Eventos + Clima       (não dependem de nada)
-  2. Transporte, por candidato   (precisa do endereço vindo do Eventos)
-  3. Financeiro, por candidato   (precisa do preço e do custo de transporte)
-Depois, a LLM escolhe até 3 candidatos aprovados e explica o motivo. Custos e dados factuais
-vêm sempre dos agentes, nunca da LLM.
+Fase 1 (planejar): Eventos seleciona candidatos do catálogo com apoio do RAG e
+do clima. O transporte e o orçamento são calculados para cada opção. O agente
+Financeiro orienta a revisão e o Planejador apresenta até 3 opções aprovadas.
 
 Fase 2 (detalhar): recupera a opção escolhida da sessão e monta o roteiro do dia,
 com horários, custos, transporte e um plano B coberto para chuva.
@@ -18,9 +15,11 @@ from ...errors import AssistantError
 from ...security import injection_rule, reject_injection
 from ..contracts import EventCandidate, FinancialResponse
 from .agents import AgentGateway
+from .eventos_llm import AnaliseEventos, EventosLLM
 from .financial_proposals import (
     preco_entrada, proposta_financeira, roteiro_inclui_gasto_novo, versao_proposta,
 )
+from .financeiro_llm import FinanceiroLLM, OrientacaoFinanceira
 from .llm import LLMError, PlannerLLM, RoteiroLLM, SugestoesLLM
 from .schemas import (
     AgentStatus, DetailRequest, FinancialAssessment, Itinerary, ItineraryStep, PlanRequest, PlanResponse,
@@ -36,6 +35,8 @@ class Planner:
         self.gateway = gateway
         self.llm = llm
         self.sessions = sessions
+        self.eventos_llm = EventosLLM(llm.ollama, gateway.planner.events_model)
+        self.financeiro_llm = FinanceiroLLM(llm.ollama, gateway.planner.financial_model)
 
     # ================================================================ Fase 1
 
@@ -46,10 +47,13 @@ class Planner:
         self.llm.avisos.clear()
         registros: list[AgentStatus] = []
         avisos: list[str] = []
+        analises_eventos: list[AnaliseEventos] = []
+        orientacoes_financeiras: list[OrientacaoFinanceira] = []
 
-        # Etapa 1: RAG, Eventos e Clima ao mesmo tempo.
-        (ranking, eventos, clima), r = await self.gateway.em_paralelo([
-            self.gateway.rag(pedido), self.gateway.eventos(pedido, execution_id=execution_id), self.gateway.clima(pedido)])
+        (ranking, clima), r = await self.gateway.em_paralelo([self.gateway.rag(pedido), self.gateway.clima(pedido)])
+        registros += r
+        (eventos,), r = await self.gateway.em_paralelo([
+            self.gateway.eventos(pedido, execution_id=execution_id, ranking=ranking)])
         registros += r
         if eventos is not None:
             avisos += eventos.mensagens_aviso
@@ -57,43 +61,57 @@ class Planner:
             avisos.append(clima.aviso)
 
         unicos = {c.codigo: c for c in eventos.candidatos} if eventos else {}
-        candidatos = ordenar(list(unicos.values()), ranking, clima)[: self.gateway.planner.max_candidates]
+        candidatos = await self._selecionar_eventos(pedido, list(unicos.values()), ranking, clima,
+                                                    analises_eventos, avisos, tentativa=0)
         if not candidatos:
-            avisos.append("Sem candidatos do Agente de Eventos: não foi possível sugerir passeios."
-                          if eventos is None else "Nenhum passeio atendeu aos filtros do pedido.")
+            if analises_eventos:
+                avisos.append("Eventos não selecionou opções relevantes entre os candidatos do catálogo.")
+            elif eventos is None:
+                avisos.append("Sem candidatos do Agente de Eventos: não foi possível sugerir passeios.")
+            else:
+                avisos.append("Nenhum passeio atendeu aos filtros do pedido.")
             return self._resposta_fase1(session_id, execution_id, pedido, [], {}, [], clima,
-                                        registros, avisos, "deterministico", 0)
-        reject_injection([c.model_dump(mode="json") for c in candidatos], source="catalog")
+                                        registros, avisos, "deterministico", 0, analises_eventos, [])
 
-        dados, r, avaliacoes = await self._avaliar(pedido, candidatos, execution_id, 0)
-        registros += r
+        dados = {}
+        avaliacoes = []
         revisoes = 0
-        while revisoes < self.gateway.planner.max_revision_rounds:
-            reprovados = [f for _, _, f in dados.values() if f and f.status == "revisao_necessaria"]
-            if sum(f is not None and f.status == "aprovado" for _, _, f in dados.values()) >= 3 or not reprovados:
-                break
-            revisoes += 1
-            restricoes = reprovados[0].restricoes_nova_proposta
-            avisos.append(f"Revisão financeira {revisoes}: manter {pedido.participantes} participantes e teto de "
-                          f"{pedido.orcamento_centavos} centavos; buscar outra opção após a reprovação.")
-            (alternativas,), r = await self.gateway.em_paralelo([self.gateway.eventos(
-                pedido, execution_id=execution_id, exclude_codigos=list(dados), restricoes=restricoes)])
-            registros += r
-            if alternativas is None:
-                break
-            avisos += alternativas.mensagens_aviso
-            novos = ordenar([c for c in alternativas.candidatos if c.codigo not in dados], ranking, clima)
-            novos = list({c.codigo: c for c in novos}.values())[:self.gateway.planner.max_candidates]
-            if not novos:
-                avisos.append("A busca de revisão não encontrou novos candidatos.")
-                break
-            reject_injection([c.model_dump(mode="json") for c in novos], source="catalog")
-            novos_dados, r, novas_avaliacoes = await self._avaliar(pedido, novos, execution_id, revisoes)
+        while candidatos:
+            novos_dados, r, novas_avaliacoes = await self._avaliar(pedido, candidatos, execution_id, revisoes)
             dados.update(novos_dados)
             registros += r
             avaliacoes += novas_avaliacoes
 
-        escolhidos, origem_llm = await self._escolher(pedido, dados, clima)
+            reprovados = {codigo: f for codigo, (_, _, f) in dados.items() if f and f.status == "revisao_necessaria"}
+            aprovados = sum(f is not None and f.status == "aprovado" for _, _, f in dados.values())
+            buscar_alternativa = bool(reprovados) and aprovados < 3 and revisoes < self.gateway.planner.max_revision_rounds
+            orientacao = await self._orientar_financeiro(pedido, avaliacoes, revisoes, buscar_alternativa, avisos)
+            if orientacao is not None:
+                orientacoes_financeiras.append(orientacao)
+            if not buscar_alternativa:
+                break
+
+            referencia = orientacao.codigo if orientacao else next(iter(reprovados))
+            restricoes = reprovados[referencia].restricoes_nova_proposta
+            revisoes += 1
+            avisos.append(f"Revisão financeira {revisoes}: manter {pedido.participantes} participantes e teto de "
+                          f"{pedido.orcamento_centavos} centavos; buscar outra opção após a reprovação.")
+            (alternativas,), r = await self.gateway.em_paralelo([self.gateway.eventos(
+                pedido, execution_id=execution_id, exclude_codigos=list(dados), restricoes=restricoes, ranking=ranking)])
+            registros += r
+            if alternativas is None:
+                break
+            avisos += alternativas.mensagens_aviso
+            novos = {c.codigo: c for c in alternativas.candidatos if c.codigo not in dados}
+            candidatos = await self._selecionar_eventos(
+                pedido, list(novos.values()), ranking, clima, analises_eventos, avisos, tentativa=revisoes,
+                revisao={"codigo_reprovado": referencia, "restricoes": restricoes.model_dump(mode="json"),
+                         "prioridade": orientacao.prioridade if orientacao else "menor_custo_total"},
+            )
+            if not candidatos:
+                avisos.append("A busca de revisão não encontrou novos candidatos.")
+
+        escolhidos, origem_llm = await self._escolher(pedido, dados, clima, analises_eventos, orientacoes_financeiras)
         por_codigo = {a.codigo: a for a in avaliacoes}
         sugestoes = [montar_sugestao(i + 1, *dados[codigo], motivo, por_codigo[codigo].versao_proposta)
                     for i, (codigo, motivo) in enumerate(escolhidos)]
@@ -106,7 +124,34 @@ class Planner:
             avisos.append(f"Busca de alternativas encerrada no limite de {revisoes} revisão(ões).")
         avisos += self.llm.avisos + avisos_financeiros(avaliacoes)
         return self._resposta_fase1(session_id, execution_id, pedido, sugestoes, dados, avaliacoes,
-                                    clima, registros, avisos, origem_llm, revisoes)
+                                    clima, registros, avisos, origem_llm, revisoes, analises_eventos,
+                                    orientacoes_financeiras)
+
+    async def _selecionar_eventos(self, pedido, candidatos, ranking, clima, analises, avisos, *,
+                                  tentativa, revisao=None):
+        ordenados = ordenar(candidatos, ranking, clima)
+        limite = self.gateway.planner.max_candidates
+        usa_llm = self.gateway.planner.llm_mode != "fake" and bool(ordenados)
+        reject_injection([c.model_dump(mode="json") for c in (ordenados if usa_llm else ordenados[:limite])],
+                         source="catalog")
+        if usa_llm:
+            try:
+                analise = await self.eventos_llm.selecionar(pedido, ordenados, clima, tentativa, limite, revisao)
+            except LLMError as exc:
+                avisos.append(f"{exc} Eventos selecionou candidatos por regra fixa.")
+            else:
+                analises.append(analise)
+                por_codigo = {c.codigo: c for c in ordenados}
+                return [por_codigo[s.codigo] for s in analise.selecao]
+        return ordenados[:limite]
+
+    async def _orientar_financeiro(self, pedido, avaliacoes, tentativa, buscar_alternativa, avisos):
+        if self.gateway.planner.llm_mode != "fake":
+            try:
+                return await self.financeiro_llm.orientar(pedido, avaliacoes, tentativa, buscar_alternativa)
+            except LLMError as exc:
+                avisos.append(f"{exc} Financeiro manteve os cálculos e a orientação por regra fixa.")
+        return None
 
     async def _avaliar(self, pedido, candidatos, execution_id, tentativa):
         """Cada candidato recebe transporte próprio e uma nova avaliação da proposta completa."""
@@ -121,15 +166,20 @@ class Planner:
         dados = {c.codigo: (c, t, f) for c, t, f in zip(candidatos, transportes, financeiros)}
         return dados, r + rf, avaliacoes
 
-    async def _escolher(self, pedido, dados, clima) -> tuple[list[tuple[str, str]], str]:
+    async def _escolher(self, pedido, dados, clima, analises_eventos, orientacoes) -> tuple[list[tuple[str, str]], str]:
         """A LLM só recebe e pode escolher candidatos financeiramente aprovados."""
         dados = {codigo: item for codigo, item in dados.items() if item[2] and item[2].status == "aprovado"}
         if not dados:
             return [], "deterministico"
+        evidencias = {s.codigo: s.model_dump(mode="json") for a in analises_eventos for s in a.selecao
+                      if s.codigo in dados}
         resumo = {
             "pedido": pedido.model_dump(mode="json", exclude={"session_id"}),
             "clima": clima.model_dump(mode="json") if clima else None,
             "candidatos": [resumo_candidato(c, t, f) for c, t, f in dados.values()],
+            "evidencias_eventos": evidencias,
+            "prioridade_financeira": next((o.codigo for o in reversed(orientacoes)
+                                           if o.prioridade == "priorizar_aprovada" and o.codigo in dados), None),
         }
         escolhidos: list[tuple[str, str]] = []
         origem = "deterministico"
@@ -141,6 +191,8 @@ class Planner:
                 # Só aceita códigos que vieram dos agentes, sem repetição.
                 if item.codigo in dados and item.codigo not in {c for c, _ in escolhidos}:
                     escolhidos.append((item.codigo, item.motivo))
+            if not escolhidos:
+                raise LLMError("O Planejador não selecionou um código aprovado.")
         except LLMError as exc:
             self.llm.avisos.append(f"{exc} As sugestões foram escolhidas por regra fixa.")
             origem = "deterministico"
@@ -154,7 +206,7 @@ class Planner:
         return escolhidos[:3], origem
 
     def _resposta_fase1(self, session_id, execution_id, pedido, sugestoes, dados, avaliacoes, clima,
-                        registros, avisos, origem_llm, revisoes) -> PlanResponse:
+                        registros, avisos, origem_llm, revisoes, analises_eventos, orientacoes_financeiras) -> PlanResponse:
         avisos = avisos_unicos(avisos + avisos_de_falha(registros))
         self.sessions.save(session_id, SessionState(
             pedido=pedido, sugestoes=sugestoes, candidatos=[c for c, _, _ in dados.values()],
@@ -163,7 +215,9 @@ class Planner:
             avaliacoes_financeiras=avaliacoes, avisos=avisos))
         return PlanResponse(session_id=session_id, sugestoes=sugestoes, clima=clima, agentes=registros,
                             avisos=avisos, llm=origem_llm, execution_id=execution_id,
-                            avaliacoes_financeiras=avaliacoes, revisoes_realizadas=revisoes)
+                            avaliacoes_financeiras=avaliacoes, revisoes_realizadas=revisoes,
+                            analises_eventos=analises_eventos, orientacoes_financeiras=orientacoes_financeiras,
+                            modelo_planejador=self.llm.ollama.modelo if origem_llm == "ollama" else None)
 
     # ================================================================ Fase 2
 

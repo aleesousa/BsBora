@@ -1,20 +1,22 @@
 flowchart TB
     U[Usuário / Frontend: Planejar com custos] -->|Perfil, data, participantes, orçamento| O
-    O[Agente Planejador / Orquestrador]
-    O -->|Etapa 1: candidatos e restrições| E[Agente de Eventos]
-    E -->|Candidatos, preços e fontes| O
+    O[Planejador · LLM]
+    O -->|Pedido, clima, ranking e restrições| E[Eventos · LLM]
+    E -->|Códigos selecionados e evidências| O
     O --> R[Ferramenta RAG: ranking semântico]
     R --> S[(Supabase / pgvector e catálogo)]
     E --> S
     O --> C[Ferramenta Clima / Open-Meteo]
-    O -->|Etapa 2: origem, destino, data e grupo| T[Agente de Transporte]
+    O -->|Origem, destino, data e grupo| T[Transporte · cálculo]
     T --> M[Ferramentas: Nominatim e OSRM]
     T -->|Tempo e custos estimados| O
-    O -->|Etapa 3: proposta em centavos| F[Agente Financeiro]
-    F -->|Aprovação, revisão ou dados insuficientes| O
-    F -.->|Revisão via Planejador: excluir avaliados e manter teto e grupo| E
-    O --> L[Ollama: modelo configurável por OLLAMA_MODEL]
-    L -->|Escolha e explicação entre aprovados| O
+    O -->|Proposta em centavos| F[Financeiro · cálculo e LLM]
+    F -->|Status calculado e prioridade| O
+    F -.->|Orientação via Planejador, com teto e grupo preservados| E
+    L[Ollama · modelos configuráveis]
+    O <--> L
+    E <--> L
+    F <--> L
     O --> G[Validações por código: fontes, custos e roteiro]
     G -->|Até 3 sugestões aprovadas| U
     U -->|Escolha por session_id e opção| D[Detalhamento pelo Planejador]
