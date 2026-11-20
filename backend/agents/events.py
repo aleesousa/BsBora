@@ -255,16 +255,20 @@ class EventsAgent:
                         f"({weather_info.probabilidade_chuva or 0}%) em {weather_info.regiao} para {filters.data_desejada.strftime('%d/%m/%Y')}. "
                         f"Recomendamos avaliar alternativas cobertas (cinemas, teatros e museus)."
                     )
-                else:
-                    # Se há previsão de chuva e o usuário não exigiu ar livre, prioriza locais cobertos
-                    filtered.sort(
-                        key=lambda c: 0 if c.ambiente == "coberto" or c.tipo == "cinema" else 1
-                    )
 
-        # 6. Ordenação e limitação
-        if ranking_codigos:
-            posicoes = {codigo: i for i, codigo in enumerate(ranking_codigos)}
-            filtered.sort(key=lambda c: posicoes.get(c.codigo, len(posicoes)))
+        # 6. Ordenação e limitação (combina prioridade por clima e ranking de relevância do RAG)
+        chove_e_sem_filtro_aberto = (
+            weather_info is not None
+            and weather_info.chove
+            and normalize_text(filters.ambiente or "") not in ("aberto", "ao_ar_livre", "ar_livre")
+        )
+        posicoes = {codigo: i for i, codigo in enumerate(ranking_codigos or [])}
+        filtered.sort(
+            key=lambda c: (
+                0 if not chove_e_sem_filtro_aberto or c.ambiente == "coberto" or c.tipo == "cinema" else 1,
+                posicoes.get(c.codigo, len(posicoes)),
+            )
+        )
         filtered = filtered[: filters.limite]
 
         status = "ok" if filtered else "no_match"
