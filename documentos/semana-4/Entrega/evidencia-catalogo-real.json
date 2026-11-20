@@ -1,0 +1,2535 @@
+{
+  "esquema": 1,
+  "natureza": "Execução HTTP da API principal com catálogo real e sem agentes simulados.",
+  "fuso_horario": "America/Sao_Paulo",
+  "codigo": {
+    "commit_base": "0ab6c7193f0c0f6696e060af6c2a0aa5aa3af6d7",
+    "sha256_utf8_lf_arquivos_backend_alterados_na_copia_local": {
+      "backend/agents/planner/llm.py": "19396919bba1927f425aff934fcb600f1a297377df9195698b9b9ce26da0f2c8",
+      "backend/agents/planner/orchestrator.py": "7083bd47d7d947ba5cddf29057250acb567154e1afd357ecfa5422664634b29c",
+      "backend/agents/planner/roteiros.py": "d44bcd5b5516ebe24659885f51ac817a0e28926b09fa489c5b7c2214e3fdc1d2",
+      "backend/chat_planner.py": "6dd7976e8d484de8508981616b6dd07cadceb2689b4d0b28eeda7d603f8d52e1"
+    }
+  },
+  "configuracao": {
+    "api": "backend.main:app",
+    "catalog_source": "supabase",
+    "catalog_tables": [
+      "passeios",
+      "sessoes_cinema"
+    ],
+    "PLANNER_AGENTS_MODE": "real",
+    "PLANNER_MOCK_AGENTS": [],
+    "PLANNER_LLM_MODE": "ollama",
+    "PLANNER_MAX_CANDIDATES": 3,
+    "PLANNER_MAX_REVISION_ROUNDS": 2,
+    "PLANNER_AGENT_TIMEOUT_SECONDS": 35,
+    "AUTO_INDEX_ENABLED": false,
+    "OLLAMA_MODEL": "bsbora-chat:4b",
+    "PLANNER_EVENTS_MODEL": "bsbora-chat:4b",
+    "PLANNER_FINANCIAL_MODEL": "qwen2.5:3b",
+    "OLLAMA_EMBEDDING_MODEL": "embeddinggemma:300m"
+  },
+  "fontes": {
+    "catalogo": "Supabase do BSBora, tabelas passeios e sessoes_cinema",
+    "cinema": "https://www.ingresso.com/cinemas",
+    "clima": "https://api.open-meteo.com/v1/forecast",
+    "geocodificacao": "https://nominatim.openstreetmap.org/search",
+    "rotas": "https://router.project-osrm.org/route/v1/driving/",
+    "llm": "Ollama local, POST /api/chat",
+    "calculo_financeiro": "backend/agents/financial.py"
+  },
+  "conferencia_supabase": [
+    {
+      "tabela": "sessoes_cinema",
+      "consultado_em": "2026-11-20T15:48:40-03:00",
+      "status_http": 200,
+      "filtros": {
+        "id": [
+          "1c49415b-e6d3-445b-8314-1fc33e0e3ea1",
+          "2fddd68c-d69a-4ddb-a2d9-f3702c20094c",
+          "4562d658-851c-4f45-bb21-0ab8ca615d67",
+          "5c8482a1-6e0a-4763-8a58-a47ecafca71c",
+          "a11e2972-ca84-4a76-8ae7-158e10d06b3e",
+          "a5341851-cfe9-49f0-9ad2-6c4e0435757c",
+          "d8aff2e2-b32e-4d40-bc8d-be59c6cac9dd"
+        ],
+        "publicado": true
+      },
+      "fonte_url": "https://www.ingresso.com/cinemas",
+      "registros": [
+        {
+          "id": "1c49415b-e6d3-445b-8314-1fc33e0e3ea1",
+          "filme": "As Crianças Estão Bem",
+          "cinema_nome": "Cine Cultura Liberty Mall",
+          "cinema_endereco": "Setor Comercial Norte, 200, Asa Norte",
+          "data": "2026-11-21",
+          "horario": "18:30:00",
+          "duracao_min": 111,
+          "sala": "Sala 01",
+          "tipo_sessao": "Normal | Legendado",
+          "preco_inteira": 36.48,
+          "publicado": true,
+          "coletado_em": "2026-11-20T18:39:35+00:00"
+        },
+        {
+          "id": "2fddd68c-d69a-4ddb-a2d9-f3702c20094c",
+          "filme": "100 Dias",
+          "cinema_nome": "Cine Drive-in de Brasília",
+          "cinema_endereco": "Área Especial do Autódromo de Brasília, SRPN, Asa Norte, Brasília - DF",
+          "data": "2026-11-21",
+          "horario": "18:30:00",
+          "duracao_min": 116,
+          "sala": "Tela Principal (Drive-in)",
+          "tipo_sessao": "2D | Nacional | Som FM 88.7 MHz",
+          "preco_inteira": 48.0,
+          "publicado": true,
+          "coletado_em": "2026-11-20T18:39:55+00:00"
+        },
+        {
+          "id": "4562d658-851c-4f45-bb21-0ab8ca615d67",
+          "filme": "Eu Sou O Rocky",
+          "cinema_nome": "Kinoplex Boulevard",
+          "cinema_endereco": "ST SETOR TERMINAL NORTE, 83, Conjunto J  N T 83   Piso: Terreo, Asa Norte",
+          "data": "2026-11-21",
+          "horario": "18:30:00",
+          "duracao_min": 128,
+          "sala": "Sala 2",
+          "tipo_sessao": "Normal | Legendado",
+          "preco_inteira": 54.72,
+          "publicado": true,
+          "coletado_em": "2026-11-20T18:39:48+00:00"
+        },
+        {
+          "id": "5c8482a1-6e0a-4763-8a58-a47ecafca71c",
+          "filme": "Feito Pipa",
+          "cinema_nome": "Cine Cultura Liberty Mall",
+          "cinema_endereco": "Setor Comercial Norte, 200, Asa Norte",
+          "data": "2026-11-21",
+          "horario": "18:30:00",
+          "duracao_min": 93,
+          "sala": "Sala 04",
+          "tipo_sessao": "Normal | Nacional",
+          "preco_inteira": 36.48,
+          "publicado": true,
+          "coletado_em": "2026-11-20T18:39:35+00:00"
+        },
+        {
+          "id": "a11e2972-ca84-4a76-8ae7-158e10d06b3e",
+          "filme": "Jogos Vorazes: Amanhecer Na Colheita",
+          "cinema_nome": "Cinemark Pier 21",
+          "cinema_endereco": "Setor de Clubes Esportivos Sul, Trecho 2 - Cj. 32, Lago Sul",
+          "data": "2026-11-21",
+          "horario": "18:30:00",
+          "duracao_min": 159,
+          "sala": "Sala 10",
+          "tipo_sessao": "Normal | Legendado",
+          "preco_inteira": 61.55,
+          "publicado": true,
+          "coletado_em": "2026-11-20T18:39:42+00:00"
+        },
+        {
+          "id": "a5341851-cfe9-49f0-9ad2-6c4e0435757c",
+          "filme": "Cavalo Selvagem Nove",
+          "cinema_nome": "Cine Cultura Liberty Mall",
+          "cinema_endereco": "Setor Comercial Norte, 200, Asa Norte",
+          "data": "2026-11-21",
+          "horario": "18:30:00",
+          "duracao_min": 116,
+          "sala": "Sala 03",
+          "tipo_sessao": "Normal | Legendado",
+          "preco_inteira": 36.48,
+          "publicado": true,
+          "coletado_em": "2026-11-20T18:39:35+00:00"
+        },
+        {
+          "id": "d8aff2e2-b32e-4d40-bc8d-be59c6cac9dd",
+          "filme": "Eu Sou O Rocky",
+          "cinema_nome": "Kinoplex Pátio Brasil",
+          "cinema_endereco": "Setor Comercial Sul, Quadra 7, Bloco A - 3º Pav. - Loj.20N, Asa Sul",
+          "data": "2026-11-21",
+          "horario": "18:30:00",
+          "duracao_min": 128,
+          "sala": "Sala 5",
+          "tipo_sessao": "Normal | Dublado",
+          "preco_inteira": 52.44,
+          "publicado": true,
+          "coletado_em": "2026-11-20T18:39:53+00:00"
+        }
+      ]
+    }
+  ],
+  "cenarios": {
+    "cinema_revisao": {
+      "planejar": {
+        "metodo": "POST",
+        "rota": "/api/agents/planner/planejar",
+        "inicio": "2026-11-20T15:45:37-03:00",
+        "fim": "2026-11-20T15:47:36-03:00",
+        "duracao_http_segundos": 119.59,
+        "status_http": 200,
+        "entrada": {
+          "origem": "Taguatinga",
+          "participantes": 2,
+          "meio_transporte": "carro",
+          "catalog_source": "supabase",
+          "catalog_tables": [
+            "passeios",
+            "sessoes_cinema"
+          ],
+          "mensagem": "Quero ir ao cinema às 18h30 no Plano Piloto. Tenho preferência por Eu Sou O Rocky ou 100 Dias, mas aceito outros filmes no mesmo horário. Sem alimentação.",
+          "data": "2026-11-21",
+          "orcamento_centavos": 10000,
+          "regiao": "Plano Piloto"
+        },
+        "resposta": {
+          "session_id": "41ae07bed29f4ea6ac10f0e3235b3faf",
+          "sugestoes": [
+            {
+              "opcao": 1,
+              "codigo": "CIN-1c49415b-e6d3-445b-8314-1fc33e0e3ea1",
+              "nome": "As Crianças Estão Bem — Cine Cultura Liberty Mall",
+              "motivo": "O filme 'As Crianças Estão Bem' é o único que corresponde à preferência do usuário por 'Eu Sou O Rocky' ou '100 Dias', já que os outros filmes não estão na lista de preferências do usuário. Além disso, o clima previsto é tempestade com trovoadas, e o cinema está coberto, o que é seguro para o usuário.",
+              "regiao_administrativa": "Plano Piloto",
+              "ambiente": "coberto",
+              "preco_entrada_centavos": 3648,
+              "transporte": {
+                "meio": "carro",
+                "distancia_km": 13.65,
+                "tempo_estimado_min": 18,
+                "custo_trecho_centavos": null,
+                "trechos": [
+                  {
+                    "sentido": "ida_e_volta",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "custo_total_centavos": 9070,
+              "status_financeiro": "aprovado",
+              "fonte_url": "https://www.ingresso.com/cinemas",
+              "sessao_data": "2026-11-21",
+              "sessao_horario": "18:30:00",
+              "versao_proposta": "551f4e681f6b0f46378865b01a4cee8adf192ba1fcce2984c899096da81184b4",
+              "custos": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: As Crianças Estão Bem — Cine Cultura Liberty Mall",
+                    "categoria": "entradas",
+                    "valor_centavos": 3648,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 7296
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 7296,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 9070,
+                "total_centavos": 9070,
+                "saldo_restante_centavos": 930,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados."
+                  ]
+                }
+              }
+            },
+            {
+              "opcao": 2,
+              "codigo": "CIN-5c8482a1-6e0a-4763-8a58-a47ecafca71c",
+              "nome": "Feito Pipa — Cine Cultura Liberty Mall",
+              "motivo": "O filme 'Feito Pipa' não está na lista de preferências do usuário, mas é um cinema coberto, o que é seguro devido ao clima previsto (tempestade com trovoadas). O custo total está dentro do orçamento.",
+              "regiao_administrativa": "Plano Piloto",
+              "ambiente": "coberto",
+              "preco_entrada_centavos": 3648,
+              "transporte": {
+                "meio": "carro",
+                "distancia_km": 13.65,
+                "tempo_estimado_min": 18,
+                "custo_trecho_centavos": null,
+                "trechos": [
+                  {
+                    "sentido": "ida_e_volta",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "custo_total_centavos": 9070,
+              "status_financeiro": "aprovado",
+              "fonte_url": "https://www.ingresso.com/cinemas",
+              "sessao_data": "2026-11-21",
+              "sessao_horario": "18:30:00",
+              "versao_proposta": "3350047fd073ef53b6315c7ce3f234e05f3bcc9ad8ffb0d26743d00e531da2ab",
+              "custos": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Feito Pipa — Cine Cultura Liberty Mall",
+                    "categoria": "entradas",
+                    "valor_centavos": 3648,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 7296
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 7296,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 9070,
+                "total_centavos": 9070,
+                "saldo_restante_centavos": 930,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados."
+                  ]
+                }
+              }
+            },
+            {
+              "opcao": 3,
+              "codigo": "CIN-a5341851-cfe9-49f0-9ad2-6c4e0435757c",
+              "nome": "Cavalo Selvagem Nove — Cine Cultura Liberty Mall",
+              "motivo": "O filme 'Cavalo Selvagem Nove' não está na lista de preferências do usuário, mas é um cinema coberto, o que é seguro devido ao clima previsto (tempestade com trovoadas). O custo total está dentro do orçamento.",
+              "regiao_administrativa": "Plano Piloto",
+              "ambiente": "coberto",
+              "preco_entrada_centavos": 3648,
+              "transporte": {
+                "meio": "carro",
+                "distancia_km": 13.65,
+                "tempo_estimado_min": 18,
+                "custo_trecho_centavos": null,
+                "trechos": [
+                  {
+                    "sentido": "ida_e_volta",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "custo_total_centavos": 9070,
+              "status_financeiro": "aprovado",
+              "fonte_url": "https://www.ingresso.com/cinemas",
+              "sessao_data": "2026-11-21",
+              "sessao_horario": "18:30:00",
+              "versao_proposta": "9010f59db931b87fc150f1b7620d666c68ef549dcd8804b20602a95539ccc114",
+              "custos": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Cavalo Selvagem Nove — Cine Cultura Liberty Mall",
+                    "categoria": "entradas",
+                    "valor_centavos": 3648,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 7296
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 7296,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 9070,
+                "total_centavos": 9070,
+                "saldo_restante_centavos": 930,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados."
+                  ]
+                }
+              }
+            }
+          ],
+          "clima": {
+            "regiao": "Plano Piloto",
+            "data": "2026-11-21",
+            "status": "disponivel",
+            "temperatura_maxima": 27.1,
+            "temperatura_minima": 20.0,
+            "probabilidade_chuva": 100,
+            "precipitacao_mm": 13.3,
+            "codigo_clima": 95,
+            "descricao_clima": "Tempestade com trovoadas",
+            "chove": true,
+            "recomendacao_ambiente": "coberto",
+            "aviso": "Atenção ao clima em Plano Piloto: tempestade com trovoadas prevista para 21/11/2026 com 100% de chance de chuva. Opções cobertas (cinemas, teatros e museus) são recomendadas."
+          },
+          "agentes": [
+            {
+              "agente": "rag",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 12640,
+              "detalhe": null
+            },
+            {
+              "agente": "clima",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 638,
+              "detalhe": null
+            },
+            {
+              "agente": "eventos",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 1576,
+              "detalhe": null
+            },
+            {
+              "agente": "transporte",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 5434,
+              "detalhe": null
+            },
+            {
+              "agente": "transporte",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 3452,
+              "detalhe": null
+            },
+            {
+              "agente": "transporte",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 3489,
+              "detalhe": null
+            },
+            {
+              "agente": "financeiro",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 0,
+              "detalhe": null
+            },
+            {
+              "agente": "financeiro",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 0,
+              "detalhe": null
+            },
+            {
+              "agente": "financeiro",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 0,
+              "detalhe": null
+            },
+            {
+              "agente": "eventos",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 2169,
+              "detalhe": null
+            },
+            {
+              "agente": "transporte",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 3491,
+              "detalhe": null
+            },
+            {
+              "agente": "transporte",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 3470,
+              "detalhe": null
+            },
+            {
+              "agente": "transporte",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 3746,
+              "detalhe": null
+            },
+            {
+              "agente": "financeiro",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 0,
+              "detalhe": null
+            },
+            {
+              "agente": "financeiro",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 0,
+              "detalhe": null
+            },
+            {
+              "agente": "financeiro",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 0,
+              "detalhe": null
+            },
+            {
+              "agente": "eventos",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 2079,
+              "detalhe": null
+            },
+            {
+              "agente": "transporte",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 3481,
+              "detalhe": null
+            },
+            {
+              "agente": "financeiro",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 0,
+              "detalhe": null
+            }
+          ],
+          "avisos": [
+            "Atenção ao clima em Plano Piloto: tempestade com trovoadas prevista para 21/11/2026 com 100% de chance de chuva. Opções cobertas (cinemas, teatros e museus) são recomendadas.",
+            "Revisão financeira 1: manter 2 participantes e teto de 10000 centavos; buscar outra opção após a reprovação.",
+            "Revisão financeira 2: manter 2 participantes e teto de 10000 centavos; buscar outra opção após a reprovação.",
+            "Busca de alternativas encerrada no limite de 2 revisão(ões).",
+            "CIN-4562d658-851c-4f45-bb21-0ab8ca615d67: excede o orçamento em 2718 centavos.",
+            "CIN-4562d658-851c-4f45-bb21-0ab8ca615d67: o cálculo inclui estimativas identificadas nos itens de custo.",
+            "CIN-d8aff2e2-b32e-4d40-bc8d-be59c6cac9dd: excede o orçamento em 2262 centavos.",
+            "CIN-d8aff2e2-b32e-4d40-bc8d-be59c6cac9dd: o cálculo inclui estimativas identificadas nos itens de custo.",
+            "CIN-2fddd68c-d69a-4ddb-a2d9-f3702c20094c: excede o orçamento em 1374 centavos.",
+            "CIN-2fddd68c-d69a-4ddb-a2d9-f3702c20094c: o cálculo inclui estimativas identificadas nos itens de custo.",
+            "CIN-1c49415b-e6d3-445b-8314-1fc33e0e3ea1: o cálculo inclui estimativas identificadas nos itens de custo.",
+            "CIN-5c8482a1-6e0a-4763-8a58-a47ecafca71c: o cálculo inclui estimativas identificadas nos itens de custo.",
+            "CIN-a11e2972-ca84-4a76-8ae7-158e10d06b3e: excede o orçamento em 5446 centavos.",
+            "CIN-a11e2972-ca84-4a76-8ae7-158e10d06b3e: o cálculo inclui estimativas identificadas nos itens de custo.",
+            "CIN-a5341851-cfe9-49f0-9ad2-6c4e0435757c: o cálculo inclui estimativas identificadas nos itens de custo."
+          ],
+          "llm": "ollama",
+          "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+          "avaliacoes_financeiras": [
+            {
+              "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+              "codigo": "CIN-4562d658-851c-4f45-bb21-0ab8ca615d67",
+              "versao_proposta": "e35bd07175064fd75895a813bd4868b23c1b1efeea133f542fdcf30e604cabe0",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Eu Sou O Rocky — Kinoplex Boulevard",
+                    "categoria": "entradas",
+                    "valor_centavos": 5472,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 27.36; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "revisao_necessaria",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Eu Sou O Rocky — Kinoplex Boulevard",
+                    "categoria": "entradas",
+                    "valor_centavos": 5472,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 27.36; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 10944
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 10944,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 12718,
+                "total_centavos": 12718,
+                "saldo_restante_centavos": -2718,
+                "excedente_orcamento_centavos": 2718,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 2718,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados.",
+                    "Reduzir os gastos em pelo menos 2718 centavos.",
+                    "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+                  ]
+                }
+              }
+            },
+            {
+              "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+              "codigo": "CIN-d8aff2e2-b32e-4d40-bc8d-be59c6cac9dd",
+              "versao_proposta": "ce2d9043588b94f9fc6d9ef915bc0d4cd79a779b17d7dcbf33af0dbbd1088a50",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Eu Sou O Rocky — Kinoplex Pátio Brasil",
+                    "categoria": "entradas",
+                    "valor_centavos": 5244,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 26.22; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "revisao_necessaria",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Eu Sou O Rocky — Kinoplex Pátio Brasil",
+                    "categoria": "entradas",
+                    "valor_centavos": 5244,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 26.22; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 10488
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 10488,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 12262,
+                "total_centavos": 12262,
+                "saldo_restante_centavos": -2262,
+                "excedente_orcamento_centavos": 2262,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 2262,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados.",
+                    "Reduzir os gastos em pelo menos 2262 centavos.",
+                    "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+                  ]
+                }
+              }
+            },
+            {
+              "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+              "codigo": "CIN-2fddd68c-d69a-4ddb-a2d9-f3702c20094c",
+              "versao_proposta": "1b85bcb7f1e9d0839d36bf555e7c850e242b41a3d8801be1968bd98b60b0b274",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: 100 Dias — Cine Drive-in de Brasília",
+                    "categoria": "entradas",
+                    "valor_centavos": 4800,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 24.00; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "revisao_necessaria",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: 100 Dias — Cine Drive-in de Brasília",
+                    "categoria": "entradas",
+                    "valor_centavos": 4800,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 24.00; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 9600
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 9600,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 11374,
+                "total_centavos": 11374,
+                "saldo_restante_centavos": -1374,
+                "excedente_orcamento_centavos": 1374,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 1374,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados.",
+                    "Reduzir os gastos em pelo menos 1374 centavos.",
+                    "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+                  ]
+                }
+              }
+            },
+            {
+              "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+              "codigo": "CIN-1c49415b-e6d3-445b-8314-1fc33e0e3ea1",
+              "versao_proposta": "551f4e681f6b0f46378865b01a4cee8adf192ba1fcce2984c899096da81184b4",
+              "tentativa": 1,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: As Crianças Estão Bem — Cine Cultura Liberty Mall",
+                    "categoria": "entradas",
+                    "valor_centavos": 3648,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: As Crianças Estão Bem — Cine Cultura Liberty Mall",
+                    "categoria": "entradas",
+                    "valor_centavos": 3648,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 7296
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 7296,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 9070,
+                "total_centavos": 9070,
+                "saldo_restante_centavos": 930,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados."
+                  ]
+                }
+              }
+            },
+            {
+              "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+              "codigo": "CIN-5c8482a1-6e0a-4763-8a58-a47ecafca71c",
+              "versao_proposta": "3350047fd073ef53b6315c7ce3f234e05f3bcc9ad8ffb0d26743d00e531da2ab",
+              "tentativa": 1,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Feito Pipa — Cine Cultura Liberty Mall",
+                    "categoria": "entradas",
+                    "valor_centavos": 3648,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Feito Pipa — Cine Cultura Liberty Mall",
+                    "categoria": "entradas",
+                    "valor_centavos": 3648,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 7296
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 7296,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 9070,
+                "total_centavos": 9070,
+                "saldo_restante_centavos": 930,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados."
+                  ]
+                }
+              }
+            },
+            {
+              "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+              "codigo": "CIN-a11e2972-ca84-4a76-8ae7-158e10d06b3e",
+              "versao_proposta": "85caecf7c3429d94772a68e743756fb26fef2b45c20ce031eb23078505743966",
+              "tentativa": 1,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Jogos Vorazes: Amanhecer Na Colheita — Cinemark Pier 21",
+                    "categoria": "entradas",
+                    "valor_centavos": 6155,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 30.77; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 3136,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "revisao_necessaria",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Jogos Vorazes: Amanhecer Na Colheita — Cinemark Pier 21",
+                    "categoria": "entradas",
+                    "valor_centavos": 6155,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 30.77; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 12310
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 3136,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 3136
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 12310,
+                  "transporte": 3136,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 15446,
+                "total_centavos": 15446,
+                "saldo_restante_centavos": -5446,
+                "excedente_orcamento_centavos": 5446,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 5446,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados.",
+                    "Reduzir os gastos em pelo menos 5446 centavos.",
+                    "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+                  ]
+                }
+              }
+            },
+            {
+              "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+              "codigo": "CIN-a5341851-cfe9-49f0-9ad2-6c4e0435757c",
+              "versao_proposta": "9010f59db931b87fc150f1b7620d666c68ef549dcd8804b20602a95539ccc114",
+              "tentativa": 2,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Cavalo Selvagem Nove — Cine Cultura Liberty Mall",
+                    "categoria": "entradas",
+                    "valor_centavos": 3648,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Cavalo Selvagem Nove — Cine Cultura Liberty Mall",
+                    "categoria": "entradas",
+                    "valor_centavos": 3648,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 7296
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 7296,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 9070,
+                "total_centavos": 9070,
+                "saldo_restante_centavos": 930,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados."
+                  ]
+                }
+              }
+            }
+          ],
+          "revisoes_realizadas": 2,
+          "analises_eventos": [
+            {
+              "tentativa": 0,
+              "modelo": "bsbora-chat:4b",
+              "selecao": [
+                {
+                  "codigo": "CIN-4562d658-851c-4f45-bb21-0ab8ca615d67",
+                  "campo_evidencia": "sessao_horario",
+                  "evidencia": "18:30:00",
+                  "fonte_url": "https://www.ingresso.com/cinemas"
+                },
+                {
+                  "codigo": "CIN-d8aff2e2-b32e-4d40-bc8d-be59c6cac9dd",
+                  "campo_evidencia": "sessao_horario",
+                  "evidencia": "18:30:00",
+                  "fonte_url": "https://www.ingresso.com/cinemas"
+                },
+                {
+                  "codigo": "CIN-2fddd68c-d69a-4ddb-a2d9-f3702c20094c",
+                  "campo_evidencia": "sessao_horario",
+                  "evidencia": "18:30:00",
+                  "fonte_url": "https://www.ingresso.com/cinemas"
+                }
+              ]
+            },
+            {
+              "tentativa": 1,
+              "modelo": "bsbora-chat:4b",
+              "selecao": [
+                {
+                  "codigo": "CIN-1c49415b-e6d3-445b-8314-1fc33e0e3ea1",
+                  "campo_evidencia": "sessao_horario",
+                  "evidencia": "18:30:00",
+                  "fonte_url": "https://www.ingresso.com/cinemas"
+                },
+                {
+                  "codigo": "CIN-5c8482a1-6e0a-4763-8a58-a47ecafca71c",
+                  "campo_evidencia": "sessao_horario",
+                  "evidencia": "18:30:00",
+                  "fonte_url": "https://www.ingresso.com/cinemas"
+                },
+                {
+                  "codigo": "CIN-a11e2972-ca84-4a76-8ae7-158e10d06b3e",
+                  "campo_evidencia": "sessao_horario",
+                  "evidencia": "18:30:00",
+                  "fonte_url": "https://www.ingresso.com/cinemas"
+                }
+              ]
+            },
+            {
+              "tentativa": 2,
+              "modelo": "bsbora-chat:4b",
+              "selecao": [
+                {
+                  "codigo": "CIN-a5341851-cfe9-49f0-9ad2-6c4e0435757c",
+                  "campo_evidencia": "sessao_horario",
+                  "evidencia": "18:30:00",
+                  "fonte_url": "https://www.ingresso.com/cinemas"
+                }
+              ]
+            }
+          ],
+          "orientacoes_financeiras": [
+            {
+              "codigo": "CIN-4562d658-851c-4f45-bb21-0ab8ca615d67",
+              "prioridade": "reduzir_entrada",
+              "tentativa": 0,
+              "modelo": "qwen2.5:3b"
+            },
+            {
+              "codigo": "CIN-a11e2972-ca84-4a76-8ae7-158e10d06b3e",
+              "prioridade": "menor_custo_total",
+              "tentativa": 1,
+              "modelo": "qwen2.5:3b"
+            },
+            {
+              "codigo": "CIN-1c49415b-e6d3-445b-8314-1fc33e0e3ea1",
+              "prioridade": "priorizar_aprovada",
+              "tentativa": 2,
+              "modelo": "qwen2.5:3b"
+            }
+          ],
+          "modelo_planejador": "bsbora-chat:4b",
+          "observability": {
+            "planejador_elapsed_ms": 8351.59,
+            "eventos_elapsed_ms": 47957.74,
+            "financeiro_elapsed_ms": 24055.85,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "total_elapsed_ms": 119590.85
+          }
+        },
+        "telemetria": [
+          {
+            "event": "planner_agente",
+            "agente": "rag",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 12640.43,
+            "fila_ms": 0.0,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "clima",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 638.62,
+            "fila_ms": 0.0,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "eventos",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 1576.43,
+            "fila_ms": 0.0,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_ollama",
+            "situacao": "ok",
+            "duracao_ms": 35773.08,
+            "agente": "eventos",
+            "tarefa": "selecionar",
+            "modelo": "bsbora-chat:4b",
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 5434.86,
+            "fila_ms": 0.01,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3452.68,
+            "fila_ms": 5396.9,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3489.47,
+            "fila_ms": 8849.6,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.59,
+            "fila_ms": 0.0,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.55,
+            "fila_ms": 0.0,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.24,
+            "fila_ms": 0.0,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_ollama",
+            "situacao": "ok",
+            "duracao_ms": 21529.03,
+            "agente": "financeiro",
+            "tarefa": "orientar",
+            "modelo": "qwen2.5:3b",
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "eventos",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 2169.41,
+            "fila_ms": 0.0,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_ollama",
+            "situacao": "ok",
+            "duracao_ms": 4374.08,
+            "agente": "eventos",
+            "tarefa": "selecionar",
+            "modelo": "bsbora-chat:4b",
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3491.61,
+            "fila_ms": 0.01,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3470.56,
+            "fila_ms": 3491.57,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3746.48,
+            "fila_ms": 6962.14,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.51,
+            "fila_ms": 0.0,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.48,
+            "fila_ms": 0.0,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.46,
+            "fila_ms": 0.0,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_ollama",
+            "situacao": "ok",
+            "duracao_ms": 1245.89,
+            "agente": "financeiro",
+            "tarefa": "orientar",
+            "modelo": "qwen2.5:3b",
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "eventos",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 2079.85,
+            "fila_ms": 0.0,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_ollama",
+            "situacao": "ok",
+            "duracao_ms": 1984.89,
+            "agente": "eventos",
+            "tarefa": "selecionar",
+            "modelo": "bsbora-chat:4b",
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3481.05,
+            "fila_ms": 0.0,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.24,
+            "fila_ms": 0.0,
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_ollama",
+            "situacao": "ok",
+            "duracao_ms": 1277.86,
+            "agente": "financeiro",
+            "tarefa": "orientar",
+            "modelo": "qwen2.5:3b",
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_ollama",
+            "situacao": "ok",
+            "duracao_ms": 8350.94,
+            "agente": "planejador",
+            "tarefa": "sugestoes",
+            "modelo": "bsbora-chat:4b",
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_geracao",
+            "situacao": "ok",
+            "duracao_ms": 8351.59,
+            "agente": "planejador",
+            "tarefa": "sugestoes",
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_fase",
+            "situacao": "ok",
+            "duracao_ms": 119590.85,
+            "status_code": 200,
+            "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+            "llm": "ollama",
+            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "fase": "planejar"
+          }
+        ]
+      },
+      "detalhar": {
+        "metodo": "POST",
+        "rota": "/api/agents/planner/detalhar",
+        "inicio": "2026-11-20T15:47:36-03:00",
+        "fim": "2026-11-20T15:48:01-03:00",
+        "duracao_http_segundos": 24.39,
+        "status_http": 200,
+        "entrada": {
+          "session_id": "41ae07bed29f4ea6ac10f0e3235b3faf",
+          "opcao": 1
+        },
+        "resposta": {
+          "session_id": "41ae07bed29f4ea6ac10f0e3235b3faf",
+          "opcao": 1,
+          "passeio": {
+            "opcao": 1,
+            "codigo": "CIN-1c49415b-e6d3-445b-8314-1fc33e0e3ea1",
+            "nome": "As Crianças Estão Bem — Cine Cultura Liberty Mall",
+            "motivo": "O filme 'As Crianças Estão Bem' é o único que corresponde à preferência do usuário por 'Eu Sou O Rocky' ou '100 Dias', já que os outros filmes não estão na lista de preferências do usuário. Além disso, o clima previsto é tempestade com trovoadas, e o cinema está coberto, o que é seguro para o usuário.",
+            "regiao_administrativa": "Plano Piloto",
+            "ambiente": "coberto",
+            "preco_entrada_centavos": 3648,
+            "transporte": {
+              "meio": "carro",
+              "distancia_km": 13.65,
+              "tempo_estimado_min": 18,
+              "custo_trecho_centavos": null,
+              "trechos": [
+                {
+                  "sentido": "ida_e_volta",
+                  "valor_centavos": 1774,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": null
+                }
+              ]
+            },
+            "custo_total_centavos": 9070,
+            "status_financeiro": "aprovado",
+            "fonte_url": "https://www.ingresso.com/cinemas",
+            "sessao_data": "2026-11-21",
+            "sessao_horario": "18:30:00",
+            "versao_proposta": "551f4e681f6b0f46378865b01a4cee8adf192ba1fcce2984c899096da81184b4",
+            "custos": {
+              "status": "aprovado",
+              "custos_discriminados": [
+                {
+                  "descricao": "Entrada: As Crianças Estão Bem — Cine Cultura Liberty Mall",
+                  "categoria": "entradas",
+                  "valor_centavos": 3648,
+                  "incidencia": "por_pessoa",
+                  "tipo_valor": "confirmado",
+                  "fonte": "https://www.ingresso.com/cinemas",
+                  "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                  "quantidade": 2,
+                  "subtotal_centavos": 7296
+                },
+                {
+                  "descricao": "Transporte (ida e volta)",
+                  "categoria": "transporte",
+                  "valor_centavos": 1774,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": null,
+                  "quantidade": 1,
+                  "subtotal_centavos": 1774
+                }
+              ],
+              "totais_por_categoria_centavos": {
+                "entradas": 7296,
+                "transporte": 1774,
+                "alimentacao": 0,
+                "outros": 0
+              },
+              "total_conhecido_centavos": 9070,
+              "total_centavos": 9070,
+              "saldo_restante_centavos": 930,
+              "excedente_orcamento_centavos": 0,
+              "dados_faltantes": [],
+              "restricoes_nova_proposta": {
+                "custo_maximo_total_centavos": 10000,
+                "reducao_minima_centavos": 0,
+                "participantes_a_manter": 2,
+                "orientacoes": [
+                  "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                  "Manter os 2 participantes informados."
+                ]
+              }
+            }
+          },
+          "data": "2026-11-21",
+          "participantes": 2,
+          "etapas": [
+            {
+              "horario": "18:12",
+              "atividade": "Saída de carro",
+              "observacao": "Deslocamento estimado em 18 min."
+            },
+            {
+              "horario": "18:30",
+              "atividade": "Início da sessão: As Crianças Estão Bem — Cine Cultura Liberty Mall",
+              "observacao": "Horário cadastrado na fonte do passeio."
+            },
+            {
+              "horario": "20:21",
+              "atividade": "Fim estimado da sessão e saída para o retorno",
+              "observacao": null
+            },
+            {
+              "horario": "20:39",
+              "atividade": "Chegada estimada à origem",
+              "observacao": "Deslocamento de volta estimado com o mesmo tempo da ida."
+            }
+          ],
+          "custos": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: As Crianças Estão Bem — Cine Cultura Liberty Mall",
+                "categoria": "entradas",
+                "valor_centavos": 3648,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.ingresso.com/cinemas",
+                "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                "quantidade": 2,
+                "subtotal_centavos": 7296
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 1774,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": null,
+                "quantidade": 1,
+                "subtotal_centavos": 1774
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 7296,
+              "transporte": 1774,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 9070,
+            "total_centavos": 9070,
+            "saldo_restante_centavos": 930,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 10000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                "Manter os 2 participantes informados."
+              ]
+            }
+          },
+          "plano_b_chuva": {
+            "codigo": "CIN-1c49415b-e6d3-445b-8314-1fc33e0e3ea1",
+            "nome": "As Crianças Estão Bem — Cine Cultura Liberty Mall",
+            "descricao": "O passeio escolhido já é coberto: As Crianças Estão Bem — Cine Cultura Liberty Mall (Plano Piloto). Sessão às 18:30.",
+            "transporte": {
+              "meio": "carro",
+              "distancia_km": 13.65,
+              "tempo_estimado_min": 18,
+              "custo_trecho_centavos": null,
+              "trechos": [
+                {
+                  "sentido": "ida_e_volta",
+                  "valor_centavos": 1774,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": null
+                }
+              ]
+            },
+            "custos": {
+              "status": "aprovado",
+              "custos_discriminados": [
+                {
+                  "descricao": "Entrada: As Crianças Estão Bem — Cine Cultura Liberty Mall",
+                  "categoria": "entradas",
+                  "valor_centavos": 3648,
+                  "incidencia": "por_pessoa",
+                  "tipo_valor": "confirmado",
+                  "fonte": "https://www.ingresso.com/cinemas",
+                  "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                  "quantidade": 2,
+                  "subtotal_centavos": 7296
+                },
+                {
+                  "descricao": "Transporte (ida e volta)",
+                  "categoria": "transporte",
+                  "valor_centavos": 1774,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": null,
+                  "quantidade": 1,
+                  "subtotal_centavos": 1774
+                }
+              ],
+              "totais_por_categoria_centavos": {
+                "entradas": 7296,
+                "transporte": 1774,
+                "alimentacao": 0,
+                "outros": 0
+              },
+              "total_conhecido_centavos": 9070,
+              "total_centavos": 9070,
+              "saldo_restante_centavos": 930,
+              "excedente_orcamento_centavos": 0,
+              "dados_faltantes": [],
+              "restricoes_nova_proposta": {
+                "custo_maximo_total_centavos": 10000,
+                "reducao_minima_centavos": 0,
+                "participantes_a_manter": 2,
+                "orientacoes": [
+                  "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                  "Manter os 2 participantes informados."
+                ]
+              }
+            },
+            "versao_proposta": "551f4e681f6b0f46378865b01a4cee8adf192ba1fcce2984c899096da81184b4"
+          },
+          "clima": {
+            "regiao": "Plano Piloto",
+            "data": "2026-11-21",
+            "status": "disponivel",
+            "temperatura_maxima": 27.1,
+            "temperatura_minima": 20.0,
+            "probabilidade_chuva": 100,
+            "precipitacao_mm": 13.3,
+            "codigo_clima": 95,
+            "descricao_clima": "Tempestade com trovoadas",
+            "chove": true,
+            "recomendacao_ambiente": "coberto",
+            "aviso": "Atenção ao clima em Plano Piloto: tempestade com trovoadas prevista para 21/11/2026 com 100% de chance de chuva. Opções cobertas (cinemas, teatros e museus) são recomendadas."
+          },
+          "avisos": [
+            "Atenção ao clima em Plano Piloto: tempestade com trovoadas prevista para 21/11/2026 com 100% de chance de chuva. Opções cobertas (cinemas, teatros e museus) são recomendadas.",
+            "Revisão financeira 1: manter 2 participantes e teto de 10000 centavos; buscar outra opção após a reprovação.",
+            "Revisão financeira 2: manter 2 participantes e teto de 10000 centavos; buscar outra opção após a reprovação.",
+            "Busca de alternativas encerrada no limite de 2 revisão(ões).",
+            "CIN-4562d658-851c-4f45-bb21-0ab8ca615d67: excede o orçamento em 2718 centavos.",
+            "CIN-4562d658-851c-4f45-bb21-0ab8ca615d67: o cálculo inclui estimativas identificadas nos itens de custo.",
+            "CIN-d8aff2e2-b32e-4d40-bc8d-be59c6cac9dd: excede o orçamento em 2262 centavos.",
+            "CIN-d8aff2e2-b32e-4d40-bc8d-be59c6cac9dd: o cálculo inclui estimativas identificadas nos itens de custo.",
+            "CIN-2fddd68c-d69a-4ddb-a2d9-f3702c20094c: excede o orçamento em 1374 centavos.",
+            "CIN-2fddd68c-d69a-4ddb-a2d9-f3702c20094c: o cálculo inclui estimativas identificadas nos itens de custo.",
+            "CIN-1c49415b-e6d3-445b-8314-1fc33e0e3ea1: o cálculo inclui estimativas identificadas nos itens de custo.",
+            "CIN-5c8482a1-6e0a-4763-8a58-a47ecafca71c: o cálculo inclui estimativas identificadas nos itens de custo.",
+            "CIN-a11e2972-ca84-4a76-8ae7-158e10d06b3e: excede o orçamento em 5446 centavos.",
+            "CIN-a11e2972-ca84-4a76-8ae7-158e10d06b3e: o cálculo inclui estimativas identificadas nos itens de custo.",
+            "CIN-a5341851-cfe9-49f0-9ad2-6c4e0435757c: o cálculo inclui estimativas identificadas nos itens de custo."
+          ],
+          "llm": "deterministico",
+          "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+          "avaliacoes_financeiras": [
+            {
+              "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+              "codigo": "CIN-1c49415b-e6d3-445b-8314-1fc33e0e3ea1",
+              "versao_proposta": "551f4e681f6b0f46378865b01a4cee8adf192ba1fcce2984c899096da81184b4",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: As Crianças Estão Bem — Cine Cultura Liberty Mall",
+                    "categoria": "entradas",
+                    "valor_centavos": 3648,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: As Crianças Estão Bem — Cine Cultura Liberty Mall",
+                    "categoria": "entradas",
+                    "valor_centavos": 3648,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 7296
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 7296,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 9070,
+                "total_centavos": 9070,
+                "saldo_restante_centavos": 930,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados."
+                  ]
+                }
+              }
+            },
+            {
+              "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+              "codigo": "CIN-4562d658-851c-4f45-bb21-0ab8ca615d67",
+              "versao_proposta": "e35bd07175064fd75895a813bd4868b23c1b1efeea133f542fdcf30e604cabe0",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Eu Sou O Rocky — Kinoplex Boulevard",
+                    "categoria": "entradas",
+                    "valor_centavos": 5472,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 27.36; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "revisao_necessaria",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Eu Sou O Rocky — Kinoplex Boulevard",
+                    "categoria": "entradas",
+                    "valor_centavos": 5472,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 27.36; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 10944
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 10944,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 12718,
+                "total_centavos": 12718,
+                "saldo_restante_centavos": -2718,
+                "excedente_orcamento_centavos": 2718,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 2718,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados.",
+                    "Reduzir os gastos em pelo menos 2718 centavos.",
+                    "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+                  ]
+                }
+              }
+            },
+            {
+              "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+              "codigo": "CIN-d8aff2e2-b32e-4d40-bc8d-be59c6cac9dd",
+              "versao_proposta": "ce2d9043588b94f9fc6d9ef915bc0d4cd79a779b17d7dcbf33af0dbbd1088a50",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Eu Sou O Rocky — Kinoplex Pátio Brasil",
+                    "categoria": "entradas",
+                    "valor_centavos": 5244,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 26.22; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "revisao_necessaria",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Eu Sou O Rocky — Kinoplex Pátio Brasil",
+                    "categoria": "entradas",
+                    "valor_centavos": 5244,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 26.22; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 10488
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 10488,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 12262,
+                "total_centavos": 12262,
+                "saldo_restante_centavos": -2262,
+                "excedente_orcamento_centavos": 2262,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 2262,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados.",
+                    "Reduzir os gastos em pelo menos 2262 centavos.",
+                    "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+                  ]
+                }
+              }
+            },
+            {
+              "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+              "codigo": "CIN-2fddd68c-d69a-4ddb-a2d9-f3702c20094c",
+              "versao_proposta": "1b85bcb7f1e9d0839d36bf555e7c850e242b41a3d8801be1968bd98b60b0b274",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: 100 Dias — Cine Drive-in de Brasília",
+                    "categoria": "entradas",
+                    "valor_centavos": 4800,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 24.00; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "revisao_necessaria",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: 100 Dias — Cine Drive-in de Brasília",
+                    "categoria": "entradas",
+                    "valor_centavos": 4800,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 24.00; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 9600
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 9600,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 11374,
+                "total_centavos": 11374,
+                "saldo_restante_centavos": -1374,
+                "excedente_orcamento_centavos": 1374,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 1374,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados.",
+                    "Reduzir os gastos em pelo menos 1374 centavos.",
+                    "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+                  ]
+                }
+              }
+            },
+            {
+              "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+              "codigo": "CIN-5c8482a1-6e0a-4763-8a58-a47ecafca71c",
+              "versao_proposta": "3350047fd073ef53b6315c7ce3f234e05f3bcc9ad8ffb0d26743d00e531da2ab",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Feito Pipa — Cine Cultura Liberty Mall",
+                    "categoria": "entradas",
+                    "valor_centavos": 3648,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Feito Pipa — Cine Cultura Liberty Mall",
+                    "categoria": "entradas",
+                    "valor_centavos": 3648,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 7296
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 7296,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 9070,
+                "total_centavos": 9070,
+                "saldo_restante_centavos": 930,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados."
+                  ]
+                }
+              }
+            },
+            {
+              "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+              "codigo": "CIN-a11e2972-ca84-4a76-8ae7-158e10d06b3e",
+              "versao_proposta": "85caecf7c3429d94772a68e743756fb26fef2b45c20ce031eb23078505743966",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Jogos Vorazes: Amanhecer Na Colheita — Cinemark Pier 21",
+                    "categoria": "entradas",
+                    "valor_centavos": 6155,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 30.77; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 3136,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "revisao_necessaria",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Jogos Vorazes: Amanhecer Na Colheita — Cinemark Pier 21",
+                    "categoria": "entradas",
+                    "valor_centavos": 6155,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 30.77; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 12310
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 3136,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 3136
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 12310,
+                  "transporte": 3136,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 15446,
+                "total_centavos": 15446,
+                "saldo_restante_centavos": -5446,
+                "excedente_orcamento_centavos": 5446,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 5446,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados.",
+                    "Reduzir os gastos em pelo menos 5446 centavos.",
+                    "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+                  ]
+                }
+              }
+            },
+            {
+              "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+              "codigo": "CIN-a5341851-cfe9-49f0-9ad2-6c4e0435757c",
+              "versao_proposta": "9010f59db931b87fc150f1b7620d666c68ef549dcd8804b20602a95539ccc114",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Cavalo Selvagem Nove — Cine Cultura Liberty Mall",
+                    "categoria": "entradas",
+                    "valor_centavos": 3648,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Cavalo Selvagem Nove — Cine Cultura Liberty Mall",
+                    "categoria": "entradas",
+                    "valor_centavos": 3648,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.ingresso.com/cinemas",
+                    "observacao": "Preço único cadastrado. Condições: Inteira com taxa de conveniência online. Meia-entrada estimada pelo BSBora: R$ 18.24; não é preço confirmado. O orçamento usa a inteira. Confirme preços e condições na Ingresso.com.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 7296
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 7296,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 9070,
+                "total_centavos": 9070,
+                "saldo_restante_centavos": 930,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados."
+                  ]
+                }
+              }
+            }
+          ],
+          "observability": {
+            "planejador_elapsed_ms": 0.11,
+            "eventos_elapsed_ms": null,
+            "financeiro_elapsed_ms": 5.63,
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "total_elapsed_ms": 24385.16
+          }
+        },
+        "telemetria": [
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3506.78,
+            "fila_ms": 0.0,
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3455.79,
+            "fila_ms": 3506.74,
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3490.92,
+            "fila_ms": 6962.54,
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3452.21,
+            "fila_ms": 10453.47,
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3531.06,
+            "fila_ms": 13905.69,
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3474.28,
+            "fila_ms": 17436.77,
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3467.75,
+            "fila_ms": 20911.08,
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 1.18,
+            "fila_ms": 0.0,
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 1.12,
+            "fila_ms": 0.0,
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 1.1,
+            "fila_ms": 0.0,
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 1.09,
+            "fila_ms": 0.0,
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.33,
+            "fila_ms": 0.0,
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.38,
+            "fila_ms": 0.0,
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.43,
+            "fila_ms": 0.0,
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_geracao",
+            "situacao": "ok",
+            "duracao_ms": 0.11,
+            "agente": "planejador",
+            "tarefa": "roteiro_sessao",
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_fase",
+            "situacao": "ok",
+            "duracao_ms": 24385.16,
+            "status_code": 200,
+            "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+            "llm": "deterministico",
+            "request_id": "7f5507522a6645649427cda640817f19",
+            "fase": "detalhar"
+          }
+        ]
+      },
+      "verificacao": {
+        "data_horario_e_preco_conferidos_no_supabase": true,
+        "codigos_distintos_entre_tentativas": true,
+        "teto_e_participantes_preservados": true,
+        "orcamento_recalculado_no_detalhamento": true,
+        "horario_da_sessao_preservado_no_roteiro": true,
+        "achados_qualitativos": [
+          {
+            "campo": "planejar.resposta.sugestoes[0].motivo",
+            "descricao": "O Planejador atribuiu a As Crianças Estão Bem uma preferência que citava Eu Sou O Rocky ou 100 Dias. O pedido permitia outros filmes no mesmo horário."
+          }
+        ]
+      }
+    }
+  },
+  "saude": {
+    "metodo": "GET",
+    "rota": "/api/health",
+    "inicio": "2026-11-20T15:45:37-03:00",
+    "fim": "2026-11-20T15:45:37-03:00",
+    "duracao_http_segundos": 0.01,
+    "status_http": 200,
+    "entrada": null,
+    "resposta": {
+      "status": "configured",
+      "catalog_source": "supabase",
+      "catalog_table": "passeios",
+      "catalog_tables": [
+        "passeios",
+        "sessoes_cinema"
+      ],
+      "model": "bsbora-chat:4b",
+      "provider": "ollama",
+      "retrieval": "hybrid",
+      "embedding_model": "embeddinggemma:300m"
+    }
+  }
+}

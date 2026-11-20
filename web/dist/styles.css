@@ -263,7 +263,9 @@ main[data-view="chat"] .page-footer { display: none; }
 .chat-thread { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
 .chat-screen .chat-messages { flex: 1; min-height: 0; max-height: none; margin: 0; padding: 24px; border: 0; border-radius: 0; overscroll-behavior: contain; }
 .chat-screen .chat-message { max-width: min(90%, 900px); font-size: 14px; flex-shrink: 0; }
-.chat-response-timing { display: block; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.6; white-space: normal; }
+.response-timings { margin: 12px 0 0; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.6; white-space: normal; }
+.response-timings > div { display: flex; flex-wrap: wrap; gap: 0 6px; }
+.response-timings dd { margin: 0; font-variant-numeric: tabular-nums; }
 .chat-composer { flex-shrink: 0; padding: 12px 24px 20px; border-top: 1px solid var(--line); }
 .chat-screen .quick-prompts { gap: 8px; margin: 0 0 12px; }
 .chat-screen .quick-prompts button { min-height: 36px; font-size: 11px; }
@@ -306,6 +308,7 @@ main[data-view="chat"] .page-footer { display: none; }
   .topbar-assistant { min-height: 38px; padding: 7px 10px; font-size: 10px; gap: 6px; }
   .main-nav { gap: 4px; }
   .main-nav > .nav-chat { font-size: 8px; }
+  .main-nav > [data-nav="financeiro"] { min-width: 50px; padding-inline: 2px; text-align: center; }
   .chat-start { padding: 20px 18px 15px; border-radius: 14px; }
   .chat-start h2 { font-size: 25px; margin-top: 14px; }
   .chat-start > p { font-size: 12px; }

@@ -9,6 +9,7 @@ from datetime import date
 from decimal import Decimal
 
 from ..contracts import EventCandidate, EventsFilter, EventsResponse, FinancialRequest, FinancialResponse, WeatherForecast
+from ..events import EventsAgent, ordenar_candidatos
 from ..financial import FinancialAgent
 from .schemas import PlanRequest, TransportEstimate
 
@@ -53,14 +54,14 @@ async def rag(pedido: PlanRequest) -> list[str]:
                   key=lambda codigo: 0 if any(p in codigo for p in texto.split()) else 1)
 
 
-async def eventos(filtros: EventsFilter) -> EventsResponse:
-    candidatos = [c for c in CANDIDATOS_MOCK
-                  if c.codigo not in filtros.exclude_codigos
-                  and (not filtros.categorias or c.categoria in filtros.categorias)
-                  and (filtros.preco_maximo is None or (c.preco_minimo or 0) <= filtros.preco_maximo)]
+async def eventos(filtros: EventsFilter, *, ranking: list[str] | None = None,
+                  previsao: WeatherForecast | None = None) -> EventsResponse:
+    avisos: list[str] = []
+    candidatos = EventsAgent.filtrar_candidatos(CANDIDATOS_MOCK, filtros, avisos)
+    candidatos = ordenar_candidatos(candidatos, ranking, previsao, filtros.query)[:filtros.limite]
     return EventsResponse(
         execution_id=filtros.execution_id, total_encontrados=len(candidatos),
-        candidatos=candidatos[: filtros.limite], filtros_aplicados=filtros,
+        candidatos=candidatos, filtros_aplicados=filtros, mensagens_aviso=avisos, previsao_clima=previsao,
         status="ok" if candidatos else "no_match",
         situacao="ok" if candidatos else "dados_insuficientes",
     )

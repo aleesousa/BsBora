@@ -17,10 +17,10 @@ import httpx
 from ..catalog import load_catalog
 from ..cinema import load_cinema
 from ..config import Settings
-from ..contracts import CinemaTour, EventTour, SearchRequest, Tour, parse_tour
+from ..contracts import CinemaTour, EventTour, SearchRequest, Tour, period_for_hour
 from ..events_adapter import load_events
 from ..retrieval import search
-from .contracts import EventCandidate, EventsFilter, EventsResponse
+from .contracts import EventCandidate, EventsFilter, EventsResponse, WeatherForecast
 from .weather import RA_COORDINATES, get_weather_forecast, normalize_ra_name
 
 # Mapeamento de cinemas do DF para suas respectivas Regiões Administrativas (RAs)
@@ -93,72 +93,93 @@ def extract_mentioned_ra(text: str | None) -> str | None:
     return None
 
 
+def ordenar_candidatos(candidatos: list[EventCandidate], ranking: list[str] | None,
+                       clima: WeatherForecast | None, query: str | None = None) -> list[EventCandidate]:
+    posicoes = {codigo: i for i, codigo in enumerate(ranking or [])}
+    termos = set(re.findall(r"[a-z]{3,}", normalize_text(query)))
+    chove = bool(clima and clima.chove)
+
+    def prioridade(candidato: EventCandidate):
+        nome = set(re.findall(r"[a-z]{3,}", normalize_text(candidato.nome))) if termos else set()
+        descricao = set(re.findall(r"[a-z]{3,}", normalize_text(candidato.descricao))) if termos else set()
+        return (
+            chove and candidato.ambiente != "coberto" and candidato.tipo != "cinema",
+            posicoes.get(candidato.codigo, len(posicoes)),
+            -len(termos & nome),
+            -len(termos & descricao),
+        )
+
+    return sorted(candidatos, key=prioridade)
+
+
+def confirma_acessibilidade(descricao: str | None, requisito: str) -> bool:
+    evidencias = {
+        "acessibilidade": r"(?:acessive[li]\w*|rampas?|elevador|acessibilidade confirmada)",
+        "rampa": r"rampas?",
+        "cadeira de rodas": r"(?:cadeiras? de rodas|cadeirantes?)",
+    }
+    evidencia = evidencias.get(requisito, re.escape(requisito))
+    for trecho in re.split(r"[,;.\n]|\bmas\b", normalize_text(descricao)):
+        if re.search(r"\b(?:nao|sem|indisponiv\w*|desconhecid\w*)\b", trecho):
+            continue
+        if re.search(rf"\b{evidencia}\b", trecho):
+            return True
+    return False
+
+
 class EventsAgent:
     """Agente especialista em eventos, cinema e lazer do BSBora."""
 
     def __init__(self, settings: Settings | None = None):
         self.settings = settings or Settings.from_env()
 
-    async def discover(self, filters: EventsFilter, client: httpx.AsyncClient | None = None) -> EventsResponse:
+    async def discover(self, filters: EventsFilter, client: httpx.AsyncClient | None = None, *,
+                       ranking_codigos: list[str] | None = None,
+                       previsao: WeatherForecast | None = None) -> EventsResponse:
         """Busca passeios e sessões no catálogo aplicando os filtros determinísticos solicitados."""
         if client is None:
             async with httpx.AsyncClient(trust_env=False) as auto_client:
-                return await self.discover(filters, auto_client)
+                return await self.discover(filters, auto_client, ranking_codigos=ranking_codigos, previsao=previsao)
 
         all_tours: list[Tour] = []
         warnings: list[str] = []
 
         # 1. Recuperação: Se houver busca semântica em linguagem natural e Supabase configurado
-        if filters.query and self.settings.catalog_source == "supabase" and self.settings.catalog_configured:
+        ranking = ranking_codigos
+        if ranking is None and filters.query and self.settings.catalog_source == "supabase" and self.settings.catalog_configured:
             try:
                 search_req = SearchRequest(
                     message=filters.query,
-                    preferred_dates=[filters.data_desejada] if filters.data_desejada else [],
+                    requested_dates=[filters.data_desejada] if filters.data_desejada else [],
                 )
                 search_res = await search(search_req, self.settings, client)
-                # Extrai os metadados dos matches retornados preservando discriminadores de Tour/Cinema/Evento
-                for match in search_res.matches:
-                    all_tours.append(parse_tour(match.metadata))
+                ranking = [match.codigo for match in search_res.matches]
             except Exception as exc:
                 warnings.append(f"A busca semântica não pôde ser completada: {exc}. Usando catálogo direto.")
 
-        # 2. Se não houver tours recuperados por semântica (ou se for consulta direta/demo), carrega do catálogo
-        if not all_tours:
-            try:
-                # Carrega passeios padrão
-                tours = await load_catalog(self.settings, client)
-                all_tours.extend(tours)
-
-                # Se a busca envolve entretenimento ou cinema, inclui sessões de cinema se configurado
-                norm_cats = [normalize_text(c) for c in filters.categorias if c]
-                if (
-                    self.settings.catalog_source == "supabase"
-                    and "sessoes_cinema" in self.settings.enabled_tables
-                    and (not filters.categorias or "entretenimento" in norm_cats)
-                ):
-                    cinema_settings = replace(self.settings, catalog_table="sessoes_cinema", catalog_tables=())
-                    cinema_tours = await load_cinema(cinema_settings, client)
-                    all_tours.extend(cinema_tours)
-
-                # Se busca envolve agenda cultural, entretenimento ou geek, carrega eventos se habilitado (E-02 e E-08)
+        # 2. Recupera as fontes configuradas para filtrar também registros fora do top-k semântico.
+        try:
+            if self.settings.catalog_source == "demo":
+                all_tours = await load_catalog(self.settings, client)
+            else:
                 tabelas_eventos = {"eventos_sympla", "eventos_brasilia"}
-                tem_fonte_eventos = bool(tabelas_eventos & set(self.settings.enabled_tables))
-                if tem_fonte_eventos and self.settings.catalog_table not in tabelas_eventos:
-                    try:
-                        event_tours = await load_events(self.settings, client)
-                        all_tours.extend(event_tours)
-                    except Exception as exc:
-                        warnings.append(f"Aviso ao consultar agenda de eventos: {exc}")
-            except Exception as exc:
-                return EventsResponse(
-                    execution_id=filters.execution_id,
-                    situacao="erro",
-                    status="error",
-                    total_encontrados=0,
-                    candidatos=[],
-                    filtros_aplicados=filters,
-                    mensagens_aviso=[f"Erro ao consultar catálogo: {exc}"],
-                )
+                tem_cinema = not filters.categorias or any(
+                    normalize_text(c) == "entretenimento" for c in filters.categorias)
+                for tabela in self.settings.enabled_tables:
+                    fonte = replace(self.settings, catalog_table=tabela, catalog_tables=())
+                    if tabela == "sessoes_cinema":
+                        if tem_cinema:
+                            all_tours.extend(await load_cinema(fonte, client))
+                    elif tabela not in tabelas_eventos and not filters.somente_cinema:
+                        all_tours.extend(await load_catalog(fonte, client, all_records=True))
+                if not filters.somente_cinema and tabelas_eventos.intersection(self.settings.enabled_tables):
+                    all_tours.extend(await load_events(self.settings, client))
+        except Exception as exc:
+            return EventsResponse(
+                execution_id=filters.execution_id, situacao="erro", status="error",
+                total_encontrados=0, candidatos=[], filtros_aplicados=filters,
+                mensagens_aviso=[f"Erro ao consultar catálogo: {exc}"],
+            )
 
         # 3. Converter para candidatos e enriquecer regiões de cinema e eventos
         candidates: list[EventCandidate] = []
@@ -181,6 +202,8 @@ class EventsAgent:
             data_inicio = getattr(tour, "data_inicio", None)
             data_fim = getattr(tour, "data_fim", None)
             fonte = getattr(tour, "fonte", None)
+            if isinstance(tour, EventTour) and data_inicio and data_fim in (None, data_inicio) and tour.hora_inicio is not None:
+                sessao_data, sessao_horario = data_inicio, tour.hora_inicio
 
             if tipo == "cinema":
                 regions = get_cinema_regions(cinema_nome, tour.endereco)
@@ -221,11 +244,11 @@ class EventsAgent:
             candidates.append(candidate)
 
         # 4. Aplicação de filtros determinísticos
-        filtered = self._apply_filters(candidates, filters, warnings)
+        filtered = self.filtrar_candidatos(candidates, filters, warnings)
 
         # 5. Consulta da ferramenta de Clima (Open-Meteo) para a RA e data do passeio
-        weather_info = None
-        if filters.data_desejada and filters.checar_clima:
+        weather_info = previsao
+        if weather_info is None and filters.data_desejada and filters.checar_clima:
             regiao_alvo = filters.regiao
             if not regiao_alvo or regiao_alvo == "Não informada":
                 if filters.query:
@@ -244,25 +267,16 @@ class EventsAgent:
                         regiao_alvo = Counter(ras_candidatos).most_common(1)[0][0]
 
             weather_info = await get_weather_forecast(regiao_alvo, filters.data_desejada, client)
-            if weather_info.aviso:
-                warnings.append(weather_info.aviso)
-            if weather_info.chove:
-                norm_filt_amb = normalize_text(filters.ambiente) if filters.ambiente else ""
-                if norm_filt_amb in ("aberto", "ao_ar_livre", "ar_livre"):
-                    warnings.append(
-                        f"Alerta de Clima Desfavorável: Você solicitou opções ao ar livre, mas há previsão de chuva "
-                        f"({weather_info.probabilidade_chuva or 0}%) em {weather_info.regiao} para {filters.data_desejada.strftime('%d/%m/%Y')}. "
-                        f"Recomendamos avaliar alternativas cobertas (cinemas, teatros e museus)."
-                    )
-                else:
-                    # Se há previsão de chuva e o usuário não exigiu ar livre, prioriza locais cobertos
-                    filtered.sort(
-                        key=lambda c: 0 if c.ambiente == "coberto" or c.tipo == "cinema" else 1
-                    )
+        if weather_info and weather_info.aviso:
+            warnings.append(weather_info.aviso)
+        if weather_info and weather_info.chove and filters.ambiente == "aberto":
+            warnings.append(
+                f"Alerta de Clima Desfavorável: há previsão de chuva em {weather_info.regiao} "
+                f"em {weather_info.data:%d/%m/%Y}, para quando você solicitou um passeio ao ar livre."
+            )
 
         # 6. Ordenação e limitação
-        # Prioriza passeios com preços confirmados e boa aderência
-        filtered = filtered[: filters.limite]
+        filtered = ordenar_candidatos(filtered, ranking, weather_info, filters.query)[:filters.limite]
 
         status = "ok" if filtered else "no_match"
         situacao = "ok" if filtered else "dados_insuficientes"
@@ -280,8 +294,8 @@ class EventsAgent:
             mensagens_aviso=warnings,
         )
 
-    def _apply_filters(
-        self,
+    @staticmethod
+    def filtrar_candidatos(
         candidates: list[EventCandidate],
         filters: EventsFilter,
         warnings: list[str],
@@ -293,10 +307,31 @@ class EventsAgent:
         norm_filter_categories = [normalize_text(c) for c in filters.categorias if c]
         norm_access = normalize_text(filters.acessibilidade)
         excluded_codes = set(filters.exclude_codigos)
+        ocupados = set(filters.periodos_ocupados)
 
         for item in candidates:
             # Exclusão de códigos anteriores (apoio à substituição e revisão por orçamento)
             if item.codigo in excluded_codes:
+                continue
+            if filters.somente_cinema and item.tipo != "cinema":
+                continue
+            if len(ocupados) == 3 or filters.periodo in ocupados:
+                continue
+            if (item.tipo == "cinema" or item.sessao_data or item.sessao_horario is not None):
+                if not item.sessao_data or item.sessao_horario is None:
+                    continue
+                if filters.data_desejada and item.sessao_data != filters.data_desejada:
+                    continue
+                periodo = period_for_hour(item.sessao_horario.hour)
+                if periodo in ocupados or (filters.periodo and periodo != filters.periodo):
+                    continue
+                if filters.sessao_horario is not None and (
+                    item.sessao_horario.hour, item.sessao_horario.minute
+                ) != (filters.sessao_horario.hour, filters.sessao_horario.minute):
+                    continue
+            if filters.duracao_maxima_minutos is not None and (
+                not item.duracao_estimada_minutos or item.duracao_estimada_minutos > filters.duracao_maxima_minutos
+            ):
                 continue
 
             # Filtro por Região Administrativa
@@ -320,14 +355,8 @@ class EventsAgent:
                     continue
 
             # Filtro por Acessibilidade (E-04: confirmação positiva estrita, rejeita negações)
-            if norm_access:
-                item_access = normalize_text(item.acessibilidade)
-                if not item_access:
-                    continue
-                if re.search(rf"\b(nao|sem)\s+(possui\s+)?{re.escape(norm_access)}\b", item_access):
-                    continue
-                if norm_access not in item_access:
-                    continue
+            if norm_access and not confirma_acessibilidade(item.acessibilidade, norm_access):
+                continue
 
             # Filtro por Ambiente (E-03: mapeia aberto para ao_ar_livre; misto não vira coberto)
             if filters.ambiente:
@@ -343,7 +372,10 @@ class EventsAgent:
                     if norm_item_amb != norm_filt_amb:
                         continue
 
-            # Filtro por Preço Máximo por pessoa (E-05: teto zero exige gratuidade confirmada)
+            if filters.entrada_gratuita and (item.preco_minimo != 0 or item.preco_maximo != 0):
+                continue
+
+            # O teto financeiro mantém preços desconhecidos para a avaliação de pendências.
             if filters.preco_maximo is not None:
                 if filters.preco_maximo == Decimal("0.00"):
                     # Preço confirmado maior que zero descarta

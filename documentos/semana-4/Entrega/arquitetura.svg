@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="940" viewBox="0 0 1120 940" role="img" aria-labelledby="title desc">
   <title id="title">BSBora — arquitetura multiagentes implementada</title>
-  <desc id="desc">Planejador coordena Eventos, Transporte e Financeiro. RAG, clima, LLM e mapas são ferramentas. Revisão financeira retorna a Eventos por meio do Planejador.</desc>
+  <desc id="desc">Planejador, Eventos e Financeiro usam Ollama. Transporte e aprovação financeira usam cálculos. A orientação financeira retorna a Eventos por meio do Planejador.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/></marker>
     <style>
@@ -16,7 +16,7 @@
   </defs>
   <rect width="1120" height="940" fill="#f8fafc"/>
   <text x="40" y="44" class="title">BSBora · Primeiro sistema multiagentes</text>
-  <text x="40" y="72" class="body">Arquitetura do código em 19/11/2026 · módulos Python no mesmo processo / FastAPI</text>
+  <text x="40" y="72" class="body">Três agentes LLM em módulos Python no mesmo processo · API FastAPI</text>
 
   <rect x="395" y="100" width="330" height="70" rx="16" fill="#bbf7d0"/>
   <text x="560" y="128" text-anchor="middle" class="name">Usuário / Frontend</text>
@@ -26,7 +26,7 @@
   <text x="576" y="216" class="small">sugestões / escolha / roteiro</text>
 
   <rect x="395" y="230" width="330" height="100" rx="16" fill="#fef3c7" stroke="#d6b34b"/>
-  <text x="560" y="263" text-anchor="middle" class="name">Agente Planejador</text>
+  <text x="560" y="263" text-anchor="middle" class="name">Planejador · LLM</text>
   <text x="560" y="286" text-anchor="middle" class="body">Orquestra, revisa e consolida</text>
   <text x="560" y="309" text-anchor="middle" class="small">Validações por código + sessão em memória</text>
 
@@ -40,8 +40,8 @@
   <path d="M725 248 H778 V158 H825" class="line both"/>
   <rect x="825" y="230" width="245" height="100" rx="12" class="tool"/>
   <text x="947" y="260" text-anchor="middle" class="name">Ollama / LLM</text>
-  <text x="947" y="285" text-anchor="middle" class="body">Escolhe e explica aprovados</text>
-  <text x="947" y="308" text-anchor="middle" class="small">Modelo: OLLAMA_MODEL</text>
+  <text x="947" y="285" text-anchor="middle" class="body">Planejador, Eventos, Financeiro</text>
+  <text x="947" y="308" text-anchor="middle" class="small">Modelos locais configuráveis</text>
   <path d="M725 286 H825" class="line both"/>
 
   <path d="M460 330 V365 H172 V420" class="line both"/>
@@ -52,21 +52,21 @@
   <text x="823" y="397" class="body">3 · Após o transporte</text>
 
   <rect x="50" y="420" width="245" height="112" rx="16" fill="#d9f99d" stroke="#8eaf4d"/>
-  <text x="172" y="452" text-anchor="middle" class="name">Agente de Eventos</text>
-  <text x="172" y="478" text-anchor="middle" class="body">Candidatos, preços e fontes</text>
+  <text x="172" y="452" text-anchor="middle" class="name">Eventos · LLM</text>
+  <text x="172" y="478" text-anchor="middle" class="body">Seleção com evidências</text>
   <text x="172" y="503" text-anchor="middle" class="small">Filtros e exclusões de revisão</text>
   <rect x="438" y="420" width="245" height="112" rx="16" fill="#bfdbfe" stroke="#7199c7"/>
-  <text x="560" y="452" text-anchor="middle" class="name">Agente de Transporte</text>
+  <text x="560" y="452" text-anchor="middle" class="name">Transporte · cálculo</text>
   <text x="560" y="478" text-anchor="middle" class="body">Tempo e custo estimados</text>
   <text x="560" y="503" text-anchor="middle" class="small">Origem, destino, data e grupo</text>
   <rect x="825" y="420" width="245" height="112" rx="16" fill="#a5f3fc" stroke="#5aa9b3"/>
-  <text x="947" y="452" text-anchor="middle" class="name">Agente Financeiro</text>
+  <text x="947" y="452" text-anchor="middle" class="name">Financeiro · cálculo e LLM</text>
   <text x="947" y="478" text-anchor="middle" class="body">Cálculo em centavos inteiros</text>
-  <text x="947" y="503" text-anchor="middle" class="small">Aprova / revisa / pede dados</text>
+  <text x="947" y="503" text-anchor="middle" class="small">Status calculado e prioridade de revisão</text>
 
   <path d="M947 532 V568 H172 V532" class="line" stroke-dasharray="7 5"/>
   <rect x="285" y="550" width="550" height="34" rx="8" fill="#f8fafc"/>
-  <text x="560" y="572" text-anchor="middle" class="small">Revisão VIA PLANEJADOR · mantém grupo e teto · até 2 rodadas extras</text>
+  <text x="560" y="572" text-anchor="middle" class="small">Orientação via Planejador · mantém grupo e teto · até 2 rodadas extras</text>
 
   <rect x="50" y="625" width="245" height="90" rx="12" class="tool"/>
   <text x="172" y="657" text-anchor="middle" class="name">Supabase / pgvector</text>
@@ -80,13 +80,13 @@
   <text x="560" y="702" text-anchor="middle" class="small">Destino aproximado pela RA</text>
   <path d="M560 584 V625" class="line both"/>
   <text x="825" y="648" class="body">RAG e clima são ferramentas.</text>
-  <text x="825" y="674" class="body">Guardrails são validações</text>
-  <text x="825" y="700" class="body">distribuídas no código.</text>
+  <text x="825" y="674" class="body">A aprovação financeira</text>
+  <text x="825" y="700" class="body">é calculada em código.</text>
 
   <rect x="40" y="765" width="1040" height="132" rx="16" fill="#e2e8f0"/>
   <text x="64" y="795" class="name">Fluxo de demonstração</text>
   <text x="64" y="824" class="body">Pedido → candidatos → transporte → finanças → revisão → sugestões aprovadas</text>
   <text x="64" y="851" class="body">Escolha → novo transporte + nova avaliação financeira → roteiro e plano B validado</text>
-  <text x="64" y="878" class="small">Rastreabilidade: session_id · execution_id · versão da proposta · fonte real/mock · duração e situação</text>
-  <text x="40" y="926" class="small">O diagrama descreve a implementação; a evidência anexada usa serviços simulados explicitamente identificados.</text>
+  <text x="64" y="878" class="small">Rastreabilidade: modelo por papel · tentativa · execution_id · versão da proposta · fonte real/mock</text>
+  <text x="40" y="926" class="small">A demonstração usa Ollama local e identifica as ferramentas executadas com dados simulados.</text>
 </svg>

@@ -165,3 +165,36 @@ test('usa texto seguro e não cria botão de confirmação para propostas incomp
   assert.ok(textOf(root).includes('<script>alert(1)</script>'));
   assert.match(textOf(root), /simuladas/);
 });
+
+test('exibe o motivo quando não há horário para o passeio', () => {
+  const root = container();
+  const warning = 'Não foi possível confirmar um horário para o passeio.';
+  renderPlannerResults(root, { plan, detail: { ...detail, etapas: [], avisos: [warning] } });
+  assert.equal(root.children[0].textContent, 'Horário do passeio a confirmar');
+  assert.equal(descendants(root).some(n => n.className === 'financial-timeline'), false);
+  const warnings = descendants(root).find(n => n.className === 'financial-warnings');
+  assert.equal(warnings.open, true);
+  assert.ok(textOf(warnings).includes(warning));
+});
+
+test('rodapé mostra as medições da resposta atual e preserva tempos iguais a zero', () => {
+  const root = container();
+  const timedPlan = { ...plan, observability: { request_id: 'planejamento', total_elapsed_ms: 3510,
+    planejador_elapsed_ms: 1200, eventos_elapsed_ms: 1.25, financeiro_elapsed_ms: 0 } };
+  renderPlannerResults(root, { plan: timedPlan });
+  const rows = () => root.children.at(-1).children.map(row => row.children.map(node => node.textContent));
+  assert.deepEqual(rows(), [
+    ['Resposta total:', '3,51 s'], ['Resposta do A-Planejador:', '1,20 s'],
+    ['Resposta do A-Eventos:', '1,25 ms'], ['Resposta do A-Financeiro:', '0 ms'],
+  ]);
+
+  renderPlannerResults(root, { plan: timedPlan, detail: { ...detail, observability: {
+    request_id: 'detalhamento', total_elapsed_ms: 870, planejador_elapsed_ms: 700,
+    eventos_elapsed_ms: null, financeiro_elapsed_ms: 22,
+  } } });
+  assert.equal(root.children.at(-1).dataset.requestId, 'detalhamento');
+  assert.deepEqual(rows(), [
+    ['Resposta total:', '870 ms'], ['Resposta do A-Planejador:', '700 ms'],
+    ['Resposta do A-Eventos:', 'Não acionado'], ['Resposta do A-Financeiro:', '22 ms'],
+  ]);
+});

@@ -9,6 +9,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from ..contracts import Period
 
 class AgentContract(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
@@ -78,9 +79,15 @@ class EventsFilter(AgentContract):
     acessibilidade: Annotated[str, Field(max_length=100)] | None = None
     ambiente: Literal["aberto", "coberto"] | None = None
     preco_maximo: Annotated[Decimal, Field(ge=0, allow_inf_nan=False)] | None = None
+    entrada_gratuita: bool = False
+    somente_cinema: bool = False
+    periodo: Period | None = None
+    periodos_ocupados: list[Period] = Field(default_factory=list, max_length=3)
+    sessao_horario: time | None = None
+    duracao_maxima_minutos: Annotated[int, Field(gt=0)] | None = None
     data_desejada: date | None = None
     checar_clima: bool = True
-    exclude_codigos: list[Annotated[str, Field(max_length=80)]] = Field(default_factory=list, max_length=50)
+    exclude_codigos: list[Annotated[str, Field(max_length=80)]] = Field(default_factory=list, max_length=60)
     limite: Annotated[int, Field(ge=1, le=50)] = 10
 
 

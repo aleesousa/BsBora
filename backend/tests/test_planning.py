@@ -29,10 +29,11 @@ def test_informacao_negacao_e_sugestao_nao_autorizam_agendamento(message):
 def test_pedido_com_data_libera_dia_sem_marcacao_manual_e_gera_etapas():
     capture = []
     with client_for(capture=capture) as client:
-        response = client.post("/api/chat", json=scheduling_body())
+        response = client.post("/api/chat", json={**scheduling_body(), "agent_planning": True})
     assert response.status_code == 200, response.text
     data = response.json()
     assert data["schedule_requested"] is True
+    assert data["observability"]["planejador_elapsed_ms"] is None
     assert data["itinerary"][0]["date"] == DAY.isoformat()
     assert data["itinerary"][0]["period"] == "manha"
     assert '"agendamento_solicitado": true' in capture[0]["messages"][1]["content"]

@@ -1,14 +1,14 @@
 import { CATEGORIES, REGIONS, TRANSPORTS, DEFAULT_PROFILE, money, dateKey, formatDate, estimateTrip, summarize, validatePlanItem, normalizeState, planningDates } from './model.mjs';
-import config from './config.mjs?v=20261105-catalogo-completo-1';
+import config, { catalogSelection } from './config.mjs?v=20261120-planner-catalog';
 import { loadCatalog, loadPlannedTrips } from './catalog.mjs?v=20261105-vibe-sample-2';
 import { sessionStatus, sessionMinutesDiff, nextSessionForFilm } from './cinema.mjs';
 import { renderCinemaReferences } from './cinema-references.mjs';
 import { renderPlaceReferences } from './place-references.mjs';
-import { formatResponseTiming } from './observability.mjs';
-import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261110-auto-planning-1';
+import { renderResponseTimings } from './observability.mjs?v=20261120-chat-agents';
+import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261120-chat-agents';
 import { stageAssistantPlan } from './chat-planning.mjs';
-import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261110-chat-options-1';
-import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261119-1';
+import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261120-chat-agents';
+import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261120-planner-catalog';
 
 const ICONS = {
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -116,6 +116,8 @@ const conversationStore = createConversationStore(config, { onUnavailable: () =>
 const usesLocalAssistant = config.assistantMode === 'local';
 const financialPlanner = mountFinancialPlanner($('#financial-screen'), {
   endpoint: config.plannerEndpoint ?? '/api/agents/planner',
+  catalog: catalogSelection(config),
+  getOccupiedPeriods: date => [...new Set(state?.plan.filter(item => item.date === date).map(item => item.period) ?? [])],
   getDefaults: () => {
     const profile = state?.profile ?? DEFAULT_PROFILE;
     const month = `${calendarDate.getFullYear()}-${String(calendarDate.getMonth() + 1).padStart(2, '0')}`;
@@ -485,15 +487,7 @@ function messageElement(text, user = false, references = [], observability = nul
   element.textContent = text;
   if (placeReferences.length) renderPlaceReferences(element, placeReferences);
   else renderCinemaReferences(element, references);
-  const timing = !user && formatResponseTiming(observability);
-  if (timing) {
-    const footer = document.createElement('small');
-    footer.className = 'chat-response-timing';
-    footer.textContent = timing;
-    footer.title = `Tempo no servidor, incluindo busca e validação. Requisição: ${observability.request_id}`;
-    footer.dataset.requestId = observability.request_id;
-    element.append(footer);
-  }
+  if (!user) renderResponseTimings(element, observability);
   return element;
 }
 function renderConversationHistory() {
@@ -598,7 +592,7 @@ async function assistantReply(message) {
         context: true, contextContent: formatAssistantResponse(result), references: result.cinema_references,
         placeReferences: result.place_references,
         observability: result.observability,
-        itineraryText: result.itinerary.length ? formatAssistantResponse(result) : undefined });
+        itineraryText: result.itinerary.length || result.planner_itinerary ? formatAssistantResponse(result) : undefined });
     } catch (error) {
       conversationStore.append(conversation, { role: 'assistant', content: error.message });
     } finally {

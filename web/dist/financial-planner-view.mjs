@@ -1,5 +1,6 @@
 import { dateKey, money } from './model.mjs';
 import { centavosFromInput, createPlannerSession, FINANCIAL_STATUS } from './financial-planner.mjs';
+import { renderResponseTimings } from './observability.mjs?v=20261120-agent-timings';
 
 const VALUE_TYPES = { confirmado: 'Confirmado', estimado: 'Estimativa', limite_conservador: 'Limite conservador' };
 const CATEGORIES = { entradas: 'Entrada', transporte: 'Transporte', alimentacao: 'Alimentação', outros: 'Outros gastos' };
@@ -54,9 +55,10 @@ export function renderFinancialCosts(container, result) {
   }
 }
 
-function renderWarnings(container, warnings) {
+function renderWarnings(container, warnings, open = false) {
   if (!warnings.length) return;
   const doc = container.ownerDocument, section = element(doc, 'details', undefined, 'financial-warnings');
+  section.open = open;
   section.append(element(doc, 'summary', 'Avisos deste planejamento'));
   const list = element(doc, 'ul');
   warnings.forEach(warning => list.append(element(doc, 'li', warning)));
@@ -67,38 +69,65 @@ function isSimulation(plan, detail) {
   return plan?.agentes?.some(agent => agent.fonte === 'mock') || plan?.llm === 'fake' || detail?.llm === 'fake';
 }
 
+function renderSource(container, passeio) {
+  let url;
+  try { url = new URL(passeio.fonte_url); } catch { return; }
+  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return;
+  const link = element(container.ownerDocument, 'a', 'Consultar fonte do passeio');
+  link.href = url.href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  container.append(link);
+}
+
 export function renderPlannerResults(container, state) {
   container.replaceChildren();
-  const doc = container.ownerDocument, plan = state.plan;
+  const doc = container.ownerDocument, { plan, detail } = state;
   if (!plan) return;
-  const title = element(doc, 'h2', state.detail ? 'Seu roteiro sugerido' : 'Opções com avaliação financeira');
+  const hasSchedule = Boolean(detail?.etapas.length);
+  const title = element(doc, 'h2', detail
+    ? (hasSchedule ? 'Seu roteiro sugerido' : 'Horário do passeio a confirmar')
+    : 'Opções com avaliação financeira');
   title.tabIndex = -1; container.append(title);
-  if (isSimulation(plan, state.detail)) container.append(element(doc, 'p', 'Demonstração: este planejamento contém dados ou respostas simuladas.', 'financial-simulation'));
-  if (state.detail) {
-    const detail = state.detail;
+  if (isSimulation(plan, detail)) container.append(element(doc, 'p', 'Demonstração: este planejamento contém dados ou respostas simuladas.', 'financial-simulation'));
+  if (detail) {
     container.append(element(doc, 'h3', detail.passeio.nome));
+    renderSource(container, detail.passeio);
     renderFinancialCosts(container, detail.custos);
-    const timeline = element(doc, 'ol', undefined, 'financial-timeline');
-    detail.etapas.forEach(step => {
-      const item = element(doc, 'li');
-      item.append(element(doc, 'strong', `${step.horario} · ${step.atividade}`));
-      if (step.observacao) item.append(element(doc, 'p', step.observacao));
-      timeline.append(item);
-    });
-    container.append(timeline, element(doc, 'h3', 'Se chover'));
+    if (hasSchedule) {
+      const timeline = element(doc, 'ol', undefined, 'financial-timeline');
+      detail.etapas.forEach(step => {
+        const item = element(doc, 'li');
+        item.append(element(doc, 'strong', `${step.horario} · ${step.atividade}`));
+        if (step.observacao) item.append(element(doc, 'p', step.observacao));
+        timeline.append(item);
+      });
+      container.append(timeline);
+    }
+    container.append(element(doc, 'h3', 'Se chover'));
     container.append(element(doc, 'p', detail.plano_b_chuva.descricao));
     if (detail.plano_b_chuva.custos) {
       const rain = element(doc, 'details'); rain.append(element(doc, 'summary', 'Ver custos próprios da alternativa de chuva'));
       renderFinancialCosts(rain, detail.plano_b_chuva.custos); container.append(rain);
     }
-    renderWarnings(container, detail.avisos);
+    renderWarnings(container, detail.avisos, !hasSchedule);
+    renderResponseTimings(container, detail.observability);
     return;
   }
-  if (!plan.sugestoes.length) container.append(element(doc, 'p', 'Nenhuma opção recebeu aprovação financeira. Veja as pendências abaixo e ajuste o pedido para buscar novamente.'));
+  if (!plan.sugestoes.length) {
+    const message = plan.avaliacoes_financeiras.length
+      ? 'Nenhuma opção recebeu aprovação financeira. Veja as pendências abaixo.'
+      : 'Nenhuma opção confirmada para os critérios do pedido.';
+    container.append(element(doc, 'p', message));
+  }
   const options = element(doc, 'div', undefined, 'financial-options');
   for (const suggestion of plan.sugestoes) {
     const card = element(doc, 'article', undefined, 'financial-option');
     card.append(element(doc, 'h3', suggestion.nome), element(doc, 'p', suggestion.motivo));
+    if (suggestion.sessao_horario) {
+      card.append(element(doc, 'p', `Sessão às ${suggestion.sessao_horario.slice(0, 5)}`));
+    }
+    renderSource(card, suggestion);
     renderFinancialCosts(card, suggestion.custos);
     const button = element(doc, 'button', 'Escolher e ver roteiro', 'primary-button');
     button.type = 'button'; button.dataset.financialOption = suggestion.opcao;
@@ -123,9 +152,12 @@ export function renderPlannerResults(container, state) {
     container.append(evaluations);
   }
   renderWarnings(container, plan.avisos);
+  renderResponseTimings(container, plan.observability);
 }
 
-export function mountFinancialPlanner(root, { endpoint, getDefaults = () => ({}), request } = {}) {
+export function mountFinancialPlanner(root, {
+  endpoint, catalog = {}, getDefaults = () => ({}), getOccupiedPeriods = () => [], request,
+} = {}) {
   const form = root.querySelector('form'), results = root.querySelector('[data-financial-results]');
   const status = root.querySelector('[data-financial-status]'), error = root.querySelector('[data-financial-error]');
   const cancel = root.querySelector('[data-financial-cancel]'), retry = root.querySelector('[data-financial-retry]');
@@ -152,8 +184,10 @@ export function mountFinancialPlanner(root, { endpoint, getDefaults = () => ({})
     try {
       const fields = new FormData(form);
       const body = {
+        ...catalog,
         mensagem: String(fields.get('mensagem')).trim(), origem: String(fields.get('origem')).trim(),
         data: fields.get('data'), participantes: Number(fields.get('participantes')),
+        periodos_ocupados: getOccupiedPeriods(fields.get('data')),
         orcamento_centavos: centavosFromInput(fields.get('orcamento')), meio_transporte: fields.get('meio_transporte'),
         criancas: fields.has('criancas') ? true : null, alimentacao_prevista: fields.has('alimentacao_prevista'),
         gastos_adicionais: [...form.querySelectorAll('[data-financial-cost-row]')].map(row => {

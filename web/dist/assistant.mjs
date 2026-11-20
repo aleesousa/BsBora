@@ -1,7 +1,8 @@
 // Contrato do chat local. Não envia nome, favoritos ou catálogo fornecido pelo navegador.
 import { dateKey, summarize, money, formatDate } from './model.mjs';
-import { normalizeObservability } from './observability.mjs';
+import { normalizeObservability } from './observability.mjs?v=20261120-chat-agents';
 import { validPlaceReference, placePrice } from './place-references.mjs';
+import { catalogSelection } from './config.mjs';
 
 export function resolveAssistantEndpoint(endpoint, location = globalThis.location) {
   // O servidor estático local não possui rotas de API. Usa o FastAPI já iniciado.
@@ -16,9 +17,9 @@ export function buildChatRequest(message, history, state, trips, month, config, 
   return {
     message,
     history: history.slice(-12),
-    catalog_source: config.catalogSource,
-    catalog_table: config.catalogTable ?? 'passeios',
-    ...(config.catalogTables ? { catalog_tables: config.catalogTables } : {}),
+    agent_planning: true,
+    transport: state.profile.transport === 'aplicativo' ? 'uber' : state.profile.transport,
+    ...catalogSelection(config),
     context: {
       month,
       participants: state.profile.participants,
@@ -37,7 +38,7 @@ export async function requestAssistant(endpoint, body, fetcher = fetch) {
   try {
     response = await fetcher(resolveAssistantEndpoint(endpoint), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body), signal: AbortSignal.timeout(135000),
+      body: JSON.stringify(body), signal: AbortSignal.timeout(body.agent_planning ? 300000 : 135000),
     });
   } catch {
     throw new Error('O assistente local não respondeu. Confira se a API e o Ollama estão em execução e envie a mensagem novamente.');
@@ -61,6 +62,7 @@ export async function requestAssistant(endpoint, body, fetcher = fetch) {
       }))) throw new Error('O assistente retornou datas inválidas. Tente novamente.');
   if (result.catalog_source !== body.catalog_source || typeof result.message !== 'string'
       || (result.schedule_requested !== undefined && typeof result.schedule_requested !== 'boolean')
+      || (result.planner_itinerary !== undefined && typeof result.planner_itinerary !== 'boolean')
       || (result.place_references !== undefined && (!Array.isArray(result.place_references)
         || result.place_references.length > 3 || !result.place_references.every(validPlaceReference)))
       || (result.required_context_month !== undefined && result.required_context_month !== null

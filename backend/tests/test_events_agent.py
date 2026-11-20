@@ -575,7 +575,8 @@ async def test_events_agent_acessibilidade_rejeita_negacoes():
     def handler(request: httpx.Request):
         url = str(request.url)
         if "passeios" in url:
-            return httpx.Response(200, json=itens_passeio)
+            offset = int(request.url.params.get("offset", 0))
+            return httpx.Response(200, json=itens_passeio[offset:])
         return httpx.Response(200, json={})
 
     transport = httpx.MockTransport(handler)
@@ -659,3 +660,220 @@ async def test_events_agent_filtra_evento_por_data_no_periodo():
     assert response.status == "ok"
     assert any("Mostra de Cinema Italiano" in c.nome for c in response.candidatos)
 
+
+# -----------------------------------------------------------------------------
+# Testes da Evolução dos Agentes (Semana 4 - Critérios de Eventos)
+# -----------------------------------------------------------------------------
+
+@pytest.mark.anyio
+async def test_events_llm_seleciona_passeio_cultural_com_evidencias():
+    from backend.agents.planner.eventos_llm import EventosLLM
+    from backend.agents.planner.llm import OllamaLLM
+    from backend.agents.planner.schemas import PlanRequest
+    import json
+
+    candidato_ccbb = EventCandidate(
+        codigo="PAS-CCBB",
+        nome="Centro Cultural Banco do Brasil",
+        descricao="Exposições de artes visuais e cinema.",
+        categoria="cultura",
+        regiao_administrativa="Plano Piloto",
+        ambiente="coberto",
+        preco_minimo_centavos=0,
+        preco_maximo_centavos=0,
+        fonte_url="https://ccbb.com.br",
+        verificado_em=date(2026, 11, 1),
+    )
+
+    def handle(request: httpx.Request):
+        assert request.url.path == "/api/chat"
+        corpo = json.loads(request.content)
+        assert "Agente de Eventos" in corpo["messages"][0]["content"]
+        return httpx.Response(200, json={
+            "message": {
+                "content": json.dumps({"selecao": [{"codigo": "PAS-CCBB", "campo_evidencia": "categoria"}]})
+            }
+        })
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+        llm = OllamaLLM(client, DEMO_SETTINGS)
+        agente_llm = EventosLLM(llm, "eventos:teste")
+        pedido = PlanRequest(mensagem="Quero um passeio cultural", origem="Plano Piloto", data=DAY, orcamento_centavos=5000)
+        analise = await agente_llm.selecionar(pedido, [candidato_ccbb], clima=None, tentativa=0, limite=3, revisao=None)
+
+    assert analise.tentativa == 0
+    assert len(analise.selecao) == 1
+    sel = analise.selecao[0]
+    assert sel.codigo == "PAS-CCBB"
+    assert sel.campo_evidencia == "categoria"
+    assert sel.evidencia == "cultura"
+    assert sel.fonte_url == "https://ccbb.com.br"
+
+
+@pytest.mark.anyio
+async def test_events_llm_seleciona_cinema_com_horario_e_sala():
+    from backend.agents.planner.eventos_llm import EventosLLM
+    from backend.agents.planner.llm import OllamaLLM
+    from backend.agents.planner.schemas import PlanRequest
+    from datetime import time
+    import json
+
+    sessao_cinema = EventCandidate(
+        codigo="CINE-PIER-01",
+        nome="Os Farofeiros 3",
+        descricao="Sessão de comédia no Pier 21.",
+        categoria="entretenimento",
+        regiao_administrativa="Lago Sul",
+        tipo="cinema",
+        cinema_nome="Cinemark Pier 21",
+        sessao_data=DAY,
+        sessao_horario=time(17, 0),
+        preco_minimo_centavos=2050,
+        preco_maximo_centavos=4100,
+        ambiente="coberto",
+        fonte_url="https://ingresso.com/pier21",
+        verificado_em=date(2026, 11, 4),
+    )
+
+    def handle(request: httpx.Request):
+        assert request.url.path == "/api/chat"
+        return httpx.Response(200, json={
+            "message": {
+                "content": json.dumps({"selecao": [{"codigo": "CINE-PIER-01", "campo_evidencia": "sessao_horario"}]})
+            }
+        })
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+        llm = OllamaLLM(client, DEMO_SETTINGS)
+        agente_llm = EventosLLM(llm, "eventos:teste")
+        pedido = PlanRequest(mensagem="Quero ver filme no cinema", origem="Lago Sul", data=DAY, orcamento_centavos=5000)
+        analise = await agente_llm.selecionar(pedido, [sessao_cinema], clima=None, tentativa=0, limite=2, revisao=None)
+
+    assert len(analise.selecao) == 1
+    assert analise.selecao[0].codigo == "CINE-PIER-01"
+    assert analise.selecao[0].campo_evidencia == "sessao_horario"
+    assert analise.selecao[0].fonte_url == "https://ingresso.com/pier21"
+
+
+@pytest.mark.anyio
+async def test_events_llm_recusa_codigo_repetido_ou_fora_do_catalogo():
+    from backend.agents.planner.eventos_llm import EventosLLM
+    from backend.agents.planner.llm import LLMError, OllamaLLM
+    from backend.agents.planner.schemas import PlanRequest
+    import json
+
+    cand = EventCandidate(
+        codigo="PAS-01", nome="Museu", descricao="Exposição", categoria="cultura",
+        regiao_administrativa="Plano Piloto", ambiente="coberto", fonte_url="https://m.br",
+        verificado_em=date(2026, 11, 1),
+    )
+
+    def handle_repetido(request: httpx.Request):
+        return httpx.Response(200, json={
+            "message": {
+                "content": json.dumps({"selecao": [
+                    {"codigo": "PAS-01", "campo_evidencia": "categoria"},
+                    {"codigo": "PAS-01", "campo_evidencia": "categoria"},
+                ]})
+            }
+        })
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle_repetido)) as client:
+        agente = EventosLLM(OllamaLLM(client, DEMO_SETTINGS), "teste")
+        with pytest.raises(LLMError, match="código repetido ou seleção sem evidência"):
+            await agente.selecionar(PlanRequest(mensagem="teste", origem="DF", data=DAY, orcamento_centavos=5000), [cand], None, 0, 5, None)
+
+    def handle_inexistente(request: httpx.Request):
+        return httpx.Response(200, json={
+            "message": {
+                "content": json.dumps({"selecao": [{"codigo": "CODIGO-INVENTADO", "campo_evidencia": "categoria"}]})
+            }
+        })
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle_inexistente)) as client:
+        agente = EventosLLM(OllamaLLM(client, DEMO_SETTINGS), "teste")
+        with pytest.raises(LLMError, match="código repetido ou seleção sem evidência"):
+            await agente.selecionar(PlanRequest(mensagem="teste", origem="DF", data=DAY, orcamento_centavos=5000), [cand], None, 0, 5, None)
+
+
+def test_selecao_deterministica_respeita_reduzir_entrada_e_transporte():
+    from backend.agents.planner.eventos_llm import selecao_deterministica
+    from backend.agents.planner.schemas import PlanRequest
+
+    c_caro_perto = EventCandidate(
+        codigo="CARO-TAG", nome="Teatro Caro", descricao="Show em Taguatinga",
+        categoria="cultura", regiao_administrativa="Taguatinga", preco_maximo_centavos=10000,
+        ambiente="coberto", fonte_url="https://t.br", verificado_em=date(2026, 11, 1),
+    )
+    c_gratis_longe = EventCandidate(
+        codigo="GRATIS-PLANO", nome="Museu Gratuito", descricao="Exposição no Plano Piloto",
+        categoria="cultura", regiao_administrativa="Plano Piloto", preco_maximo_centavos=0,
+        ambiente="coberto", fonte_url="https://m.br", verificado_em=date(2026, 11, 1),
+    )
+
+    pedido = PlanRequest(mensagem="passeio", origem="Taguatinga", data=DAY, orcamento_centavos=5000)
+
+    # 1. Com prioridade "reduzir_entrada": gratuito deve vir primeiro
+    sel_entrada = selecao_deterministica(
+        [c_caro_perto, c_gratis_longe], pedido, clima=None, limite=2,
+        revisao={"prioridade": "reduzir_entrada"},
+    )
+    assert sel_entrada[0].codigo == "GRATIS-PLANO"
+    assert sel_entrada[0].campo_evidencia == "preco_maximo_centavos"
+    assert sel_entrada[0].evidencia == 0
+
+    # 2. Com prioridade "reduzir_transporte": candidato de Taguatinga deve vir primeiro
+    sel_transp = selecao_deterministica(
+        [c_gratis_longe, c_caro_perto], pedido, clima=None, limite=2,
+        revisao={"prioridade": "reduzir_transporte"},
+    )
+    assert sel_transp[0].codigo == "CARO-TAG"
+    assert sel_transp[0].campo_evidencia == "regiao_administrativa"
+    assert sel_transp[0].evidencia == "Taguatinga"
+
+
+def test_selecao_deterministica_prioriza_coberto_com_chuva():
+    from backend.agents.contracts import WeatherForecast
+    from backend.agents.planner.eventos_llm import selecao_deterministica
+    from backend.agents.planner.schemas import PlanRequest
+
+    c_aberto = EventCandidate(
+        codigo="PARQUE-ABERTO", nome="Parque da Cidade", descricao="Parque amplo ao ar livre",
+        categoria="natureza", regiao_administrativa="Plano Piloto", ambiente="aberto",
+        fonte_url="https://parque.df.gov.br", verificado_em=date(2026, 11, 1),
+    )
+    c_coberto = EventCandidate(
+        codigo="CCBB-COBERTO", nome="CCBB Brasília", descricao="Centro cultural com galerias cobertas",
+        categoria="cultura", regiao_administrativa="Plano Piloto", ambiente="coberto",
+        fonte_url="https://ccbb.com.br", verificado_em=date(2026, 11, 1),
+    )
+
+    pedido = PlanRequest(mensagem="passeio", origem="Plano Piloto", data=DAY, orcamento_centavos=5000)
+    clima_chuva = WeatherForecast(
+        regiao="Plano Piloto", data=DAY, status="disponivel",
+        chove=True, probabilidade_chuva=85, precipitacao_mm=12.5,
+        recomendacao_ambiente="coberto",
+    )
+
+    # 1. Com chuva prevista, o coberto deve vir primeiro e ter evidência de ambiente
+    sel_chuva = selecao_deterministica(
+        [c_aberto, c_coberto], pedido, clima=clima_chuva, limite=2,
+    )
+    assert sel_chuva[0].codigo == "CCBB-COBERTO"
+    assert sel_chuva[0].campo_evidencia == "ambiente"
+    assert sel_chuva[0].evidencia == "coberto"
+
+    # 2. Sem chuva (clima bom), mantém ordem estável
+    clima_limpo = WeatherForecast(
+        regiao="Plano Piloto", data=DAY, status="disponivel",
+        chove=False, probabilidade_chuva=10, precipitacao_mm=0.0,
+        recomendacao_ambiente="aberto",
+    )
+    sel_limpo = selecao_deterministica(
+        [c_aberto, c_coberto], pedido, clima=clima_limpo, limite=2,
+    )
+    assert sel_limpo[0].codigo == "PARQUE-ABERTO"
+
+    cinema = c_coberto.model_copy(update={"tipo": "cinema", "ambiente": "misto"})
+    selecao, = selecao_deterministica([cinema], pedido, clima=clima_chuva, limite=1)
+    assert (selecao.campo_evidencia, selecao.evidencia) == ("tipo", "cinema")

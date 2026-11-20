@@ -1,0 +1,370 @@
+import json
+import logging
+from datetime import datetime, time, timedelta
+from uuid import UUID
+from zoneinfo import ZoneInfo
+
+from fastapi.testclient import TestClient
+import httpx
+import pytest
+
+from backend.agents.planner import mocks
+from backend.agents.planner import orchestrator
+from backend.agents.planner.config import PlannerSettings
+from backend.agents.planner.server import create_app
+from backend.config import Settings
+from backend.contracts import today_local
+from backend.main import create_app as create_site_app
+
+
+PEDIDO = {
+    "mensagem": "Quero um passeio cultural para duas pessoas, sem alimentação",
+    "origem": "Taguatinga", "data": "2026-11-20", "participantes": 2,
+    "orcamento_centavos": 5000, "meio_transporte": "carro", "categorias": ["cultura"],
+}
+
+
+def test_web_e_api_validam_as_mesmas_fontes_e_detalham_sessao_no_horario(monkeypatch):
+    monkeypatch.setenv("PLANNER_LLM_MODE", "fake")
+    monkeypatch.setenv("PLANNER_MOCK_AGENTS", "clima,transporte")
+    monkeypatch.delenv("PLANNER_AGENTS_MODE", raising=False)
+    dia = today_local() + timedelta(days=2)
+    settings = Settings(supabase_url="https://catalogo.supabase.co", supabase_publishable_key="sb_publishable_test",
+                        catalog_table="passeios", catalog_tables=("sessoes_cinema",), auto_index_enabled=False)
+    horario = time(16, 30)
+    cinema = {
+        "id": str(UUID(int=1)), "cinema_nome": "Cine Brasília", "filme": "Filme de Teste",
+        "duracao_min": 110, "data": dia.isoformat(), "horario": horario.isoformat(),
+        "preco_inteira": 15, "publicado": True, "coletado_em": "2026-11-18T10:00:00Z",
+    }
+    fontes = []
+
+    def catalogo(request):
+        assert request.url.path == "/rest/v1/sessoes_cinema"
+        fontes.append(request.url.path)
+        rows = [{**cinema, "id": str(UUID(int=2)), "horario": "11:00"}, cinema]
+        return httpx.Response(200, json=rows[int(request.url.params["offset"]):])
+
+    pedido = {**PEDIDO, "mensagem": "Quero cinema", "categorias": [], "data": dia.isoformat(),
+              "catalog_source": "supabase", "periodos_ocupados": ["manha"], "meio_transporte": "onibus",
+              "orcamento_centavos": 20000}
+    with TestClient(create_site_app(settings, httpx.MockTransport(catalogo))) as client:
+        rota = "/api/agents/planner"
+        divergente = client.post(f"{rota}/planejar", json={**pedido, "catalog_tables": ["passeios"]})
+        assert divergente.status_code == 409 and "Tabelas da API: sessoes_cinema" in divergente.json()["detail"]
+        assert fontes == []
+        resposta = client.post(f"{rota}/planejar", json={**pedido, "catalog_tables": ["sessoes_cinema"]})
+        assert resposta.status_code == 200, resposta.text
+        plano = resposta.json()
+        opcao, = plano["sugestoes"]
+        assert opcao["codigo"] == f"CIN-{cinema['id']}"
+        assert opcao["fonte_url"] == "https://www.ingresso.com/cinemas"
+        assert any(agente["agente"] == "eventos" and agente["fonte"] == "real" for agente in plano["agentes"])
+        detalhe = {"session_id": plano["session_id"], "opcao": 1}
+        resposta = client.post(f"{rota}/detalhar", json=detalhe)
+        assert resposta.status_code == 200, resposta.text
+        roteiro = resposta.json()
+        assert roteiro["llm"] == "deterministico"
+        assert [etapa["horario"] for etapa in roteiro["etapas"]] == ["15:50", "16:30", "18:20", "19:00"]
+        assert roteiro["etapas"][1]["atividade"].startswith("Início da sessão: Filme de Teste")
+
+        class Relogio(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime.combine(dia, time(16, 10), ZoneInfo("America/Sao_Paulo"))
+
+        monkeypatch.setattr(orchestrator, "datetime", Relogio)
+        atrasado = client.post(f"{rota}/detalhar", json=detalhe)
+        assert atrasado.status_code == 409 and "deslocamento" in atrasado.json()["detail"]
+
+
+def test_clima_e_restricoes_entram_antes_do_corte_do_catalogo(monkeypatch):
+    monkeypatch.setenv("PLANNER_AGENTS_MODE", "real")
+    monkeypatch.setenv("PLANNER_LLM_MODE", "fake")
+    monkeypatch.setenv("PLANNER_MOCK_AGENTS", "rag,clima,transporte")
+    dia = today_local() + timedelta(days=2)
+    settings = Settings(supabase_url="https://catalogo.supabase.co", supabase_publishable_key="sb_publishable_test",
+                        catalog_tables=("passeios_catalogo",), auto_index_enabled=False)
+    base = {"nome": "Passeio cultural", "descricao": "Exposição", "categoria": "cultura",
+            "regiao_administrativa": "Plano Piloto", "acessibilidade": "Rampa na entrada",
+            "preco_minimo": 0, "preco_maximo": 0, "publicado": True,
+            "fonte_url": "https://example.org/catalogo", "verificado_em": "2026-11-18"}
+    linhas = [{**base, "codigo": f"01-{i:02}", "ambiente": "ao_ar_livre"} for i in range(25)]
+    linhas += [
+        {**base, "codigo": "02-sem-rampa", "ambiente": "coberto", "acessibilidade": "Sem rampa"},
+        {**base, "codigo": "03-preco-pendente", "ambiente": "coberto", "preco_maximo": None},
+        {**base, "codigo": "04-compativel", "ambiente": "coberto"},
+    ]
+
+    def catalogo(request):
+        assert request.url.path == "/rest/v1/passeios_catalogo"
+        return httpx.Response(200, json=linhas[int(request.url.params["offset"]):])
+
+    with TestClient(create_site_app(settings, httpx.MockTransport(catalogo))) as client:
+        resposta = client.post("/api/agents/planner/planejar", json={
+            **PEDIDO, "mensagem": "Quero um passeio cultural gratuito com rampa, saindo do Lago Sul",
+            "categorias": [], "data": dia.isoformat(), "orcamento_centavos": 10000,
+        })
+    assert resposta.status_code == 200, resposta.text
+    plano = resposta.json()
+    assert plano["sugestoes"][0]["codigo"] == "04-compativel"
+    assert not {"02-sem-rampa", "03-preco-pendente"} & {a["codigo"] for a in plano["avaliacoes_financeiras"]}
+
+
+def resposta_ollama(conteudo):
+    return httpx.Response(200, json={"message": {"content": json.dumps(conteudo)}})
+
+
+def test_chat_aciona_os_tres_agentes_e_preserva_os_tempos(monkeypatch, caplog):
+    monkeypatch.setenv("PLANNER_AGENTS_MODE", "mock")
+    monkeypatch.setenv("PLANNER_LLM_MODE", "ollama")
+    dia = today_local() + timedelta(days=2)
+    chamadas = []
+
+    def ollama(request):
+        corpo = json.loads(request.content)
+        prompt = corpo["messages"][0]["content"]
+        dados = json.loads(corpo["messages"][1]["content"])
+        if "Agente de Eventos" in prompt:
+            chamadas.append("eventos")
+            assert dados["pedido"]["data"] == dia.isoformat()
+            assert dados["pedido"]["orcamento_centavos"] == 10000
+            assert dados["pedido"]["meio_transporte"] == "carro"
+            return resposta_ollama({"selecao": [{"codigo": "mock-museu", "campo_evidencia": "categoria"}]})
+        if "Agente Financeiro" in prompt:
+            chamadas.append("financeiro")
+            return resposta_ollama({"codigo": "mock-museu", "prioridade": "priorizar_aprovada"})
+        assert "Agente Planejador" in prompt
+        if "candidatos" in dados:
+            chamadas.append("sugestoes")
+            return resposta_ollama({"sugestoes": [{"codigo": "mock-museu", "motivo": "Passeio cultural."}]})
+        chamadas.append("roteiro")
+        horarios = ["09:00", "09:40", "11:40", "12:20"]
+        etapas = [{**e, "horario": hora} for e, hora in zip(dados["roteiro_referencia"], horarios)]
+        return resposta_ollama({"etapas": etapas, "plano_b": "Coberto"})
+
+    app = create_site_app(Settings(catalog_source="demo"), httpx.MockTransport(ollama))
+    pedido = {"message": "Quero um roteiro cultural de até R$ 100", "catalog_source": "demo",
+              "agent_planning": True, "transport": "carro", "context": {
+                  "month": dia.strftime("%Y-%m"), "participants": 2, "available_centavos": 15000,
+                  "origin": "Taguatinga", "free_dates": [],
+              }}
+    with caplog.at_level(logging.INFO, logger="uvicorn.error"), TestClient(app) as client:
+        pergunta = client.post("/api/chat", json=pedido).json()
+        assert pergunta["message"] == "Para qual dia você quer o roteiro?"
+        resposta = client.post("/api/chat", json={**pedido, "message": dia.isoformat(), "history": [
+            {"role": "user", "content": pedido["message"]}, {"role": "assistant", "content": pergunta["message"]},
+        ]})
+        saudacao = client.post("/api/chat", json={**pedido, "message": "Oi"}).json()
+
+    assert resposta.status_code == 200, resposta.text
+    corpo = resposta.json()
+    assert chamadas == ["eventos", "financeiro", "sugestoes", "roteiro"]
+    assert "Museu Fictício de Arte" in corpo["message"] and "09:00 · Saída" in corpo["message"]
+    assert corpo["planner_itinerary"] and not corpo["schedule_requested"]
+    assert any("simuladas" in aviso for aviso in corpo["warnings"])
+    medidas = corpo["observability"]
+    assert medidas["model_called"] and medidas["model_elapsed_ms"] >= 0
+    for papel in ("planejador", "eventos", "financeiro"):
+        campo = f"{papel}_elapsed_ms"
+        assert 0 <= medidas[campo] <= medidas["total_elapsed_ms"]
+        assert saudacao["observability"][campo] is None
+    eventos = [json.loads(msg) for msg in caplog.messages if msg.startswith('{"event": "planner_ollama"')]
+    assert len(eventos) == 4 and all(e["request_id"] == medidas["request_id"] for e in eventos)
+
+
+def test_chat_avisa_quando_o_horario_do_passeio_nao_pode_ser_confirmado(monkeypatch):
+    monkeypatch.setenv("PLANNER_AGENTS_MODE", "mock")
+    monkeypatch.setenv("PLANNER_LLM_MODE", "fake")
+    dia = today_local() + timedelta(days=2)
+    pedido = {"message": "Quero um roteiro cultural à noite", "catalog_source": "demo",
+              "agent_planning": True, "context": {
+                  "month": dia.strftime("%Y-%m"), "participants": 2, "available_centavos": 15000,
+                  "origin": "Taguatinga", "free_dates": [dia.isoformat()],
+              }}
+
+    with TestClient(create_site_app(Settings(catalog_source="demo"))) as client:
+        resposta = client.post("/api/chat", json=pedido)
+
+    assert resposta.status_code == 200, resposta.text
+    corpo = resposta.json()
+    assert "Passeio avaliado" in corpo["message"] and "19:00" not in corpo["message"]
+    assert any("Não foi possível confirmar" in aviso for aviso in corpo["warnings"])
+    assert not corpo["planner_itinerary"]
+
+
+@pytest.mark.parametrize("distancia_museu, total_museu", [
+    pytest.param(10.0, 3300, id="com-alternativa"),
+    pytest.param(30.0, 5900, id="sem-alternativa"),
+])
+def test_tres_agentes_colaboram_no_planejamento_http(monkeypatch, caplog, distancia_museu, total_museu):
+    monkeypatch.setitem(mocks.DISTANCIAS_KM, "Taguatinga", 10.0)
+    monkeypatch.setitem(mocks.DISTANCIAS_KM, "Plano Piloto", distancia_museu)
+    teto = PEDIDO["orcamento_centavos"]
+    grupo = PEDIDO["participantes"]
+    alternativa_viavel = total_museu <= teto
+    status_museu = "aprovado" if alternativa_viavel else "revisao_necessaria"
+    prioridade_museu = "priorizar_aprovada" if alternativa_viavel else "reduzir_transporte"
+    chamadas = []
+
+    def ollama(request):
+        corpo = json.loads(request.content)
+        assert request.url.path == "/api/chat"
+        papel = corpo["messages"][0]["content"].split(" do BSBora")[0]
+        dados = json.loads(corpo["messages"][1]["content"])
+        chamadas.append(papel)
+        if papel == "Você é o Agente de Eventos":
+            assert corpo["model"] == "eventos:teste"
+            assert dados["pedido"]["orcamento_centavos"] == teto
+            assert dados["pedido"]["participantes"] == grupo
+            if dados["revisao_financeira"] is None:
+                assert dados["pedido"]["mensagem"] == PEDIDO["mensagem"]
+                return resposta_ollama({"selecao": [{"codigo": "mock-teatro", "campo_evidencia": "descricao"}]})
+            revisao = dados["revisao_financeira"]
+            assert revisao["codigo_reprovado"] == "mock-teatro"
+            assert revisao["prioridade"] == "reduzir_entrada"
+            assert revisao["restricoes"]["custo_maximo_total_centavos"] == teto
+            assert revisao["restricoes"]["reducao_minima_centavos"] == 2300
+            assert revisao["restricoes"]["participantes_a_manter"] == grupo
+            assert [c["codigo"] for c in dados["candidatos"]] == ["mock-museu"]
+            return resposta_ollama({"selecao": [{"codigo": "mock-museu", "campo_evidencia": "categoria"}]})
+        if papel == "Você é o Agente Financeiro":
+            assert corpo["model"] == "financeiro:teste"
+            assert dados["orcamento_centavos"] == teto
+            assert dados["participantes"] == grupo
+            avaliacoes = {a["codigo"]: a for a in dados["avaliacoes"]}
+            if chamadas.count(papel) == 1:
+                assert avaliacoes.keys() == {"mock-teatro"}
+                teatro = avaliacoes["mock-teatro"]
+                assert teatro["status"] == "revisao_necessaria"
+                assert teatro["total_centavos"] == 7300
+                assert teatro["reducao_minima_centavos"] == 2300
+                return resposta_ollama({"codigo": "mock-teatro", "prioridade": "reduzir_entrada"})
+
+            assert avaliacoes.keys() == ({"mock-museu"} if alternativa_viavel else {"mock-teatro", "mock-museu"})
+            museu = avaliacoes["mock-museu"]
+            assert museu["status"] == status_museu
+            assert museu["total_centavos"] == total_museu
+            assert museu["reducao_minima_centavos"] == max(0, total_museu - teto)
+            return resposta_ollama({"codigo": "mock-museu", "prioridade": prioridade_museu})
+
+        assert papel == "Você é o Agente Planejador"
+        assert alternativa_viavel
+        assert dados["prioridade_financeira"] == "mock-museu"
+        assert [c["codigo"] for c in dados["candidatos"]] == ["mock-museu"]
+        assert dados["evidencias_eventos"]["mock-museu"]["evidencia"] == "cultura"
+        return resposta_ollama({"sugestoes": [{"codigo": "mock-museu", "motivo": "Passeio cultural."}]})
+
+    settings = PlannerSettings(llm_mode="ollama", max_revision_rounds=1,
+                               events_model="eventos:teste", financial_model="financeiro:teste")
+    with caplog.at_level(logging.INFO, logger="uvicorn.error"), TestClient(
+        create_app(settings, transport=httpx.MockTransport(ollama))
+    ) as client:
+        resposta = client.post("/api/agents/planner/planejar", json=PEDIDO)
+
+    assert resposta.status_code == 200, resposta.text
+    plano = resposta.json()
+    chamadas_esperadas = ["Você é o Agente de Eventos", "Você é o Agente Financeiro"] * 2
+    if alternativa_viavel:
+        chamadas_esperadas.append("Você é o Agente Planejador")
+    assert chamadas == chamadas_esperadas
+    eventos = [json.loads(msg) for msg in caplog.messages if msg.startswith('{"event": "planner_')]
+    fase, = [e for e in eventos if e["event"] == "planner_fase"]
+    consultas = [e for e in eventos if e["event"] == "planner_ollama"]
+    papeis = ["eventos", "financeiro"] * 2 + (["planejador"] if alternativa_viavel else [])
+    assert [e["agente"] for e in consultas] == papeis
+    assert all(e["request_id"] == fase["request_id"] and e["situacao"] == "ok" for e in consultas)
+    assert all(0 <= e["duracao_ms"] <= fase["duracao_ms"] for e in consultas)
+    medidas = plano["observability"]
+    assert medidas["request_id"] == fase["request_id"]
+    for papel in ("eventos", "financeiro"):
+        assert medidas[f"{papel}_elapsed_ms"] == pytest.approx(sum(
+            e["duracao_ms"] for e in eventos if e.get("agente") == papel
+        ))
+    geracoes = [e["duracao_ms"] for e in eventos if e["event"] == "planner_geracao"]
+    assert medidas["planejador_elapsed_ms"] == (geracoes[0] if alternativa_viavel else None)
+    assert [a["tentativa"] for a in plano["analises_eventos"]] == [0, 1]
+    assert [o["prioridade"] for o in plano["orientacoes_financeiras"]] == ["reduzir_entrada", prioridade_museu]
+    assert plano["revisoes_realizadas"] == 1
+    avaliacoes = plano["avaliacoes_financeiras"]
+    assert [(a["codigo"], a["tentativa"], a["resultado"]["status"]) for a in avaliacoes] == [
+        ("mock-teatro", 0, "revisao_necessaria"),
+        ("mock-museu", 1, status_museu),
+    ]
+    for avaliacao in avaliacoes:
+        assert avaliacao["proposta"]["orcamento_disponivel_centavos"] == teto
+        assert avaliacao["proposta"]["participantes"] == grupo
+
+    if alternativa_viavel:
+        assert plano["llm"] == "ollama" and plano["modelo_planejador"]
+        assert [s["codigo"] for s in plano["sugestoes"]] == ["mock-museu"]
+    else:
+        assert plano["sugestoes"] == []
+
+
+def test_financeiro_llm_recebe_gastos_pendentes_identificados():
+    def ollama(request):
+        mensagens = json.loads(request.content)["messages"]
+        if "Agente de Eventos" in mensagens[0]["content"]:
+            return resposta_ollama({"selecao": [{"codigo": "mock-museu", "campo_evidencia": "categoria"}]})
+
+        assert "Agente Financeiro" in mensagens[0]["content"]
+        avaliacao, = json.loads(mensagens[1]["content"])["avaliacoes"]
+        assert avaliacao["codigo"] == "mock-museu"
+        assert avaliacao["status"] == "dados_insuficientes"
+        assert avaliacao["total_centavos"] is None
+        assert avaliacao["reducao_minima_centavos"] is None
+        assert avaliacao["dados_faltantes"] == [
+            {"caminho": "custos[3].valor_centavos", "descricao": "Almoço",
+             "categoria": "alimentacao", "campo": "valor_centavos"},
+            {"caminho": "custos[4].valor_centavos", "descricao": "Estacionamento",
+             "categoria": "outros", "campo": "valor_centavos"},
+            {"caminho": "custos[4].incidencia", "descricao": "Estacionamento",
+             "categoria": "outros", "campo": "incidencia"},
+        ]
+        assert avaliacao["prioridades_permitidas"] == ["completar_dados"]
+        return resposta_ollama({"codigo": avaliacao["codigo"], "prioridade": "completar_dados"})
+
+    pedido = {**PEDIDO, "mensagem": "Quero um passeio cultural com almoço e estacionamento"}
+    with TestClient(create_app(PlannerSettings(llm_mode="ollama"), transport=httpx.MockTransport(ollama))) as client:
+        resposta = client.post("/api/agents/planner/planejar", json=pedido)
+
+    assert resposta.status_code == 200, resposta.text
+    plano = resposta.json()
+    assert plano["revisoes_realizadas"] == 0
+    assert plano["sugestoes"] == []
+    orientacao, = plano["orientacoes_financeiras"]
+    assert (orientacao["codigo"], orientacao["prioridade"]) == ("mock-museu", "completar_dados")
+    avaliacao, = plano["avaliacoes_financeiras"]
+    assert avaliacao["resultado"]["dados_faltantes"] == [
+        "custos[3].valor_centavos", "custos[4].valor_centavos", "custos[4].incidencia",
+    ]
+
+
+@pytest.mark.parametrize("falha, situacao", [("http", "falhou"), ("conteudo", "ok"), ("timeout", "timeout")])
+def test_falha_llm_preserva_filtros_e_aprovacao_financeira(caplog, falha, situacao):
+    def ollama(request):
+        if falha == "http":
+            return httpx.Response(503)
+        if falha == "timeout":
+            raise httpx.ReadTimeout("Ollama demorou", request=request)
+        mensagem = json.loads(request.content)["messages"][0]["content"]
+        if "Agente de Eventos" in mensagem:
+            return resposta_ollama({"selecao": [{"codigo": "inventado", "campo_evidencia": "descricao"}]})
+        if "Agente Financeiro" in mensagem:
+            return resposta_ollama({"codigo": "mock-teatro", "prioridade": "priorizar_aprovada"})
+        return resposta_ollama({"sugestoes": [{"codigo": "mock-teatro", "motivo": "Cabe no orçamento."}]})
+
+    with caplog.at_level(logging.INFO, logger="uvicorn.error"), TestClient(
+        create_app(PlannerSettings(llm_mode="ollama"), transport=httpx.MockTransport(ollama))
+    ) as client:
+        resposta = client.post("/api/agents/planner/planejar", json=PEDIDO)
+
+    assert resposta.status_code == 200, resposta.text
+    plano = resposta.json()
+    assert not plano["analises_eventos"] and not plano["orientacoes_financeiras"]
+    assert [s["codigo"] for s in plano["sugestoes"]] == ["mock-museu"]
+    assert any("Eventos selecionou candidatos por regra fixa" in aviso for aviso in plano["avisos"])
+    assert any("Financeiro manteve os cálculos" in aviso for aviso in plano["avisos"])
+    consultas = [json.loads(msg) for msg in caplog.messages if msg.startswith('{"event": "planner_ollama"')]
+    assert consultas and all(e["situacao"] == situacao for e in consultas)

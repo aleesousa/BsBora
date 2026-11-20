@@ -30,19 +30,23 @@ class PlannerSettings:
     transport_concurrency: int = 1
     max_candidates: int = 6
     max_revision_rounds: int = 2
+    events_model: str | None = None
+    financial_model: str | None = None
 
     @classmethod
-    def from_env(cls) -> "PlannerSettings":
+    def from_env(cls, *, default_agents_mode: str = "mock") -> "PlannerSettings":
         load_dotenv(ROOT / "backend" / ".env")
         mocks = os.getenv("PLANNER_MOCK_AGENTS", "")
         settings = cls(
-            agents_mode=os.getenv("PLANNER_AGENTS_MODE", "mock").strip().lower(),
+            agents_mode=os.getenv("PLANNER_AGENTS_MODE", default_agents_mode).strip().lower(),
             mock_agents=frozenset(a.strip().lower() for a in mocks.split(",") if a.strip()),
             agent_timeout_seconds=float(os.getenv("PLANNER_AGENT_TIMEOUT_SECONDS", "10")),
             llm_mode=os.getenv("PLANNER_LLM_MODE", "auto").strip().lower(),
             transport_concurrency=int(os.getenv("PLANNER_TRANSPORT_CONCURRENCY", "1")),
             max_candidates=int(os.getenv("PLANNER_MAX_CANDIDATES", "6")),
             max_revision_rounds=int(os.getenv("PLANNER_MAX_REVISION_ROUNDS", "2")),
+            events_model=os.getenv("PLANNER_EVENTS_MODEL", "").strip() or None,
+            financial_model=os.getenv("PLANNER_FINANCIAL_MODEL", "").strip() or None,
         )
         settings.validate()
         return settings

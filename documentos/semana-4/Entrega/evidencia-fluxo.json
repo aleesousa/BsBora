@@ -6,7 +6,7 @@
     "Financeiro"
   ],
   "simulados": [
-    "Eventos/catálogo",
+    "catálogo de Eventos",
     "ranking RAG",
     "clima",
     "Nominatim/OSRM",
@@ -16,18 +16,25 @@
     "session_id": null,
     "mensagem": "Quero um passeio cultural ou na natureza, sem alimentação",
     "origem": "Taguatinga",
-    "data": "2026-11-19",
+    "data": "2026-11-21",
     "participantes": 2,
     "orcamento_centavos": 5000,
     "meio_transporte": "carro",
     "categorias": [],
     "criancas": null,
     "acessibilidade": null,
+    "regiao": null,
+    "ambiente": null,
+    "periodos_ocupados": [],
+    "catalog_source": null,
+    "catalog_table": "passeios",
+    "catalog_tables": null,
     "alimentacao_prevista": false,
     "gastos_adicionais": []
   },
+  "duracao_planejar_segundos": 0.1,
   "fase_1": {
-    "session_id": "f556fb28eafd435899f9b5fd143236d7",
+    "session_id": "4996de945e4c40b6b99443b6d24f6bac",
     "sugestoes": [
       {
         "opcao": 1,
@@ -56,7 +63,9 @@
         "custo_total_centavos": 3300,
         "status_financeiro": "aprovado",
         "fonte_url": "https://exemplo.invalid/bsbora-mock",
-        "versao_proposta": "baf3601a29a0d10a9f409388c5ec3426a19384d41ca5d775e6b8c635f2dd86a8",
+        "sessao_data": null,
+        "sessao_horario": null,
+        "versao_proposta": "491e9aa14cbbac143d288c2c71adef62b38578fe7e257eef3ab4819198036789",
         "custos": {
           "status": "aprovado",
           "custos_discriminados": [
@@ -132,7 +141,9 @@
         "custo_total_centavos": 1300,
         "status_financeiro": "aprovado",
         "fonte_url": "https://exemplo.invalid/bsbora-mock",
-        "versao_proposta": "14e64b53085f5f035f0740266e28e992e12db9c9bdfff3deec37d0474dcdb913",
+        "sessao_data": null,
+        "sessao_horario": null,
+        "versao_proposta": "db2d3fdadeb18f9b3d2f462e3234e434dccc25c7cb75dc441b0897afa09137ef",
         "custos": {
           "status": "aprovado",
           "custos_discriminados": [
@@ -180,87 +191,11 @@
             ]
           }
         }
-      },
-      {
-        "opcao": 3,
-        "codigo": "mock-feira",
-        "nome": "Feira Fictícia de Artesanato",
-        "motivo": "Sugestão do modo fake: combina com o pedido e cabe no orçamento.",
-        "regiao_administrativa": "Guará",
-        "ambiente": "aberto",
-        "preco_entrada_centavos": 0,
-        "transporte": {
-          "meio": "carro",
-          "distancia_km": 10.0,
-          "tempo_estimado_min": 20,
-          "custo_trecho_centavos": null,
-          "trechos": [
-            {
-              "sentido": "ida_e_volta",
-              "valor_centavos": 1300,
-              "incidencia": "grupo",
-              "tipo_valor": "estimado",
-              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
-              "observacao": null
-            }
-          ]
-        },
-        "custo_total_centavos": 1300,
-        "status_financeiro": "aprovado",
-        "fonte_url": "https://exemplo.invalid/bsbora-mock",
-        "versao_proposta": "e8907d0d2e26b95873fb105d9fda6b0efb6c9a2abc5b7c2a6488eff9b8f0b799",
-        "custos": {
-          "status": "aprovado",
-          "custos_discriminados": [
-            {
-              "descricao": "Entrada: Feira Fictícia de Artesanato",
-              "categoria": "entradas",
-              "valor_centavos": 0,
-              "incidencia": "por_pessoa",
-              "tipo_valor": "confirmado",
-              "fonte": "https://exemplo.invalid/bsbora-mock",
-              "observacao": "Preço único cadastrado.",
-              "quantidade": 2,
-              "subtotal_centavos": 0
-            },
-            {
-              "descricao": "Transporte (ida e volta)",
-              "categoria": "transporte",
-              "valor_centavos": 1300,
-              "incidencia": "grupo",
-              "tipo_valor": "estimado",
-              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
-              "observacao": null,
-              "quantidade": 1,
-              "subtotal_centavos": 1300
-            }
-          ],
-          "totais_por_categoria_centavos": {
-            "entradas": 0,
-            "transporte": 1300,
-            "alimentacao": 0,
-            "outros": 0
-          },
-          "total_conhecido_centavos": 1300,
-          "total_centavos": 1300,
-          "saldo_restante_centavos": 3700,
-          "excedente_orcamento_centavos": 0,
-          "dados_faltantes": [],
-          "restricoes_nova_proposta": {
-            "custo_maximo_total_centavos": 5000,
-            "reducao_minima_centavos": 0,
-            "participantes_a_manter": 2,
-            "orientacoes": [
-              "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
-              "Manter os 2 participantes informados."
-            ]
-          }
-        }
       }
     ],
     "clima": {
       "regiao": "Taguatinga",
-      "data": "2026-11-19",
+      "data": "2026-11-21",
       "status": "disponivel",
       "temperatura_maxima": 29.0,
       "temperatura_minima": 18.0,
@@ -281,13 +216,6 @@
         "detalhe": null
       },
       {
-        "agente": "eventos",
-        "situacao": "ok",
-        "fonte": "mock",
-        "duracao_ms": 0,
-        "detalhe": null
-      },
-      {
         "agente": "clima",
         "situacao": "ok",
         "fonte": "mock",
@@ -295,10 +223,17 @@
         "detalhe": null
       },
       {
+        "agente": "eventos",
+        "situacao": "ok",
+        "fonte": "mock",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
         "agente": "transporte",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 3,
+        "duracao_ms": 2,
         "detalhe": null
       },
       {
@@ -351,13 +286,6 @@
         "detalhe": null
       },
       {
-        "agente": "transporte",
-        "situacao": "ok",
-        "fonte": "real",
-        "duracao_ms": 0,
-        "detalhe": null
-      },
-      {
         "agente": "financeiro",
         "situacao": "ok",
         "fonte": "real",
@@ -365,9 +293,9 @@
         "detalhe": null
       },
       {
-        "agente": "financeiro",
+        "agente": "eventos",
         "situacao": "ok",
-        "fonte": "real",
+        "fonte": "mock",
         "duracao_ms": 0,
         "detalhe": null
       }
@@ -375,21 +303,24 @@
     "avisos": [
       "Previsão fictícia de chuva à tarde: prefira opções cobertas como plano B.",
       "Revisão financeira 1: manter 2 participantes e teto de 5000 centavos; buscar outra opção após a reprovação.",
+      "Revisão financeira 2: manter 2 participantes e teto de 5000 centavos; buscar outra opção após a reprovação.",
+      "A busca de revisão não encontrou novos candidatos.",
+      "Somente 2 opção(ões) receberam aprovação financeira.",
+      "Busca de alternativas encerrada no limite de 2 revisão(ões).",
       "mock-museu: o cálculo inclui estimativas identificadas nos itens de custo.",
       "mock-teatro: excede o orçamento em 2300 centavos.",
       "mock-teatro: o cálculo inclui estimativas identificadas nos itens de custo.",
       "mock-parque: o cálculo inclui estimativas identificadas nos itens de custo.",
       "mock-cachoeira: excede o orçamento em 1300 centavos.",
-      "mock-cachoeira: o cálculo inclui estimativas identificadas nos itens de custo.",
-      "mock-feira: o cálculo inclui estimativas identificadas nos itens de custo."
+      "mock-cachoeira: o cálculo inclui estimativas identificadas nos itens de custo."
     ],
     "llm": "fake",
-    "execution_id": "8f0f13df6e934992bd39ae2f8cf32465",
+    "execution_id": "6969df5a041641219a28b361081d0530",
     "avaliacoes_financeiras": [
       {
-        "execution_id": "8f0f13df6e934992bd39ae2f8cf32465",
+        "execution_id": "6969df5a041641219a28b361081d0530",
         "codigo": "mock-museu",
-        "versao_proposta": "baf3601a29a0d10a9f409388c5ec3426a19384d41ca5d775e6b8c635f2dd86a8",
+        "versao_proposta": "491e9aa14cbbac143d288c2c71adef62b38578fe7e257eef3ab4819198036789",
         "tentativa": 0,
         "proposta": {
           "participantes": 2,
@@ -464,9 +395,9 @@
         }
       },
       {
-        "execution_id": "8f0f13df6e934992bd39ae2f8cf32465",
+        "execution_id": "6969df5a041641219a28b361081d0530",
         "codigo": "mock-teatro",
-        "versao_proposta": "b21744d2932417bd8acb6889bd4b5793f44f21b76d138a5efecd1e4e45d0e0bf",
+        "versao_proposta": "b0f040c0ab52c93a40e6151b08c8b5f4230bcfd44304541b02fd052ea8b3cd5a",
         "tentativa": 0,
         "proposta": {
           "participantes": 2,
@@ -543,9 +474,9 @@
         }
       },
       {
-        "execution_id": "8f0f13df6e934992bd39ae2f8cf32465",
+        "execution_id": "6969df5a041641219a28b361081d0530",
         "codigo": "mock-parque",
-        "versao_proposta": "14e64b53085f5f035f0740266e28e992e12db9c9bdfff3deec37d0474dcdb913",
+        "versao_proposta": "db2d3fdadeb18f9b3d2f462e3234e434dccc25c7cb75dc441b0897afa09137ef",
         "tentativa": 0,
         "proposta": {
           "participantes": 2,
@@ -620,9 +551,9 @@
         }
       },
       {
-        "execution_id": "8f0f13df6e934992bd39ae2f8cf32465",
+        "execution_id": "6969df5a041641219a28b361081d0530",
         "codigo": "mock-cachoeira",
-        "versao_proposta": "ecb1e49dacb008921b9874da414e2c03c895270646e736bc9cbafc498c6ba549",
+        "versao_proposta": "5ae80074fc16465d4279e9a86348fc22408da14b65e17add121245de8a66178f",
         "tentativa": 1,
         "proposta": {
           "participantes": 2,
@@ -697,89 +628,16 @@
             ]
           }
         }
-      },
-      {
-        "execution_id": "8f0f13df6e934992bd39ae2f8cf32465",
-        "codigo": "mock-feira",
-        "versao_proposta": "e8907d0d2e26b95873fb105d9fda6b0efb6c9a2abc5b7c2a6488eff9b8f0b799",
-        "tentativa": 1,
-        "proposta": {
-          "participantes": 2,
-          "orcamento_disponivel_centavos": 5000,
-          "custos": [
-            {
-              "descricao": "Entrada: Feira Fictícia de Artesanato",
-              "categoria": "entradas",
-              "valor_centavos": 0,
-              "incidencia": "por_pessoa",
-              "tipo_valor": "confirmado",
-              "fonte": "https://exemplo.invalid/bsbora-mock",
-              "observacao": "Preço único cadastrado."
-            },
-            {
-              "descricao": "Transporte (ida e volta)",
-              "categoria": "transporte",
-              "valor_centavos": 1300,
-              "incidencia": "grupo",
-              "tipo_valor": "estimado",
-              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
-              "observacao": null
-            }
-          ]
-        },
-        "resultado": {
-          "status": "aprovado",
-          "custos_discriminados": [
-            {
-              "descricao": "Entrada: Feira Fictícia de Artesanato",
-              "categoria": "entradas",
-              "valor_centavos": 0,
-              "incidencia": "por_pessoa",
-              "tipo_valor": "confirmado",
-              "fonte": "https://exemplo.invalid/bsbora-mock",
-              "observacao": "Preço único cadastrado.",
-              "quantidade": 2,
-              "subtotal_centavos": 0
-            },
-            {
-              "descricao": "Transporte (ida e volta)",
-              "categoria": "transporte",
-              "valor_centavos": 1300,
-              "incidencia": "grupo",
-              "tipo_valor": "estimado",
-              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
-              "observacao": null,
-              "quantidade": 1,
-              "subtotal_centavos": 1300
-            }
-          ],
-          "totais_por_categoria_centavos": {
-            "entradas": 0,
-            "transporte": 1300,
-            "alimentacao": 0,
-            "outros": 0
-          },
-          "total_conhecido_centavos": 1300,
-          "total_centavos": 1300,
-          "saldo_restante_centavos": 3700,
-          "excedente_orcamento_centavos": 0,
-          "dados_faltantes": [],
-          "restricoes_nova_proposta": {
-            "custo_maximo_total_centavos": 5000,
-            "reducao_minima_centavos": 0,
-            "participantes_a_manter": 2,
-            "orientacoes": [
-              "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
-              "Manter os 2 participantes informados."
-            ]
-          }
-        }
       }
     ],
-    "revisoes_realizadas": 1
+    "revisoes_realizadas": 2,
+    "analises_eventos": [],
+    "orientacoes_financeiras": [],
+    "modelo_planejador": null,
+    "observability": null
   },
   "fase_2": {
-    "session_id": "f556fb28eafd435899f9b5fd143236d7",
+    "session_id": "4996de945e4c40b6b99443b6d24f6bac",
     "opcao": 1,
     "passeio": {
       "opcao": 1,
@@ -808,7 +666,9 @@
       "custo_total_centavos": 3300,
       "status_financeiro": "aprovado",
       "fonte_url": "https://exemplo.invalid/bsbora-mock",
-      "versao_proposta": "baf3601a29a0d10a9f409388c5ec3426a19384d41ca5d775e6b8c635f2dd86a8",
+      "sessao_data": null,
+      "sessao_horario": null,
+      "versao_proposta": "491e9aa14cbbac143d288c2c71adef62b38578fe7e257eef3ab4819198036789",
       "custos": {
         "status": "aprovado",
         "custos_discriminados": [
@@ -857,23 +717,28 @@
         }
       }
     },
-    "data": "2026-11-19",
+    "data": "2026-11-21",
     "participantes": 2,
     "etapas": [
       {
-        "horario": "08:30",
-        "atividade": "Saída do ponto de partida",
-        "observacao": "Leve água e protetor solar."
+        "horario": "08:40",
+        "atividade": "Saída de carro",
+        "observacao": "Deslocamento estimado em 20 min."
       },
       {
-        "horario": "09:30",
-        "atividade": "Chegada e início do passeio",
+        "horario": "09:00",
+        "atividade": "Chegada em Museu Fictício de Arte",
+        "observacao": "09:00-18:00"
+      },
+      {
+        "horario": "11:00",
+        "atividade": "Fim estimado da visita e saída para o retorno",
         "observacao": null
       },
       {
-        "horario": "16:00",
-        "atividade": "Retorno para casa",
-        "observacao": null
+        "horario": "11:20",
+        "atividade": "Chegada estimada à origem",
+        "observacao": "Deslocamento de volta estimado com o mesmo tempo da ida."
       }
     ],
     "custos": {
@@ -926,7 +791,7 @@
     "plano_b_chuva": {
       "codigo": "mock-museu",
       "nome": "Museu Fictício de Arte",
-      "descricao": "O passeio escolhido já é coberto; a chuva não deve atrapalhar a visita.",
+      "descricao": "O passeio escolhido já é coberto: Museu Fictício de Arte (Plano Piloto).",
       "transporte": {
         "meio": "carro",
         "distancia_km": 10.0,
@@ -990,11 +855,11 @@
           ]
         }
       },
-      "versao_proposta": "baf3601a29a0d10a9f409388c5ec3426a19384d41ca5d775e6b8c635f2dd86a8"
+      "versao_proposta": "491e9aa14cbbac143d288c2c71adef62b38578fe7e257eef3ab4819198036789"
     },
     "clima": {
       "regiao": "Taguatinga",
-      "data": "2026-11-19",
+      "data": "2026-11-21",
       "status": "disponivel",
       "temperatura_maxima": 29.0,
       "temperatura_minima": 18.0,
@@ -1009,21 +874,24 @@
     "avisos": [
       "Previsão fictícia de chuva à tarde: prefira opções cobertas como plano B.",
       "Revisão financeira 1: manter 2 participantes e teto de 5000 centavos; buscar outra opção após a reprovação.",
+      "Revisão financeira 2: manter 2 participantes e teto de 5000 centavos; buscar outra opção após a reprovação.",
+      "A busca de revisão não encontrou novos candidatos.",
+      "Somente 2 opção(ões) receberam aprovação financeira.",
+      "Busca de alternativas encerrada no limite de 2 revisão(ões).",
       "mock-museu: o cálculo inclui estimativas identificadas nos itens de custo.",
       "mock-teatro: excede o orçamento em 2300 centavos.",
       "mock-teatro: o cálculo inclui estimativas identificadas nos itens de custo.",
       "mock-parque: o cálculo inclui estimativas identificadas nos itens de custo.",
       "mock-cachoeira: excede o orçamento em 1300 centavos.",
-      "mock-cachoeira: o cálculo inclui estimativas identificadas nos itens de custo.",
-      "mock-feira: o cálculo inclui estimativas identificadas nos itens de custo."
+      "mock-cachoeira: o cálculo inclui estimativas identificadas nos itens de custo."
     ],
     "llm": "fake",
-    "execution_id": "12911dbbd8c647b9aef9d98ddbb0c9e6",
+    "execution_id": "0c63f7885a3e402cb38160aac8b50fe3",
     "avaliacoes_financeiras": [
       {
-        "execution_id": "12911dbbd8c647b9aef9d98ddbb0c9e6",
+        "execution_id": "0c63f7885a3e402cb38160aac8b50fe3",
         "codigo": "mock-museu",
-        "versao_proposta": "baf3601a29a0d10a9f409388c5ec3426a19384d41ca5d775e6b8c635f2dd86a8",
+        "versao_proposta": "491e9aa14cbbac143d288c2c71adef62b38578fe7e257eef3ab4819198036789",
         "tentativa": 0,
         "proposta": {
           "participantes": 2,
@@ -1098,9 +966,9 @@
         }
       },
       {
-        "execution_id": "12911dbbd8c647b9aef9d98ddbb0c9e6",
+        "execution_id": "0c63f7885a3e402cb38160aac8b50fe3",
         "codigo": "mock-teatro",
-        "versao_proposta": "b21744d2932417bd8acb6889bd4b5793f44f21b76d138a5efecd1e4e45d0e0bf",
+        "versao_proposta": "b0f040c0ab52c93a40e6151b08c8b5f4230bcfd44304541b02fd052ea8b3cd5a",
         "tentativa": 0,
         "proposta": {
           "participantes": 2,
@@ -1176,6 +1044,7 @@
           }
         }
       }
-    ]
+    ],
+    "observability": null
   }
 }

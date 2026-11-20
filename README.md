@@ -14,7 +14,7 @@ O BSBora é um **site** que ajuda moradores do Distrito Federal a planejar os pa
 
 Projeto da **Residência em Inteligência Artificial — Challenge 2**, alinhado à Big Idea **Qualidade de Vida**.
 
-> **Status:** protótipo web interativo implementado em [web/](web/README.md), com filtros, preferências, favoritos, agenda, orçamento mensal e temas claro e escuro. O [catálogo Supabase](supabase/README.md) usa tabelas separadas por fonte; a configuração atual combina `passeios`, incluindo opções ao ar livre, com as sessões publicadas em `sessoes_cinema`, que têm datas e horários fixos. As tabelas de passeios continuam compatíveis com os vetores de 768 dimensões gerados localmente pelo `embeddinggemma:300m`. A [API de conversa local](backend/README.md), em Python/FastAPI, recupera sessões por texto e filtros ou passeios por similaridade de cosseno, integra Ollama com `qwen3:8b` configurável e retorna roteiros validados contra o catálogo. A avaliação sistemática da recuperação e a calibração do limiar continuam pendentes. O modo de demonstração mantém exemplos fictícios. Os agentes Planejador, Eventos, Transporte e Financeiro estão implementados e integrados à área **Planejar com custos**; o chat geral mantém fluxo próprio. A [entrega da Semana 4](documentos/semana-4/Entrega/README.md) inclui diagrama, responsabilidades e execução controlada com simulações identificadas. Login e sincronização por usuário continuam pendentes. O restante deste planejamento continua como **proposta**, sujeito à revisão da equipe e dos mentores, com base em pesquisa documental e fontes confiáveis. O nome e o slogan também são provisórios.
+> **Status:** protótipo web interativo implementado em [web/](web/README.md), com filtros, preferências, favoritos, agenda, orçamento mensal e temas claro e escuro. O [catálogo Supabase](supabase/README.md) usa tabelas separadas por fonte; a configuração atual combina `passeios`, incluindo opções ao ar livre, com as sessões publicadas em `sessoes_cinema`, que têm datas e horários fixos. As tabelas de passeios continuam compatíveis com os vetores de 768 dimensões gerados localmente pelo `embeddinggemma:300m`. A [API de conversa local](backend/README.md), em Python/FastAPI, recupera sessões por texto e filtros ou passeios por similaridade de cosseno, integra Ollama com `qwen3:8b` configurável e retorna roteiros validados contra o catálogo. A avaliação sistemática da recuperação e a calibração do limiar continuam pendentes. O modo de demonstração mantém exemplos fictícios. Os agentes Planejador, Eventos, Transporte e Financeiro estão implementados e integrados à área **Planejar com custos** e aos pedidos de roteiro no chat. A [entrega da Semana 4](documentos/semana-4/Entrega/README.md) inclui diagrama, responsabilidades e execução controlada com simulações identificadas. Login e sincronização por usuário continuam pendentes. O restante deste planejamento continua como **proposta**, sujeito à revisão da equipe e dos mentores, com base em pesquisa documental e fontes confiáveis. O nome e o slogan também são provisórios.
 
 **Foco:** o projeto será um **sistema web** (abre no navegador do computador ou do celular). O aplicativo mobile fica apenas como **plano de backup / evolução futura**.
 
@@ -155,25 +155,22 @@ No fluxo técnico proposto, a interface web consulta a API, o motor de IA recupe
 
 ### Papéis dos agentes (Semanas 4 e 5)
 
-A [entrega da Semana 4](documentos/semana-4/Entrega/README.md), organizada em
-19/11/2026, documenta quatro papéis implementados:
+A [entrega da Semana 4](documentos/semana-4/Entrega/README.md) documenta três
+agentes LLM e o cálculo de Transporte:
 
-- **Orquestrador:** distribui tarefas, solicita revisões, seleciona aprovados e consolida o roteiro.
-- **Eventos:** recupera candidatos do catálogo e sessões de cinema com filtros, preços e fontes.
+- **Planejador (LLM):** coordena as revisões, apresenta opções aprovadas e consolida o roteiro.
+- **Eventos (LLM):** seleciona candidatos a partir do catálogo e das evidências disponíveis.
 - **Transporte:** estima tempo e custo de deslocamento por regras determinísticas, Nominatim e OSRM.
-- **Financeiro:** calcula em centavos, valida o teto e informa aprovação, necessidade de revisão ou dados insuficientes.
+- **Financeiro (LLM e cálculo em código):** o cálculo valida o teto em centavos e a LLM orienta as revisões.
 
-No Planejador, **clima e ranking RAG são ferramentas consultadas em paralelo com
-Eventos**. Depois vêm Transporte e Financeiro por candidato. Uma reprovação pode
-gerar novas buscas e avaliações, preservando teto e participantes. Ao detalhar a
-opção escolhida, os custos são reavaliados. A LLM apoia seleção e explicação;
-validações por código controlam a aprovação.
+O Planejador consulta clima e ranking RAG em paralelo e usa os resultados na
+seleção de Eventos. Depois vêm Transporte e Financeiro por candidato. Uma
+reprovação devolve uma orientação a Eventos e preserva teto e participantes.
+O detalhamento recalcula os custos antes de montar o roteiro.
 
 O pacote inclui [diagrama importável no Figma](documentos/semana-4/Entrega/arquitetura.svg),
-[logs de execução controlada](documentos/semana-4/Entrega/evidencia-fluxo.json) e
-instruções de reprodução. **142 testes selecionados passaram** em 19/11/2026.
-A demonstração usa Planejador, Transporte e Financeiro reais com serviços e dados
-simulados identificados; não comprova todas as integrações externas ao vivo.
+[logs da execução de 19/11](documentos/semana-4/Entrega/evidencia-fluxo.json) e
+instruções para reproduzir a demonstração atual com Ollama local e dados controlados.
 A publicação do diagrama no Figma e o envio ao Teams ainda estão pendentes.
 
 Somas, limites financeiros e validações de datas devem ser implementados com **regras determinísticas e testes**. A IA apoia a recuperação, a interpretação e a explicação das opções.

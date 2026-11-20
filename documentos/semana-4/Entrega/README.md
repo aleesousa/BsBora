@@ -1,96 +1,148 @@
 # Entrega — Primeiro sistema multiagentes
 
-Avaliação local em **19/11/2026**. O BSBora implementa quatro papéis: Planejador,
-Eventos, Transporte e Financeiro. A colaboração ocorre entre módulos Python no
-mesmo processo, com contratos Pydantic e endpoints FastAPI. RAG e clima são
-ferramentas auxiliares; Transporte e Financeiro usam regras determinísticas.
-Há uma LLM compartilhada para seleção e explicação, sem uma LLM por especialista.
+O BSBora implementa três agentes especializados que usam LLM no fluxo **Planejar
+com custos**. Planejador, Eventos e Financeiro têm instruções, contextos e
+contratos JSON próprios e podem usar o mesmo modelo do Ollama. Transporte estima
+os deslocamentos. O cálculo em centavos determina a aprovação financeira.
 
 ## Atendimento ao enunciado
 
 | Requisito | Evidência e situação |
 | --- | --- |
-| Pelo menos dois especialistas implementados | Eventos em `backend/agents/events.py`, Transporte em `backend/agents/transport.py` e Financeiro em `backend/agents/financial.py`; coordenação em `backend/agents/planner/orchestrator.py`. |
-| Responsabilidades e colaboração | Tabela e fluxo abaixo; [contratos técnicos](../../../backend/agents/planner/CONTRATOS.md). |
-| Diagrama da arquitetura | [Fonte Mermaid](arquitetura.mmd) e [SVG importável no Figma](arquitetura.svg). Falta anexar o link compartilhável do arquivo Figma ao publicar. |
-| Execução completa | [Script reproduzível](demonstrar.py) e [entrada e saídas das duas fases](evidencia-fluxo.json). Demonstração controlada, com serviços simulados explicitamente identificados. |
-| Verificação | **142 testes passaram**, com um aviso de depreciação, no comando registrado abaixo. Não é validação dos serviços externos ao vivo. |
-
-**Parecer:** a implementação oferece base para esta entrega. O pacote documenta e
-demonstra a colaboração em ambiente controlado. Antes de enviar, concluir o link
-do Figma e, para comprovar Eventos/RAG e Ollama ao vivo, anexar uma execução real
-com os modos e fontes identificados. Não apresentar a evidência controlada como
-validação de catálogo, clima, mapas ou LLM reais.
+| Três agentes especializados com LLM | Eventos em `eventos_llm.py`, Financeiro em `financeiro_llm.py` e Planejador em `llm.py` e `orchestrator.py`, em `backend/agents/planner/`. |
+| Responsabilidades e colaboração | Tabela e fluxo abaixo. [Contratos técnicos](../../../backend/agents/planner/CONTRATOS.md) |
+| Diagrama da arquitetura | [Fonte Mermaid](arquitetura.mmd) e [SVG importável no Figma](arquitetura.svg). |
+| Execução completa | [Validação com catálogo real](#validação-com-catálogo-real) e [respostas completas em JSON](evidencia-catalogo-real.json). A demonstração controlada também pode ser reproduzida com [demonstrar.py](demonstrar.py) e `--ollama`. |
+| Verificação | Teste de integração da rota confirma a colaboração e verifica o fallback em caso de indisponibilidade ou resposta inválida. |
 
 ## Responsabilidades
 
 | Agente | Recebe | Entrega / colaboração |
 | --- | --- | --- |
-| Planejador | Pedido, origem, data, participantes e teto | Distribui tarefas, combina os resultados, solicita revisões e produz sugestões e roteiro somente após aprovação financeira. |
-| Eventos | Filtros, data, teto e exclusões | Recupera candidatos do catálogo e cinema com preços e fontes. Pode usar RAG e clima; neste fluxo o ranking RAG e o clima são consultados separadamente pelo Planejador. |
-| Transporte | Origem, região de destino, data, meio e grupo | Estima distância, tempo e custos; converte localização com Nominatim e consulta rotas no OSRM. |
-| Financeiro | Proposta com entradas, transporte, gastos adicionais, grupo e teto | Soma centavos inteiros e retorna `aprovado`, `revisao_necessaria` ou `dados_insuficientes`, com saldo e restrições para nova proposta. |
+| Planejador (LLM) | Pedido, evidências de Eventos e avaliações financeiras | Coordena as revisões, explica as sugestões aprovadas e monta o roteiro. |
+| Eventos (LLM) | Catálogo filtrado, pedido, clima e orientação para revisão | Escolhe e ordena códigos existentes, indicando a evidência que embasa cada seleção. |
+| Transporte | Origem, região de destino, data, meio e grupo | Estima distância, tempo e custos com Nominatim, OSRM e regras de tarifa. |
+| Financeiro (LLM e cálculo em código) | Propostas calculadas com entradas, transporte, gastos adicionais, grupo e teto | O cálculo determina o status e os limites. A LLM indica a prioridade de revisão ou a opção aprovada que merece destaque. |
 
 ## Fluxo de colaboração implementado
 
 1. O frontend **Planejar com custos** chama `POST /api/agents/planner/planejar`.
-2. O Planejador consulta Eventos, ranking RAG e clima em paralelo. Não se trata de
-   um fluxo inteiramente sequencial. No adaptador de Eventos, `checar_clima=False`
-   evita repetir a consulta climática.
+2. O Planejador consulta ranking RAG e clima em paralelo. A LLM de Eventos
+   seleciona candidatos entre os códigos do catálogo filtrado.
 3. Para cada candidato, chama Transporte e depois Financeiro. Os cálculos dependem
    dos dados recebidos na etapa anterior; chamadas independentes são agrupadas.
-4. Se houver reprovação e menos de três aprovados, pede alternativas a Eventos,
-   exclui candidatos avaliados e recalcula transporte e finanças. São até duas
-   rodadas extras, preservando participantes e orçamento.
-5. A LLM escolhe e explica até três aprovados. Validações por código impedem a
-   inclusão de opções reprovadas ou códigos inventados. Há fallback determinístico.
+4. Se houver reprovação e menos de três aprovados, a orientação da LLM financeira
+   volta a Eventos. O Planejador exclui candidatos avaliados e recalcula transporte
+   e finanças por até duas rodadas extras, preservando participantes e orçamento.
+5. A LLM do Planejador escolhe e explica até três aprovados a partir das evidências
+   de Eventos e da orientação financeira.
 6. O usuário escolhe uma opção com `session_id` em
    `POST /api/agents/planner/detalhar`. O Planejador recalcula transporte e finanças;
    se a opção perder aprovação, retorna HTTP 409. O plano B coberto tem avaliação própria.
-7. A resposta inclui roteiro, custos, fontes, avisos e avaliações versionadas.
+7. O detalhamento confere funcionamento, duração da visita, deslocamentos de ida
+   e volta e períodos livres. Quando falta uma janela viável, a resposta preserva
+   a avaliação de custos e explica a pendência. O retorno inclui fontes, avisos e
+   avaliações versionadas.
 
 `agentes` registra fonte (`real`/`mock`), duração e situação por chamada;
 `avaliacoes_financeiras` registra proposta, resultado, tentativa, `execution_id` e
-`versao_proposta`. Esses campos tornam a colaboração verificável.
+`versao_proposta`. `analises_eventos`, `orientacoes_financeiras` e
+`modelo_planejador` registram o modelo e as decisões aceitas de cada papel.
 
 ## Demonstração reproduzível
 
 Na raiz do repositório, com as dependências do backend instaladas:
 
 ```sh
-.venv/bin/python documentos/semana-4/Entrega/demonstrar.py
+.venv/bin/python documentos/semana-4/Entrega/demonstrar.py --ollama
 ```
 
 No Windows, usar `.venv\Scripts\python.exe` no lugar de `.venv/bin/python`.
-O script usa Planejador, Transporte e Financeiro reais, com Eventos/catálogo,
-ranking, clima, mapas e LLM simulados. Usa duas pessoas, carro, teto de R$ 50,00 e
-rota fictícia de 10 km por sentido. Regrava `evidencia-fluxo.json` com pedido,
-avaliações, revisão e roteiro. Os dados são fictícios e não servem para recomendações.
+O script usa o modelo local indicado em `OLLAMA_MODEL`. Catálogo, ranking RAG,
+clima e rota são simulados. O cenário usa o dia seguinte à execução e controla
+os candidatos para exercitar reprovação e revisão com duas pessoas, carro e teto
+de R$ 50,00. A saída fica em
+[`output/evidencia-tres-agentes-ollama.json`](../../../output/evidencia-tres-agentes-ollama.json).
+
+Na execução de 20/11/2026, os três agentes usaram `bsbora-chat:4b`. A primeira
+proposta custava R$ 73,00 e excedeu o teto de R$ 50,00. O Financeiro indicou
+reduzir o custo de entrada, Eventos selecionou a alternativa e o Planejador
+apresentou o museu aprovado por R$ 33,00. O modelo montou um roteiro validado
+das 08h40 às 11h20, com duas horas de visita e 20 minutos por deslocamento.
+O planejamento levou 47,0 s.
 
 Na apresentação, mostrar nesta ordem: pedido → candidatos → custo de transporte
 → reprovação financeira → busca de alternativa → aprovação → escolha → roteiro.
 Apontar o mesmo `execution_id` nas avaliações e o `session_id` nas duas fases.
 
-Validação executada:
+Testes dirigidos ao fluxo dos três agentes:
 
 ```sh
-.venv/bin/python -m pytest backend/tests/test_planner_agent.py backend/tests/test_planner_financial.py backend/tests/test_financial_agent.py backend/tests/test_events_agent.py backend/tests/test_transport_integration.py -q
+.venv/bin/python -m pytest backend/tests/test_planner_llm_agents.py backend/tests/test_planner_agent.py backend/tests/test_planner_financial.py backend/tests/test_financial_agent.py backend/tests/test_events_agent.py backend/tests/test_transport_integration.py backend/tests/test_fluxo_multiagente_semana4.py -q
 ```
 
-Os testes incluem integração de Transporte e Financeiro reais com mapas simulados,
-revisão de propostas, dados ausentes, falhas e endpoints das duas fases. Resultado:
-`142 passed, 1 warning` (depreciação da integração TestClient/httpx).
+Em 20/11/2026, passaram os **201 testes dirigidos** ao fluxo e os **88 testes
+web** (`node --test web/tests/*.test.mjs`). Os testes cobrem revisão de propostas,
+validação de horários, dados ausentes, fallback e as duas rotas. O teste de
+integração dos três agentes simula o transporte HTTP até o Ollama.
 
-Para demonstrar os serviços reais, seguir o [guia do Planejador](../../../backend/agents/planner/README.md),
-configurar `PLANNER_AGENTS_MODE=real`, `PLANNER_MOCK_AGENTS` vazio e
-`PLANNER_LLM_MODE=ollama`, iniciar a API e repetir as duas requisições. Registrar
-os retornos e verificar `agentes[].fonte`, `situacao` e `llm`, sem divulgar `.env`.
-O modo padrão dos agentes é `mock`; `auto` na LLM permite fallback.
+A execução de `pytest backend/tests dados -q` registrou **804 testes aprovados**
+e três falhas reproduzidas na `main` (`2f8f20d`), na exportação de CSV de esportes
+e na cobertura e classificação de eventos Luma e Meetup.
+
+## Validação com catálogo real
+
+Em 20/11/2026, uma chamada a `/planejar` pela API principal consultou Supabase,
+RAG, clima, mapas e Ollama com os três agentes LLM. O pedido foi de um passeio
+cultural para duas pessoas, saindo de Taguatinga de carro, com teto de R$ 150,00.
+Com até três candidatos e sem rodadas extras, retornou HTTP 200 em 181,5 segundos.
+O Museu Nacional da República e o Acervo Dulcina de Moraes foram aprovados, ambos
+com estimativa de R$ 17,74. Uma terceira opção ficou com dados insuficientes
+porque o destino não foi encontrado pelo serviço de mapas.
+
+Em outra execução de 20/11/2026, o pedido foi de cinema em 21/11/2026 às 18h30,
+no Plano Piloto, com saída de Taguatinga de carro, duas pessoas e teto de
+R$ 100,00. O pedido deu preferência a *Eu Sou O Rocky* ou *100 Dias* e aceitou
+outros filmes no mesmo horário. A API principal usou o Supabase do BSBora,
+Open-Meteo, Nominatim, OSRM e Ollama, com todos os agentes em modo real.
+As duas rotas retornaram HTTP 200. [Evidência da execução](evidencia-catalogo-real.json)
+
+| Tentativa | Decisões registradas em `/planejar` |
+| --- | --- |
+| 0 | Eventos selecionou três sessões às 18h30. As propostas de R$ 127,18, R$ 122,62 e R$ 113,74 excederam o teto. O Financeiro orientou `reduzir_entrada`. |
+| 1 | Eventos selecionou outras três sessões. Duas foram aprovadas por R$ 90,70 cada e uma excedeu o teto por R$ 54,46. O Financeiro orientou `menor_custo_total` para a segunda revisão. |
+| 2 | Eventos selecionou uma nova sessão, aprovada por R$ 90,70. O Financeiro orientou `priorizar_aprovada` e o Planejador apresentou três opções aprovadas para duas pessoas. |
+
+Eventos e Planejador usaram `bsbora-chat:4b`. O Financeiro usou `qwen2.5:3b`
+para orientar a revisão. O cálculo financeiro em código preservou o teto e
+os dois participantes nas três tentativas. A fase levou 119,59 s.
+
+Em `/detalhar`, a opção 1 foi *As Crianças Estão Bem*, no Cine Cultura
+Liberty Mall. Transporte e Financeiro reavaliaram a opção na mesma sessão,
+mantendo R$ 90,70 no total, com R$ 72,96 em dois ingressos, R$ 17,74 de
+deslocamento estimado e saldo de R$ 9,30. O roteiro por regra fixa levou em
+conta os 18 minutos de deslocamento e os 111 minutos do filme. Indicou saída
+às 18h12, sessão às 18h30, fim às 20h21 e chegada à origem às 20h39. A sala
+coberta da própria sessão foi indicada para chuva. A fase levou 24,39 s.
+
+O JSON contém os pedidos e as respostas HTTP, a telemetria por `request_id`,
+as decisões dos agentes e os sete registros publicados de `sessoes_cinema`
+consultados novamente para conferir data, horário e preço. O `session_id` liga
+as duas chamadas. Cada fase tem seu próprio `execution_id`, usado nas
+respectivas avaliações financeiras. A fonte registrada para as sessões foi
+a [Ingresso.com](https://www.ingresso.com/cinemas).
+
+Para repetir, iniciar a API principal com Supabase, `PLANNER_AGENTS_MODE=real`,
+`PLANNER_MOCK_AGENTS` vazio, `PLANNER_LLM_MODE=ollama`,
+`PLANNER_MAX_CANDIDATES=3` e `PLANNER_MAX_REVISION_ROUNDS=2`. O JSON contém
+os corpos das duas requisições e a configuração usada. Para executar depois
+da data registrada, escolher outra data e horário publicados e usar o novo
+`session_id` em `/detalhar`. [Guia do Planejador](../../../backend/agents/planner/README.md)
 
 ## Ajustes no diagrama enviado pela equipe
 
-- Preservar os quatro agentes. Desenhar RAG, clima, LLM e guardrails como ferramentas
-  ou validações; guardrails atuais estão distribuídos no código, sem serviço próprio.
+- Identificar os três agentes LLM e o cálculo de Transporte. RAG e clima são
+  ferramentas chamadas pela orquestração. As validações ficam no código.
 - Incluir Nominatim antes de OSRM, para converter endereços em coordenadas.
 - Mostrar o retorno Financeiro → Planejador → Eventos e a nova avaliação.
 - Identificar Ollama com modelo configurável (`OLLAMA_MODEL`), em vez de fixar Qwen 2.5.
@@ -102,26 +154,29 @@ O modo padrão dos agentes é `mock`; `auto` na LLM permite fallback.
 
 ## Limites conhecidos
 
-- Não foi executado neste registro um fluxo integral com Supabase, Ollama,
-  Nominatim, OSRM e Open-Meteo ao vivo.
-- `backend/agents/weather.py` referencia `logger` sem defini-lo no tratamento de
-  exceções. Uma falha da API pode gerar `NameError`; o Planejador registra a falha.
+- O motivo da primeira sugestão atribuiu incorretamente a *As Crianças Estão
+  Bem* a preferência por *Eu Sou O Rocky* ou *100 Dias*. A sessão atende à
+  permissão de escolher outro filme no mesmo horário. O texto original
+  permanece no JSON.
 - O destino do Transporte é aproximado pela região administrativa; o tempo de
   ônibus é baseado em rota de carro. Tarifas e feriados usam regras limitadas.
 - Sessões ficam em memória e expiram; o chat geral tem fluxo distinto desta área.
 
-## Publicação no Teams
+## Pacote e publicação
 
-O planejamento da equipe indica o canal **4_Second Challenge**. Confirmar o local
-da entrega (canal ou atividade) e inserir o link Figma com permissão de leitura.
-Anexar README, SVG e evidência JSON; uma gravação curta pode complementar os logs.
-Este pacote local ainda não foi publicado no Figma nem enviado ao Teams.
+O [ZIP BSBora Semana 4](../../../output/entregas/BSBora-Semana-4.zip) inclui este
+README, o diagrama em SVG e Mermaid, o script de demonstração e três arquivos de
+evidência em JSON. `evidencia-catalogo-real.json` registra a execução HTTP com
+serviços reais, `evidencia-tres-agentes-ollama.json` registra os três agentes LLM
+com serviços externos simulados e `evidencia-fluxo.json` registra o modo fake.
+O script usa o backend do repositório para reproduzir a demonstração.
+
+O planejamento da equipe indica o canal **4_Second Challenge** no Teams.
+A confirmação da submissão e o link de leitura do Figma estão pendentes.
 
 Texto sugerido para acompanhar os arquivos:
 
-> BSBora — Semana 4: primeiro sistema multiagentes. Implementamos Planejador,
-> Eventos, Transporte e Financeiro. O README descreve responsabilidades, contratos
-> e colaboração, incluindo revisão por orçamento e revalidação do roteiro.
-> Anexamos o diagrama e os logs de uma execução controlada completa, com dados
-> simulados identificados. Os 142 testes selecionados passaram. Acrescentar o
-> link compartilhável do diagrama no Figma antes da publicação.
+> BSBora — Semana 4. Planejador, Eventos e Financeiro usam LLM com responsabilidades
+> próprias. Na execução com catálogo real, duas rodadas de revisão levaram a três
+> sessões aprovadas por R$ 90,70 para duas pessoas, com teto de R$ 100,00. O ZIP
+> inclui o diagrama, as respostas da API e uma demonstração controlada com Ollama.

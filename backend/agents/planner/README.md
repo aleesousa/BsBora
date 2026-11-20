@@ -18,26 +18,35 @@ e `asyncio.to_thread` para os agentes síncronos.
 
 ### Fase 1: `POST /api/agents/planner/planejar`
 
-| Etapa | Agentes, em paralelo | Por que nesta etapa |
-| --- | --- | --- |
-| 1 | RAG, Eventos e Clima | Não dependem de nada |
-| 2 | Transporte, um por candidato | Precisa do endereço vindo do Eventos |
-| 3 | Financeiro, um por candidato | Precisa do preço e do custo de transporte |
+1. O Planejador consulta RAG e clima em paralelo. Eventos busca nas fontes
+   configuradas e aplica as restrições do pedido antes do limite de candidatos.
+   Com previsão de chuva, prioriza locais cobertos entre as opções compatíveis.
+   A LLM de **Eventos** seleciona os códigos que seguem para análise, com
+   evidências vinculadas ao catálogo.
+2. **Transporte** estima custos por candidato. O cálculo financeiro soma os custos
+   em centavos e determina `aprovado`, `revisao_necessaria` ou `dados_insuficientes`.
+3. A LLM do **Financeiro** recomenda uma prioridade compatível com a avaliação.
+   Se houver reprovação e menos de três aprovados, o Planejador devolve a orientação
+   e as restrições a Eventos. Até duas revisões buscam novos candidatos e recalculam
+   transporte e custos com o teto e o grupo originais.
+4. A LLM do **Planejador** usa as evidências de Eventos e a prioridade financeira
+   para sugerir até três opções aprovadas. Se uma chamada falhar ou devolver uma
+   decisão incompatível, a API aplica as regras fixas e informa o fallback.
 
-Em seguida, a LLM escolhe até 3 candidatos aprovados e explica por quê. Ela **só escolhe e
-explica**: custos, tempos e preços vêm sempre dos agentes. Se a LLM devolver um
-código que não está entre os aprovados, ou não responder, o Planejador escolhe
-somente aprovados por regra fixa, na ordem de relevância do RAG. Nunca completa
-vagas com opções incompletas ou caras. Se faltarem opções e houver reprovação,
-busca candidatos diferentes por até duas rodadas, com novo transporte e avaliação,
-mantendo o orçamento e os participantes. Se o clima prevê chuva, os cobertos vêm primeiro.
+Os três papéis têm instruções e contratos JSON próprios. Compartilham `OLLAMA_MODEL`
+por padrão. A orquestração em Python chama as ferramentas. Na resposta, `llm` e
+`modelo_planejador` indicam a origem da escolha final. `analises_eventos` e
+`orientacoes_financeiras` registram as decisões validadas do Ollama e a tentativa.
 
 As opções, avaliações por versão, candidatos e avisos ficam em memória por `session_id`.
 
 ### Fase 2: `POST /api/agents/planner/detalhar`
 
-Recupera a opção escolhida da sessão, recalcula transporte e custos e monta o roteiro
-somente se continuar aprovada (caso contrário, HTTP 409). O plano B para chuva é
+Recupera a opção escolhida da sessão e recalcula transporte e custos. Para uma
+atividade com hora fixa, monta a cronologia com a data e o início cadastrados,
+valida o período na agenda e confere se ainda dá tempo de chegar. O detalhamento
+retorna HTTP 409 se a opção perdeu a aprovação ou se a sessão é inviável. Tempos
+de deslocamento ou duração ausentes aparecem como pendências. O plano B para chuva é
 uma alternativa coberta com transporte e avaliação financeira próprios. Se a LLM falhar, o
 roteiro é montado por regra fixa com o tempo de deslocamento e a duração do passeio.
 
@@ -58,7 +67,9 @@ candidatos, então a resposta vem sem sugestões e com o aviso.
 | `schemas.py` | Contratos pydantic do Planejador e do Transporte |
 | `agents.py` | Chamadas aos agentes, com timeout, fallback e troca entre mock e real |
 | `mocks.py` | Agentes falsos, com dados fictícios |
-| `llm.py` | Cliente Ollama (mesmo padrão de `backend/assistant.py`) e modo fake |
+| `llm.py` | Cliente Ollama compartilhado, instruções do Planejador e modo fake |
+| `eventos_llm.py` | Seleção fundamentada nos dados do catálogo |
+| `financeiro_llm.py` | Escolha validada da prioridade de revisão ou da opção aprovada |
 | `orchestrator.py` | Fluxo das fases 1 e 2 e regras determinísticas |
 | `financial_proposals.py` | Preço aplicável/conservador, gastos previstos, trechos e versão da proposta |
 | `sessions.py` | Sessões em memória, com expiração de 1 hora |
@@ -113,10 +124,11 @@ Coloque as linhas desejadas em `backend/.env`. O modelo está em [.env.example](
 
 | Variável | Padrão | Descrição |
 | --- | --- | --- |
-| `PLANNER_AGENTS_MODE` | `mock` | `mock`: todos usam mock. `real`: usa os agentes de `backend/agents/` |
+| `PLANNER_AGENTS_MODE` | `real` na API principal, `mock` no servidor isolado | `mock`: todos usam dados de teste. `real`: usa os agentes de `backend/agents/` |
 | `PLANNER_MOCK_AGENTS` | vazio | Com `real`, agentes que continuam em mock: `rag`, `eventos`, `clima`, `transporte`, `financeiro` |
 | `PLANNER_AGENT_TIMEOUT_SECONDS` | `10` | Tempo máximo de cada chamada a um agente |
-| `PLANNER_LLM_MODE` | `auto` | `ollama`, `fake` (JSON fixo) ou `auto` (tenta o Ollama e usa o fake se ele não responder) |
+| `PLANNER_LLM_MODE` | `auto` | `ollama` ativa os três papéis. `fake` usa regras nos especialistas e JSON fixo no Planejador. `auto` tenta o Ollama e usa fallback em caso de falha. |
+| `PLANNER_EVENTS_MODEL`, `PLANNER_FINANCIAL_MODEL` | `OLLAMA_MODEL` | Modelos locais opcionais para Eventos e Financeiro |
 | `PLANNER_TRANSPORT_CONCURRENCY` | `1` | Chamadas simultâneas ao Transporte real (o Nominatim aceita 1 requisição por segundo) |
 | `PLANNER_MAX_CANDIDATES` | `6` | Quantos candidatos do Eventos seguem para Transporte e Financeiro |
 | `PLANNER_MAX_REVISION_ROUNDS` | `2` | Rodadas extras de revisão por orçamento (0 a 2) |
@@ -129,8 +141,36 @@ As rotas já estão registradas em `backend/main.py`. Com a API principal rodand
 `http://127.0.0.1:8000/api/agents/planner/planejar` e `/detalhar`, reaproveitando
 as configurações e o `httpx.AsyncClient` da API.
 
-Para usar os agentes reais na API principal, `backend/.env` precisa de
-`PLANNER_AGENTS_MODE=real`. **O padrão é `mock`.**
+Na API principal, o Planejador usa por padrão as fontes definidas em
+`CATALOG_SOURCE` e `SUPABASE_CATALOG_TABLES`. O Web envia a mesma seleção usada
+pelo chat, e a API retorna HTTP 409 quando o modo ou a lista de tabelas diverge.
+Defina `PLANNER_AGENTS_MODE=mock` para executar uma demonstração com agentes simulados.
+
+## Observabilidade do Planejador
+
+O terminal da API registra os tempos em milissegundos como eventos JSON do logger `uvicorn.error`, em nível `INFO`.
+Filtre pelo campo `event` para consultar as medições.
+
+| Evento | O que mede |
+| --- | --- |
+| `planner_agente` | Cada chamada ao RAG, Eventos, Clima, Transporte ou Financeiro. `duracao_ms` mede a execução e `fila_ms` mede a espera pelo semáforo do Transporte. `fonte` distingue `real` de `mock` e `situacao` distingue `ok`, `falhou` e `timeout`. |
+| `planner_ollama` | Cada consulta de Eventos, Financeiro ou Planejador ao Ollama, identificada por `agente`, `tarefa` e `modelo`. Inclui a chamada HTTP e a validação do JSON no contrato de saída. As verificações de negócio do agente podem acionar um fallback depois da consulta. |
+| `planner_geracao` | Geração das sugestões ou do roteiro pelo Planejador. Inclui a consulta ao modelo ou a geração no modo `fake`. |
+| `planner_fase` | O processamento de `planejar` ou `detalhar` no handler da API, incluindo filas, revisões e fallbacks. Registra `status_code` e, nas respostas concluídas, o `execution_id` da resposta e a origem final em `llm`. |
+
+Os eventos da mesma requisição HTTP têm o mesmo `request_id`. Em `/planejar`, a lista `agentes` da resposta também traz a duração de execução de cada chamada do gateway em milissegundos inteiros. Agentes que rodam em paralelo podem ocupar o mesmo intervalo. Use `planner_fase` para medir o tempo total de cada fase.
+
+As duas rotas enviam `observability` com esse mesmo `request_id`, o tempo total da fase e os tempos que aparecem no rodapé de **Planejar com custos**. O tempo de Eventos e o do Financeiro somam suas chamadas ao gateway e ao Ollama na fase atual, incluindo revisões. O tempo do Planejador vem de `planner_geracao`. Quando um agente fica fora da fase, a API devolve `null` e o rodapé mostra “Não acionado”.
+
+Para testar, execute os comandos no PowerShell a partir da raiz do repositório.
+
+```powershell
+$env:PLANNER_AGENTS_MODE = "mock"
+$env:PLANNER_LLM_MODE = "fake"
+.venv\Scripts\python.exe -m uvicorn backend.agents.planner.server:app --port 8001 --log-level info
+```
+
+Envie um pedido em `http://127.0.0.1:8001/docs` e consulte os eventos no terminal. Para medir o Ollama configurado no `backend/.env`, reinicie com `PLANNER_LLM_MODE` definido como `ollama`.
 
 ## Tempos históricos, anteriores às correções financeiras
 
@@ -148,10 +188,6 @@ detalhamento. Não representam uma validação real da implementação atual.
 
 ## Pendências conhecidas
 
-- **Clima:** o `weather.py` usa `logger` sem defini-lo. Quando a Open-Meteo
-  demora mais de 4 s, o erro vira `NameError` em vez de "previsão indisponível".
-  O Planejador segue sem clima. A correção é uma linha no arquivo:
-  `logger = logging.getLogger(__name__)`.
 - **Transporte:** o Nominatim não encontra os endereços completos do catálogo.
   Por isso o destino é a Região Administrativa do passeio, e passeios na mesma
   RA ficam com o mesmo custo de deslocamento. As chamadas são bloqueantes e
