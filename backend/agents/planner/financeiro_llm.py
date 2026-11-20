@@ -1,5 +1,6 @@
 """A LLM financeira orienta a revisão de propostas calculadas em centavos."""
 
+import re
 from typing import TYPE_CHECKING, Literal
 
 from ..contracts import AgentContract, FinancialResponse
@@ -18,7 +19,8 @@ INSTRUCOES = (
     "Para revisão, use reducao_minima_centavos como a economia necessária para manter o grupo e o teto. "
     "Compare esse valor aos totais de entradas e transporte para escolher onde buscar economia primeiro. "
     "Se nenhum desses totais atingir a redução mínima, prefira menor_custo_total. "
-    "Se houver apenas dados insuficientes, indique a pendência mais relevante via código. "
+    "Para dados insuficientes, considere a descrição, a categoria e o campo ausente em dados_faltantes. "
+    "Escolha o código da proposta com a pendência mais relevante e use completar_dados. "
     "Entre aprovadas, considere folga e a quantidade de valores estimados. "
     "Use apenas os resultados recebidos e devolva somente o JSON pedido."
 )
@@ -79,6 +81,22 @@ def resumo_avaliacao(codigo: str, f: FinancialResponse) -> dict:
         "total_centavos": f.total_centavos, "saldo_restante_centavos": f.saldo_restante_centavos,
         "reducao_minima_centavos": f.restricoes_nova_proposta.reducao_minima_centavos,
         "totais_por_categoria_centavos": f.totais_por_categoria_centavos,
-        "dados_faltantes": f.dados_faltantes[:10],
+        "dados_faltantes": [resumo_pendencia(caminho, f) for caminho in f.dados_faltantes[:10]],
         "itens_estimados": sum(c.tipo_valor == "estimado" for c in f.custos_discriminados),
+    }
+
+
+def resumo_pendencia(caminho: str, f: FinancialResponse) -> dict[str, str]:
+    correspondencia = re.fullmatch(r"custos\[([0-9]+)\]\.(\w+)", caminho)
+    if correspondencia is None:
+        return {"campo": caminho}
+
+    indice = int(correspondencia[1])
+    if indice >= len(f.custos_discriminados):
+        return {"campo": caminho}
+
+    custo = f.custos_discriminados[indice]
+    return {
+        "caminho": caminho, "descricao": custo.descricao, "categoria": custo.categoria,
+        "campo": correspondencia[2],
     }

@@ -79,6 +79,39 @@ def test_tres_agentes_colaboram_no_planejamento_http(monkeypatch):
     assert [s["codigo"] for s in plano["sugestoes"]] == ["mock-museu"]
 
 
+def test_financeiro_llm_recebe_gastos_pendentes_identificados():
+    def ollama(request):
+        mensagens = json.loads(request.content)["messages"]
+        if "Agente de Eventos" in mensagens[0]["content"]:
+            return resposta_ollama({"selecao": [{"codigo": "mock-museu", "campo_evidencia": "categoria"}]})
+
+        assert "Agente Financeiro" in mensagens[0]["content"]
+        avaliacao, = json.loads(mensagens[1]["content"])["avaliacoes"]
+        assert avaliacao["dados_faltantes"] == [
+            {"caminho": "custos[3].valor_centavos", "descricao": "Almoço",
+             "categoria": "alimentacao", "campo": "valor_centavos"},
+            {"caminho": "custos[4].valor_centavos", "descricao": "Estacionamento",
+             "categoria": "outros", "campo": "valor_centavos"},
+            {"caminho": "custos[4].incidencia", "descricao": "Estacionamento",
+             "categoria": "outros", "campo": "incidencia"},
+        ]
+        assert avaliacao["prioridades_permitidas"] == ["completar_dados"]
+        return resposta_ollama({"codigo": avaliacao["codigo"], "prioridade": "completar_dados"})
+
+    pedido = {**PEDIDO, "mensagem": "Quero um passeio cultural com almoço e estacionamento"}
+    with TestClient(create_app(PlannerSettings(llm_mode="ollama"), transport=httpx.MockTransport(ollama))) as client:
+        resposta = client.post("/api/agents/planner/planejar", json=pedido)
+
+    assert resposta.status_code == 200, resposta.text
+    plano = resposta.json()
+    orientacao, = plano["orientacoes_financeiras"]
+    assert (orientacao["codigo"], orientacao["prioridade"]) == ("mock-museu", "completar_dados")
+    avaliacao, = plano["avaliacoes_financeiras"]
+    assert avaliacao["resultado"]["dados_faltantes"] == [
+        "custos[3].valor_centavos", "custos[4].valor_centavos", "custos[4].incidencia",
+    ]
+
+
 @pytest.mark.parametrize("invalido", [False, True])
 def test_falha_llm_preserva_filtros_e_aprovacao_financeira(invalido):
     def ollama(request):
