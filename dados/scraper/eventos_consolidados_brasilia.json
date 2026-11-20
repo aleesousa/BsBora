@@ -22,7 +22,7 @@
     "url_evento": "https://www.sympla.com.br/evento/piseiro-dos-sem-freio/3469215",
     "publicado": true,
     "hash_conteudo": "b895f64aa12c17f0",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "CCB-vik-muniz-a-olho-nu",
@@ -47,7 +47,7 @@
     "url_evento": "https://ccbb.com.br/brasilia/programacao/vik-muniz-a-olho-nu/",
     "publicado": true,
     "hash_conteudo": "e95ca9a4c5e04b35",
-    "coletado_em": "2026-11-19T16:09:00-03:00"
+    "coletado_em": "2026-11-20T15:48:09-03:00"
   },
   {
     "id_evento": "CCB-educativo-ccbb-infantil",
@@ -72,7 +72,7 @@
     "url_evento": "https://ccbb.com.br/brasilia/programacao/programa-educativo-ccbb/",
     "publicado": true,
     "hash_conteudo": "8a75e8ccf3b99230",
-    "coletado_em": "2026-11-19T16:09:00-03:00"
+    "coletado_em": "2026-11-20T15:48:09-03:00"
   },
   {
     "id_evento": "SMP-50129058",
@@ -97,7 +97,7 @@
     "url_evento": "https://bileto.sympla.com.br/event/129058",
     "publicado": true,
     "hash_conteudo": "fe790526f859021a",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "CCB-festival-cinema-italiano",
@@ -122,7 +122,7 @@
     "url_evento": "https://ccbb.com.br/brasilia/programacao/festival-de-cinema-italiano/",
     "publicado": true,
     "hash_conteudo": "0b6798073b2302ca",
-    "coletado_em": "2026-11-19T16:09:00-03:00"
+    "coletado_em": "2026-11-20T15:48:09-03:00"
   },
   {
     "id_evento": "SMP-3619825",
@@ -147,107 +147,32 @@
     "url_evento": "https://www.sympla.com.br/evento/vale-encantado-natal/3619825",
     "publicado": true,
     "hash_conteudo": "8b4f2408fa917664",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
-    "id_evento": "CUL-cx-brasilia-em-foco",
-    "fonte": "caixa_cultural",
-    "nome_evento": "Exposição Brasília em Foco: Arquitetura, Urbanismo e Memória",
-    "categoria": "Exposições e Artes Visuais",
-    "data_inicio": "2026-11-19",
-    "hora_inicio": "09:00:00",
-    "data_fim": "2026-12-31",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Caixa Cultural Brasília — Galerias Piccola",
-    "endereco": "SBS Quadra 4, Lotes 3/4, Asa Sul, Brasília - DF, 70092-900",
-    "bairro": "Asa Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7981,
-    "longitude": -47.8824,
-    "organizador": "Caixa Cultural Brasília",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://caixacultural.gov.br/PublishingImages/brasilia-em-foco.jpg",
-    "url_evento": "https://caixacultural.gov.br/Paginas/Brasilia.aspx",
-    "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
-    "hash_conteudo": "570768d4e2c9240b"
-  },
-  {
-    "id_evento": "CUL-cx-gente-arteira-oficinas",
-    "fonte": "caixa_cultural",
-    "nome_evento": "Programa Gente Arteira: Oficinas Gratuitas de Gravura e Modelagem",
-    "categoria": "Infantil e Oficinas",
-    "data_inicio": "2026-11-19",
-    "hora_inicio": "14:30:00",
-    "data_fim": "2026-12-20",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Caixa Cultural Brasília — Espaço Gente Arteira",
-    "endereco": "SBS Quadra 4, Lotes 3/4, Asa Sul, Brasília - DF, 70092-900",
-    "bairro": "Asa Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7981,
-    "longitude": -47.8824,
-    "organizador": "Programa Educativo Caixa Gente Arteira",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://caixacultural.gov.br/PublishingImages/gente-arteira-brasilia.jpg",
-    "url_evento": "https://caixacultural.gov.br/Paginas/GenteArteira.aspx",
-    "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
-    "hash_conteudo": "6129e44021d1b10f"
-  },
-  {
-    "id_evento": "CUL-cine-brasilia-classicos",
-    "fonte": "cine_brasilia",
-    "nome_evento": "Festival Cine Brasília: Clássicos Restaurados e Cinema de Autor",
-    "categoria": "Cinema e Audiovisual",
-    "data_inicio": "2026-11-19",
-    "hora_inicio": "16:00:00",
-    "data_fim": "2026-11-29",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Cine Brasília",
-    "endereco": "SHCS EQS 106/107, Asa Sul, Brasília - DF, 70345-400",
-    "bairro": "Asa Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8105,
-    "longitude": -47.9015,
-    "organizador": "Box Cultural & Secretaria de Cultura do DF",
-    "gratuito": false,
-    "preco_minimo": 10.0,
-    "imagem_url": "https://cinebrasilia.com/wp-content/uploads/cine-brasilia-fachada.jpg",
-    "url_evento": "https://cinebrasilia.com",
-    "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
-    "hash_conteudo": "0d0c94b267e33681"
-  },
-  {
-    "id_evento": "SMP-3625527",
+    "id_evento": "SMP-3656961",
     "fonte": "sympla",
-    "nome_evento": "The Underground Club Community Christmas Party - Festa de Natal da Comunidade do Underground Club",
-    "categoria": "Música e Vida Noturna",
-    "data_inicio": "2026-11-19",
-    "hora_inicio": "18:00",
-    "data_fim": "2026-11-19",
-    "hora_fim": "22:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Underground Club - Embaixada do Reino Unido",
-    "endereco": "Quadra 801",
+    "nome_evento": "INVASÃO ALIEN (BRASÍLIA)",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-11-16",
+    "hora_inicio": "16:00",
+    "data_fim": "2027-02-28",
+    "hora_fim": "21:00",
+    "dia_semana": "segunda-feira",
+    "local_nome": "JK Shopping",
+    "endereco": "St. M Norte QNM 34 Área especial 01",
     "bairro": "",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8036569,
-    "longitude": -47.8749428,
-    "organizador": "Claire Hume",
+    "regiao_administrativa": "Ceilândia",
+    "latitude": -15.809975,
+    "longitude": -48.0939452,
+    "organizador": "INVASÃO ALIEN",
     "gratuito": false,
     "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6ad79305c4ccf-lg.png",
-    "url_evento": "https://www.sympla.com.br/evento/the-underground-club-community-christmas-party-festa-de-natal-da-comunidade-do-underground-club/3625527",
+    "imagem_url": "https://images.sympla.com.br/6afb1268a0f7b-lg.png",
+    "url_evento": "https://www.sympla.com.br/evento/invasao-alien-brasilia/3656961",
     "publicado": true,
-    "hash_conteudo": "bf14e6efcb9fbac2",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "hash_conteudo": "582b625a54e7f2d2",
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "CCB-teatro-locomotiva",
@@ -272,107 +197,7 @@
     "url_evento": "https://ccbb.com.br/brasilia/programacao/eu-quero-ser-uma-locomotiva/",
     "publicado": true,
     "hash_conteudo": "226799f95cd5012a",
-    "coletado_em": "2026-11-19T16:09:00-03:00"
-  },
-  {
-    "id_evento": "SMP-3653610",
-    "fonte": "sympla",
-    "nome_evento": "TEXXAS BAR | QUINTA - VÉSPERA DE FERIADO | AS SERTANEJAS - NEGO RAINNER - DJ EDDY VIANA",
-    "categoria": "Música e Vida Noturna",
-    "data_inicio": "2026-11-19",
-    "hora_inicio": "20:00",
-    "data_fim": "2026-11-20",
-    "hora_fim": "05:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Texxas Bar",
-    "endereco": "Sibs Q 1 Conjunto D",
-    "bairro": "",
-    "regiao_administrativa": "Núcleo Bandeirante",
-    "latitude": -15.8659896,
-    "longitude": -47.9663419,
-    "organizador": "TEXXAS BAR",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6af609ed0ad31-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/texxas-bar-quinta-vespera-de-feriado-as-sertanejas-nego-rainner-dj-eddy-viana/3653610",
-    "publicado": true,
-    "hash_conteudo": "fa426df77d12b211",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
-  },
-  {
-    "id_evento": "CUL-rr-mostra-cenica-508",
-    "fonte": "renato_russo",
-    "nome_evento": "Mostra Cênica 508 Sul: Dança e Teatro Contemporâneo",
-    "categoria": "Teatro e Artes Cênicas",
-    "data_inicio": "2026-11-19",
-    "hora_inicio": "20:00:00",
-    "data_fim": "2026-12-05",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Espaço Cultural Renato Russo — Teatro Galpão",
-    "endereco": "CRS 508 Bloco A, W3 Sul, Asa Sul, Brasília - DF, 70351-515",
-    "bairro": "Asa Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8155,
-    "longitude": -47.9067,
-    "organizador": "Instituto Janelas da Arte & Secec-DF",
-    "gratuito": false,
-    "preco_minimo": 10.0,
-    "imagem_url": "https://cultura.df.gov.br/wp-content/uploads/mostra-cenica-508.jpg",
-    "url_evento": "https://www.cultura.df.gov.br/espaco-cultural-renato-russo/",
-    "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
-    "hash_conteudo": "19e594f7243af334"
-  },
-  {
-    "id_evento": "SMP-3652478",
-    "fonte": "sympla",
-    "nome_evento": "QUINTA DO CPX - 19/11 PRÉ FERIADO",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-11-19",
-    "hora_inicio": "21:00",
-    "data_fim": "2026-11-20",
-    "hora_fim": "05:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Complexo Fora do Eixo",
-    "endereco": "SAAN Quadra 1",
-    "bairro": "SAAN",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7629362,
-    "longitude": -47.9378517,
-    "organizador": "Complexo Fora do Eixo",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6af4d524621b9-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/quinta-do-cpx-19-11-pre-feriado/3652478",
-    "publicado": true,
-    "hash_conteudo": "c11e82d7a4f7c110",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
-  },
-  {
-    "id_evento": "SMP-3651237",
-    "fonte": "sympla",
-    "nome_evento": "ROYAL PRIVILEGE",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-11-19",
-    "hora_inicio": "21:00",
-    "data_fim": "2026-11-20",
-    "hora_fim": "05:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Royal Lounge",
-    "endereco": "St. M EQNM 1/3 Bl C LOTE 01",
-    "bairro": "",
-    "regiao_administrativa": "Ceilândia",
-    "latitude": -15.8214987,
-    "longitude": -48.1065371,
-    "organizador": "Royal Lounge",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6afe3ab0af4a7-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/royal-privilege/3651237",
-    "publicado": true,
-    "hash_conteudo": "6dc0086a0e33ca37",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:09-03:00"
   },
   {
     "id_evento": "SMP-3641878",
@@ -397,7 +222,82 @@
     "url_evento": "https://www.sympla.com.br/evento/imersao-na-natureza/3641878",
     "publicado": true,
     "hash_conteudo": "ae06930f0fad0cfd",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
+  },
+  {
+    "id_evento": "CUL-cx-brasilia-em-foco",
+    "fonte": "caixa_cultural",
+    "nome_evento": "Exposição Brasília em Foco: Arquitetura, Urbanismo e Memória",
+    "categoria": "Exposições e Artes Visuais",
+    "data_inicio": "2026-11-20",
+    "hora_inicio": "09:00:00",
+    "data_fim": "2026-12-31",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Caixa Cultural Brasília — Galerias Piccola",
+    "endereco": "SBS Quadra 4, Lotes 3/4, Asa Sul, Brasília - DF, 70092-900",
+    "bairro": "Asa Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7981,
+    "longitude": -47.8824,
+    "organizador": "Caixa Cultural Brasília",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://caixacultural.gov.br/PublishingImages/brasilia-em-foco.jpg",
+    "url_evento": "https://caixacultural.gov.br/Paginas/Brasilia.aspx",
+    "publicado": true,
+    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "hash_conteudo": "90728a058c4e6dfd"
+  },
+  {
+    "id_evento": "CUL-cx-gente-arteira-oficinas",
+    "fonte": "caixa_cultural",
+    "nome_evento": "Programa Gente Arteira: Oficinas Gratuitas de Gravura e Modelagem",
+    "categoria": "Infantil e Oficinas",
+    "data_inicio": "2026-11-20",
+    "hora_inicio": "14:30:00",
+    "data_fim": "2026-12-20",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Caixa Cultural Brasília — Espaço Gente Arteira",
+    "endereco": "SBS Quadra 4, Lotes 3/4, Asa Sul, Brasília - DF, 70092-900",
+    "bairro": "Asa Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7981,
+    "longitude": -47.8824,
+    "organizador": "Programa Educativo Caixa Gente Arteira",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://caixacultural.gov.br/PublishingImages/gente-arteira-brasilia.jpg",
+    "url_evento": "https://caixacultural.gov.br/Paginas/GenteArteira.aspx",
+    "publicado": true,
+    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "hash_conteudo": "f64bc3a90a2b6223"
+  },
+  {
+    "id_evento": "SMP-3637448",
+    "fonte": "sympla",
+    "nome_evento": "Pagodão das Estrelas",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-11-20",
+    "hora_inicio": "15:00",
+    "data_fim": "2026-11-21",
+    "hora_fim": "01:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Bahrein Comida de Boteco",
+    "endereco": "Setor Hortigranjeiro Chácara 12 KM 1/2",
+    "bairro": "",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7975154,
+    "longitude": -47.8918874,
+    "organizador": "Vibe múltipla",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6aed33c02a4b7-lg.jpg",
+    "url_evento": "https://www.sympla.com.br/evento/pagodao-das-estrelas/3637448",
+    "publicado": true,
+    "hash_conteudo": "fee7bf2eeb484364",
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3652865",
@@ -422,7 +322,32 @@
     "url_evento": "https://www.sympla.com.br/evento/20-11-ensaio-do-leozinho-rasco-boteco-brasa/3652865",
     "publicado": true,
     "hash_conteudo": "ebb4f06469eff97a",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
+  },
+  {
+    "id_evento": "CUL-cine-brasilia-classicos",
+    "fonte": "cine_brasilia",
+    "nome_evento": "Festival Cine Brasília: Clássicos Restaurados e Cinema de Autor",
+    "categoria": "Cinema e Audiovisual",
+    "data_inicio": "2026-11-20",
+    "hora_inicio": "16:00:00",
+    "data_fim": "2026-11-29",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Cine Brasília",
+    "endereco": "SHCS EQS 106/107, Asa Sul, Brasília - DF, 70345-400",
+    "bairro": "Asa Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.8105,
+    "longitude": -47.9015,
+    "organizador": "Box Cultural & Secretaria de Cultura do DF",
+    "gratuito": false,
+    "preco_minimo": 10.0,
+    "imagem_url": "https://cinebrasilia.com/wp-content/uploads/cine-brasilia-fachada.jpg",
+    "url_evento": "https://cinebrasilia.com",
+    "publicado": true,
+    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "hash_conteudo": "02dcf8d5136e11c4"
   },
   {
     "id_evento": "SMP-3630709",
@@ -447,7 +372,7 @@
     "url_evento": "https://www.sympla.com.br/evento/dia-da-consciencia-negra-samba-da-tia-zelia-e-coisa-de-pele/3630709",
     "publicado": true,
     "hash_conteudo": "1d15348db4ed33d5",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3656057",
@@ -472,7 +397,7 @@
     "url_evento": "https://www.sympla.com.br/evento/boteco-do-ze-medida-dom-muster/3656057",
     "publicado": true,
     "hash_conteudo": "4ef8f95c3b407d8d",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3628682",
@@ -497,7 +422,7 @@
     "url_evento": "https://www.sympla.com.br/evento/deu-mo-love-20-11-varanda-do-contexto/3628682",
     "publicado": true,
     "hash_conteudo": "3fa5fa4d33c058d6",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3651974",
@@ -522,7 +447,7 @@
     "url_evento": "https://www.sympla.com.br/evento/sexta-de-feriado-no-samambar/3651974",
     "publicado": true,
     "hash_conteudo": "97cbd62b8a7af91a",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "CUL-galpao17-rock-vinil",
@@ -546,7 +471,7 @@
     "imagem_url": "https://shotgun.live/media/galpao17-vinil.jpg",
     "url_evento": "https://shotgun.live/venues/galpao17",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "0b6f2f1f00ef0895"
   },
   {
@@ -572,32 +497,7 @@
     "url_evento": "https://www.sympla.com.br/evento/boteco-do-ze-medida/3656610",
     "publicado": true,
     "hash_conteudo": "61e6a34fc945e0b0",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
-  },
-  {
-    "id_evento": "SMP-3654137",
-    "fonte": "sympla",
-    "nome_evento": "DR. FELIPE ARTHUR - NOS ANAIS DA JUSTIÇA! [SESSÃO EXTRA]",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-11-20",
-    "hora_inicio": "19:00",
-    "data_fim": "2026-11-20",
-    "hora_fim": "19:00",
-    "dia_semana": "sexta-feira",
-    "local_nome": "Aplausos Clube de Comédia",
-    "endereco": "Guará II QE 34 Comercial B Lojas 18/22",
-    "bairro": "Guará 2",
-    "regiao_administrativa": "Guará",
-    "latitude": -15.8433126,
-    "longitude": -47.9707984,
-    "organizador": "Aplausos Clube de Comédia",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6af78a1835250-lg.png",
-    "url_evento": "https://www.sympla.com.br/evento/dr-felipe-arthur-nos-anais-da-justica-sessao-extra/3654137",
-    "publicado": true,
-    "hash_conteudo": "c7e05183f316194a",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "GEEK-asgard-magic-commander",
@@ -622,7 +522,7 @@
     "url_evento": "https://asgard.app.br/eventos",
     "publicado": true,
     "hash_conteudo": "f8e1c15a6f4b78ee",
-    "coletado_em": "2026-11-19T16:09:00-03:00"
+    "coletado_em": "2026-11-20T15:48:09-03:00"
   },
   {
     "id_evento": "SMP-3655383",
@@ -647,7 +547,7 @@
     "url_evento": "https://www.sympla.com.br/evento/sexta-da-resenha-hoje-eu-vou-na-vibe/3655383",
     "publicado": true,
     "hash_conteudo": "24d43517b875a53f",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3655650",
@@ -672,7 +572,7 @@
     "url_evento": "https://www.sympla.com.br/evento/sextanejada-no-oscarito/3655650",
     "publicado": true,
     "hash_conteudo": "cf68e6c8fc68348d",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3626406",
@@ -697,7 +597,7 @@
     "url_evento": "https://www.sympla.com.br/evento/sistema-criolina-pezao-barata/3626406",
     "publicado": true,
     "hash_conteudo": "6c010c54f3f8bf32",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "CUL-cx-mostra-cinema-latino",
@@ -721,7 +621,7 @@
     "imagem_url": "https://caixacultural.gov.br/PublishingImages/cinema-latino.jpg",
     "url_evento": "https://caixacultural.gov.br/Paginas/Brasilia.aspx",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "e18768db08e554ee"
   },
   {
@@ -747,7 +647,7 @@
     "url_evento": "https://www.sympla.com.br/evento/in-da-club-mc-ryan/3622414",
     "publicado": true,
     "hash_conteudo": "cf35a2e58658fe5f",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3658235",
@@ -772,7 +672,7 @@
     "url_evento": "https://www.sympla.com.br/evento/noite-eletronica/3658235",
     "publicado": true,
     "hash_conteudo": "0550f8d29f5c1550",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3659936",
@@ -797,7 +697,7 @@
     "url_evento": "https://www.sympla.com.br/evento/sexta-20-11-pop-rock-bandas-magoo-almost-unplugged-bandamagoo-almostunpluggedoficial/3659936",
     "publicado": true,
     "hash_conteudo": "740e5c06fbdb109b",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3656693",
@@ -822,7 +722,32 @@
     "url_evento": "https://www.sympla.com.br/evento/texxas-bar-sexta-cachaca-e-viola-violada-original-gala-do-piseiro-dj-eddy-viana/3656693",
     "publicado": true,
     "hash_conteudo": "424443ed8b243554",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
+  },
+  {
+    "id_evento": "CUL-rr-mostra-cenica-508",
+    "fonte": "renato_russo",
+    "nome_evento": "Mostra Cênica 508 Sul: Dança e Teatro Contemporâneo",
+    "categoria": "Teatro e Artes Cênicas",
+    "data_inicio": "2026-11-20",
+    "hora_inicio": "20:00:00",
+    "data_fim": "2026-12-05",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Espaço Cultural Renato Russo — Teatro Galpão",
+    "endereco": "CRS 508 Bloco A, W3 Sul, Asa Sul, Brasília - DF, 70351-515",
+    "bairro": "Asa Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.8155,
+    "longitude": -47.9067,
+    "organizador": "Instituto Janelas da Arte & Secec-DF",
+    "gratuito": false,
+    "preco_minimo": 10.0,
+    "imagem_url": "https://cultura.df.gov.br/wp-content/uploads/mostra-cenica-508.jpg",
+    "url_evento": "https://www.cultura.df.gov.br/espaco-cultural-renato-russo/",
+    "publicado": true,
+    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "hash_conteudo": "f2d6f12ee77fe3cc"
   },
   {
     "id_evento": "SMP-3660468",
@@ -847,32 +772,7 @@
     "url_evento": "https://www.sympla.com.br/evento/donos-da-capital-royal/3660468",
     "publicado": true,
     "hash_conteudo": "b74bb53552e51816",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
-  },
-  {
-    "id_evento": "SMP-3644087",
-    "fonte": "sympla",
-    "nome_evento": "DR. FELIPE ARTHUR - NOS ANAIS DA JUSTIÇA! (SHOW DE COMÉDIA)",
-    "categoria": "Teatro e Comédia",
-    "data_inicio": "2026-11-20",
-    "hora_inicio": "21:00",
-    "data_fim": "2026-11-20",
-    "hora_fim": "21:00",
-    "dia_semana": "sexta-feira",
-    "local_nome": "Aplausos Clube de Comédia",
-    "endereco": "Guará II QE 34 Comercial B Lojas 18/22",
-    "bairro": "Guará 2",
-    "regiao_administrativa": "Guará",
-    "latitude": -15.8433126,
-    "longitude": -47.9707984,
-    "organizador": "Aplausos Clube de Comédia",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6aeccfd66e5ae-lg.png",
-    "url_evento": "https://www.sympla.com.br/evento/dr-felipe-arthur-nos-anais-da-justica-show-de-comedia/3644087",
-    "publicado": true,
-    "hash_conteudo": "3bf5ce25ac6f63b1",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3624642",
@@ -897,7 +797,7 @@
     "url_evento": "https://www.sympla.com.br/evento/in-da-club-ryan-sp/3624642",
     "publicado": true,
     "hash_conteudo": "e9f1ca449c4f38da",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3627827",
@@ -922,7 +822,7 @@
     "url_evento": "https://www.sympla.com.br/evento/in-da-club-com-mc-ryan-feriado/3627827",
     "publicado": true,
     "hash_conteudo": "f8b2b7127940c1bf",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3652518",
@@ -947,7 +847,7 @@
     "url_evento": "https://www.sympla.com.br/evento/molhadera-feriado-20-de-novembro/3652518",
     "publicado": true,
     "hash_conteudo": "930886d14f806b1e",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3655335",
@@ -972,7 +872,7 @@
     "url_evento": "https://www.sympla.com.br/evento/noite-dos-solteiros-worlld-brasilia/3655335",
     "publicado": true,
     "hash_conteudo": "33b5332e1aaa5cb7",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3643511",
@@ -997,7 +897,7 @@
     "url_evento": "https://www.sympla.com.br/evento/regalo-funk-e-brindes-gostoso-demais/3643511",
     "publicado": true,
     "hash_conteudo": "91b0d773f1970102",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3657699",
@@ -1022,7 +922,7 @@
     "url_evento": "https://www.sympla.com.br/evento/sexta-fora-do-eixo/3657699",
     "publicado": true,
     "hash_conteudo": "cfb3bf8c5445eb9c",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3659005",
@@ -1047,7 +947,7 @@
     "url_evento": "https://www.sympla.com.br/evento/sexta-sem-cao-nokhoder/3659005",
     "publicado": true,
     "hash_conteudo": "838d97ef4375c94f",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "esportes_treinao_parque_da_cidade",
@@ -1071,7 +971,7 @@
     "imagem_url": "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=800&q=80",
     "url_evento": "https://www.esporte.df.gov.br/parque-da-cidade",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:06-03:00",
+    "coletado_em": "2026-11-20T15:48:14-03:00",
     "hash_conteudo": "4d77fd4e6230c418"
   },
   {
@@ -1096,7 +996,7 @@
     "imagem_url": "https://images.unsplash.com/photo-1508873696983-2df5293cb325?w=800&q=80",
     "url_evento": "https://www.turismo.df.gov.br/lago-paranoa",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:06-03:00",
+    "coletado_em": "2026-11-20T15:48:14-03:00",
     "hash_conteudo": "2b598ad54b97aa36"
   },
   {
@@ -1122,7 +1022,7 @@
     "url_evento": "https://www.sympla.com.br/evento/corona-day-no-osca/3655656",
     "publicado": true,
     "hash_conteudo": "7d6dd53001096be4",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "esportes_trilha_jardim_botanico",
@@ -1146,7 +1046,7 @@
     "imagem_url": "https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&q=80",
     "url_evento": "https://www.jardimbotanico.df.gov.br",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:06-03:00",
+    "coletado_em": "2026-11-20T15:48:14-03:00",
     "hash_conteudo": "7c1ecbac80beec32"
   },
   {
@@ -1171,7 +1071,7 @@
     "imagem_url": "https://shotgun.live/media/infinu-brasilia.jpg",
     "url_evento": "https://shotgun.live/venues/infinu-comunidade-criativa",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "a045bfa6034cc9ae"
   },
   {
@@ -1197,7 +1097,7 @@
     "url_evento": "https://www.sympla.com.br/evento/feijoada-com-amor-de-aluguel-21-11-varanda-contexto-bar/3626134",
     "publicado": true,
     "hash_conteudo": "0c1f85383028fe4e",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3626209",
@@ -1218,11 +1118,11 @@
     "organizador": "Contexto Bar & Restaurante",
     "gratuito": false,
     "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6aba669a1ea33-lg.jpg",
+    "imagem_url": "https://images.sympla.com.br/6affb98aada6f-lg.jpg",
     "url_evento": "https://www.sympla.com.br/evento/sabado-magico-21-11-varanda-contexto-bar/3626209",
     "publicado": true,
     "hash_conteudo": "667904fa6f0d5bb6",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "CUL-rr-dente-feira-zines",
@@ -1246,7 +1146,7 @@
     "imagem_url": "https://cultura.df.gov.br/wp-content/uploads/dente-feira-zines.jpg",
     "url_evento": "https://www.cultura.df.gov.br/espaco-cultural-renato-russo/",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "32cc43bca9113cda"
   },
   {
@@ -1272,7 +1172,7 @@
     "url_evento": "https://www.sympla.com.br/evento/bola-samba-e-feijao/3653111",
     "publicado": true,
     "hash_conteudo": "7c1d0430d114483c",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3606925",
@@ -1297,7 +1197,7 @@
     "url_evento": "https://www.sympla.com.br/evento/do-contato-ao-contrato/3606925",
     "publicado": true,
     "hash_conteudo": "2177de051a97cb9c",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "GEEK-bgc-boardgames-sabado",
@@ -1322,7 +1222,32 @@
     "url_evento": "https://acervodejogos.com.br/ludoteca-bgc-brasilia",
     "publicado": true,
     "hash_conteudo": "2f7344f6bd1967b6",
-    "coletado_em": "2026-11-19T16:09:00-03:00"
+    "coletado_em": "2026-11-20T15:48:09-03:00"
+  },
+  {
+    "id_evento": "SMP-3656482",
+    "fonte": "sympla",
+    "nome_evento": "Sambinha da Vila - 21/11 - Transmissão Palmeiras x Flamengo",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-11-21",
+    "hora_inicio": "15:30",
+    "data_fim": "2026-11-22",
+    "hora_fim": "02:00",
+    "dia_semana": "sábado",
+    "local_nome": "Minas Brasilia Tênis Clube",
+    "endereco": "Minas Brasília Tênis Clube",
+    "bairro": "",
+    "regiao_administrativa": "Lago Norte",
+    "latitude": -15.7537834,
+    "longitude": -47.8700128,
+    "organizador": "GM Produções",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/68dae2118f7ef-lg.jpg",
+    "url_evento": "https://www.sympla.com.br/evento/sambinha-da-vila-21-11-transmissao-palmeiras-x-flamengo/3656482",
+    "publicado": true,
+    "hash_conteudo": "7908ad140a28e673",
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3657546",
@@ -1347,7 +1272,7 @@
     "url_evento": "https://www.sympla.com.br/evento/dvd-pagode-do-beli-fla-x-pal-transmissao-orla-do-pier-21-clube-de-engenharia/3657546",
     "publicado": true,
     "hash_conteudo": "879b62b3d2898342",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3651501",
@@ -1372,7 +1297,7 @@
     "url_evento": "https://www.sympla.com.br/evento/o-pagode-do-beli-dvd/3651501",
     "publicado": true,
     "hash_conteudo": "f25932e3f4cb0fdb",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3652244",
@@ -1397,7 +1322,7 @@
     "url_evento": "https://www.sympla.com.br/evento/te-vejo-na-praca-21-de-novembro/3652244",
     "publicado": true,
     "hash_conteudo": "7585467028c54a0f",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3579097",
@@ -1422,32 +1347,7 @@
     "url_evento": "https://www.sympla.com.br/evento/gudinaite-brasilia/3579097",
     "publicado": true,
     "hash_conteudo": "5141ce8139f36d83",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
-  },
-  {
-    "id_evento": "SMP-3656482",
-    "fonte": "sympla",
-    "nome_evento": "Sambinha da Vila - 21/11",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-11-21",
-    "hora_inicio": "18:00",
-    "data_fim": "2026-11-22",
-    "hora_fim": "02:00",
-    "dia_semana": "sábado",
-    "local_nome": "Minas Brasilia Tênis Clube",
-    "endereco": "Minas Brasília Tênis Clube",
-    "bairro": "",
-    "regiao_administrativa": "Lago Norte",
-    "latitude": -15.7537834,
-    "longitude": -47.8700128,
-    "organizador": "GM Produções",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/68dae2118f7ef-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/sambinha-da-vila-21-11/3656482",
-    "publicado": true,
-    "hash_conteudo": "2b148bbfda6a40ce",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3655652",
@@ -1472,7 +1372,7 @@
     "url_evento": "https://www.sympla.com.br/evento/sabado-no-oscarito/3655652",
     "publicado": true,
     "hash_conteudo": "d2dfbaa5933c6e1e",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "CUL-conic-birosca-jazz",
@@ -1496,7 +1396,7 @@
     "imagem_url": "https://shotgun.live/media/birosca-conic.jpg",
     "url_evento": "https://shotgun.live/venues/birosca-do-conic",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "2ec39137921d2f04"
   },
   {
@@ -1521,7 +1421,7 @@
     "imagem_url": "https://images.unsplash.com/photo-1513593771513-7b58b6c4af38?w=800&q=80",
     "url_evento": "https://www.ticketsports.com.br/e/night-run-brasilia",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:06-03:00",
+    "coletado_em": "2026-11-20T15:48:14-03:00",
     "hash_conteudo": "eb1870096fd221f1"
   },
   {
@@ -1547,7 +1447,7 @@
     "url_evento": "https://www.sympla.com.br/evento/21-11-marilia-tavares-no-amsterdam/3642490",
     "publicado": true,
     "hash_conteudo": "47c235266a875255",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3658237",
@@ -1572,7 +1472,7 @@
     "url_evento": "https://www.sympla.com.br/evento/disco-disco/3658237",
     "publicado": true,
     "hash_conteudo": "56d782e4b50cef04",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3659923",
@@ -1597,7 +1497,7 @@
     "url_evento": "https://www.sympla.com.br/evento/sabado-21-11-tributo-guns-n-roses-pop-rock-bandas-utriu-bkd-guns/3659923",
     "publicado": true,
     "hash_conteudo": "3d51ff938fe88262",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3637061",
@@ -1622,32 +1522,7 @@
     "url_evento": "https://www.sympla.com.br/evento/texxas-bar-moleca-100-vergonha-sabado-so-pra-xamegar-spx-dj-hercules/3637061",
     "publicado": true,
     "hash_conteudo": "24594230048d2258",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
-  },
-  {
-    "id_evento": "SMP-3586393",
-    "fonte": "sympla",
-    "nome_evento": "ALBERTO MORENO O REI DO BREGA-POP | PELA 1ª VEZ EM BRASÍLIA-DF",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-11-21",
-    "hora_inicio": "21:00",
-    "data_fim": "2026-11-22",
-    "hora_fim": "04:00",
-    "dia_semana": "sábado",
-    "local_nome": "Adega dos Amigos",
-    "endereco": "Setor N Eqnn 2/4",
-    "bairro": "Ceilândia Sul",
-    "regiao_administrativa": "Ceilândia",
-    "latitude": -15.8356824,
-    "longitude": -48.1066153,
-    "organizador": "WProduçoes",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6ac456e045005-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/alberto-moreno-o-rei-do-brega-pop-pela-1a-vez-em-brasilia-df/3586393",
-    "publicado": true,
-    "hash_conteudo": "7f169298206c0e59",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3657864",
@@ -1672,7 +1547,7 @@
     "url_evento": "https://www.sympla.com.br/evento/festival-sertanejo-worlld-brasilia/3657864",
     "publicado": true,
     "hash_conteudo": "f20208f42dce9440",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3631356",
@@ -1697,7 +1572,7 @@
     "url_evento": "https://www.sympla.com.br/evento/festa-de-interior-piseiro-estilizado/3631356",
     "publicado": true,
     "hash_conteudo": "3ddf7e6da721097b",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3635532",
@@ -1722,7 +1597,7 @@
     "url_evento": "https://www.sympla.com.br/evento/moleca-100-vergonha/3635532",
     "publicado": true,
     "hash_conteudo": "3a0657e052efc4b2",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3643519",
@@ -1747,7 +1622,7 @@
     "url_evento": "https://www.sympla.com.br/evento/boiler-2000/3643519",
     "publicado": true,
     "hash_conteudo": "59177c7a011aca6c",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3650933",
@@ -1772,7 +1647,7 @@
     "url_evento": "https://www.sympla.com.br/evento/inflama-21-de-novembro/3650933",
     "publicado": true,
     "hash_conteudo": "4f6a205be53ca3d3",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3657697",
@@ -1797,7 +1672,7 @@
     "url_evento": "https://www.sympla.com.br/evento/sabado-impulso/3657697",
     "publicado": true,
     "hash_conteudo": "52ee19e926569a71",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "esportes_eixao_do_lazer_semanal",
@@ -1821,7 +1696,7 @@
     "imagem_url": "https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&q=80",
     "url_evento": "https://www.der.df.gov.br/eixao-do-lazer",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:06-03:00",
+    "coletado_em": "2026-11-20T15:48:14-03:00",
     "hash_conteudo": "2afd80f7fff7f34b"
   },
   {
@@ -1846,7 +1721,7 @@
     "imagem_url": "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=800&q=80",
     "url_evento": "https://www.ticketsports.com.br/e/circuito-das-estacoes-brasilia",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:06-03:00",
+    "coletado_em": "2026-11-20T15:48:14-03:00",
     "hash_conteudo": "2f999ed196d3d9b3"
   },
   {
@@ -1871,7 +1746,7 @@
     "imagem_url": "https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?w=800&q=80",
     "url_evento": "https://www.ticketsports.com.br/e/desafio-pontes-jk-brasilia",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:06-03:00",
+    "coletado_em": "2026-11-20T15:48:14-03:00",
     "hash_conteudo": "1552e53ae712eb07"
   },
   {
@@ -1896,7 +1771,7 @@
     "imagem_url": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80",
     "url_evento": "https://www.icmbio.gov.br/parnabrasilia",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:06-03:00",
+    "coletado_em": "2026-11-20T15:48:14-03:00",
     "hash_conteudo": "674bfb2daf8cbfd3"
   },
   {
@@ -1922,32 +1797,7 @@
     "url_evento": "https://www.sympla.com.br/evento/conexao-delas/3654214",
     "publicado": true,
     "hash_conteudo": "10f177bb9296f33d",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
-  },
-  {
-    "id_evento": "SMP-3655418",
-    "fonte": "sympla",
-    "nome_evento": "EXTRA! A Alma Imoral 22/11 às 11h, na Mostra Teatral de Brasília",
-    "categoria": "Cultura e Feiras",
-    "data_inicio": "2026-11-22",
-    "hora_inicio": "11:00",
-    "data_fim": "2026-11-22",
-    "hora_fim": "12:30",
-    "dia_semana": "domingo",
-    "local_nome": "Teatro Brasília Shopping",
-    "endereco": "SCN Quadra 05 BL A",
-    "bairro": "",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7868263,
-    "longitude": -47.8891917,
-    "organizador": "ESTRELLA CULTURA E ARTE",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6ae28342299c1-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/extra-a-alma-imoral-22-11-as-11h-na-mostra-teatral-de-brasilia/3655418",
-    "publicado": true,
-    "hash_conteudo": "d9fb17c47ab7d554",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3651776",
@@ -1972,7 +1822,7 @@
     "url_evento": "https://www.sympla.com.br/evento/22-11-choppada-da-mada-pagode-do-leozinho/3651776",
     "publicado": true,
     "hash_conteudo": "81ccd257d27e1444",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "GEEK-gruta-pokemon-tcg",
@@ -1997,7 +1847,32 @@
     "url_evento": "https://grutabsb.com.br/torneios",
     "publicado": true,
     "hash_conteudo": "4cf54be7963a0a05",
-    "coletado_em": "2026-11-19T16:09:00-03:00"
+    "coletado_em": "2026-11-20T15:48:09-03:00"
+  },
+  {
+    "id_evento": "SMP-3661579",
+    "fonte": "sympla",
+    "nome_evento": "Pagode Bom Balanço",
+    "categoria": "Música e Vida Noturna",
+    "data_inicio": "2026-11-22",
+    "hora_inicio": "16:00",
+    "data_fim": "2026-11-22",
+    "hora_fim": "23:30",
+    "dia_semana": "domingo",
+    "local_nome": "DU GAMA Restaurante",
+    "endereco": "7",
+    "bairro": "",
+    "regiao_administrativa": "Gama",
+    "latitude": -16.0093017,
+    "longitude": -48.051051,
+    "organizador": "Diego Barão",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6aff56cf021c8-lg.jpg",
+    "url_evento": "https://www.sympla.com.br/evento/pagode-bom-balanco/3661579",
+    "publicado": true,
+    "hash_conteudo": "cea70a7ffd9892c8",
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3654904",
@@ -2022,7 +1897,7 @@
     "url_evento": "https://www.sympla.com.br/evento/forro-de-vitrola-domingo-22-de-novembro/3654904",
     "publicado": true,
     "hash_conteudo": "4f43a504a906385a",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3656762",
@@ -2047,7 +1922,7 @@
     "url_evento": "https://www.sympla.com.br/evento/domingo-do-cpx-22-de-novembro/3656762",
     "publicado": true,
     "hash_conteudo": "66e10fdb2071a4c0",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3656778",
@@ -2072,7 +1947,7 @@
     "url_evento": "https://www.sympla.com.br/evento/texxas-bar-domingo-top-1-ta-na-medida-pagode-gala-do-piseiro-dj-eddy-viana/3656778",
     "publicado": true,
     "hash_conteudo": "ddff3fb07e60ff35",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3657702",
@@ -2097,7 +1972,7 @@
     "url_evento": "https://www.sympla.com.br/evento/deu-mo-baile/3657702",
     "publicado": true,
     "hash_conteudo": "9b30117013fda4c9",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "TEC-luma-evt-E0aeo9Duhaxj9N3",
@@ -2121,7 +1996,7 @@
     "imagem_url": "https://images.lumacdn.com/uploads/ap/5dbea27c-f395-41f8-9691-02a01335bbb4.png",
     "url_evento": "https://lu.ma/tjtwramu",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "084573d7e87bbe97"
   },
   {
@@ -2147,7 +2022,7 @@
     "url_evento": "https://ccbb.com.br/brasilia/programacao/mostra-se-rasgum/",
     "publicado": true,
     "hash_conteudo": "629d6f90366509aa",
-    "coletado_em": "2026-11-19T16:09:00-03:00"
+    "coletado_em": "2026-11-20T15:48:09-03:00"
   },
   {
     "id_evento": "TEC-luma-evt-gAJRioyfOwIz2Jv",
@@ -2171,33 +2046,8 @@
     "imagem_url": "https://images.lumacdn.com/uploads/6s/947ee373-18c4-4fd4-8759-eed467fb700c.png",
     "url_evento": "https://lu.ma/6fxb86o1",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "135834ebbb6d6403"
-  },
-  {
-    "id_evento": "SMP-3650391",
-    "fonte": "sympla",
-    "nome_evento": "Sindicato dos Bancários na 44ª edição do ArteFato recebe Dalto",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-11-25",
-    "hora_inicio": "20:00",
-    "data_fim": "2026-11-25",
-    "hora_fim": "23:00",
-    "dia_semana": "quarta-feira",
-    "local_nome": "TEATRO DOS BANCÁRIOS",
-    "endereco": "EQS 314/315 BLOCO A",
-    "bairro": "Asa Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8064497,
-    "longitude": -47.8962633,
-    "organizador": "SINDICATO DOS BANCÁRIOS",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6af369d196f8f-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/sindicato-dos-bancarios-na-44a-edicao-do-artefato-recebe-dalto/3650391",
-    "publicado": true,
-    "hash_conteudo": "3844546378bd2900",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
   },
   {
     "id_evento": "TEC-luma-evt-AKJHLuVBOocjHIj",
@@ -2221,7 +2071,7 @@
     "imagem_url": "https://images.lumacdn.com/uploads/hx/288051d6-0a48-414f-9acc-4808882ca2d5.jpg",
     "url_evento": "https://lu.ma/ufozsk0x",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "4c3b112910419ae7"
   },
   {
@@ -2247,7 +2097,7 @@
     "url_evento": "https://ccbb.com.br/brasilia/programacao/corpos-territorios/",
     "publicado": true,
     "hash_conteudo": "9e58b69f0e60acf0",
-    "coletado_em": "2026-11-19T16:09:00-03:00"
+    "coletado_em": "2026-11-20T15:48:09-03:00"
   },
   {
     "id_evento": "TEC-luma-evt-IeufJCXsXYmxdND",
@@ -2271,7 +2121,7 @@
     "imagem_url": "https://images.lumacdn.com/uploads/hk/8edb2d7f-61ff-4991-bb4b-4f38dba86e19.jpg",
     "url_evento": "https://lu.ma/7qw1cjnb",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "f556826db8b7a0f2"
   },
   {
@@ -2297,7 +2147,7 @@
     "url_evento": "https://www.sympla.com.br/evento/o-totem-da-serpente-gabriel-strauss/3643720",
     "publicado": true,
     "hash_conteudo": "d9ebc07b19016d16",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3628685",
@@ -2322,7 +2172,7 @@
     "url_evento": "https://www.sympla.com.br/evento/deu-mo-love-27-11-varanda-do-contexto/3628685",
     "publicado": true,
     "hash_conteudo": "481c7aa8a040327c",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3635345",
@@ -2347,7 +2197,32 @@
     "url_evento": "https://www.sympla.com.br/evento/voa-festival-4a-edicao/3635345",
     "publicado": true,
     "hash_conteudo": "a373144da0a345fe",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
+  },
+  {
+    "id_evento": "SMP-3644812",
+    "fonte": "sympla",
+    "nome_evento": "27.11 - Biu do Piseiro no Amsterdam",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-11-27",
+    "hora_inicio": "20:00",
+    "data_fim": "2026-11-28",
+    "hora_fim": "03:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Amsterdam bar",
+    "endereco": "Setor Hortigranjeiro Chácara 12 KM 1/2",
+    "bairro": "",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7975154,
+    "longitude": -47.8918874,
+    "organizador": "Bahrein - Comida de Boteco",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6aec91c91939f-lg.png",
+    "url_evento": "https://www.sympla.com.br/evento/27-11-biu-do-piseiro-no-amsterdam/3644812",
+    "publicado": true,
+    "hash_conteudo": "a4c828d352a63685",
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3660209",
@@ -2372,7 +2247,7 @@
     "url_evento": "https://www.sympla.com.br/evento/yes-we-dance/3660209",
     "publicado": true,
     "hash_conteudo": "efc4adb8b4485498",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3652711",
@@ -2397,7 +2272,7 @@
     "url_evento": "https://www.sympla.com.br/evento/bailao-2000/3652711",
     "publicado": true,
     "hash_conteudo": "5ddae5db419c226c",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "TEC-luma-evt-nYDS3eRv8kM6cHQ",
@@ -2421,7 +2296,7 @@
     "imagem_url": "https://images.lumacdn.com/uploads/j8/b4b40bfc-1845-4f58-9dc1-70c92527b6be.png",
     "url_evento": "https://lu.ma/ktnlexpu",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "b8fa6a02c32c3d03"
   },
   {
@@ -2446,7 +2321,7 @@
     "imagem_url": "https://images.lumacdn.com/uploads/oe/696d083a-45c8-4f9d-9846-b9246e572af8.png",
     "url_evento": "https://lu.ma/bmuon24c",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "f02f1ef0ca3b39e4"
   },
   {
@@ -2472,7 +2347,32 @@
     "url_evento": "https://www.start.gg/tournament/x1-arena-df-brasilia",
     "publicado": true,
     "hash_conteudo": "c0de3ea08c2d3d25",
-    "coletado_em": "2026-11-19T16:09:00-03:00"
+    "coletado_em": "2026-11-20T15:48:09-03:00"
+  },
+  {
+    "id_evento": "SMP-3638573",
+    "fonte": "sympla",
+    "nome_evento": "CANTATA NATALINA 2026- ESCOLA VINCIT",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-11-28",
+    "hora_inicio": "15:00",
+    "data_fim": "2026-11-28",
+    "hora_fim": "19:00",
+    "dia_semana": "sábado",
+    "local_nome": "Clube do Exército - Sede Lago",
+    "endereco": "SCES Trecho 2",
+    "bairro": "",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.8166178,
+    "longitude": -47.8453539,
+    "organizador": "Escola Vincit",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6ae4cca520e7a-lg.jpg",
+    "url_evento": "https://www.sympla.com.br/evento/cantata-natalina-2026-escola-vincit/3638573",
+    "publicado": true,
+    "hash_conteudo": "e1650ba833965b79",
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-50129806",
@@ -2497,7 +2397,7 @@
     "url_evento": "https://bileto.sympla.com.br/event/129806",
     "publicado": true,
     "hash_conteudo": "dce51b3af4b2d951",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3659844",
@@ -2522,7 +2422,7 @@
     "url_evento": "https://www.sympla.com.br/evento/celebracao-casacaja-abreportas-2026/3659844",
     "publicado": true,
     "hash_conteudo": "64fb48f668600c21",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-50129807",
@@ -2547,7 +2447,7 @@
     "url_evento": "https://bileto.sympla.com.br/event/129807",
     "publicado": true,
     "hash_conteudo": "af0c7d109b102d7d",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3634141",
@@ -2572,7 +2472,32 @@
     "url_evento": "https://www.sympla.com.br/evento/dexcomplica/3634141",
     "publicado": true,
     "hash_conteudo": "62d4a5c8209a73e2",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
+  },
+  {
+    "id_evento": "SMP-3653788",
+    "fonte": "sympla",
+    "nome_evento": "FP Do Trem Bala + Dj Zullu + Noobreak | Orla do Pier 21 | Sábado 28/11",
+    "categoria": "Música e Vida Noturna",
+    "data_inicio": "2026-11-28",
+    "hora_inicio": "20:00",
+    "data_fim": "2026-11-29",
+    "hora_fim": "04:00",
+    "dia_semana": "sábado",
+    "local_nome": "Orla do Clube de Engenharia",
+    "endereco": "SCES trecho 1 Lote 7",
+    "bairro": "",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.8215155,
+    "longitude": -47.8821246,
+    "organizador": "Produtor",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6af6273ea2389-lg.jpg",
+    "url_evento": "https://www.sympla.com.br/evento/fp-do-trem-bala-dj-zullu-noobreak-orla-do-pier-21-sabado-28-11/3653788",
+    "publicado": true,
+    "hash_conteudo": "de0a006e4ec8c570",
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3659988",
@@ -2597,7 +2522,7 @@
     "url_evento": "https://www.sympla.com.br/evento/supra-sumo-hip-hop/3659988",
     "publicado": true,
     "hash_conteudo": "3f41d58e7114135b",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3642481",
@@ -2622,7 +2547,7 @@
     "url_evento": "https://www.sympla.com.br/evento/texxas-bar-sabado-marilia-tavares-thalita-rangel-e-dj-hercules/3642481",
     "publicado": true,
     "hash_conteudo": "ab117328fd58172b",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3624433",
@@ -2647,7 +2572,7 @@
     "url_evento": "https://www.sympla.com.br/evento/air-music-ultima-edicao-do-ano/3624433",
     "publicado": true,
     "hash_conteudo": "a33d4d52fe191939",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3658034",
@@ -2672,7 +2597,7 @@
     "url_evento": "https://www.sympla.com.br/evento/festa-dos-clipes-feat-insleaze/3658034",
     "publicado": true,
     "hash_conteudo": "a816a4afe880b166",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3657195",
@@ -2697,7 +2622,7 @@
     "url_evento": "https://www.sympla.com.br/evento/vertice-house-28-de-novembro/3657195",
     "publicado": true,
     "hash_conteudo": "784398b2655aa705",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "corrida_da_mulher_brasilia",
@@ -2721,7 +2646,7 @@
     "imagem_url": "https://images.unsplash.com/photo-1571008887538-b36bb32f4571?w=800&q=80",
     "url_evento": "https://www.centraldacorrida.com.br/corrida-mulher-brasilia",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:06-03:00",
+    "coletado_em": "2026-11-20T15:48:14-03:00",
     "hash_conteudo": "0aad301c7f07a394"
   },
   {
@@ -2746,7 +2671,7 @@
     "imagem_url": "https://images.unsplash.com/photo-1483721074577-088f17b960a3?w=800&q=80",
     "url_evento": "https://www.centraldacorrida.com.br/trail-run-flona-brasilia",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:06-03:00",
+    "coletado_em": "2026-11-20T15:48:14-03:00",
     "hash_conteudo": "64cd67c43bd93e9c"
   },
   {
@@ -2772,7 +2697,7 @@
     "url_evento": "https://bileto.sympla.com.br/event/129800",
     "publicado": true,
     "hash_conteudo": "4dc271ee0462efe8",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3660509",
@@ -2797,7 +2722,7 @@
     "url_evento": "https://www.sympla.com.br/evento/texxas-bar-domingo-top-1-vespera-de-feriado-violada-original-gala-do-piseiro-dj-eddy-viana/3660509",
     "publicado": true,
     "hash_conteudo": "47946faf5e8080c8",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "TEC-meetup-65a4989ff3",
@@ -2821,7 +2746,7 @@
     "imagem_url": "/images/fallbacks/redesign/group-cover-4-square.webp",
     "url_evento": "https://www.meetup.com/aws-user-group-brasilia/events/317471698/",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "978ae7f164319201"
   },
   {
@@ -2846,7 +2771,7 @@
     "imagem_url": "/images/fallbacks/redesign/group-cover-5-square.webp",
     "url_evento": "https://www.meetup.com/clube-poliglitas-brasil-asa-sul/events/317313418/",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "10e4ce451357e7c5"
   },
   {
@@ -2872,7 +2797,7 @@
     "url_evento": "https://www.sympla.com.br/evento/balansoul/3651024",
     "publicado": true,
     "hash_conteudo": "70492f75065debea",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3660193",
@@ -2897,7 +2822,7 @@
     "url_evento": "https://www.sympla.com.br/evento/texxas-bar-sexta-forroboys-o-barulho-e-nosso-gala-do-piseiro-dj-eddy-viana/3660193",
     "publicado": true,
     "hash_conteudo": "c1c04d8daa23d378",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3655113",
@@ -2922,7 +2847,7 @@
     "url_evento": "https://www.sympla.com.br/evento/distorcao-04-de-dezembro/3655113",
     "publicado": true,
     "hash_conteudo": "15241bb77d55a0d0",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3636348",
@@ -2947,7 +2872,7 @@
     "url_evento": "https://www.sympla.com.br/evento/inauguracao-hey-kids-pandia/3636348",
     "publicado": true,
     "hash_conteudo": "bb1a5917c8e1991f",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3592717",
@@ -2972,7 +2897,7 @@
     "url_evento": "https://www.sympla.com.br/evento/o-que-sera-ana-reis-e-ticiana-duailibe-cantam-chico-buarque/3592717",
     "publicado": true,
     "hash_conteudo": "68b5e91308b92539",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3659244",
@@ -2997,7 +2922,7 @@
     "url_evento": "https://www.sympla.com.br/evento/baile-do-mc-jacare-edicao-aniversario-orla-do-lago-no-clube-de-engenharia/3659244",
     "publicado": true,
     "hash_conteudo": "b40a565567050ee0",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3626101",
@@ -3022,32 +2947,7 @@
     "url_evento": "https://www.sympla.com.br/evento/gloria-concerto-de-natal-coral-cantus-firmus/3626101",
     "publicado": true,
     "hash_conteudo": "46651462b52a6dda",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
-  },
-  {
-    "id_evento": "SMP-3658494",
-    "fonte": "sympla",
-    "nome_evento": "TEXXAS BAR | SÁBADO | ROBSON BRAAZZ - ELA DANÇA FORRÓ RODANDO | JÚNIOR ORIGINAL e DJ HÉRCULES",
-    "categoria": "Música e Vida Noturna",
-    "data_inicio": "2026-12-05",
-    "hora_inicio": "20:00",
-    "data_fim": "2026-12-06",
-    "hora_fim": "05:00",
-    "dia_semana": "sábado",
-    "local_nome": "Texxas Bar",
-    "endereco": "Sibs Q 1 Conjunto D",
-    "bairro": "",
-    "regiao_administrativa": "Núcleo Bandeirante",
-    "latitude": -15.8659896,
-    "longitude": -47.9663419,
-    "organizador": "TEXXAS BAR",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6afc95d404f10-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/texxas-bar-sabado-robson-braazz-ela-danca-forro-rodando-junior-original-e-dj-hercules/3658494",
-    "publicado": true,
-    "hash_conteudo": "15dc8f9e9a8fbc76",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3563598",
@@ -3072,7 +2972,7 @@
     "url_evento": "https://www.sympla.com.br/evento/the-80s-x-90s-fantasy-party-episodio-3-galpao-17/3563598",
     "publicado": true,
     "hash_conteudo": "b637abaff22f9f57",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "corrida_meia_maratona_brasilia",
@@ -3096,7 +2996,7 @@
     "imagem_url": "https://images.unsplash.com/photo-1530549387789-4c1017266635?w=800&q=80",
     "url_evento": "https://www.centraldacorrida.com.br/meia-maratona-de-brasilia",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:06-03:00",
+    "coletado_em": "2026-11-20T15:48:14-03:00",
     "hash_conteudo": "5a3a44f92ce88303"
   },
   {
@@ -3121,8 +3021,33 @@
     "imagem_url": "https://images.lumacdn.com/uploads/de/e5db3d8d-cc80-4afe-adcf-f11f97a63348.png",
     "url_evento": "https://lu.ma/recip-2026",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "e13db7d09db4c505"
+  },
+  {
+    "id_evento": "SMP-3657590",
+    "fonte": "sympla",
+    "nome_evento": "MUNTCHAKO - AO VIVO",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-12-11",
+    "hora_inicio": "19:00",
+    "data_fim": "2026-12-11",
+    "hora_fim": "23:59",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Eye Patch Panda",
+    "endereco": "Quadra CRS 514 Bloco A",
+    "bairro": "Asa Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.8253412,
+    "longitude": -47.9230569,
+    "organizador": "Eye Patch Panda",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6afba0095b41d-lg.png",
+    "url_evento": "https://www.sympla.com.br/evento/muntchako-ao-vivo/3657590",
+    "publicado": true,
+    "hash_conteudo": "f7ecc4e4a36e2048",
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-50129988",
@@ -3147,7 +3072,7 @@
     "url_evento": "https://bileto.sympla.com.br/event/129988",
     "publicado": true,
     "hash_conteudo": "192ad49bf3d7b4f4",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3660399",
@@ -3172,7 +3097,7 @@
     "url_evento": "https://www.sympla.com.br/evento/glee-party-brasilia-11-12/3660399",
     "publicado": true,
     "hash_conteudo": "e2567d754b97a5ec",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3630168",
@@ -3197,7 +3122,7 @@
     "url_evento": "https://www.sympla.com.br/evento/festival-alternativo-underground/3630168",
     "publicado": true,
     "hash_conteudo": "9b698575eb83a51e",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3640596",
@@ -3222,7 +3147,32 @@
     "url_evento": "https://www.sympla.com.br/evento/baile-primavera-verao-dance-se/3640596",
     "publicado": true,
     "hash_conteudo": "cbef6b5ab6a31479",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
+  },
+  {
+    "id_evento": "SMP-3657581",
+    "fonte": "sympla",
+    "nome_evento": "VICTOR ANGELEAS & ORQUESTRA DE CHORO DE BRASÍLIA",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-12-12",
+    "hora_inicio": "19:00",
+    "data_fim": "2026-12-12",
+    "hora_fim": "23:59",
+    "dia_semana": "sábado",
+    "local_nome": "Eye Patch Panda",
+    "endereco": "Quadra CRS 514 Bloco A",
+    "bairro": "Asa Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.8253412,
+    "longitude": -47.9230569,
+    "organizador": "Eye Patch Panda",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6afb9a18d8c7e-lg.jpg",
+    "url_evento": "https://www.sympla.com.br/evento/victor-angeleas-orquestra-de-choro-de-brasilia/3657581",
+    "publicado": true,
+    "hash_conteudo": "5d95fde9a1bba07b",
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3563620",
@@ -3247,7 +3197,7 @@
     "url_evento": "https://www.sympla.com.br/evento/massacration-galpao-17/3563620",
     "publicado": true,
     "hash_conteudo": "85b67379d6d5c5fd",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3660200",
@@ -3272,7 +3222,32 @@
     "url_evento": "https://www.sympla.com.br/evento/texxas-bar-sexta-os-bambaz-retro-danilo-lira/3660200",
     "publicado": true,
     "hash_conteudo": "8af4e69a9d08bd95",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
+  },
+  {
+    "id_evento": "SMP-3657039",
+    "fonte": "sympla",
+    "nome_evento": "Festa do Preto",
+    "categoria": "Música e Vida Noturna",
+    "data_inicio": "2026-12-12",
+    "hora_inicio": "21:00",
+    "data_fim": "2026-12-12",
+    "hora_fim": "21:00",
+    "dia_semana": "sábado",
+    "local_nome": "Arena Dose Dupla",
+    "endereco": "QNM 09",
+    "bairro": "Ceilândia",
+    "regiao_administrativa": "Ceilândia",
+    "latitude": -15.8378721,
+    "longitude": -48.0978174,
+    "organizador": "Alice",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6afb533f63059-lg.png",
+    "url_evento": "https://www.sympla.com.br/evento/festa-do-preto/3657039",
+    "publicado": true,
+    "hash_conteudo": "eed00eebbb33db46",
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "corrida_do_fogo_cbmdf",
@@ -3296,7 +3271,7 @@
     "imagem_url": "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=800&q=80",
     "url_evento": "https://www.cbm.df.gov.br/corrida-do-fogo",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:06-03:00",
+    "coletado_em": "2026-11-20T15:48:14-03:00",
     "hash_conteudo": "5994d508fef9eae6"
   },
   {
@@ -3322,7 +3297,7 @@
     "url_evento": "https://www.sympla.com.br/evento/natal-2026-musicalina-violino-e-piano/3660500",
     "publicado": true,
     "hash_conteudo": "0487f5d59cefa851",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3615612",
@@ -3347,7 +3322,7 @@
     "url_evento": "https://www.sympla.com.br/evento/no-rancho-19-12-rancho-comemore/3615612",
     "publicado": true,
     "hash_conteudo": "f7e93af1e44bb3cf",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-50128006",
@@ -3372,32 +3347,7 @@
     "url_evento": "https://bileto.sympla.com.br/event/128006",
     "publicado": true,
     "hash_conteudo": "bc851b89e5031548",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
-  },
-  {
-    "id_evento": "SMP-3649187",
-    "fonte": "sympla",
-    "nome_evento": "piseiro sunset - piseiro estilizado",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-12-20",
-    "hora_inicio": "14:00",
-    "data_fim": "2026-12-20",
-    "hora_fim": "23:00",
-    "dia_semana": "domingo",
-    "local_nome": "Chácara Garça",
-    "endereco": "Núcleo Rural Alexandre Gusmão",
-    "bairro": "",
-    "regiao_administrativa": "Ceilândia",
-    "latitude": -15.7779876,
-    "longitude": -48.1210748,
-    "organizador": "Piseiro Estilizado",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6af21ef91e347-lg.png",
-    "url_evento": "https://www.sympla.com.br/evento/piseiro-sunset-piseiro-estilizado/3649187",
-    "publicado": true,
-    "hash_conteudo": "2805bb9f91e431fd",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3637885",
@@ -3422,57 +3372,7 @@
     "url_evento": "https://www.sympla.com.br/evento/after-christmas-25-de-dezembro/3637885",
     "publicado": true,
     "hash_conteudo": "53091945dfc7708a",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
-  },
-  {
-    "id_evento": "SMP-3649511",
-    "fonte": "sympla",
-    "nome_evento": "POIS CEIA AUTOMOTIVO",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-12-25",
-    "hora_inicio": "00:30",
-    "data_fim": "2026-12-25",
-    "hora_fim": "06:00",
-    "dia_semana": "sexta-feira",
-    "local_nome": "Clube Água da Fonte",
-    "endereco": "São Sebastião, Brasília",
-    "bairro": "",
-    "regiao_administrativa": "São Sebastião",
-    "latitude": -15.9103164,
-    "longitude": -47.7674366,
-    "organizador": "Emanoel Pamplona",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6af23da5f33a6-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/pois-ceia-automotivo/3649511",
-    "publicado": true,
-    "hash_conteudo": "8023507536e23062",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
-  },
-  {
-    "id_evento": "SMP-3630710",
-    "fonte": "sympla",
-    "nome_evento": "Reveillon de Axé",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-12-31",
-    "hora_inicio": "22:00",
-    "data_fim": "2027-01-01",
-    "hora_fim": "05:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Em Casa",
-    "endereco": "Parque da Cidade",
-    "bairro": "",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7894558,
-    "longitude": -47.9053044,
-    "organizador": "MM Cultura",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6adc2f093cc83-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/reveillon-de-axe/3630710",
-    "publicado": true,
-    "hash_conteudo": "f24794384efc1329",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-3602146",
@@ -3497,7 +3397,57 @@
     "url_evento": "https://www.sympla.com.br/evento/reveillon-eletronico-open-food/3602146",
     "publicado": true,
     "hash_conteudo": "9a31a2dadf6f55f2",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
+  },
+  {
+    "id_evento": "SMP-3598968",
+    "fonte": "sympla",
+    "nome_evento": "Réveillon 2027 CASSAB",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-12-31",
+    "hora_inicio": "22:00",
+    "data_fim": "2027-01-01",
+    "hora_fim": "05:00",
+    "dia_semana": "quinta-feira",
+    "local_nome": "CASSAB - Clube de Associados Suboficiais e Sargentos da Aeronáutica de Brasília",
+    "endereco": "trecho 2 conjunto 69 lote 23",
+    "bairro": "",
+    "regiao_administrativa": "Lago Sul",
+    "latitude": -15.8166178,
+    "longitude": -47.8453539,
+    "organizador": "Clube de Associados - Suboficiais e Sargentos da Aeronáutica",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6afb0c0b64897-lg.jpg",
+    "url_evento": "https://www.sympla.com.br/evento/reveillon-2027-cassab/3598968",
+    "publicado": true,
+    "hash_conteudo": "2e734ae11f7c7066",
+    "coletado_em": "2026-11-20T15:48:08-03:00"
+  },
+  {
+    "id_evento": "SMP-3648864",
+    "fonte": "sympla",
+    "nome_evento": "Festa Fliperama Edição Flashback no Carnaval com o Rodrigo Fernandes",
+    "categoria": "Música e Vida Noturna",
+    "data_inicio": "2027-02-06",
+    "hora_inicio": "20:00",
+    "data_fim": "2027-02-06",
+    "hora_fim": "23:59",
+    "dia_semana": "sábado",
+    "local_nome": "Temporaneo",
+    "endereco": "St. de Clubes Esportivos Sul Trecho 2 Lote 17",
+    "bairro": "",
+    "regiao_administrativa": "Lago Sul",
+    "latitude": -15.8170311,
+    "longitude": -47.8479826,
+    "organizador": "Live Concert Produções",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6af303b2d749f-lg.png",
+    "url_evento": "https://www.sympla.com.br/evento/festa-fliperama-edicao-flashback-no-carnaval-com-o-rodrigo-fernandes/3648864",
+    "publicado": true,
+    "hash_conteudo": "9fa76472125c6314",
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "GEEK-anime-summit-brasilia-2027",
@@ -3522,7 +3472,7 @@
     "url_evento": "https://animesummit.com.br",
     "publicado": true,
     "hash_conteudo": "82ed434bb0a8525c",
-    "coletado_em": "2026-11-19T16:09:00-03:00"
+    "coletado_em": "2026-11-20T15:48:09-03:00"
   },
   {
     "id_evento": "SMP-50129760",
@@ -3547,7 +3497,7 @@
     "url_evento": "https://bileto.sympla.com.br/event/129760",
     "publicado": true,
     "hash_conteudo": "632d7fa0c6cdd028",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "SMP-50130067",
@@ -3572,7 +3522,32 @@
     "url_evento": "https://bileto.sympla.com.br/event/130067",
     "publicado": true,
     "hash_conteudo": "7b1acdd0802ab07d",
-    "coletado_em": "2026-11-19T16:08:58-03:00"
+    "coletado_em": "2026-11-20T15:48:08-03:00"
+  },
+  {
+    "id_evento": "SMP-50130068",
+    "fonte": "sympla",
+    "nome_evento": "The Beatles Abbey Road - Ultimate Tribute Show! Tour 2027",
+    "categoria": "Música e Vida Noturna",
+    "data_inicio": "2027-08-22",
+    "hora_inicio": "19:00",
+    "data_fim": "2027-08-22",
+    "hora_fim": "19:00",
+    "dia_semana": "domingo",
+    "local_nome": "Centro de Convenções Ulysses Guimarães",
+    "endereco": "SDC,0",
+    "bairro": "",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7885882,
+    "longitude": -47.9000453,
+    "organizador": "ABBEY ROAD PRODUCOES",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://assets.bileto.sympla.com.br/eventmanager/production/353c5lund0rbnslu8nu6u0u17pbcv92tdijn8fk3hv5prhaf1uuf4rlrrds28s6oe0ults5rdph2f3chqfg2dr4dfp7mmj7o3uq8gej.webp",
+    "url_evento": "https://bileto.sympla.com.br/event/130068",
+    "publicado": true,
+    "hash_conteudo": "fcd26dcaaa172fde",
+    "coletado_em": "2026-11-20T15:48:08-03:00"
   },
   {
     "id_evento": "TEC-luma-evt-I5tbFRVRD2b0K8i",
@@ -3596,7 +3571,7 @@
     "imagem_url": "https://images.lumacdn.com/uploads/b3/22dfdd1a-1d24-4385-a941-ab6073aa8f5f.png",
     "url_evento": "https://lu.ma/jtexcpvu",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "310abae2d42b4b87"
   }
 ]

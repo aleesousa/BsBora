@@ -1,7 +1,7 @@
 {
-  "executado_em": "2026-11-19T16:08:58-03:00",
-  "duracao_total_segundos": 7.343,
-  "total_eventos_consolidados": 144,
+  "executado_em": "2026-11-20T15:48:08-03:00",
+  "duracao_total_segundos": 6.801,
+  "total_eventos_consolidados": 143,
   "total_duplicatas_removidas": 0,
   "fontes_executadas": [
     "sympla",
@@ -13,52 +13,52 @@
   ],
   "detalhes_por_fonte": {
     "sympla": {
-      "executado_em": "2026-11-19T16:08:58-03:00",
+      "executado_em": "2026-11-20T15:48:08-03:00",
       "paginas_solicitadas": 2,
       "paginas_sucesso": 2,
       "paginas_falha": 0,
       "estrategias_usadas": [
         "nextjs_rsc"
       ],
-      "eventos_brutos": 119,
-      "eventos_validos": 102,
+      "eventos_brutos": 118,
+      "eventos_validos": 101,
       "eventos_descartados": 0,
       "duplicatas_removidas": 17,
       "usou_fallback": false,
-      "duracao_segundos": 1.111,
+      "duracao_segundos": 1.68,
       "distribuicao_ra": {
-        "Plano Piloto": 49,
-        "Núcleo Bandeirante": 10,
-        "Ceilândia": 6,
+        "Plano Piloto": 51,
+        "Núcleo Bandeirante": 8,
+        "Lago Sul": 7,
         "Sudoeste/Octogonal": 6,
-        "Lago Sul": 5,
+        "Ceilândia": 5,
         "Águas Claras": 4,
         "Taguatinga": 3,
-        "Guará": 3,
         "Sol Nascente/Pôr do Sol": 2,
         "Cruzeiro": 2,
         "Samambaia": 2,
         "SIA": 2,
-        "São Sebastião": 2,
         "Candangolândia": 1,
         "Vicente Pires": 1,
         "Lago Norte": 1,
         "Santa Maria": 1,
+        "Gama": 1,
+        "São Sebastião": 1,
         "Itapoã": 1,
+        "Guará": 1,
         "Planaltina": 1
       },
       "distribuicao_categoria": {
-        "Eventos Culturais": 67,
-        "Música e Vida Noturna": 28,
-        "Teatro e Comédia": 4,
+        "Eventos Culturais": 66,
+        "Música e Vida Noturna": 30,
+        "Teatro e Comédia": 3,
         "Cursos e Palestras": 1,
-        "Cultura e Feiras": 1,
         "Gastronomia": 1
       },
       "erros": []
     },
     "geek_torneios": {
-      "executado_em": "2026-11-19T16:09:00-03:00",
+      "executado_em": "2026-11-20T15:48:09-03:00",
       "fontes_consultadas": [
         "fallback_oficial_brasilia"
       ],
@@ -67,7 +67,7 @@
       "eventos_descartados": 0,
       "duplicatas_removidas": 0,
       "usou_fallback": true,
-      "duracao_segundos": 0.111,
+      "duracao_segundos": 0.158,
       "distribuicao_ra": {
         "Plano Piloto": 4,
         "Águas Claras": 1
@@ -81,12 +81,12 @@
       "erros": []
     },
     "ccbb_brasilia": {
-      "executado_em": "2026-11-19T16:09:00-03:00",
+      "executado_em": "2026-11-20T15:48:09-03:00",
       "eventos_brutos": 6,
       "eventos_validos": 6,
       "eventos_descartados": 0,
       "usou_fallback": true,
-      "duracao_segundos": 4.778,
+      "duracao_segundos": 3.827,
       "distribuicao_categoria": {
         "Exposições e Artes Visuais": 2,
         "Infantil e Oficinas": 1,
@@ -97,8 +97,8 @@
       "erros": []
     },
     "espacos_culturais": {
-      "executado_em": "2026-11-19T16:09:04-03:00",
-      "duracao_segundos": 0.007,
+      "executado_em": "2026-11-20T15:48:13-03:00",
+      "duracao_segundos": 0.006,
       "total_coletados": 9,
       "total_validos": 9,
       "eventos_validos": 9,
@@ -127,8 +127,8 @@
       }
     },
     "tech_rpg_comunidades": {
-      "executado_em": "2026-11-19T16:09:04-03:00",
-      "duracao_segundos": 1.336,
+      "executado_em": "2026-11-20T15:48:13-03:00",
+      "duracao_segundos": 1.129,
       "total_coletados": 10,
       "total_validos": 10,
       "eventos_validos": 10,
@@ -148,7 +148,7 @@
       }
     },
     "esportes_corridas": {
-      "executado_em": "2026-11-19T16:09:06-03:00",
+      "executado_em": "2026-11-20T15:48:14-03:00",
       "eventos_validos": 12,
       "total_coletados": 12,
       "total_duplicatas": 0,
@@ -169,35 +169,36 @@
     }
   },
   "distribuicao_ra": {
-    "Plano Piloto": 85,
-    "Núcleo Bandeirante": 10,
-    "Lago Sul": 7,
-    "Ceilândia": 6,
+    "Plano Piloto": 87,
+    "Lago Sul": 9,
+    "Núcleo Bandeirante": 8,
     "Sudoeste/Octogonal": 6,
+    "Ceilândia": 5,
     "Águas Claras": 5,
     "Taguatinga": 4,
     "SIA": 3,
-    "Guará": 3,
     "Sol Nascente/Pôr do Sol": 2,
     "Cruzeiro": 2,
     "Samambaia": 2,
-    "São Sebastião": 2,
     "Candangolândia": 1,
     "Vicente Pires": 1,
     "Jardim Botânico": 1,
     "Lago Norte": 1,
     "Santa Maria": 1,
+    "Gama": 1,
+    "São Sebastião": 1,
     "Itapoã": 1,
+    "Guará": 1,
     "Planaltina": 1
   },
   "distribuicao_categoria": {
-    "Eventos Culturais": 67,
-    "Música e Vida Noturna": 29,
+    "Eventos Culturais": 66,
+    "Música e Vida Noturna": 31,
     "Esporte e Bem-Estar": 12,
     "Tecnologia e Inovação": 8,
-    "Teatro e Comédia": 4,
     "Exposições e Artes Visuais": 3,
     "Cinema e Audiovisual": 3,
+    "Teatro e Comédia": 3,
     "Infantil e Oficinas": 2,
     "Teatro e Artes Cênicas": 2,
     "Card Games (TCG)": 2,
@@ -207,7 +208,6 @@
     "Gastronomia, Lazer e Feiras": 1,
     "Geek, Quadrinhos e Feiras": 1,
     "Jogos de Tabuleiro e RPG": 1,
-    "Cultura e Feiras": 1,
     "Música e Shows": 1,
     "Torneios e eSports": 1,
     "Gastronomia": 1,

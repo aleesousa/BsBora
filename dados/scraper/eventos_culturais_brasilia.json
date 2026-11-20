@@ -4,11 +4,11 @@
     "fonte": "caixa_cultural",
     "nome_evento": "Exposição Brasília em Foco: Arquitetura, Urbanismo e Memória",
     "categoria": "Exposições e Artes Visuais",
-    "data_inicio": "2026-11-19",
+    "data_inicio": "2026-11-20",
     "hora_inicio": "09:00:00",
     "data_fim": "2026-12-31",
     "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
+    "dia_semana": "sexta-feira",
     "local_nome": "Caixa Cultural Brasília — Galerias Piccola",
     "endereco": "SBS Quadra 4, Lotes 3/4, Asa Sul, Brasília - DF, 70092-900",
     "bairro": "Asa Sul",
@@ -21,19 +21,19 @@
     "imagem_url": "https://caixacultural.gov.br/PublishingImages/brasilia-em-foco.jpg",
     "url_evento": "https://caixacultural.gov.br/Paginas/Brasilia.aspx",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
-    "hash_conteudo": "570768d4e2c9240b"
+    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "hash_conteudo": "90728a058c4e6dfd"
   },
   {
     "id_evento": "CUL-cx-gente-arteira-oficinas",
     "fonte": "caixa_cultural",
     "nome_evento": "Programa Gente Arteira: Oficinas Gratuitas de Gravura e Modelagem",
     "categoria": "Infantil e Oficinas",
-    "data_inicio": "2026-11-19",
+    "data_inicio": "2026-11-20",
     "hora_inicio": "14:30:00",
     "data_fim": "2026-12-20",
     "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
+    "dia_semana": "sexta-feira",
     "local_nome": "Caixa Cultural Brasília — Espaço Gente Arteira",
     "endereco": "SBS Quadra 4, Lotes 3/4, Asa Sul, Brasília - DF, 70092-900",
     "bairro": "Asa Sul",
@@ -46,19 +46,19 @@
     "imagem_url": "https://caixacultural.gov.br/PublishingImages/gente-arteira-brasilia.jpg",
     "url_evento": "https://caixacultural.gov.br/Paginas/GenteArteira.aspx",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
-    "hash_conteudo": "6129e44021d1b10f"
+    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "hash_conteudo": "f64bc3a90a2b6223"
   },
   {
     "id_evento": "CUL-cine-brasilia-classicos",
     "fonte": "cine_brasilia",
     "nome_evento": "Festival Cine Brasília: Clássicos Restaurados e Cinema de Autor",
     "categoria": "Cinema e Audiovisual",
-    "data_inicio": "2026-11-19",
+    "data_inicio": "2026-11-20",
     "hora_inicio": "16:00:00",
     "data_fim": "2026-11-29",
     "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
+    "dia_semana": "sexta-feira",
     "local_nome": "Cine Brasília",
     "endereco": "SHCS EQS 106/107, Asa Sul, Brasília - DF, 70345-400",
     "bairro": "Asa Sul",
@@ -71,33 +71,8 @@
     "imagem_url": "https://cinebrasilia.com/wp-content/uploads/cine-brasilia-fachada.jpg",
     "url_evento": "https://cinebrasilia.com",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
-    "hash_conteudo": "0d0c94b267e33681"
-  },
-  {
-    "id_evento": "CUL-rr-mostra-cenica-508",
-    "fonte": "renato_russo",
-    "nome_evento": "Mostra Cênica 508 Sul: Dança e Teatro Contemporâneo",
-    "categoria": "Teatro e Artes Cênicas",
-    "data_inicio": "2026-11-19",
-    "hora_inicio": "20:00:00",
-    "data_fim": "2026-12-05",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Espaço Cultural Renato Russo — Teatro Galpão",
-    "endereco": "CRS 508 Bloco A, W3 Sul, Asa Sul, Brasília - DF, 70351-515",
-    "bairro": "Asa Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8155,
-    "longitude": -47.9067,
-    "organizador": "Instituto Janelas da Arte & Secec-DF",
-    "gratuito": false,
-    "preco_minimo": 10.0,
-    "imagem_url": "https://cultura.df.gov.br/wp-content/uploads/mostra-cenica-508.jpg",
-    "url_evento": "https://www.cultura.df.gov.br/espaco-cultural-renato-russo/",
-    "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
-    "hash_conteudo": "19e594f7243af334"
+    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "hash_conteudo": "02dcf8d5136e11c4"
   },
   {
     "id_evento": "CUL-galpao17-rock-vinil",
@@ -121,7 +96,7 @@
     "imagem_url": "https://shotgun.live/media/galpao17-vinil.jpg",
     "url_evento": "https://shotgun.live/venues/galpao17",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "0b6f2f1f00ef0895"
   },
   {
@@ -146,8 +121,33 @@
     "imagem_url": "https://caixacultural.gov.br/PublishingImages/cinema-latino.jpg",
     "url_evento": "https://caixacultural.gov.br/Paginas/Brasilia.aspx",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "e18768db08e554ee"
+  },
+  {
+    "id_evento": "CUL-rr-mostra-cenica-508",
+    "fonte": "renato_russo",
+    "nome_evento": "Mostra Cênica 508 Sul: Dança e Teatro Contemporâneo",
+    "categoria": "Teatro e Artes Cênicas",
+    "data_inicio": "2026-11-20",
+    "hora_inicio": "20:00:00",
+    "data_fim": "2026-12-05",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Espaço Cultural Renato Russo — Teatro Galpão",
+    "endereco": "CRS 508 Bloco A, W3 Sul, Asa Sul, Brasília - DF, 70351-515",
+    "bairro": "Asa Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.8155,
+    "longitude": -47.9067,
+    "organizador": "Instituto Janelas da Arte & Secec-DF",
+    "gratuito": false,
+    "preco_minimo": 10.0,
+    "imagem_url": "https://cultura.df.gov.br/wp-content/uploads/mostra-cenica-508.jpg",
+    "url_evento": "https://www.cultura.df.gov.br/espaco-cultural-renato-russo/",
+    "publicado": true,
+    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "hash_conteudo": "f2d6f12ee77fe3cc"
   },
   {
     "id_evento": "CUL-infinu-feira-criativa",
@@ -171,7 +171,7 @@
     "imagem_url": "https://shotgun.live/media/infinu-brasilia.jpg",
     "url_evento": "https://shotgun.live/venues/infinu-comunidade-criativa",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "a045bfa6034cc9ae"
   },
   {
@@ -196,7 +196,7 @@
     "imagem_url": "https://cultura.df.gov.br/wp-content/uploads/dente-feira-zines.jpg",
     "url_evento": "https://www.cultura.df.gov.br/espaco-cultural-renato-russo/",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "32cc43bca9113cda"
   },
   {
@@ -221,7 +221,7 @@
     "imagem_url": "https://shotgun.live/media/birosca-conic.jpg",
     "url_evento": "https://shotgun.live/venues/birosca-do-conic",
     "publicado": true,
-    "coletado_em": "2026-11-19T16:09:04-03:00",
+    "coletado_em": "2026-11-20T15:48:13-03:00",
     "hash_conteudo": "2ec39137921d2f04"
   }
 ]
