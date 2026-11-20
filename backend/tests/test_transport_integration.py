@@ -1,6 +1,7 @@
 """Contrato real Transporte -> Planejador -> Financeiro; somente mapas são simulados."""
 
 from datetime import timedelta
+from urllib.parse import parse_qs, urlparse
 
 import pytest
 
@@ -14,6 +15,7 @@ from backend.agents.planner.schemas import DetailRequest, PlanRequest
 from backend.contracts import today_local
 
 SETTINGS = PlannerSettings(agents_mode="real", mock_agents=frozenset({"rag", "eventos", "clima"}), llm_mode="fake")
+BUSCAR_ROTA = transport.buscar_rota_api
 
 
 def pedido(meio="carro", participantes=2, data="2026-11-19", teto=10000):
@@ -28,6 +30,58 @@ def mapas_simulados(monkeypatch):
         return 10.0, 20
 
     monkeypatch.setattr(transport, "buscar_rota_api", rota)
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("encontra_local", [True, False])
+async def test_rota_usa_o_endereco_ou_nome_do_local_e_descarta_destino_administrativo(monkeypatch, encontra_local):
+    origem = "Praça do Relógio, Taguatinga"
+    endereco = "Campus Darcy Ribeiro, ICC Central, Asa Norte, Brasília - DF"
+    candidato = CANDIDATOS_MOCK[1].model_copy(update={
+        "nome": "Museu de Geociências da Universidade de Brasília (UnB)", "endereco": endereco,
+    })
+    consultas = []
+    rotas = []
+    respostas = {
+        f"{origem}, DF, Brasil": [{"lon": "-48.05", "lat": "-15.83"}],
+        "Campus Darcy Ribeiro, ICC Central, Asa Norte, Brasília, DF, Brasil": [{"type": "administrative"}],
+        "Museu de Geociências, Brasília, DF, Brasil": [{"lon": "-47.86", "lat": "-15.76"}] if encontra_local else [],
+    }
+
+    class Resposta:
+        def __init__(self, dados):
+            self.dados = dados
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self.dados
+
+    def consultar(url, **kwargs):
+        parsed = urlparse(url)
+        if parsed.hostname == "nominatim.openstreetmap.org":
+            consulta, = parse_qs(parsed.query)["q"]
+            consultas.append(consulta)
+            return Resposta(respostas[consulta])
+        rotas.append(f"{parsed.path};{parsed.params}")
+        return Resposta({"code": "Ok", "routes": [{"distance": 26400, "duration": 1920}]})
+
+    monkeypatch.setattr(transport, "buscar_rota_api", BUSCAR_ROTA)
+    monkeypatch.setattr(transport.requests, "get", consultar)
+    monkeypatch.setattr(transport.time, "sleep", lambda _: None)
+    gateway = AgentGateway(SETTINGS)
+    p = pedido().model_copy(update={"origem": origem})
+    (estimativa,), registros = await gateway.em_paralelo([gateway.transporte(p, candidato)])
+
+    assert consultas == list(respostas)
+    if encontra_local:
+        assert rotas == ["/route/v1/driving/-48.05,-15.83;-47.86,-15.76"]
+        assert (estimativa.distancia_km, estimativa.tempo_estimado_min) == (26.4, 32)
+        assert "sem trânsito em tempo real" in estimativa.trechos[0].observacao
+    else:
+        assert rotas == []
+        assert estimativa is None and registros[0].situacao == "falhou"
 
 
 @pytest.mark.anyio

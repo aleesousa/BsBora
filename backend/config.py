@@ -11,6 +11,7 @@ from .errors import AssistantError
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_TABLES = {"passeios", "passeios_catalogo", "sessoes_cinema", "eventos_sympla", "eventos_brasilia"}
+DEFAULT_OLLAMA_MODEL = "qwen2.5:3b"
 
 
 @dataclass(frozen=True)
@@ -21,7 +22,7 @@ class Settings:
     catalog_table: str = "passeios"
     catalog_tables: tuple[str, ...] = ()
     ollama_url: str = "http://127.0.0.1:11434"
-    ollama_model: str = "qwen3:8b"
+    ollama_model: str = DEFAULT_OLLAMA_MODEL
     ollama_timeout_seconds: int = 120
     ollama_num_ctx: int = 16384
     ollama_embedding_model: str = "embeddinggemma:300m"
@@ -45,7 +46,7 @@ class Settings:
             catalog_table=os.getenv("SUPABASE_CATALOG_TABLE", "passeios"),
             catalog_tables=tuple(t.strip() for t in os.getenv("SUPABASE_CATALOG_TABLES", "").split(",") if t.strip()),
             ollama_url=os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/"),
-            ollama_model=os.getenv("OLLAMA_MODEL", "qwen3:8b"),
+            ollama_model=os.getenv("OLLAMA_MODEL", DEFAULT_OLLAMA_MODEL),
             ollama_timeout_seconds=int(os.getenv("OLLAMA_TIMEOUT_SECONDS", "120")),
             ollama_num_ctx=int(os.getenv("OLLAMA_NUM_CTX", "16384")),
             ollama_embedding_model=os.getenv("OLLAMA_EMBEDDING_MODEL", "embeddinggemma:300m"),

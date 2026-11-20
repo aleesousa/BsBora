@@ -59,7 +59,9 @@ INSTRUCOES = {
         "Escolha até 3 candidatos diferentes da lista recebida, todos aprovados pelo financeiro, "
         "considerando o clima previsto e o pedido do usuário. Use apenas códigos da lista. "
         "Use as evidências de Eventos para fundamentar a escolha e a prioridade do Financeiro como desempate. "
-        "Não invente preços, horários nem locais. Responda em português, somente no JSON pedido."
+        "No motivo, descreva apenas como o local atende ao interesse do usuário, com fatos das evidências. "
+        "O sistema exibe clima, orçamento e horários em campos próprios; omita esses dados no motivo. "
+        "Responda em português, somente no JSON pedido."
     ),
     "roteiro": (
         "Você é o Agente Planejador do BSBora. Monte um roteiro de um dia para o passeio escolhido, "

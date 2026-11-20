@@ -303,14 +303,14 @@ ao código validado. Exemplos completos e incompletos: [Financeiro](../README.md
   ],
   "avisos": ["Agente Transporte indisponível: o Planejador seguiu sem parte dos dados dele."],
   "llm": "ollama",
-  "modelo_planejador": "bsbora-chat:4b",
+  "modelo_planejador": "qwen2.5:3b",
   "analises_eventos": [
-    { "tentativa": 0, "modelo": "bsbora-chat:4b", "selecao": [
+    { "tentativa": 0, "modelo": "qwen2.5:3b", "selecao": [
       { "codigo": "museu-nacional", "campo_evidencia": "ambiente", "evidencia": "coberto", "fonte_url": "https://..." }
     ] }
   ],
   "orientacoes_financeiras": [
-    { "tentativa": 0, "modelo": "bsbora-chat:4b", "codigo": "museu-nacional", "prioridade": "priorizar_aprovada" }
+    { "tentativa": 0, "modelo": "qwen2.5:3b", "codigo": "museu-nacional", "prioridade": "priorizar_aprovada" }
   ]
 }
 ```

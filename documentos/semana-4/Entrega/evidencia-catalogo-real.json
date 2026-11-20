@@ -3,12 +3,13 @@
   "natureza": "Execução HTTP da API principal com catálogo real e sem agentes simulados.",
   "fuso_horario": "America/Sao_Paulo",
   "codigo": {
-    "commit_base": "0ab6c7193f0c0f6696e060af6c2a0aa5aa3af6d7",
+    "commit_base": "06a885c470dcfed61f61629b926a3de7b1a09eae",
     "sha256_utf8_lf_arquivos_backend_alterados_na_copia_local": {
-      "backend/agents/planner/llm.py": "19396919bba1927f425aff934fcb600f1a297377df9195698b9b9ce26da0f2c8",
-      "backend/agents/planner/orchestrator.py": "7083bd47d7d947ba5cddf29057250acb567154e1afd357ecfa5422664634b29c",
-      "backend/agents/planner/roteiros.py": "d44bcd5b5516ebe24659885f51ac817a0e28926b09fa489c5b7c2214e3fdc1d2",
-      "backend/chat_planner.py": "6dd7976e8d484de8508981616b6dd07cadceb2689b4d0b28eeda7d603f8d52e1"
+      "backend/config.py": "598237e9f2b656ccac86c16bb8a9ce1492e627f938df840d53870ce58ce869c1",
+      "backend/agents/planner/agents.py": "d543c440eadd809cb558e96e81b65336f3a7c8609b38f47b8b7abe11f17fc286",
+      "backend/agents/planner/orchestrator.py": "cc2f1dc86e59a3ce86b4f29abd7e41c01ea22ab076f82892d5c8cb0459103512",
+      "backend/agents/planner/llm.py": "c8c431620b94a791b3a815b4d3c098292dc338df3432b8db411a1f5a81fd46c6",
+      "backend/agents/transport.py": "2c7a466e5fbe1a3024ad0247a77ce5aa8ddb86bdaf195113d35a65e3e12b9c2f"
     }
   },
   "configuracao": {
@@ -25,8 +26,8 @@
     "PLANNER_MAX_REVISION_ROUNDS": 2,
     "PLANNER_AGENT_TIMEOUT_SECONDS": 35,
     "AUTO_INDEX_ENABLED": false,
-    "OLLAMA_MODEL": "bsbora-chat:4b",
-    "PLANNER_EVENTS_MODEL": "bsbora-chat:4b",
+    "OLLAMA_MODEL": "qwen2.5:3b",
+    "PLANNER_EVENTS_MODEL": "qwen2.5:3b",
     "PLANNER_FINANCIAL_MODEL": "qwen2.5:3b",
     "OLLAMA_EMBEDDING_MODEL": "embeddinggemma:300m"
   },
@@ -41,8 +42,148 @@
   },
   "conferencia_supabase": [
     {
+      "tabela": "passeios",
+      "consultado_em": "2026-11-20T16:59:38-03:00",
+      "status_http": 200,
+      "filtros": {
+        "codigo": [
+          "PSS-133"
+        ],
+        "publicado": true
+      },
+      "fonte_url": null,
+      "registros": [
+        {
+          "codigo": "PSS-133",
+          "nome": "Museu de Geociências da Universidade de Brasília (UnB)",
+          "regiao_administrativa": "Plano Piloto",
+          "preco_minimo": 0.0,
+          "preco_maximo": 0.0,
+          "horarios": "Segunda a sexta, 08:30 às 17:30",
+          "fonte_url": "https://cadastro.museus.gov.br/museus/museu-de-geociencias-da-universidade-de-brasilia/",
+          "publicado": true,
+          "verificado_em": "2026-11-03",
+          "ambiente": "coberto",
+          "categoria": "cultura",
+          "descricao": "Museu universitário com acervo de rochas, minerais, meteoritos e fósseis do Instituto de Geociências da UnB.",
+          "duracao_estimada_minutos": 60,
+          "acessibilidade": "Rampas e circulação ampla no Instituto Central de Ciências (ICC).",
+          "adequado_criancas": true,
+          "endereco": "Campus Darcy Ribeiro, ICC Central, Asa Norte, Brasília - DF"
+        }
+      ]
+    },
+    {
+      "tabela": "passeios",
+      "consultado_em": "2026-11-20T16:43:20-03:00",
+      "status_http": 200,
+      "filtros": {
+        "codigo": [
+          "PSS-133"
+        ],
+        "publicado": true
+      },
+      "fonte_url": null,
+      "registros": [
+        {
+          "codigo": "PSS-133",
+          "nome": "Museu de Geociências da Universidade de Brasília (UnB)",
+          "regiao_administrativa": "Plano Piloto",
+          "preco_minimo": 0.0,
+          "preco_maximo": 0.0,
+          "horarios": "Segunda a sexta, 08:30 às 17:30",
+          "fonte_url": "https://cadastro.museus.gov.br/museus/museu-de-geociencias-da-universidade-de-brasilia/",
+          "publicado": true,
+          "verificado_em": "2026-11-03",
+          "ambiente": "coberto",
+          "categoria": "cultura",
+          "descricao": "Museu universitário com acervo de rochas, minerais, meteoritos e fósseis do Instituto de Geociências da UnB.",
+          "duracao_estimada_minutos": 60,
+          "acessibilidade": "Rampas e circulação ampla no Instituto Central de Ciências (ICC).",
+          "adequado_criancas": true
+        }
+      ]
+    },
+    {
+      "tabela": "passeios",
+      "consultado_em": "2026-11-20T16:33:35-03:00",
+      "status_http": 200,
+      "filtros": {
+        "codigo": [
+          "PSS-014",
+          "PSS-015",
+          "PSS-044",
+          "PSS-045"
+        ],
+        "publicado": true
+      },
+      "fonte_url": null,
+      "registros": [
+        {
+          "codigo": "PSS-014",
+          "nome": "Teatro Nacional Claudio Santoro",
+          "regiao_administrativa": "Plano Piloto",
+          "preco_minimo": 0.0,
+          "preco_maximo": 0.0,
+          "horarios": "Horários conforme programação de eventos e espetáculos",
+          "fonte_url": "https://www.cultura.df.gov.br/teatro-nacional-claudio-santoro/",
+          "publicado": true,
+          "verificado_em": "2026-11-03",
+          "ambiente": "coberto",
+          "categoria": "cultura",
+          "descricao": "Teatro de formato piramidal com salas para espetáculos.",
+          "duracao_estimada_minutos": null
+        },
+        {
+          "codigo": "PSS-015",
+          "nome": "Espaço Cultural Renato Russo",
+          "regiao_administrativa": "Plano Piloto",
+          "preco_minimo": 0.0,
+          "preco_maximo": 0.0,
+          "horarios": "Terça a domingo, 10:00 às 20:00",
+          "fonte_url": "https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo",
+          "publicado": true,
+          "verificado_em": "2026-11-03",
+          "ambiente": "coberto",
+          "categoria": "cultura",
+          "descricao": "Espaço cultural da 508 Sul com shows, peças e exposições.",
+          "duracao_estimada_minutos": null
+        },
+        {
+          "codigo": "PSS-044",
+          "nome": "Superquadra Modelo (SQS 308)",
+          "regiao_administrativa": "Plano Piloto",
+          "preco_minimo": 0.0,
+          "preco_maximo": 0.0,
+          "horarios": "Aberto 24h",
+          "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+          "publicado": true,
+          "verificado_em": "2026-11-03",
+          "ambiente": "ao_ar_livre",
+          "categoria": "cultura",
+          "descricao": "Conjunto SQS 107/108/307/308, sítio histórico da Unidade de Vizinhança de Lucio Costa, com Igrejinha, Cine Brasília e obras de Athos Bulcão e Burle Marx.",
+          "duracao_estimada_minutos": 60
+        },
+        {
+          "codigo": "PSS-045",
+          "nome": "Espaço Lucio Costa",
+          "regiao_administrativa": "Plano Piloto",
+          "preco_minimo": 0.0,
+          "preco_maximo": 0.0,
+          "horarios": "Terça a sexta, 9h - 18h; sábado, domingo e feriados, 9h - 17h",
+          "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+          "publicado": true,
+          "verificado_em": "2026-11-03",
+          "ambiente": "coberto",
+          "categoria": "cultura",
+          "descricao": "Espaço subterrâneo na Praça dos Três Poderes com maquete de Brasília e croquis originais do Plano Piloto.",
+          "duracao_estimada_minutos": 45
+        }
+      ]
+    },
+    {
       "tabela": "sessoes_cinema",
-      "consultado_em": "2026-11-20T15:48:40-03:00",
+      "consultado_em": "2026-11-20T16:19:58-03:00",
       "status_http": 200,
       "filtros": {
         "id": [
@@ -160,13 +301,2026 @@
     }
   ],
   "cenarios": {
+    "ciencia_em_familia": {
+      "planejar": {
+        "metodo": "POST",
+        "rota": "/api/agents/planner/planejar",
+        "inicio": "2026-11-20T16:58:23-03:00",
+        "fim": "2026-11-20T16:58:41-03:00",
+        "duracao_http_segundos": 18.07,
+        "status_http": 200,
+        "entrada": {
+          "mensagem": "Na segunda, 30/11, de manhã, quero levar dois adultos e uma criança ao Museu de Geociências da UnB para ver fósseis e meteoritos. Dá para montar uma visita de no máximo 1 hora, com entrada gratuita e acesso por rampa?",
+          "data": "2026-11-30",
+          "origem": "Praça do Relógio, Taguatinga",
+          "participantes": 3,
+          "meio_transporte": "carro",
+          "orcamento_centavos": 5000,
+          "criancas": true,
+          "categorias": [
+            "cultura"
+          ],
+          "regiao": "Plano Piloto",
+          "catalog_source": "supabase",
+          "catalog_tables": [
+            "passeios",
+            "sessoes_cinema"
+          ]
+        },
+        "resposta": {
+          "session_id": "d3a823dbf5bf4057bea48ee6c02386dc",
+          "sugestoes": [
+            {
+              "opcao": 1,
+              "codigo": "PSS-133",
+              "nome": "Museu de Geociências da Universidade de Brasília (UnB)",
+              "motivo": "O Museu de Geociências da Universidade de Brasília (UnB) é o candidato mais apropriado para o seu pedido. Ele atende ao interesse do usuário pois oferece acesso gratuito a fósseis e meteoritos, conforme solicitado. Além disso, o museu está localizado no Plano Piloto, próximo à Praça do Relógio, o ponto de partida sugerido. A visita é de no máximo 1 hora, o que atende à sua solicitação de um passeio de no máximo 1 hora. O custo estimado de R$ 34,27 é compatível com o seu orçamento de R$ 50,00, mantendo o custo total abaixo do limite financeiro aprovado. O museu também possui rampa de acesso, atendendo à sua solicitação de acessibilidade para crianças. Portanto, o Museu de Geociências da UnB é a melhor opção para sua visita de 2 adultos e uma criança no Museu de Geociências da UnB, em 30 de novembro de 2026.",
+              "regiao_administrativa": "Plano Piloto",
+              "ambiente": "coberto",
+              "preco_entrada_centavos": 0,
+              "transporte": {
+                "meio": "carro",
+                "distancia_km": 26.36,
+                "tempo_estimado_min": 31,
+                "custo_trecho_centavos": null,
+                "trechos": [
+                  {
+                    "sentido": "ida_e_volta",
+                    "valor_centavos": 3427,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": "Tempo estimado pelo OSRM, sem trânsito em tempo real."
+                  }
+                ]
+              },
+              "custo_total_centavos": 3427,
+              "status_financeiro": "aprovado",
+              "fonte_url": "https://cadastro.museus.gov.br/museus/museu-de-geociencias-da-universidade-de-brasilia/",
+              "sessao_data": null,
+              "sessao_horario": null,
+              "versao_proposta": "c09476d41c293ecdfba416042288b3336ec74b3cc05ce8ef240c267d07b09f6e",
+              "custos": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Museu de Geociências da Universidade de Brasília (UnB)",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://cadastro.museus.gov.br/museus/museu-de-geociencias-da-universidade-de-brasilia/",
+                    "observacao": "Preço único cadastrado. Condições: Entrada franca para visitação individual e escolar.",
+                    "quantidade": 3,
+                    "subtotal_centavos": 0
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 3427,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": "Tempo estimado pelo OSRM, sem trânsito em tempo real.",
+                    "quantidade": 1,
+                    "subtotal_centavos": 3427
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 0,
+                  "transporte": 3427,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 3427,
+                "total_centavos": 3427,
+                "saldo_restante_centavos": 1573,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 5000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 3,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+                    "Manter os 3 participantes informados."
+                  ]
+                }
+              }
+            }
+          ],
+          "clima": {
+            "regiao": "Plano Piloto",
+            "data": "2026-11-30",
+            "status": "fora_da_cobertura",
+            "temperatura_maxima": null,
+            "temperatura_minima": null,
+            "probabilidade_chuva": null,
+            "precipitacao_mm": null,
+            "codigo_clima": null,
+            "descricao_clima": null,
+            "chove": false,
+            "recomendacao_ambiente": "indiferente",
+            "aviso": "A previsão para 30/11/2026 está fora da janela de previsão da API."
+          },
+          "agentes": [
+            {
+              "agente": "rag",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 2904,
+              "detalhe": null
+            },
+            {
+              "agente": "clima",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 595,
+              "detalhe": null
+            },
+            {
+              "agente": "eventos",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 319,
+              "detalhe": null
+            },
+            {
+              "agente": "transporte",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 6322,
+              "detalhe": null
+            },
+            {
+              "agente": "financeiro",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 0,
+              "detalhe": null
+            }
+          ],
+          "avisos": [
+            "A previsão para 30/11/2026 está fora da janela de previsão da API.",
+            "Somente 1 opção(ões) receberam aprovação financeira.",
+            "PSS-133: o cálculo inclui estimativas identificadas nos itens de custo."
+          ],
+          "llm": "ollama",
+          "execution_id": "7feeb18f89404ca8a2457f00c71a0e17",
+          "avaliacoes_financeiras": [
+            {
+              "execution_id": "7feeb18f89404ca8a2457f00c71a0e17",
+              "codigo": "PSS-133",
+              "versao_proposta": "c09476d41c293ecdfba416042288b3336ec74b3cc05ce8ef240c267d07b09f6e",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 3,
+                "orcamento_disponivel_centavos": 5000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Museu de Geociências da Universidade de Brasília (UnB)",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://cadastro.museus.gov.br/museus/museu-de-geociencias-da-universidade-de-brasilia/",
+                    "observacao": "Preço único cadastrado. Condições: Entrada franca para visitação individual e escolar."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 3427,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": "Tempo estimado pelo OSRM, sem trânsito em tempo real."
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Museu de Geociências da Universidade de Brasília (UnB)",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://cadastro.museus.gov.br/museus/museu-de-geociencias-da-universidade-de-brasilia/",
+                    "observacao": "Preço único cadastrado. Condições: Entrada franca para visitação individual e escolar.",
+                    "quantidade": 3,
+                    "subtotal_centavos": 0
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 3427,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": "Tempo estimado pelo OSRM, sem trânsito em tempo real.",
+                    "quantidade": 1,
+                    "subtotal_centavos": 3427
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 0,
+                  "transporte": 3427,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 3427,
+                "total_centavos": 3427,
+                "saldo_restante_centavos": 1573,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 5000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 3,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+                    "Manter os 3 participantes informados."
+                  ]
+                }
+              }
+            }
+          ],
+          "revisoes_realizadas": 0,
+          "analises_eventos": [
+            {
+              "tentativa": 0,
+              "modelo": "qwen2.5:3b",
+              "selecao": [
+                {
+                  "codigo": "PSS-133",
+                  "campo_evidencia": "preco_maximo_centavos",
+                  "evidencia": 0,
+                  "fonte_url": "https://cadastro.museus.gov.br/museus/museu-de-geociencias-da-universidade-de-brasilia/"
+                }
+              ]
+            }
+          ],
+          "orientacoes_financeiras": [
+            {
+              "codigo": "PSS-133",
+              "prioridade": "priorizar_aprovada",
+              "tentativa": 0,
+              "modelo": "qwen2.5:3b"
+            }
+          ],
+          "modelo_planejador": "qwen2.5:3b",
+          "observability": {
+            "planejador_elapsed_ms": 6956.37,
+            "eventos_elapsed_ms": 1179.52,
+            "financeiro_elapsed_ms": 574.35,
+            "request_id": "9492ca7c752e4a09ada87ee7426263b1",
+            "total_elapsed_ms": 18008.74
+          }
+        },
+        "telemetria": [
+          {
+            "event": "planner_agente",
+            "agente": "rag",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 2904.16,
+            "fila_ms": 0.0,
+            "request_id": "9492ca7c752e4a09ada87ee7426263b1",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "clima",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 595.92,
+            "fila_ms": 0.0,
+            "request_id": "9492ca7c752e4a09ada87ee7426263b1",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "eventos",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 319.87,
+            "fila_ms": 0.0,
+            "request_id": "9492ca7c752e4a09ada87ee7426263b1",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_ollama",
+            "situacao": "ok",
+            "duracao_ms": 859.65,
+            "agente": "eventos",
+            "tarefa": "selecionar",
+            "modelo": "qwen2.5:3b",
+            "request_id": "9492ca7c752e4a09ada87ee7426263b1",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 6322.5,
+            "fila_ms": 0.01,
+            "request_id": "9492ca7c752e4a09ada87ee7426263b1",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.21,
+            "fila_ms": 0.0,
+            "request_id": "9492ca7c752e4a09ada87ee7426263b1",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_ollama",
+            "situacao": "ok",
+            "duracao_ms": 574.14,
+            "agente": "financeiro",
+            "tarefa": "orientar",
+            "modelo": "qwen2.5:3b",
+            "request_id": "9492ca7c752e4a09ada87ee7426263b1",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_ollama",
+            "situacao": "ok",
+            "duracao_ms": 6955.25,
+            "agente": "planejador",
+            "tarefa": "sugestoes",
+            "modelo": "qwen2.5:3b",
+            "request_id": "9492ca7c752e4a09ada87ee7426263b1",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_geracao",
+            "situacao": "ok",
+            "duracao_ms": 6956.37,
+            "agente": "planejador",
+            "tarefa": "sugestoes",
+            "request_id": "9492ca7c752e4a09ada87ee7426263b1",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_fase",
+            "situacao": "ok",
+            "duracao_ms": 18008.74,
+            "status_code": 200,
+            "execution_id": "7feeb18f89404ca8a2457f00c71a0e17",
+            "llm": "ollama",
+            "request_id": "9492ca7c752e4a09ada87ee7426263b1",
+            "fase": "planejar"
+          }
+        ]
+      },
+      "detalhar": {
+        "metodo": "POST",
+        "rota": "/api/agents/planner/detalhar",
+        "inicio": "2026-11-20T16:58:41-03:00",
+        "fim": "2026-11-20T16:58:46-03:00",
+        "duracao_http_segundos": 4.84,
+        "status_http": 200,
+        "entrada": {
+          "session_id": "d3a823dbf5bf4057bea48ee6c02386dc",
+          "opcao": 1
+        },
+        "resposta": {
+          "session_id": "d3a823dbf5bf4057bea48ee6c02386dc",
+          "opcao": 1,
+          "passeio": {
+            "opcao": 1,
+            "codigo": "PSS-133",
+            "nome": "Museu de Geociências da Universidade de Brasília (UnB)",
+            "motivo": "O Museu de Geociências da Universidade de Brasília (UnB) é o candidato mais apropriado para o seu pedido. Ele atende ao interesse do usuário pois oferece acesso gratuito a fósseis e meteoritos, conforme solicitado. Além disso, o museu está localizado no Plano Piloto, próximo à Praça do Relógio, o ponto de partida sugerido. A visita é de no máximo 1 hora, o que atende à sua solicitação de um passeio de no máximo 1 hora. O custo estimado de R$ 34,27 é compatível com o seu orçamento de R$ 50,00, mantendo o custo total abaixo do limite financeiro aprovado. O museu também possui rampa de acesso, atendendo à sua solicitação de acessibilidade para crianças. Portanto, o Museu de Geociências da UnB é a melhor opção para sua visita de 2 adultos e uma criança no Museu de Geociências da UnB, em 30 de novembro de 2026.",
+            "regiao_administrativa": "Plano Piloto",
+            "ambiente": "coberto",
+            "preco_entrada_centavos": 0,
+            "transporte": {
+              "meio": "carro",
+              "distancia_km": 26.36,
+              "tempo_estimado_min": 31,
+              "custo_trecho_centavos": null,
+              "trechos": [
+                {
+                  "sentido": "ida_e_volta",
+                  "valor_centavos": 3427,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": "Tempo estimado pelo OSRM, sem trânsito em tempo real."
+                }
+              ]
+            },
+            "custo_total_centavos": 3427,
+            "status_financeiro": "aprovado",
+            "fonte_url": "https://cadastro.museus.gov.br/museus/museu-de-geociencias-da-universidade-de-brasilia/",
+            "sessao_data": null,
+            "sessao_horario": null,
+            "versao_proposta": "c09476d41c293ecdfba416042288b3336ec74b3cc05ce8ef240c267d07b09f6e",
+            "custos": {
+              "status": "aprovado",
+              "custos_discriminados": [
+                {
+                  "descricao": "Entrada: Museu de Geociências da Universidade de Brasília (UnB)",
+                  "categoria": "entradas",
+                  "valor_centavos": 0,
+                  "incidencia": "por_pessoa",
+                  "tipo_valor": "confirmado",
+                  "fonte": "https://cadastro.museus.gov.br/museus/museu-de-geociencias-da-universidade-de-brasilia/",
+                  "observacao": "Preço único cadastrado. Condições: Entrada franca para visitação individual e escolar.",
+                  "quantidade": 3,
+                  "subtotal_centavos": 0
+                },
+                {
+                  "descricao": "Transporte (ida e volta)",
+                  "categoria": "transporte",
+                  "valor_centavos": 3427,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": "Tempo estimado pelo OSRM, sem trânsito em tempo real.",
+                  "quantidade": 1,
+                  "subtotal_centavos": 3427
+                }
+              ],
+              "totais_por_categoria_centavos": {
+                "entradas": 0,
+                "transporte": 3427,
+                "alimentacao": 0,
+                "outros": 0
+              },
+              "total_conhecido_centavos": 3427,
+              "total_centavos": 3427,
+              "saldo_restante_centavos": 1573,
+              "excedente_orcamento_centavos": 0,
+              "dados_faltantes": [],
+              "restricoes_nova_proposta": {
+                "custo_maximo_total_centavos": 5000,
+                "reducao_minima_centavos": 0,
+                "participantes_a_manter": 3,
+                "orientacoes": [
+                  "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+                  "Manter os 3 participantes informados."
+                ]
+              }
+            }
+          },
+          "data": "2026-11-30",
+          "participantes": 3,
+          "etapas": [
+            {
+              "horario": "07:59",
+              "atividade": "Saída de carro",
+              "observacao": "Deslocamento estimado em 31 min."
+            },
+            {
+              "horario": "08:30",
+              "atividade": "Chegada em Museu de Geociências da Universidade de Brasília (UnB)",
+              "observacao": "Segunda a sexta, 08:30 às 17:30"
+            },
+            {
+              "horario": "09:30",
+              "atividade": "Fim estimado da visita e saída para o retorno",
+              "observacao": null
+            },
+            {
+              "horario": "10:01",
+              "atividade": "Chegada estimada à origem",
+              "observacao": "Deslocamento de volta estimado com o mesmo tempo da ida."
+            }
+          ],
+          "custos": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Museu de Geociências da Universidade de Brasília (UnB)",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://cadastro.museus.gov.br/museus/museu-de-geociencias-da-universidade-de-brasilia/",
+                "observacao": "Preço único cadastrado. Condições: Entrada franca para visitação individual e escolar.",
+                "quantidade": 3,
+                "subtotal_centavos": 0
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 3427,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado pelo OSRM, sem trânsito em tempo real.",
+                "quantidade": 1,
+                "subtotal_centavos": 3427
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 0,
+              "transporte": 3427,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 3427,
+            "total_centavos": 3427,
+            "saldo_restante_centavos": 1573,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 5000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 3,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+                "Manter os 3 participantes informados."
+              ]
+            }
+          },
+          "plano_b_chuva": {
+            "codigo": "PSS-133",
+            "nome": "Museu de Geociências da Universidade de Brasília (UnB)",
+            "descricao": "O passeio escolhido já é coberto: Museu de Geociências da Universidade de Brasília (UnB) (Plano Piloto).",
+            "transporte": {
+              "meio": "carro",
+              "distancia_km": 26.36,
+              "tempo_estimado_min": 31,
+              "custo_trecho_centavos": null,
+              "trechos": [
+                {
+                  "sentido": "ida_e_volta",
+                  "valor_centavos": 3427,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": "Tempo estimado pelo OSRM, sem trânsito em tempo real."
+                }
+              ]
+            },
+            "custos": {
+              "status": "aprovado",
+              "custos_discriminados": [
+                {
+                  "descricao": "Entrada: Museu de Geociências da Universidade de Brasília (UnB)",
+                  "categoria": "entradas",
+                  "valor_centavos": 0,
+                  "incidencia": "por_pessoa",
+                  "tipo_valor": "confirmado",
+                  "fonte": "https://cadastro.museus.gov.br/museus/museu-de-geociencias-da-universidade-de-brasilia/",
+                  "observacao": "Preço único cadastrado. Condições: Entrada franca para visitação individual e escolar.",
+                  "quantidade": 3,
+                  "subtotal_centavos": 0
+                },
+                {
+                  "descricao": "Transporte (ida e volta)",
+                  "categoria": "transporte",
+                  "valor_centavos": 3427,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": "Tempo estimado pelo OSRM, sem trânsito em tempo real.",
+                  "quantidade": 1,
+                  "subtotal_centavos": 3427
+                }
+              ],
+              "totais_por_categoria_centavos": {
+                "entradas": 0,
+                "transporte": 3427,
+                "alimentacao": 0,
+                "outros": 0
+              },
+              "total_conhecido_centavos": 3427,
+              "total_centavos": 3427,
+              "saldo_restante_centavos": 1573,
+              "excedente_orcamento_centavos": 0,
+              "dados_faltantes": [],
+              "restricoes_nova_proposta": {
+                "custo_maximo_total_centavos": 5000,
+                "reducao_minima_centavos": 0,
+                "participantes_a_manter": 3,
+                "orientacoes": [
+                  "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+                  "Manter os 3 participantes informados."
+                ]
+              }
+            },
+            "versao_proposta": "c09476d41c293ecdfba416042288b3336ec74b3cc05ce8ef240c267d07b09f6e"
+          },
+          "clima": {
+            "regiao": "Plano Piloto",
+            "data": "2026-11-30",
+            "status": "fora_da_cobertura",
+            "temperatura_maxima": null,
+            "temperatura_minima": null,
+            "probabilidade_chuva": null,
+            "precipitacao_mm": null,
+            "codigo_clima": null,
+            "descricao_clima": null,
+            "chove": false,
+            "recomendacao_ambiente": "indiferente",
+            "aviso": "A previsão para 30/11/2026 está fora da janela de previsão da API."
+          },
+          "avisos": [
+            "A previsão para 30/11/2026 está fora da janela de previsão da API.",
+            "Somente 1 opção(ões) receberam aprovação financeira.",
+            "PSS-133: o cálculo inclui estimativas identificadas nos itens de custo."
+          ],
+          "llm": "deterministico",
+          "execution_id": "1b595d6a0f37448294e9bce98e6fe110",
+          "avaliacoes_financeiras": [
+            {
+              "execution_id": "1b595d6a0f37448294e9bce98e6fe110",
+              "codigo": "PSS-133",
+              "versao_proposta": "c09476d41c293ecdfba416042288b3336ec74b3cc05ce8ef240c267d07b09f6e",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 3,
+                "orcamento_disponivel_centavos": 5000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Museu de Geociências da Universidade de Brasília (UnB)",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://cadastro.museus.gov.br/museus/museu-de-geociencias-da-universidade-de-brasilia/",
+                    "observacao": "Preço único cadastrado. Condições: Entrada franca para visitação individual e escolar."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 3427,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": "Tempo estimado pelo OSRM, sem trânsito em tempo real."
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Museu de Geociências da Universidade de Brasília (UnB)",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://cadastro.museus.gov.br/museus/museu-de-geociencias-da-universidade-de-brasilia/",
+                    "observacao": "Preço único cadastrado. Condições: Entrada franca para visitação individual e escolar.",
+                    "quantidade": 3,
+                    "subtotal_centavos": 0
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 3427,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": "Tempo estimado pelo OSRM, sem trânsito em tempo real.",
+                    "quantidade": 1,
+                    "subtotal_centavos": 3427
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 0,
+                  "transporte": 3427,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 3427,
+                "total_centavos": 3427,
+                "saldo_restante_centavos": 1573,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 5000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 3,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+                    "Manter os 3 participantes informados."
+                  ]
+                }
+              }
+            }
+          ],
+          "observability": {
+            "planejador_elapsed_ms": 0.06,
+            "eventos_elapsed_ms": null,
+            "financeiro_elapsed_ms": 0.21,
+            "request_id": "adc58308d4dd459ba462d4eac01ce657",
+            "total_elapsed_ms": 4811.05
+          }
+        },
+        "telemetria": [
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 4806.25,
+            "fila_ms": 0.01,
+            "request_id": "adc58308d4dd459ba462d4eac01ce657",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.21,
+            "fila_ms": 0.0,
+            "request_id": "adc58308d4dd459ba462d4eac01ce657",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_geracao",
+            "situacao": "ok",
+            "duracao_ms": 0.06,
+            "agente": "planejador",
+            "tarefa": "roteiro",
+            "request_id": "adc58308d4dd459ba462d4eac01ce657",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_fase",
+            "situacao": "ok",
+            "duracao_ms": 4811.05,
+            "status_code": 200,
+            "execution_id": "1b595d6a0f37448294e9bce98e6fe110",
+            "llm": "deterministico",
+            "request_id": "adc58308d4dd459ba462d4eac01ce657",
+            "fase": "detalhar"
+          }
+        ]
+      },
+      "verificacao": {
+        "codigo_passeio_escolhido": "PSS-133",
+        "condicoes_conferidas_no_catalogo": {
+          "criancas": true,
+          "acesso_por_rampa": "Rampas e circulação ampla no Instituto Central de Ciências (ICC).",
+          "duracao_minutos": 60,
+          "entrada_centavos": 0
+        },
+        "fonte_institucional_do_acervo": "https://mgeo.unb.br/sobre/",
+        "orcamento_participantes_e_periodo_preservados": true,
+        "mesmo_modelo_llm_nos_tres_agentes": true,
+        "selecao_llm_eventos_aceita": true,
+        "conferencia_rota_osrm": {
+          "origem": "Praça do Relógio, Taguatinga",
+          "consultas_destino": [
+            "Campus Darcy Ribeiro, ICC Central, Asa Norte, Brasília - DF",
+            "Museu de Geociências, Brasília"
+          ],
+          "coordenadas_origem_lon_lat": [
+            -48.0563262,
+            -15.8332929
+          ],
+          "coordenadas_destino_lon_lat": [
+            -47.8686713,
+            -15.7641422
+          ],
+          "pontos_viarios_osrm_lon_lat": [
+            [
+              -48.056318,
+              -15.833318
+            ],
+            [
+              -47.868897,
+              -15.764911
+            ]
+          ],
+          "distancia_ida_metros_retornada": 26364.4,
+          "duracao_ida_segundos_retornada": 1887.5,
+          "distancia_ida_e_volta_km_para_custo": 52.72
+        }
+      }
+    },
+    "passeio_chuva": {
+      "planejar": {
+        "metodo": "POST",
+        "rota": "/api/agents/planner/planejar",
+        "inicio": "2026-11-20T16:32:44-03:00",
+        "fim": "2026-11-20T16:33:04-03:00",
+        "duracao_http_segundos": 19.44,
+        "status_http": 200,
+        "entrada": {
+          "mensagem": "Amanhã à tarde, quero passear ao ar livre pela Superquadra Modelo (308 Sul) para conhecer o urbanismo de Lúcio Costa. Se houver previsão de chuva, pode sugerir um local coberto com o mesmo tema?",
+          "data": "2026-11-21",
+          "origem": "Taguatinga",
+          "participantes": 2,
+          "meio_transporte": "carro",
+          "orcamento_centavos": 10000,
+          "regiao": "Plano Piloto",
+          "categorias": [
+            "cultura"
+          ],
+          "catalog_source": "supabase",
+          "catalog_tables": [
+            "passeios",
+            "sessoes_cinema"
+          ]
+        },
+        "resposta": {
+          "session_id": "2d04a6482a4f4a439328b61206ca9747",
+          "sugestoes": [
+            {
+              "opcao": 1,
+              "codigo": "PSS-045",
+              "nome": "Espaço Lucio Costa",
+              "motivo": "Espaço subterrâneo na Praça dos Três Poderes com maquete de Brasília e croquis originais do Plano Piloto.",
+              "regiao_administrativa": "Plano Piloto",
+              "ambiente": "coberto",
+              "preco_entrada_centavos": 0,
+              "transporte": {
+                "meio": "carro",
+                "distancia_km": 13.65,
+                "tempo_estimado_min": 18,
+                "custo_trecho_centavos": null,
+                "trechos": [
+                  {
+                    "sentido": "ida_e_volta",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "custo_total_centavos": 1774,
+              "status_financeiro": "aprovado",
+              "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+              "sessao_data": null,
+              "sessao_horario": null,
+              "versao_proposta": "4ec93a9ef106911befc46241a2dab25352a99c5c0a59242ac3d415b2f3fb6b8a",
+              "custos": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Espaço Lucio Costa",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+                    "observacao": "Preço único cadastrado. Condições: Entrada franca à maquete subterrânea.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 0
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 0,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 1774,
+                "total_centavos": 1774,
+                "saldo_restante_centavos": 8226,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados."
+                  ]
+                }
+              }
+            }
+          ],
+          "clima": {
+            "regiao": "Plano Piloto",
+            "data": "2026-11-21",
+            "status": "disponivel",
+            "temperatura_maxima": 27.5,
+            "temperatura_minima": 19.0,
+            "probabilidade_chuva": 100,
+            "precipitacao_mm": 8.7,
+            "codigo_clima": 95,
+            "descricao_clima": "Tempestade com trovoadas",
+            "chove": true,
+            "recomendacao_ambiente": "coberto",
+            "aviso": "Atenção ao clima em Plano Piloto: tempestade com trovoadas prevista para 21/11/2026 com 100% de chance de chuva. Opções cobertas (cinemas, teatros e museus) são recomendadas."
+          },
+          "agentes": [
+            {
+              "agente": "rag",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 2874,
+              "detalhe": null
+            },
+            {
+              "agente": "clima",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 596,
+              "detalhe": null
+            },
+            {
+              "agente": "eventos",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 429,
+              "detalhe": null
+            },
+            {
+              "agente": "transporte",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 3489,
+              "detalhe": null
+            },
+            {
+              "agente": "transporte",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 3462,
+              "detalhe": null
+            },
+            {
+              "agente": "transporte",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 3463,
+              "detalhe": null
+            },
+            {
+              "agente": "financeiro",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 0,
+              "detalhe": null
+            },
+            {
+              "agente": "financeiro",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 0,
+              "detalhe": null
+            },
+            {
+              "agente": "financeiro",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 0,
+              "detalhe": null
+            }
+          ],
+          "avisos": [
+            "Com chuva prevista, buscamos os locais cobertos que você aceitou como alternativa.",
+            "Atenção ao clima em Plano Piloto: tempestade com trovoadas prevista para 21/11/2026 com 100% de chance de chuva. Opções cobertas (cinemas, teatros e museus) são recomendadas.",
+            "PSS-045: o cálculo inclui estimativas identificadas nos itens de custo.",
+            "PSS-014: o cálculo inclui estimativas identificadas nos itens de custo.",
+            "PSS-015: o cálculo inclui estimativas identificadas nos itens de custo."
+          ],
+          "llm": "ollama",
+          "execution_id": "43f9f1917d514b7080e5d53da704238a",
+          "avaliacoes_financeiras": [
+            {
+              "execution_id": "43f9f1917d514b7080e5d53da704238a",
+              "codigo": "PSS-045",
+              "versao_proposta": "4ec93a9ef106911befc46241a2dab25352a99c5c0a59242ac3d415b2f3fb6b8a",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Espaço Lucio Costa",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+                    "observacao": "Preço único cadastrado. Condições: Entrada franca à maquete subterrânea."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Espaço Lucio Costa",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+                    "observacao": "Preço único cadastrado. Condições: Entrada franca à maquete subterrânea.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 0
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 0,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 1774,
+                "total_centavos": 1774,
+                "saldo_restante_centavos": 8226,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados."
+                  ]
+                }
+              }
+            },
+            {
+              "execution_id": "43f9f1917d514b7080e5d53da704238a",
+              "codigo": "PSS-014",
+              "versao_proposta": "990d6afcdc47eece4b3e975eb61c3a480b8d139479050cb365d83cd1d1619779",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Teatro Nacional Claudio Santoro",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.cultura.df.gov.br/teatro-nacional-claudio-santoro/",
+                    "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Teatro Nacional Claudio Santoro",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.cultura.df.gov.br/teatro-nacional-claudio-santoro/",
+                    "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 0
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 0,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 1774,
+                "total_centavos": 1774,
+                "saldo_restante_centavos": 8226,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados."
+                  ]
+                }
+              }
+            },
+            {
+              "execution_id": "43f9f1917d514b7080e5d53da704238a",
+              "codigo": "PSS-015",
+              "versao_proposta": "9234bf1fd27afd14867bf06ae2f14946b1e30b46ed1d7e4d442d9c1268b8560e",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Espaço Cultural Renato Russo",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo",
+                    "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Espaço Cultural Renato Russo",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo",
+                    "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 0
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 0,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 1774,
+                "total_centavos": 1774,
+                "saldo_restante_centavos": 8226,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados."
+                  ]
+                }
+              }
+            }
+          ],
+          "revisoes_realizadas": 0,
+          "analises_eventos": [
+            {
+              "tentativa": 0,
+              "modelo": "qwen2.5:3b",
+              "selecao": [
+                {
+                  "codigo": "PSS-045",
+                  "campo_evidencia": "preco_maximo_centavos",
+                  "evidencia": 0,
+                  "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf"
+                },
+                {
+                  "codigo": "PSS-014",
+                  "campo_evidencia": "preco_maximo_centavos",
+                  "evidencia": 0,
+                  "fonte_url": "https://www.cultura.df.gov.br/teatro-nacional-claudio-santoro/"
+                },
+                {
+                  "codigo": "PSS-015",
+                  "campo_evidencia": "preco_maximo_centavos",
+                  "evidencia": 0,
+                  "fonte_url": "https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo"
+                }
+              ]
+            }
+          ],
+          "orientacoes_financeiras": [
+            {
+              "codigo": "PSS-045",
+              "prioridade": "priorizar_aprovada",
+              "tentativa": 0,
+              "modelo": "qwen2.5:3b"
+            }
+          ],
+          "modelo_planejador": "qwen2.5:3b",
+          "observability": {
+            "planejador_elapsed_ms": 3630.7,
+            "eventos_elapsed_ms": 1858.35,
+            "financeiro_elapsed_ms": 525.72,
+            "request_id": "adc05ead13dd4a538b3dfe99eaca4ba8",
+            "total_elapsed_ms": 19381.69
+          }
+        },
+        "telemetria": [
+          {
+            "event": "planner_agente",
+            "agente": "rag",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 2874.83,
+            "fila_ms": 0.0,
+            "request_id": "adc05ead13dd4a538b3dfe99eaca4ba8",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "clima",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 596.95,
+            "fila_ms": 0.0,
+            "request_id": "adc05ead13dd4a538b3dfe99eaca4ba8",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "eventos",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 429.07,
+            "fila_ms": 0.0,
+            "request_id": "adc05ead13dd4a538b3dfe99eaca4ba8",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_ollama",
+            "situacao": "ok",
+            "duracao_ms": 1429.28,
+            "agente": "eventos",
+            "tarefa": "selecionar",
+            "modelo": "qwen2.5:3b",
+            "request_id": "adc05ead13dd4a538b3dfe99eaca4ba8",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3489.91,
+            "fila_ms": 0.01,
+            "request_id": "adc05ead13dd4a538b3dfe99eaca4ba8",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3462.76,
+            "fila_ms": 3455.2,
+            "request_id": "adc05ead13dd4a538b3dfe99eaca4ba8",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3463.05,
+            "fila_ms": 6917.97,
+            "request_id": "adc05ead13dd4a538b3dfe99eaca4ba8",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.59,
+            "fila_ms": 0.0,
+            "request_id": "adc05ead13dd4a538b3dfe99eaca4ba8",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.53,
+            "fila_ms": 0.0,
+            "request_id": "adc05ead13dd4a538b3dfe99eaca4ba8",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.51,
+            "fila_ms": 0.0,
+            "request_id": "adc05ead13dd4a538b3dfe99eaca4ba8",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_ollama",
+            "situacao": "ok",
+            "duracao_ms": 524.09,
+            "agente": "financeiro",
+            "tarefa": "orientar",
+            "modelo": "qwen2.5:3b",
+            "request_id": "adc05ead13dd4a538b3dfe99eaca4ba8",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_ollama",
+            "situacao": "ok",
+            "duracao_ms": 3629.53,
+            "agente": "planejador",
+            "tarefa": "sugestoes",
+            "modelo": "qwen2.5:3b",
+            "request_id": "adc05ead13dd4a538b3dfe99eaca4ba8",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_geracao",
+            "situacao": "ok",
+            "duracao_ms": 3630.7,
+            "agente": "planejador",
+            "tarefa": "sugestoes",
+            "request_id": "adc05ead13dd4a538b3dfe99eaca4ba8",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_fase",
+            "situacao": "ok",
+            "duracao_ms": 19381.69,
+            "status_code": 200,
+            "execution_id": "43f9f1917d514b7080e5d53da704238a",
+            "llm": "ollama",
+            "request_id": "adc05ead13dd4a538b3dfe99eaca4ba8",
+            "fase": "planejar"
+          }
+        ]
+      },
+      "detalhar": {
+        "metodo": "POST",
+        "rota": "/api/agents/planner/detalhar",
+        "inicio": "2026-11-20T16:33:04-03:00",
+        "fim": "2026-11-20T16:33:15-03:00",
+        "duracao_http_segundos": 11.66,
+        "status_http": 200,
+        "entrada": {
+          "session_id": "2d04a6482a4f4a439328b61206ca9747",
+          "opcao": 1
+        },
+        "resposta": {
+          "session_id": "2d04a6482a4f4a439328b61206ca9747",
+          "opcao": 1,
+          "passeio": {
+            "opcao": 1,
+            "codigo": "PSS-045",
+            "nome": "Espaço Lucio Costa",
+            "motivo": "Espaço subterrâneo na Praça dos Três Poderes com maquete de Brasília e croquis originais do Plano Piloto.",
+            "regiao_administrativa": "Plano Piloto",
+            "ambiente": "coberto",
+            "preco_entrada_centavos": 0,
+            "transporte": {
+              "meio": "carro",
+              "distancia_km": 13.65,
+              "tempo_estimado_min": 18,
+              "custo_trecho_centavos": null,
+              "trechos": [
+                {
+                  "sentido": "ida_e_volta",
+                  "valor_centavos": 1774,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": null
+                }
+              ]
+            },
+            "custo_total_centavos": 1774,
+            "status_financeiro": "aprovado",
+            "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+            "sessao_data": null,
+            "sessao_horario": null,
+            "versao_proposta": "4ec93a9ef106911befc46241a2dab25352a99c5c0a59242ac3d415b2f3fb6b8a",
+            "custos": {
+              "status": "aprovado",
+              "custos_discriminados": [
+                {
+                  "descricao": "Entrada: Espaço Lucio Costa",
+                  "categoria": "entradas",
+                  "valor_centavos": 0,
+                  "incidencia": "por_pessoa",
+                  "tipo_valor": "confirmado",
+                  "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+                  "observacao": "Preço único cadastrado. Condições: Entrada franca à maquete subterrânea.",
+                  "quantidade": 2,
+                  "subtotal_centavos": 0
+                },
+                {
+                  "descricao": "Transporte (ida e volta)",
+                  "categoria": "transporte",
+                  "valor_centavos": 1774,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": null,
+                  "quantidade": 1,
+                  "subtotal_centavos": 1774
+                }
+              ],
+              "totais_por_categoria_centavos": {
+                "entradas": 0,
+                "transporte": 1774,
+                "alimentacao": 0,
+                "outros": 0
+              },
+              "total_conhecido_centavos": 1774,
+              "total_centavos": 1774,
+              "saldo_restante_centavos": 8226,
+              "excedente_orcamento_centavos": 0,
+              "dados_faltantes": [],
+              "restricoes_nova_proposta": {
+                "custo_maximo_total_centavos": 10000,
+                "reducao_minima_centavos": 0,
+                "participantes_a_manter": 2,
+                "orientacoes": [
+                  "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                  "Manter os 2 participantes informados."
+                ]
+              }
+            }
+          },
+          "data": "2026-11-21",
+          "participantes": 2,
+          "etapas": [
+            {
+              "horario": "11:42",
+              "atividade": "Saída de carro",
+              "observacao": "Deslocamento estimado em 18 min."
+            },
+            {
+              "horario": "12:00",
+              "atividade": "Chegada em Espaço Lucio Costa",
+              "observacao": "Terça a sexta, 9h - 18h; sábado, domingo e feriados, 9h - 17h"
+            },
+            {
+              "horario": "12:45",
+              "atividade": "Fim estimado da visita e saída para o retorno",
+              "observacao": null
+            },
+            {
+              "horario": "13:03",
+              "atividade": "Chegada estimada à origem",
+              "observacao": "Deslocamento de volta estimado com o mesmo tempo da ida."
+            }
+          ],
+          "custos": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Espaço Lucio Costa",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+                "observacao": "Preço único cadastrado. Condições: Entrada franca à maquete subterrânea.",
+                "quantidade": 2,
+                "subtotal_centavos": 0
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 1774,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": null,
+                "quantidade": 1,
+                "subtotal_centavos": 1774
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 0,
+              "transporte": 1774,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 1774,
+            "total_centavos": 1774,
+            "saldo_restante_centavos": 8226,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 10000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                "Manter os 2 participantes informados."
+              ]
+            }
+          },
+          "plano_b_chuva": {
+            "codigo": "PSS-045",
+            "nome": "Espaço Lucio Costa",
+            "descricao": "O passeio escolhido já é coberto: Espaço Lucio Costa (Plano Piloto).",
+            "transporte": {
+              "meio": "carro",
+              "distancia_km": 13.65,
+              "tempo_estimado_min": 18,
+              "custo_trecho_centavos": null,
+              "trechos": [
+                {
+                  "sentido": "ida_e_volta",
+                  "valor_centavos": 1774,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": null
+                }
+              ]
+            },
+            "custos": {
+              "status": "aprovado",
+              "custos_discriminados": [
+                {
+                  "descricao": "Entrada: Espaço Lucio Costa",
+                  "categoria": "entradas",
+                  "valor_centavos": 0,
+                  "incidencia": "por_pessoa",
+                  "tipo_valor": "confirmado",
+                  "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+                  "observacao": "Preço único cadastrado. Condições: Entrada franca à maquete subterrânea.",
+                  "quantidade": 2,
+                  "subtotal_centavos": 0
+                },
+                {
+                  "descricao": "Transporte (ida e volta)",
+                  "categoria": "transporte",
+                  "valor_centavos": 1774,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": null,
+                  "quantidade": 1,
+                  "subtotal_centavos": 1774
+                }
+              ],
+              "totais_por_categoria_centavos": {
+                "entradas": 0,
+                "transporte": 1774,
+                "alimentacao": 0,
+                "outros": 0
+              },
+              "total_conhecido_centavos": 1774,
+              "total_centavos": 1774,
+              "saldo_restante_centavos": 8226,
+              "excedente_orcamento_centavos": 0,
+              "dados_faltantes": [],
+              "restricoes_nova_proposta": {
+                "custo_maximo_total_centavos": 10000,
+                "reducao_minima_centavos": 0,
+                "participantes_a_manter": 2,
+                "orientacoes": [
+                  "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                  "Manter os 2 participantes informados."
+                ]
+              }
+            },
+            "versao_proposta": "4ec93a9ef106911befc46241a2dab25352a99c5c0a59242ac3d415b2f3fb6b8a"
+          },
+          "clima": {
+            "regiao": "Plano Piloto",
+            "data": "2026-11-21",
+            "status": "disponivel",
+            "temperatura_maxima": 27.5,
+            "temperatura_minima": 19.0,
+            "probabilidade_chuva": 100,
+            "precipitacao_mm": 8.7,
+            "codigo_clima": 95,
+            "descricao_clima": "Tempestade com trovoadas",
+            "chove": true,
+            "recomendacao_ambiente": "coberto",
+            "aviso": "Atenção ao clima em Plano Piloto: tempestade com trovoadas prevista para 21/11/2026 com 100% de chance de chuva. Opções cobertas (cinemas, teatros e museus) são recomendadas."
+          },
+          "avisos": [
+            "Com chuva prevista, buscamos os locais cobertos que você aceitou como alternativa.",
+            "Atenção ao clima em Plano Piloto: tempestade com trovoadas prevista para 21/11/2026 com 100% de chance de chuva. Opções cobertas (cinemas, teatros e museus) são recomendadas.",
+            "PSS-045: o cálculo inclui estimativas identificadas nos itens de custo.",
+            "PSS-014: o cálculo inclui estimativas identificadas nos itens de custo.",
+            "PSS-015: o cálculo inclui estimativas identificadas nos itens de custo."
+          ],
+          "llm": "deterministico",
+          "execution_id": "2829048b740a441e911de6e4c2ae4c51",
+          "avaliacoes_financeiras": [
+            {
+              "execution_id": "2829048b740a441e911de6e4c2ae4c51",
+              "codigo": "PSS-045",
+              "versao_proposta": "4ec93a9ef106911befc46241a2dab25352a99c5c0a59242ac3d415b2f3fb6b8a",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Espaço Lucio Costa",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+                    "observacao": "Preço único cadastrado. Condições: Entrada franca à maquete subterrânea."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Espaço Lucio Costa",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+                    "observacao": "Preço único cadastrado. Condições: Entrada franca à maquete subterrânea.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 0
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 0,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 1774,
+                "total_centavos": 1774,
+                "saldo_restante_centavos": 8226,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados."
+                  ]
+                }
+              }
+            },
+            {
+              "execution_id": "2829048b740a441e911de6e4c2ae4c51",
+              "codigo": "PSS-014",
+              "versao_proposta": "990d6afcdc47eece4b3e975eb61c3a480b8d139479050cb365d83cd1d1619779",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Teatro Nacional Claudio Santoro",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.cultura.df.gov.br/teatro-nacional-claudio-santoro/",
+                    "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Teatro Nacional Claudio Santoro",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.cultura.df.gov.br/teatro-nacional-claudio-santoro/",
+                    "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 0
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 0,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 1774,
+                "total_centavos": 1774,
+                "saldo_restante_centavos": 8226,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados."
+                  ]
+                }
+              }
+            },
+            {
+              "execution_id": "2829048b740a441e911de6e4c2ae4c51",
+              "codigo": "PSS-015",
+              "versao_proposta": "9234bf1fd27afd14867bf06ae2f14946b1e30b46ed1d7e4d442d9c1268b8560e",
+              "tentativa": 0,
+              "proposta": {
+                "participantes": 2,
+                "orcamento_disponivel_centavos": 10000,
+                "custos": [
+                  {
+                    "descricao": "Entrada: Espaço Cultural Renato Russo",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo",
+                    "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos."
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null
+                  }
+                ]
+              },
+              "resultado": {
+                "status": "aprovado",
+                "custos_discriminados": [
+                  {
+                    "descricao": "Entrada: Espaço Cultural Renato Russo",
+                    "categoria": "entradas",
+                    "valor_centavos": 0,
+                    "incidencia": "por_pessoa",
+                    "tipo_valor": "confirmado",
+                    "fonte": "https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo",
+                    "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+                    "quantidade": 2,
+                    "subtotal_centavos": 0
+                  },
+                  {
+                    "descricao": "Transporte (ida e volta)",
+                    "categoria": "transporte",
+                    "valor_centavos": 1774,
+                    "incidencia": "grupo",
+                    "tipo_valor": "estimado",
+                    "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                    "observacao": null,
+                    "quantidade": 1,
+                    "subtotal_centavos": 1774
+                  }
+                ],
+                "totais_por_categoria_centavos": {
+                  "entradas": 0,
+                  "transporte": 1774,
+                  "alimentacao": 0,
+                  "outros": 0
+                },
+                "total_conhecido_centavos": 1774,
+                "total_centavos": 1774,
+                "saldo_restante_centavos": 8226,
+                "excedente_orcamento_centavos": 0,
+                "dados_faltantes": [],
+                "restricoes_nova_proposta": {
+                  "custo_maximo_total_centavos": 10000,
+                  "reducao_minima_centavos": 0,
+                  "participantes_a_manter": 2,
+                  "orientacoes": [
+                    "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                    "Manter os 2 participantes informados."
+                  ]
+                }
+              }
+            }
+          ],
+          "observability": {
+            "planejador_elapsed_ms": 0.05,
+            "eventos_elapsed_ms": null,
+            "financeiro_elapsed_ms": 1.53,
+            "request_id": "8131e9ebb86a44d286a9114b112db485",
+            "total_elapsed_ms": 11587.38
+          }
+        },
+        "telemetria": [
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3470.01,
+            "fila_ms": 0.0,
+            "request_id": "8131e9ebb86a44d286a9114b112db485",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 4630.81,
+            "fila_ms": 3469.97,
+            "request_id": "8131e9ebb86a44d286a9114b112db485",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "transporte",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 3479.0,
+            "fila_ms": 8100.81,
+            "request_id": "8131e9ebb86a44d286a9114b112db485",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.54,
+            "fila_ms": 0.0,
+            "request_id": "8131e9ebb86a44d286a9114b112db485",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.5,
+            "fila_ms": 0.0,
+            "request_id": "8131e9ebb86a44d286a9114b112db485",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.49,
+            "fila_ms": 0.0,
+            "request_id": "8131e9ebb86a44d286a9114b112db485",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_geracao",
+            "situacao": "ok",
+            "duracao_ms": 0.05,
+            "agente": "planejador",
+            "tarefa": "roteiro",
+            "request_id": "8131e9ebb86a44d286a9114b112db485",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_fase",
+            "situacao": "ok",
+            "duracao_ms": 11587.38,
+            "status_code": 200,
+            "execution_id": "2829048b740a441e911de6e4c2ae4c51",
+            "llm": "deterministico",
+            "request_id": "8131e9ebb86a44d286a9114b112db485",
+            "fase": "detalhar"
+          }
+        ]
+      },
+      "verificacao": {
+        "codigo_local_ao_ar_livre_mencionado": "PSS-044",
+        "codigo_alternativa_coberta_entregue_em_planejar": "PSS-045",
+        "fonte_do_motivo": "Descrição publicada do passeio coberto no catálogo do BSBora.",
+        "tema_preservado": "Urbanismo de Lúcio Costa. A 308 Sul integra sua Unidade de Vizinhança e o espaço coberto apresenta a maquete de Brasília e croquis do Plano Piloto.",
+        "previsao_chuvosa_confirmada_no_retorno_da_api": true,
+        "mesmo_modelo_llm_nos_tres_agentes": true
+      },
+      "codigo": {
+        "commit_base": "06a885c470dcfed61f61629b926a3de7b1a09eae",
+        "sha256_utf8_lf_arquivos_backend_alterados_na_copia_local": {
+          "backend/config.py": "598237e9f2b656ccac86c16bb8a9ce1492e627f938df840d53870ce58ce869c1",
+          "backend/agents/planner/agents.py": "8ff9e23eeb8fb31a6f448bcb23de28791e2ad415b2fb7793e880bd6cc147d5c0",
+          "backend/agents/planner/orchestrator.py": "cc2f1dc86e59a3ce86b4f29abd7e41c01ea22ab076f82892d5c8cb0459103512",
+          "backend/agents/planner/llm.py": "c8c431620b94a791b3a815b4d3c098292dc338df3432b8db411a1f5a81fd46c6"
+        }
+      }
+    },
     "cinema_revisao": {
       "planejar": {
         "metodo": "POST",
         "rota": "/api/agents/planner/planejar",
-        "inicio": "2026-11-20T15:45:37-03:00",
-        "fim": "2026-11-20T15:47:36-03:00",
-        "duracao_http_segundos": 119.59,
+        "inicio": "2026-11-20T16:17:44-03:00",
+        "fim": "2026-11-20T16:18:59-03:00",
+        "duracao_http_segundos": 74.81,
         "status_http": 200,
         "entrada": {
           "origem": "Taguatinga",
@@ -183,13 +2337,13 @@
           "regiao": "Plano Piloto"
         },
         "resposta": {
-          "session_id": "41ae07bed29f4ea6ac10f0e3235b3faf",
+          "session_id": "3aab52e3c7f44805a6338995ca0f4945",
           "sugestoes": [
             {
               "opcao": 1,
               "codigo": "CIN-1c49415b-e6d3-445b-8314-1fc33e0e3ea1",
               "nome": "As Crianças Estão Bem — Cine Cultura Liberty Mall",
-              "motivo": "O filme 'As Crianças Estão Bem' é o único que corresponde à preferência do usuário por 'Eu Sou O Rocky' ou '100 Dias', já que os outros filmes não estão na lista de preferências do usuário. Além disso, o clima previsto é tempestade com trovoadas, e o cinema está coberto, o que é seguro para o usuário.",
+              "motivo": "Este candidato tem a sessão mais próxima do horário solicitado (18:30) e está na mesma categoria de entretenimento. O custo total é de 9070 centavos, dentro do orçamento de 10000 centavos aprovado. A prioridade financeira indica que este é o candidato aprovado para ser sugerido.",
               "regiao_administrativa": "Plano Piloto",
               "ambiente": "coberto",
               "preco_entrada_centavos": 3648,
@@ -267,7 +2421,7 @@
               "opcao": 2,
               "codigo": "CIN-5c8482a1-6e0a-4763-8a58-a47ecafca71c",
               "nome": "Feito Pipa — Cine Cultura Liberty Mall",
-              "motivo": "O filme 'Feito Pipa' não está na lista de preferências do usuário, mas é um cinema coberto, o que é seguro devido ao clima previsto (tempestade com trovoadas). O custo total está dentro do orçamento.",
+              "motivo": "Este candidato também está na mesma sessão e categoria, com o mesmo custo total de 9070 centavos. Ele está na mesma prioridade financeira do candidato sugerido.",
               "regiao_administrativa": "Plano Piloto",
               "ambiente": "coberto",
               "preco_entrada_centavos": 3648,
@@ -345,7 +2499,7 @@
               "opcao": 3,
               "codigo": "CIN-a5341851-cfe9-49f0-9ad2-6c4e0435757c",
               "nome": "Cavalo Selvagem Nove — Cine Cultura Liberty Mall",
-              "motivo": "O filme 'Cavalo Selvagem Nove' não está na lista de preferências do usuário, mas é um cinema coberto, o que é seguro devido ao clima previsto (tempestade com trovoadas). O custo total está dentro do orçamento.",
+              "motivo": "Este candidato está na mesma sessão e categoria, com o mesmo custo total de 9070 centavos. Ele está na mesma prioridade financeira do candidato sugerido.",
               "regiao_administrativa": "Plano Piloto",
               "ambiente": "coberto",
               "preco_entrada_centavos": 3648,
@@ -424,10 +2578,10 @@
             "regiao": "Plano Piloto",
             "data": "2026-11-21",
             "status": "disponivel",
-            "temperatura_maxima": 27.1,
-            "temperatura_minima": 20.0,
+            "temperatura_maxima": 27.5,
+            "temperatura_minima": 19.0,
             "probabilidade_chuva": 100,
-            "precipitacao_mm": 13.3,
+            "precipitacao_mm": 8.7,
             "codigo_clima": 95,
             "descricao_clima": "Tempestade com trovoadas",
             "chove": true,
@@ -439,35 +2593,28 @@
               "agente": "rag",
               "situacao": "ok",
               "fonte": "real",
-              "duracao_ms": 12640,
+              "duracao_ms": 11711,
               "detalhe": null
             },
             {
               "agente": "clima",
               "situacao": "ok",
               "fonte": "real",
-              "duracao_ms": 638,
+              "duracao_ms": 626,
               "detalhe": null
             },
             {
               "agente": "eventos",
               "situacao": "ok",
               "fonte": "real",
-              "duracao_ms": 1576,
+              "duracao_ms": 1943,
               "detalhe": null
             },
             {
               "agente": "transporte",
               "situacao": "ok",
               "fonte": "real",
-              "duracao_ms": 5434,
-              "detalhe": null
-            },
-            {
-              "agente": "transporte",
-              "situacao": "ok",
-              "fonte": "real",
-              "duracao_ms": 3452,
+              "duracao_ms": 4095,
               "detalhe": null
             },
             {
@@ -478,6 +2625,13 @@
               "detalhe": null
             },
             {
+              "agente": "transporte",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 3511,
+              "detalhe": null
+            },
+            {
               "agente": "financeiro",
               "situacao": "ok",
               "fonte": "real",
@@ -502,14 +2656,56 @@
               "agente": "eventos",
               "situacao": "ok",
               "fonte": "real",
-              "duracao_ms": 2169,
+              "duracao_ms": 3869,
               "detalhe": null
             },
             {
               "agente": "transporte",
               "situacao": "ok",
               "fonte": "real",
-              "duracao_ms": 3491,
+              "duracao_ms": 3461,
+              "detalhe": null
+            },
+            {
+              "agente": "transporte",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 3451,
+              "detalhe": null
+            },
+            {
+              "agente": "transporte",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 3450,
+              "detalhe": null
+            },
+            {
+              "agente": "financeiro",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 0,
+              "detalhe": null
+            },
+            {
+              "agente": "financeiro",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 0,
+              "detalhe": null
+            },
+            {
+              "agente": "financeiro",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 0,
+              "detalhe": null
+            },
+            {
+              "agente": "eventos",
+              "situacao": "ok",
+              "fonte": "real",
+              "duracao_ms": 2204,
               "detalhe": null
             },
             {
@@ -517,48 +2713,6 @@
               "situacao": "ok",
               "fonte": "real",
               "duracao_ms": 3470,
-              "detalhe": null
-            },
-            {
-              "agente": "transporte",
-              "situacao": "ok",
-              "fonte": "real",
-              "duracao_ms": 3746,
-              "detalhe": null
-            },
-            {
-              "agente": "financeiro",
-              "situacao": "ok",
-              "fonte": "real",
-              "duracao_ms": 0,
-              "detalhe": null
-            },
-            {
-              "agente": "financeiro",
-              "situacao": "ok",
-              "fonte": "real",
-              "duracao_ms": 0,
-              "detalhe": null
-            },
-            {
-              "agente": "financeiro",
-              "situacao": "ok",
-              "fonte": "real",
-              "duracao_ms": 0,
-              "detalhe": null
-            },
-            {
-              "agente": "eventos",
-              "situacao": "ok",
-              "fonte": "real",
-              "duracao_ms": 2079,
-              "detalhe": null
-            },
-            {
-              "agente": "transporte",
-              "situacao": "ok",
-              "fonte": "real",
-              "duracao_ms": 3481,
               "detalhe": null
             },
             {
@@ -587,10 +2741,10 @@
             "CIN-a5341851-cfe9-49f0-9ad2-6c4e0435757c: o cálculo inclui estimativas identificadas nos itens de custo."
           ],
           "llm": "ollama",
-          "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+          "execution_id": "5064f93e000347c1b0e4fe9df41aa433",
           "avaliacoes_financeiras": [
             {
-              "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+              "execution_id": "5064f93e000347c1b0e4fe9df41aa433",
               "codigo": "CIN-4562d658-851c-4f45-bb21-0ab8ca615d67",
               "versao_proposta": "e35bd07175064fd75895a813bd4868b23c1b1efeea133f542fdcf30e604cabe0",
               "tentativa": 0,
@@ -669,7 +2823,7 @@
               }
             },
             {
-              "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+              "execution_id": "5064f93e000347c1b0e4fe9df41aa433",
               "codigo": "CIN-d8aff2e2-b32e-4d40-bc8d-be59c6cac9dd",
               "versao_proposta": "ce2d9043588b94f9fc6d9ef915bc0d4cd79a779b17d7dcbf33af0dbbd1088a50",
               "tentativa": 0,
@@ -748,7 +2902,7 @@
               }
             },
             {
-              "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+              "execution_id": "5064f93e000347c1b0e4fe9df41aa433",
               "codigo": "CIN-2fddd68c-d69a-4ddb-a2d9-f3702c20094c",
               "versao_proposta": "1b85bcb7f1e9d0839d36bf555e7c850e242b41a3d8801be1968bd98b60b0b274",
               "tentativa": 0,
@@ -827,7 +2981,7 @@
               }
             },
             {
-              "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+              "execution_id": "5064f93e000347c1b0e4fe9df41aa433",
               "codigo": "CIN-1c49415b-e6d3-445b-8314-1fc33e0e3ea1",
               "versao_proposta": "551f4e681f6b0f46378865b01a4cee8adf192ba1fcce2984c899096da81184b4",
               "tentativa": 1,
@@ -904,7 +3058,7 @@
               }
             },
             {
-              "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+              "execution_id": "5064f93e000347c1b0e4fe9df41aa433",
               "codigo": "CIN-5c8482a1-6e0a-4763-8a58-a47ecafca71c",
               "versao_proposta": "3350047fd073ef53b6315c7ce3f234e05f3bcc9ad8ffb0d26743d00e531da2ab",
               "tentativa": 1,
@@ -981,7 +3135,7 @@
               }
             },
             {
-              "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+              "execution_id": "5064f93e000347c1b0e4fe9df41aa433",
               "codigo": "CIN-a11e2972-ca84-4a76-8ae7-158e10d06b3e",
               "versao_proposta": "85caecf7c3429d94772a68e743756fb26fef2b45c20ce031eb23078505743966",
               "tentativa": 1,
@@ -1060,7 +3214,7 @@
               }
             },
             {
-              "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+              "execution_id": "5064f93e000347c1b0e4fe9df41aa433",
               "codigo": "CIN-a5341851-cfe9-49f0-9ad2-6c4e0435757c",
               "versao_proposta": "9010f59db931b87fc150f1b7620d666c68ef549dcd8804b20602a95539ccc114",
               "tentativa": 2,
@@ -1141,7 +3295,7 @@
           "analises_eventos": [
             {
               "tentativa": 0,
-              "modelo": "bsbora-chat:4b",
+              "modelo": "qwen2.5:3b",
               "selecao": [
                 {
                   "codigo": "CIN-4562d658-851c-4f45-bb21-0ab8ca615d67",
@@ -1165,7 +3319,7 @@
             },
             {
               "tentativa": 1,
-              "modelo": "bsbora-chat:4b",
+              "modelo": "qwen2.5:3b",
               "selecao": [
                 {
                   "codigo": "CIN-1c49415b-e6d3-445b-8314-1fc33e0e3ea1",
@@ -1189,7 +3343,7 @@
             },
             {
               "tentativa": 2,
-              "modelo": "bsbora-chat:4b",
+              "modelo": "qwen2.5:3b",
               "selecao": [
                 {
                   "codigo": "CIN-a5341851-cfe9-49f0-9ad2-6c4e0435757c",
@@ -1220,13 +3374,13 @@
               "modelo": "qwen2.5:3b"
             }
           ],
-          "modelo_planejador": "bsbora-chat:4b",
+          "modelo_planejador": "qwen2.5:3b",
           "observability": {
-            "planejador_elapsed_ms": 8351.59,
-            "eventos_elapsed_ms": 47957.74,
-            "financeiro_elapsed_ms": 24055.85,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
-            "total_elapsed_ms": 119590.85
+            "planejador_elapsed_ms": 3769.91,
+            "eventos_elapsed_ms": 31486.4,
+            "financeiro_elapsed_ms": 2754.66,
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
+            "total_elapsed_ms": 74748.82
           }
         },
         "telemetria": [
@@ -1235,9 +3389,9 @@
             "agente": "rag",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 12640.43,
+            "duracao_ms": 11711.2,
             "fila_ms": 0.0,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
@@ -1245,9 +3399,9 @@
             "agente": "clima",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 638.62,
+            "duracao_ms": 626.84,
             "fila_ms": 0.0,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
@@ -1255,19 +3409,19 @@
             "agente": "eventos",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 1576.43,
+            "duracao_ms": 1943.04,
             "fila_ms": 0.0,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
             "event": "planner_ollama",
             "situacao": "ok",
-            "duracao_ms": 35773.08,
+            "duracao_ms": 20424.82,
             "agente": "eventos",
             "tarefa": "selecionar",
-            "modelo": "bsbora-chat:4b",
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "modelo": "qwen2.5:3b",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
@@ -1275,9 +3429,9 @@
             "agente": "transporte",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 5434.86,
+            "duracao_ms": 4095.5,
             "fila_ms": 0.01,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
@@ -1285,9 +3439,9 @@
             "agente": "transporte",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 3452.68,
-            "fila_ms": 5396.9,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "duracao_ms": 3489.0,
+            "fila_ms": 3661.28,
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
@@ -1295,9 +3449,9 @@
             "agente": "transporte",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 3489.47,
-            "fila_ms": 8849.6,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "duracao_ms": 3511.76,
+            "fila_ms": 7150.29,
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
@@ -1305,9 +3459,9 @@
             "agente": "financeiro",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 0.59,
+            "duracao_ms": 0.94,
             "fila_ms": 0.0,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
@@ -1315,9 +3469,9 @@
             "agente": "financeiro",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 0.55,
+            "duracao_ms": 0.88,
             "fila_ms": 0.0,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
@@ -1325,19 +3479,19 @@
             "agente": "financeiro",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 0.24,
+            "duracao_ms": 0.47,
             "fila_ms": 0.0,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
             "event": "planner_ollama",
             "situacao": "ok",
-            "duracao_ms": 21529.03,
+            "duracao_ms": 920.35,
             "agente": "financeiro",
             "tarefa": "orientar",
             "modelo": "qwen2.5:3b",
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
@@ -1345,19 +3499,19 @@
             "agente": "eventos",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 2169.41,
+            "duracao_ms": 3869.04,
             "fila_ms": 0.0,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
             "event": "planner_ollama",
             "situacao": "ok",
-            "duracao_ms": 4374.08,
+            "duracao_ms": 2153.25,
             "agente": "eventos",
             "tarefa": "selecionar",
-            "modelo": "bsbora-chat:4b",
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "modelo": "qwen2.5:3b",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
@@ -1365,9 +3519,9 @@
             "agente": "transporte",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 3491.61,
+            "duracao_ms": 3461.53,
             "fila_ms": 0.01,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
@@ -1375,9 +3529,9 @@
             "agente": "transporte",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 3470.56,
-            "fila_ms": 3491.57,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "duracao_ms": 3451.96,
+            "fila_ms": 3461.49,
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
@@ -1385,29 +3539,9 @@
             "agente": "transporte",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 3746.48,
-            "fila_ms": 6962.14,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
-            "fase": "planejar"
-          },
-          {
-            "event": "planner_agente",
-            "agente": "financeiro",
-            "fonte": "real",
-            "situacao": "ok",
-            "duracao_ms": 0.51,
-            "fila_ms": 0.0,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
-            "fase": "planejar"
-          },
-          {
-            "event": "planner_agente",
-            "agente": "financeiro",
-            "fonte": "real",
-            "situacao": "ok",
-            "duracao_ms": 0.48,
-            "fila_ms": 0.0,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "duracao_ms": 3450.51,
+            "fila_ms": 6913.46,
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
@@ -1417,17 +3551,37 @@
             "situacao": "ok",
             "duracao_ms": 0.46,
             "fila_ms": 0.0,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.41,
+            "fila_ms": 0.0,
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
+            "fase": "planejar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.4,
+            "fila_ms": 0.0,
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
             "event": "planner_ollama",
             "situacao": "ok",
-            "duracao_ms": 1245.89,
+            "duracao_ms": 893.92,
             "agente": "financeiro",
             "tarefa": "orientar",
             "modelo": "qwen2.5:3b",
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
@@ -1435,19 +3589,19 @@
             "agente": "eventos",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 2079.85,
+            "duracao_ms": 2204.52,
             "fila_ms": 0.0,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
             "event": "planner_ollama",
             "situacao": "ok",
-            "duracao_ms": 1984.89,
+            "duracao_ms": 891.73,
             "agente": "eventos",
             "tarefa": "selecionar",
-            "modelo": "bsbora-chat:4b",
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "modelo": "qwen2.5:3b",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
@@ -1455,9 +3609,9 @@
             "agente": "transporte",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 3481.05,
+            "duracao_ms": 3470.48,
             "fila_ms": 0.0,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
@@ -1465,48 +3619,48 @@
             "agente": "financeiro",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 0.24,
+            "duracao_ms": 0.26,
             "fila_ms": 0.0,
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
             "event": "planner_ollama",
             "situacao": "ok",
-            "duracao_ms": 1277.86,
+            "duracao_ms": 936.57,
             "agente": "financeiro",
             "tarefa": "orientar",
             "modelo": "qwen2.5:3b",
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
             "event": "planner_ollama",
             "situacao": "ok",
-            "duracao_ms": 8350.94,
+            "duracao_ms": 3768.8,
             "agente": "planejador",
             "tarefa": "sugestoes",
-            "modelo": "bsbora-chat:4b",
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "modelo": "qwen2.5:3b",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
             "event": "planner_geracao",
             "situacao": "ok",
-            "duracao_ms": 8351.59,
+            "duracao_ms": 3769.91,
             "agente": "planejador",
             "tarefa": "sugestoes",
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           },
           {
             "event": "planner_fase",
             "situacao": "ok",
-            "duracao_ms": 119590.85,
+            "duracao_ms": 74748.82,
             "status_code": 200,
-            "execution_id": "710eb4ec05ea4b2d9c9b454e8530b959",
+            "execution_id": "5064f93e000347c1b0e4fe9df41aa433",
             "llm": "ollama",
-            "request_id": "4701a5e4c7c04cb4a91887a9210a8c18",
+            "request_id": "194e80e3ecc8478ab884d019abab9e71",
             "fase": "planejar"
           }
         ]
@@ -1514,22 +3668,22 @@
       "detalhar": {
         "metodo": "POST",
         "rota": "/api/agents/planner/detalhar",
-        "inicio": "2026-11-20T15:47:36-03:00",
-        "fim": "2026-11-20T15:48:01-03:00",
-        "duracao_http_segundos": 24.39,
+        "inicio": "2026-11-20T16:18:59-03:00",
+        "fim": "2026-11-20T16:19:24-03:00",
+        "duracao_http_segundos": 24.74,
         "status_http": 200,
         "entrada": {
-          "session_id": "41ae07bed29f4ea6ac10f0e3235b3faf",
+          "session_id": "3aab52e3c7f44805a6338995ca0f4945",
           "opcao": 1
         },
         "resposta": {
-          "session_id": "41ae07bed29f4ea6ac10f0e3235b3faf",
+          "session_id": "3aab52e3c7f44805a6338995ca0f4945",
           "opcao": 1,
           "passeio": {
             "opcao": 1,
             "codigo": "CIN-1c49415b-e6d3-445b-8314-1fc33e0e3ea1",
             "nome": "As Crianças Estão Bem — Cine Cultura Liberty Mall",
-            "motivo": "O filme 'As Crianças Estão Bem' é o único que corresponde à preferência do usuário por 'Eu Sou O Rocky' ou '100 Dias', já que os outros filmes não estão na lista de preferências do usuário. Além disso, o clima previsto é tempestade com trovoadas, e o cinema está coberto, o que é seguro para o usuário.",
+            "motivo": "Este candidato tem a sessão mais próxima do horário solicitado (18:30) e está na mesma categoria de entretenimento. O custo total é de 9070 centavos, dentro do orçamento de 10000 centavos aprovado. A prioridade financeira indica que este é o candidato aprovado para ser sugerido.",
             "regiao_administrativa": "Plano Piloto",
             "ambiente": "coberto",
             "preco_entrada_centavos": 3648,
@@ -1747,10 +3901,10 @@
             "regiao": "Plano Piloto",
             "data": "2026-11-21",
             "status": "disponivel",
-            "temperatura_maxima": 27.1,
-            "temperatura_minima": 20.0,
+            "temperatura_maxima": 27.5,
+            "temperatura_minima": 19.0,
             "probabilidade_chuva": 100,
-            "precipitacao_mm": 13.3,
+            "precipitacao_mm": 8.7,
             "codigo_clima": 95,
             "descricao_clima": "Tempestade com trovoadas",
             "chove": true,
@@ -1775,10 +3929,10 @@
             "CIN-a5341851-cfe9-49f0-9ad2-6c4e0435757c: o cálculo inclui estimativas identificadas nos itens de custo."
           ],
           "llm": "deterministico",
-          "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+          "execution_id": "a08e863dbf31455689dfecfb1df12451",
           "avaliacoes_financeiras": [
             {
-              "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+              "execution_id": "a08e863dbf31455689dfecfb1df12451",
               "codigo": "CIN-1c49415b-e6d3-445b-8314-1fc33e0e3ea1",
               "versao_proposta": "551f4e681f6b0f46378865b01a4cee8adf192ba1fcce2984c899096da81184b4",
               "tentativa": 0,
@@ -1855,7 +4009,7 @@
               }
             },
             {
-              "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+              "execution_id": "a08e863dbf31455689dfecfb1df12451",
               "codigo": "CIN-4562d658-851c-4f45-bb21-0ab8ca615d67",
               "versao_proposta": "e35bd07175064fd75895a813bd4868b23c1b1efeea133f542fdcf30e604cabe0",
               "tentativa": 0,
@@ -1934,7 +4088,7 @@
               }
             },
             {
-              "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+              "execution_id": "a08e863dbf31455689dfecfb1df12451",
               "codigo": "CIN-d8aff2e2-b32e-4d40-bc8d-be59c6cac9dd",
               "versao_proposta": "ce2d9043588b94f9fc6d9ef915bc0d4cd79a779b17d7dcbf33af0dbbd1088a50",
               "tentativa": 0,
@@ -2013,7 +4167,7 @@
               }
             },
             {
-              "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+              "execution_id": "a08e863dbf31455689dfecfb1df12451",
               "codigo": "CIN-2fddd68c-d69a-4ddb-a2d9-f3702c20094c",
               "versao_proposta": "1b85bcb7f1e9d0839d36bf555e7c850e242b41a3d8801be1968bd98b60b0b274",
               "tentativa": 0,
@@ -2092,7 +4246,7 @@
               }
             },
             {
-              "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+              "execution_id": "a08e863dbf31455689dfecfb1df12451",
               "codigo": "CIN-5c8482a1-6e0a-4763-8a58-a47ecafca71c",
               "versao_proposta": "3350047fd073ef53b6315c7ce3f234e05f3bcc9ad8ffb0d26743d00e531da2ab",
               "tentativa": 0,
@@ -2169,7 +4323,7 @@
               }
             },
             {
-              "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+              "execution_id": "a08e863dbf31455689dfecfb1df12451",
               "codigo": "CIN-a11e2972-ca84-4a76-8ae7-158e10d06b3e",
               "versao_proposta": "85caecf7c3429d94772a68e743756fb26fef2b45c20ce031eb23078505743966",
               "tentativa": 0,
@@ -2248,7 +4402,7 @@
               }
             },
             {
-              "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+              "execution_id": "a08e863dbf31455689dfecfb1df12451",
               "codigo": "CIN-a5341851-cfe9-49f0-9ad2-6c4e0435757c",
               "versao_proposta": "9010f59db931b87fc150f1b7620d666c68ef549dcd8804b20602a95539ccc114",
               "tentativa": 0,
@@ -2326,11 +4480,11 @@
             }
           ],
           "observability": {
-            "planejador_elapsed_ms": 0.11,
+            "planejador_elapsed_ms": 0.1,
             "eventos_elapsed_ms": null,
-            "financeiro_elapsed_ms": 5.63,
-            "request_id": "7f5507522a6645649427cda640817f19",
-            "total_elapsed_ms": 24385.16
+            "financeiro_elapsed_ms": 5.26,
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
+            "total_elapsed_ms": 24733.12
           }
         },
         "telemetria": [
@@ -2339,9 +4493,9 @@
             "agente": "transporte",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 3506.78,
+            "duracao_ms": 3606.27,
             "fila_ms": 0.0,
-            "request_id": "7f5507522a6645649427cda640817f19",
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
             "fase": "detalhar"
           },
           {
@@ -2349,9 +4503,9 @@
             "agente": "transporte",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 3455.79,
-            "fila_ms": 3506.74,
-            "request_id": "7f5507522a6645649427cda640817f19",
+            "duracao_ms": 3755.57,
+            "fila_ms": 3606.23,
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
             "fase": "detalhar"
           },
           {
@@ -2359,9 +4513,9 @@
             "agente": "transporte",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 3490.92,
-            "fila_ms": 6962.54,
-            "request_id": "7f5507522a6645649427cda640817f19",
+            "duracao_ms": 3460.76,
+            "fila_ms": 7361.8,
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
             "fase": "detalhar"
           },
           {
@@ -2369,9 +4523,9 @@
             "agente": "transporte",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 3452.21,
-            "fila_ms": 10453.47,
-            "request_id": "7f5507522a6645649427cda640817f19",
+            "duracao_ms": 3459.09,
+            "fila_ms": 10822.58,
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
             "fase": "detalhar"
           },
           {
@@ -2379,9 +4533,9 @@
             "agente": "transporte",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 3531.06,
-            "fila_ms": 13905.69,
-            "request_id": "7f5507522a6645649427cda640817f19",
+            "duracao_ms": 3453.44,
+            "fila_ms": 14281.68,
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
             "fase": "detalhar"
           },
           {
@@ -2389,9 +4543,9 @@
             "agente": "transporte",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 3474.28,
-            "fila_ms": 17436.77,
-            "request_id": "7f5507522a6645649427cda640817f19",
+            "duracao_ms": 3489.47,
+            "fila_ms": 17735.14,
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
             "fase": "detalhar"
           },
           {
@@ -2399,9 +4553,9 @@
             "agente": "transporte",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 3467.75,
-            "fila_ms": 20911.08,
-            "request_id": "7f5507522a6645649427cda640817f19",
+            "duracao_ms": 3496.78,
+            "fila_ms": 21224.62,
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
             "fase": "detalhar"
           },
           {
@@ -2409,9 +4563,9 @@
             "agente": "financeiro",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 1.18,
+            "duracao_ms": 1.05,
             "fila_ms": 0.0,
-            "request_id": "7f5507522a6645649427cda640817f19",
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
             "fase": "detalhar"
           },
           {
@@ -2419,9 +4573,9 @@
             "agente": "financeiro",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 1.12,
+            "duracao_ms": 1.0,
             "fila_ms": 0.0,
-            "request_id": "7f5507522a6645649427cda640817f19",
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
             "fase": "detalhar"
           },
           {
@@ -2429,9 +4583,9 @@
             "agente": "financeiro",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 1.1,
+            "duracao_ms": 0.98,
             "fila_ms": 0.0,
-            "request_id": "7f5507522a6645649427cda640817f19",
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
             "fase": "detalhar"
           },
           {
@@ -2439,29 +4593,9 @@
             "agente": "financeiro",
             "fonte": "real",
             "situacao": "ok",
-            "duracao_ms": 1.09,
+            "duracao_ms": 0.97,
             "fila_ms": 0.0,
-            "request_id": "7f5507522a6645649427cda640817f19",
-            "fase": "detalhar"
-          },
-          {
-            "event": "planner_agente",
-            "agente": "financeiro",
-            "fonte": "real",
-            "situacao": "ok",
-            "duracao_ms": 0.33,
-            "fila_ms": 0.0,
-            "request_id": "7f5507522a6645649427cda640817f19",
-            "fase": "detalhar"
-          },
-          {
-            "event": "planner_agente",
-            "agente": "financeiro",
-            "fonte": "real",
-            "situacao": "ok",
-            "duracao_ms": 0.38,
-            "fila_ms": 0.0,
-            "request_id": "7f5507522a6645649427cda640817f19",
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
             "fase": "detalhar"
           },
           {
@@ -2471,26 +4605,46 @@
             "situacao": "ok",
             "duracao_ms": 0.43,
             "fila_ms": 0.0,
-            "request_id": "7f5507522a6645649427cda640817f19",
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.42,
+            "fila_ms": 0.0,
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
+            "fase": "detalhar"
+          },
+          {
+            "event": "planner_agente",
+            "agente": "financeiro",
+            "fonte": "real",
+            "situacao": "ok",
+            "duracao_ms": 0.41,
+            "fila_ms": 0.0,
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
             "fase": "detalhar"
           },
           {
             "event": "planner_geracao",
             "situacao": "ok",
-            "duracao_ms": 0.11,
+            "duracao_ms": 0.1,
             "agente": "planejador",
             "tarefa": "roteiro_sessao",
-            "request_id": "7f5507522a6645649427cda640817f19",
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
             "fase": "detalhar"
           },
           {
             "event": "planner_fase",
             "situacao": "ok",
-            "duracao_ms": 24385.16,
+            "duracao_ms": 24733.12,
             "status_code": 200,
-            "execution_id": "f6bff4d645c243a59fe836cde254fd98",
+            "execution_id": "a08e863dbf31455689dfecfb1df12451",
             "llm": "deterministico",
-            "request_id": "7f5507522a6645649427cda640817f19",
+            "request_id": "3e95798d0644473b92f9a6116f65fa67",
             "fase": "detalhar"
           }
         ]
@@ -2501,21 +4655,30 @@
         "teto_e_participantes_preservados": true,
         "orcamento_recalculado_no_detalhamento": true,
         "horario_da_sessao_preservado_no_roteiro": true,
+        "mesmo_modelo_llm_nos_tres_agentes": true,
         "achados_qualitativos": [
           {
-            "campo": "planejar.resposta.sugestoes[0].motivo",
-            "descricao": "O Planejador atribuiu a As Crianças Estão Bem uma preferência que citava Eu Sou O Rocky ou 100 Dias. O pedido permitia outros filmes no mesmo horário."
+            "campo": "planejar.resposta.sugestoes[1].motivo",
+            "descricao": "O Planejador escreveu «mesma sessão». O catálogo registra filmes distintos, em sessões no mesmo horário e no mesmo cinema."
+          },
+          {
+            "campo": "planejar.resposta.sugestoes[2].motivo",
+            "descricao": "O Planejador escreveu «mesma sessão». O catálogo registra filmes distintos, em sessões no mesmo horário e no mesmo cinema."
           }
         ]
+      },
+      "codigo": {
+        "commit_base": "06a885c470dcfed61f61629b926a3de7b1a09eae",
+        "sha256_utf8_lf_arquivos_backend_alterados_na_copia_local": {}
       }
     }
   },
   "saude": {
     "metodo": "GET",
     "rota": "/api/health",
-    "inicio": "2026-11-20T15:45:37-03:00",
-    "fim": "2026-11-20T15:45:37-03:00",
-    "duracao_http_segundos": 0.01,
+    "inicio": "2026-11-20T16:58:23-03:00",
+    "fim": "2026-11-20T16:58:23-03:00",
+    "duracao_http_segundos": 0.09,
     "status_http": 200,
     "entrada": null,
     "resposta": {
@@ -2526,7 +4689,7 @@
         "passeios",
         "sessoes_cinema"
       ],
-      "model": "bsbora-chat:4b",
+      "model": "qwen2.5:3b",
       "provider": "ollama",
       "retrieval": "hybrid",
       "embedding_model": "embeddinggemma:300m"

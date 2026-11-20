@@ -32,15 +32,15 @@
     "alimentacao_prevista": false,
     "gastos_adicionais": []
   },
-  "duracao_planejar_segundos": 47.0,
+  "duracao_planejar_segundos": 8.3,
   "fase_1": {
-    "session_id": "003201086f4d4ede90c698d9deeb0dbc",
+    "session_id": "bc2b40bb5f8643c2be6d21e3c592717f",
     "sugestoes": [
       {
         "opcao": 1,
         "codigo": "mock-museu",
         "nome": "Museu Fictício de Arte",
-        "motivo": "O museu é coberto, o que se alinha com a recomendação de 'coberto' devido à previsão de pancadas de chuva. O custo total de 3300 centavos está dentro do orçamento de 5000 centavos (1700 centavos restantes). O evento é aprovado pelo financeiro e tem evidências de preço máximo de 1000 centavos para a entrada, o que confirma a viabilidade do custo.",
+        "motivo": "O Museu Fictício de Arte é a única opção aprovada pelo financeiro e está localizado na região de Taguatinga, onde o passeio é solicitado. A prioridade financeira também indica que este é o candidato mais apropriado para o pedido. A previsão de chuva não afeta a escolha, pois o ambiente do museu é coberto, conforme solicitado pelo usuário. O custo total de 3300 centavos está dentro do orçamento de 5000 centavos solicitado, mantendo os participantes informados e sem exceder o custo máximo total de 5000 centavos. A previsão de chuva não afeta a escolha, pois o ambiente do museu é coberto, conforme solicitado pelo usuário.",
         "regiao_administrativa": "Plano Piloto",
         "ambiente": "coberto",
         "preco_entrada_centavos": 1000,
@@ -155,7 +155,7 @@
         "agente": "transporte",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 2,
+        "duracao_ms": 3,
         "detalhe": null
       },
       {
@@ -197,10 +197,10 @@
       "mock-museu: o cálculo inclui estimativas identificadas nos itens de custo."
     ],
     "llm": "ollama",
-    "execution_id": "45f93d4093064ea298913f7a8265a47c",
+    "execution_id": "da77f65fc6064d5ca188ad550ce17950",
     "avaliacoes_financeiras": [
       {
-        "execution_id": "45f93d4093064ea298913f7a8265a47c",
+        "execution_id": "da77f65fc6064d5ca188ad550ce17950",
         "codigo": "mock-teatro",
         "versao_proposta": "d173ab8ac3845b5e7f328b28a02509628fd6fee4af1733e7ad1b0dac369cbff6",
         "tentativa": 0,
@@ -279,7 +279,7 @@
         }
       },
       {
-        "execution_id": "45f93d4093064ea298913f7a8265a47c",
+        "execution_id": "da77f65fc6064d5ca188ad550ce17950",
         "codigo": "mock-museu",
         "versao_proposta": "2366e3f58f5aa637bd609e5ff0a8f4190c6c3ae0daaa33167efe0263957a3a8f",
         "tentativa": 1,
@@ -360,24 +360,24 @@
     "analises_eventos": [
       {
         "tentativa": 0,
-        "modelo": "bsbora-chat:4b",
+        "modelo": "qwen2.5:3b",
         "selecao": [
           {
             "codigo": "mock-teatro",
-            "campo_evidencia": "ambiente",
-            "evidencia": "coberto",
+            "campo_evidencia": "descricao",
+            "evidencia": "Peças de teatro e apresentações musicais aos fins de semana.",
             "fonte_url": "https://exemplo.invalid/bsbora-mock"
           }
         ]
       },
       {
         "tentativa": 1,
-        "modelo": "bsbora-chat:4b",
+        "modelo": "qwen2.5:3b",
         "selecao": [
           {
             "codigo": "mock-museu",
-            "campo_evidencia": "preco_maximo_centavos",
-            "evidencia": 1000,
+            "campo_evidencia": "descricao",
+            "evidencia": "Exposições de arte contemporânea e visitas guiadas.",
             "fonte_url": "https://exemplo.invalid/bsbora-mock"
           }
         ]
@@ -388,26 +388,26 @@
         "codigo": "mock-teatro",
         "prioridade": "reduzir_entrada",
         "tentativa": 0,
-        "modelo": "bsbora-chat:4b"
+        "modelo": "qwen2.5:3b"
       },
       {
         "codigo": "mock-museu",
         "prioridade": "priorizar_aprovada",
         "tentativa": 1,
-        "modelo": "bsbora-chat:4b"
+        "modelo": "qwen2.5:3b"
       }
     ],
-    "modelo_planejador": "bsbora-chat:4b",
+    "modelo_planejador": "qwen2.5:3b",
     "observability": null
   },
   "fase_2": {
-    "session_id": "003201086f4d4ede90c698d9deeb0dbc",
+    "session_id": "bc2b40bb5f8643c2be6d21e3c592717f",
     "opcao": 1,
     "passeio": {
       "opcao": 1,
       "codigo": "mock-museu",
       "nome": "Museu Fictício de Arte",
-      "motivo": "O museu é coberto, o que se alinha com a recomendação de 'coberto' devido à previsão de pancadas de chuva. O custo total de 3300 centavos está dentro do orçamento de 5000 centavos (1700 centavos restantes). O evento é aprovado pelo financeiro e tem evidências de preço máximo de 1000 centavos para a entrada, o que confirma a viabilidade do custo.",
+      "motivo": "O Museu Fictício de Arte é a única opção aprovada pelo financeiro e está localizado na região de Taguatinga, onde o passeio é solicitado. A prioridade financeira também indica que este é o candidato mais apropriado para o pedido. A previsão de chuva não afeta a escolha, pois o ambiente do museu é coberto, conforme solicitado pelo usuário. O custo total de 3300 centavos está dentro do orçamento de 5000 centavos solicitado, mantendo os participantes informados e sem exceder o custo máximo total de 5000 centavos. A previsão de chuva não afeta a escolha, pois o ambiente do museu é coberto, conforme solicitado pelo usuário.",
       "regiao_administrativa": "Plano Piloto",
       "ambiente": "coberto",
       "preco_entrada_centavos": 1000,
@@ -645,10 +645,10 @@
       "mock-museu: o cálculo inclui estimativas identificadas nos itens de custo."
     ],
     "llm": "ollama",
-    "execution_id": "8709c8bfcbee48c091a9465923771afd",
+    "execution_id": "3005e9d096d84c58b644874e2609e6c7",
     "avaliacoes_financeiras": [
       {
-        "execution_id": "8709c8bfcbee48c091a9465923771afd",
+        "execution_id": "3005e9d096d84c58b644874e2609e6c7",
         "codigo": "mock-museu",
         "versao_proposta": "2366e3f58f5aa637bd609e5ff0a8f4190c6c3ae0daaa33167efe0263957a3a8f",
         "tentativa": 0,
@@ -725,7 +725,7 @@
         }
       },
       {
-        "execution_id": "8709c8bfcbee48c091a9465923771afd",
+        "execution_id": "3005e9d096d84c58b644874e2609e6c7",
         "codigo": "mock-teatro",
         "versao_proposta": "d173ab8ac3845b5e7f328b28a02509628fd6fee4af1733e7ad1b0dac369cbff6",
         "tentativa": 0,

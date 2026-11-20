@@ -1,92 +1,113 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="940" viewBox="0 0 1120 940" role="img" aria-labelledby="title desc">
-  <title id="title">BSBora — arquitetura multiagentes implementada</title>
-  <desc id="desc">Planejador, Eventos e Financeiro usam Ollama. Transporte e aprovação financeira usam cálculos. A orientação financeira retorna a Eventos por meio do Planejador.</desc>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/></marker>
-    <style>
-      text { font-family: Arial, sans-serif; fill: #172b44; }
-      .title { font-size: 26px; font-weight: 700; }
-      .name { font-size: 18px; font-weight: 700; }
-      .body { font-size: 15px; }
-      .small { font-size: 13px; }
-      .line { fill: none; stroke: #334155; stroke-width: 2; marker-end: url(#arrow); }
-      .both { marker-start: url(#arrow); }
-      .tool { fill: #eef2f6; stroke: #94a3b8; stroke-width: 1.5; }
-    </style>
-  </defs>
-  <rect width="1120" height="940" fill="#f8fafc"/>
-  <text x="40" y="44" class="title">BSBora · Primeiro sistema multiagentes</text>
-  <text x="40" y="72" class="body">Três agentes LLM em módulos Python no mesmo processo · API FastAPI</text>
-
-  <rect x="395" y="100" width="330" height="70" rx="16" fill="#bbf7d0"/>
-  <text x="560" y="128" text-anchor="middle" class="name">Usuário / Frontend</text>
-  <text x="560" y="151" text-anchor="middle" class="body">Planejar com custos</text>
-  <path d="M560 170 V228" class="line both"/>
-  <text x="576" y="197" class="small">perfil, data, grupo e teto</text>
-  <text x="576" y="216" class="small">sugestões / escolha / roteiro</text>
-
-  <rect x="395" y="230" width="330" height="100" rx="16" fill="#fef3c7" stroke="#d6b34b"/>
-  <text x="560" y="263" text-anchor="middle" class="name">Planejador · LLM</text>
-  <text x="560" y="286" text-anchor="middle" class="body">Orquestra, revisa e consolida</text>
-  <text x="560" y="309" text-anchor="middle" class="small">Validações por código + sessão em memória</text>
-
-  <rect x="50" y="230" width="245" height="76" rx="12" class="tool"/>
-  <text x="172" y="260" text-anchor="middle" class="name">Ferramenta RAG</text>
-  <text x="172" y="284" text-anchor="middle" class="body">Ranking semântico</text>
-  <path d="M395 268 H295" class="line both"/>
-  <rect x="825" y="120" width="245" height="76" rx="12" class="tool"/>
-  <text x="947" y="151" text-anchor="middle" class="name">Ferramenta Clima</text>
-  <text x="947" y="175" text-anchor="middle" class="body">Open-Meteo</text>
-  <path d="M725 248 H778 V158 H825" class="line both"/>
-  <rect x="825" y="230" width="245" height="100" rx="12" class="tool"/>
-  <text x="947" y="260" text-anchor="middle" class="name">Ollama / LLM</text>
-  <text x="947" y="285" text-anchor="middle" class="body">Planejador, Eventos, Financeiro</text>
-  <text x="947" y="308" text-anchor="middle" class="small">Modelos locais configuráveis</text>
-  <path d="M725 286 H825" class="line both"/>
-
-  <path d="M460 330 V365 H172 V420" class="line both"/>
-  <path d="M560 330 V420" class="line both"/>
-  <path d="M660 330 V365 H947 V420" class="line both"/>
-  <text x="61" y="397" class="body">1 · Descoberta</text>
-  <text x="434" y="397" class="body">2 · Após os candidatos</text>
-  <text x="823" y="397" class="body">3 · Após o transporte</text>
-
-  <rect x="50" y="420" width="245" height="112" rx="16" fill="#d9f99d" stroke="#8eaf4d"/>
-  <text x="172" y="452" text-anchor="middle" class="name">Eventos · LLM</text>
-  <text x="172" y="478" text-anchor="middle" class="body">Seleção com evidências</text>
-  <text x="172" y="503" text-anchor="middle" class="small">Filtros e exclusões de revisão</text>
-  <rect x="438" y="420" width="245" height="112" rx="16" fill="#bfdbfe" stroke="#7199c7"/>
-  <text x="560" y="452" text-anchor="middle" class="name">Transporte · cálculo</text>
-  <text x="560" y="478" text-anchor="middle" class="body">Tempo e custo estimados</text>
-  <text x="560" y="503" text-anchor="middle" class="small">Origem, destino, data e grupo</text>
-  <rect x="825" y="420" width="245" height="112" rx="16" fill="#a5f3fc" stroke="#5aa9b3"/>
-  <text x="947" y="452" text-anchor="middle" class="name">Financeiro · cálculo e LLM</text>
-  <text x="947" y="478" text-anchor="middle" class="body">Cálculo em centavos inteiros</text>
-  <text x="947" y="503" text-anchor="middle" class="small">Status calculado e prioridade de revisão</text>
-
-  <path d="M947 532 V568 H172 V532" class="line" stroke-dasharray="7 5"/>
-  <rect x="285" y="550" width="550" height="34" rx="8" fill="#f8fafc"/>
-  <text x="560" y="572" text-anchor="middle" class="small">Orientação via Planejador · mantém grupo e teto · até 2 rodadas extras</text>
-
-  <rect x="50" y="625" width="245" height="90" rx="12" class="tool"/>
-  <text x="172" y="657" text-anchor="middle" class="name">Supabase / pgvector</text>
-  <text x="172" y="681" text-anchor="middle" class="body">Catálogo e sessões de cinema</text>
-  <text x="172" y="702" text-anchor="middle" class="small">Coleta / importação prévia</text>
-  <path d="M172 584 V625" class="line both"/>
-  <path d="M172 306 H25 V668 H50" class="line"/>
-  <rect x="438" y="625" width="245" height="90" rx="12" class="tool"/>
-  <text x="560" y="657" text-anchor="middle" class="name">Nominatim → OSRM</text>
-  <text x="560" y="681" text-anchor="middle" class="body">Coordenadas → rota de carro</text>
-  <text x="560" y="702" text-anchor="middle" class="small">Destino aproximado pela RA</text>
-  <path d="M560 584 V625" class="line both"/>
-  <text x="825" y="648" class="body">RAG e clima são ferramentas.</text>
-  <text x="825" y="674" class="body">A aprovação financeira</text>
-  <text x="825" y="700" class="body">é calculada em código.</text>
-
-  <rect x="40" y="765" width="1040" height="132" rx="16" fill="#e2e8f0"/>
-  <text x="64" y="795" class="name">Fluxo de demonstração</text>
-  <text x="64" y="824" class="body">Pedido → candidatos → transporte → finanças → revisão → sugestões aprovadas</text>
-  <text x="64" y="851" class="body">Escolha → novo transporte + nova avaliação financeira → roteiro e plano B validado</text>
-  <text x="64" y="878" class="small">Rastreabilidade: modelo por papel · tentativa · execution_id · versão da proposta · fonte real/mock</text>
-  <text x="40" y="926" class="small">A demonstração usa Ollama local e identifica as ferramentas executadas com dados simulados.</text>
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1200" height="840" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1200 840" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>Arquitetura multiagentes do BsBora</title>
+	<desc>Diagrama adaptado da Larissa para representar as integrações da Semana 4. A seta tracejada indica fontes de programação externas ao fluxo demonstrado.</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1200" height="840"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-840)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="2" y="2" width="1196" height="836" rx="22" ry="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(86%,96%,97%); fill-rule: evenodd;"/>
+			<polyline points="558 748, 558 643" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="563 653, 558 643, 553 653" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="553 738, 558 748, 563 738" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="699 643, 805 742, 867 742" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="857 747, 867 742, 857 737" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="405 589, 346 589, 287 525" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="297.4542 528.9634, 287 525, 290.1018 535.7415" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="395 594, 405 589, 395 584" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="728 593, 880 593" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="870 598, 880 593, 870 588" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="738 588, 728 593, 738 598" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="728 558, 880 404" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="876.5339 414.6295, 880 404, 869.4167 407.6048" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="731.4661 547.3705, 728 558, 738.5833 554.3952" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="555 528, 555 417" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="560 427, 555 417, 550 427" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="550 518, 555 528, 560 518" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="157 481, 157 388" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="162 398, 157 388, 152 398" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="152 471, 157 481, 162 471" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="157 320, 157 250" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="162 260, 157 250, 152 260" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="416 528, 332 461, 332 211, 706 211, 706 148" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="711 158, 706 148, 701 158" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="405.0644 525.6733, 416 528, 411.3 517.8555" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="660 329, 660 263, 800 263, 800 148" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="805 158, 800 148, 795 158" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="655 319, 660 329, 665 319" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="581 96, 590 96" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="597 96, 606 96" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="613 96, 622 96" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="629 96, 638 96" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="630 101, 640 96, 630 91" style="stroke: rgb(18%,30%,39%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="728 633, 817 674, 1185 674, 1185 131, 1175 131" style="stroke: rgb(43%,34%,55%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="1185 126, 1175 131, 1185 136" style="stroke: rgb(43%,34%,55%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="739.1746 632.6428, 728 633, 734.9905 641.7254" style="stroke: rgb(43%,34%,55%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="728 386, 964 150" style="stroke: rgb(43%,34%,55%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="960.4645 160.6066, 964 150, 953.3934 153.5355" style="stroke: rgb(43%,34%,55%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="731.5355 375.3934, 728 386, 738.6066 382.4645" style="stroke: rgb(43%,34%,55%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="1105 337, 1105 172" style="stroke: rgb(43%,34%,55%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="1110 182, 1105 172, 1100 182" style="stroke: rgb(43%,34%,55%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<polyline points="1100 327, 1105 337, 1110 327" style="stroke: rgb(43%,34%,55%); stroke-linecap: butt; stroke-width: 2.5; fill: none; fill-rule: evenodd;"/>
+			<rect x="422" y="748" width="272" height="70" rx="22" ry="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(74%,96%,84%); fill-rule: evenodd;"/>
+			<text x="460.21" y="787" style="font-family: Arial, sans-serif; font-weight: 700; font-size: 22px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,1574) scale(1,-1)">Usuário / Frontend</text>
+			<text x="476.973" y="760" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,1520) scale(1,-1)">Planejar com custos</text>
+			<rect x="867" y="700" width="292" height="84" rx="22" ry="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(54%,83%,83%); fill-rule: evenodd;"/>
+			<text x="957.978" y="753" style="font-family: Arial, sans-serif; font-weight: 700; font-size: 22px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,1506) scale(1,-1)">Guardrails</text>
+			<text x="927.455" y="726" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,1452) scale(1,-1)">Validações no código</text>
+			<rect x="405" y="528" width="323" height="115" rx="22" ry="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(98%,95%,83%); fill-rule: evenodd;"/>
+			<text x="469.92" y="612" style="font-family: Arial, sans-serif; font-weight: 700; font-size: 22px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,1224) scale(1,-1)">Agente Planejador</text>
+			<text x="488.47" y="585" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,1170) scale(1,-1)">Orquestrador · LLM</text>
+			<text x="468.949" y="563" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,1126) scale(1,-1)">Coordena as duas fases</text>
+			<rect x="26" y="481" width="261" height="88" rx="22" ry="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(87%,97%,81%); fill-rule: evenodd;"/>
+			<text x="42.815" y="538" style="font-family: Arial, sans-serif; font-weight: 700; font-size: 22px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,1076) scale(1,-1)">Agente de Transporte</text>
+			<text x="57.959" y="511" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,1022) scale(1,-1)">Distância, tempo e custo</text>
+			<rect x="880" y="542" width="284" height="74" rx="22" ry="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,84%,86%); fill-rule: evenodd;"/>
+			<text x="958.442" y="585" style="font-family: Arial, sans-serif; font-weight: 700; font-size: 22px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,1170) scale(1,-1)">Open-Meteo</text>
+			<text x="971.483" y="558" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,1116) scale(1,-1)">API de clima</text>
+			<rect x="405" y="329" width="323" height="88" rx="22" ry="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(86%,86%,97%); fill-rule: evenodd;"/>
+			<text x="435.699" y="386" style="font-family: Arial, sans-serif; font-weight: 700; font-size: 22px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,772) scale(1,-1)">Agente de Eventos · LLM</text>
+			<text x="469.462" y="359" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,718) scale(1,-1)">Seleção com evidências</text>
+			<rect x="880" y="337" width="284" height="88" rx="22" ry="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(72%,93%,97%); fill-rule: evenodd;"/>
+			<text x="926.0360000000001" y="394" style="font-family: Arial, sans-serif; font-weight: 700; font-size: 22px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,788) scale(1,-1)">Agente Financeiro</text>
+			<text x="919.958" y="367" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,734) scale(1,-1)">Cálculo e orientação LLM</text>
+			<rect x="26" y="320" width="261" height="68" rx="22" ry="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(96%,96%,95%); fill-rule: evenodd;"/>
+			<text x="99.66300000000001" y="357" style="font-family: Arial, sans-serif; font-weight: 700; font-size: 22px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,714) scale(1,-1)">Nominatim</text>
+			<text x="52.06399999999999" y="330" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,660) scale(1,-1)">Endereço → coordenadas</text>
+			<rect x="26" y="182" width="261" height="68" rx="22" ry="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(96%,96%,95%); fill-rule: evenodd;"/>
+			<text x="102.10499999999999" y="219" style="font-family: Arial, sans-serif; font-weight: 700; font-size: 22px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,438) scale(1,-1)">API OSRM</text>
+			<text x="61.955" y="192" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,384) scale(1,-1)">Rota, distância e tempo</text>
+			<rect x="318" y="49" width="263" height="99" rx="22" ry="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,84%,66%); fill-rule: evenodd;"/>
+			<text x="324.804" y="117" style="font-family: Arial, sans-serif; font-weight: 700; font-size: 22px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,234) scale(1,-1)">Fontes de programação</text>
+			<text x="324.472" y="90" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,180) scale(1,-1)">Bilheteria Digital · SECEC/GDF</text>
+			<text x="421.483" y="68" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,136) scale(1,-1)">Event3</text>
+			<rect x="640" y="49" width="275" height="99" rx="22" ry="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(96%,80%,94%); fill-rule: evenodd;"/>
+			<text x="669.909" y="117" style="font-family: Arial, sans-serif; font-weight: 700; font-size: 22px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,234) scale(1,-1)">Supabase / pgvector</text>
+			<text x="675.953" y="90" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,180) scale(1,-1)">Catálogo e busca vetorial</text>
+			<rect x="964" y="49" width="211" height="123" rx="22" ry="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(81%,70%,90%); fill-rule: evenodd;"/>
+			<text x="1004.688" y="141" style="font-family: Arial, sans-serif; font-weight: 700; font-size: 22px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,282) scale(1,-1)">Ollama local</text>
+			<text x="1022.97" y="114" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,228) scale(1,-1)">qwen2.5:3b</text>
+			<text x="967.953" y="92" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,184) scale(1,-1)">Modelo da demonstração</text>
+			<text x="580" y="694" style="font-family: Arial, sans-serif; font-size: 19px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,1388) scale(1,-1)">Perfil e orçamento</text>
+			<text x="698.2855" y="729" style="font-family: Arial, sans-serif; font-size: 19px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,1458) scale(1,-1)">Validação</text>
+			<text x="312.186" y="600" style="font-family: Arial, sans-serif; font-size: 19px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,1200) scale(1,-1)">Rotas</text>
+			<text x="730.967" y="605" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,1210) scale(1,-1)">Previsão do tempo</text>
+			<text x="849.968" y="475" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,950) scale(1,-1)">Custos e avaliação</text>
+			<text x="572" y="481" style="font-family: Arial, sans-serif; font-size: 19px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,962) scale(1,-1)">Pedido, clima</text>
+			<text x="572" y="458" style="font-family: Arial, sans-serif; font-size: 19px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,916) scale(1,-1)">e restrições</text>
+			<text x="174" y="432" style="font-family: Arial, sans-serif; font-size: 19px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,864) scale(1,-1)">Geocodificação</text>
+			<text x="174" y="286" style="font-family: Arial, sans-serif; font-size: 19px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,572) scale(1,-1)">Coordenadas</text>
+			<text x="435.7855" y="225" style="font-family: Arial, sans-serif; font-size: 19px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,450) scale(1,-1)">Busca vetorial (RAG)</text>
+			<text x="689.982" y="276" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,552) scale(1,-1)">Catálogo</text>
+			<text x="586.435" y="108" style="font-family: Arial, sans-serif; font-size: 17px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,216) scale(1,-1)">Coleta</text>
+			<text x="920.463" y="682" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(43%,34%,55%); stroke:none;" transform="translate(0,1364) scale(1,-1)">LLM do Planejador</text>
+			<text x="1008.4265" y="289" style="font-family: Arial, sans-serif; font-size: 17px;fill: rgb(43%,34%,55%); stroke:none;" transform="translate(0,578) scale(1,-1)">Orientação</text>
+			<text x="823.2895" y="317" style="font-family: Arial, sans-serif; font-size: 17px;fill: rgb(43%,34%,55%); stroke:none;" transform="translate(0,634) scale(1,-1)">Seleção</text>
+			<text x="29" y="20" style="font-family: Arial, sans-serif; font-size: 18px;fill: rgb(9%,16%,23%); stroke:none;" transform="translate(0,40) scale(1,-1)">Seta tracejada indica coleta ou importação fora do fluxo demonstrado.</text>
+		</g>
+	</g>
 </svg>

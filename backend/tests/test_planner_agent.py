@@ -8,7 +8,7 @@ import logging
 from fastapi.testclient import TestClient
 import pytest
 
-from backend.agents.planner import AgentGateway, Planner, PlannerLLM, PlannerSettings, SessionStore
+from backend.agents.planner import AgentGateway, Planner, PlannerLLM, PlannerSettings, SessionStore, mocks
 from backend.agents.planner.schemas import DetailRequest, PlanRequest
 from backend.agents.planner.server import create_app
 from backend.contracts import today_local
@@ -53,6 +53,38 @@ async def test_fase1_retorna_3_sugestoes_e_fase2_retorna_roteiro():
     assert roteiro.etapas and [e.horario for e in roteiro.etapas] == sorted(e.horario for e in roteiro.etapas)
     assert roteiro.custos is not None and roteiro.custos.total_centavos == plano.sugestoes[1].custo_total_centavos
     assert roteiro.plano_b_chuva.descricao
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("chove, ambiente_explicito, esperado", [
+    (True, None, "coberto"),
+    (False, None, "aberto"),
+    (True, "aberto", "aberto"),
+])
+async def test_troca_para_coberto_quando_o_pedido_aceita_e_ha_previsao_de_chuva(
+    monkeypatch, chove, ambiente_explicito, esperado,
+):
+    aberto, coberto, _, _, feira = mocks.CANDIDATOS_MOCK
+    aberto = aberto.model_copy(update={"categoria": "cultura"})
+    coberto_de_outra_categoria = feira.model_copy(update={"ambiente": "coberto", "regiao_administrativa": "Plano Piloto"})
+    monkeypatch.setattr(mocks, "CANDIDATOS_MOCK", [aberto, coberto_de_outra_categoria, coberto])
+
+    async def clima(pedido):
+        previsao = await mocks.clima(pedido)
+        return previsao.model_copy(update={"chove": chove, "aviso": previsao.aviso if chove else None})
+
+    pedido = PlanRequest.model_validate({
+        **PEDIDO, "regiao": "Plano Piloto", "categorias": ["cultura"], "ambiente": ambiente_explicito,
+        "mensagem": "Quero um passeio cultural ao ar livre. Se houver previsão de chuva, pode sugerir um local coberto?",
+    })
+    plano = await planner({"clima": clima}).planejar(pedido)
+
+    assert plano.clima.chove is chove
+    assert [s.ambiente for s in plano.sugestoes] == [esperado]
+    if esperado == "coberto":
+        assert plano.sugestoes[0].codigo == coberto.codigo
+        assert plano.sugestoes[0].motivo == coberto.descricao
+    assert any("aceitou como alternativa" in aviso for aviso in plano.avisos) is (esperado == "coberto")
 
 
 @pytest.mark.anyio

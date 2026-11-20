@@ -34,11 +34,18 @@ e `asyncio.to_thread` para os agentes síncronos.
    decisão incompatível, a API aplica as regras fixas e informa o fallback.
 
 Os três papéis têm instruções e contratos JSON próprios. Compartilham `OLLAMA_MODEL`
-por padrão. A orquestração em Python chama as ferramentas. Na resposta, `llm` e
-`modelo_planejador` indicam a origem da escolha final. `analises_eventos` e
-`orientacoes_financeiras` registram as decisões validadas do Ollama e a tentativa.
+por padrão, configurado como `qwen2.5:3b`. A orquestração em Python chama as
+ferramentas. Na resposta, `llm` e `modelo_planejador` indicam a origem da escolha
+final. `analises_eventos` e `orientacoes_financeiras` registram as decisões
+validadas do Ollama e a tentativa.
 
 As opções, avaliações por versão, candidatos e avisos ficam em memória por `session_id`.
+
+Se o pedido de passeio ao ar livre aceitar expressamente uma alternativa coberta
+em caso de chuva, a previsão chuvosa aciona a busca coberta já em `/planejar`.
+O Planejador preserva os demais filtros e apresenta a primeira opção aprovada
+que selecionou, com a descrição do catálogo. O campo `ambiente`, quando enviado,
+determina o filtro da busca.
 
 ### Fase 2: `POST /api/agents/planner/detalhar`
 
@@ -188,11 +195,17 @@ detalhamento. Não representam uma validação real da implementação atual.
 
 ## Pendências conhecidas
 
-- **Transporte:** o Nominatim não encontra os endereços completos do catálogo.
-  Por isso o destino é a Região Administrativa do passeio, e passeios na mesma
-  RA ficam com o mesmo custo de deslocamento. As chamadas são bloqueantes e
-  feitas uma por vez, por causa do limite do Nominatim. Se uma passar de 10 s, o
-  Planejador registra `timeout`, mas a thread termina em segundo plano.
+- **Transporte:** a rota usa o endereço cadastrado ou o nome do local
+  geocodificado. Registros que informam apenas a região recebem uma estimativa
+  identificada como regional. Uma origem aproximada ou um endereço ambíguo pode
+  ser associado a outro ponto e afetar a distância, o tempo e o custo estimados.
+  A disponibilidade da rota depende do Nominatim e do OSRM. As chamadas são
+  bloqueantes e, por padrão, feitas uma por vez. Se uma passar de 10 s, o
+  Planejador registra `timeout` e a thread termina em segundo plano.
+- **Geolocalização da origem (melhoria futura):** o frontend poderá solicitar
+  autorização para obter latitude, longitude e precisão em metros. O Transporte
+  poderá usar as coordenadas diretamente no OSRM como ponto de partida.
+  O endereço informado manualmente continuará disponível. [API de Geolocalização](https://www.w3.org/TR/geolocation/)
 - **Integração de Transporte:** o adaptador envia data ISO e recebe centavos.
   Carro, moto e aplicativo fornecem um total de ida e volta, contado uma vez.
   Ônibus fornece uma tarifa por trecho para o grupo; a volta é estimada na mesma

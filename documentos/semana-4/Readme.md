@@ -4,9 +4,9 @@
 com prioridades, responsáveis propostos e critérios de aceite para a evolução dos
 agentes LLM, a demonstração e os artefatos.
 
-**Entrega atualizada em 20/11/2026.** A execução com catálogo real validou a
-colaboração dos três agentes LLM e aprovou três sessões de cinema após duas
-rodadas de revisão. Passaram 201 testes dirigidos ao fluxo e 88 testes web.
+**Entrega atualizada em 20/11/2026.** Na demonstração com catálogo real, o
+Planejador validou uma visita em família ao Museu de Geociências da UnB,
+com uma hora de duração e transporte para três pessoas dentro do orçamento.
 [README da entrega](Entrega/README.md) · [Diagrama](Entrega/arquitetura.svg) ·
 [Evidência da API](Entrega/evidencia-catalogo-real.json) ·
 [Pacote ZIP](../../output/entregas/BSBora-Semana-4.zip)

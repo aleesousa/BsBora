@@ -1,5 +1,6 @@
 import math
 import requests
+import re
 import urllib.parse
 import datetime
 import time
@@ -7,8 +8,13 @@ import time
 # ==========================================
 # 1. CONEXÃO COM API DE MAPAS (Nominatim + OSRM)
 # ==========================================
-def obter_coordenadas(endereco):
+class EnderecoNaoEncontrado(LookupError):
+    pass
+
+
+def obter_coordenadas(endereco, *, exigir_local=False):
     """Transforma um endereço em Latitude e Longitude usando OpenStreetMap."""
+    endereco = re.sub(r"\s*(?:,|-)\s*(?:DF|Distrito Federal)(?:\s*,\s*Brasil)?\s*$", "", endereco, flags=re.I)
     busca = urllib.parse.quote(f"{endereco}, DF, Brasil")
     url = f"https://nominatim.openstreetmap.org/search?q={busca}&format=json&limit=1"
     headers = {"User-Agent": "BSBora-Academic-Project/1.0"}
@@ -22,8 +28,8 @@ def obter_coordenadas(endereco):
             resposta.raise_for_status()
             dados = resposta.json()
             
-            if not dados:
-                raise Exception(f"Endereço não encontrado: {endereco}")
+            if not dados or (exigir_local and dados[0].get("type") == "administrative"):
+                raise EnderecoNaoEncontrado(f"Endereço não encontrado: {endereco}")
                 
             return f"{dados[0]['lon']},{dados[0]['lat']}"
             
@@ -34,15 +40,21 @@ def obter_coordenadas(endereco):
             print(f"   [Aviso] Nominatim demorou. Tentando novamente ({tentativa + 1}/{max_tentativas})...")
             time.sleep(2)
 
+def coordenadas_destino(destino: str | tuple[str, ...]) -> str:
+    if isinstance(destino, str):
+        return obter_coordenadas(destino)
+    for consulta in destino:
+        try:
+            return obter_coordenadas(consulta, exigir_local=True)
+        except EnderecoNaoEncontrado:
+            continue
+    raise EnderecoNaoEncontrado(f"Destino não encontrado no mapa: {destino[0]}")
+
+
 def buscar_rota_api(origem, destino):
-    """Busca distância e tempo reais usando a API OSRM (gratuita)."""
-    print(f"   [OSRM] Calculando rota de '{origem}' para '{destino}'...")
-    
-    try:
-        coord_origem = obter_coordenadas(origem)
-        coord_destino = obter_coordenadas(destino)
-    except Exception as e:
-        raise Exception(str(e))
+    """Estima a distância e o tempo da rota de carro pelo OSRM."""
+    coord_origem = obter_coordenadas(origem)
+    coord_destino = coordenadas_destino(destino)
     
     url = f"https://router.project-osrm.org/route/v1/driving/{coord_origem};{coord_destino}?overview=false"
     
@@ -127,7 +139,7 @@ def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viage
         aviso = "Tempo estimado baseado em rotas de carro."
     elif meio_de_transporte == "carro":
         custo_centavos = calcular_carro(distancia_ida_km, pessoas)
-        aviso = None
+        aviso = "Tempo estimado pelo OSRM, sem trânsito em tempo real."
     elif meio_de_transporte == "moto":
         custo_centavos = calcular_moto(distancia_ida_km, pessoas)
         aviso = None

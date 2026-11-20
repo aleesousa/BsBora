@@ -39,6 +39,20 @@ REGIAO_DESTINO = re.compile(rf"\b(?:em|no|na|nos|nas|para|perto de) ({NOMES_REGI
 ORIGEM_EXPLICITA = re.compile(
     rf"\b(?:saindo|partindo|saida) (?:de|do|da|dos|das) (?:{NOMES_REGIOES})\b"
 )
+PEDIDO_COBERTO_COM_CHUVA = re.compile(
+    r"\b(?:se chover|se houver (?:previsao de )?chuva|em caso de chuva)\s*,?\s*"
+    r"(?:aceito|(?:pode )?(?:sugerir|recomendar)|sugira|recomende)\s+"
+    r"(?:(?:um|uma) )?(?:(?:local|lugar|passeio|opcao|alternativa) )?"
+    r"(?:cobert[oa]|fechad[oa])\b"
+)
+
+
+def aceita_coberto_com_chuva(pedido: PlanRequest) -> bool:
+    return (
+        pedido.ambiente is None
+        and PEDIDO_COBERTO_COM_CHUVA.search(normalized(pedido.mensagem)) is not None
+        and filtros_eventos(pedido).ambiente == "aberto"
+    )
 
 
 def regiao_destino(pedido: PlanRequest) -> str | None:
@@ -243,11 +257,18 @@ class AgentGateway:
         # Import tardio mantém a avaliação financeira independente de requests.
         from ..transport import calcular_transporte
 
-        # O Nominatim costuma não encontrar os endereços completos do catálogo
-        # (ex.: "SDS Bloco C, Edifício..."), mas encontra a Região Administrativa.
-        # Por isso a RA é o destino; a distância fica aproximada ao centro da RA.
-        regiao = candidato.regiao_administrativa
-        destino = regiao if regiao and regiao != "Não informada" else (candidato.endereco or regiao)
+        regiao = candidato.regiao_administrativa.strip()
+        endereco = (candidato.endereco or "").strip()
+        nome_local = candidato.cinema_nome or re.split(
+            r"\s+d[ao] Universidade\b|\s*\(", candidato.nome, maxsplit=1, flags=re.I,
+        )[0].strip()
+        consulta_local = f"{nome_local or candidato.nome}, Brasília"
+        destino: str | tuple[str, ...] = (consulta_local,)
+        destino_por_regiao = not endereco or normalized(endereco) == normalized(regiao)
+        if destino_por_regiao and normalized(regiao) not in {"", "nao informada", "nao confirmada"}:
+            destino = regiao
+        elif endereco:
+            destino = (endereco, consulta_local)
         resposta = await asyncio.to_thread(calcular_transporte, pedido.meio_transporte,
                                            pedido.participantes, pedido.origem, destino, pedido.data.isoformat())
         if "erro" in resposta:
@@ -256,18 +277,22 @@ class AgentGateway:
         # calcular_onibus ainda calcula uma tarifa por pessoa para apenas um trecho.
         # Nos demais meios, o módulo já usa a distância de ida e volta.
         custo = resposta.get("custo_total_centavos")
+        aviso = resposta.get("aviso")
+        if isinstance(destino, str):
+            aproximacao = "Destino aproximado pela região administrativa informada no catálogo."
+            aviso = f"{aviso} {aproximacao}" if aviso else aproximacao
         if resposta["meio"] == "onibus":
             trechos = [TransportLeg(
                 sentido=sentido, valor_centavos=custo, incidencia="grupo", tipo_valor="estimado",
                 fonte="Agente de Transporte: tarifa de um trecho para o grupo.",
-                observacao=(resposta.get("aviso") or "") + (
+                observacao=(aviso or "") + (
                     " Volta estimada com a mesma tarifa da ida." if sentido == "volta" else ""),
             ) for sentido in ("ida", "volta")]
         else:
             trechos = [TransportLeg(
                 sentido="ida_e_volta", valor_centavos=custo, incidencia="grupo", tipo_valor="estimado",
                 fonte="Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
-                observacao=resposta.get("aviso"),
+                observacao=aviso,
             )]
         return TransportEstimate(
             meio=resposta["meio"], distancia_km=resposta.get("distancia_ida_km"),

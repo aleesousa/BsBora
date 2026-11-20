@@ -1,24 +1,52 @@
+%% Adaptação visual do diagrama da Larissa ao fluxo demonstrado na Semana 4.
 flowchart TB
-    U[Usuário / Frontend: Planejar com custos] -->|Perfil, data, participantes, orçamento| O
-    O[Planejador · LLM]
-    O -->|Pedido, clima, ranking e restrições| E[Eventos · LLM]
-    E -->|Códigos selecionados e evidências| O
-    O --> R[Ferramenta RAG: ranking semântico]
-    R --> S[(Supabase / pgvector e catálogo)]
-    E --> S
-    O --> C[Ferramenta Clima / Open-Meteo]
-    O -->|Origem, destino, data e grupo| T[Transporte · cálculo]
-    T --> M[Ferramentas: Nominatim e OSRM]
-    T -->|Tempo e custos estimados| O
-    O -->|Proposta em centavos| F[Financeiro · cálculo e LLM]
-    F -->|Status calculado e prioridade| O
-    F -.->|Orientação via Planejador, com teto e grupo preservados| E
-    L[Ollama · modelos configuráveis]
-    O <--> L
-    E <--> L
-    F <--> L
-    O --> G[Validações por código: fontes, custos e roteiro]
-    G -->|Até 3 sugestões aprovadas| U
-    U -->|Escolha por session_id e opção| D[Detalhamento pelo Planejador]
-    D -->|Recalcula transporte e finanças; valida plano B| O
-    G -->|Roteiro aprovado ou indicação de pendências| U
+    U("Usuário / Frontend<br/>Planejar com custos")
+    P("Agente Planejador<br/>Orquestrador · LLM")
+    G("Guardrails<br/>Validações no código")
+    T("Agente de Transporte<br/>Distância, tempo e custo")
+    N("Nominatim<br/>Endereço → coordenadas")
+    M("API OSRM<br/>Rota, distância e tempo")
+    C("Open-Meteo<br/>API de clima")
+    E("Agente de Eventos · LLM<br/>Seleção com evidências")
+    F("Agente Financeiro<br/>Cálculo e orientação LLM")
+    S("Supabase / pgvector<br/>Catálogo e busca vetorial")
+    L("Ollama local<br/>qwen2.5:3b na demonstração")
+    A("Fontes de programação<br/>Bilheteria Digital · SECEC/GDF · Event3")
+
+    U <-->|Perfil, orçamento, sugestões e roteiro| P
+    P -->|Validação de códigos, custos e horários| G
+    T <-->|Pedido de rota, tempo e custo| P
+    T <-->|Geocodificação| N
+    T <-->|Coordenadas e rota| M
+    P <-->|Previsão do tempo| C
+    P <-->|Pedido, clima, restrições e evidências| E
+    P <-->|Proposta, avaliação e orientação| F
+    P <-->|Busca vetorial por RAG| S
+    E <-->|Consulta ao catálogo| S
+    A -.->|Coleta ou importação fora do fluxo demonstrado| S
+    P <-->|Sugestões e roteiro| L
+    E <-->|Seleção de candidatos| L
+    F <-->|Orientação financeira| L
+
+    classDef frontend fill:#BFF7D8,stroke:#A5DFBD,color:#17293C
+    classDef planner fill:#FCF3D4,stroke:#E6D5A6,color:#17293C
+    classDef guard fill:#8AD5D6,stroke:#73B9BA,color:#17293C
+    classDef transport fill:#E0F8CF,stroke:#C2D9BA,color:#17293C
+    classDef maps fill:#F7F5F3,stroke:#D8D5D2,color:#17293C
+    classDef weather fill:#FFD7DC,stroke:#E4B8C0,color:#17293C
+    classDef events fill:#DDDDF9,stroke:#C1C4E8,color:#17293C
+    classDef finance fill:#BAEFF9,stroke:#A0D1DE,color:#17293C
+    classDef catalog fill:#F6CEF0,stroke:#DFB5D9,color:#17293C
+    classDef localModel fill:#D1B4E8,stroke:#BBA0D1,color:#17293C
+    classDef external fill:#FFD8A9,stroke:#DFBC92,color:#17293C
+    class U frontend
+    class P planner
+    class G guard
+    class T transport
+    class N,M maps
+    class C weather
+    class E events
+    class F finance
+    class S catalog
+    class L localModel
+    class A external
