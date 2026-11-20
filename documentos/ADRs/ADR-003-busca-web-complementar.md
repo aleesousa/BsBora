@@ -115,6 +115,8 @@ Fontes consultadas em 19/11/2026: tavily.com/policy, tavily.com/privacy, docs.ta
 
 **Como validar**
 - Etapa 2 (modo sombra): medir com perguntas reais quantas iriam à web. Se forem poucas, reavaliar a feature antes de construir a parte web.
+- Os logs do modo sombra registram a decisão e as métricas, com o mesmo identificador da resposta do chat. O texto da consulta simulada aparece apenas no relatório das perguntas de teste versionadas.
+- O gatilho cruza destinos com a lista de municípios do IBGE e com as regiões administrativas do DF. Quando um passeio citado não foi recuperado, o nome precisa constar do inventário local do DF para formar uma consulta simulada. O relatório contabiliza separadamente as menções que ainda exigem confirmação.
 - Reavaliar com `perguntas_experimento.json`, acrescentando perguntas que o catálogo não cobre, e comparar acerto, latência, taxa de acionamento da web e alucinação.
 - Todos os testes atuais devem continuar passando.
 
