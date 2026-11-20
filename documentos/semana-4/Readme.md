@@ -1,14 +1,15 @@
 # Semana 4 — Primeiro sistema multiagentes
 
-**Próximos ajustes:** [melhorias para a entrega até 20/11/2026](melhorias-para-entrega.md),
+**Próximos ajustes:** [melhorias para a entrega até 20/11/2026](Entrega/melhorias-para-entrega.md),
 com prioridades, responsáveis propostos e critérios de aceite para a evolução dos
 agentes LLM, a demonstração e os artefatos.
 
-**Entrega organizada em 19/11/2026:** consulte o [README da entrega](Entrega/README.md),
-o [diagrama importável no Figma](Entrega/arquitetura.svg) e a
-[evidência de execução controlada](Entrega/evidencia-fluxo.json). A implementação
-dos quatro papéis está presente; 142 testes selecionados passaram. A evidência
-identifica os serviços simulados. Publicação no Figma e envio ao Teams pendentes.
+**Entrega atualizada em 20/11/2026.** A execução com catálogo real validou a
+colaboração dos três agentes LLM e aprovou três sessões de cinema após duas
+rodadas de revisão. Passaram 201 testes dirigidos ao fluxo e 88 testes web.
+[README da entrega](Entrega/README.md) · [Diagrama](Entrega/arquitetura.svg) ·
+[Evidência da API](Entrega/evidencia-catalogo-real.json) ·
+[Pacote ZIP](../../output/entregas/BSBora-Semana-4.zip)
 
 ← README do projeto · Decisão de arquitetura · Cronograma
 

@@ -39,14 +39,18 @@ class SugestoesLLM(BaseModel):
     sugestoes: list[SugestaoLLM] = Field(min_length=1, max_length=3)
 
 
+MARCOS_ROTEIRO = ("saida", "chegada", "fim_visita", "chegada_origem")
+
+
 class EtapaLLM(BaseModel):
+    tipo: Literal["saida", "chegada", "atividade", "fim_visita", "chegada_origem"]
     horario: str = Field(pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")
     atividade: str
     observacao: str | None = None
 
 
 class RoteiroLLM(BaseModel):
-    etapas: list[EtapaLLM] = Field(min_length=1, max_length=12)
+    etapas: list[EtapaLLM] = Field(min_length=4, max_length=12)
 
 
 INSTRUCOES = {
@@ -59,7 +63,12 @@ INSTRUCOES = {
     ),
     "roteiro": (
         "Você é o Agente Planejador do BSBora. Monte um roteiro de um dia para o passeio escolhido, "
-        "com horários HH:MM em ordem: saída, deslocamento, atividades e retorno. "
+        "com horários HH:MM. Inclua exatamente uma etapa de cada tipo nesta ordem: saida (da origem), "
+        "chegada (ao passeio), fim_visita (saída do passeio) e chegada_origem (após a volta). "
+        "Etapas opcionais de tipo atividade devem ocorrer estritamente entre chegada e fim_visita. "
+        "Use o roteiro de referência ou ajuste os horários respeitando o funcionamento cadastrado, "
+        "a duração estimada da visita e o tempo de deslocamento informado em cada sentido. "
+        "As etapas de ida ou volta podem ter o mesmo horário nas duas pontas se o deslocamento for de zero minutos. "
         "Inclua refeições ou extras somente quando já estiverem na composição de custos aprovada. "
         "Quando estiverem ausentes dos custos, omita qualquer menção a refeições ou extras nas etapas. "
         "Use apenas o tempo de transporte, os custos e o clima recebidos; não invente valores. "
@@ -164,14 +173,10 @@ def fake(tarefa: Tarefa, dados: dict) -> dict:
             {"codigo": c["codigo"], "motivo": "Sugestão do modo fake: combina com o pedido e cabe no orçamento."}
             for c in dados.get("candidatos", [])[:3]
         ]}
-    etapas = [
-            {"horario": "08:30", "atividade": "Saída do ponto de partida", "observacao": "Leve água e protetor solar."},
-            {"horario": "09:30", "atividade": "Chegada e início do passeio", "observacao": None},
-            {"horario": "16:00", "atividade": "Retorno para casa", "observacao": None},
-    ]
+    etapas = list(dados["roteiro_referencia"])
     custos = (dados.get("passeio", {}).get("custos") or {}).get("custos_discriminados", [])
-    if any(c["categoria"] == "alimentacao" for c in custos):
-        etapas.insert(2, {"horario": "12:00", "atividade": "Alimentação prevista na proposta", "observacao": None})
+    if etapas[1]["horario"] < "12:00" < etapas[2]["horario"] and any(c["categoria"] == "alimentacao" for c in custos):
+        etapas.insert(2, {"tipo": "atividade", "horario": "12:00", "atividade": "Alimentação prevista na proposta"})
     return {
         "etapas": etapas,
     }

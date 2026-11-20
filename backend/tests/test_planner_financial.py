@@ -395,8 +395,10 @@ async def test_llm_nao_acrescenta_almoco_nao_orcado_nem_substitui_plano_b(ativid
     plano = await p.planejar(pedido(data=today_local() + timedelta(days=1)))
 
     async def inventar(tarefa, dados, formato):
+        etapas = dados["roteiro_referencia"]
+        etapas[0]["atividade"] = atividade
         return formato.model_validate({
-            "etapas": [{"horario": "12:00", "atividade": atividade}],
+            "etapas": etapas,
             "plano_b": "Troque por uma opção cara inventada",
         }), "fake"
 
@@ -410,10 +412,94 @@ async def test_llm_nao_acrescenta_almoco_nao_orcado_nem_substitui_plano_b(ativid
     assert "Museu validado" in roteiro.plano_b_chuva.descricao and "inventada" not in roteiro.plano_b_chuva.descricao
 
 
+def test_http_museu_que_fecha_as_18h_nao_recebe_chegada_as_19h():
+    filtros = pedido(mensagem="Quero visitar um museu à noite", data=today_local() + timedelta(days=1),
+                     categorias=["cultura"], orcamento_centavos=20000)
+    with TestClient(create_app(SETTINGS)) as client:
+        rota = "/api/agents/planner"
+        resposta = client.post(f"{rota}/planejar", json=filtros.model_dump(mode="json"))
+        assert resposta.status_code == 200, resposta.text
+        plano = resposta.json()
+        opcao = next(s["opcao"] for s in plano["sugestoes"] if s["codigo"] == "mock-museu")
+        resposta = client.post(f"{rota}/detalhar", json={"session_id": plano["session_id"], "opcao": opcao})
+        assert resposta.status_code == 200, resposta.text
+
+    roteiro = resposta.json()
+    assert roteiro["llm"] == "deterministico" and roteiro["etapas"] == []
+    assert any("Não foi possível confirmar" in aviso and "noite" in aviso for aviso in roteiro["avisos"])
+    assert roteiro["custos"]["status"] == "aprovado"
+
+
+@pytest.mark.anyio
+async def test_roteiro_deterministico_respeita_funcionamento_e_periodos_ocupados():
+    museu = candidato("museu", horarios="Diariamente, 13h–17h; bilheteria até 13h30", duracao_estimada_minutos=90)
+    p, _, _ = controlado([museu])
+    plano = await p.planejar(pedido(data=today_local() + timedelta(days=1), mensagem="Quero visitar o museu à tarde",
+                                    periodos_ocupados=["manha", "noite"]))
+    roteiro = await p.detalhar(DetailRequest(session_id=plano.session_id, opcao=1))
+
+    assert roteiro.llm == "deterministico"
+    assert [e.horario for e in roteiro.etapas] == ["12:40", "13:00", "14:30", "14:50"]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("horarios, aviso", [
+    (("18:40", "19:00", "20:30", "20:50"), "funcionamento"),
+    (("15:45", "16:05", "17:35", "17:55"), "funcionamento"),
+    (("15:40", "16:00", "18:01", "18:21"), "funcionamento"),
+    (("09:40", "10:00", "11:29", "11:49"), "duração"),
+    (("09:41", "10:00", "11:30", "11:50"), "deslocamentos"),
+    (("09:40", "10:00", "11:30", "11:49"), "deslocamentos"),
+    (("09:40", "10:00", "11:30", "11:50"), None),
+    (("15:40", "16:00", "18:00", "18:20"), None),
+])
+async def test_roteiro_llm_valida_horarios_mesmo_quando_estao_em_ordem(horarios, aviso):
+    museu = candidato("museu", horarios="09:00-18:00 (entrada até 16h)", duracao_estimada_minutos=90)
+    p, _, _ = controlado([museu])
+    plano = await p.planejar(pedido(data=today_local() + timedelta(days=1)))
+
+    async def propor(tarefa, dados, formato):
+        etapas = [{**e, "horario": hora} for e, hora in zip(dados["roteiro_referencia"], horarios)]
+        return formato.model_validate({"etapas": etapas}), "ollama"
+
+    p.llm.gerar = propor
+    roteiro = await p.detalhar(DetailRequest(session_id=plano.session_id, opcao=1))
+
+    if aviso:
+        assert roteiro.llm == "deterministico"
+        assert [e.horario for e in roteiro.etapas] == ["08:40", "09:00", "10:30", "10:50"]
+        assert any(aviso in a and "regra fixa" in a for a in roteiro.avisos)
+    else:
+        assert roteiro.llm == "ollama"
+        assert tuple(e.horario for e in roteiro.etapas) == horarios
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("horarios, duracao, deslocamento, pendencia", [
+    (None, 90, 20, "funcionamento"),
+    ("09:00-18:00; visitação apenas mediante agendamento", 90, 20, "funcionamento"),
+    ("09:00-18:00", None, 20, "duração"),
+    ("09:00-18:00", 90, None, "deslocamento"),
+])
+async def test_roteiro_sem_dados_suficientes_informa_pendencia(horarios, duracao, deslocamento, pendencia):
+    museu = candidato("museu", horarios=horarios, duracao_estimada_minutos=duracao)
+    p, _, _ = controlado([museu], transporte=lambda p, c: TransportEstimate(
+        meio=p.meio_transporte, custo_trecho_centavos=100, tempo_estimado_min=deslocamento))
+    plano = await p.planejar(pedido(data=today_local() + timedelta(days=1)))
+
+    async def gerar(*args):
+        pytest.fail("O planejador chamou a LLM sem dados para montar um roteiro.")
+
+    p.llm.gerar = gerar
+    roteiro = await p.detalhar(DetailRequest(session_id=plano.session_id, opcao=1))
+    assert roteiro.etapas == []
+    assert any("Não foi possível confirmar" in aviso and pendencia in aviso for aviso in roteiro.avisos)
+
+
 @pytest.mark.anyio
 async def test_ollama_indisponivel_preserva_aprovacao_e_avisos_de_estimativa():
     p, _, _ = controlado([candidato()])
-    plano = await p.planejar(pedido())
+    plano = await p.planejar(pedido(data=today_local() + timedelta(days=1)))
 
     async def falhar(*args):
         raise LLMError("Ollama indisponível")
@@ -422,6 +508,8 @@ async def test_ollama_indisponivel_preserva_aprovacao_e_avisos_de_estimativa():
     roteiro = await p.detalhar(DetailRequest(session_id=plano.session_id, opcao=1))
     assert roteiro.custos.status == "aprovado"
     assert roteiro.custos.total_centavos == 200
+    assert roteiro.etapas and roteiro.llm == "deterministico"
+    assert any("Ollama indisponível" in aviso for aviso in roteiro.avisos)
     assert all(aviso in roteiro.avisos for aviso in plano.avisos)
 
 

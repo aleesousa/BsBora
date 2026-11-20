@@ -5,6 +5,7 @@ Execute na raiz: .venv/bin/python documentos/semana-4/Entrega/demonstrar.py --ol
 
 import argparse
 import asyncio
+from datetime import timedelta
 import json
 from pathlib import Path
 import sys
@@ -18,9 +19,10 @@ from backend.agents.contracts import EventsResponse
 from backend.agents.planner import AgentGateway, Planner, PlannerLLM, PlannerSettings, SessionStore
 from backend.agents.planner import mocks
 from backend.agents.planner.schemas import DetailRequest, PlanRequest
+from backend.contracts import today_local
 
 
-async def eventos_controlados(filtros):
+async def eventos_controlados(filtros, *, ranking=None, previsao=None):
     codigo = "mock-museu" if "mock-teatro" in filtros.exclude_codigos else "mock-teatro"
     candidato = next(c for c in mocks.CANDIDATOS_MOCK if c.codigo == codigo)
     return EventsResponse(execution_id=filtros.execution_id, total_encontrados=1,
@@ -36,7 +38,7 @@ async def main(ollama):
     pedido = PlanRequest(
         mensagem="Quero um passeio cultural, sem alimentação" if ollama else
         "Quero um passeio cultural ou na natureza, sem alimentação",
-        origem="Taguatinga", data="2026-11-19", participantes=2,
+        origem="Taguatinga", data=today_local() + timedelta(days=1), participantes=2,
         orcamento_centavos=5000, meio_transporte="carro",
     )
     planner = Planner(AgentGateway(settings), PlannerLLM(settings), SessionStore())

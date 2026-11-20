@@ -1,7 +1,7 @@
 """Teste ponta a ponta do Agente Planejador com agentes mock e LLM fake."""
 
 import asyncio
-from datetime import date
+from datetime import date, timedelta
 import json
 import logging
 
@@ -11,12 +11,14 @@ import pytest
 from backend.agents.planner import AgentGateway, Planner, PlannerLLM, PlannerSettings, SessionStore
 from backend.agents.planner.schemas import DetailRequest, PlanRequest
 from backend.agents.planner.server import create_app
+from backend.contracts import today_local
 
 MOCK = PlannerSettings(agents_mode="mock", llm_mode="fake", agent_timeout_seconds=0.5)
+HOJE = today_local()
 PEDIDO = {
     "mensagem": "Quero um passeio cultural ou na natureza no domingo",
     "origem": "Taguatinga",
-    "data": "2026-11-22",  # domingo
+    "data": (HOJE + timedelta(days=(6 - HOJE.weekday()) % 7 or 7)).isoformat(),
     "participantes": 2,
     "orcamento_centavos": 15000,
 }

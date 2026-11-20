@@ -86,15 +86,17 @@ async def montar_roteiro(planner: Planner, pedido: PlanRequest, request: ChatReq
                 raise
             partes.append(erro.message)
         else:
-            detalhado = True
+            detalhado = bool(roteiro.etapas)
             simulacao = simulacao or roteiro.llm == "fake"
             avisos.extend(roteiro.avisos)
-            partes.append(f"Seu roteiro sugerido para {pedido.data:%d/%m/%Y}\n"
+            titulo = "Seu roteiro sugerido" if detalhado else "Passeio avaliado"
+            partes.append(f"{titulo} para {pedido.data:%d/%m/%Y}\n"
                           f"{roteiro.passeio.nome} · {roteiro.passeio.regiao_administrativa}\n"
                           f"Total previsto do grupo: {valor(roteiro.passeio.custo_total_centavos)}\n"
                           f"Fonte: {roteiro.passeio.fonte_url}")
-            partes.append("\n".join(f"{etapa.horario} · {etapa.atividade}"
-                                    + (f" ({etapa.observacao})" if etapa.observacao else "") for etapa in roteiro.etapas))
+            if detalhado:
+                partes.append("\n".join(f"{etapa.horario} · {etapa.atividade}"
+                                        + (f" ({etapa.observacao})" if etapa.observacao else "") for etapa in roteiro.etapas))
             partes.append(f"Se chover: {roteiro.plano_b_chuva.descricao}")
         if outras := plano.sugestoes[1:]:
             partes.append("Outras opções avaliadas\n" + "\n".join(

@@ -139,7 +139,9 @@ def test_chat_aciona_os_tres_agentes_e_preserva_os_tempos(monkeypatch, caplog):
             chamadas.append("sugestoes")
             return resposta_ollama({"sugestoes": [{"codigo": "mock-museu", "motivo": "Passeio cultural."}]})
         chamadas.append("roteiro")
-        return resposta_ollama({"etapas": [{"horario": "09:00", "atividade": "Saída"}], "plano_b": "Coberto"})
+        horarios = ["09:00", "09:40", "11:40", "12:20"]
+        etapas = [{**e, "horario": hora} for e, hora in zip(dados["roteiro_referencia"], horarios)]
+        return resposta_ollama({"etapas": etapas, "plano_b": "Coberto"})
 
     app = create_site_app(Settings(catalog_source="demo"), httpx.MockTransport(ollama))
     pedido = {"message": "Quero um roteiro cultural de até R$ 100", "catalog_source": "demo",
@@ -169,6 +171,26 @@ def test_chat_aciona_os_tres_agentes_e_preserva_os_tempos(monkeypatch, caplog):
         assert saudacao["observability"][campo] is None
     eventos = [json.loads(msg) for msg in caplog.messages if msg.startswith('{"event": "planner_ollama"')]
     assert len(eventos) == 4 and all(e["request_id"] == medidas["request_id"] for e in eventos)
+
+
+def test_chat_avisa_quando_o_horario_do_passeio_nao_pode_ser_confirmado(monkeypatch):
+    monkeypatch.setenv("PLANNER_AGENTS_MODE", "mock")
+    monkeypatch.setenv("PLANNER_LLM_MODE", "fake")
+    dia = today_local() + timedelta(days=2)
+    pedido = {"message": "Quero um roteiro cultural à noite", "catalog_source": "demo",
+              "agent_planning": True, "context": {
+                  "month": dia.strftime("%Y-%m"), "participants": 2, "available_centavos": 15000,
+                  "origin": "Taguatinga", "free_dates": [dia.isoformat()],
+              }}
+
+    with TestClient(create_site_app(Settings(catalog_source="demo"))) as client:
+        resposta = client.post("/api/chat", json=pedido)
+
+    assert resposta.status_code == 200, resposta.text
+    corpo = resposta.json()
+    assert "Passeio avaliado" in corpo["message"] and "19:00" not in corpo["message"]
+    assert any("Não foi possível confirmar" in aviso for aviso in corpo["warnings"])
+    assert not corpo["planner_itinerary"]
 
 
 @pytest.mark.parametrize("distancia_museu, total_museu", [

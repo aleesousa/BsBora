@@ -25,9 +25,12 @@ from .financial_proposals import (
     preco_entrada, proposta_financeira, roteiro_inclui_gasto_novo, versao_proposta,
 )
 from .financeiro_llm import FinanceiroLLM, OrientacaoFinanceira
-from .llm import LLMError, PlannerLLM, RoteiroLLM, SugestoesLLM
+from .llm import LLMError, MARCOS_ROTEIRO, PlannerLLM, RoteiroLLM, SugestoesLLM
 from .observability import medir
-from .roteiros import BRASILIA, horario_plano_chuva, inicio_sessao, roteiro_deterministico, roteiro_sessao
+from .roteiros import (
+    BRASILIA, agenda_passeio, horario_plano_chuva, inicio_sessao, roteiro_deterministico, roteiro_sessao,
+    validar_roteiro_passeio,
+)
 from .schemas import (
     AgentStatus, DetailRequest, FinancialAssessment, Itinerary, ItineraryStep, PlanRequest, PlanResponse,
     RainPlan, SessionState, Suggestion, TransportEstimate,
@@ -302,29 +305,10 @@ class Planner:
                 etapas, pendencias = roteiro_sessao(candidato, inicio, transporte, agora)
             avisos += pendencias
             origem = "deterministico"
-        elif estado.pedido.periodos_ocupados or periodo_pedido(estado.pedido.mensagem):
-            with medir("planner_geracao", agente="planejador", tarefa="roteiro"):
-                etapas = roteiro_deterministico(candidato, transporte, estado.pedido)
-            origem = "deterministico"
         else:
-            dados = {
-                "passeio": resumo_candidato(candidato, transporte, financeiro),
-                "data": estado.pedido.data.isoformat(), "origem": estado.pedido.origem,
-                "participantes": estado.pedido.participantes,
-                "clima": estado.clima.model_dump(mode="json") if estado.clima else None,
-            }
-            try:
-                roteiro, origem = await self.llm.gerar("roteiro", dados, RoteiroLLM)
-                if injection_rule(roteiro.model_dump(mode="json")):
-                    raise LLMError("Resposta da LLM bloqueada pela verificação de segurança.")
-                if roteiro_inclui_gasto_novo(roteiro.etapas, por_codigo[candidato.codigo].proposta):
-                    raise LLMError("O roteiro propôs alimentação ou extras fora da avaliação financeira.")
-                etapas = [ItineraryStep(**e.model_dump()) for e in roteiro.etapas]
-                if any(a.horario >= b.horario for a, b in zip(etapas, etapas[1:])):
-                    raise LLMError("Os horários das etapas estão fora de ordem.")
-            except LLMError as exc:
-                avisos.append(f"{exc} O roteiro foi montado por regra fixa.")
-                etapas, origem = roteiro_deterministico(candidato, transporte, estado.pedido), "deterministico"
+            etapas, pendencias, origem = await self._roteiro_passeio(
+                candidato, transporte, financeiro, estado, por_codigo[candidato.codigo])
+            avisos += pendencias
 
         if estado.clima is not None and estado.clima.aviso:
             avisos.append(estado.clima.aviso)
@@ -334,6 +318,41 @@ class Planner:
             plano_b_chuva=plano_b, clima=estado.clima, avisos=avisos_unicos(avisos + self.llm.avisos), llm=origem,
             execution_id=execution_id, avaliacoes_financeiras=avaliacoes,
         )
+
+    async def _roteiro_passeio(self, candidato: EventCandidate, transporte: TransportEstimate | None,
+                              financeiro: FinancialResponse, estado: SessionState, avaliacao: FinancialAssessment
+                              ) -> tuple[list[ItineraryStep], list[str], str]:
+        pedido = estado.pedido
+        agenda, avisos = agenda_passeio(candidato, transporte, pedido, datetime.now(BRASILIA))
+        if agenda is None or pedido.periodos_ocupados or periodo_pedido(pedido.mensagem):
+            with medir("planner_geracao", agente="planejador", tarefa="roteiro"):
+                etapas = roteiro_deterministico(candidato, pedido, agenda) if agenda is not None else []
+            return etapas, avisos, "deterministico"
+
+        referencia = roteiro_deterministico(candidato, pedido, agenda)
+        dados = {
+            "passeio": resumo_candidato(candidato, transporte, financeiro),
+            "data": pedido.data.isoformat(), "origem": pedido.origem, "participantes": pedido.participantes,
+            "clima": estado.clima.model_dump(mode="json") if estado.clima else None,
+            "roteiro_referencia": [{**e.model_dump(), "tipo": tipo} for tipo, e in zip(MARCOS_ROTEIRO, referencia)],
+        }
+        try:
+            roteiro, origem = await self.llm.gerar("roteiro", dados, RoteiroLLM)
+            if injection_rule(roteiro.model_dump(mode="json")):
+                raise LLMError("Resposta da LLM bloqueada pela verificação de segurança.")
+            if roteiro_inclui_gasto_novo(roteiro.etapas, avaliacao.proposta):
+                raise LLMError("O roteiro propôs alimentação ou extras fora da avaliação financeira.")
+            agenda, avisos = agenda_passeio(candidato, transporte, pedido, datetime.now(BRASILIA))
+            if agenda is None:
+                return [], avisos, "deterministico"
+            return validar_roteiro_passeio(roteiro.etapas, agenda), avisos, origem
+        except LLMError as exc:
+            with medir("planner_geracao", agente="planejador", tarefa="roteiro"):
+                agenda, avisos = agenda_passeio(candidato, transporte, pedido, datetime.now(BRASILIA))
+                if agenda is None:
+                    return [], avisos, "deterministico"
+                return (roteiro_deterministico(candidato, pedido, agenda),
+                        [f"{exc} O roteiro foi montado por regra fixa."], "deterministico")
 
 
 # ==================================================================== Regras determinísticas

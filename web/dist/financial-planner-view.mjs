@@ -55,9 +55,10 @@ export function renderFinancialCosts(container, result) {
   }
 }
 
-function renderWarnings(container, warnings) {
+function renderWarnings(container, warnings, open = false) {
   if (!warnings.length) return;
   const doc = container.ownerDocument, section = element(doc, 'details', undefined, 'financial-warnings');
+  section.open = open;
   section.append(element(doc, 'summary', 'Avisos deste planejamento'));
   const list = element(doc, 'ul');
   warnings.forEach(warning => list.append(element(doc, 'li', warning)));
@@ -81,30 +82,35 @@ function renderSource(container, passeio) {
 
 export function renderPlannerResults(container, state) {
   container.replaceChildren();
-  const doc = container.ownerDocument, plan = state.plan;
+  const doc = container.ownerDocument, { plan, detail } = state;
   if (!plan) return;
-  const title = element(doc, 'h2', state.detail ? 'Seu roteiro sugerido' : 'Opções com avaliação financeira');
+  const hasSchedule = Boolean(detail?.etapas.length);
+  const title = element(doc, 'h2', detail
+    ? (hasSchedule ? 'Seu roteiro sugerido' : 'Horário do passeio a confirmar')
+    : 'Opções com avaliação financeira');
   title.tabIndex = -1; container.append(title);
-  if (isSimulation(plan, state.detail)) container.append(element(doc, 'p', 'Demonstração: este planejamento contém dados ou respostas simuladas.', 'financial-simulation'));
-  if (state.detail) {
-    const detail = state.detail;
+  if (isSimulation(plan, detail)) container.append(element(doc, 'p', 'Demonstração: este planejamento contém dados ou respostas simuladas.', 'financial-simulation'));
+  if (detail) {
     container.append(element(doc, 'h3', detail.passeio.nome));
     renderSource(container, detail.passeio);
     renderFinancialCosts(container, detail.custos);
-    const timeline = element(doc, 'ol', undefined, 'financial-timeline');
-    detail.etapas.forEach(step => {
-      const item = element(doc, 'li');
-      item.append(element(doc, 'strong', `${step.horario} · ${step.atividade}`));
-      if (step.observacao) item.append(element(doc, 'p', step.observacao));
-      timeline.append(item);
-    });
-    container.append(timeline, element(doc, 'h3', 'Se chover'));
+    if (hasSchedule) {
+      const timeline = element(doc, 'ol', undefined, 'financial-timeline');
+      detail.etapas.forEach(step => {
+        const item = element(doc, 'li');
+        item.append(element(doc, 'strong', `${step.horario} · ${step.atividade}`));
+        if (step.observacao) item.append(element(doc, 'p', step.observacao));
+        timeline.append(item);
+      });
+      container.append(timeline);
+    }
+    container.append(element(doc, 'h3', 'Se chover'));
     container.append(element(doc, 'p', detail.plano_b_chuva.descricao));
     if (detail.plano_b_chuva.custos) {
       const rain = element(doc, 'details'); rain.append(element(doc, 'summary', 'Ver custos próprios da alternativa de chuva'));
       renderFinancialCosts(rain, detail.plano_b_chuva.custos); container.append(rain);
     }
-    renderWarnings(container, detail.avisos);
+    renderWarnings(container, detail.avisos, !hasSchedule);
     renderResponseTimings(container, detail.observability);
     return;
   }

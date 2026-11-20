@@ -166,6 +166,17 @@ test('usa texto seguro e não cria botão de confirmação para propostas incomp
   assert.match(textOf(root), /simuladas/);
 });
 
+test('exibe o motivo quando não há horário para o passeio', () => {
+  const root = container();
+  const warning = 'Não foi possível confirmar um horário para o passeio.';
+  renderPlannerResults(root, { plan, detail: { ...detail, etapas: [], avisos: [warning] } });
+  assert.equal(root.children[0].textContent, 'Horário do passeio a confirmar');
+  assert.equal(descendants(root).some(n => n.className === 'financial-timeline'), false);
+  const warnings = descendants(root).find(n => n.className === 'financial-warnings');
+  assert.equal(warnings.open, true);
+  assert.ok(textOf(warnings).includes(warning));
+});
+
 test('rodapé mostra as medições da resposta atual e preserva tempos iguais a zero', () => {
   const root = container();
   const timedPlan = { ...plan, observability: { request_id: 'planejamento', total_elapsed_ms: 3510,

@@ -1,6 +1,7 @@
-"""Horários confirmados para atividades com início fixo e fallback do planejador."""
+"""Horários e disponibilidade dos passeios do Planejador."""
 
 from collections.abc import Iterator
+from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 import re
 from zoneinfo import ZoneInfo
@@ -10,6 +11,7 @@ from ...errors import AssistantError
 from ..contracts import EventCandidate
 from ..events import normalize_text
 from .agents import periodo_pedido
+from .llm import EtapaLLM, LLMError, MARCOS_ROTEIRO
 from .schemas import ItineraryStep, PlanRequest, TransportEstimate
 
 BRASILIA = ZoneInfo("America/Sao_Paulo")
@@ -20,8 +22,25 @@ FAIXA_DIAS = re.compile(rf"{DIA_SEMANA}(?:\s+(?:a|ate)\s+{DIA_SEMANA})?")
 HORA = r"(?:[01]?\d|2[0-4])(?:h[0-5]\d?|:[0-5]\d|h)"
 HORARIO_FUNCIONAMENTO = re.compile(
     rf"(?P<dias>.*?)\b(?P<abre>{HORA})\s*(?:[-–—]|a|as|ate)\s*(?P<fecha>{HORA})"
-    rf"(?:\s*(?:\(entrada ate (?P<limite>{HORA})\)|,\s*entrada ate (?P<limite_virgula>{HORA})))?"
+    rf"(?:\s*(?:\(entrada ate (?P<limite>{HORA})\)|[,;]\s*(?:entrada|bilheteria|entrada e venda de ingressos)"
+    rf" ate (?P<limite_avulso>{HORA})))?"
 )
+
+
+@dataclass(frozen=True)
+class JanelaVisita:
+    saida_minima: int
+    chegada_minima: int
+    chegada_maxima: int
+    fim_visita_maximo: int
+    retorno_maximo: int
+
+
+@dataclass(frozen=True)
+class AgendaPasseio:
+    deslocamento: int
+    duracao: int
+    janelas: list[JanelaVisita]
 
 
 def _minutos(hora: str) -> int:
@@ -40,33 +59,92 @@ def _dias_mencionados(texto: str) -> set[int]:
 
 def _funcionamento(horarios: str | None, dia_semana: int) -> Iterator[tuple[int, int, int]]:
     texto = normalize_text(horarios)
-    if re.search(r"suspens|interditad|temporariamente fechad|(?:com|por|mediante) agendamento|"
-                 r"agendamento (?:obrigatorio|previo)|reserva obrigatoria|exceto feriado|sem visita durante", texto):
+    if re.search(r"suspens|interditad|temporariamente fechad|agendament|agendad[oa]|"
+                 r"reserva obrigatoria|exceto feriado|sem visita durante", texto):
         return
     if re.fullmatch(r"(?:aberto )?24\s*(?:h|horas)(?: todos os dias)?\.?", texto):
         yield 0, 1440, 1440
         return
-    trechos = re.split(r"[;.\n]", texto)
-    for trecho in trechos:
+    trechos = re.split(r"[.\n]|;(?!\s*(?:entrada|bilheteria)\b)", texto)
+    faixas = []
+    for trecho in filter(None, map(str.strip, trechos)):
         if re.search(r"\bfechad[oa]s?\b", trecho):
             dias_fechados = _dias_mencionados(trecho)
             if not dias_fechados or dia_semana in dias_fechados:
                 return
-    for trecho in trechos:
-        faixa = HORARIO_FUNCIONAMENTO.fullmatch(trecho.strip())
-        if faixa is None:
             continue
+        faixa = HORARIO_FUNCIONAMENTO.fullmatch(trecho)
+        if faixa is None:
+            return
         dias = faixa["dias"]
         sobra = FAIXA_DIAS.sub("", dias)
-        if re.sub(r"\b(?:de|das|e|feriados?|aberto|diariamente|todos os dias)\b|[\s,]", "", sobra):
-            continue
+        if re.sub(r"\b(?:de|das|aos|e|feriados?|abre|abert[oa]|diariamente|todos os dias)\b|[\s,]", "", sobra):
+            return
         dias_abertos = _dias_mencionados(dias)
         if (dias_abertos and dia_semana not in dias_abertos) or (not dias_abertos and "feriado" in dias):
             continue
         abre, fecha = _minutos(faixa["abre"]), _minutos(faixa["fecha"])
-        limite = faixa["limite"] or faixa["limite_virgula"]
-        if 0 <= abre < fecha <= 1440:
-            yield abre, fecha, min(fecha, _minutos(limite)) if limite else fecha
+        limite = _minutos(faixa["limite"] or faixa["limite_avulso"] or faixa["fecha"])
+        if not 0 <= abre < fecha <= 1440 or not abre <= limite <= fecha:
+            return
+        faixas.append((abre, fecha, limite))
+    yield from faixas
+
+
+def _janelas_visita(pedido: PlanRequest, agora: datetime, faixas: list[tuple[int, int, int]],
+                    deslocamento: int, duracao: int) -> list[JanelaVisita]:
+    if pedido.data < agora.date():
+        return []
+    minuto_atual = 0
+    if pedido.data == agora.date():
+        minuto_atual = agora.hour * 60 + agora.minute + bool(agora.second or agora.microsecond)
+    inicio_periodo, fim_periodo = PERIODOS.get(periodo_pedido(pedido.mensagem), (0, 24))
+    duracao_minima = max(duracao, 1)
+    ocupados = [(a * 60, b * 60) for periodo, (a, b) in PERIODOS.items() if periodo in pedido.periodos_ocupados]
+    limites = [(0, 0), *ocupados, (1440, 1440)]
+    janelas = []
+    for (_, livre), (ocupado, _) in zip(limites, limites[1:]):
+        saida_minima = max(livre, minuto_atual)
+        retorno_maximo = min(ocupado, 1439)
+        for abre, fecha, limite_entrada in faixas:
+            chegada_minima = max(abre, inicio_periodo * 60, saida_minima + deslocamento)
+            fim_visita_maximo = min(fecha, retorno_maximo - deslocamento)
+            chegada_maxima = min(limite_entrada, fim_periodo * 60 - 1, fim_visita_maximo - duracao_minima)
+            if chegada_minima <= chegada_maxima:
+                janelas.append(JanelaVisita(saida_minima, chegada_minima, chegada_maxima,
+                                           fim_visita_maximo, retorno_maximo))
+    return sorted(janelas, key=lambda janela: janela.chegada_minima)
+
+
+def agenda_passeio(candidato: EventCandidate, transporte: TransportEstimate | None, pedido: PlanRequest,
+                   agora: datetime) -> tuple[AgendaPasseio | None, list[str]]:
+    prefixo = "Não foi possível confirmar um horário para o passeio."
+    if pedido.data < agora.date():
+        return None, [f"{prefixo} A data solicitada já passou."]
+    if ((candidato.data_inicio and pedido.data < candidato.data_inicio)
+            or (candidato.data_fim and pedido.data > candidato.data_fim)):
+        return None, [f"{prefixo} A data solicitada está fora da disponibilidade cadastrada."]
+
+    faixas = list(_funcionamento(candidato.horarios, pedido.data.weekday()))
+    duracao = candidato.duracao_estimada_minutos
+    deslocamento = transporte.tempo_estimado_min if transporte and transporte.meio == pedido.meio_transporte else None
+    pendencias = []
+    if not faixas:
+        pendencias.append("O catálogo não confirma funcionamento na data solicitada.")
+    if duracao is None or duracao <= 0:
+        pendencias.append("A duração estimada da visita está pendente.")
+    if deslocamento is None or deslocamento < 0:
+        pendencias.append("O tempo estimado de deslocamento está pendente.")
+    if pendencias:
+        return None, [" ".join([prefixo, *pendencias])]
+
+    janelas = _janelas_visita(pedido, agora, faixas, deslocamento, duracao)
+    if not janelas:
+        periodo = {"manha": "da manhã", "tarde": "da tarde", "noite": "da noite"}.get(periodo_pedido(pedido.mensagem))
+        recorte = f" com chegada no período {periodo}" if periodo else ""
+        return None, [f"{prefixo} Não há uma janela{recorte} que comporte a visita dentro do funcionamento do local "
+                      "e os deslocamentos de ida e volta nos períodos livres da agenda."]
+    return AgendaPasseio(deslocamento, duracao, janelas), []
 
 
 def inicio_sessao(candidato: EventCandidate, pedido: PlanRequest, agora: datetime) -> datetime | None:
@@ -96,34 +174,19 @@ def horario_plano_chuva(candidato: EventCandidate, pedido: PlanRequest, transpor
         return None
 
     dia = datetime.combine(pedido.data, time(), BRASILIA)
-    fim_dia = dia + timedelta(days=1)
-    ida = timedelta(minutes=minutos)
-    duracao = timedelta(minutes=max(0, candidato.duracao_estimada_minutos or 0))
-    ocupados = [(dia + timedelta(hours=a), dia + timedelta(hours=b))
-                for periodo, (a, b) in PERIODOS.items() if periodo in pedido.periodos_ocupados]
+    duracao = max(0, candidato.duracao_estimada_minutos or 0)
     if sessao is not None:
-        saida, retorno = sessao - ida, sessao + duracao + ida
+        ocupados = [(dia + timedelta(hours=a), dia + timedelta(hours=b))
+                    for periodo, (a, b) in PERIODOS.items() if periodo in pedido.periodos_ocupados]
+        saida, retorno = sessao - timedelta(minutes=minutos), sessao + timedelta(minutes=duracao + minutos)
         cabe_na_agenda = all(retorno <= a or saida >= b for a, b in ocupados)
         if not duracao and any(sessao < a for a, _ in ocupados):
             return None
         return sessao if saida >= max(dia, agora) and cabe_na_agenda else None
 
-    a, b = PERIODOS.get(periodo_pedido(pedido.mensagem), (0, 24))
-    inicio_periodo, fim_periodo = dia + timedelta(hours=a), dia + timedelta(hours=b)
-    limites = [(dia, dia), *ocupados, (fim_dia, fim_dia)]
-    janelas = [(livre, ocupado) for (_, livre), (ocupado, _) in zip(limites, limites[1:]) if livre < ocupado]
-    chegadas = []
-    for abre, fecha, limite in _funcionamento(candidato.horarios, dia.weekday()):
-        abertura, fechamento = dia + timedelta(minutes=abre), dia + timedelta(minutes=fecha)
-        limite_entrada = dia + timedelta(minutes=limite)
-        for livre, ocupado in janelas:
-            chegada = max(abertura, inicio_periodo, max(agora, livre) + ida)
-            if chegada.second or chegada.microsecond:
-                chegada = chegada.replace(second=0, microsecond=0) + timedelta(minutes=1)
-            fim = min(fechamento, ocupado - ida)
-            if chegada < min(fim, fim_periodo) and chegada <= limite_entrada and chegada + duracao <= fim:
-                chegadas.append(chegada)
-    return min(chegadas, default=None)
+    faixas = list(_funcionamento(candidato.horarios, dia.weekday()))
+    janelas = _janelas_visita(pedido, agora, faixas, minutos, duracao)
+    return dia + timedelta(minutes=janelas[0].chegada_minima) if janelas else None
 
 
 def roteiro_sessao(candidato: EventCandidate, inicio: datetime, transporte: TransportEstimate | None,
@@ -158,24 +221,40 @@ def roteiro_sessao(candidato: EventCandidate, inicio: datetime, transporte: Tran
     return etapas, avisos
 
 
-def roteiro_deterministico(candidato: EventCandidate, transporte: TransportEstimate | None,
-                           pedido: PlanRequest) -> list[ItineraryStep]:
-    horarios = {"manha": 9, "tarde": 14, "noite": 19}
-    preferido = periodo_pedido(pedido.mensagem)
-    periodo = preferido or next((p for p in horarios if p not in pedido.periodos_ocupados), "manha")
-    deslocamento = transporte.tempo_estimado_min if transporte else None
-    deslocamento = deslocamento if deslocamento is not None and deslocamento >= 0 else 30
-    base = datetime.combine(pedido.data, time(horarios[periodo]))
-    if preferido or pedido.periodos_ocupados:
-        chegada, saida = base, base - timedelta(minutes=deslocamento)
-    else:
-        saida, chegada = base, base + timedelta(minutes=deslocamento)
-    fim = chegada + timedelta(minutes=candidato.duracao_estimada_minutos or 120)
-    meio = f" de {transporte.meio}" if transporte else ""
+def _horario(minutos: int) -> str:
+    hora, minuto = divmod(minutos, 60)
+    return f"{hora:02d}:{minuto:02d}"
+
+
+def roteiro_deterministico(candidato: EventCandidate, pedido: PlanRequest, agenda: AgendaPasseio) -> list[ItineraryStep]:
+    chegada = agenda.janelas[0].chegada_minima
+    saida = chegada - agenda.deslocamento
+    fim = chegada + agenda.duracao
     return [
-        ItineraryStep(horario=saida.strftime("%H:%M"), atividade=f"Saída{meio}",
-                      observacao=f"Cerca de {deslocamento} min de deslocamento."),
-        ItineraryStep(horario=chegada.strftime("%H:%M"), atividade=f"Chegada em {candidato.nome}",
+        ItineraryStep(horario=_horario(saida), atividade=f"Saída de {pedido.meio_transporte}",
+                      observacao=f"Deslocamento estimado em {agenda.deslocamento} min."),
+        ItineraryStep(horario=_horario(chegada), atividade=f"Chegada em {candidato.nome}",
                       observacao=candidato.horarios),
-        ItineraryStep(horario=fim.strftime("%H:%M"), atividade="Retorno para casa"),
+        ItineraryStep(horario=_horario(fim), atividade="Fim estimado da visita e saída para o retorno"),
+        ItineraryStep(horario=_horario(fim + agenda.deslocamento), atividade="Chegada estimada à origem",
+                      observacao="Deslocamento de volta estimado com o mesmo tempo da ida."),
     ]
+
+
+def validar_roteiro_passeio(etapas: list[EtapaLLM], agenda: AgendaPasseio) -> list[ItineraryStep]:
+    tipos = tuple(e.tipo for e in etapas if e.tipo != "atividade")
+    if tipos != MARCOS_ROTEIRO or any(e.tipo == "atividade" for e in (*etapas[:2], *etapas[-2:])):
+        raise LLMError("O roteiro precisa informar saída, chegada ao passeio, fim da visita e chegada à origem.")
+
+    saida, chegada, *atividades, fim, retorno = (_minutos(e.horario) for e in etapas)
+    visita = [chegada, *atividades, fim]
+    if any(a >= b for a, b in zip(visita, visita[1:])):
+        raise LLMError("Os horários das etapas da visita estão fora de ordem.")
+    if chegada - saida < agenda.deslocamento or retorno - fim < agenda.deslocamento:
+        raise LLMError("Os horários propostos não reservam tempo suficiente para os deslocamentos de ida e volta.")
+    if fim - chegada < agenda.duracao:
+        raise LLMError("O horário proposto não comporta a duração estimada da visita.")
+    if not any(j.saida_minima <= saida and j.chegada_minima <= chegada <= j.chegada_maxima
+               and fim <= j.fim_visita_maximo and retorno <= j.retorno_maximo for j in agenda.janelas):
+        raise LLMError("Os horários propostos ficam fora do funcionamento do local ou dos períodos livres.")
+    return [ItineraryStep(**e.model_dump(exclude={"tipo"})) for e in etapas]

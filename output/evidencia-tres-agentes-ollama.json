@@ -16,25 +16,31 @@
     "session_id": null,
     "mensagem": "Quero um passeio cultural, sem alimentação",
     "origem": "Taguatinga",
-    "data": "2026-11-19",
+    "data": "2026-11-21",
     "participantes": 2,
     "orcamento_centavos": 5000,
     "meio_transporte": "carro",
     "categorias": [],
     "criancas": null,
     "acessibilidade": null,
+    "regiao": null,
+    "ambiente": null,
+    "periodos_ocupados": [],
+    "catalog_source": null,
+    "catalog_table": "passeios",
+    "catalog_tables": null,
     "alimentacao_prevista": false,
     "gastos_adicionais": []
   },
-  "duracao_planejar_segundos": 31.3,
+  "duracao_planejar_segundos": 47.0,
   "fase_1": {
-    "session_id": "3046fed4e68840928ca1ae1d4ec23820",
+    "session_id": "003201086f4d4ede90c698d9deeb0dbc",
     "sugestoes": [
       {
         "opcao": 1,
         "codigo": "mock-museu",
         "nome": "Museu Fictício de Arte",
-        "motivo": "O museu é coberto, o que se alinha com a recomendação de 'coberto' devido à previsão de pancadas de chuva. O custo total de 3300 centavos está dentro do orçamento de 5000 centavos e foi aprovado pelo financeiro. Além disso, o evento é cultural e não inclui alimentação, conforme solicitado pelo usuário.",
+        "motivo": "O museu é coberto, o que se alinha com a recomendação de 'coberto' devido à previsão de pancadas de chuva. O custo total de 3300 centavos está dentro do orçamento de 5000 centavos (1700 centavos restantes). O evento é aprovado pelo financeiro e tem evidências de preço máximo de 1000 centavos para a entrada, o que confirma a viabilidade do custo.",
         "regiao_administrativa": "Plano Piloto",
         "ambiente": "coberto",
         "preco_entrada_centavos": 1000,
@@ -57,7 +63,9 @@
         "custo_total_centavos": 3300,
         "status_financeiro": "aprovado",
         "fonte_url": "https://exemplo.invalid/bsbora-mock",
-        "versao_proposta": "a084d5c081ba57b791f30eba5db181af63b84d3c2a937528aefcfcf52894f9a4",
+        "sessao_data": null,
+        "sessao_horario": null,
+        "versao_proposta": "2366e3f58f5aa637bd609e5ff0a8f4190c6c3ae0daaa33167efe0263957a3a8f",
         "custos": {
           "status": "aprovado",
           "custos_discriminados": [
@@ -109,7 +117,7 @@
     ],
     "clima": {
       "regiao": "Taguatinga",
-      "data": "2026-11-19",
+      "data": "2026-11-21",
       "status": "disponivel",
       "temperatura_maxima": 29.0,
       "temperatura_minima": 18.0,
@@ -147,7 +155,7 @@
         "agente": "transporte",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 3,
+        "duracao_ms": 2,
         "detalhe": null
       },
       {
@@ -189,12 +197,12 @@
       "mock-museu: o cálculo inclui estimativas identificadas nos itens de custo."
     ],
     "llm": "ollama",
-    "execution_id": "db2f394fb86147d9bff52abd7c6d8db8",
+    "execution_id": "45f93d4093064ea298913f7a8265a47c",
     "avaliacoes_financeiras": [
       {
-        "execution_id": "db2f394fb86147d9bff52abd7c6d8db8",
+        "execution_id": "45f93d4093064ea298913f7a8265a47c",
         "codigo": "mock-teatro",
-        "versao_proposta": "8fcc34235ff3fc1a315b4547192eaf9661a4868fe037a7c017ffe2d6c9af7198",
+        "versao_proposta": "d173ab8ac3845b5e7f328b28a02509628fd6fee4af1733e7ad1b0dac369cbff6",
         "tentativa": 0,
         "proposta": {
           "participantes": 2,
@@ -271,9 +279,9 @@
         }
       },
       {
-        "execution_id": "db2f394fb86147d9bff52abd7c6d8db8",
+        "execution_id": "45f93d4093064ea298913f7a8265a47c",
         "codigo": "mock-museu",
-        "versao_proposta": "a084d5c081ba57b791f30eba5db181af63b84d3c2a937528aefcfcf52894f9a4",
+        "versao_proposta": "2366e3f58f5aa637bd609e5ff0a8f4190c6c3ae0daaa33167efe0263957a3a8f",
         "tentativa": 1,
         "proposta": {
           "participantes": 2,
@@ -389,16 +397,17 @@
         "modelo": "bsbora-chat:4b"
       }
     ],
-    "modelo_planejador": "bsbora-chat:4b"
+    "modelo_planejador": "bsbora-chat:4b",
+    "observability": null
   },
   "fase_2": {
-    "session_id": "3046fed4e68840928ca1ae1d4ec23820",
+    "session_id": "003201086f4d4ede90c698d9deeb0dbc",
     "opcao": 1,
     "passeio": {
       "opcao": 1,
       "codigo": "mock-museu",
       "nome": "Museu Fictício de Arte",
-      "motivo": "O museu é coberto, o que se alinha com a recomendação de 'coberto' devido à previsão de pancadas de chuva. O custo total de 3300 centavos está dentro do orçamento de 5000 centavos e foi aprovado pelo financeiro. Além disso, o evento é cultural e não inclui alimentação, conforme solicitado pelo usuário.",
+      "motivo": "O museu é coberto, o que se alinha com a recomendação de 'coberto' devido à previsão de pancadas de chuva. O custo total de 3300 centavos está dentro do orçamento de 5000 centavos (1700 centavos restantes). O evento é aprovado pelo financeiro e tem evidências de preço máximo de 1000 centavos para a entrada, o que confirma a viabilidade do custo.",
       "regiao_administrativa": "Plano Piloto",
       "ambiente": "coberto",
       "preco_entrada_centavos": 1000,
@@ -421,7 +430,9 @@
       "custo_total_centavos": 3300,
       "status_financeiro": "aprovado",
       "fonte_url": "https://exemplo.invalid/bsbora-mock",
-      "versao_proposta": "a084d5c081ba57b791f30eba5db181af63b84d3c2a937528aefcfcf52894f9a4",
+      "sessao_data": null,
+      "sessao_horario": null,
+      "versao_proposta": "2366e3f58f5aa637bd609e5ff0a8f4190c6c3ae0daaa33167efe0263957a3a8f",
       "custos": {
         "status": "aprovado",
         "custos_discriminados": [
@@ -470,23 +481,28 @@
         }
       }
     },
-    "data": "2026-11-19",
+    "data": "2026-11-21",
     "participantes": 2,
     "etapas": [
       {
-        "horario": "09:00",
+        "horario": "08:40",
         "atividade": "Saída de carro",
-        "observacao": "Cerca de 20 min de deslocamento."
+        "observacao": "Deslocamento estimado em 20 min."
       },
       {
-        "horario": "09:20",
+        "horario": "09:00",
         "atividade": "Chegada em Museu Fictício de Arte",
         "observacao": "09:00-18:00"
       },
       {
-        "horario": "11:20",
-        "atividade": "Retorno para casa",
+        "horario": "11:00",
+        "atividade": "Fim estimado da visita e saída para o retorno",
         "observacao": null
+      },
+      {
+        "horario": "11:20",
+        "atividade": "Chegada estimada à origem",
+        "observacao": "Deslocamento de volta estimado com o mesmo tempo da ida."
       }
     ],
     "custos": {
@@ -539,7 +555,7 @@
     "plano_b_chuva": {
       "codigo": "mock-museu",
       "nome": "Museu Fictício de Arte",
-      "descricao": "O passeio escolhido já é coberto; a chuva não deve atrapalhar a visita.",
+      "descricao": "O passeio escolhido já é coberto: Museu Fictício de Arte (Plano Piloto).",
       "transporte": {
         "meio": "carro",
         "distancia_km": 10.0,
@@ -603,11 +619,11 @@
           ]
         }
       },
-      "versao_proposta": "a084d5c081ba57b791f30eba5db181af63b84d3c2a937528aefcfcf52894f9a4"
+      "versao_proposta": "2366e3f58f5aa637bd609e5ff0a8f4190c6c3ae0daaa33167efe0263957a3a8f"
     },
     "clima": {
       "regiao": "Taguatinga",
-      "data": "2026-11-19",
+      "data": "2026-11-21",
       "status": "disponivel",
       "temperatura_maxima": 29.0,
       "temperatura_minima": 18.0,
@@ -626,16 +642,15 @@
       "Busca de alternativas encerrada no limite de 1 revisão(ões).",
       "mock-teatro: excede o orçamento em 2300 centavos.",
       "mock-teatro: o cálculo inclui estimativas identificadas nos itens de custo.",
-      "mock-museu: o cálculo inclui estimativas identificadas nos itens de custo.",
-      "O roteiro propôs alimentação ou extras fora da avaliação financeira. O roteiro foi montado por regra fixa."
+      "mock-museu: o cálculo inclui estimativas identificadas nos itens de custo."
     ],
-    "llm": "deterministico",
-    "execution_id": "6584cfcbd6d14a8e875ccdd40e8f3f76",
+    "llm": "ollama",
+    "execution_id": "8709c8bfcbee48c091a9465923771afd",
     "avaliacoes_financeiras": [
       {
-        "execution_id": "6584cfcbd6d14a8e875ccdd40e8f3f76",
+        "execution_id": "8709c8bfcbee48c091a9465923771afd",
         "codigo": "mock-museu",
-        "versao_proposta": "a084d5c081ba57b791f30eba5db181af63b84d3c2a937528aefcfcf52894f9a4",
+        "versao_proposta": "2366e3f58f5aa637bd609e5ff0a8f4190c6c3ae0daaa33167efe0263957a3a8f",
         "tentativa": 0,
         "proposta": {
           "participantes": 2,
@@ -710,9 +725,9 @@
         }
       },
       {
-        "execution_id": "6584cfcbd6d14a8e875ccdd40e8f3f76",
+        "execution_id": "8709c8bfcbee48c091a9465923771afd",
         "codigo": "mock-teatro",
-        "versao_proposta": "8fcc34235ff3fc1a315b4547192eaf9661a4868fe037a7c017ffe2d6c9af7198",
+        "versao_proposta": "d173ab8ac3845b5e7f328b28a02509628fd6fee4af1733e7ad1b0dac369cbff6",
         "tentativa": 0,
         "proposta": {
           "participantes": 2,
@@ -788,6 +803,7 @@
           }
         }
       }
-    ]
+    ],
+    "observability": null
   }
 }
