@@ -93,7 +93,7 @@ def filtros_eventos(pedido: PlanRequest, *, execution_id: str | None = None,
         preco_maximo=Decimal(teto) / 100,
         data_desejada=pedido.data,
         checar_clima=False,
-        limite=20,
+        limite=50,
     )
 
 
@@ -202,8 +202,9 @@ class AgentGateway:
             "eventos", lambda f: self._eventos_real(f, ranking or [], clima),
             lambda f: mocks.eventos(f, ranking=ranking, previsao=clima))(filtros))
 
-    def clima(self, pedido: PlanRequest) -> Chamada:
-        return Chamada("clima", lambda: self._escolher("clima", self._clima_real, mocks.clima)(pedido))
+    def clima(self, pedido: PlanRequest, regiao: str | None = None) -> Chamada:
+        pedido_clima = pedido.model_copy(update={"regiao": regiao}) if regiao else pedido
+        return Chamada("clima", lambda: self._escolher("clima", self._clima_real, mocks.clima)(pedido_clima))
 
     def transporte(self, pedido: PlanRequest, candidato: EventCandidate) -> Chamada:
         fila = None if self.fonte("transporte") == "mock" else self._transport_lock
@@ -235,9 +236,17 @@ class AgentGateway:
         return resposta
 
     async def _clima_real(self, pedido: PlanRequest) -> WeatherForecast:
-        from ..weather import get_weather_forecast
+        from ..weather import get_route_weather_forecast
 
-        return await get_weather_forecast(regiao_destino(pedido) or pedido.origem, pedido.data, self._client())
+        destino = regiao_destino(pedido) or pedido.origem
+        return await get_route_weather_forecast(
+            origem=pedido.origem,
+            destino=destino,
+            data_consulta=pedido.data,
+            client=self._client(),
+            meio_transporte=pedido.meio_transporte,
+            periodo=periodo_pedido(pedido.mensagem),
+        )
 
     async def _transporte_real(self, pedido: PlanRequest, candidato: EventCandidate) -> TransportEstimate:
         # Import tardio mantém a avaliação financeira independente de requests.

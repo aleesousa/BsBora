@@ -68,8 +68,9 @@ async def eventos(filtros: EventsFilter, *, ranking: list[str] | None = None,
 
 
 async def clima(pedido: PlanRequest) -> WeatherForecast:
+    regiao_alvo = pedido.regiao or pedido.origem
     return WeatherForecast(
-        regiao=pedido.origem, data=pedido.data, status="disponivel",
+        regiao=regiao_alvo, data=pedido.data, status="disponivel",
         temperatura_maxima=29.0, temperatura_minima=18.0, probabilidade_chuva=60,
         precipitacao_mm=4.0, descricao_clima="Pancadas de chuva (mock)", chove=True,
         recomendacao_ambiente="coberto",

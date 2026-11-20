@@ -16,9 +16,10 @@ import httpx
 from ...config import Settings
 from ...errors import AssistantError
 from ...security import injection_rule, reject_injection
-from ..contracts import EventCandidate, FinancialResponse
-from ..events import EventsAgent, ordenar_candidatos
-from .agents import AgentGateway, filtros_eventos, periodo_pedido
+from ..contracts import EventCandidate, FinancialResponse, WeatherForecast
+from ..events import EventsAgent, clima_do_candidato, ordenar_candidatos
+from ..weather import normalize_ra_name, resolve_ra
+from .agents import AgentGateway, filtros_eventos, periodo_pedido, regiao_destino
 from .config import PlannerSettings
 from .eventos_llm import AnaliseEventos, EventosLLM, selecao_deterministica
 from .financial_proposals import (
@@ -71,20 +72,26 @@ class Planner:
             avisos.append("Este planejamento usa o catálogo fictício de demonstração.")
         analises_eventos: list[AnaliseEventos] = []
         orientacoes_financeiras: list[OrientacaoFinanceira] = []
+        clima_por_regiao: dict[str, WeatherForecast] = {}
+        regioes_consultadas: set[str] = set()
 
-        (ranking, clima), r = await self.gateway.em_paralelo([self.gateway.rag(pedido), self.gateway.clima(pedido)])
+        (ranking,), r = await self.gateway.em_paralelo([self.gateway.rag(pedido)])
         registros += r
         (eventos,), r = await self.gateway.em_paralelo([
-            self.gateway.eventos(pedido, execution_id=execution_id, ranking=ranking, clima=clima)])
+            self.gateway.eventos(pedido, execution_id=execution_id, ranking=ranking)])
         registros += r
         if eventos is not None:
             avisos += eventos.mensagens_aviso
-        if clima is not None and clima.aviso:
-            avisos.append(clima.aviso)
 
         unicos = {c.codigo: c for c in eventos.candidatos} if eventos else {}
-        candidatos = await self._selecionar_eventos(pedido, list(unicos.values()), ranking, clima,
-                                                    analises_eventos, avisos, tentativa=0)
+        clima = await self._atualizar_clima_destinos(
+            pedido, list(unicos.values()), clima_por_regiao, regioes_consultadas, registros, avisos
+        )
+
+        candidatos = await self._selecionar_eventos(
+            pedido, list(unicos.values()), ranking, clima, analises_eventos, avisos,
+            tentativa=0, clima_por_regiao=clima_por_regiao,
+        )
         if not candidatos:
             if analises_eventos:
                 avisos.append("Eventos não selecionou opções relevantes entre os candidatos do catálogo.")
@@ -93,7 +100,8 @@ class Planner:
             else:
                 avisos.append("Nenhum passeio atendeu aos filtros do pedido.")
             return self._resposta_fase1(session_id, execution_id, pedido, [], {}, [], clima,
-                                        registros, avisos, "deterministico", 0, analises_eventos, [])
+                                        registros, avisos, "deterministico", 0, analises_eventos, [],
+                                        clima_por_regiao=clima_por_regiao)
 
         dados = {}
         avaliacoes = []
@@ -126,15 +134,23 @@ class Planner:
                 break
             avisos += alternativas.mensagens_aviso
             novos = {c.codigo: c for c in alternativas.candidatos if c.codigo not in dados}
+            clima = await self._atualizar_clima_destinos(
+                pedido, list(novos.values()), clima_por_regiao, regioes_consultadas, registros, avisos,
+                clima_atual=clima,
+            )
             candidatos = await self._selecionar_eventos(
                 pedido, list(novos.values()), ranking, clima, analises_eventos, avisos, tentativa=revisoes,
                 revisao={"codigo_reprovado": referencia, "restricoes": restricoes.model_dump(mode="json"),
                          "prioridade": orientacao.prioridade if orientacao else "menor_custo_total"},
+                clima_por_regiao=clima_por_regiao,
             )
             if not candidatos:
                 avisos.append("A busca de revisão não encontrou novos candidatos.")
 
         escolhidos, origem_llm = await self._escolher(pedido, dados, clima, analises_eventos, orientacoes_financeiras)
+        if escolhidos:
+            primeiro_candidato = dados[escolhidos[0][0]][0]
+            clima = clima_do_candidato(primeiro_candidato, clima, clima_por_regiao) or clima
         por_codigo = {a.codigo: a for a in avaliacoes}
         sugestoes = [montar_sugestao(i + 1, *dados[codigo], motivo, por_codigo[codigo].versao_proposta)
                     for i, (codigo, motivo) in enumerate(escolhidos)]
@@ -148,24 +164,86 @@ class Planner:
         avisos += self.llm.avisos + avisos_financeiros(avaliacoes)
         return self._resposta_fase1(session_id, execution_id, pedido, sugestoes, dados, avaliacoes,
                                     clima, registros, avisos, origem_llm, revisoes, analises_eventos,
-                                    orientacoes_financeiras)
+                                    orientacoes_financeiras, clima_por_regiao=clima_por_regiao)
+
+    async def _atualizar_clima_destinos(
+        self,
+        pedido: PlanRequest,
+        candidatos: list[EventCandidate],
+        clima_por_regiao: dict[str, WeatherForecast],
+        consultadas: set[str],
+        registros: list[AgentStatus],
+        avisos: list[str],
+        *,
+        clima_atual: WeatherForecast | None = None,
+    ) -> WeatherForecast | None:
+        """Consulta o clima agrupando as RAs de destino dos candidatos sem repetir chamadas."""
+        novas_regioes: list[tuple[str, str]] = []
+        for c in candidatos:
+            ra = (c.regiao_administrativa or "").strip()
+            if not ra or ra == "Não informada":
+                continue
+            chave, nome_exibicao, _, fb = resolve_ra(ra)
+            grupo = chave if not fb else f"fallback:{normalize_ra_name(ra) or 'df'}"
+            if grupo not in consultadas:
+                consultadas.add(grupo)
+                novas_regioes.append((grupo, nome_exibicao if not fb else ra))
+
+        if not novas_regioes and not consultadas:
+            alvo = regiao_destino(pedido) or pedido.origem
+            chave, nome_exibicao, _, fb = resolve_ra(alvo)
+            grupo = chave if not fb else f"fallback:{normalize_ra_name(alvo) or 'df'}"
+            consultadas.add(grupo)
+            novas_regioes.append((grupo, nome_exibicao if not fb else alvo))
+
+        if novas_regioes:
+            previsoes, r = await self.gateway.em_paralelo(
+                [self.gateway.clima(pedido, regiao=ra_nome) for _, ra_nome in novas_regioes]
+            )
+            registros += r
+            for (grupo, _), prev in zip(novas_regioes, previsoes):
+                if prev is not None:
+                    clima_por_regiao[grupo] = prev
+                    chave_prev, _, _, fb_prev = resolve_ra(prev.regiao)
+                    if not fb_prev:
+                        clima_por_regiao[chave_prev] = prev
+                    if prev.aviso:
+                        avisos.append(prev.aviso)
+
+        if candidatos:
+            for c in candidatos:
+                prev_cand = clima_do_candidato(c, None, clima_por_regiao)
+                if prev_cand is not None:
+                    return prev_cand
+        if clima_atual is not None:
+            return clima_atual
+        return next(iter(clima_por_regiao.values()), None)
 
     async def _selecionar_eventos(self, pedido, candidatos, ranking, clima, analises, avisos, *,
-                                  tentativa, revisao=None):
-        ordenados = ordenar_candidatos(candidatos, ranking, clima, pedido.mensagem)
+                                  tentativa, revisao=None, clima_por_regiao=None):
+        ordenados = ordenar_candidatos(
+            candidatos, ranking, clima, pedido.mensagem, clima_por_regiao=clima_por_regiao
+        )
+        clima_contexto = (
+            clima_do_candidato(ordenados[0], clima, clima_por_regiao) if ordenados else clima
+        )
         limite = self.gateway.planner.max_candidates
         por_codigo = {c.codigo: c for c in ordenados}
         usa_llm = self.gateway.planner.llm_mode != "fake" and bool(ordenados)
         if usa_llm:
             reject_injection([c.model_dump(mode="json") for c in ordenados], source="catalog")
             try:
-                analise = await self.eventos_llm.selecionar(pedido, ordenados, clima, tentativa, limite, revisao)
+                analise = await self.eventos_llm.selecionar(
+                    pedido, ordenados, clima_contexto, tentativa, limite, revisao
+                )
             except LLMError as exc:
                 avisos.append(f"{exc} Eventos selecionou candidatos por regra fixa.")
             else:
                 analises.append(analise)
                 return [por_codigo[s.codigo] for s in analise.selecao]
-        selecionados = selecao_deterministica(ordenados, pedido, clima, limite, revisao)
+        selecionados = selecao_deterministica(
+            ordenados, pedido, clima_contexto, limite, revisao, clima_por_regiao=clima_por_regiao
+        )
         candidatos_fallback = [por_codigo[s.codigo] for s in selecionados]
         if not usa_llm:
             reject_injection([c.model_dump(mode="json") for c in candidatos_fallback], source="catalog")
@@ -232,11 +310,13 @@ class Planner:
         return escolhidos[:3], origem
 
     def _resposta_fase1(self, session_id, execution_id, pedido, sugestoes, dados, avaliacoes, clima,
-                        registros, avisos, origem_llm, revisoes, analises_eventos, orientacoes_financeiras) -> PlanResponse:
+                        registros, avisos, origem_llm, revisoes, analises_eventos, orientacoes_financeiras, *,
+                        clima_por_regiao: dict[str, WeatherForecast] | None = None) -> PlanResponse:
         avisos = avisos_unicos(avisos + avisos_de_falha(registros))
         self.sessions.save(session_id, SessionState(
             pedido=pedido, sugestoes=sugestoes, candidatos=[c for c, _, _ in dados.values()],
             financeiro={codigo: f for codigo, (_, _, f) in dados.items() if f is not None}, clima=clima,
+            clima_por_regiao=clima_por_regiao or {},
             execution_id=execution_id, transportes={codigo: t for codigo, (_, t, _) in dados.items()},
             avaliacoes_financeiras=avaliacoes, avisos=avisos))
         return PlanResponse(session_id=session_id, sugestoes=sugestoes, clima=clima, agentes=registros,
@@ -273,7 +353,11 @@ class Planner:
                                  "Peça novas sugestões para consultar os custos atualizados.")
         sugestao = montar_sugestao(pedido.opcao, candidato, transporte, financeiro, sugestao.motivo,
                                    por_codigo[candidato.codigo].versao_proposta)
-        plano_b = plano_chuva(candidato, estado.pedido, [dados_atuais[c.codigo] for c in cobertos], por_codigo)
+        clima_por_regiao = dict(estado.clima_por_regiao)
+        plano_b = plano_chuva(
+            candidato, estado.pedido, [dados_atuais[c.codigo] for c in cobertos], por_codigo,
+            clima_padrao=estado.clima, clima_por_regiao=clima_por_regiao,
+        )
         if plano_b is None and estado.pedido.data >= datetime.now(BRASILIA).date():
             # A busca inicial pode ter excluído locais cobertos por ambiente ou por relevância.
             (eventos,), r = await self.gateway.em_paralelo([self.gateway.eventos(
@@ -284,15 +368,20 @@ class Planner:
                 novos = EventsAgent.filtrar_candidatos(eventos.candidatos, filtros_chuva, [])
                 unicos = {c.codigo: c for c in novos if not injection_rule(c.model_dump(mode="json"))}
                 if unicos:
+                    candidatos_b = list(unicos.values())[:self.gateway.planner.max_candidates]
                     dados, r, novas_avaliacoes = await self._avaliar(
-                        estado.pedido, list(unicos.values())[:self.gateway.planner.max_candidates], execution_id, 0)
+                        estado.pedido, candidatos_b, execution_id, 0)
                     registros += r
                     avaliacoes += novas_avaliacoes
-                    plano_b = plano_chuva(candidato, estado.pedido, list(dados.values()),
-                                         {a.codigo: a for a in novas_avaliacoes})
+                    plano_b = plano_chuva(
+                        candidato, estado.pedido, list(dados.values()),
+                        {a.codigo: a for a in novas_avaliacoes},
+                        clima_padrao=estado.clima, clima_por_regiao=clima_por_regiao,
+                    )
         if plano_b is None:
             plano_b = RainPlan(descricao="Nenhuma alternativa coberta teve disponibilidade, deslocamento e "
                                          "orçamento validados para o passeio.")
+        clima_roteiro = clima_do_candidato(candidato, estado.clima, clima_por_regiao) or estado.clima
         avisos = estado.avisos + avisos_de_falha(registros) + avisos_financeiros(avaliacoes)
         if sugestao.versao_proposta != estado.sugestoes[pedido.opcao - 1].versao_proposta:
             avisos.append("Os custos foram atualizados e reavaliados antes de montar o roteiro.")
@@ -307,22 +396,26 @@ class Planner:
             origem = "deterministico"
         else:
             etapas, pendencias, origem = await self._roteiro_passeio(
-                candidato, transporte, financeiro, estado, por_codigo[candidato.codigo])
+                candidato, transporte, financeiro, estado, por_codigo[candidato.codigo],
+                clima_roteiro=clima_roteiro,
+            )
             avisos += pendencias
 
-        if estado.clima is not None and estado.clima.aviso:
-            avisos.append(estado.clima.aviso)
+        if clima_roteiro is not None and clima_roteiro.aviso:
+            avisos.append(clima_roteiro.aviso)
         return Itinerary(
             session_id=pedido.session_id, opcao=pedido.opcao, passeio=sugestao, data=estado.pedido.data,
             participantes=estado.pedido.participantes, etapas=etapas, custos=financeiro,
-            plano_b_chuva=plano_b, clima=estado.clima, avisos=avisos_unicos(avisos + self.llm.avisos), llm=origem,
+            plano_b_chuva=plano_b, clima=clima_roteiro, avisos=avisos_unicos(avisos + self.llm.avisos), llm=origem,
             execution_id=execution_id, avaliacoes_financeiras=avaliacoes,
         )
 
     async def _roteiro_passeio(self, candidato: EventCandidate, transporte: TransportEstimate | None,
-                              financeiro: FinancialResponse, estado: SessionState, avaliacao: FinancialAssessment
+                              financeiro: FinancialResponse, estado: SessionState, avaliacao: FinancialAssessment,
+                              *, clima_roteiro: WeatherForecast | None = None
                               ) -> tuple[list[ItineraryStep], list[str], str]:
         pedido = estado.pedido
+        clima_efetivo = clima_roteiro or estado.clima
         agenda, avisos = agenda_passeio(candidato, transporte, pedido, datetime.now(BRASILIA))
         if agenda is None or pedido.periodos_ocupados or periodo_pedido(pedido.mensagem):
             with medir("planner_geracao", agente="planejador", tarefa="roteiro"):
@@ -333,7 +426,7 @@ class Planner:
         dados = {
             "passeio": resumo_candidato(candidato, transporte, financeiro),
             "data": pedido.data.isoformat(), "origem": pedido.origem, "participantes": pedido.participantes,
-            "clima": estado.clima.model_dump(mode="json") if estado.clima else None,
+            "clima": clima_efetivo.model_dump(mode="json") if clima_efetivo else None,
             "roteiro_referencia": [{**e.model_dump(), "tipo": tipo} for tipo, e in zip(MARCOS_ROTEIRO, referencia)],
         }
         try:
@@ -386,7 +479,9 @@ def montar_sugestao(opcao: int, c: EventCandidate, t: TransportEstimate | None,
 
 def plano_chuva(escolhido: EventCandidate, pedido: PlanRequest,
                 dados: list[tuple[EventCandidate, TransportEstimate | None, FinancialResponse | None]],
-                avaliacoes: dict[str, FinancialAssessment]) -> RainPlan | None:
+                avaliacoes: dict[str, FinancialAssessment], *,
+                clima_padrao: WeatherForecast | None = None,
+                clima_por_regiao: dict[str, WeatherForecast] | None = None) -> RainPlan | None:
     agora = datetime.now(BRASILIA)
     for candidato, transporte, financeiro in sorted(dados, key=lambda item: item[0].codigo != escolhido.codigo):
         if transporte is None or financeiro is None or financeiro.status != "aprovado":
@@ -402,8 +497,10 @@ def plano_chuva(escolhido: EventCandidate, pedido: PlanRequest,
             descricao += f" Chegada sugerida às {horario:%H:%M}."
         if not candidato.duracao_estimada_minutos or candidato.duracao_estimada_minutos < 0:
             descricao += " Duração e horário de retorno a confirmar."
+        clima_b = clima_do_candidato(candidato, clima_padrao, clima_por_regiao)
         return RainPlan(codigo=candidato.codigo, nome=candidato.nome, descricao=descricao, transporte=transporte,
-                        custos=financeiro, versao_proposta=avaliacoes[candidato.codigo].versao_proposta)
+                        custos=financeiro, versao_proposta=avaliacoes[candidato.codigo].versao_proposta,
+                        clima=clima_b)
     return None
 
 

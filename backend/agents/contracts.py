@@ -108,6 +108,20 @@ class WeatherForecast(BaseModel):
     chove: bool = False
     recomendacao_ambiente: Literal["aberto", "coberto", "indiferente"] = "indiferente"
     aviso: str | None = None
+    regiao_normalizada: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    localizacao_aproximada: bool = False
+    fonte: str = "Open-Meteo"
+    estimativa_sazonal_inmet: bool = False
+    chove_preventivo: bool = False
+    estacao_sazonal_df: str | None = None
+    regiao_origem: str | None = None
+    regiao_rota_intermediaria: str | None = None
+    chove_no_trajeto: bool = False
+    alerta_trajeto: str | None = None
+    turno_avaliado: Literal["manha", "tarde", "noite", "dia_inteiro"] = "dia_inteiro"
+    previsao_turnos: dict[str, dict] | None = None
 
 
 class EventCandidate(BaseModel):
