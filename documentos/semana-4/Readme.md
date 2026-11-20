@@ -1,4 +1,14 @@
-# Semana 4 — Primeiro sistema multiagentes (Revisão da Arquiteta)
+# Semana 4 — Primeiro sistema multiagentes
+
+**Próximos ajustes:** [melhorias para a entrega até 20/11/2026](melhorias-para-entrega.md),
+com prioridades, responsáveis propostos e critérios de aceite para a evolução dos
+agentes LLM, a demonstração e os artefatos.
+
+**Entrega organizada em 19/11/2026:** consulte o [README da entrega](Entrega/README.md),
+o [diagrama importável no Figma](Entrega/arquitetura.svg) e a
+[evidência de execução controlada](Entrega/evidencia-fluxo.json). A implementação
+dos quatro papéis está presente; 142 testes selecionados passaram. A evidência
+identifica os serviços simulados. Publicação no Figma e envio ao Teams pendentes.
 
 ← README do projeto · Decisão de arquitetura · Cronograma
 

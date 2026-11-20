@@ -355,10 +355,20 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
         trace.raw_response_text = None
         trace.grounding = {}
     requested_tables = request.catalog_tables or [request.catalog_table]
-    if (request.catalog_source != settings.catalog_source
-            or (request.catalog_source == "supabase" and
-                (len(set(requested_tables)) != len(requested_tables) or set(requested_tables) != set(settings.enabled_tables)))):
-        raise AssistantError(409, "O chat e o site estão usando catálogos diferentes. Confira a configuração dos dois.")
+    if request.catalog_source != settings.catalog_source:
+        raise AssistantError(409,
+            "O chat e o site estão usando catálogos diferentes. "
+            f"O site usa {request.catalog_source}; a API usa {settings.catalog_source}. "
+            "Alinhe catalogSource em web/dist/config.mjs com CATALOG_SOURCE em backend/.env, "
+            "reinicie a API e recarregue o site.")
+    if (request.catalog_source == "supabase" and
+            (len(set(requested_tables)) != len(requested_tables) or set(requested_tables) != set(settings.enabled_tables))):
+        raise AssistantError(409,
+            "O chat e o site estão usando catálogos diferentes. "
+            f"Tabelas do site: {', '.join(requested_tables)}. "
+            f"Tabelas da API: {', '.join(settings.enabled_tables)}. "
+            "Alinhe catalogTables em web/dist/config.mjs com SUPABASE_CATALOG_TABLES em backend/.env, "
+            "reinicie a API e recarregue o site. O git pull não atualiza o backend/.env local.")
     reject_injection(request.model_dump(mode="json"), source="request")
     dates = calendar_dates(request.message, request.context, today_local())
     intent = scheduling_intent(request, today_local())

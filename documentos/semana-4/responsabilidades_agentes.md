@@ -11,22 +11,28 @@ O sistema é composto por **4 Agentes principais**. A arquitetura segue o princ�
 | **Agente de Transporte** (Larissa) | Calcular o custo e o tempo de deslocamento (ida e volta) para cada passeio candidato, aplicando regras determinísticas (RFs 27-37). | Localização (Origem/Destino), Meio de transporte, Nº de pessoas, Data. | Custo de transporte (R$) e tempo estimado (min). |
 | **Agente Financeiro** (Alexandre) | Somar os custos (transporte + ingressos + alimentação), validar se o total respeita o orçamento do usuário e emitir alertas de estouro de teto. | Custo do Transporte, Preço do Ingresso, Custo de Alimentação, Orçamento. | Status de Viabilidade (Aprovado/Reprovado) e Custo Detalhado. |
 
-## 2. Decisão Pendente: Agente de Clima vs. API
+## 2. Clima como ferramenta auxiliar
 
-A integração das condições climáticas na recomendação dos passeios está registrada como uma **decisão em aberto, baseada em testes empíricos**.
+Na implementação atual, `backend/agents/weather.py` consulta a Open-Meteo como
+ferramenta, sem um quinto agente especializado. O Planejador consulta o clima em
+paralelo com Eventos e ranking RAG; envia `checar_clima=False` a Eventos para não
+repetir a consulta. Eventos também pode consultar a ferramenta quando chamado
+diretamente com essa opção habilitada.
 
-*   **Hipótese A (API):** O Agente de Eventos ou o Planejador consultam uma API externa (ex: OpenWeather) de forma direta como uma ferramenta auxiliar.
-*   **Hipótese B (Agente Dedicado):** Cria-se um 5º agente (Agente de Clima) com responsabilidade própria para checar o clima, avaliar riscos de chuva e sugerir substituições proativamente.
-*   **Critério de Decisão:** A equipe realizará testes de viabilidade técnica e de latência. Se a API integrada aos agentes existentes entregar a informação com qualidade e baixo tempo de resposta, o 5º agente será descartado para não inflar o escopo. Caso a API se mostre limitada, o Agente de Clima será implementado.
+O [pacote de entrega](Entrega/README.md) registra o diagrama, as limitações de
+clima e transporte e a demonstração reproduzível com suas simulações identificadas.
 
 ## 3. Fluxo de Interação e Colaboração
 
-O fluxo foi desenhado para ocorrer de forma **sequencial com dependência de dados**. A comunicação entre os agentes ocorre via troca de objetos JSON no backend (FastAPI). O Agente Planejador atua como o maestro, chamando os demais especialistas.
+O fluxo combina **etapas dependentes e chamadas paralelas**. Os agentes são módulos
+Python no mesmo processo e trocam modelos Pydantic; os endpoints FastAPI recebem
+e devolvem JSON. Eventos, ranking RAG e clima são consultados em paralelo; em
+seguida vêm Transporte e Financeiro por candidato. O Planejador coordena as etapas.
 
 1.  **Recepção:** O usuário envia uma pergunta ou preenche o perfil. O **Agente Planejador (Orquestrador)** recebe o input.
-2.  **Descoberta:** O Planejador aciona o **Agente de Eventos**. Este busca no banco vetorial (pgvector) os passeios que combinam com o perfil.
-3.  **Avaliação Climática (Em teste):** A verificação do clima ocorre durante o fluxo (seja via chamada de API pelo Agente de Eventos ou acionamento de um Agente de Clima dedicado, conforme a decisão pendente).
+2.  **Descoberta:** O Planejador aciona o **Agente de Eventos** para recuperar candidatos do catálogo e consulta o ranking RAG separadamente para ordenar os resultados por relevância.
+3.  **Avaliação Climática:** O Planejador consulta a Open-Meteo como ferramenta em paralelo com a descoberta e prioriza ambientes cobertos quando há previsão de chuva.
 4.  **Cálculo Logístico:** Com os passeios em mãos, o Planejador envia os endereços para o **Agente de Transporte**, que calcula quanto vai custar e quanto tempo vai levar para chegar em cada um.
-5.  **Validação Financeira:** O Planejador pega os custos de transporte e os preços de entrada e envia para o **Agente Financeiro**. Este verifica se a soma de tudo cabe no bolso do usuário. Se estourar o orçamento, o Financeiro devolve um erro e o Planejador pede novas opções ao Agente de Eventos.
-6.  **Montagem da Agenda (Planejamento):** Estando tudo aprovado no orçamento, o **Agente Planejador** pega a lista final e os dias livres do usuário e encaixa os passeios nos turnos corretos.
+5.  **Validação Financeira:** O Planejador monta a proposta com transporte, entrada e gastos adicionais. O **Agente Financeiro** retorna `aprovado`, `revisao_necessaria` ou `dados_insuficientes`. Havendo reprovação e menos de três aprovados, o Planejador pede alternativas a Eventos, exclui os avaliados e recalcula transporte e finanças por até duas rodadas extras, sem aumentar o teto ou reduzir o grupo.
+6.  **Detalhamento:** O usuário escolhe uma sugestão aprovada. O Planejador recalcula transporte e finanças antes de montar o roteiro do dia e valida o plano B separadamente. Se a opção perder aprovação, retorna HTTP 409. O roteiro dessa área não é salvo automaticamente na agenda mensal.
 7.  **Entrega:** O Agente Planejador formata a resposta final (com as fontes, avisos de estimativa e o itinerário) e devolve ao Frontend.
