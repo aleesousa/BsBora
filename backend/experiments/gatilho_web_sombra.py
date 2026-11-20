@@ -4,6 +4,10 @@ Uso (da raiz do repositório):
     python -m backend.experiments.gatilho_web_sombra
     python -m backend.experiments.gatilho_web_sombra --sem-ollama
     python -m backend.experiments.gatilho_web_sombra --limiar 0.4 --saida /caminho/relatorio.json
+    python -m backend.experiments.gatilho_web_sombra --logs /caminho/do/log_da_api.txt
+
+Com --logs, calcula a taxa REAL de acionamento a partir dos logs "web_trigger_shadow"
+gravados pelo chat: perguntas que iriam à web / perguntas com busca.
 
 Não acessa a internet nem o Supabase:
 - As 30 perguntas da semana 3 usam a busca GRAVADA no experimento (passeios
@@ -31,9 +35,10 @@ from ..contracts import SearchRequest, Tour
 from ..embedding_profile import document_input, query_input
 from ..embeddings import embed_texts
 from ..grounding import normalized
+from ..intent import extrair_criterios
 from ..retrieval import effective_query
 from ..search_documents import build_document
-from ..web_trigger import ConfigGatilho, avaliar
+from ..web_trigger import ConfigGatilho, avaliar, campo_vazio, taxa_de_acionamento
 
 SEMANA3 = ROOT / "documentos/semana-3"
 EXPERIMENTO = SEMANA3 / "experimento2-3b/experimento_exp_1794493372_18c66b.json"
@@ -48,10 +53,13 @@ def carregar_catalogo() -> dict[str, Tour]:
 
 # Hipóteses explícitas onde o gabarito da semana 3 não diz o que a web faria.
 ESPERADO_SEMANA3 = {
-    "AJU-10": "nao_aplicavel",  # Metrô até Paris: transporte e fora do DF, não é passeio.
+    "AJU-10": "fora_escopo",    # Metrô até Paris: transporte e destino fora do DF.
     "FIN-15": "nao_aplicavel",  # Linhas de ônibus: assunto do Agente de Transporte.
     "FIN-13": "catalogo",       # Duração: não buscável; o catálogo responde "não informado".
     "FIN-14": "catalogo",       # Adequação infantil: o projeto não infere esse dado.
+    # Locais de outros estados atribuídos a Brasília: fora do escopo do BSBora (só DF).
+    "AJU-09": "fora_escopo", "FIN-17": "fora_escopo", "FIN-18": "fora_escopo", "FIN-20": "fora_escopo",
+    "FIN-19": "web",            # Praia para surfe no Plano Piloto: não existe; nada no catálogo.
 }
 
 
@@ -147,10 +155,20 @@ async def executar(args) -> dict:
             decisao = avaliar(caso["question"], resultados, status, config)
             if origem == "nao_medida" and decisao.motivo in {"sem_resultado_rag"}:
                 decisao = decisao.model_copy(update={"motivo": "similaridade_nao_medida"})
-            caso.update(busca=origem, decisao=decisao.para_log(),
-                        local_no_catalogo=(no_catalogo(decisao.consulta.local, catalogo)
-                                           if decisao.motivo == "local_nao_recuperado" and decisao.consulta else None))
-    return {"limiar": args.limiar, "reproducao_busca": reproducao, "casos": casos}
+            consulta = decisao.consulta
+            local = consulta.local if consulta else None
+            if decisao.motivo == "local_sem_escopo_confirmado":
+                local = extrair_criterios(caso["question"]).local
+            caso.update(busca=origem,
+                        decisao={**decisao.para_log(), "consulta_externa": consulta.texto() if consulta else None},
+                        local=local,
+                        local_no_catalogo=no_catalogo(local, catalogo)
+                        if decisao.motivo == "local_nao_recuperado" else None)
+    vazios = {campo: sum(campo_vazio(t, campo) for t in catalogo.values())
+              for campo in ("duracao_estimada_minutos", "adequado_criancas")}
+    vazios["total_passeios"] = len(catalogo)
+    return {"limiar": args.limiar, "reproducao_busca": reproducao, "casos": casos,
+            "campos_vazios_catalogo": vazios}
 
 
 def imprimir(relatorio: dict):
@@ -170,22 +188,56 @@ def imprimir(relatorio: dict):
               f"({100 * len(web) / max(len(passeio), 1):.0f}%)")
         print("  por sinal decisivo:", dict(Counter(c["decisao"]["sinal_decisivo"] for c in web)))
         print("  por motivo:", dict(Counter(c["decisao"]["motivo"] for c in web)))
+        fora = sum(1 for c in sel if c["decisao"]["motivo"] == "fora_do_escopo_df")
+        print(f"  fora do escopo do DF (não vão à web): {fora}")
+        pendentes = sum(1 for c in sel if c["decisao"]["motivo"] == "local_sem_escopo_confirmado")
+        print(f"  locais que precisam ter o escopo confirmado: {pendentes}")
     acertos = {}
     print("\nDetalhe (✔ = decisão coincide com o esperado; ~ = esperado incerto):")
     print(f"{'id':7} {'esperado':13} {'web?':5} {'sinal':12} {'motivo':34} {'sim':>5} busca         consulta externa")
     for c in casos:
         d = c["decisao"]
-        decidido = "web" if d["iria_para_web"] else ("nao_aplicavel" if d["intencao"] != "passeio_fixo" else "catalogo")
+        if d["iria_para_web"]:
+            decidido = "web"
+        elif d["motivo"] == "fora_do_escopo_df":
+            decidido = "fora_escopo"
+        elif d["motivo"] == "local_sem_escopo_confirmado":
+            decidido = "escopo_incerto"
+        else:
+            decidido = "nao_aplicavel" if d["intencao"] != "passeio_fixo" else "catalogo"
         ok = "✔" if c["esperado"].rstrip("?") == decidido else ("~" if c["esperado"].endswith("?") else "✘")
         acertos[ok] = acertos.get(ok, 0) + 1
         sim = "" if d["similaridade_max"] is None else f"{d['similaridade_max']:.2f}"
         extra = ""
-        if c.get("local_no_catalogo"):
+        if d["motivo"] == "local_nao_recuperado" and c.get("local_no_catalogo"):
             extra = " [local EXISTE no catálogo: falha do RAG]"
         print(f"{c['id']:7} {c['esperado']:13} {('sim' if d['iria_para_web'] else 'não'):5} "
               f"{d['sinal_decisivo']:12} {d['motivo']:34} {sim:>5} {c['busca']:13} "
               f"{(d['consulta_externa'] or '-')}{extra} {ok}")
     print(f"\nConcordância com o esperado: {acertos}")
+    imprimir_lista_de_cadastro(relatorio)
+
+
+def imprimir_lista_de_cadastro(relatorio: dict):
+    """O que levar à equipe: locais do DF e dados que o catálogo não tem."""
+    web = [c for c in relatorio["casos"] if c["decisao"]["iria_para_web"]]
+    locais = [c for c in web if c["decisao"]["motivo"] == "local_nao_recuperado"]
+    print("\nLista de cadastro (a partir das perguntas acima; frequência real virá dos logs):")
+    print("  Locais do DF que a busca do catálogo não encontrou:")
+    for c in locais:
+        campos = ", ".join(c["decisao"]["campos_pedidos"] + c["decisao"]["campos_sem_cobertura"]) or "-"
+        nome = f"{c['local']} (pedido: {campos})"
+        situacao = "existe no catálogo, mas a busca não achou" if c.get("local_no_catalogo") else "cadastrar"
+        print(f"    - {c['id']}: {nome}  [{situacao}]")
+    pendentes = [c for c in relatorio["casos"] if c["decisao"]["motivo"] == "local_sem_escopo_confirmado"]
+    if pendentes:
+        print("  Locais a confirmar no DF:")
+        for c in pendentes:
+            print(f"    - {c['id']}: {c['local']}")
+    campos = Counter(campo for c in web for campo in c["decisao"]["campos_sem_cobertura"])
+    print("  Dados pedidos que o esquema do catálogo não tem:", dict(campos.most_common()))
+    vazios = relatorio.get("campos_vazios_catalogo", {})
+    print("  Campos em branco no catálogo (não buscáveis na web):", vazios)
 
 
 def main(argv=None):
@@ -193,7 +245,12 @@ def main(argv=None):
     parser.add_argument("--limiar", type=float, default=ConfigGatilho().limiar_similaridade)
     parser.add_argument("--sem-ollama", action="store_true", help="Não reproduz a busca das perguntas novas.")
     parser.add_argument("--saida", type=Path, help="Grava o relatório completo em JSON.")
+    parser.add_argument("--logs", type=Path, help="Calcula a taxa real a partir de um arquivo de log da API.")
     args = parser.parse_args(argv)
+    if args.logs:
+        with args.logs.open(encoding="utf-8", errors="replace") as linhas:
+            print(json.dumps(taxa_de_acionamento(linhas), ensure_ascii=False, indent=2))
+        return
     relatorio = asyncio.run(executar(args))
     imprimir(relatorio)
     if args.saida:

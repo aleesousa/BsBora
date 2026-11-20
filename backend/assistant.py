@@ -18,6 +18,7 @@ from .calendar_queries import calendar_dates, is_calendar_only
 from .planning import scheduling_intent, normalized
 from .grounding import GROUNDING_VERSION, factual_answer, requested_fields, select_places
 from .security import reject_injection
+from .web_trigger import registrar_sombra
 
 
 logger = logging.getLogger("uvicorn.error")
@@ -343,6 +344,13 @@ async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCli
             "provider": "ollama", "model": settings.ollama_model if trace.model_called else None,
             "catalog_source": request.catalog_source,
         }))
+        # ADR-003, etapa 2 (modo sombra): só registra se a busca web seria acionada.
+        # Fica depois das métricas, então não entra no total_elapsed_ms, e não altera a resposta.
+        if status_code == 200:
+            try:
+                registrar_sombra(request.message, trace.retrieval, request_id=request_id)
+            except Exception:  # noqa: BLE001 — o modo sombra jamais pode afetar a resposta.
+                pass
 
 
 async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncClient,

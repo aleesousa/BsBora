@@ -14,8 +14,10 @@ não cabe, e a pergunta é classificada como "outro" (ver classificar()).
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from functools import lru_cache
 import json
 import logging
+from pathlib import Path
 import re
 from typing import Literal
 
@@ -67,7 +69,26 @@ PASSEIO = (r"\b(passeios?|visitar|visita|visitacao|conhecer|atrac(?:ao|oes)|luga
            r"onde (?:posso|da pra|tem|ha|fazer|ir))\b")
 TRANSPORTE = (r"\b(passagem|passagens|linhas? de onibus|onibus|metro|uber|taxi|como chegar|"
               r"trajeto|rota|rotas|estacionar)\b")
-FORA_DO_DF = r"\b(paris|sao paulo|rio de janeiro|goiania|exterior|europa|nova york)\b"
+ESTADOS_FORA_DO_DF = (
+    "acre alagoas amapa amazonas bahia ceara goias maranhao minas para paraiba parana pernambuco "
+    "piaui rondonia roraima sergipe tocantins ac al ap am ba ce es go ma mt ms mg pa pb pr pe pi "
+    "rj rn rs ro rr sc sp se to"
+).split() + [
+    "espirito santo", "mato grosso", "mato grosso do sul", "minas gerais", "rio de janeiro",
+    "rio grande do norte", "rio grande do sul", "santa catarina", "sao paulo",
+]
+OUTROS_DESTINOS_FORA_DO_DF = (
+    "alto paraiso|aguas lindas|valparaiso|planaltina de goias|entorno|paris|europa|nova york|lisboa|"
+    "buenos aires|disney|orlando|exterior"
+).split("|")
+# Atrações famosas de outros estados: contam em qualquer posição da frase.
+ATRACOES_FORA_DO_DF = (
+    r"masp|museu do amanha|beto carrero|museu egipcio|rosa cruz|cristo redentor|pao de acucar|"
+    r"cataratas do iguacu|ibirapuera|inhotim|pelourinho|chapada dos veadeiros|chapada diamantina|"
+    r"lencois maranhenses|fernando de noronha|jalapao|parque da monica"
+)
+ATRACAO_FORA_DO_DF = re.compile(rf"\b(?:{ATRACOES_FORA_DO_DF})\b")
+
 
 TIPOS: dict[Tipo, str] = {
     "natureza": r"\b(natureza|trilhas?|cachoeiras?|parques?|verde|ecologic\w*|ar livre|bosque|lago|mata)\b",
@@ -100,6 +121,49 @@ for _chave in RA_COORDINATES:
         REGIOES[_apelido.strip()] = _chave
 REGIOES.update({"asa sul": "plano piloto", "asa norte": "plano piloto", "esplanada": "plano piloto",
                 "eixo monumental": "plano piloto", "lago oeste": "sobradinho", "estrutural": "scia/estrutural"})
+DESTINOS_DO_DF = {*REGIOES, "brasilia", "distrito federal", "df"}
+# Nomes do IBGE que também descrevem elementos de um passeio ou do próprio cadastro.
+# A UF desambigua o município quando a pergunta se refere ao local de fora do DF.
+NOMES_AMBIGUOS = {"datas", "mirante", "pedra", "pontao", "roteiro", "vinhedo"}
+# Sem acento, "Pará" também pode ser a preposição que segue o nome do local.
+QUALIFICADORES_UF = set(ESTADOS_FORA_DO_DF) - {"para"}
+POSICAO_DESTINO = re.compile(
+    r"\b(?:(?P<origem>moro|vivo|resido) )?(?P<preposicao>em|no|na|nos|nas|para|pra|ate|ao|perto de) "
+)
+
+
+@lru_cache(maxsize=1)
+def _destinos_externos() -> tuple[set[str], int]:
+    linhas = Path(__file__).with_name("municipios_ibge.txt").read_text(encoding="utf-8").splitlines()
+    destinos = {linha for linha in linhas if linha and not linha.startswith("#")}
+    destinos.update(ESTADOS_FORA_DO_DF)
+    destinos.update(OUTROS_DESTINOS_FORA_DO_DF)
+    return destinos, max(len(nome.split()) for nome in destinos | DESTINOS_DO_DF)
+
+
+def _destino_fora_do_df(texto: str) -> bool:
+    destinos, max_palavras = _destinos_externos()
+    for posicao in POSICAO_DESTINO.finditer(texto):
+        if posicao.group("origem"):
+            continue
+        palavras = texto[posicao.end():].split(maxsplit=max_palavras + 1)
+        for tamanho in range(min(len(palavras), max_palavras), 0, -1):
+            nome = " ".join(palavras[:tamanho])
+            if nome in DESTINOS_DO_DF or nome in NOMES_AMBIGUOS:
+                restante = " ".join(palavras[tamanho:])
+                if any(restante == estado or restante.startswith(estado + " ") for estado in QUALIFICADORES_UF):
+                    return True
+                break
+            if nome == "natal" and posicao.group("preposicao") == "no":
+                break
+            if nome in destinos:
+                return True
+    return False
+
+
+def menciona_fora_do_df(texto: str) -> bool:
+    texto = normalized(texto)
+    return bool(ATRACAO_FORA_DO_DF.search(texto)) or _destino_fora_do_df(texto)
 
 # Palavras capitalizadas que não são nomes de local.
 NAO_LOCAL = set((
@@ -177,6 +241,10 @@ class ConsultaExterna(BaseModel):
             return value
         if len(value.split()) > 12 or not _SEGURO.fullmatch(value) or injection_rule(value):
             raise ValueError("A consulta externa aceita apenas um nome de local ou região.")
+        nome = normalized(value)
+        destinos, _ = _destinos_externos()
+        if menciona_fora_do_df(value) or (nome in destinos and nome not in DESTINOS_DO_DF | NOMES_AMBIGUOS):
+            raise ValueError("O BSBora só consulta locais do Distrito Federal.")
         return value
 
     @classmethod
@@ -354,8 +422,10 @@ def classificar(mensagem: str, tours: Sequence[Tour] = (), *, llm: Classificador
     if is_calendar_only(mensagem):
         return resultado("outro", "somente_calendario")
     # Transporte é do Agente de Transporte; o fluxo de passeios não deve ir à web por isso.
-    if re.search(FORA_DO_DF, texto) or (re.search(TRANSPORTE, texto) and not criterios.campos):
-        return resultado("outro", "transporte_ou_fora_do_df")
+    if menciona_fora_do_df(mensagem):
+        return resultado("outro", "fora_do_df")
+    if re.search(TRANSPORTE, texto) and not criterios.campos:
+        return resultado("outro", "transporte")
     if forte:
         return resultado("evento", "evento_forte")
     if fraco and (temporal or not nomeado):
