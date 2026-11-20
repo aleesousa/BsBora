@@ -20,7 +20,7 @@ from ..contracts import EventCandidate, FinancialResponse
 from ..events import EventsAgent, ordenar_candidatos
 from .agents import AgentGateway, filtros_eventos, periodo_pedido
 from .config import PlannerSettings
-from .eventos_llm import AnaliseEventos, EventosLLM
+from .eventos_llm import AnaliseEventos, EventosLLM, selecao_deterministica
 from .financial_proposals import (
     preco_entrada, proposta_financeira, roteiro_inclui_gasto_novo, versao_proposta,
 )
@@ -151,19 +151,22 @@ class Planner:
                                   tentativa, revisao=None):
         ordenados = ordenar_candidatos(candidatos, ranking, clima, pedido.mensagem)
         limite = self.gateway.planner.max_candidates
+        por_codigo = {c.codigo: c for c in ordenados}
         usa_llm = self.gateway.planner.llm_mode != "fake" and bool(ordenados)
-        reject_injection([c.model_dump(mode="json") for c in (ordenados if usa_llm else ordenados[:limite])],
-                         source="catalog")
         if usa_llm:
+            reject_injection([c.model_dump(mode="json") for c in ordenados], source="catalog")
             try:
                 analise = await self.eventos_llm.selecionar(pedido, ordenados, clima, tentativa, limite, revisao)
             except LLMError as exc:
                 avisos.append(f"{exc} Eventos selecionou candidatos por regra fixa.")
             else:
                 analises.append(analise)
-                por_codigo = {c.codigo: c for c in ordenados}
                 return [por_codigo[s.codigo] for s in analise.selecao]
-        return ordenados[:limite]
+        selecionados = selecao_deterministica(ordenados, pedido, clima, limite, revisao)
+        candidatos_fallback = [por_codigo[s.codigo] for s in selecionados]
+        if not usa_llm:
+            reject_injection([c.model_dump(mode="json") for c in candidatos_fallback], source="catalog")
+        return candidatos_fallback
 
     async def _orientar_financeiro(self, pedido, avaliacoes, tentativa, buscar_alternativa, avisos):
         if self.gateway.planner.llm_mode != "fake":
