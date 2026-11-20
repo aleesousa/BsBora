@@ -20,9 +20,18 @@ def resposta_ollama(conteudo):
     return httpx.Response(200, json={"message": {"content": json.dumps(conteudo)}})
 
 
-def test_tres_agentes_colaboram_no_planejamento_http(monkeypatch):
+@pytest.mark.parametrize("distancia_museu, total_museu", [
+    pytest.param(10.0, 3300, id="com-alternativa"),
+    pytest.param(30.0, 5900, id="sem-alternativa"),
+])
+def test_tres_agentes_colaboram_no_planejamento_http(monkeypatch, distancia_museu, total_museu):
     monkeypatch.setitem(mocks.DISTANCIAS_KM, "Taguatinga", 10.0)
-    monkeypatch.setitem(mocks.DISTANCIAS_KM, "Plano Piloto", 10.0)
+    monkeypatch.setitem(mocks.DISTANCIAS_KM, "Plano Piloto", distancia_museu)
+    teto = PEDIDO["orcamento_centavos"]
+    grupo = PEDIDO["participantes"]
+    alternativa_viavel = total_museu <= teto
+    status_museu = "aprovado" if alternativa_viavel else "revisao_necessaria"
+    prioridade_museu = "priorizar_aprovada" if alternativa_viavel else "reduzir_transporte"
     chamadas = []
 
     def ollama(request):
@@ -33,31 +42,41 @@ def test_tres_agentes_colaboram_no_planejamento_http(monkeypatch):
         chamadas.append(papel)
         if papel == "Você é o Agente de Eventos":
             assert corpo["model"] == "eventos:teste"
+            assert dados["pedido"]["orcamento_centavos"] == teto
+            assert dados["pedido"]["participantes"] == grupo
             if dados["revisao_financeira"] is None:
                 assert dados["pedido"]["mensagem"] == PEDIDO["mensagem"]
                 return resposta_ollama({"selecao": [{"codigo": "mock-teatro", "campo_evidencia": "descricao"}]})
             revisao = dados["revisao_financeira"]
             assert revisao["codigo_reprovado"] == "mock-teatro"
             assert revisao["prioridade"] == "reduzir_entrada"
-            assert revisao["restricoes"]["custo_maximo_total_centavos"] == 5000
+            assert revisao["restricoes"]["custo_maximo_total_centavos"] == teto
             assert revisao["restricoes"]["reducao_minima_centavos"] == 2300
-            assert revisao["restricoes"]["participantes_a_manter"] == 2
+            assert revisao["restricoes"]["participantes_a_manter"] == grupo
             assert [c["codigo"] for c in dados["candidatos"]] == ["mock-museu"]
             return resposta_ollama({"selecao": [{"codigo": "mock-museu", "campo_evidencia": "categoria"}]})
         if papel == "Você é o Agente Financeiro":
             assert corpo["model"] == "financeiro:teste"
-            avaliacao, = dados["avaliacoes"]
-            if avaliacao["status"] == "revisao_necessaria":
-                assert avaliacao["total_centavos"] == 7300
-                assert avaliacao["reducao_minima_centavos"] == 2300
-                prioridade = "reduzir_entrada"
-            else:
-                assert avaliacao["total_centavos"] == 3300
-                assert avaliacao["reducao_minima_centavos"] == 0
-                prioridade = "priorizar_aprovada"
-            return resposta_ollama({"codigo": avaliacao["codigo"], "prioridade": prioridade})
+            assert dados["orcamento_centavos"] == teto
+            assert dados["participantes"] == grupo
+            avaliacoes = {a["codigo"]: a for a in dados["avaliacoes"]}
+            if chamadas.count(papel) == 1:
+                assert avaliacoes.keys() == {"mock-teatro"}
+                teatro = avaliacoes["mock-teatro"]
+                assert teatro["status"] == "revisao_necessaria"
+                assert teatro["total_centavos"] == 7300
+                assert teatro["reducao_minima_centavos"] == 2300
+                return resposta_ollama({"codigo": "mock-teatro", "prioridade": "reduzir_entrada"})
+
+            assert avaliacoes.keys() == ({"mock-museu"} if alternativa_viavel else {"mock-teatro", "mock-museu"})
+            museu = avaliacoes["mock-museu"]
+            assert museu["status"] == status_museu
+            assert museu["total_centavos"] == total_museu
+            assert museu["reducao_minima_centavos"] == max(0, total_museu - teto)
+            return resposta_ollama({"codigo": "mock-museu", "prioridade": prioridade_museu})
 
         assert papel == "Você é o Agente Planejador"
+        assert alternativa_viavel
         assert dados["prioridade_financeira"] == "mock-museu"
         assert [c["codigo"] for c in dados["candidatos"]] == ["mock-museu"]
         assert dados["evidencias_eventos"]["mock-museu"]["evidencia"] == "cultura"
@@ -70,13 +89,27 @@ def test_tres_agentes_colaboram_no_planejamento_http(monkeypatch):
 
     assert resposta.status_code == 200, resposta.text
     plano = resposta.json()
-    assert chamadas == ["Você é o Agente de Eventos", "Você é o Agente Financeiro"] * 2 + ["Você é o Agente Planejador"]
-    assert plano["llm"] == "ollama" and plano["modelo_planejador"]
+    chamadas_esperadas = ["Você é o Agente de Eventos", "Você é o Agente Financeiro"] * 2
+    if alternativa_viavel:
+        chamadas_esperadas.append("Você é o Agente Planejador")
+    assert chamadas == chamadas_esperadas
     assert [a["tentativa"] for a in plano["analises_eventos"]] == [0, 1]
-    assert [o["prioridade"] for o in plano["orientacoes_financeiras"]] == ["reduzir_entrada", "priorizar_aprovada"]
+    assert [o["prioridade"] for o in plano["orientacoes_financeiras"]] == ["reduzir_entrada", prioridade_museu]
     assert plano["revisoes_realizadas"] == 1
-    assert [a["resultado"]["status"] for a in plano["avaliacoes_financeiras"]] == ["revisao_necessaria", "aprovado"]
-    assert [s["codigo"] for s in plano["sugestoes"]] == ["mock-museu"]
+    avaliacoes = plano["avaliacoes_financeiras"]
+    assert [(a["codigo"], a["tentativa"], a["resultado"]["status"]) for a in avaliacoes] == [
+        ("mock-teatro", 0, "revisao_necessaria"),
+        ("mock-museu", 1, status_museu),
+    ]
+    for avaliacao in avaliacoes:
+        assert avaliacao["proposta"]["orcamento_disponivel_centavos"] == teto
+        assert avaliacao["proposta"]["participantes"] == grupo
+
+    if alternativa_viavel:
+        assert plano["llm"] == "ollama" and plano["modelo_planejador"]
+        assert [s["codigo"] for s in plano["sugestoes"]] == ["mock-museu"]
+    else:
+        assert plano["sugestoes"] == []
 
 
 def test_financeiro_llm_recebe_gastos_pendentes_identificados():
@@ -87,6 +120,10 @@ def test_financeiro_llm_recebe_gastos_pendentes_identificados():
 
         assert "Agente Financeiro" in mensagens[0]["content"]
         avaliacao, = json.loads(mensagens[1]["content"])["avaliacoes"]
+        assert avaliacao["codigo"] == "mock-museu"
+        assert avaliacao["status"] == "dados_insuficientes"
+        assert avaliacao["total_centavos"] is None
+        assert avaliacao["reducao_minima_centavos"] is None
         assert avaliacao["dados_faltantes"] == [
             {"caminho": "custos[3].valor_centavos", "descricao": "Almoço",
              "categoria": "alimentacao", "campo": "valor_centavos"},
@@ -104,6 +141,8 @@ def test_financeiro_llm_recebe_gastos_pendentes_identificados():
 
     assert resposta.status_code == 200, resposta.text
     plano = resposta.json()
+    assert plano["revisoes_realizadas"] == 0
+    assert plano["sugestoes"] == []
     orientacao, = plano["orientacoes_financeiras"]
     assert (orientacao["codigo"], orientacao["prioridade"]) == ("mock-museu", "completar_dados")
     avaliacao, = plano["avaliacoes_financeiras"]
