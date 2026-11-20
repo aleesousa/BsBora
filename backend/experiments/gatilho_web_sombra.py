@@ -35,9 +35,10 @@ from ..contracts import SearchRequest, Tour
 from ..embedding_profile import document_input, query_input
 from ..embeddings import embed_texts
 from ..grounding import normalized
+from ..intent import extrair_criterios
 from ..retrieval import effective_query
 from ..search_documents import build_document
-from ..web_trigger import ConfigGatilho, avaliar, taxa_de_acionamento
+from ..web_trigger import ConfigGatilho, avaliar, campo_vazio, taxa_de_acionamento
 
 SEMANA3 = ROOT / "documentos/semana-3"
 EXPERIMENTO = SEMANA3 / "experimento2-3b/experimento_exp_1794493372_18c66b.json"
@@ -154,11 +155,16 @@ async def executar(args) -> dict:
             decisao = avaliar(caso["question"], resultados, status, config)
             if origem == "nao_medida" and decisao.motivo in {"sem_resultado_rag"}:
                 decisao = decisao.model_copy(update={"motivo": "similaridade_nao_medida"})
-            caso.update(busca=origem, decisao=decisao.para_log(),
-                        local=decisao.consulta.local if decisao.consulta else None,
-                        local_no_catalogo=(no_catalogo(decisao.consulta.local, catalogo)
-                                           if decisao.motivo == "local_nao_recuperado" and decisao.consulta else None))
-    vazios = {campo: sum(1 for t in catalogo.values() if getattr(t, campo) in (None, 0))
+            consulta = decisao.consulta
+            local = consulta.local if consulta else None
+            if decisao.motivo == "local_sem_escopo_confirmado":
+                local = extrair_criterios(caso["question"]).local
+            caso.update(busca=origem,
+                        decisao={**decisao.para_log(), "consulta_externa": consulta.texto() if consulta else None},
+                        local=local,
+                        local_no_catalogo=no_catalogo(local, catalogo)
+                        if decisao.motivo == "local_nao_recuperado" else None)
+    vazios = {campo: sum(campo_vazio(t, campo) for t in catalogo.values())
               for campo in ("duracao_estimada_minutos", "adequado_criancas")}
     vazios["total_passeios"] = len(catalogo)
     return {"limiar": args.limiar, "reproducao_busca": reproducao, "casos": casos,
@@ -184,18 +190,26 @@ def imprimir(relatorio: dict):
         print("  por motivo:", dict(Counter(c["decisao"]["motivo"] for c in web)))
         fora = sum(1 for c in sel if c["decisao"]["motivo"] == "fora_do_escopo_df")
         print(f"  fora do escopo do DF (não vão à web): {fora}")
+        pendentes = sum(1 for c in sel if c["decisao"]["motivo"] == "local_sem_escopo_confirmado")
+        print(f"  locais que precisam ter o escopo confirmado: {pendentes}")
     acertos = {}
     print("\nDetalhe (✔ = decisão coincide com o esperado; ~ = esperado incerto):")
     print(f"{'id':7} {'esperado':13} {'web?':5} {'sinal':12} {'motivo':34} {'sim':>5} busca         consulta externa")
     for c in casos:
         d = c["decisao"]
-        decidido = ("web" if d["iria_para_web"] else "fora_escopo" if d["motivo"] == "fora_do_escopo_df" else
-                    "nao_aplicavel" if d["intencao"] != "passeio_fixo" else "catalogo")
+        if d["iria_para_web"]:
+            decidido = "web"
+        elif d["motivo"] == "fora_do_escopo_df":
+            decidido = "fora_escopo"
+        elif d["motivo"] == "local_sem_escopo_confirmado":
+            decidido = "escopo_incerto"
+        else:
+            decidido = "nao_aplicavel" if d["intencao"] != "passeio_fixo" else "catalogo"
         ok = "✔" if c["esperado"].rstrip("?") == decidido else ("~" if c["esperado"].endswith("?") else "✘")
         acertos[ok] = acertos.get(ok, 0) + 1
         sim = "" if d["similaridade_max"] is None else f"{d['similaridade_max']:.2f}"
         extra = ""
-        if c.get("local_no_catalogo"):
+        if d["motivo"] == "local_nao_recuperado" and c.get("local_no_catalogo"):
             extra = " [local EXISTE no catálogo: falha do RAG]"
         print(f"{c['id']:7} {c['esperado']:13} {('sim' if d['iria_para_web'] else 'não'):5} "
               f"{d['sinal_decisivo']:12} {d['motivo']:34} {sim:>5} {c['busca']:13} "
@@ -209,12 +223,17 @@ def imprimir_lista_de_cadastro(relatorio: dict):
     web = [c for c in relatorio["casos"] if c["decisao"]["iria_para_web"]]
     locais = [c for c in web if c["decisao"]["motivo"] == "local_nao_recuperado"]
     print("\nLista de cadastro (a partir das perguntas acima; frequência real virá dos logs):")
-    print("  Locais do DF que o catálogo não tem:")
+    print("  Locais do DF que a busca do catálogo não encontrou:")
     for c in locais:
         campos = ", ".join(c["decisao"]["campos_pedidos"] + c["decisao"]["campos_sem_cobertura"]) or "-"
         nome = f"{c['local']} (pedido: {campos})"
         situacao = "existe no catálogo, mas a busca não achou" if c.get("local_no_catalogo") else "cadastrar"
         print(f"    - {c['id']}: {nome}  [{situacao}]")
+    pendentes = [c for c in relatorio["casos"] if c["decisao"]["motivo"] == "local_sem_escopo_confirmado"]
+    if pendentes:
+        print("  Locais a confirmar no DF:")
+        for c in pendentes:
+            print(f"    - {c['id']}: {c['local']}")
     campos = Counter(campo for c in web for campo in c["decisao"]["campos_sem_cobertura"])
     print("  Dados pedidos que o esquema do catálogo não tem:", dict(campos.most_common()))
     vazios = relatorio.get("campos_vazios_catalogo", {})

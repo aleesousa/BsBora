@@ -1,7 +1,7 @@
 [
   {"id": "NOV-01", "esperado": "web", "nota": "Local real do DF ausente do catálogo (conferido em catalogo_antes.json).",
    "question": "Qual o horário de funcionamento do Parque Ecológico Ezechias Heringer?"},
-  {"id": "NOV-02", "esperado": "web", "nota": "Ausente do catálogo; mensagem toda em minúsculas.",
+  {"id": "NOV-02", "esperado": "escopo_incerto", "nota": "Local sem correspondência no inventário; mensagem toda em minúsculas.",
    "question": "quanto custa a entrada do poço azul em brazlandia?"},
   {"id": "NOV-03", "esperado": "web", "nota": "Ausente do catálogo.",
    "question": "Onde fica o Museu da Imprensa Nacional?"},

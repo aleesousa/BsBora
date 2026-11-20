@@ -130,6 +130,7 @@ def test_destinos_fora_do_df(mensagem):
     "Vou de SP para Brasília, o que visitar?",        # origem fora do DF, destino no DF
     "Tem área exterior no Catetinho?",
     "Gramado para piquenique no Parque da Cidade",
+    "Passeios no Natal em Brasília",
     "Quanto custa a Chapada Imperial?",               # Chapada Imperial fica em Brazlândia (DF)
     "Paranoá tem cachoeira?",
 ])
@@ -152,6 +153,7 @@ def test_regra_de_escopo_nao_bloqueia_nada_do_catalogo():
 
 def test_consulta_externa_recusa_local_fora_do_df():
     assert ConsultaExterna.de_criterios(CriteriosPasseio(local="Masp", campos=["horarios"])) is None
+    assert ConsultaExterna.de_criterios(CriteriosPasseio(local="Niterói", campos=["horarios"])) is None
     with pytest.raises(ValidationError):
         ConsultaExterna(local="Museu do Amanhã")
 

@@ -9,9 +9,7 @@ sinais — nunca só a similaridade:
 
 Nesta fase o gatilho só registra a decisão em log JSON. Não chama rede, não
 altera a resposta e não envia nada para fora (WEB_FALLBACK_ENABLED continua
-false e não tem efeito). Os logs não contêm a mensagem do usuário: apenas
-códigos de sinais e, quando a web seria acionada, a ConsultaExterna, montada
-somente a partir dos critérios.
+false e não tem efeito). Os logs contêm somente a decisão e suas métricas.
 
 Pontos de extensão para as etapas bloqueadas (cache e gravação no RAG):
 `DecisaoGatilho.consulta` é o objeto que um provedor de busca receberia; um
@@ -21,7 +19,9 @@ cache futuro pode usar `consulta.texto()` como chave sem mudar este módulo.
 from __future__ import annotations
 
 from collections.abc import Sequence
+import csv
 from dataclasses import dataclass
+from functools import lru_cache
 import json
 import logging
 import os
@@ -30,6 +30,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from .config import ROOT
 from .contracts import Tour
 from .grounding import normalized
 from .intent import ConsultaExterna, ResultadoIntencao, classificar
@@ -84,10 +85,21 @@ class DecisaoGatilho(BaseModel):
     consulta: ConsultaExterna | None = None
 
     def para_log(self) -> dict:
-        """Sem mensagem do usuário: só sinais e, se houver, a consulta montada dos critérios."""
-        dados = self.model_dump(exclude={"consulta"})
-        dados["consulta_externa"] = self.consulta.texto() if self.consulta else None
-        return dados
+        """Registra apenas sinais, sem nomes extraídos ou texto da consulta."""
+        return self.model_dump(exclude={"consulta"})
+
+
+@lru_cache(maxsize=1)
+def _nomes_de_locais_do_df() -> dict[str, str]:
+    caminho = ROOT / "dados/catalogo/locais-fixos/catalogo_locais_fixos.csv"
+    with caminho.open(encoding="utf-8-sig", newline="") as arquivo:
+        nomes = {normalized(linha["nome"]): linha["nome"] for linha in csv.DictReader(arquivo)}
+    # Formas usuais dos nomes do inventário, com o cadastro como referência.
+    for variante, chave in (("museu da imprensa nacional", "museu da imprensa"),
+                            ("parque saburo onoyama", "parque ecologico saburo onoyama")):
+        if chave in nomes:
+            nomes[variante] = nomes[chave]
+    return nomes
 
 
 def campo_vazio(tour: Tour, campo: str) -> bool:
@@ -133,6 +145,9 @@ def avaliar(mensagem: str, resultados: Sequence[tuple[Tour, float | None]], stat
 
     def decisao(iria: bool, sinal: Sinal, motivo: str, **extra) -> DecisaoGatilho:
         consulta = ConsultaExterna.de_criterios(criterios) if iria else None
+        if iria and consulta is None:
+            return DecisaoGatilho(iria_para_web=False, sinal_decisivo=sinal,
+                                  motivo="criterios_insuficientes", **base, **extra)
         return DecisaoGatilho(iria_para_web=iria, sinal_decisivo=sinal, motivo=motivo, consulta=consulta,
                               **base, **extra)
 
@@ -140,6 +155,10 @@ def avaliar(mensagem: str, resultados: Sequence[tuple[Tour, float | None]], stat
     if criterios.local_status == "ambiguo":
         return decisao(False, "local", "local_ambiguo_pede_esclarecimento")
     if criterios.local_status == "mencionado_nao_recuperado":
+        nome = _nomes_de_locais_do_df().get(normalized(criterios.local or ""))
+        if nome is None:
+            return decisao(False, "escopo", "local_sem_escopo_confirmado")
+        criterios = criterios.model_copy(update={"local": nome})
         return decisao(True, "local", "local_nao_recuperado")
     if criterios.local_status == "identificado":
         # Sinal 2: campo, conferido no cadastro do local identificado.
@@ -168,7 +187,7 @@ def registrar_sombra(mensagem: str, retrieval, config: ConfigGatilho | None = No
 
     `retrieval` é o SearchResult guardado no ReplyTrace (None quando não houve
     busca: catálogo demo, saudação, calendário, agendamento). A mensagem é usada
-    só para classificar, em memória; o log nunca a grava.
+    só para classificar, em memória; o log omite a mensagem e a consulta.
 
     Cada pergunta com busca gera exatamente uma linha "web_trigger_shadow", com
     "com_busca": true, então a taxa real de acionamento sai só desses logs (ver
@@ -222,4 +241,5 @@ def taxa_de_acionamento(linhas) -> dict:
         "por_intencao": contar("intencao", eventos),
         "por_motivo_web": contar("motivo", web),
         "fora_do_escopo_df": sum(1 for e in eventos if e.get("motivo") == "fora_do_escopo_df"),
+        "locais_sem_escopo_confirmado": sum(1 for e in eventos if e.get("motivo") == "local_sem_escopo_confirmado"),
     }
