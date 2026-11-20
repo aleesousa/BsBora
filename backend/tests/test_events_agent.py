@@ -831,3 +831,47 @@ def test_selecao_deterministica_respeita_reduzir_entrada_e_transporte():
     assert sel_transp[0].evidencia == "Taguatinga"
 
 
+def test_selecao_deterministica_prioriza_coberto_com_chuva():
+    from backend.agents.contracts import WeatherForecast
+    from backend.agents.planner.eventos_llm import selecao_deterministica
+    from backend.agents.planner.schemas import PlanRequest
+
+    c_aberto = EventCandidate(
+        codigo="PARQUE-ABERTO", nome="Parque da Cidade", descricao="Parque amplo ao ar livre",
+        categoria="natureza", regiao_administrativa="Plano Piloto", ambiente="aberto",
+        fonte_url="https://parque.df.gov.br", verificado_em=date(2026, 11, 1),
+    )
+    c_coberto = EventCandidate(
+        codigo="CCBB-COBERTO", nome="CCBB Brasília", descricao="Centro cultural com galerias cobertas",
+        categoria="cultura", regiao_administrativa="Plano Piloto", ambiente="coberto",
+        fonte_url="https://ccbb.com.br", verificado_em=date(2026, 11, 1),
+    )
+
+    pedido = PlanRequest(mensagem="passeio", origem="Plano Piloto", data=DAY, orcamento_centavos=5000)
+    clima_chuva = WeatherForecast(
+        regiao="Plano Piloto", data=DAY, status="disponivel",
+        chove=True, probabilidade_chuva=85, precipitacao_mm=12.5,
+        recomendacao_ambiente="coberto",
+    )
+
+    # 1. Com chuva prevista, o coberto deve vir primeiro e ter evidência de ambiente
+    sel_chuva = selecao_deterministica(
+        [c_aberto, c_coberto], pedido, clima=clima_chuva, limite=2,
+    )
+    assert sel_chuva[0].codigo == "CCBB-COBERTO"
+    assert sel_chuva[0].campo_evidencia == "ambiente"
+    assert sel_chuva[0].evidencia == "coberto"
+
+    # 2. Sem chuva (clima bom), mantém ordem estável
+    clima_limpo = WeatherForecast(
+        regiao="Plano Piloto", data=DAY, status="disponivel",
+        chove=False, probabilidade_chuva=10, precipitacao_mm=0.0,
+        recomendacao_ambiente="aberto",
+    )
+    sel_limpo = selecao_deterministica(
+        [c_aberto, c_coberto], pedido, clima=clima_limpo, limite=2,
+    )
+    assert sel_limpo[0].codigo == "PARQUE-ABERTO"
+
+
+

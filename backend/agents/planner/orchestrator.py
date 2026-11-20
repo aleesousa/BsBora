@@ -15,7 +15,7 @@ from ...errors import AssistantError
 from ...security import injection_rule, reject_injection
 from ..contracts import EventCandidate, FinancialResponse
 from .agents import AgentGateway
-from .eventos_llm import AnaliseEventos, EventosLLM
+from .eventos_llm import AnaliseEventos, EventosLLM, selecao_deterministica
 from .financial_proposals import (
     preco_entrada, proposta_financeira, roteiro_inclui_gasto_novo, versao_proposta,
 )
@@ -143,7 +143,9 @@ class Planner:
                 analises.append(analise)
                 por_codigo = {c.codigo: c for c in ordenados}
                 return [por_codigo[s.codigo] for s in analise.selecao]
-        return ordenados[:limite]
+        por_codigo = {c.codigo: c for c in ordenados}
+        selecionados = selecao_deterministica(ordenados, pedido, clima, limite, revisao)
+        return [por_codigo[s.codigo] for s in selecionados]
 
     async def _orientar_financeiro(self, pedido, avaliacoes, tentativa, buscar_alternativa, avisos):
         if self.gateway.planner.llm_mode != "fake":
