@@ -26,6 +26,8 @@ test('envia contexto do mês, dias futuros e ocupação sem nome, favoritos ou c
   assert.deepEqual(body.context.free_dates, ['2026-11-14']);
   assert.deepEqual(body.context.occupied_slots, [{ date: '2026-11-14', period: 'manha' }]);
   assert.equal(body.context.available_centavos, 32000);
+  assert.equal(body.agent_planning, true);
+  assert.equal(body.transport, 'onibus');
   assert.equal(body.catalog_table, 'passeios');
   assert.ok(!JSON.stringify(body).includes('Nome privado'));
   assert.ok(!JSON.stringify(body).includes('FAVORITO'));

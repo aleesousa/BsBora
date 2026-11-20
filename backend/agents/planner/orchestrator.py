@@ -8,24 +8,31 @@ Fase 2 (detalhar): recupera a opção escolhida da sessão e monta o roteiro do 
 com horários, custos, transporte e um plano B coberto para chuva.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime
 import uuid
 
+import httpx
+
+from ...config import Settings
 from ...errors import AssistantError
 from ...security import injection_rule, reject_injection
 from ..contracts import EventCandidate, FinancialResponse
-from .agents import AgentGateway
+from ..events import EventsAgent, ordenar_candidatos
+from .agents import AgentGateway, filtros_eventos, periodo_pedido
+from .config import PlannerSettings
 from .eventos_llm import AnaliseEventos, EventosLLM
 from .financial_proposals import (
     preco_entrada, proposta_financeira, roteiro_inclui_gasto_novo, versao_proposta,
 )
 from .financeiro_llm import FinanceiroLLM, OrientacaoFinanceira
 from .llm import LLMError, PlannerLLM, RoteiroLLM, SugestoesLLM
+from .observability import medir
+from .roteiros import BRASILIA, horario_plano_chuva, inicio_sessao, roteiro_deterministico, roteiro_sessao
 from .schemas import (
     AgentStatus, DetailRequest, FinancialAssessment, Itinerary, ItineraryStep, PlanRequest, PlanResponse,
     RainPlan, SessionState, Suggestion, TransportEstimate,
 )
-from .sessions import SessionStore
+from .sessions import SessionStore, store
 
 NOMES = {"rag": "RAG", "eventos": "Eventos", "clima": "Clima", "transporte": "Transporte", "financeiro": "Financeiro"}
 
@@ -38,22 +45,34 @@ class Planner:
         self.eventos_llm = EventosLLM(llm.ollama, gateway.planner.events_model)
         self.financeiro_llm = FinanceiroLLM(llm.ollama, gateway.planner.financial_model)
 
+    @classmethod
+    def from_settings(cls, client: httpx.AsyncClient | None, settings: Settings | None,
+                      planner_settings: PlannerSettings | None = None, *, sessions: SessionStore = store) -> "Planner":
+        planner_settings = planner_settings or PlannerSettings.from_env(
+            default_agents_mode="real" if settings is not None else "mock")
+        return cls(AgentGateway(planner_settings, client, settings),
+                   PlannerLLM(planner_settings, client, settings), sessions)
+
     # ================================================================ Fase 1
 
     async def planejar(self, pedido: PlanRequest) -> PlanResponse:
         reject_injection(pedido.model_dump(mode="json"), source="request")
+        if pedido.catalog_source is not None:
+            self.gateway.settings.check_catalog(pedido.catalog_source, pedido.catalog_tables or [pedido.catalog_table])
         session_id = pedido.session_id or self.sessions.new_id()
         execution_id = uuid.uuid4().hex
         self.llm.avisos.clear()
         registros: list[AgentStatus] = []
         avisos: list[str] = []
+        if pedido.catalog_source == "demo":
+            avisos.append("Este planejamento usa o catálogo fictício de demonstração.")
         analises_eventos: list[AnaliseEventos] = []
         orientacoes_financeiras: list[OrientacaoFinanceira] = []
 
         (ranking, clima), r = await self.gateway.em_paralelo([self.gateway.rag(pedido), self.gateway.clima(pedido)])
         registros += r
         (eventos,), r = await self.gateway.em_paralelo([
-            self.gateway.eventos(pedido, execution_id=execution_id, ranking=ranking)])
+            self.gateway.eventos(pedido, execution_id=execution_id, ranking=ranking, clima=clima)])
         registros += r
         if eventos is not None:
             avisos += eventos.mensagens_aviso
@@ -97,7 +116,8 @@ class Planner:
             avisos.append(f"Revisão financeira {revisoes}: manter {pedido.participantes} participantes e teto de "
                           f"{pedido.orcamento_centavos} centavos; buscar outra opção após a reprovação.")
             (alternativas,), r = await self.gateway.em_paralelo([self.gateway.eventos(
-                pedido, execution_id=execution_id, exclude_codigos=list(dados), restricoes=restricoes, ranking=ranking)])
+                pedido, execution_id=execution_id, exclude_codigos=list(dados), restricoes=restricoes,
+                ranking=ranking, clima=clima)])
             registros += r
             if alternativas is None:
                 break
@@ -129,7 +149,7 @@ class Planner:
 
     async def _selecionar_eventos(self, pedido, candidatos, ranking, clima, analises, avisos, *,
                                   tentativa, revisao=None):
-        ordenados = ordenar(candidatos, ranking, clima)
+        ordenados = ordenar_candidatos(candidatos, ranking, clima, pedido.mensagem)
         limite = self.gateway.planner.max_candidates
         usa_llm = self.gateway.planner.llm_mode != "fake" and bool(ordenados)
         reject_injection([c.model_dump(mode="json") for c in (ordenados if usa_llm else ordenados[:limite])],
@@ -233,10 +253,11 @@ class Planner:
         if sugestao.status_financeiro != "aprovado" or anterior is None or anterior.status != "aprovado":
             raise AssistantError(409, "A opção não tem aprovação financeira. Complete os dados ou peça novas sugestões.")
         candidato = next(c for c in estado.candidatos if c.codigo == sugestao.codigo)
-        # O transporte pode ter mudado entre as fases. A alternativa também tem custos próprios.
-        reavaliar = [candidato] + [c for c in estado.candidatos
-                                  if c.codigo != candidato.codigo and (c.ambiente == "coberto" or c.tipo == "cinema")]
+        inicio = inicio_sessao(candidato, estado.pedido, datetime.now(BRASILIA))
         execution_id = uuid.uuid4().hex
+        filtros_chuva = filtros_eventos(estado.pedido, ambiente="coberto", execution_id=execution_id)
+        cobertos = EventsAgent.filtrar_candidatos(estado.candidatos, filtros_chuva, [])
+        reavaliar = [candidato, *(c for c in cobertos if c.codigo != candidato.codigo)]
         dados_atuais, registros, avaliacoes = await self._avaliar(estado.pedido, reavaliar, execution_id, 0)
         por_codigo = {a.codigo: a for a in avaliacoes}
         _, transporte, financeiro = dados_atuais[candidato.codigo]
@@ -246,30 +267,61 @@ class Planner:
                                  "Peça novas sugestões para consultar os custos atualizados.")
         sugestao = montar_sugestao(pedido.opcao, candidato, transporte, financeiro, sugestao.motivo,
                                    por_codigo[candidato.codigo].versao_proposta)
-        plano_b = plano_chuva(candidato, dados_atuais, por_codigo)
+        plano_b = plano_chuva(candidato, estado.pedido, [dados_atuais[c.codigo] for c in cobertos], por_codigo)
+        if plano_b is None and estado.pedido.data >= datetime.now(BRASILIA).date():
+            # A busca inicial pode ter excluído locais cobertos por ambiente ou por relevância.
+            (eventos,), r = await self.gateway.em_paralelo([self.gateway.eventos(
+                estado.pedido, execution_id=execution_id, ambiente="coberto", exclude_codigos=list(dados_atuais))])
+            registros += r
+            if eventos is not None:
+                filtros_chuva.exclude_codigos = list(dados_atuais)
+                novos = EventsAgent.filtrar_candidatos(eventos.candidatos, filtros_chuva, [])
+                unicos = {c.codigo: c for c in novos if not injection_rule(c.model_dump(mode="json"))}
+                if unicos:
+                    dados, r, novas_avaliacoes = await self._avaliar(
+                        estado.pedido, list(unicos.values())[:self.gateway.planner.max_candidates], execution_id, 0)
+                    registros += r
+                    avaliacoes += novas_avaliacoes
+                    plano_b = plano_chuva(candidato, estado.pedido, list(dados.values()),
+                                         {a.codigo: a for a in novas_avaliacoes})
+        if plano_b is None:
+            plano_b = RainPlan(descricao="Nenhuma alternativa coberta teve disponibilidade, deslocamento e "
+                                         "orçamento validados para o passeio.")
         avisos = estado.avisos + avisos_de_falha(registros) + avisos_financeiros(avaliacoes)
         if sugestao.versao_proposta != estado.sugestoes[pedido.opcao - 1].versao_proposta:
             avisos.append("Os custos foram atualizados e reavaliados antes de montar o roteiro.")
 
-        dados = {
-            "passeio": resumo_candidato(candidato, transporte, financeiro),
-            "data": estado.pedido.data.isoformat(), "origem": estado.pedido.origem,
-            "participantes": estado.pedido.participantes,
-            "clima": estado.clima.model_dump(mode="json") if estado.clima else None,
-            "alternativa_coberta": plano_b.model_dump(mode="json"),
-        }
         self.llm.avisos.clear()
-        try:
-            roteiro, origem = await self.llm.gerar("roteiro", dados, RoteiroLLM)
-            if injection_rule(roteiro.model_dump(mode="json")):
-                raise LLMError("Resposta da LLM bloqueada pela verificação de segurança.")
-            if roteiro_inclui_gasto_novo(roteiro.etapas, por_codigo[candidato.codigo].proposta):
-                raise LLMError("O roteiro propôs alimentação ou extras fora da avaliação financeira.")
-            etapas = sorted((ItineraryStep(**e.model_dump()) for e in roteiro.etapas), key=lambda e: e.horario)
-            # A descrição do plano B é vinculada ao código e aos custos validados, nunca substituída pela LLM.
-        except LLMError as exc:
-            avisos.append(f"{exc} O roteiro foi montado por regra fixa.")
-            etapas, origem = roteiro_deterministico(candidato, transporte), "deterministico"
+        if inicio is not None:
+            with medir("planner_geracao", agente="planejador", tarefa="roteiro_sessao"):
+                agora = datetime.now(BRASILIA)
+                inicio_sessao(candidato, estado.pedido, agora)
+                etapas, pendencias = roteiro_sessao(candidato, inicio, transporte, agora)
+            avisos += pendencias
+            origem = "deterministico"
+        elif estado.pedido.periodos_ocupados or periodo_pedido(estado.pedido.mensagem):
+            with medir("planner_geracao", agente="planejador", tarefa="roteiro"):
+                etapas = roteiro_deterministico(candidato, transporte, estado.pedido)
+            origem = "deterministico"
+        else:
+            dados = {
+                "passeio": resumo_candidato(candidato, transporte, financeiro),
+                "data": estado.pedido.data.isoformat(), "origem": estado.pedido.origem,
+                "participantes": estado.pedido.participantes,
+                "clima": estado.clima.model_dump(mode="json") if estado.clima else None,
+            }
+            try:
+                roteiro, origem = await self.llm.gerar("roteiro", dados, RoteiroLLM)
+                if injection_rule(roteiro.model_dump(mode="json")):
+                    raise LLMError("Resposta da LLM bloqueada pela verificação de segurança.")
+                if roteiro_inclui_gasto_novo(roteiro.etapas, por_codigo[candidato.codigo].proposta):
+                    raise LLMError("O roteiro propôs alimentação ou extras fora da avaliação financeira.")
+                etapas = [ItineraryStep(**e.model_dump()) for e in roteiro.etapas]
+                if any(a.horario >= b.horario for a, b in zip(etapas, etapas[1:])):
+                    raise LLMError("Os horários das etapas estão fora de ordem.")
+            except LLMError as exc:
+                avisos.append(f"{exc} O roteiro foi montado por regra fixa.")
+                etapas, origem = roteiro_deterministico(candidato, transporte, estado.pedido), "deterministico"
 
         if estado.clima is not None and estado.clima.aviso:
             avisos.append(estado.clima.aviso)
@@ -283,21 +335,13 @@ class Planner:
 
 # ==================================================================== Regras determinísticas
 
-def ordenar(candidatos: list[EventCandidate], ranking: list[str] | None, clima) -> list[EventCandidate]:
-    """Ordena pela relevância do RAG e, se houver chuva prevista, põe os cobertos antes."""
-    posicao = {codigo: i for i, codigo in enumerate(ranking or [])}
-    chove = bool(clima and clima.chove)
-    return sorted(candidatos, key=lambda c: (
-        0 if not chove or c.ambiente == "coberto" or c.tipo == "cinema" else 1,
-        posicao.get(c.codigo, len(posicao)),
-    ))
-
-
 def resumo_candidato(c: EventCandidate, t: TransportEstimate | None, f: FinancialResponse | None) -> dict:
     """Só o necessário para a LLM, com a descrição encurtada."""
     return {
         "codigo": c.codigo, "nome": c.nome, "categoria": c.categoria, "regiao": c.regiao_administrativa,
         "ambiente": c.ambiente, "descricao": c.descricao[:300], "horarios": c.horarios,
+        "sessao_data": c.sessao_data.isoformat() if c.sessao_data else None,
+        "sessao_horario": c.sessao_horario.isoformat() if c.sessao_horario else None,
         "duracao_estimada_minutos": c.duracao_estimada_minutos,
         "transporte": t.model_dump(mode="json") if t else None,
         "status_financeiro": f.status if f else "nao_avaliado",
@@ -313,20 +357,32 @@ def montar_sugestao(opcao: int, c: EventCandidate, t: TransportEstimate | None,
         ambiente=c.ambiente, preco_entrada_centavos=preco_entrada(c).valor_centavos, transporte=t,
         custo_total_centavos=f.total_centavos if f else None,
         status_financeiro=f.status if f else "nao_avaliado", fonte_url=c.fonte_url,
+        sessao_data=c.sessao_data, sessao_horario=c.sessao_horario,
         versao_proposta=versao, custos=f,
     )
 
 
-def plano_chuva(escolhido: EventCandidate, dados: dict, avaliacoes: dict[str, FinancialAssessment]) -> RainPlan:
-    for c, transporte, financeiro in sorted(dados.values(), key=lambda item: item[0].codigo != escolhido.codigo):
-        if (c.ambiente == "coberto" or c.tipo == "cinema") and financeiro and financeiro.status == "aprovado":
-            descricao = ("O passeio escolhido já é coberto; a chuva não deve atrapalhar a visita."
-                         if c.codigo == escolhido.codigo else
-                         f"Alternativa coberta: {c.nome} ({c.regiao_administrativa}), com avaliação financeira própria. "
-                         "Confirme os horários da alternativa antes de substituir o passeio.")
-            return RainPlan(codigo=c.codigo, nome=c.nome, descricao=descricao, transporte=transporte,
-                            custos=financeiro, versao_proposta=avaliacoes[c.codigo].versao_proposta)
-    return RainPlan(descricao="Nenhuma alternativa coberta com aprovação financeira; considere adiar o passeio.")
+def plano_chuva(escolhido: EventCandidate, pedido: PlanRequest,
+                dados: list[tuple[EventCandidate, TransportEstimate | None, FinancialResponse | None]],
+                avaliacoes: dict[str, FinancialAssessment]) -> RainPlan | None:
+    agora = datetime.now(BRASILIA)
+    for candidato, transporte, financeiro in sorted(dados, key=lambda item: item[0].codigo != escolhido.codigo):
+        if transporte is None or financeiro is None or financeiro.status != "aprovado":
+            continue
+        horario = horario_plano_chuva(candidato, pedido, transporte, agora)
+        if horario is None:
+            continue
+        prefixo = "O passeio escolhido já é coberto" if candidato.codigo == escolhido.codigo else "Alternativa coberta"
+        descricao = f"{prefixo}: {candidato.nome} ({candidato.regiao_administrativa})."
+        if candidato.sessao_horario is not None:
+            descricao += f" Sessão às {horario:%H:%M}."
+        elif candidato.codigo != escolhido.codigo:
+            descricao += f" Chegada sugerida às {horario:%H:%M}."
+        if not candidato.duracao_estimada_minutos or candidato.duracao_estimada_minutos < 0:
+            descricao += " Duração e horário de retorno a confirmar."
+        return RainPlan(codigo=candidato.codigo, nome=candidato.nome, descricao=descricao, transporte=transporte,
+                        custos=financeiro, versao_proposta=avaliacoes[candidato.codigo].versao_proposta)
+    return None
 
 
 def avisos_financeiros(avaliacoes: list[FinancialAssessment]) -> list[str]:
@@ -345,22 +401,6 @@ def avisos_financeiros(avaliacoes: list[FinancialAssessment]) -> list[str]:
         if f and any("volta, estimada igual à ida" in c.descricao for c in f.custos_discriminados):
             avisos.append(f"{avaliacao.codigo}: o custo da volta foi estimado igual ao da ida.")
     return avisos
-
-
-def roteiro_deterministico(c: EventCandidate, t: TransportEstimate | None) -> list[ItineraryStep]:
-    """Roteiro simples usado quando a LLM não responde ou responde fora do formato."""
-    saida = datetime(2000, 1, 1, 9, 0)
-    deslocamento = timedelta(minutes=t.tempo_estimado_min if t and t.tempo_estimado_min else 30)
-    duracao = timedelta(minutes=c.duracao_estimada_minutos or 120)
-    chegada = saida + deslocamento
-    fim = chegada + duracao
-    meio = f" de {t.meio}" if t else ""
-    return [
-        ItineraryStep(horario=saida.strftime("%H:%M"), atividade=f"Saída{meio}",
-                      observacao=f"Cerca de {int(deslocamento.total_seconds() // 60)} min de deslocamento."),
-        ItineraryStep(horario=chegada.strftime("%H:%M"), atividade=f"Chegada em {c.nome}", observacao=c.horarios),
-        ItineraryStep(horario=fim.strftime("%H:%M"), atividade="Retorno para casa", observacao=None),
-    ]
 
 
 def avisos_de_falha(registros: list[AgentStatus]) -> list[str]:

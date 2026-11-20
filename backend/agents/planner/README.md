@@ -18,9 +18,11 @@ e `asyncio.to_thread` para os agentes síncronos.
 
 ### Fase 1: `POST /api/agents/planner/planejar`
 
-1. O Planejador consulta RAG e clima em paralelo. O catálogo aplica filtros e usa
-   o ranking antes de limitar os candidatos. A LLM de **Eventos** seleciona e ordena
-   os códigos que seguem para análise, com evidências vinculadas ao catálogo.
+1. O Planejador consulta RAG e clima em paralelo. Eventos busca nas fontes
+   configuradas e aplica as restrições do pedido antes do limite de candidatos.
+   Com previsão de chuva, prioriza locais cobertos entre as opções compatíveis.
+   A LLM de **Eventos** seleciona os códigos que seguem para análise, com
+   evidências vinculadas ao catálogo.
 2. **Transporte** estima custos por candidato. O cálculo financeiro soma os custos
    em centavos e determina `aprovado`, `revisao_necessaria` ou `dados_insuficientes`.
 3. A LLM do **Financeiro** recomenda uma prioridade compatível com a avaliação.
@@ -40,8 +42,11 @@ As opções, avaliações por versão, candidatos e avisos ficam em memória por
 
 ### Fase 2: `POST /api/agents/planner/detalhar`
 
-Recupera a opção escolhida da sessão, recalcula transporte e custos e monta o roteiro
-somente se continuar aprovada (caso contrário, HTTP 409). O plano B para chuva é
+Recupera a opção escolhida da sessão e recalcula transporte e custos. Para uma
+atividade com hora fixa, monta a cronologia com a data e o início cadastrados,
+valida o período na agenda e confere se ainda dá tempo de chegar. O detalhamento
+retorna HTTP 409 se a opção perdeu a aprovação ou se a sessão é inviável. Tempos
+de deslocamento ou duração ausentes aparecem como pendências. O plano B para chuva é
 uma alternativa coberta com transporte e avaliação financeira próprios. Se a LLM falhar, o
 roteiro é montado por regra fixa com o tempo de deslocamento e a duração do passeio.
 
@@ -119,7 +124,7 @@ Coloque as linhas desejadas em `backend/.env`. O modelo está em [.env.example](
 
 | Variável | Padrão | Descrição |
 | --- | --- | --- |
-| `PLANNER_AGENTS_MODE` | `mock` | `mock`: todos usam mock. `real`: usa os agentes de `backend/agents/` |
+| `PLANNER_AGENTS_MODE` | `real` na API principal, `mock` no servidor isolado | `mock`: todos usam dados de teste. `real`: usa os agentes de `backend/agents/` |
 | `PLANNER_MOCK_AGENTS` | vazio | Com `real`, agentes que continuam em mock: `rag`, `eventos`, `clima`, `transporte`, `financeiro` |
 | `PLANNER_AGENT_TIMEOUT_SECONDS` | `10` | Tempo máximo de cada chamada a um agente |
 | `PLANNER_LLM_MODE` | `auto` | `ollama` ativa os três papéis. `fake` usa regras nos especialistas e JSON fixo no Planejador. `auto` tenta o Ollama e usa fallback em caso de falha. |
@@ -136,8 +141,36 @@ As rotas já estão registradas em `backend/main.py`. Com a API principal rodand
 `http://127.0.0.1:8000/api/agents/planner/planejar` e `/detalhar`, reaproveitando
 as configurações e o `httpx.AsyncClient` da API.
 
-Para usar os agentes reais na API principal, `backend/.env` precisa de
-`PLANNER_AGENTS_MODE=real`. **O padrão é `mock`.**
+Na API principal, o Planejador usa por padrão as fontes definidas em
+`CATALOG_SOURCE` e `SUPABASE_CATALOG_TABLES`. O Web envia a mesma seleção usada
+pelo chat, e a API retorna HTTP 409 quando o modo ou a lista de tabelas diverge.
+Defina `PLANNER_AGENTS_MODE=mock` para executar uma demonstração com agentes simulados.
+
+## Observabilidade do Planejador
+
+O terminal da API registra os tempos em milissegundos como eventos JSON do logger `uvicorn.error`, em nível `INFO`.
+Filtre pelo campo `event` para consultar as medições.
+
+| Evento | O que mede |
+| --- | --- |
+| `planner_agente` | Cada chamada ao RAG, Eventos, Clima, Transporte ou Financeiro. `duracao_ms` mede a execução e `fila_ms` mede a espera pelo semáforo do Transporte. `fonte` distingue `real` de `mock` e `situacao` distingue `ok`, `falhou` e `timeout`. |
+| `planner_ollama` | Cada consulta de Eventos, Financeiro ou Planejador ao Ollama, identificada por `agente`, `tarefa` e `modelo`. Inclui a chamada HTTP e a validação do JSON no contrato de saída. As verificações de negócio do agente podem acionar um fallback depois da consulta. |
+| `planner_geracao` | Geração das sugestões ou do roteiro pelo Planejador. Inclui a consulta ao modelo ou a geração no modo `fake`. |
+| `planner_fase` | O processamento de `planejar` ou `detalhar` no handler da API, incluindo filas, revisões e fallbacks. Registra `status_code` e, nas respostas concluídas, o `execution_id` da resposta e a origem final em `llm`. |
+
+Os eventos da mesma requisição HTTP têm o mesmo `request_id`. Em `/planejar`, a lista `agentes` da resposta também traz a duração de execução de cada chamada do gateway em milissegundos inteiros. Agentes que rodam em paralelo podem ocupar o mesmo intervalo. Use `planner_fase` para medir o tempo total de cada fase.
+
+As duas rotas enviam `observability` com esse mesmo `request_id`, o tempo total da fase e os tempos que aparecem no rodapé de **Planejar com custos**. O tempo de Eventos e o do Financeiro somam suas chamadas ao gateway e ao Ollama na fase atual, incluindo revisões. O tempo do Planejador vem de `planner_geracao`. Quando um agente fica fora da fase, a API devolve `null` e o rodapé mostra “Não acionado”.
+
+Para testar, execute os comandos no PowerShell a partir da raiz do repositório.
+
+```powershell
+$env:PLANNER_AGENTS_MODE = "mock"
+$env:PLANNER_LLM_MODE = "fake"
+.venv\Scripts\python.exe -m uvicorn backend.agents.planner.server:app --port 8001 --log-level info
+```
+
+Envie um pedido em `http://127.0.0.1:8001/docs` e consulte os eventos no terminal. Para medir o Ollama configurado no `backend/.env`, reinicie com `PLANNER_LLM_MODE` definido como `ollama`.
 
 ## Tempos históricos, anteriores às correções financeiras
 

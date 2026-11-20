@@ -43,7 +43,7 @@ O orçamento e a reserva são mensais e valem para todo o grupo. Os cálculos us
 Abra **Planejar com custos** no chat ou junto ao orçamento, ou acesse
 `http://127.0.0.1:8000/#financeiro`. Essa área consulta as duas fases do Planejador
 e a avaliação financeira completa, incluindo entradas, ida/volta, alimentação e
-extras. O chat geral e a agenda mensal continuam disponíveis em seus fluxos próprios.
+extras. No chat, um pedido como “Monte um roteiro cultural para amanhã” aciona os mesmos agentes. O roteiro sugerido e os tempos de resposta aparecem na conversa.
 
 - Data, origem, participantes, transporte e teto são declarados para o passeio;
   as preferências atuais fornecem os valores iniciais quando disponíveis.

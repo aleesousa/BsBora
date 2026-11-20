@@ -10,9 +10,14 @@ from time import perf_counter
 import httpx
 
 from .catalog import load_catalog
+from .agents.planner.observability import medir_fase
+from .agents.planner.orchestrator import Planner
+from .agents.planner.schemas import PlanRequest
+from .agents.planner.sessions import SessionStore
+from .chat_planner import montar_roteiro, preparar_roteiro
 from .errors import AssistantError
 from .config import Settings
-from .contracts import ChatObservability, ChatRequest, ChatResponse, CinemaReference, CinemaTour, Draft, DraftStep, ItineraryStep, PlaceReference, SearchRequest, Tour, parse_tour, today_local
+from .contracts import ChatObservability, ChatRequest, ChatResponse, CinemaReference, CinemaTour, Draft, DraftStep, ItineraryStep, PlaceReference, PlannerTimings, SearchRequest, Tour, parse_tour, today_local
 from .retrieval import SearchResult, normalized_text, search
 from .calendar_queries import calendar_dates, is_calendar_only
 from .planning import scheduling_intent, normalized
@@ -312,6 +317,7 @@ class ReplyTrace:
     model_catalog: list[dict] = field(default_factory=list)
     model_called: bool = False
     model_elapsed_ms: float | None = None
+    planner_timings: PlannerTimings | None = None
     raw_response_text: str | None = None
     grounding: dict = field(default_factory=dict)
 
@@ -324,7 +330,7 @@ async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCli
     result = None
     status_code = 500
     try:
-        result = await _reply(request, settings, client, trace=trace)
+        result = await _reply(request, settings, client, trace=trace, request_id=request_id)
         status_code = 200
         return result
     except AssistantError as exc:
@@ -335,18 +341,19 @@ async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCli
             request_id=request_id,
             total_elapsed_ms=round((perf_counter() - started) * 1000, 2),
             model_called=trace.model_called, model_elapsed_ms=trace.model_elapsed_ms,
+            **(trace.planner_timings.model_dump() if trace.planner_timings else {}),
         )
         if result is not None:
             result.observability = metrics
         # JSON permite coletar latência e falhas sem registrar mensagens ou credenciais.
         logger.info(json.dumps({
             "event": "chat_response", **metrics.model_dump(), "status_code": status_code,
-            "provider": "ollama", "model": settings.ollama_model if trace.model_called else None,
+            "provider": "ollama", "model": settings.ollama_model if trace.model_called and not trace.planner_timings else None,
             "catalog_source": request.catalog_source,
         }))
         # ADR-003, etapa 2 (modo sombra): só registra se a busca web seria acionada.
         # Fica depois das métricas, então não entra no total_elapsed_ms, e não altera a resposta.
-        if status_code == 200:
+        if status_code == 200 and trace.planner_timings is None:
             try:
                 registrar_sombra(request.message, trace.retrieval, request_id=request_id)
             except Exception:  # noqa: BLE001 — o modo sombra jamais pode afetar a resposta.
@@ -354,37 +361,25 @@ async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCli
 
 
 async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncClient,
-                 *, trace: ReplyTrace | None = None) -> ChatResponse:
+                 *, trace: ReplyTrace | None = None, request_id: str | None = None) -> ChatResponse:
     if trace is not None:
         trace.retrieval = None
         trace.model_catalog = []
         trace.model_called = False
         trace.model_elapsed_ms = None
+        trace.planner_timings = None
         trace.raw_response_text = None
         trace.grounding = {}
-    requested_tables = request.catalog_tables or [request.catalog_table]
-    if request.catalog_source != settings.catalog_source:
-        raise AssistantError(409,
-            "O chat e o site estão usando catálogos diferentes. "
-            f"O site usa {request.catalog_source}; a API usa {settings.catalog_source}. "
-            "Alinhe catalogSource em web/dist/config.mjs com CATALOG_SOURCE em backend/.env, "
-            "reinicie a API e recarregue o site.")
-    if (request.catalog_source == "supabase" and
-            (len(set(requested_tables)) != len(requested_tables) or set(requested_tables) != set(settings.enabled_tables))):
-        raise AssistantError(409,
-            "O chat e o site estão usando catálogos diferentes. "
-            f"Tabelas do site: {', '.join(requested_tables)}. "
-            f"Tabelas da API: {', '.join(settings.enabled_tables)}. "
-            "Alinhe catalogTables em web/dist/config.mjs com SUPABASE_CATALOG_TABLES em backend/.env, "
-            "reinicie a API e recarregue o site. O git pull não atualiza o backend/.env local.")
+    settings.check_catalog(request.catalog_source, request.catalog_tables or [request.catalog_table])
     reject_injection(request.model_dump(mode="json"), source="request")
-    dates = calendar_dates(request.message, request.context, today_local())
-    intent = scheduling_intent(request, today_local())
+    hoje = today_local()
+    dates = calendar_dates(request.message, request.context, hoje)
+    intent = scheduling_intent(request, hoje)
     if intent.requested:
         if not intent.dates:
             return ChatResponse(message="Qual dia você quer que eu marque? Pode informar a data aqui no chat, sem abrir o calendário.",
                                 schedule_requested=True, catalog_source=request.catalog_source)
-        if any(day < today_local() for day in intent.dates):
+        if any(day < hoje for day in intent.dates):
             return ChatResponse(message="Escolha uma data de hoje em diante para eu marcar o passeio.",
                                 calendar_dates=list(intent.dates), catalog_source=request.catalog_source)
         months = {day.strftime("%Y-%m") for day in intent.dates}
@@ -397,6 +392,20 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
                                 calendar_dates=list(intent.dates), catalog_source=request.catalog_source)
         dates = list(intent.dates)
         request = request.model_copy(update={"context": request.context.model_copy(update={"free_dates": dates})})
+    if request.agent_planning and not intent.requested:
+        pedido = preparar_roteiro(request, dates, hoje)
+        if isinstance(pedido, ChatResponse):
+            return pedido
+        if isinstance(pedido, PlanRequest):
+            with medir_fase("chat", request_id=request_id) as (_, medicao):
+                try:
+                    planner = Planner.from_settings(client, settings, sessions=SessionStore())
+                    return await montar_roteiro(planner, pedido, request)
+                finally:
+                    if trace is not None:
+                        trace.planner_timings = medicao.papeis()
+                        trace.model_elapsed_ms = medicao.model_elapsed_ms
+                        trace.model_called = trace.model_elapsed_ms is not None
     if dates and is_calendar_only(request.message) and not intent.requested:
         return ChatResponse(message="Confira as datas abaixo.",
                             calendar_dates=dates, catalog_source=request.catalog_source)

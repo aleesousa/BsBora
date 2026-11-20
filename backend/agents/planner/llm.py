@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from ...config import Settings
 from .config import PlannerSettings
+from .observability import medir
 
 Tarefa = Literal["sugestoes", "roteiro"]
 M = TypeVar("M", bound=BaseModel)
@@ -39,14 +40,13 @@ class SugestoesLLM(BaseModel):
 
 
 class EtapaLLM(BaseModel):
-    horario: str = Field(pattern=r"^\d{2}:\d{2}$")
+    horario: str = Field(pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")
     atividade: str
     observacao: str | None = None
 
 
 class RoteiroLLM(BaseModel):
     etapas: list[EtapaLLM] = Field(min_length=1, max_length=12)
-    plano_b: str = Field(description="O que fazer se chover, usando a alternativa coberta informada.")
 
 
 INSTRUCOES = {
@@ -63,7 +63,6 @@ INSTRUCOES = {
         "Inclua refeições ou extras somente quando já estiverem na composição de custos aprovada. "
         "Quando estiverem ausentes dos custos, omita qualquer menção a refeições ou extras nas etapas. "
         "Use apenas o tempo de transporte, os custos e o clima recebidos; não invente valores. "
-        "Escreva o plano B para chuva usando a alternativa coberta informada. "
         "Responda em português, somente no JSON pedido."
     ),
 }
@@ -78,18 +77,18 @@ class PlannerLLM:
 
     async def gerar(self, tarefa: Tarefa, dados: dict, formato: type[M]) -> tuple[M, str]:
         """Devolve (resposta validada, origem), onde origem é 'ollama' ou 'fake'."""
-        if self.planner.llm_mode == "fake":
-            return formato.model_validate(fake(tarefa, dados)), "fake"
-        try:
-            return await self._ollama(tarefa, dados, formato), "ollama"
-        except LLMError:
-            if self.planner.llm_mode == "ollama":
-                raise
-            self.avisos.append("O Ollama não respondeu; o Planejador usou respostas fixas (modo fake).")
+        with medir("planner_geracao", agente="planejador", tarefa=tarefa):
+            if self.planner.llm_mode != "fake":
+                try:
+                    return await self._ollama(tarefa, dados, formato), "ollama"
+                except LLMError:
+                    if self.planner.llm_mode == "ollama":
+                        raise
+                    self.avisos.append("O Ollama não respondeu; o Planejador usou respostas fixas (modo fake).")
             return formato.model_validate(fake(tarefa, dados)), "fake"
 
     async def _ollama(self, tarefa: Tarefa, dados: dict, formato: type[M]) -> M:
-        return await self.ollama.consultar(INSTRUCOES[tarefa], dados, formato)
+        return await self.ollama.consultar(INSTRUCOES[tarefa], dados, formato, agente="planejador", tarefa=tarefa)
 
 
 class OllamaLLM:
@@ -108,26 +107,29 @@ class OllamaLLM:
         return self.settings.ollama_model
 
     async def consultar(self, instrucoes: str, dados: dict, formato: type[M], *,
+                        agente: str, tarefa: str,
                         modelo: str | None = None, num_predict: int = 2048) -> M:
         settings = self.settings
+        modelo = modelo or settings.ollama_model
         mensagens = [
             {"role": "system", "content": instrucoes},
             # Os dados vão como JSON no papel de usuário, separados das instruções.
             {"role": "user", "content": json.dumps(dados, ensure_ascii=False, default=str)},
         ]
-        corpo = {"model": modelo or settings.ollama_model, "messages": mensagens, "stream": False,
+        corpo = {"model": modelo, "messages": mensagens, "stream": False,
                  "format": schema_ollama(formato), "think": False,
                  "options": {"temperature": 0, "num_ctx": settings.ollama_num_ctx, "num_predict": num_predict}}
         try:
-            if self.client is None:
-                async with httpx.AsyncClient(trust_env=False) as client:
-                    resposta = await client.post(f"{settings.ollama_url}/api/chat", json=corpo,
-                                                 timeout=settings.ollama_timeout_seconds)
-            else:
-                resposta = await self.client.post(f"{settings.ollama_url}/api/chat", json=corpo,
-                                                  timeout=settings.ollama_timeout_seconds)
-            resposta.raise_for_status()
-            return formato.model_validate_json(resposta.json()["message"]["content"])
+            with medir("planner_ollama", agente=agente, tarefa=tarefa, modelo=modelo):
+                if self.client is None:
+                    async with httpx.AsyncClient(trust_env=False) as client:
+                        resposta = await client.post(f"{settings.ollama_url}/api/chat", json=corpo,
+                                                    timeout=settings.ollama_timeout_seconds)
+                else:
+                    resposta = await self.client.post(f"{settings.ollama_url}/api/chat", json=corpo,
+                                                      timeout=settings.ollama_timeout_seconds)
+                resposta.raise_for_status()
+                return formato.model_validate_json(resposta.json()["message"]["content"])
         except (httpx.HTTPError, KeyError, TypeError, ValueError, ValidationError) as exc:
             raise LLMError(f"Falha ao consultar o Ollama ({type(exc).__name__}).") from exc
 
@@ -172,5 +174,4 @@ def fake(tarefa: Tarefa, dados: dict) -> dict:
         etapas.insert(2, {"horario": "12:00", "atividade": "Alimentação prevista na proposta", "observacao": None})
     return {
         "etapas": etapas,
-        "plano_b": dados.get("alternativa_coberta", {}).get("descricao", "Sem alternativa coberta validada."),
     }

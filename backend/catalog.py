@@ -20,7 +20,7 @@ async def load_catalog(settings: Settings, client: httpx.AsyncClient, *, all_rec
     if settings.catalog_source == "supabase" and settings.catalog_table in ("eventos_sympla", "eventos_brasilia"):
         return await load_events(settings, client)
     if settings.catalog_source == "demo":
-        data = json.loads((ROOT / "web/dist/catalogo-demo.json").read_text())
+        data = json.loads((ROOT / "web/dist/catalogo-demo.json").read_text(encoding="utf-8"))
     else:
         try:
             data = []

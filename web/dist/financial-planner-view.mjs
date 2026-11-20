@@ -1,5 +1,6 @@
 import { dateKey, money } from './model.mjs';
 import { centavosFromInput, createPlannerSession, FINANCIAL_STATUS } from './financial-planner.mjs';
+import { renderResponseTimings } from './observability.mjs?v=20261120-agent-timings';
 
 const VALUE_TYPES = { confirmado: 'Confirmado', estimado: 'Estimativa', limite_conservador: 'Limite conservador' };
 const CATEGORIES = { entradas: 'Entrada', transporte: 'Transporte', alimentacao: 'Alimentação', outros: 'Outros gastos' };
@@ -67,6 +68,17 @@ function isSimulation(plan, detail) {
   return plan?.agentes?.some(agent => agent.fonte === 'mock') || plan?.llm === 'fake' || detail?.llm === 'fake';
 }
 
+function renderSource(container, passeio) {
+  let url;
+  try { url = new URL(passeio.fonte_url); } catch { return; }
+  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return;
+  const link = element(container.ownerDocument, 'a', 'Consultar fonte do passeio');
+  link.href = url.href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  container.append(link);
+}
+
 export function renderPlannerResults(container, state) {
   container.replaceChildren();
   const doc = container.ownerDocument, plan = state.plan;
@@ -77,6 +89,7 @@ export function renderPlannerResults(container, state) {
   if (state.detail) {
     const detail = state.detail;
     container.append(element(doc, 'h3', detail.passeio.nome));
+    renderSource(container, detail.passeio);
     renderFinancialCosts(container, detail.custos);
     const timeline = element(doc, 'ol', undefined, 'financial-timeline');
     detail.etapas.forEach(step => {
@@ -92,13 +105,23 @@ export function renderPlannerResults(container, state) {
       renderFinancialCosts(rain, detail.plano_b_chuva.custos); container.append(rain);
     }
     renderWarnings(container, detail.avisos);
+    renderResponseTimings(container, detail.observability);
     return;
   }
-  if (!plan.sugestoes.length) container.append(element(doc, 'p', 'Nenhuma opção recebeu aprovação financeira. Veja as pendências abaixo e ajuste o pedido para buscar novamente.'));
+  if (!plan.sugestoes.length) {
+    const message = plan.avaliacoes_financeiras.length
+      ? 'Nenhuma opção recebeu aprovação financeira. Veja as pendências abaixo.'
+      : 'Nenhuma opção confirmada para os critérios do pedido.';
+    container.append(element(doc, 'p', message));
+  }
   const options = element(doc, 'div', undefined, 'financial-options');
   for (const suggestion of plan.sugestoes) {
     const card = element(doc, 'article', undefined, 'financial-option');
     card.append(element(doc, 'h3', suggestion.nome), element(doc, 'p', suggestion.motivo));
+    if (suggestion.sessao_horario) {
+      card.append(element(doc, 'p', `Sessão às ${suggestion.sessao_horario.slice(0, 5)}`));
+    }
+    renderSource(card, suggestion);
     renderFinancialCosts(card, suggestion.custos);
     const button = element(doc, 'button', 'Escolher e ver roteiro', 'primary-button');
     button.type = 'button'; button.dataset.financialOption = suggestion.opcao;
@@ -123,9 +146,12 @@ export function renderPlannerResults(container, state) {
     container.append(evaluations);
   }
   renderWarnings(container, plan.avisos);
+  renderResponseTimings(container, plan.observability);
 }
 
-export function mountFinancialPlanner(root, { endpoint, getDefaults = () => ({}), request } = {}) {
+export function mountFinancialPlanner(root, {
+  endpoint, catalog = {}, getDefaults = () => ({}), getOccupiedPeriods = () => [], request,
+} = {}) {
   const form = root.querySelector('form'), results = root.querySelector('[data-financial-results]');
   const status = root.querySelector('[data-financial-status]'), error = root.querySelector('[data-financial-error]');
   const cancel = root.querySelector('[data-financial-cancel]'), retry = root.querySelector('[data-financial-retry]');
@@ -152,8 +178,10 @@ export function mountFinancialPlanner(root, { endpoint, getDefaults = () => ({})
     try {
       const fields = new FormData(form);
       const body = {
+        ...catalog,
         mensagem: String(fields.get('mensagem')).trim(), origem: String(fields.get('origem')).trim(),
         data: fields.get('data'), participantes: Number(fields.get('participantes')),
+        periodos_ocupados: getOccupiedPeriods(fields.get('data')),
         orcamento_centavos: centavosFromInput(fields.get('orcamento')), meio_transporte: fields.get('meio_transporte'),
         criancas: fields.has('criancas') ? true : null, alimentacao_prevista: fields.has('alimentacao_prevista'),
         gastos_adicionais: [...form.querySelectorAll('[data-financial-cost-row]')].map(row => {

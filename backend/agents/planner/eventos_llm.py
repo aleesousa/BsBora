@@ -60,7 +60,7 @@ class EventosLLM:
             "pedido": pedido.model_dump(mode="json", exclude={"session_id", "gastos_adicionais"}),
             "clima": clima.model_dump(mode="json") if clima else None,
             "revisao_financeira": revisao, "limite": limite, "candidatos": list(evidencias.values()),
-        }, SelecaoEventos, modelo=modelo, num_predict=1024)
+        }, SelecaoEventos, agente="eventos", tarefa="selecionar", modelo=modelo, num_predict=1024)
 
         vistos: set[str] = set()
         selecao = []

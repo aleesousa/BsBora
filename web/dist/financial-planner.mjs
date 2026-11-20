@@ -46,6 +46,7 @@ function validPlan(plan) {
     && new Set(plan.sugestoes.map(s => s?.codigo)).size === plan.sugestoes.length
     && plan.sugestoes.every((s, i) => s && s.opcao === i + 1 && typeof s.codigo === 'string' && typeof s.nome === 'string'
       && typeof s.motivo === 'string' && s.status_financeiro === 'aprovado' && validFinancial(s.custos)
+      && (s.sessao_horario == null || (typeof s.sessao_horario === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d/.test(s.sessao_horario)))
       && s.custos.status === 'aprovado' && s.custo_total_centavos === s.custos.total_centavos)
     && Array.isArray(plan.avaliacoes_financeiras) && plan.avaliacoes_financeiras.every(validAssessment)
     && Array.isArray(plan.avisos) && plan.avisos.every(v => typeof v === 'string');

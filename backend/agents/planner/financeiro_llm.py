@@ -58,7 +58,7 @@ class FinanceiroLLM:
         decisao = await self.llm.consultar(INSTRUCOES, {
             "participantes": pedido.participantes, "orcamento_centavos": pedido.orcamento_centavos,
             "avaliacoes": list(elegiveis.values()),
-        }, DecisaoFinanceira, modelo=modelo, num_predict=128)
+        }, DecisaoFinanceira, agente="financeiro", tarefa="orientar", modelo=modelo, num_predict=128)
         if decisao.prioridade not in elegiveis.get(decisao.codigo, {}).get("prioridades_permitidas", []):
             raise LLMError("Financeiro devolveu uma orientação incompatível com a avaliação.")
         return OrientacaoFinanceira(**decisao.model_dump(), tentativa=tentativa, modelo=modelo)

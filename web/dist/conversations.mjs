@@ -1,5 +1,5 @@
 // Conversas locais, separadas por catálogo e modo do assistente.
-import { normalizeObservability } from './observability.mjs';
+import { normalizeObservability } from './observability.mjs?v=20261120-chat-agents';
 import { validPlaceReference } from './place-references.mjs';
 
 export function conversationStorageKey(config) {
@@ -11,6 +11,7 @@ export function conversationStorageKey(config) {
 
 function normalizeMessage(message) {
   if (!message || !['user', 'assistant'].includes(message.role) || typeof message.content !== 'string') return null;
+  const observability = message.role === 'assistant' ? normalizeObservability(message.observability) : null;
   const references = Array.isArray(message.references) ? message.references.filter(reference => reference
     && ['nome', 'horarios', 'descricao', 'regras_preco', 'fonte_url'].every(key => typeof reference[key] === 'string')
     && (reference.preco_inteira_centavos === null || (Number.isSafeInteger(reference.preco_inteira_centavos) && reference.preco_inteira_centavos >= 0)))
@@ -18,8 +19,7 @@ function normalizeMessage(message) {
   return { role: message.role, content: message.content, context: message.context === true,
     ...(message.role === 'assistant' && Array.isArray(message.placeReferences)
       ? { placeReferences: message.placeReferences.filter(validPlaceReference).slice(0, 3) } : {}),
-    ...(message.role === 'assistant' && normalizeObservability(message.observability)
-      ? { observability: normalizeObservability(message.observability) } : {}),
+    ...(observability ? { observability } : {}),
     ...(typeof message.contextContent === 'string' ? { contextContent: message.contextContent } : {}),
     ...(message.role === 'assistant' && typeof message.itineraryText === 'string' && message.itineraryText.trim()
       ? { itineraryText: message.itineraryText } : {}), references };

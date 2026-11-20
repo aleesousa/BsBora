@@ -1,5 +1,13 @@
 // Configuração pública do site. Estes valores ficam visíveis no navegador.
 // Use somente a chave Publishable; nunca coloque senha ou chave Secret aqui.
+export function catalogSelection(config) {
+  return {
+    catalog_source: config.catalogSource,
+    catalog_table: config.catalogTable ?? 'passeios',
+    ...(config.catalogTables ? { catalog_tables: config.catalogTables } : {}),
+  };
+}
+
 export default {
   catalogSource: 'supabase', // 'demo' carrega apenas os exemplos fictícios locais.
   catalogTable: 'passeios', // Fonte principal; preserva compatibilidade com o chat.

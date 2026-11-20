@@ -1,5 +1,7 @@
 """Contrato real Transporte -> Planejador -> Financeiro; somente mapas são simulados."""
 
+from datetime import timedelta
+
 import pytest
 
 from backend.agents import transport
@@ -9,6 +11,7 @@ from backend.agents.planner.financial_proposals import proposta_financeira
 from backend.agents.planner import mocks
 from backend.agents.planner.mocks import CANDIDATOS_MOCK
 from backend.agents.planner.schemas import DetailRequest, PlanRequest
+from backend.contracts import today_local
 
 SETTINGS = PlannerSettings(agents_mode="real", mock_agents=frozenset({"rag", "eventos", "clima"}), llm_mode="fake")
 
@@ -111,11 +114,15 @@ async def test_duas_fases_do_planejador_usam_transporte_e_financeiro_reais(meio,
     })
     monkeypatch.setattr(mocks, "CANDIDATOS_MOCK", [CANDIDATOS_MOCK[0], coberto])
     p = Planner(AgentGateway(SETTINGS), PlannerLLM(SETTINGS), SessionStore())
-    plano = await p.planejar(pedido(meio, teto=teto))
-    assert plano.sugestoes
+    hoje = today_local()
+    quinta = hoje + timedelta(days=(3 - hoje.weekday()) % 7 or 7)
+    plano = await p.planejar(pedido(meio, data=quinta, teto=teto).model_copy(
+        update={"mensagem": "Quero um passeio ao ar livre"}))
+    assert [s.codigo for s in plano.sugestoes] == [CANDIDATOS_MOCK[0].codigo]
     assert all(s.status_financeiro == "aprovado" and s.custo_total_centavos == teto for s in plano.sugestoes)
     assert all(r.situacao == "ok" and r.fonte == "real" for r in plano.agentes if r.agente in {"transporte", "financeiro"})
     detalhe = await p.detalhar(DetailRequest(session_id=plano.session_id, opcao=1))
     assert detalhe.custos.status == "aprovado" and detalhe.custos.total_centavos == teto
+    assert detalhe.plano_b_chuva.codigo == coberto.codigo
     assert detalhe.plano_b_chuva.custos.status == "aprovado"
     assert detalhe.plano_b_chuva.custos.total_centavos == teto

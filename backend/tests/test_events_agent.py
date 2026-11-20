@@ -575,7 +575,8 @@ async def test_events_agent_acessibilidade_rejeita_negacoes():
     def handler(request: httpx.Request):
         url = str(request.url)
         if "passeios" in url:
-            return httpx.Response(200, json=itens_passeio)
+            offset = int(request.url.params.get("offset", 0))
+            return httpx.Response(200, json=itens_passeio[offset:])
         return httpx.Response(200, json={})
 
     transport = httpx.MockTransport(handler)

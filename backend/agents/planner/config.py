@@ -34,11 +34,11 @@ class PlannerSettings:
     financial_model: str | None = None
 
     @classmethod
-    def from_env(cls) -> "PlannerSettings":
+    def from_env(cls, *, default_agents_mode: str = "mock") -> "PlannerSettings":
         load_dotenv(ROOT / "backend" / ".env")
         mocks = os.getenv("PLANNER_MOCK_AGENTS", "")
         settings = cls(
-            agents_mode=os.getenv("PLANNER_AGENTS_MODE", "mock").strip().lower(),
+            agents_mode=os.getenv("PLANNER_AGENTS_MODE", default_agents_mode).strip().lower(),
             mock_agents=frozenset(a.strip().lower() for a in mocks.split(",") if a.strip()),
             agent_timeout_seconds=float(os.getenv("PLANNER_AGENT_TIMEOUT_SECONDS", "10")),
             llm_mode=os.getenv("PLANNER_LLM_MODE", "auto").strip().lower(),
