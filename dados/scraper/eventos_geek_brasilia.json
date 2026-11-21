@@ -22,7 +22,7 @@
     "url_evento": "https://asgard.app.br/eventos",
     "publicado": true,
     "hash_conteudo": "f8e1c15a6f4b78ee",
-    "coletado_em": "2026-11-20T15:48:09-03:00"
+    "coletado_em": "2026-11-21T14:46:12-03:00"
   },
   {
     "id_evento": "GEEK-bgc-boardgames-sabado",
@@ -47,7 +47,7 @@
     "url_evento": "https://acervodejogos.com.br/ludoteca-bgc-brasilia",
     "publicado": true,
     "hash_conteudo": "2f7344f6bd1967b6",
-    "coletado_em": "2026-11-20T15:48:09-03:00"
+    "coletado_em": "2026-11-21T14:46:12-03:00"
   },
   {
     "id_evento": "GEEK-gruta-pokemon-tcg",
@@ -72,7 +72,7 @@
     "url_evento": "https://grutabsb.com.br/torneios",
     "publicado": true,
     "hash_conteudo": "4cf54be7963a0a05",
-    "coletado_em": "2026-11-20T15:48:09-03:00"
+    "coletado_em": "2026-11-21T14:46:12-03:00"
   },
   {
     "id_evento": "GEEK-startgg-x1arena-df",
@@ -97,7 +97,7 @@
     "url_evento": "https://www.start.gg/tournament/x1-arena-df-brasilia",
     "publicado": true,
     "hash_conteudo": "c0de3ea08c2d3d25",
-    "coletado_em": "2026-11-20T15:48:09-03:00"
+    "coletado_em": "2026-11-21T14:46:12-03:00"
   },
   {
     "id_evento": "GEEK-anime-summit-brasilia-2027",
@@ -122,6 +122,6 @@
     "url_evento": "https://animesummit.com.br",
     "publicado": true,
     "hash_conteudo": "82ed434bb0a8525c",
-    "coletado_em": "2026-11-20T15:48:09-03:00"
+    "coletado_em": "2026-11-21T14:46:12-03:00"
   }
 ]
