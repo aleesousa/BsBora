@@ -232,3 +232,78 @@ def test_ponte_compatibilidade_to_dados_cartaz_e_cenarios_demonstracao_r50_e_r35
 
 
 
+
+
+# --- Melhorias de robustez (Semana 5 — itens 1 e 6 do plano de melhorias do OCR) ---
+
+
+def test_cartaz_sem_data_nunca_sai_como_leitura_completa():
+    """Sem data, o planejamento poderia usar um dia errado: a leitura deve ser incompleta."""
+    texto_sem_data = (
+        "EVENTO: FESTIVAL DE TEATRO E CINEMA DE BRASÍLIA\n"
+        "LOCAL: CINE BRASÍLIA\n"
+        "SESSÕES: 16h e 19h\n"
+        "INGRESSO: R$ 30,00"
+    )
+    resultado = extract_poster_fields(texto_sem_data)
+
+    assert resultado.data_evento is None
+    assert resultado.status == "incompleta"
+    assert "data_evento" in resultado.campos_ausentes
+    assert "data_evento" not in resultado.campos_legiveis
+    assert any("data do evento não foi encontrada" in aviso.lower() for aviso in resultado.avisos)
+    # Os demais campos continuam sendo aproveitados normalmente
+    assert resultado.horarios_sessoes == ["16:00", "19:00"]
+    assert resultado.preco_ingresso_centavos == 3000
+
+
+def test_cartaz_com_data_cortada_mantem_aviso_especifico():
+    texto_data_cortada = (
+        "EVENTO: FESTIVAL DE TEATRO E CINEMA DE BRASÍLIA\n"
+        "DATA: 2?/1?/20\n"
+        "LOCAL: CINE BRASÍLIA\n"
+        "SESSÕES: 16h e 19h\n"
+        "INGRESSO: R$ 30,00"
+    )
+    resultado = extract_poster_fields(texto_data_cortada)
+
+    assert resultado.status == "incompleta"
+    assert any("data do evento está cortada" in aviso.lower() for aviso in resultado.avisos)
+
+
+def _png_bytes(width: int, height: int) -> bytes:
+    buf = io.BytesIO()
+    Image.new("L", (width, height), color=255).save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
+@pytest.mark.parametrize(
+    ("largura", "altura"),
+    [
+        (9_000, 10),  # lado maior que 8.000 px
+        (6_000, 5_000),  # 30 megapixels (acima de 25 MP)
+    ],
+)
+def test_bloqueia_imagem_com_dimensoes_excessivas_mesmo_com_arquivo_pequeno(largura, altura):
+    raw = _png_bytes(largura, altura)
+    # O arquivo comprimido é pequeno: o limite de 10 MB sozinho não bloquearia
+    assert len(raw) < 10 * 1024 * 1024
+
+    def ocr_que_nao_deve_rodar(_img):
+        raise AssertionError("O OCR não deve rodar para imagens acima do limite de dimensões.")
+
+    resultado = read_poster(raw, ocr_runner=ocr_que_nao_deve_rodar)
+
+    assert resultado.status == "arquivo_invalido"
+    assert resultado.motor_ocr == "validacao_imagem"
+    assert any("dimensões máximas" in aviso.lower() for aviso in resultado.avisos)
+
+
+def test_aceita_imagem_no_limite_de_dimensoes():
+    raw = _png_bytes(5_000, 5_000)  # exatamente 25 megapixels
+
+    def ocr_falso(_img):
+        return ("", None, "fake")
+
+    resultado = read_poster(raw, ocr_runner=ocr_falso)
+    assert resultado.status != "arquivo_invalido"
