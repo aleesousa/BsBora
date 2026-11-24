@@ -78,11 +78,24 @@ export function plannerEndpoint(base, phase, location = globalThis.location) {
   return endpoint;
 }
 
-export async function requestPlanner(base, phase, body, { fetcher = globalThis.fetch, signal } = {}) {
+// Com cartaz, envia multipart para a rota da Semana 5: `pedido` leva o mesmo JSON de /planejar
+// e `cartaz` leva a imagem. Sem cartaz, o envio continua igual ao de /planejar.
+function plannerRequest(phase, body, cartaz) {
+  if (phase !== 'planejar' || !cartaz) {
+    return { phase, init: { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } };
+  }
+  const form = new FormData();
+  form.append('pedido', JSON.stringify(body));
+  form.append('cartaz', cartaz, cartaz.name || 'cartaz');
+  // Sem Content-Type: o navegador define o multipart com o boundary.
+  return { phase: 'planejar-com-cartaz', init: { body: form } };
+}
+
+export async function requestPlanner(base, phase, body, { fetcher = globalThis.fetch, signal, cartaz = null } = {}) {
   let response;
+  const pedido = plannerRequest(phase, body, cartaz);
   try {
-    response = await fetcher(plannerEndpoint(base, phase), { method: 'POST',
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    response = await fetcher(plannerEndpoint(base, pedido.phase), { method: 'POST', ...pedido.init,
       signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(300000)]) : AbortSignal.timeout(300000) });
   } catch (error) {
     if (signal?.aborted) throw error;
@@ -108,14 +121,14 @@ export function createPlannerSession({ request = requestPlanner, endpoint = '/ap
     if (clear) { state.plan = null; state.detail = null; }
     notify();
   }
-  async function execute(phase, body, validate) {
+  async function execute(phase, body, validate, extra = {}) {
     controller?.abort(); controller = new AbortController();
     const current = ++generation;
     state.pending = phase; state.error = null; state.detail = null;
     if (phase === 'planejar') state.plan = null;
     notify();
     try {
-      const result = await request(endpoint, phase, body, { signal: controller.signal });
+      const result = await request(endpoint, phase, body, { signal: controller.signal, ...extra });
       if (current !== generation) return;
       if (!validate(result)) throw new PlannerError('O planejamento retornou custos ou opções inconsistentes. Faça uma nova consulta.');
       if (phase === 'planejar') state.plan = result; else state.detail = result;
@@ -134,7 +147,8 @@ export function createPlannerSession({ request = requestPlanner, endpoint = '/ap
   return {
     get state() { return { ...state }; }, cancel,
     invalidate() { cancel({ clear: true }); },
-    plan(body) { return execute('planejar', body, validPlan); },
+    // `cartaz`: File/Blob opcional da imagem anexada em Planejar com custos.
+    plan(body, { cartaz = null } = {}) { return execute('planejar', body, validPlan, cartaz ? { cartaz } : {}); },
     detail(option) {
       const plan = state.plan;
       if (!plan?.sugestoes.some(s => s.opcao === option && s.status_financeiro === 'aprovado') || state.pending) return;
