@@ -112,6 +112,8 @@ COLUNAS_EVENTOS = [
     "publicado",
     "hash_conteudo",
     "coletado_em",
+    "origem_tipo",
+    "verificado_em",
 ]
 
 DIAS_SEMANA_MAP = {
@@ -136,7 +138,13 @@ class MetricasGastronomia:
     total_gratuitos: int = 0
     total_feiras_populares: int = 0
     total_circuitos_festivais: int = 0
+    tentativa_rede: bool = False
+    sucesso_rede: bool = False
     usou_fallback: bool = False
+    origem_tipo: str = "recorrente"
+    idade_snapshot_dias: int = 0
+    quantidade_descartados: int = 0
+    quantidade_descartados_vencidos: int = 0
     duracao_segundos: float = 0.0
     distribuicao_ra: dict[str, int] = field(default_factory=dict)
     distribuicao_categoria: dict[str, int] = field(default_factory=dict)
@@ -423,6 +431,8 @@ def _formatar_item(raw: dict[str, Any]) -> dict[str, Any]:
         "url_evento": raw.get("url_evento", ""),
         "publicado": True,
         "coletado_em": agora_iso,
+        "origem_tipo": "recorrente" if "feira" in str(raw.get("id_evento", "")).lower() else "editorial",
+        "verificado_em": agora_iso,
     }
     item["hash_conteudo"] = _gerar_hash_conteudo(item)
     return item
@@ -435,17 +445,29 @@ def coletar_eventos_gastronomia_com_metricas(
     inicio_perf = time.perf_counter()
     agora = datetime.now(TZ_BRASILIA).isoformat(timespec="seconds")
     metricas = MetricasGastronomia(executado_em=agora)
+    metricas.tentativa_rede = False
+    metricas.sucesso_rede = False
+    metricas.origem_tipo = "recorrente"
+    metricas.usou_fallback = False
 
     itens: list[dict[str, Any]] = []
     base_raw = _obter_base_gastronomia_e_feiras_df()
     metricas.total_coletados = len(base_raw)
+    hoje_iso = agora[:10]
 
     vistos: set[str] = set()
     for raw in base_raw:
         item = _formatar_item(raw)
+        data_exp = item.get("data_fim") or item.get("data_inicio") or ""
+        if data_exp and data_exp < hoje_iso:
+            metricas.quantidade_descartados_vencidos += 1
+            metricas.quantidade_descartados += 1
+            continue
+
         id_ev = item["id_evento"]
         if id_ev in vistos:
             metricas.total_duplicatas += 1
+            metricas.quantidade_descartados += 1
             continue
         vistos.add(id_ev)
 
@@ -538,10 +560,25 @@ def sincronizar_supabase_gastronomia(
         "Prefer": "resolution=merge-duplicates",
     }
 
+    colunas_validas = {
+        "id_evento", "fonte", "nome_evento", "categoria", "data_inicio", "hora_inicio",
+        "data_fim", "hora_fim", "dia_semana", "local_nome", "endereco", "bairro",
+        "regiao_administrativa", "latitude", "longitude", "organizador", "gratuito",
+        "preco_minimo", "imagem_url", "url_evento", "publicado", "hash_conteudo", "coletado_em"
+    }
+    campos_nullable = {"data_inicio", "hora_inicio", "data_fim", "hora_fim", "dia_semana", "endereco", "bairro", "organizador", "imagem_url"}
+    preparados = []
+    for ev in eventos:
+        p = {k: v for k, v in ev.items() if k in colunas_validas}
+        for campo in campos_nullable:
+            if p.get(campo) == "":
+                p[campo] = None
+        preparados.append(p)
+
     total_sincronizados = 0
     with httpx.Client(timeout=15.0) as client:
-        for i in range(0, len(eventos), lote_tamanho):
-            lote = eventos[i : i + lote_tamanho]
+        for i in range(0, len(preparados), lote_tamanho):
+            lote = preparados[i : i + lote_tamanho]
             try:
                 resp = client.post(endpoint, json=lote, headers=headers)
                 if resp.status_code in (200, 201):

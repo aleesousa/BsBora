@@ -29,8 +29,11 @@ import csv
 import json
 import logging
 import os
+import re
 import sys
 import time
+import unicodedata
+from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -117,6 +120,33 @@ from dados.scraper.sympla_eventos import (
 logger = logging.getLogger("bsbora.scraper.orquestrador")
 TZ_BRASILIA = ZoneInfo("America/Sao_Paulo")
 
+# Hierarquia de prioridade para deduplicação entre fontes
+PRIORIDADE_FONTES: dict[str, int] = {
+    # Instituições culturais e oficiais (maior autoridade sobre horário, local e descrição)
+    "ccbb_brasilia": 100,
+    "caixa_cultural": 100,
+    "renato_russo": 100,
+    "cine_brasilia": 100,
+    "turismo_civico": 90,
+    "infantil_familia": 85,
+    "ecoturismo_natureza": 85,
+    # Ticketing oficial
+    "bilheteria_digital": 80,
+    "ticketsports": 75,
+    "central_corrida": 75,
+    "shotgun_cena_indie": 70,
+    "sympla": 65,
+    # Comunidades e curadorias
+    "tech_rpg_comunidades": 50,
+    "luma": 50,
+    "meetup": 50,
+    "geek_torneios": 50,
+    "esportes_corridas": 50,
+    "esportes_brasilia": 50,
+    "gastronomia_feiras": 50,
+    "gastronomia_feiras_brasilia": 50,
+}
+
 
 @dataclass
 class MetricasConsolidadas:
@@ -126,14 +156,225 @@ class MetricasConsolidadas:
     duracao_total_segundos: float = 0.0
     total_eventos_consolidados: int = 0
     total_duplicatas_removidas: int = 0
+    total_descartados_vencidos: int = 0
     fontes_executadas: list[str] = field(default_factory=list)
     detalhes_por_fonte: dict[str, dict[str, Any]] = field(default_factory=dict)
     distribuicao_ra: dict[str, int] = field(default_factory=dict)
     distribuicao_categoria: dict[str, int] = field(default_factory=dict)
+    distribuicao_origem_tipo: dict[str, int] = field(default_factory=dict)
     total_sincronizado_supabase: int = 0
+    total_despublicados_supabase: int = 0
+    alertas_operacionais: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+def normalizar_texto_slug(texto: str) -> str:
+    """Normaliza texto removendo acentos, pontuação e palavras vazias para chave canônica."""
+    if not texto:
+        return ""
+    texto_norm = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode("utf-8")
+    texto_norm = texto_norm.lower()
+    texto_norm = re.sub(r"[^\w\s]", " ", texto_norm)
+    stop_words = {
+        "de", "da", "do", "das", "dos", "em", "no", "na", "nos", "nas",
+        "e", "a", "o", "as", "os", "um", "uma", "com", "para", "por",
+        "ao", "aos", "df", "brasilia", "bsb", "evento", "edicao"
+    }
+    palavras = [w for w in texto_norm.split() if w and w not in stop_words]
+    return "-".join(palavras[:5]) if palavras else "-".join(texto_norm.split()[:3])
+
+
+ALIAS_LOCAIS: list[tuple[str, tuple[str, ...]]] = [
+    ("ccbb", ("ccbb", "centro cultural banco do brasil", "banco do brasil")),
+    ("caixa-cultural", ("caixa cultural",)),
+    ("renato-russo", ("renato russo", "espaco cultural 508 sul")),
+    ("cine-brasilia", ("cine brasilia", "cinema brasilia")),
+    ("ulysses-guimaraes", ("ulysses guimaraes", "centro de convencoes")),
+    ("mane-garrincha", ("mane garrincha", "arena brb", "estadio nacional")),
+    ("parque-da-cidade", ("parque da cidade", "sarah kubitschek")),
+    ("sesi-lab", ("sesi lab", "sesilab")),
+    ("planetario", ("planetario",)),
+    ("zoologico", ("zoologico", "zoo")),
+    ("nicolandia", ("nicolandia",)),
+    ("fazendinha", ("fazendinha",)),
+    ("jardim-botanico", ("jardim botanico",)),
+    ("eixao-lazer", ("eixao do lazer", "eixao")),
+    ("torre-de-tv", ("torre de tv", "torre tv")),
+    ("quituart", ("quituart",)),
+    ("poco-azul", ("poco azul",)),
+    ("chapada-imperial", ("chapada imperial",)),
+    ("salto-tororo", ("salto do tororo", "tororo")),
+    ("flona", ("flona", "floresta nacional")),
+    ("olhos-dagua", ("olhos d agua", "olhos dagua")),
+    ("ermida-dom-bosco", ("ermida dom bosco", "ermida")),
+    ("praca-tres-poderes", ("tres poderes", "palacio do planalto", "congresso")),
+]
+
+
+def normalizar_local_canonico(local: str) -> str:
+    """Normaliza o nome do local mapeando para locais canônicos conhecidos de Brasília."""
+    if not local:
+        return ""
+    slug = normalizar_texto_slug(local).replace("-", " ")
+    for canone, variantes in ALIAS_LOCAIS:
+        if any(var in slug for var in variantes):
+            return canone
+    return normalizar_texto_slug(local)
+
+
+def gerar_chave_canonica(evento: dict[str, Any]) -> str:
+    """Gera chave canônica baseada em slug_titulo::data_inicio::slug_local para deduplicação entre fontes."""
+    slug_titulo = normalizar_texto_slug(evento.get("nome_evento", ""))
+    data = (evento.get("data_inicio") or "").strip()
+    slug_local = normalizar_local_canonico(evento.get("local_nome", ""))
+    if not slug_local:
+        slug_local = normalizar_texto_slug(evento.get("regiao_administrativa", ""))
+    return f"{slug_titulo}::{data}::{slug_local}"
+
+
+def _processar_lote_fonte(
+    evs_fonte: list[dict[str, Any]],
+    eventos_map: dict[str, dict[str, Any]],
+    chaves_map: dict[str, str],
+    metricas: MetricasConsolidadas,
+    hoje_iso: str,
+) -> None:
+    """Filtra vencidos e aplica deduplicação canônica com prioridade de fonte e merge de URLs secundárias."""
+    for ev in evs_fonte:
+        # Garante colunas de rastreabilidade mesmo em snapshots antigos
+        if "origem_tipo" not in ev:
+            ev["origem_tipo"] = "snapshot"
+        if "verificado_em" not in ev:
+            ev["verificado_em"] = ev.get("coletado_em", "")
+
+        # Filtro estrito de eventos vencidos
+        data_exp = ev.get("data_fim") or ev.get("data_inicio") or ""
+        if data_exp and data_exp < hoje_iso:
+            metricas.total_descartados_vencidos += 1
+            continue
+
+        id_ev = ev.get("id_evento", "")
+        chave_canonica = gerar_chave_canonica(ev)
+
+        id_existente = id_ev if id_ev in eventos_map else chaves_map.get(chave_canonica)
+
+        if id_existente:
+            existente = eventos_map[id_existente]
+            prio_existente = PRIORIDADE_FONTES.get(existente.get("fonte", ""), 50)
+            prio_novo = PRIORIDADE_FONTES.get(ev.get("fonte", ""), 50)
+
+            metricas.total_duplicatas_removidas += 1
+
+            if prio_novo > prio_existente:
+                urls_sec = existente.get("urls_secundarias") or []
+                if existente.get("url_evento") and existente.get("url_evento") != ev.get("url_evento"):
+                    urls_sec.append(existente.get("url_evento"))
+                ev["urls_secundarias"] = urls_sec
+
+                if id_existente != id_ev:
+                    eventos_map.pop(id_existente, None)
+
+                eventos_map[id_ev] = ev
+                chaves_map[chave_canonica] = id_ev
+            else:
+                urls_sec = existente.get("urls_secundarias") or []
+                if ev.get("url_evento") and ev.get("url_evento") != existente.get("url_evento"):
+                    urls_sec.append(ev.get("url_evento"))
+                existente["urls_secundarias"] = urls_sec
+        else:
+            eventos_map[id_ev] = ev
+            chaves_map[chave_canonica] = id_ev
+
+
+def gerar_alertas_operacionais(
+    metricas: MetricasConsolidadas,
+    eventos: list[dict[str, Any]],
+) -> list[str]:
+    """Gera alertas operacionais com base na saúde das fontes e integridade dos dados."""
+    alertas: list[str] = []
+
+    for fonte, det in metricas.detalhes_por_fonte.items():
+        if "erro" in det:
+            alertas.append(f"[CRÍTICO] Fonte '{fonte}' falhou: {det['erro']}")
+            continue
+
+        val = det.get("eventos_validos", 0)
+        if val == 0:
+            alertas.append(f"[ALERTA] Fonte '{fonte}' retornou 0 eventos válidos.")
+
+        if det.get("usou_fallback"):
+            idade = det.get("idade_snapshot_dias", 0)
+            msg = f"[AVISO] Fonte '{fonte}' operou em fallback offline RNF05"
+            if idade > 0:
+                msg += f" (snapshot com {idade} dias de idade)"
+            alertas.append(msg)
+            if idade > 7:
+                alertas.append(f"[ALERTA] Snapshot da fonte '{fonte}' excede 7 dias ({idade} dias).")
+
+        desc_vencidos = det.get("quantidade_descartados_vencidos", 0)
+        if desc_vencidos > 5:
+            alertas.append(f"[AVISO] Fonte '{fonte}' teve {desc_vencidos} eventos descartados por data vencida.")
+
+    sem_data = [e for e in eventos if not e.get("data_inicio")]
+    if sem_data:
+        alertas.append(f"[ALERTA] Existem {len(sem_data)} eventos sem 'data_inicio' no consolidado.")
+
+    sem_preco = [e for e in eventos if e.get("gratuito") is False and (e.get("preco_minimo") is None or e.get("preco_minimo") == 0.0)]
+    if len(sem_preco) > 10:
+        alertas.append(f"[INFO] Existem {len(sem_preco)} eventos pagos sem valor de 'preco_minimo' definido (sob consulta).")
+
+    return alertas
+
+
+def despublicar_eventos_vencidos_supabase(
+    hoje_iso: str | None = None,
+    nome_tabela: str | None = None,
+) -> int:
+    """Despublica (publicado=false) registros no Supabase com data de encerramento no passado."""
+    supabase_url = os.getenv("SUPABASE_URL")
+    service_key = os.getenv("SUPABASE_SERVICE_KEY")
+    if not supabase_url or not service_key:
+        return 0
+
+    try:
+        import httpx
+    except ImportError:
+        return 0
+
+    hoje = hoje_iso or datetime.now(TZ_BRASILIA).date().isoformat()
+    tabela = nome_tabela or os.getenv("SUPABASE_EVENTOS_TABELA") or "eventos_sympla"
+
+    headers = {
+        "apikey": service_key,
+        "Authorization": f"Bearer {service_key}",
+        "Content-Type": "application/json",
+        "Prefer": "return=representation",
+    }
+
+    total_despublicados = 0
+    tabelas_alvo = [tabela]
+    tabela_alt = "eventos_brasilia" if tabela == "eventos_sympla" else "eventos_sympla"
+    if tabela_alt not in tabelas_alvo:
+        tabelas_alvo.append(tabela_alt)
+
+    with httpx.Client(timeout=10.0) as client:
+        for tab in tabelas_alvo:
+            endpoint = f"{supabase_url.rstrip('/')}/rest/v1/{tab}?data_fim=lt.{hoje}&publicado=eq.true"
+            try:
+                resp = client.patch(endpoint, headers=headers, json={"publicado": False})
+                if resp.status_code in (200, 204):
+                    if resp.status_code == 200:
+                        itens = resp.json()
+                        if isinstance(itens, list):
+                            total_despublicados += len(itens)
+                elif resp.status_code != 404:
+                    logger.warning("Falha ao despublicar na tabela %s: HTTP %s", tab, resp.status_code)
+            except Exception as exc:
+                logger.warning("Erro de conexão ao despublicar vencidos no Supabase: %s", exc)
+
+    return total_despublicados
 
 
 def consolidar_eventos(
@@ -151,13 +392,14 @@ def consolidar_eventos(
     incluir_ecoturismo: bool = True,
     permitir_fallback: bool = True,
 ) -> tuple[list[dict[str, Any]], MetricasConsolidadas]:
-    """Executa a coleta de todas as fontes habilitadas e gera dataset consolidado."""
+    """Executa a coleta de todas as fontes habilitadas e gera dataset consolidado com deduplicação e filtro estrito."""
     inicio_perf = time.perf_counter()
     agora = datetime.now(TZ_BRASILIA).isoformat(timespec="seconds")
+    hoje_iso = agora[:10]
     metricas = MetricasConsolidadas(executado_em=agora)
 
-    todos_eventos: list[dict[str, Any]] = []
-    ids_vistos: set[str] = set()
+    eventos_map: dict[str, dict[str, Any]] = {}
+    chaves_map: dict[str, str] = {}
 
     # 1. Coletor Sympla
     if incluir_sympla:
@@ -178,12 +420,7 @@ def consolidar_eventos(
 
             metricas.fontes_executadas.append("sympla")
             metricas.detalhes_por_fonte["sympla"] = met_sympla.to_dict()
-            for ev in evs_sympla:
-                if ev["id_evento"] not in ids_vistos:
-                    ids_vistos.add(ev["id_evento"])
-                    todos_eventos.append(ev)
-                else:
-                    metricas.total_duplicatas_removidas += 1
+            _processar_lote_fonte(evs_sympla, eventos_map, chaves_map, metricas, hoje_iso)
         except Exception as exc:
             logger.error("Falha ao coletar Sympla: %s", exc)
             metricas.detalhes_por_fonte["sympla"] = {"erro": str(exc)}
@@ -196,12 +433,7 @@ def consolidar_eventos(
             )
             metricas.fontes_executadas.append("geek_torneios")
             metricas.detalhes_por_fonte["geek_torneios"] = met_geek.to_dict()
-            for ev in evs_geek:
-                if ev["id_evento"] not in ids_vistos:
-                    ids_vistos.add(ev["id_evento"])
-                    todos_eventos.append(ev)
-                else:
-                    metricas.total_duplicatas_removidas += 1
+            _processar_lote_fonte(evs_geek, eventos_map, chaves_map, metricas, hoje_iso)
         except Exception as exc:
             logger.error("Falha ao coletar Geek: %s", exc)
             metricas.detalhes_por_fonte["geek_torneios"] = {"erro": str(exc)}
@@ -214,12 +446,7 @@ def consolidar_eventos(
             )
             metricas.fontes_executadas.append("ccbb_brasilia")
             metricas.detalhes_por_fonte["ccbb_brasilia"] = met_ccbb.to_dict()
-            for ev in evs_ccbb:
-                if ev["id_evento"] not in ids_vistos:
-                    ids_vistos.add(ev["id_evento"])
-                    todos_eventos.append(ev)
-                else:
-                    metricas.total_duplicatas_removidas += 1
+            _processar_lote_fonte(evs_ccbb, eventos_map, chaves_map, metricas, hoje_iso)
         except Exception as exc:
             logger.error("Falha ao coletar CCBB: %s", exc)
             metricas.detalhes_por_fonte["ccbb_brasilia"] = {"erro": str(exc)}
@@ -232,12 +459,7 @@ def consolidar_eventos(
             )
             metricas.fontes_executadas.append("espacos_culturais")
             metricas.detalhes_por_fonte["espacos_culturais"] = met_cult.to_dict()
-            for ev in evs_cult:
-                if ev["id_evento"] not in ids_vistos:
-                    ids_vistos.add(ev["id_evento"])
-                    todos_eventos.append(ev)
-                else:
-                    metricas.total_duplicatas_removidas += 1
+            _processar_lote_fonte(evs_cult, eventos_map, chaves_map, metricas, hoje_iso)
         except Exception as exc:
             logger.error("Falha ao coletar Espaços Culturais: %s", exc)
             metricas.detalhes_por_fonte["espacos_culturais"] = {"erro": str(exc)}
@@ -250,12 +472,7 @@ def consolidar_eventos(
             )
             metricas.fontes_executadas.append("tech_rpg_comunidades")
             metricas.detalhes_por_fonte["tech_rpg_comunidades"] = met_tech.to_dict()
-            for ev in evs_tech:
-                if ev["id_evento"] not in ids_vistos:
-                    ids_vistos.add(ev["id_evento"])
-                    todos_eventos.append(ev)
-                else:
-                    metricas.total_duplicatas_removidas += 1
+            _processar_lote_fonte(evs_tech, eventos_map, chaves_map, metricas, hoje_iso)
         except Exception as exc:
             logger.error("Falha ao coletar Comunidades Tech/RPG: %s", exc)
             metricas.detalhes_por_fonte["tech_rpg_comunidades"] = {"erro": str(exc)}
@@ -268,12 +485,7 @@ def consolidar_eventos(
             )
             metricas.fontes_executadas.append("esportes_corridas")
             metricas.detalhes_por_fonte["esportes_corridas"] = met_esp.to_dict()
-            for ev in evs_esp:
-                if ev["id_evento"] not in ids_vistos:
-                    ids_vistos.add(ev["id_evento"])
-                    todos_eventos.append(ev)
-                else:
-                    metricas.total_duplicatas_removidas += 1
+            _processar_lote_fonte(evs_esp, eventos_map, chaves_map, metricas, hoje_iso)
         except Exception as exc:
             logger.error("Falha ao coletar Esportes/Corridas: %s", exc)
             metricas.detalhes_por_fonte["esportes_corridas"] = {"erro": str(exc)}
@@ -286,12 +498,7 @@ def consolidar_eventos(
             )
             metricas.fontes_executadas.append("gastronomia_feiras")
             metricas.detalhes_por_fonte["gastronomia_feiras"] = met_gast.to_dict()
-            for ev in evs_gast:
-                if ev["id_evento"] not in ids_vistos:
-                    ids_vistos.add(ev["id_evento"])
-                    todos_eventos.append(ev)
-                else:
-                    metricas.total_duplicatas_removidas += 1
+            _processar_lote_fonte(evs_gast, eventos_map, chaves_map, metricas, hoje_iso)
         except Exception as exc:
             logger.error("Falha ao coletar Gastronomia/Feiras: %s", exc)
             metricas.detalhes_por_fonte["gastronomia_feiras"] = {"erro": str(exc)}
@@ -304,12 +511,7 @@ def consolidar_eventos(
             )
             metricas.fontes_executadas.append("bilheteria_digital")
             metricas.detalhes_por_fonte["bilheteria_digital"] = met_bilh.to_dict()
-            for ev in evs_bilh:
-                if ev["id_evento"] not in ids_vistos:
-                    ids_vistos.add(ev["id_evento"])
-                    todos_eventos.append(ev)
-                else:
-                    metricas.total_duplicatas_removidas += 1
+            _processar_lote_fonte(evs_bilh, eventos_map, chaves_map, metricas, hoje_iso)
         except Exception as exc:
             logger.error("Falha ao coletar Bilheteria Digital: %s", exc)
             metricas.detalhes_por_fonte["bilheteria_digital"] = {"erro": str(exc)}
@@ -322,12 +524,7 @@ def consolidar_eventos(
             )
             metricas.fontes_executadas.append("turismo_civico")
             metricas.detalhes_por_fonte["turismo_civico"] = met_civ.to_dict()
-            for ev in evs_civ:
-                if ev["id_evento"] not in ids_vistos:
-                    ids_vistos.add(ev["id_evento"])
-                    todos_eventos.append(ev)
-                else:
-                    metricas.total_duplicatas_removidas += 1
+            _processar_lote_fonte(evs_civ, eventos_map, chaves_map, metricas, hoje_iso)
         except Exception as exc:
             logger.error("Falha ao coletar Turismo Cívico: %s", exc)
             metricas.detalhes_por_fonte["turismo_civico"] = {"erro": str(exc)}
@@ -340,12 +537,7 @@ def consolidar_eventos(
             )
             metricas.fontes_executadas.append("infantil_familia")
             metricas.detalhes_por_fonte["infantil_familia"] = met_inf.to_dict()
-            for ev in evs_inf:
-                if ev["id_evento"] not in ids_vistos:
-                    ids_vistos.add(ev["id_evento"])
-                    todos_eventos.append(ev)
-                else:
-                    metricas.total_duplicatas_removidas += 1
+            _processar_lote_fonte(evs_inf, eventos_map, chaves_map, metricas, hoje_iso)
         except Exception as exc:
             logger.error("Falha ao coletar Infantil/Família: %s", exc)
             metricas.detalhes_por_fonte["infantil_familia"] = {"erro": str(exc)}
@@ -358,15 +550,12 @@ def consolidar_eventos(
             )
             metricas.fontes_executadas.append("ecoturismo_natureza")
             metricas.detalhes_por_fonte["ecoturismo_natureza"] = met_eco.to_dict()
-            for ev in evs_eco:
-                if ev["id_evento"] not in ids_vistos:
-                    ids_vistos.add(ev["id_evento"])
-                    todos_eventos.append(ev)
-                else:
-                    metricas.total_duplicatas_removidas += 1
+            _processar_lote_fonte(evs_eco, eventos_map, chaves_map, metricas, hoje_iso)
         except Exception as exc:
             logger.error("Falha ao coletar Ecoturismo/Natureza: %s", exc)
             metricas.detalhes_por_fonte["ecoturismo_natureza"] = {"erro": str(exc)}
+
+    todos_eventos = list(eventos_map.values())
 
     # Ordenação canônica por data, horário e título
     todos_eventos.sort(
@@ -377,12 +566,12 @@ def consolidar_eventos(
         )
     )
 
-    from collections import Counter
-
     metricas.total_eventos_consolidados = len(todos_eventos)
-    metricas.distribuicao_ra = dict(Counter(r["regiao_administrativa"] for r in todos_eventos).most_common())
-    metricas.distribuicao_categoria = dict(Counter(r["categoria"] for r in todos_eventos).most_common())
+    metricas.distribuicao_ra = dict(Counter(r.get("regiao_administrativa", "Plano Piloto") for r in todos_eventos).most_common())
+    metricas.distribuicao_categoria = dict(Counter(r.get("categoria", "Outros") for r in todos_eventos).most_common())
+    metricas.distribuicao_origem_tipo = dict(Counter(r.get("origem_tipo", "desconhecido") for r in todos_eventos).most_common())
     metricas.duracao_total_segundos = round(time.perf_counter() - inicio_perf, 3)
+    metricas.alertas_operacionais = gerar_alertas_operacionais(metricas, todos_eventos)
 
     return todos_eventos, metricas
 
@@ -608,6 +797,14 @@ def main() -> None:
 
     # Sincronização com Supabase
     if not args.sem_supabase and os.getenv("SUPABASE_URL") and os.getenv("SUPABASE_SERVICE_KEY"):
+        print(" • Retenção e despublicação de eventos vencidos no Supabase...", end=" ", flush=True)
+        try:
+            total_despub = despublicar_eventos_vencidos_supabase(hoje_iso=agora[:10])
+            metricas.total_despublicados_supabase = total_despub
+            print(f"OK ({total_despub} despublicados)")
+        except Exception as exc:
+            print(f"Aviso: Despublicação remota ignorada ({exc})")
+
         print(" • Sincronizando catálogo completo com Supabase...", end=" ", flush=True)
         try:
             total_sync = sincronizar_supabase_sympla(eventos, nome_tabela="eventos_brasilia")

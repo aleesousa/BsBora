@@ -30,7 +30,7 @@ test('adapta sessões com preço de inteira, data fixa e informações desconhec
   assert.equal(cinemaToday(new Date('2026-11-06T01:00:00Z')), '2026-11-05');
 });
 
-test('cinema limita Todos a seis sessões mesmo com milhares no banco', async () => {
+test('cinema limita Todos a dez sessões mesmo com milhares no banco', async () => {
   const rows = Array.from({ length: 1105 }, (_, index) => ({ ...row,
     id: `00000000-0000-0000-0000-${String(index + 1).padStart(12, '0')}` }));
   const offsets = [];
@@ -49,10 +49,10 @@ test('cinema limita Todos a seis sessões mesmo com milhares no banco', async ()
     return Response.json(rows.slice(offset, offset + 6), { headers: { 'Content-Range': `${offset}-${offset + 5}/1105` } });
   });
   assert.equal(result.trips.length, 6);
-  assert.equal(result.total, 6);
-  assert.equal(result.pageCount, 1);
+  assert.equal(result.total, 10);
+  assert.equal(result.pageCount, 2);
   assert.deepEqual(offsets, [0]);
-  const beyond = await loadCatalog(config, async () => new Response(null, { headers: { 'Content-Range': '*/1105' } }), { page: 2 });
+  const beyond = await loadCatalog(config, async () => new Response(null, { headers: { 'Content-Range': '*/1105' } }), { page: 3 });
   assert.deepEqual(beyond.trips, []);
 });
 
@@ -67,9 +67,9 @@ test('ocultos e passados não são utilizáveis; falhas da página são informad
   await assert.rejects(loadCatalog(config, async () => new Response('', { status: 500 })), /carregar o catálogo/);
 });
 
-test('vibe de cinema limita a seis e outras vibes não buscam sessões', async () => {
+test('vibe de cinema limita a dez e outras vibes não buscam sessões', async () => {
   const result = await loadCatalog(config, async url => {
-    assert.equal(new URL(url).searchParams.get('limit'), '6');
+    assert.equal(new URL(url).searchParams.get('limit'), '10');
     return Response.json([row]);
   }, { category: 'entretenimento' });
   assert.equal(result.trips.length, 1);

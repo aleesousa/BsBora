@@ -22,7 +22,9 @@
     "url_evento": "https://cultura.df.gov.br/museu-vivo-da-memoria-candanga/",
     "publicado": true,
     "hash_conteudo": "2b2e78b7ccd083b64f6967aa769246923094d35d7ff73d23bfc711f7ccd11e89",
-    "coletado_em": "2026-11-24T09:40:01.378570"
+    "coletado_em": "2026-11-24T14:50:17.553995",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-24T14:50:17.553995"
   },
   {
     "id_evento": "civico-visita-guiada-palacio-itamaraty-2026-11-28",
@@ -47,7 +49,9 @@
     "url_evento": "https://www.gov.br/mre/pt-br/canais_atendimento/visite-o-itamaraty",
     "publicado": true,
     "hash_conteudo": "ceaed195dd0317e55ef760863d6543a837ad0e399ecf1cdc3f9b556e0311e3e7",
-    "coletado_em": "2026-11-24T09:40:01.378570"
+    "coletado_em": "2026-11-24T14:50:17.553995",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-24T14:50:17.553995"
   },
   {
     "id_evento": "civico-panteao-da-patria-livro-de-aco-2026-11-28",
@@ -72,7 +76,9 @@
     "url_evento": "https://cultura.df.gov.br/panteao-da-patria/",
     "publicado": true,
     "hash_conteudo": "e6a8f45594a8ef244599c9369b40d18db5aa2ab65ff9d698874869f698c65b12",
-    "coletado_em": "2026-11-24T09:40:01.378570"
+    "coletado_em": "2026-11-24T14:50:17.553995",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-24T14:50:17.553995"
   },
   {
     "id_evento": "civico-memorial-jk-acervo-historico-2026-11-29",
@@ -97,7 +103,9 @@
     "url_evento": "http://www.memorialjk.com.br",
     "publicado": true,
     "hash_conteudo": "2c9b56c29e553e9cfde1ad31d9eae4f6d8fbcbd57647668aa5d0a85419d1f332",
-    "coletado_em": "2026-11-24T09:40:01.378570"
+    "coletado_em": "2026-11-24T14:50:17.553995",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-24T14:50:17.553995"
   },
   {
     "id_evento": "civico-mirante-torre-de-tv-fonte-luminosa-2026-11-29",
@@ -122,7 +130,9 @@
     "url_evento": "https://turismo.df.gov.br/torre-de-tv/",
     "publicado": true,
     "hash_conteudo": "821e62b15c91e5c18de674201d8dbcceba7a6b905172a07707e0bf3eab689750",
-    "coletado_em": "2026-11-24T09:40:01.378570"
+    "coletado_em": "2026-11-24T14:50:17.553995",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-24T14:50:17.553995"
   },
   {
     "id_evento": "civico-museu-do-catetinho-palacio-tabuas-2026-11-29",
@@ -147,7 +157,9 @@
     "url_evento": "https://cultura.df.gov.br/catetinho/",
     "publicado": true,
     "hash_conteudo": "ec0539627e5e371b74db3d845622b6b5f80f56277d62755faac2b959dd6033f4",
-    "coletado_em": "2026-11-24T09:40:01.378570"
+    "coletado_em": "2026-11-24T14:50:17.553995",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-24T14:50:17.553995"
   },
   {
     "id_evento": "civico-visita-institucional-congresso-nacional-2026-11-29",
@@ -172,7 +184,9 @@
     "url_evento": "https://www.congressonacional.leg.br/visite",
     "publicado": true,
     "hash_conteudo": "bfe63dd9198945b9b68aed4a10d138ab160d1d6d4d6de8749ac2786f11ba7dcc",
-    "coletado_em": "2026-11-24T09:40:01.378570"
+    "coletado_em": "2026-11-24T14:50:17.553995",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-24T14:50:17.553995"
   },
   {
     "id_evento": "civico-visitacao-palacio-planalto-alvorada-2026-11-29",
@@ -197,7 +211,9 @@
     "url_evento": "https://www.gov.br/planalto/pt-br/conheca-o-planalto/visite",
     "publicado": true,
     "hash_conteudo": "e24965c1a75b16dc917c5cd523958a4b48bba20fb0f43bfb66fe20fd59ad0b89",
-    "coletado_em": "2026-11-24T09:40:01.378570"
+    "coletado_em": "2026-11-24T14:50:17.553995",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-24T14:50:17.553995"
   },
   {
     "id_evento": "civico-troca-da-bandeira-nacional-2026-12-06",
@@ -222,6 +238,8 @@
     "url_evento": "https://www.gov.br/defesa/pt-br/assuntos/solenidades/troca-da-bandeira",
     "publicado": true,
     "hash_conteudo": "e36fbfa9f5142b32ef8dfd20b0f569954c4d2c83bd2207ba5b77d0ea360ad0b4",
-    "coletado_em": "2026-11-24T09:40:01.378570"
+    "coletado_em": "2026-11-24T14:50:17.553995",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-24T14:50:17.553995"
   }
 ]

@@ -9,9 +9,9 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script src="theme.js"></script>
   <script src="sidebar.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20261120-plano-com-custo">
+  <link rel="stylesheet" href="styles.css?v=20261124-overlay">
   <link rel="stylesheet" href="financial-planner.css?v=20261119-1">
-  <script type="module" src="app.mjs?v=20261124-financial-month"></script>
+  <script type="module" src="app.mjs?v=20261124-overlay"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Ir para o conteúdo</a>
@@ -147,6 +147,29 @@
       <button type="button" class="outline-button" id="chat-delete-cancel" data-action="close" autofocus>Cancelar</button>
       <button type="button" class="outline-button chat-delete-action" id="chat-delete-confirm"><span data-icon="trash"></span>Excluir conversa</button>
     </div>
+  </dialog>
+  <dialog id="detail-dialog" aria-label="Detalhes do passeio">
+    <form method="dialog" class="detail-close-form">
+      <button class="icon-button" type="submit" aria-label="Fechar detalhes do passeio" autofocus><span data-icon="x"></span></button>
+    </form>
+    <div id="detail-feedback" role="status">
+      <p id="detail-status"></p>
+      <button type="button" class="outline-button" id="detail-retry" hidden>Tentar novamente</button>
+    </div>
+    <article id="detail-sheet" hidden>
+      <img id="detail-photo" alt="">
+      <div class="detail-scroll" tabindex="0" role="region" aria-labelledby="detail-name">
+        <div class="detail-glass">
+          <span id="detail-category"></span>
+          <h2 id="detail-name"></h2>
+          <p id="detail-location"></p>
+          <p id="detail-description"></p>
+          <dl class="trip-facts" id="detail-facts"></dl>
+          <p class="source-note" id="detail-source"></p>
+          <p class="photo-credit" id="detail-credit"></p>
+        </div>
+      </div>
+    </article>
   </dialog>
   <dialog id="trip-dialog" class="dialog trip-dialog" aria-labelledby="trip-title"><div id="trip-dialog-content"></div></dialog>
   <dialog id="help-dialog" class="dialog help-dialog" aria-labelledby="help-title"><div class="dialog-top"><span class="eyebrow">PRA EXPLORAR A IDEIA</span><button class="icon-button" data-action="close" aria-label="Fechar informações"><span data-icon="x"></span></button></div><h2 id="help-title">Bem-vindo ao BSBora.</h2><p>Este é um protótipo web interativo para validar a experiência de planejar lazer no Distrito Federal.</p><ol><li>Ajuste região, grupo, interesses e orçamento.</li><li>Marque seus dias livres na agenda.</li><li>Explore o catálogo e adicione passeios ao seu mês.</li><li>Acompanhe custos, reserva e saldo disponível.</li></ol><p id="help-catalog">Os seis locais do catálogo são inventados. Preços, horários e distâncias são simulações. As fotos são ilustrativas. Nenhum dado de visitação foi verificado.</p><p id="help-storage">As escolhas são guardadas somente neste navegador, quando o armazenamento está disponível. Este protótipo não tem login, banco remoto, rotas reais, previsão do tempo ou IA conectada. A localização só é usada quando você pede, para sugerir a região de partida, e não é enviada nem guardada.</p><button class="primary-button full-width" data-action="close">Entendi, bora explorar <span data-icon="arrow-right"></span></button></dialog>
