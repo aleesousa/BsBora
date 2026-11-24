@@ -19,6 +19,7 @@ from .index_catalog import IndexingError, write_headers
 from .agents import (
     EventsAgent, EventsFilter, EventsResponse,
     FinancialAgent, FinancialRequest, FinancialResponse,
+    PosterExtraction, PosterReadRequest, read_poster,
     StoreCheckRequest, StoreCheckResponse, consultar_lojas_comercio,
 )
 from .agents.planner.router import router as planner_router
@@ -111,6 +112,10 @@ def create_app(settings: Settings | None = None, transport=None):
             regiao_administrativa=body.regiao_administrativa,
             data_hora=body.data_hora,
         )
+
+    @app.post("/api/agents/poster/read", response_model=PosterExtraction)
+    async def extract_poster(body: PosterReadRequest):
+        return await asyncio.to_thread(read_poster, body.imagem_base64)
 
     # Agente Planejador: POST /api/agents/planner/planejar e /detalhar.
     # Reaproveita as configurações e o httpx.AsyncClient desta API.

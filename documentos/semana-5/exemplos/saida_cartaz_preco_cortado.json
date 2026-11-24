@@ -1,0 +1,33 @@
+{
+  "status": "incompleta",
+  "nome_evento": "Festival de Teatro e Cinema de Brasília",
+  "data_evento": "2026-11-28",
+  "local_nome": "Cine Brasília",
+  "endereco": "EQS 106/107, Asa Sul, Brasília - DF",
+  "regiao_administrativa": "Plano Piloto",
+  "horarios_sessoes": [
+    "16:00",
+    "19:00"
+  ],
+  "preco_ingresso_reais": null,
+  "preco_ingresso_centavos": null,
+  "gratuito": null,
+  "campos_legiveis": [
+    "nome_evento",
+    "data_evento",
+    "local_nome",
+    "endereco",
+    "regiao_administrativa",
+    "horarios_sessoes"
+  ],
+  "campos_ausentes": [
+    "preco_ingresso"
+  ],
+  "confianca_media": 0.8665,
+  "motor_ocr": "rapidocr",
+  "texto_bruto_ocr": "MOSTRA CULTURAL BSBORA\nEVENTO: FESTIVAL DE TEATRO\nE CINEMA DE BRASILIA\nDATA: 28/11/2026\nLOCAL: CINE BRASiLIA\nEQS 106/107, ASA SUL (PLANO PILOTO)\nSESSOES: 16h e 19h\nINGRESSO",
+  "avisos": [
+    "O preço do ingresso está cortado, ilegível ou ausente no cartaz. Envie uma imagem mais nítida ou informe o valor do ingresso antes de calcularmos o orçamento."
+  ],
+  "fonte": "cartaz_ocr"
+}
