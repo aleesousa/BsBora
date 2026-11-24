@@ -2,6 +2,8 @@
 
 A decisão para a Semana 5 é combinar **texto e imagem** na área **Planejar com custos**. A pessoa poderá anexar um cartaz ou print de um evento e perguntar se o passeio cabe no horário e no orçamento dela. Este documento registra a decisão, o fluxo previsto e o roteiro da demonstração.
 
+O [plano de implementação](planejamento.md) reúne o cronograma de 24, 26 e 27 de novembro, os resultados esperados e os critérios de aceite da demonstração.
+
 ## Modalidades e integração
 
 - **Texto.** A pergunta informa a intenção da pessoa e pode trazer restrições como orçamento, disponibilidade e origem do deslocamento.
