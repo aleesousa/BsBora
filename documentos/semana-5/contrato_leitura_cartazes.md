@@ -50,7 +50,23 @@ As duas imagens de referência da demonstração ficam em [`documentos/semana-5/
 
 ---
 
-## 4. Exemplos JSON Prontos para Testes e Mocks
+## 4. Atalhos de Integração Prontos no Código (`PosterExtraction`)
+
+Para facilitar o trabalho das demais frentes, o objeto `extracao = read_poster(...)` já traz métodos prontos de conversão direta:
+
+- **Para Eventos e Catálogo (Breno):**
+  - `extracao.to_dados_cartaz()` devolve o dicionário exatamente com as chaves de `DadosCartaz` (`nome_evento`, `data`, `local`, `sessoes`, `preco_ingresso`, `preco_cortado`, `texto_bruto_ocr`).
+  - Também possui os *aliases* diretos: `extracao.data`, `extracao.local`, `extracao.sessoes`, `extracao.preco_ingresso` e `extracao.preco_cortado`.
+- **Para API e Planejador (Isabela):**
+  - `selecionar_sessoes_compativeis(extracao, mensagem_usuario=..., tempo_deslocamento_min=...)` extrai automaticamente restrições como *"só posso sair depois das 18h"* e filtra `["16:00", "19:00"]` → `["19:00"]`.
+- **Para Financeiro (Alexandre):**
+  - `extracao.to_financial_cost()` devolve um `FinancialCost(categoria="entradas", valor_centavos=..., incidencia="por_pessoa")` pronto para `FinancialAgent().evaluate(...)`.
+- **Para Transporte (Larissa):**
+  - `extracao.destino_transporte()` devolve o destino normalizado (`regiao_administrativa`, `endereco` ou `local_nome`), ou `""` quando o local estiver ausente no cartaz.
+
+---
+
+## 5. Exemplos JSON Prontos para Testes e Mocks
 
 - **Cartaz completo (`16h`, `19h`, `R$ 30,00`):** [`exemplos/saida_cartaz_completo.json`](exemplos/saida_cartaz_completo.json)
 - **Cartaz com preço cortado (`16h`, `19h`, preço `null`):** [`exemplos/saida_cartaz_preco_cortado.json`](exemplos/saida_cartaz_preco_cortado.json)

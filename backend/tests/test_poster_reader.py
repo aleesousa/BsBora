@@ -157,4 +157,78 @@ def test_endpoint_http_api_agents_poster_read():
     assert body["preco_ingresso_centavos"] == 3000
 
 
+def test_ponte_compatibilidade_to_dados_cartaz_e_cenarios_demonstracao_r50_e_r35():
+    from backend.agents import (
+        FinancialAgent,
+        FinancialCost,
+        FinancialRequest,
+        selecionar_sessoes_compativeis,
+    )
+
+    extracao = read_poster(CARTAZ_COMPLETO)
+
+    # 1. Ponte com DadosCartaz (Frente Eventos e catálogo - Breno)
+    dados_breno = extracao.to_dados_cartaz()
+    assert dados_breno["nome_evento"] == "Festival de Teatro e Cinema de Brasília"
+    assert dados_breno["data"] == date(2026, 11, 28)
+    assert dados_breno["local"] == "Cine Brasília"
+    assert dados_breno["sessoes"] == ["16:00", "19:00"]
+    assert dados_breno["preco_ingresso"] == Decimal("30.00")
+    assert dados_breno["preco_cortado"] is False
+    assert extracao.destino_transporte() == "Plano Piloto"
+
+    # 2. Seleção da sessão das 19h (Frente API e Planejador - Isabela)
+    pergunta = "Só posso sair depois das 18h e tenho R$ 50. Esse rolê cabe no meu plano?"
+    sessoes_viaveis = selecionar_sessoes_compativeis(
+        extracao, mensagem_usuario=pergunta, tempo_deslocamento_min=20
+    )
+    assert sessoes_viaveis == ["19:00"]
+
+    # 3. Avaliação financeira com R$ 50 (Ingresso R$ 30 + Transporte R$ 12 = R$ 42 -> sobram R$ 8)
+    custo_ingresso = extracao.to_financial_cost()
+    custo_transporte = FinancialCost(
+        descricao="Transporte estimado de ida e volta",
+        categoria="transporte",
+        valor_centavos=1200,
+        incidencia="grupo",
+        tipo_valor="estimado",
+        fonte="Agente de Transporte",
+    )
+    fin_50 = FinancialAgent().evaluate(
+        FinancialRequest(
+            participantes=1,
+            orcamento_disponivel_centavos=5000,
+            custos=[custo_ingresso, custo_transporte],
+        )
+    )
+    assert fin_50.status == "aprovado"
+    assert fin_50.total_centavos == 4200
+    assert fin_50.saldo_restante_centavos == 800
+
+    # 4. Avaliação financeira com R$ 35 (Ingresso R$ 30 + Transporte R$ 12 = R$ 42 -> faltam R$ 7)
+    fin_35 = FinancialAgent().evaluate(
+        FinancialRequest(
+            participantes=1,
+            orcamento_disponivel_centavos=3500,
+            custos=[custo_ingresso, custo_transporte],
+        )
+    )
+    assert fin_35.status == "revisao_necessaria"
+    assert fin_35.total_centavos == 4200
+    assert fin_35.excedente_orcamento_centavos == 700
+
+    # 5. Cartaz com preço cortado -> dados_insuficientes
+    extracao_cortada = read_poster(CARTAZ_PRECO_CORTADO)
+    assert extracao_cortada.preco_cortado is True
+    fin_cortado = FinancialAgent().evaluate(
+        FinancialRequest(
+            participantes=1,
+            orcamento_disponivel_centavos=5000,
+            custos=[extracao_cortada.to_financial_cost(), custo_transporte],
+        )
+    )
+    assert fin_cortado.status == "dados_insuficientes"
+
+
+
 

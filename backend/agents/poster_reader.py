@@ -469,3 +469,48 @@ def read_poster(
         motor_ocr=motor,
     )
 
+
+AFTER_TIME_RE = re.compile(
+    r"\b(?:depois|ap[oó]s|a\s+partir)\s+d(?:as?|e)\s*([01]?\d|2[0-3])\s*(?:h(?:oras?)?\s*([0-5]\d)?|:([0-5]\d))?",
+    re.IGNORECASE,
+)
+
+
+def extrair_horario_minimo_pergunta(mensagem: str) -> str | None:
+    """Extrai restrição de horário mínimo de saída/início em perguntas como 'só posso sair depois das 18h'."""
+    if m := AFTER_TIME_RE.search(mensagem or ""):
+        hora = int(m[1])
+        minuto = int(m[2] or m[3] or 0)
+        return f"{hora:02d}:{minuto:02d}"
+    return None
+
+
+def selecionar_sessoes_compativeis(
+    extracao: PosterExtraction,
+    *,
+    mensagem_usuario: str | None = None,
+    horario_minimo: str | None = None,
+    tempo_deslocamento_min: int = 0,
+) -> list[str]:
+    """Filtra as sessões do cartaz compatíveis com o horário de saída da pessoa e o tempo de deslocamento.
+
+    Exemplo da demonstração:
+    - Cartaz com sessões ['16:00', '19:00']
+    - Pergunta: 'Só posso sair depois das 18h' (ou horario_minimo='18:00') e deslocamento de 20 min
+    - Retorna ['19:00'].
+    """
+    limite = horario_minimo or (extrair_horario_minimo_pergunta(mensagem_usuario) if mensagem_usuario else None)
+    if not limite:
+        return list(extracao.horarios_sessoes)
+
+    h_lim, m_lim = (int(x) for x in limite.split(":"))
+    min_chegada = h_lim * 60 + m_lim + max(0, tempo_deslocamento_min)
+
+    compativeis: list[str] = []
+    for sessao in extracao.horarios_sessoes:
+        h_ses, m_ses = (int(x) for x in sessao.split(":"))
+        if (h_ses * 60 + m_ses) >= min_chegada:
+            compativeis.append(sessao)
+    return compativeis
+
+
