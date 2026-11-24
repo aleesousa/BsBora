@@ -27,6 +27,8 @@ def test_consolidar_eventos_todas_as_fontes():
         incluir_gastronomia=True,
         incluir_bilheteria_digital=True,
         incluir_turismo_civico=True,
+        incluir_infantil_familia=True,
+        incluir_ecoturismo=True,
         permitir_fallback=True,
     )
 
@@ -42,11 +44,13 @@ def test_consolidar_eventos_todas_as_fontes():
         "gastronomia_feiras",
         "bilheteria_digital",
         "turismo_civico",
+        "infantil_familia",
+        "ecoturismo_natureza",
     }
 
     # Verifica se os prefixos ou fontes esperadas aparecem
     fontes = {ev["fonte"] for ev in eventos}
-    assert any(f in fontes for f in ["sympla", "ticketsports", "central_corrida", "esportes_brasilia", "gastronomia_feiras_brasilia", "bilheteria_digital", "turismo_civico"])
+    assert any(f in fontes for f in ["sympla", "ticketsports", "central_corrida", "esportes_brasilia", "gastronomia_feiras_brasilia", "bilheteria_digital", "turismo_civico", "infantil_familia", "ecoturismo_natureza"])
     prefixos = {ev["id_evento"].split("-")[0] for ev in eventos if "-" in ev["id_evento"]}
     assert "GEEK" in prefixos
     assert "CCB" in prefixos
@@ -55,6 +59,8 @@ def test_consolidar_eventos_todas_as_fontes():
     assert "FEIRA" in prefixos or "FEST" in prefixos
     assert "bilheteria" in prefixos
     assert "civico" in prefixos
+    assert "infantil" in prefixos
+    assert "eco" in prefixos
 
     # Verifica o contrato canônico de colunas
     for ev in eventos:

@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   atualizar-eventos-brasilia:
-    name: Coletar Eventos (Sympla, Geek, CCBB, Culturais, Luma/Meetup) e Sincronizar com Supabase
+    name: Coletar 11 Fontes Culturais e Lazer do DF e Sincronizar com Supabase
     runs-on: ubuntu-latest
 
     steps:

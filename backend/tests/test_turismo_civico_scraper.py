@@ -100,3 +100,4 @@ def test_salvar_csv_json_turismo_civico_atomico(tmp_path: Path):
     dados = json.loads(json_file.read_text(encoding="utf-8"))
     assert len(dados) == len(eventos)
     assert dados[0]["id_evento"] == eventos[0]["id_evento"]
+

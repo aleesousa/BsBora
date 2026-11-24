@@ -14,7 +14,9 @@ Este diretório centraliza os módulos de engenharia de dados e web scraping do 
 7. **`gastronomia_feiras_eventos.py`**: Coletor sênior de gastronomia tradicional e feiras de rua do DF: **Feira da Torre de TV**, **Quituart** (Lago Norte), **Feira do Guará**, **Feira Central de Ceilândia**, **Mercadão de Taguatinga**, **Mercado Cobogó** e grandes festivais gastronômicos (**Restaurant Week**, **Panela Candanga**, **Comida di Buteco**).
 8. **`bilheteria_digital_eventos.py`**: Coletor sênior de grandes shows, música ao vivo, comédia stand-up e teatros no DF via **Bilheteria Digital (bilheteriadigital.com/DF/as/1)**: eventos na **Arena BRB Mané Garrincha**, **Centro de Convenções Ulysses Guimarães**, **Clube do Choro de Brasília**, **Teatro Royal Tulip**, **Teatro Nacional**, **Teatro Católica** e **Mané Mercado**.
 9. **`turismo_civico_eventos.py`**: Coletor e projetor de solenidades cívicas e visitas oficiais a palácios e memoriais históricos de Brasília: **Solenidade da Troca da Bandeira Nacional** (Praça dos Três Poderes), **Palácio do Itamaraty**, **Congresso Nacional**, **Palácios Presidenciais (Planalto e Alvorada)**, **Catetinho - O Palácio de Tábuas**, **Museu Vivo da Memória Candanga**, **Panteão da Pátria**, **Memorial JK** e **Mirante da Torre de TV**.
-10. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
+10. **`infantil_familia_eventos.py`**: Coletor e projetor de atrativos infantis, científicos e de lazer familiar no DF: **Planetário de Brasília Luiz Cruls** (sessões na cúpula hemisférica), **Jardim Zoológico de Brasília** (circuito educativo e Borboletário), **SESI Lab** (museu interativo de ciência e laboratório maker), **Nova Nicolândia Center Park** (parque de diversões familiar), **Fazendinha Educativa** (vivência rural no Park Way), **Teatro de Bonecos e Fantoches no Espaço Renato Russo**, **Trilha dos Dinossauros no Jardim Botânico** e **Museu dos Correios**.
+11. **`ecoturismo_natureza_eventos.py`**: Coletor e projetor de expedições de ecoturismo, cachoeiras e natureza ativa no DF: **Cachoeiras do Poço Azul e Cascata da Gruta** (Brazlândia), **Santuário Ecológico Chapada Imperial** (trekking e cachoeiras), **Salto do Tororó** (Santa Maria - trekking e rapel), **Floresta Nacional de Brasília (FLONA - trilhas e mountain bike)**, **Parque Ecológico Olhos D'Água** (Asa Norte - trilha das nascentes), **Ermida Dom Bosco**, **Parque das Garças** e **Monumento Natural Prainha do Lago Norte**.
+12. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
 
 ---
 
@@ -23,11 +25,11 @@ Este diretório centraliza os módulos de engenharia de dados e web scraping do 
 Para executar todos os scrapers de eventos de Brasília em um único pipeline coordenado com telemetria consolidada:
 
 ```bash
-# Executa todas as 9 fontes de eventos de Brasília (Sympla, Geek, CCBB, Espaços Culturais, Tech/RPG, Esportes, Gastronomia, Bilheteria Digital e Turismo Cívico):
+# Executa todas as 11 fontes de eventos de Brasília (Sympla, Geek, CCBB, Espaços Culturais, Tech/RPG, Esportes, Gastronomia, Bilheteria Digital, Turismo Cívico, Infantil/Família e Ecoturismo/Natureza):
 python -m dados.scraper.coletar_todos_eventos --salvar-metricas
 
 # Ou execute apenas fontes específicas:
-python -m dados.scraper.coletar_todos_eventos --somente-bilheteria --somente-turismo-civico
+python -m dados.scraper.coletar_todos_eventos --somente-infantil --somente-ecoturismo
 ```
 
 * **Arquivos individuais gerados:** `eventos_brasilia.csv/json`, `eventos_geek_brasilia.csv/json`, `eventos_ccbb_brasilia.csv/json`.
