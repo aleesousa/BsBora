@@ -52,7 +52,12 @@
           <h2 id="chat-start-title">Um bom rolê começa<br>com uma conversa.</h2>
           <p>Conte sua vibe. A gente busca no catálogo opções que cabem no seu bolso.</p>
           <div class="quick-prompts chat-start-prompts" role="group" aria-label="Ideias para começar a conversa"><button type="button" data-prompt="Quero gastar pouco"><span data-icon="wallet"></span>Gastar pouco</button><button type="button" data-prompt="Quero natureza"><span data-icon="leaf"></span>Curtir a natureza</button><button type="button" data-prompt="Quero cultura"><span data-icon="palette"></span>Explorar cultura</button></div>
-          <form id="chat-start-form" class="chat-start-form"><label class="sr-only" for="chat-start-input">Conte o que você quer fazer</label><input id="chat-start-input" name="message" maxlength="300" placeholder="O que você está a fim de fazer?" required><button type="submit" class="primary-button" aria-label="Iniciar conversa"><span data-icon="arrow-up"></span></button></form>
+          <form id="chat-start-form" class="chat-start-form">
+            <button type="button" id="chat-start-geolocation" class="icon-button" aria-label="Usar minha localização" title="Usar minha localização"><span data-icon="pin"></span></button>
+            <label class="sr-only" for="chat-start-input">Conte o que você quer fazer</label>
+            <input id="chat-start-input" name="message" maxlength="300" placeholder="O que você está a fim de fazer?" required>
+            <button type="submit" class="primary-button" aria-label="Iniciar conversa"><span data-icon="arrow-up"></span></button>
+          </form>
           <button type="button" class="text-button chat-start-link" data-action="assistant" aria-controls="chat-screen">Abrir conversa <span data-icon="arrow-right"></span></button>
         </section>
         <section class="hero" aria-labelledby="hero-title"><div class="hero-shade"></div><div class="hero-content"><span class="hero-label"><span data-icon="sparkles"></span> SEU ROLÊ, SEU TEMPO, SEU BOLSO.</span><h2 id="hero-title">O DF tem muito pra viver.<br>Encontre o seu próximo <em>rolê.</em></h2><p>A gente cuida do planejamento.<br>Você fica com a melhor parte: aproveitar.</p><button class="primary-button" data-action="auto-plan">Planejar meu mês <span data-icon="arrow-up-right"></span></button></div><div class="hero-note"><span data-icon="sun"></span><span>Desacelera.<br><strong>O tempo livre é seu.</strong></span></div><span class="hero-photo-credit">Ponte JK · <a href="https://commons.wikimedia.org/wiki/File:Brasilia_JK_bridge_pano_20101015.jpg" target="_blank" rel="noopener noreferrer">Eric Gaba / Wikimedia</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · recorte visual</span></section>
@@ -86,7 +91,12 @@
             <div class="chat-messages" id="chat-messages" role="log" aria-label="Conversa com o BSBora" aria-live="polite" tabindex="0"></div>
             <div class="chat-composer">
               <div class="quick-prompts" role="group" aria-label="Sugestões de mensagem"><button type="button" data-prompt="Quero gastar pouco">Quero gastar pouco</button><button type="button" data-prompt="Quero natureza">Um pouco de natureza</button><button type="button" data-prompt="Quero cultura">Uma dose de cultura</button></div>
-              <form id="chat-form" class="chat-form"><label class="sr-only" for="chat-input">O que você quer fazer?</label><input id="chat-input" maxlength="300" placeholder="O que você está a fim de fazer?" required><button class="primary-button" aria-label="Enviar mensagem"><span data-icon="arrow-up"></span></button></form>
+              <form id="chat-form" class="chat-form">
+                <button type="button" id="chat-geolocation" class="icon-button" aria-label="Usar minha localização" title="Usar minha localização"><span data-icon="pin"></span></button>
+                <label class="sr-only" for="chat-input">O que você quer fazer?</label>
+                <input id="chat-input" maxlength="300" placeholder="O que você está a fim de fazer?" required>
+                <button class="primary-button" aria-label="Enviar mensagem"><span data-icon="arrow-up"></span></button>
+              </form>
             </div>
           </div>
         </div>

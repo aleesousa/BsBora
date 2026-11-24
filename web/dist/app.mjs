@@ -728,6 +728,43 @@ function bindChatEvents() {
     if (action?.dataset.action === 'assistant') openAssistant();
     const prompt = event.target.closest('[data-prompt]');
     if (prompt) openAssistant(prompt.dataset.prompt);
+
+
+      // NOVO: Lógica dos botões de localização no Chat
+  const chatGeoBtn = document.getElementById('chat-geolocation');
+  const chatStartGeoBtn = document.getElementById('chat-start-geolocation');
+
+  const handleGeoClick = async (btn, inputId) => {
+    if (!canUseGeolocation()) {
+      toast(geolocationMessage('unavailable'));
+      return;
+    }
+    
+    const inputElement = document.getElementById(inputId);
+    if (!inputElement) return;
+
+    btn.disabled = true;
+    
+    try {
+      const region = await requestRegion();
+      const textToInsert = `[Localização: ${region}] `;
+      // Adiciona a localização no início do texto que já está no input
+      inputElement.value = textToInsert + inputElement.value;
+      inputElement.focus();
+      toast(`Localização aproximada adicionada: ${region}`);
+    } catch (errorCode) {
+      toast(geolocationMessage(errorCode));
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  if (chatGeoBtn) {
+    chatGeoBtn.addEventListener('click', () => handleGeoClick(chatGeoBtn, 'chat-input'));
+  }
+  if (chatStartGeoBtn) {
+    chatStartGeoBtn.addEventListener('click', () => handleGeoClick(chatStartGeoBtn, 'chat-start-input'));
+  }
   });
 }
 function bindEvents() {
