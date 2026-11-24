@@ -129,12 +129,16 @@ def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viage
 
     if meio_de_transporte == "onibus":
         custo_centavos = calcular_onibus(pessoas, is_gratis)
+        aviso = "Tempo estimado baseado em rotas de carro."
     elif meio_de_transporte == "carro":
         custo_centavos = calcular_carro(distancia_ida_km, pessoas)
+        aviso = None
     elif meio_de_transporte == "moto":
         custo_centavos = calcular_moto(distancia_ida_km, pessoas)
+        aviso = None
     elif meio_de_transporte == "uber":
         custo_centavos = calcular_uber(distancia_ida_km, pessoas)
+        aviso = None
     else:
         return {"erro": "Meio de transporte não suportado"}
 
@@ -148,6 +152,8 @@ def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viage
         "is_estimativa": True, # Avisa o Frontend que o valor é uma estimativa (OSRM)
         "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
     }
+    if aviso:
+        resultado["aviso"] = aviso
     
     return resultado
 
