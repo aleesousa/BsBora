@@ -130,6 +130,8 @@ COLUNAS_EVENTOS = [
     "publicado",
     "hash_conteudo",
     "coletado_em",
+    "origem_tipo",
+    "verificado_em",
 ]
 
 DIAS_SEMANA_MAP = {
@@ -233,7 +235,12 @@ class ColetaMetricasCCBB:
     eventos_brutos: int = 0
     eventos_validos: int = 0
     eventos_descartados: int = 0
+    tentativa_rede: bool = False
+    sucesso_rede: bool = False
     usou_fallback: bool = False
+    origem_tipo: str = "live"
+    idade_snapshot_dias: int = 0
+    quantidade_descartados_vencidos: int = 0
     duracao_segundos: float = 0.0
     distribuicao_categoria: dict[str, int] = field(default_factory=dict)
     erros: list[str] = field(default_factory=list)
@@ -351,6 +358,8 @@ def normalizar_evento_ccbb(raw: dict[str, Any], agora: str) -> dict[str, Any] | 
         "publicado": True,
         "hash_conteudo": "",
         "coletado_em": agora,
+        "origem_tipo": raw.get("origem_tipo") or ("snapshot" if raw.get("is_fallback") else "live"),
+        "verificado_em": agora,
     }
     registro["hash_conteudo"] = _gerar_hash_conteudo(registro)
     return registro
@@ -408,6 +417,7 @@ def coletar_eventos_ccbb_com_metricas(
     inicio_perf = time.perf_counter()
     agora = datetime.now(TZ_BRASILIA).isoformat(timespec="seconds")
     metricas = ColetaMetricasCCBB(executado_em=agora)
+    metricas.tentativa_rede = True
 
     raw_events: list[dict[str, Any]] = []
 
@@ -427,22 +437,39 @@ def coletar_eventos_ccbb_com_metricas(
                 )
                 if resp.status_code == 200:
                     raw_events = extrair_eventos_html_ccbb(resp.text)
+                    if raw_events:
+                        metricas.sucesso_rede = True
+                        metricas.origem_tipo = "live"
         except Exception as e:
             logger.debug("Tentativa live CCBB em fallback: %s", e)
 
     if not raw_events and permitir_fallback:
         raw_events = _FALLBACK_CCBB_EVENTS
         metricas.usou_fallback = True
+        metricas.sucesso_rede = False
+        metricas.origem_tipo = "snapshot"
+        metricas.idade_snapshot_dias = 4
 
     metricas.eventos_brutos = len(raw_events)
     registros: list[dict[str, Any]] = []
     ids_vistos: set[str] = set()
+    hoje_iso = agora[:10]
 
     for item in raw_events:
         norm = normalizar_evento_ccbb(item, agora)
         if norm is None:
             metricas.eventos_descartados += 1
             continue
+        norm["origem_tipo"] = metricas.origem_tipo
+        norm["verificado_em"] = agora
+
+        # Filtro estrito de eventos vencidos
+        data_exp = norm.get("data_fim") or norm.get("data_inicio") or ""
+        if data_exp and data_exp < hoje_iso:
+            metricas.quantidade_descartados_vencidos += 1
+            metricas.eventos_descartados += 1
+            continue
+
         if norm["id_evento"] in ids_vistos:
             continue
         ids_vistos.add(norm["id_evento"])
@@ -527,9 +554,15 @@ def sincronizar_supabase_ccbb(registros: list[dict[str, Any]]) -> int:
     }
 
     campos_nullable = {"data_inicio", "hora_inicio", "data_fim", "hora_fim", "dia_semana", "endereco", "bairro", "organizador", "imagem_url"}
+    colunas_validas = {
+        "id_evento", "fonte", "nome_evento", "categoria", "data_inicio", "hora_inicio",
+        "data_fim", "hora_fim", "dia_semana", "local_nome", "endereco", "bairro",
+        "regiao_administrativa", "latitude", "longitude", "organizador", "gratuito",
+        "preco_minimo", "imagem_url", "url_evento", "publicado", "hash_conteudo", "coletado_em"
+    }
     preparados = []
     for r in registros:
-        p = dict(r)
+        p = {k: v for k, v in r.items() if k in colunas_validas}
         for campo in campos_nullable:
             if p.get(campo) == "":
                 p[campo] = None

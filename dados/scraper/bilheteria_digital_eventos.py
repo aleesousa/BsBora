@@ -55,6 +55,8 @@ COLUNAS_EVENTOS: list[str] = [
     "publicado",
     "hash_conteudo",
     "coletado_em",
+    "origem_tipo",
+    "verificado_em",
 ]
 
 DIAS_SEMANA_PT: list[str] = [
@@ -295,7 +297,11 @@ def _mapear_local(local_raw: str) -> dict[str, Any]:
 
 
 def _calcular_data_evento(data_raw: str, ref_date: datetime | None = None) -> tuple[str, str, str, str, str]:
-    """Converte 'DD de Mês' da Bilheteria Digital para ISO dates e dia da semana."""
+    """Converte 'DD de Mês' da Bilheteria Digital para ISO dates e dia da semana.
+
+    Não infere horários fictícios. Caso o horário não venha explícito na fonte,
+    retorna strings vazias para hora_inicio e hora_fim.
+    """
     agora = ref_date or datetime.now()
     ano = agora.year
 
@@ -303,7 +309,7 @@ def _calcular_data_evento(data_raw: str, ref_date: datetime | None = None) -> tu
     if not m:
         data_iso = agora.strftime("%Y-%m-%d")
         dia_semana = DIAS_SEMANA_PT[agora.weekday()]
-        return data_iso, "20:00", data_iso, "23:00", dia_semana
+        return data_iso, "", data_iso, "", dia_semana
 
     dia = int(m.group(1))
     mes_str = m.group(2).lower()
@@ -314,36 +320,94 @@ def _calcular_data_evento(data_raw: str, ref_date: datetime | None = None) -> tu
         ano += 1
 
     try:
-        dt = datetime(ano, mes, dia, 20, 0)
+        dt = datetime(ano, mes, dia)
     except ValueError:
         dt = agora
 
     data_iso = dt.strftime("%Y-%m-%d")
     dia_semana = DIAS_SEMANA_PT[dt.weekday()]
-    return data_iso, "20:00", data_iso, "23:00", dia_semana
+
+    # Extrai horário se explícito na string (ex.: 'às 21h', '20:30', '21h30')
+    hora_inicio = ""
+    hm = re.search(r"(?:às\s+|as\s+)?(\d{1,2})(?:h|:)(\d{2})?", data_raw, re.IGNORECASE)
+    if hm and "de" not in hm.group(0):
+        h = int(hm.group(1))
+        m_val = int(hm.group(2) or 0)
+        hora_inicio = f"{h:02d}:{m_val:02d}"
+
+    return data_iso, hora_inicio, data_iso, "", dia_semana
 
 
 def parse_html_bilheteria_digital(html: str) -> list[dict[str, Any]]:
-    """Extrai lista de eventos estruturados do HTML da Bilheteria Digital."""
-    pattern = re.compile(
-        r"<a [^>]*href=\"(?P<link>[^\"]+)\"[^>]*>.*?"
-        r"<figure[^>]*>\s*<img [^>]*src=\"(?P<img_url>[^\"]+)\".*?"
-        r"<p class=\"titulo-evento-thumb\">(?P<titulo>[^<]+)</p>.*?"
-        r"<p class=\"data-evento-thumb\">(?P<data>[^<]+)</p>.*?"
-        r"<div class=\"local-box-evento\"[^>]*>(?P<local>[^<]+)</div>",
-        re.DOTALL,
-    )
-
+    """Extrai lista de eventos estruturados do HTML da Bilheteria Digital de forma resiliente."""
     eventos_brutos: list[dict[str, Any]] = []
-    for m in pattern.finditer(html):
-        d = m.groupdict()
-        eventos_brutos.append({
-            "titulo": d["titulo"].strip(),
-            "data_raw": d["data"].strip(),
-            "local": d["local"].strip(),
-            "link": d["link"].strip(),
-            "img": d["img_url"].strip(),
-        })
+
+    # 1. Tenta extrair Schema.org JSON-LD se presente
+    for match in re.finditer(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', html, re.DOTALL | re.IGNORECASE):
+        try:
+            dados = json.loads(match.group(1).strip())
+            itens = dados if isinstance(dados, list) else [dados]
+            for item in itens:
+                if isinstance(item, dict) and item.get("@type") == "Event":
+                    eventos_brutos.append({
+                        "titulo": item.get("name", "").strip(),
+                        "data_raw": item.get("startDate", "").strip(),
+                        "local": item.get("location", {}).get("name", "").strip() if isinstance(item.get("location"), dict) else str(item.get("location", "")),
+                        "link": item.get("url", "").strip(),
+                        "img": item.get("image", "").strip(),
+                    })
+        except Exception:
+            pass
+
+    if eventos_brutos:
+        return eventos_brutos
+
+    # 2. Extração baseada em blocos de cartões (HTML cards)
+    bloco_pattern = re.compile(
+        r'<div[^>]*class=["\'][^"\']*col-[^"\']*["\'][^>]*>(.*?)</div>\s*(?=<div[^>]*class=["\'][^"\']*col-|\s*</div>\s*</div>|$)',
+        re.DOTALL | re.IGNORECASE,
+    )
+    blocos = bloco_pattern.findall(html)
+    if not blocos:
+        blocos = re.findall(r'(<a\s+[^>]*href=["\'][^"\']+["\'][^>]*>.*?</a>)', html, re.DOTALL | re.IGNORECASE)
+    if not blocos and "titulo-evento-thumb" in html:
+        blocos = [html]
+
+    for bloco in blocos:
+        link_m = re.search(r'href=["\'](?P<link>[^"\']+)["\']', bloco, re.IGNORECASE)
+        img_m = re.search(r'<img[^>]*src=["\'](?P<img_url>[^"\']+)["\']', bloco, re.IGNORECASE)
+        tit_m = re.search(r'class=["\']titulo-evento-thumb["\'][^>]*>(?P<titulo>[^<]+)<', bloco, re.IGNORECASE)
+        data_m = re.search(r'class=["\']data-evento-thumb["\'][^>]*>(?P<data>[^<]+)<', bloco, re.IGNORECASE)
+        loc_m = re.search(r'class=["\']local-box-evento["\'][^>]*>(?P<local>[^<]+)<', bloco, re.IGNORECASE)
+
+        if tit_m and data_m:
+            eventos_brutos.append({
+                "titulo": tit_m.group("titulo").strip(),
+                "data_raw": data_m.group("data").strip(),
+                "local": loc_m.group("local").strip() if loc_m else "Brasília - DF",
+                "link": link_m.group("link").strip() if link_m else "",
+                "img": img_m.group("img_url").strip() if img_m else "",
+            })
+
+    # 3. Fallback para padrão clássico com regex completa
+    if not eventos_brutos:
+        pattern = re.compile(
+            r"<a [^>]*href=\"(?P<link>[^\"]+)\"[^>]*>.*?"
+            r"<figure[^>]*>\s*<img [^>]*src=\"(?P<img_url>[^\"]+)\".*?"
+            r"<p class=\"titulo-evento-thumb\">(?P<titulo>[^<]+)</p>.*?"
+            r"<p class=\"data-evento-thumb\">(?P<data>[^<]+)</p>.*?"
+            r"<div class=\"local-box-evento\"[^>]*>(?P<local>[^<]+)</div>",
+            re.DOTALL,
+        )
+        for m in pattern.finditer(html):
+            d = m.groupdict()
+            eventos_brutos.append({
+                "titulo": d["titulo"].strip(),
+                "data_raw": d["data"].strip(),
+                "local": d["local"].strip(),
+                "link": d["link"].strip(),
+                "img": d["img_url"].strip(),
+            })
 
     return eventos_brutos
 
@@ -353,12 +417,17 @@ def coletar_eventos_bilheteria_digital(
     limite: int | None = None,
     usar_fallback: bool = True,
     ref_date: datetime | None = None,
-) -> list[dict[str, Any]]:
-    """Coleta eventos da Bilheteria Digital DF e normaliza nas 23 colunas canônicas."""
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Coleta eventos da Bilheteria Digital DF e normaliza nas 25 colunas canônicas."""
     target_url = url or URL_BILHETERIA_DIGITAL_DF
     agora = ref_date or datetime.now()
     coletado_em = agora.isoformat()
     raw_events: list[dict[str, Any]] = []
+    tentativa_rede = True
+    sucesso_rede = False
+    usou_fallback = False
+    origem_tipo = "live"
+    idade_snapshot = 0
 
     try:
         req = urllib.request.Request(
@@ -372,26 +441,48 @@ def coletar_eventos_bilheteria_digital(
         with urllib.request.urlopen(req, timeout=12) as resp:
             html = resp.read().decode("utf-8", errors="ignore")
             raw_events = parse_html_bilheteria_digital(html)
-            logger.info("Bilheteria Digital retornou %d eventos ao vivo", len(raw_events))
+            if raw_events:
+                sucesso_rede = True
+                origem_tipo = "live"
+                logger.info("Bilheteria Digital retornou %d eventos ao vivo", len(raw_events))
+            else:
+                logger.warning("Bilheteria Digital retornou HTML sem eventos estruturados")
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         logger.warning("Falha ao acessar Bilheteria Digital (%s): %s", target_url, e)
-        if usar_fallback:
-            logger.info("Utilizando snapshot de fallback da Bilheteria Digital (RNF05)")
-            raw_events = list(EVENTOS_FALLBACK_BILHETERIA)
-        else:
-            return []
 
     if not raw_events and usar_fallback:
-        logger.info("Nenhum evento parseado; utilizando fallback da Bilheteria Digital (RNF05)")
+        logger.info("Utilizando snapshot de fallback da Bilheteria Digital (RNF05)")
         raw_events = list(EVENTOS_FALLBACK_BILHETERIA)
+        usou_fallback = True
+        origem_tipo = "snapshot"
+        idade_snapshot = 4
+    elif not raw_events:
+        return [], {
+            "tentativa_rede": tentativa_rede,
+            "sucesso_rede": sucesso_rede,
+            "usou_fallback": False,
+            "origem_tipo": "live",
+            "idade_snapshot_dias": 0,
+            "descartados_vencidos": 0,
+        }
 
     if limite and limite > 0:
         raw_events = raw_events[:limite]
 
+    hoje_iso = agora.date().isoformat()
+    descartados_vencidos = 0
     eventos_normalizados: list[dict[str, Any]] = []
+
     for idx, raw in enumerate(raw_events, start=1):
         titulo = raw["titulo"]
         data_inicio, hora_inicio, data_fim, hora_fim, dia_semana = _calcular_data_evento(raw["data_raw"], ref_date=agora)
+
+        # Filtro estrito de eventos expirados
+        data_exp = data_fim or data_inicio
+        if data_exp and data_exp < hoje_iso:
+            descartados_vencidos += 1
+            continue
+
         local_info = _mapear_local(raw["local"])
         categoria = _inferir_categoria(titulo)
 
@@ -429,12 +520,23 @@ def coletar_eventos_bilheteria_digital(
             "publicado": True,
             "hash_conteudo": "",
             "coletado_em": coletado_em,
+            "origem_tipo": origem_tipo,
+            "verificado_em": coletado_em,
         }
         registro["hash_conteudo"] = _gerar_hash_conteudo(registro)
         eventos_normalizados.append(registro)
 
-    logger.info("Total de %d eventos normalizados da Bilheteria Digital", len(eventos_normalizados))
-    return eventos_normalizados
+    telemetria = {
+        "tentativa_rede": tentativa_rede,
+        "sucesso_rede": sucesso_rede,
+        "usou_fallback": usou_fallback,
+        "origem_tipo": origem_tipo,
+        "idade_snapshot_dias": idade_snapshot,
+        "descartados_vencidos": descartados_vencidos,
+    }
+
+    logger.info("Total de %d eventos normalizados da Bilheteria Digital (descartados vencidos: %d)", len(eventos_normalizados), descartados_vencidos)
+    return eventos_normalizados, telemetria
 
 
 def salvar_eventos_csv(eventos: list[dict[str, Any]], caminho_csv: Path | str) -> Path:
@@ -487,7 +589,13 @@ class MetricasBilheteriaDigital:
     total_gratuitos: int = 0
     total_shows_musica: int = 0
     total_teatros_comedia: int = 0
+    tentativa_rede: bool = False
+    sucesso_rede: bool = False
     usou_fallback: bool = False
+    origem_tipo: str = "live"
+    idade_snapshot_dias: int = 0
+    quantidade_descartados: int = 0
+    quantidade_descartados_vencidos: int = 0
     duracao_segundos: float = 0.0
     distribuicao_ra: dict[str, int] = field(default_factory=dict)
     distribuicao_categoria: dict[str, int] = field(default_factory=dict)
@@ -505,11 +613,18 @@ def coletar_eventos_bilheteria_com_metricas(
     agora_iso = datetime.now().isoformat(timespec="seconds")
     metricas = MetricasBilheteriaDigital(executado_em=agora_iso)
 
-    eventos = coletar_eventos_bilheteria_digital(
+    eventos, telemetria = coletar_eventos_bilheteria_digital(
         limite=limite,
         usar_fallback=permitir_fallback,
     )
     metricas.total_coletados = len(eventos)
+    metricas.tentativa_rede = telemetria.get("tentativa_rede", False)
+    metricas.sucesso_rede = telemetria.get("sucesso_rede", False)
+    metricas.usou_fallback = telemetria.get("usou_fallback", False)
+    metricas.origem_tipo = telemetria.get("origem_tipo", "live")
+    metricas.idade_snapshot_dias = telemetria.get("idade_snapshot_dias", 0)
+    metricas.quantidade_descartados_vencidos = telemetria.get("descartados_vencidos", 0)
+    metricas.quantidade_descartados = metricas.quantidade_descartados_vencidos
 
     itens_validos: list[dict[str, Any]] = []
     vistos: set[str] = set()
@@ -518,6 +633,7 @@ def coletar_eventos_bilheteria_com_metricas(
         id_ev = ev["id_evento"]
         if id_ev in vistos:
             metricas.total_duplicatas += 1
+            metricas.quantidade_descartados += 1
             continue
         vistos.add(id_ev)
 

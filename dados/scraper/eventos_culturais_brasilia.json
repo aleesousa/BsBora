@@ -21,8 +21,10 @@
     "imagem_url": "https://caixacultural.gov.br/PublishingImages/brasilia-em-foco.jpg",
     "url_evento": "https://caixacultural.gov.br/Paginas/Brasilia.aspx",
     "publicado": true,
-    "coletado_em": "2026-11-24T09:39:56-03:00",
-    "hash_conteudo": "c677455cb768753c"
+    "hash_conteudo": "c677455cb768753c",
+    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-11-24T14:50:17-03:00"
   },
   {
     "id_evento": "CUL-infinu-feira-criativa",
@@ -46,8 +48,10 @@
     "imagem_url": "https://shotgun.live/media/infinu-brasilia.jpg",
     "url_evento": "https://shotgun.live/venues/infinu-comunidade-criativa",
     "publicado": true,
-    "coletado_em": "2026-11-24T09:39:56-03:00",
-    "hash_conteudo": "3f159e5add97fcdb"
+    "hash_conteudo": "3f159e5add97fcdb",
+    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-24T14:50:17-03:00"
   },
   {
     "id_evento": "CUL-rr-dente-feira-zines",
@@ -71,8 +75,10 @@
     "imagem_url": "https://cultura.df.gov.br/wp-content/uploads/dente-feira-zines.jpg",
     "url_evento": "https://www.cultura.df.gov.br/espaco-cultural-renato-russo/",
     "publicado": true,
-    "coletado_em": "2026-11-24T09:39:56-03:00",
-    "hash_conteudo": "effd787a079c7d3f"
+    "hash_conteudo": "effd787a079c7d3f",
+    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-24T14:50:17-03:00"
   },
   {
     "id_evento": "CUL-cx-gente-arteira-oficinas",
@@ -96,8 +102,10 @@
     "imagem_url": "https://caixacultural.gov.br/PublishingImages/gente-arteira-brasilia.jpg",
     "url_evento": "https://caixacultural.gov.br/Paginas/GenteArteira.aspx",
     "publicado": true,
-    "coletado_em": "2026-11-24T09:39:56-03:00",
-    "hash_conteudo": "b1929f05ca72b1de"
+    "hash_conteudo": "b1929f05ca72b1de",
+    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-11-24T14:50:17-03:00"
   },
   {
     "id_evento": "CUL-cine-brasilia-classicos",
@@ -121,8 +129,10 @@
     "imagem_url": "https://cinebrasilia.com/wp-content/uploads/cine-brasilia-fachada.jpg",
     "url_evento": "https://cinebrasilia.com",
     "publicado": true,
-    "coletado_em": "2026-11-24T09:39:56-03:00",
-    "hash_conteudo": "44088a5d2046dfa5"
+    "hash_conteudo": "44088a5d2046dfa5",
+    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-11-24T14:50:17-03:00"
   },
   {
     "id_evento": "CUL-galpao17-rock-vinil",
@@ -146,8 +156,10 @@
     "imagem_url": "https://shotgun.live/media/galpao17-vinil.jpg",
     "url_evento": "https://shotgun.live/venues/galpao17",
     "publicado": true,
-    "coletado_em": "2026-11-24T09:39:56-03:00",
-    "hash_conteudo": "b66a5dfe7c84e4d9"
+    "hash_conteudo": "b66a5dfe7c84e4d9",
+    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-24T14:50:17-03:00"
   },
   {
     "id_evento": "CUL-conic-birosca-jazz",
@@ -171,8 +183,10 @@
     "imagem_url": "https://shotgun.live/media/birosca-conic.jpg",
     "url_evento": "https://shotgun.live/venues/birosca-do-conic",
     "publicado": true,
-    "coletado_em": "2026-11-24T09:39:56-03:00",
-    "hash_conteudo": "be2f3d14d874f284"
+    "hash_conteudo": "be2f3d14d874f284",
+    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-11-24T14:50:17-03:00"
   },
   {
     "id_evento": "CUL-cx-mostra-cinema-latino",
@@ -196,8 +210,10 @@
     "imagem_url": "https://caixacultural.gov.br/PublishingImages/cinema-latino.jpg",
     "url_evento": "https://caixacultural.gov.br/Paginas/Brasilia.aspx",
     "publicado": true,
-    "coletado_em": "2026-11-24T09:39:56-03:00",
-    "hash_conteudo": "aa6253fc672bc7e8"
+    "hash_conteudo": "aa6253fc672bc7e8",
+    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-11-24T14:50:17-03:00"
   },
   {
     "id_evento": "CUL-rr-mostra-cenica-508",
@@ -221,7 +237,9 @@
     "imagem_url": "https://cultura.df.gov.br/wp-content/uploads/mostra-cenica-508.jpg",
     "url_evento": "https://www.cultura.df.gov.br/espaco-cultural-renato-russo/",
     "publicado": true,
-    "coletado_em": "2026-11-24T09:39:56-03:00",
-    "hash_conteudo": "4dba83b08bb423c9"
+    "hash_conteudo": "4dba83b08bb423c9",
+    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-11-24T14:50:17-03:00"
   }
 ]

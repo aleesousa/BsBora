@@ -173,6 +173,8 @@ COLUNAS_EVENTOS = [
     "publicado",
     "hash_conteudo",
     "coletado_em",
+    "origem_tipo",
+    "verificado_em",
 ]
 
 DIAS_SEMANA_MAP = {
@@ -357,8 +359,8 @@ _FALLBACK_GEEK_EVENTS: list[dict[str, Any]] = [
         "name": "Sábado de Jogos de Tabuleiro Modernos — Ludoteca BGC",
         "source": "ludoteca_bgc",
         "category": "Jogos de Tabuleiro e RPG",
-        "start_date": "2026-11-21T14:00:00-03:00",
-        "end_date": "2026-11-21T22:00:00-03:00",
+        "start_date": "2026-11-28T14:00:00-03:00",
+        "end_date": "2026-11-28T22:00:00-03:00",
         "venue": "Ludoteca BGC (Board Game Club)",
         "address": "CLS 315 Bloco B Loja 22, Asa Sul",
         "neighborhood": "Asa Sul",
@@ -377,8 +379,8 @@ _FALLBACK_GEEK_EVENTS: list[dict[str, Any]] = [
         "name": "Noite de Magic: The Gathering (Commander & Modern) — Asgard Jogos",
         "source": "asgard_jogos",
         "category": "Card Games (TCG)",
-        "start_date": "2026-11-20T19:00:00-03:00",
-        "end_date": "2026-11-20T23:30:00-03:00",
+        "start_date": "2026-11-27T19:00:00-03:00",
+        "end_date": "2026-11-27T23:30:00-03:00",
         "venue": "Asgard Jogos — Bar e Luderia",
         "address": "Rua 25 Sul, Lote 30, Edifício Park Style, Águas Claras",
         "neighborhood": "Águas Claras",
@@ -397,8 +399,8 @@ _FALLBACK_GEEK_EVENTS: list[dict[str, Any]] = [
         "name": "Torneio Semanal de Pokémon TCG — Gruta BSB",
         "source": "gruta_bsb",
         "category": "Card Games (TCG)",
-        "start_date": "2026-11-22T14:30:00-03:00",
-        "end_date": "2026-11-22T19:00:00-03:00",
+        "start_date": "2026-11-29T14:30:00-03:00",
+        "end_date": "2026-11-29T19:00:00-03:00",
         "venue": "Gruta BSB Cards e Colecionáveis",
         "address": "CLN 406 Bloco D Loja 15, Asa Norte",
         "neighborhood": "Asa Norte",
@@ -445,7 +447,12 @@ class ColetaMetricasGeek:
     eventos_validos: int = 0
     eventos_descartados: int = 0
     duplicatas_removidas: int = 0
+    tentativa_rede: bool = False
+    sucesso_rede: bool = False
     usou_fallback: bool = False
+    origem_tipo: str = "recorrente"
+    idade_snapshot_dias: int = 0
+    quantidade_descartados_vencidos: int = 0
     duracao_segundos: float = 0.0
     distribuicao_ra: dict[str, int] = field(default_factory=dict)
     distribuicao_categoria: dict[str, int] = field(default_factory=dict)
@@ -639,6 +646,8 @@ def normalizar_evento_geek(raw: dict[str, Any], agora: str) -> dict[str, Any] | 
         "publicado": True,
         "hash_conteudo": "",
         "coletado_em": agora,
+        "origem_tipo": raw.get("origem_tipo") or ("live" if "startgg" in raw_id.lower() or raw.get("source") == "start.gg" else ("recorrente" if any(k in raw_id.lower() for k in ["asgard", "bgc", "gruta"]) else "editorial")),
+        "verificado_em": agora,
     }
     registro["hash_conteudo"] = _gerar_hash_conteudo(registro)
     return registro
@@ -652,6 +661,7 @@ def coletar_eventos_geek_com_metricas(
     inicio_perf = time.perf_counter()
     agora = datetime.now(TZ_BRASILIA).isoformat(timespec="seconds")
     metricas = ColetaMetricasGeek(executado_em=agora)
+    metricas.tentativa_rede = True
 
     registros: list[dict[str, Any]] = []
     ids_vistos: set[str] = set()
@@ -740,15 +750,30 @@ def coletar_eventos_geek_com_metricas(
     if not raw_list and permitir_fallback:
         raw_list = _FALLBACK_GEEK_EVENTS
         metricas.usou_fallback = True
+        metricas.sucesso_rede = False
+        metricas.origem_tipo = "snapshot"
+        metricas.idade_snapshot_dias = 4
         fontes_usadas.add("fallback_oficial_brasilia")
+    elif raw_list:
+        metricas.sucesso_rede = True
+        metricas.origem_tipo = "live"
 
     metricas.eventos_brutos = len(raw_list)
+    hoje_iso = agora[:10]
 
     for item in raw_list:
         norm = normalizar_evento_geek(item, agora)
         if norm is None:
             metricas.eventos_descartados += 1
             continue
+
+        # Filtro estrito de eventos vencidos
+        data_exp = norm.get("data_fim") or norm.get("data_inicio") or ""
+        if data_exp and data_exp < hoje_iso:
+            metricas.quantidade_descartados_vencidos += 1
+            metricas.eventos_descartados += 1
+            continue
+
         if norm["id_evento"] in ids_vistos:
             metricas.duplicatas_removidas += 1
             continue
@@ -841,9 +866,15 @@ def sincronizar_supabase_geek(registros: list[dict[str, Any]]) -> int:
     }
 
     campos_nullable = {"data_inicio", "hora_inicio", "data_fim", "hora_fim", "dia_semana", "endereco", "bairro", "organizador", "imagem_url"}
+    colunas_validas = {
+        "id_evento", "fonte", "nome_evento", "categoria", "data_inicio", "hora_inicio",
+        "data_fim", "hora_fim", "dia_semana", "local_nome", "endereco", "bairro",
+        "regiao_administrativa", "latitude", "longitude", "organizador", "gratuito",
+        "preco_minimo", "imagem_url", "url_evento", "publicado", "hash_conteudo", "coletado_em"
+    }
     preparados = []
     for r in registros:
-        p = dict(r)
+        p = {k: v for k, v in r.items() if k in colunas_validas}
         for campo in campos_nullable:
             if p.get(campo) == "":
                 p[campo] = None
