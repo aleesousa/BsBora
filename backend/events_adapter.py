@@ -18,6 +18,15 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from .config import ROOT, Settings
 from .contracts import EventTour, today_local
 from .errors import AssistantError
+from .events_reconciler import (
+    DadosCartaz,
+    DetalheDivergencia,
+    ResultadoConciliacao,
+    StatusConciliacao,
+    conciliar_evento_cartaz,
+    parse_horario_sessao,
+    parse_preco_reais,
+)
 
 logger = logging.getLogger("bsbora.events_adapter")
 TZ_BRASILIA = ZoneInfo("America/Sao_Paulo")
@@ -221,4 +230,15 @@ async def load_events(settings: Settings, client: httpx.AsyncClient | None = Non
                 continue
 
     return tours
+
+
+async def reconcile_poster_event(
+    dados_cartaz: DadosCartaz | dict[str, Any],
+    settings: Settings,
+    client: httpx.AsyncClient | None = None,
+) -> ResultadoConciliacao:
+    """Carrega o catálogo e executa a conciliação do evento extraído do cartaz (Semana 5)."""
+    catalogo = await load_events(settings, client=client)
+    return conciliar_evento_cartaz(dados_cartaz, catalogo=catalogo)
+
 
