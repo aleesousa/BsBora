@@ -12,7 +12,9 @@ Este diretório centraliza os módulos de engenharia de dados e web scraping do 
 5. **`luma_meetup_eventos.py`**: Coletor sênior de comunidades de tecnologia, inteligência artificial, programação e mesas abertas de RPG no DF via **Luma (lu.ma)** e **Meetup (meetup.com)**: encontros do GDG Brasília, PyDF, AI Brasília Meetup e Guilda de RPG do Cerrado.
 6. **`esportes_corridas_eventos.py`**: Coletor sênior de corridas de rua oficiais no DF (Ticket Sports, Central da Corrida), circuito do **Eixão do Lazer** (DF-002 Norte e Sul), treinos matinais no **Parque da Cidade**, esportes náuticos no **Lago Paranoá** (SUP, canoa havaiana) e trilhas rústicas no **Parque Nacional (Água Mineral)** e **Jardim Botânico**.
 7. **`gastronomia_feiras_eventos.py`**: Coletor sênior de gastronomia tradicional e feiras de rua do DF: **Feira da Torre de TV**, **Quituart** (Lago Norte), **Feira do Guará**, **Feira Central de Ceilândia**, **Mercadão de Taguatinga**, **Mercado Cobogó** e grandes festivais gastronômicos (**Restaurant Week**, **Panela Candanga**, **Comida di Buteco**).
-8. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
+8. **`bilheteria_digital_eventos.py`**: Coletor sênior de grandes shows, música ao vivo, comédia stand-up e teatros no DF via **Bilheteria Digital (bilheteriadigital.com/DF/as/1)**: eventos na **Arena BRB Mané Garrincha**, **Centro de Convenções Ulysses Guimarães**, **Clube do Choro de Brasília**, **Teatro Royal Tulip**, **Teatro Nacional**, **Teatro Católica** e **Mané Mercado**.
+9. **`turismo_civico_eventos.py`**: Coletor e projetor de solenidades cívicas e visitas oficiais a palácios e memoriais históricos de Brasília: **Solenidade da Troca da Bandeira Nacional** (Praça dos Três Poderes), **Palácio do Itamaraty**, **Congresso Nacional**, **Palácios Presidenciais (Planalto e Alvorada)**, **Catetinho - O Palácio de Tábuas**, **Museu Vivo da Memória Candanga**, **Panteão da Pátria**, **Memorial JK** e **Mirante da Torre de TV**.
+10. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
 
 ---
 
@@ -21,11 +23,11 @@ Este diretório centraliza os módulos de engenharia de dados e web scraping do 
 Para executar todos os scrapers de eventos de Brasília em um único pipeline coordenado com telemetria consolidada:
 
 ```bash
-# Executa todas as fontes (Sympla + Geek + CCBB) e gera catálogos consolidados:
-python -m dados.scraper.coletar_todos_eventos --sem-supabase --salvar-metricas
+# Executa todas as 9 fontes de eventos de Brasília (Sympla, Geek, CCBB, Espaços Culturais, Tech/RPG, Esportes, Gastronomia, Bilheteria Digital e Turismo Cívico):
+python -m dados.scraper.coletar_todos_eventos --salvar-metricas
 
 # Ou execute apenas fontes específicas:
-python -m dados.scraper.coletar_todos_eventos --somente-geek --somente-ccbb
+python -m dados.scraper.coletar_todos_eventos --somente-bilheteria --somente-turismo-civico
 ```
 
 * **Arquivos individuais gerados:** `eventos_brasilia.csv/json`, `eventos_geek_brasilia.csv/json`, `eventos_ccbb_brasilia.csv/json`.

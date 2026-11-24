@@ -90,9 +90,9 @@ class EventRecord(BaseModel):
         texto_loc = f"{self.local_nome or ''} {self.endereco or ''} {self.categoria or ''} {self.nome_evento or ''}".lower()
         if any(k in texto_loc for k in ["corrida", "maratona", "trail run", "eixao", "eixão", "trilha", "caminhada ecologica", "caminhada ecológica", "canoa", "sup", "remada", "deck", "agua mineral", "água mineral"]):
             ambiente = "ao_ar_livre"
-        elif any(k in texto_loc for k in ["feira da torre", "torre de tv", "quituart"]):
+        elif any(k in texto_loc for k in ["feira da torre", "torre de tv", "quituart", "troca da bandeira", "praça dos três poderes"]):
             ambiente = "ao_ar_livre"
-        elif any(k in texto_loc for k in ["ccbb", "teatro", "luderia", "shopping", "cinema", "galeria", "museu", "caixa cultural", "renato russo", "cine brasilia", "conic", "infinu", "feira do guara", "feira do guará", "feira central de ceilandia", "feira central de ceilândia", "mercadao", "mercadão"]):
+        elif any(k in texto_loc for k in ["ccbb", "teatro", "luderia", "shopping", "cinema", "galeria", "museu", "caixa cultural", "renato russo", "cine brasilia", "conic", "infinu", "feira do guara", "feira do guará", "feira central de ceilandia", "feira central de ceilândia", "mercadao", "mercadão", "clube do choro", "ulysses", "arena - mané garrincha", "arena brb", "itamaraty", "congresso", "memorial jk", "panteão", "panteao"]):
             ambiente = "coberto"
         elif any(k in texto_loc for k in ["parque", "ar livre", "ao ar livre", "orla", "estacionamento", "esplanada", "lago paranoa", "lago paranoá", "jardim botanico", "jardim botânico", "ermida", "praca", "praça", "zoologico", "zoológico", "flona"]):
             ambiente = "ao_ar_livre"

@@ -1,7 +1,7 @@
 {
-  "executado_em": "2026-11-24T08:50:04-03:00",
-  "duracao_total_segundos": 10.881,
-  "total_eventos_consolidados": 153,
+  "executado_em": "2026-11-24T09:23:03-03:00",
+  "duracao_total_segundos": 13.169,
+  "total_eventos_consolidados": 225,
   "total_duplicatas_removidas": 0,
   "fontes_executadas": [
     "sympla",
@@ -10,11 +10,13 @@
     "espacos_culturais",
     "tech_rpg_comunidades",
     "esportes_corridas",
-    "gastronomia_feiras"
+    "gastronomia_feiras",
+    "bilheteria_digital",
+    "turismo_civico"
   ],
   "detalhes_por_fonte": {
     "sympla": {
-      "executado_em": "2026-11-24T08:50:04-03:00",
+      "executado_em": "2026-11-24T09:23:03-03:00",
       "paginas_solicitadas": 2,
       "paginas_sucesso": 2,
       "paginas_falha": 0,
@@ -26,7 +28,7 @@
       "eventos_descartados": 0,
       "duplicatas_removidas": 10,
       "usou_fallback": false,
-      "duracao_segundos": 1.461,
+      "duracao_segundos": 1.412,
       "distribuicao_ra": {
         "Plano Piloto": 54,
         "Taguatinga": 6,
@@ -56,7 +58,7 @@
       "erros": []
     },
     "geek_torneios": {
-      "executado_em": "2026-11-24T08:50:05-03:00",
+      "executado_em": "2026-11-24T09:23:04-03:00",
       "fontes_consultadas": [
         "fallback_oficial_brasilia"
       ],
@@ -65,7 +67,7 @@
       "eventos_descartados": 0,
       "duplicatas_removidas": 0,
       "usou_fallback": true,
-      "duracao_segundos": 0.36,
+      "duracao_segundos": 0.668,
       "distribuicao_ra": {
         "Plano Piloto": 4,
         "Águas Claras": 1
@@ -79,12 +81,12 @@
       "erros": []
     },
     "ccbb_brasilia": {
-      "executado_em": "2026-11-24T08:50:05-03:00",
+      "executado_em": "2026-11-24T09:23:05-03:00",
       "eventos_brutos": 6,
       "eventos_validos": 6,
       "eventos_descartados": 0,
       "usou_fallback": true,
-      "duracao_segundos": 3.937,
+      "duracao_segundos": 5.561,
       "distribuicao_categoria": {
         "Exposições e Artes Visuais": 2,
         "Infantil e Oficinas": 1,
@@ -95,7 +97,7 @@
       "erros": []
     },
     "espacos_culturais": {
-      "executado_em": "2026-11-24T08:50:09-03:00",
+      "executado_em": "2026-11-24T09:23:11-03:00",
       "duracao_segundos": 0.002,
       "total_coletados": 9,
       "total_validos": 9,
@@ -125,8 +127,8 @@
       }
     },
     "tech_rpg_comunidades": {
-      "executado_em": "2026-11-24T08:50:09-03:00",
-      "duracao_segundos": 5.119,
+      "executado_em": "2026-11-24T09:23:11-03:00",
+      "duracao_segundos": 4.876,
       "total_coletados": 11,
       "total_validos": 11,
       "eventos_validos": 11,
@@ -146,7 +148,7 @@
       }
     },
     "esportes_corridas": {
-      "executado_em": "2026-11-24T08:50:15-03:00",
+      "executado_em": "2026-11-24T09:23:16-03:00",
       "eventos_validos": 12,
       "total_coletados": 12,
       "total_duplicatas": 0,
@@ -166,7 +168,7 @@
       }
     },
     "gastronomia_feiras": {
-      "executado_em": "2026-11-24T08:50:15-03:00",
+      "executado_em": "2026-11-24T09:23:16-03:00",
       "eventos_validos": 9,
       "total_coletados": 9,
       "total_duplicatas": 0,
@@ -185,40 +187,89 @@
       "distribuicao_categoria": {
         "Gastronomia, Lazer e Feiras": 9
       }
+    },
+    "bilheteria_digital": {
+      "executado_em": "2026-11-24T09:23:16",
+      "eventos_validos": 63,
+      "total_coletados": 63,
+      "total_duplicatas": 0,
+      "total_gratuitos": 0,
+      "total_shows_musica": 60,
+      "total_teatros_comedia": 3,
+      "usou_fallback": false,
+      "duracao_segundos": 0.647,
+      "distribuicao_ra": {
+        "Plano Piloto": 39,
+        "Águas Claras": 21,
+        "Taguatinga": 1,
+        "SIA": 2
+      },
+      "distribuicao_categoria": {
+        "Show & Cultura": 34,
+        "Show & Música": 23,
+        "Teatro & Comédia": 3,
+        "Festivais & Festas": 3
+      }
+    },
+    "turismo_civico": {
+      "executado_em": "2026-11-24T09:23:16",
+      "eventos_validos": 9,
+      "total_coletados": 9,
+      "total_duplicatas": 0,
+      "total_gratuitos": 8,
+      "total_solenidades_palacios": 6,
+      "total_memoria_historica": 3,
+      "usou_fallback": false,
+      "duracao_segundos": 0.0,
+      "distribuicao_ra": {
+        "Plano Piloto": 7,
+        "Núcleo Bandeirante": 1,
+        "Park Way": 1
+      },
+      "distribuicao_categoria": {
+        "Turismo Cívico & Solenidades": 6,
+        "História & Patrimônio Candango": 3
+      }
     }
   },
   "distribuicao_ra": {
-    "Plano Piloto": 95,
-    "Taguatinga": 8,
+    "Plano Piloto": 141,
+    "Águas Claras": 24,
+    "Taguatinga": 9,
+    "Núcleo Bandeirante": 7,
     "Ceilândia": 6,
     "Sudoeste/Octogonal": 6,
     "Lago Sul": 6,
-    "Núcleo Bandeirante": 6,
+    "SIA": 5,
     "Guará": 4,
-    "Águas Claras": 3,
-    "SIA": 3,
     "Samambaia": 3,
     "Candangolândia": 2,
     "Cruzeiro": 2,
     "São Sebastião": 2,
+    "Park Way": 2,
     "Sol Nascente/Pôr do Sol": 1,
     "Lago Norte": 1,
     "Jardim Botânico": 1,
-    "Park Way": 1,
     "SCIA/Estrutural": 1,
     "Itapoã": 1,
     "Planaltina": 1
   },
   "distribuicao_categoria": {
     "Eventos Culturais": 74,
+    "Show & Cultura": 34,
     "Música e Vida Noturna": 23,
+    "Show & Música": 23,
     "Esporte e Bem-Estar": 12,
     "Gastronomia, Lazer e Feiras": 10,
     "Tecnologia e Inovação": 8,
+    "Turismo Cívico & Solenidades": 6,
     "Teatro e Comédia": 4,
     "Exposições e Artes Visuais": 3,
     "Cinema e Audiovisual": 3,
     "Geek e Tecnologia": 3,
+    "História & Patrimônio Candango": 3,
+    "Teatro & Comédia": 3,
+    "Festivais & Festas": 3,
     "Infantil e Oficinas": 2,
     "Teatro e Artes Cênicas": 2,
     "Card Games (TCG)": 2,
