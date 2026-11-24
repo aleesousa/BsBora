@@ -6,11 +6,18 @@ from fastapi.testclient import TestClient
 import httpx
 import pytest
 
-from backend.agents import CINEMA_REGIONS, EventCandidate, EventsAgent, EventsFilter, EventsResponse, get_cinema_regions
+from backend.agents import CINEMA_REGIONS, EventCandidate, EventsAgent, EventsFilter, EventsResponse, WeatherForecast, get_cinema_regions
 from backend.agents.weather import (
+    INMET_BRASILIA_CLIMATOLOGY,
     RA_COORDINATES,
+    clear_weather_cache,
+    find_intermediate_route_ra,
+    get_inmet_monthly_reference,
     get_ra_coordinates,
+    get_route_weather_forecast,
     get_weather_forecast,
+    get_weather_forecasts_for_regions,
+    resolve_ra,
 )
 from backend.config import Settings
 from backend.contracts import today_local
@@ -877,3 +884,518 @@ def test_selecao_deterministica_prioriza_coberto_com_chuva():
     cinema = c_coberto.model_copy(update={"tipo": "cinema", "ambiente": "misto"})
     selecao, = selecao_deterministica([cinema], pedido, clima=clima_chuva, limite=1)
     assert (selecao.campo_evidencia, selecao.evidencia) == ("tipo", "cinema")
+
+
+# -----------------------------------------------------------------------------
+# Testes de Regressão e Confiabilidade de Clima (C-01 a C-06)
+# -----------------------------------------------------------------------------
+
+
+def test_c04_resolucao_ra_sem_colisao_de_prefixo_e_romanos_exatos():
+    # Sobradinho vs Sobradinho II (incluindo prefixo RA e algarismos romanos/arábicos)
+    assert get_ra_coordinates("Sobradinho") == RA_COORDINATES["sobradinho"]
+    assert get_ra_coordinates("Sobradinho I") == RA_COORDINATES["sobradinho"]
+    assert get_ra_coordinates("RA-V") == RA_COORDINATES["sobradinho"]
+    assert get_ra_coordinates("Sobradinho II") == RA_COORDINATES["sobradinho ii"]
+    assert get_ra_coordinates("RA Sobradinho II") == RA_COORDINATES["sobradinho ii"]
+    assert get_ra_coordinates("Sobradinho 2") == RA_COORDINATES["sobradinho ii"]
+    assert get_ra_coordinates("RA-XXVI") == RA_COORDINATES["sobradinho ii"]
+    assert get_ra_coordinates("Sobradinho") != get_ra_coordinates("RA Sobradinho II")
+
+    # Riacho Fundo vs Riacho Fundo II
+    assert get_ra_coordinates("Riacho Fundo") == RA_COORDINATES["riacho fundo"]
+    assert get_ra_coordinates("RA-XVII") == RA_COORDINATES["riacho fundo"]
+    assert get_ra_coordinates("Riacho Fundo II") == RA_COORDINATES["riacho fundo ii"]
+    assert get_ra_coordinates("RA Riacho Fundo II") == RA_COORDINATES["riacho fundo ii"]
+    assert get_ra_coordinates("RA-XXI") == RA_COORDINATES["riacho fundo ii"]
+    assert get_ra_coordinates("Riacho Fundo") != get_ra_coordinates("RA Riacho Fundo II")
+
+    # RA-XXXVI (26 de Setembro) vs RA-XXXVII (Ponte Alta) sem colisão de substring romana
+    assert get_ra_coordinates("RA-XXXVI") == RA_COORDINATES["26 de setembro"]
+    assert get_ra_coordinates("RA-XXXVII") == RA_COORDINATES["ponte alta"]
+    assert get_ra_coordinates("RA-VI") == RA_COORDINATES["planaltina"]
+    assert get_ra_coordinates("RA-VII") == RA_COORDINATES["paranoa"]
+    assert get_ra_coordinates("RA-VIII") == RA_COORDINATES["nucleo bandeirante"]
+
+    # Região desconhecida sinaliza fallback explícito
+    chave, display, coords, is_fallback = resolve_ra("Bairro Inexistente XYZ")
+    assert is_fallback is True
+    assert chave == "plano piloto"
+    assert coords == RA_COORDINATES["plano piloto"]
+    assert display == "Bairro Inexistente XYZ"
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("erro_tipo", ["timeout", "connect_error", "http_429", "http_500", "invalid_json"])
+async def test_c01_tratamento_excecoes_rede_e_json_invalido(erro_tipo):
+    clear_weather_cache()
+
+    def handler(request: httpx.Request):
+        if erro_tipo == "timeout":
+            raise httpx.ReadTimeout("Timeout Open-Meteo", request=request)
+        if erro_tipo == "connect_error":
+            raise httpx.ConnectError("Conexão recusada", request=request)
+        if erro_tipo == "http_429":
+            return httpx.Response(429, text="Too Many Requests")
+        if erro_tipo == "http_500":
+            return httpx.Response(500, text="Internal Server Error")
+        return httpx.Response(200, content=b"{json-corrompido")
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        forecast = await get_weather_forecast("Gama", DAY, client)
+
+    assert forecast.status == "indisponivel"
+    assert forecast.chove is False
+    assert forecast.recomendacao_ambiente == "indiferente"
+    assert forecast.aviso is not None and "indisponível" in forecast.aviso.lower()
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("payload_daily", [
+    # 1. Todos os indicadores nulos
+    {
+        "time": [DAY.isoformat()],
+        "weather_code": [None],
+        "temperature_2m_max": [None],
+        "temperature_2m_min": [None],
+        "precipitation_probability_max": [None],
+        "precipitation_sum": [None],
+    },
+    # 2. Séries curtas ou de tamanhos diferentes (sem provocar IndexError)
+    {
+        "time": [DAY.isoformat()],
+        "weather_code": [],
+        "temperature_2m_max": [27.0],
+        "precipitation_probability_max": [],
+    },
+    # 3. Probabilidade desconhecida em dia sem código de chuva (não deve afirmar "aberto")
+    {
+        "time": [DAY.isoformat()],
+        "weather_code": [0],
+        "temperature_2m_max": [28.0],
+        "temperature_2m_min": [18.0],
+        "precipitation_probability_max": [None],
+        "precipitation_sum": [0.0],
+    },
+    # 4. Valores fora dos limites ou inconsistentes (prob > 100, precip < 0, t_max < t_min)
+    {
+        "time": [DAY.isoformat()],
+        "weather_code": [0],
+        "temperature_2m_max": [15.0],
+        "temperature_2m_min": [22.0],
+        "precipitation_probability_max": [130],
+        "precipitation_sum": [-1.0],
+    },
+    # 5. Valores não finitos (NaN / Inf)
+    {
+        "time": [DAY.isoformat()],
+        "weather_code": [0],
+        "temperature_2m_max": [float("nan")],
+        "temperature_2m_min": [18.0],
+        "precipitation_probability_max": [10],
+        "precipitation_sum": [0.0],
+    },
+])
+async def test_c02_nao_recomenda_ceu_aberto_com_dados_ausentes_ou_invalidos(payload_daily):
+    clear_weather_cache()
+
+    def handler(request: httpx.Request):
+        return httpx.Response(200, json={"daily": payload_daily})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        forecast = await get_weather_forecast("Plano Piloto", DAY, client, use_cache=False)
+
+    assert forecast.status == "indisponivel"
+    assert forecast.recomendacao_ambiente == "indiferente"
+    assert forecast.chove is False
+    assert forecast.aviso is not None
+
+
+@pytest.mark.anyio
+async def test_c06_chuva_pelo_codigo_wmo_sem_probabilidade_nao_informa_zero_porcento():
+    clear_weather_cache()
+    mock_data = {
+        "daily": {
+            "time": [DAY.isoformat()],
+            "weather_code": [63],  # Chuva moderada
+            "temperature_2m_max": [23.0],
+            "temperature_2m_min": [18.0],
+            "precipitation_probability_max": [None],
+            "precipitation_sum": [8.4],
+        }
+    }
+
+    def handler(request: httpx.Request):
+        return httpx.Response(200, json=mock_data)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        forecast = await get_weather_forecast("Taguatinga", DAY, client)
+
+    assert forecast.status == "disponivel"
+    assert forecast.chove is True
+    assert forecast.recomendacao_ambiente == "coberto"
+    assert forecast.probabilidade_chuva is None
+    assert forecast.aviso is not None
+    assert "0%" not in forecast.aviso
+    assert "8.4 mm" in forecast.aviso
+
+
+@pytest.mark.anyio
+async def test_c04_regiao_desconhecida_identifica_fallback_para_brasilia_no_aviso():
+    clear_weather_cache()
+    mock_data = {
+        "daily": {
+            "time": [DAY.isoformat()],
+            "weather_code": [0],
+            "temperature_2m_max": [27.0],
+            "temperature_2m_min": [16.0],
+            "precipitation_probability_max": [5],
+            "precipitation_sum": [0.0],
+        }
+    }
+
+    def handler(request: httpx.Request):
+        return httpx.Response(200, json=mock_data)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        forecast = await get_weather_forecast("Setor Desconhecido 99", DAY, client)
+
+    assert forecast.status == "disponivel"
+    assert forecast.localizacao_aproximada is True
+    assert forecast.aviso is not None
+    assert "Plano Piloto" in forecast.aviso
+
+
+@pytest.mark.anyio
+async def test_c05_janela_de_16_dias_data_futura_atendivel_fora_da_cobertura_e_passada():
+    clear_weather_cache()
+    hoje = today_local()
+    dia_10 = hoje + timedelta(days=10)  # Além dos 7 dias padrão, dentro dos 16 dias suportados
+    dia_20 = hoje + timedelta(days=20)  # Fora da janela de 16 dias
+    dia_passado = hoje - timedelta(days=1)
+
+    urls_chamadas: list[str] = []
+
+    def handler(request: httpx.Request):
+        urls_chamadas.append(str(request.url))
+        return httpx.Response(200, json={
+            "daily": {
+                "time": [dia_10.isoformat()],
+                "weather_code": [1],
+                "temperature_2m_max": [29.0],
+                "temperature_2m_min": [18.0],
+                "precipitation_probability_max": [15],
+                "precipitation_sum": [0.0],
+            }
+        })
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        prev_10 = await get_weather_forecast("Gama", dia_10, client)
+        prev_20 = await get_weather_forecast("Gama", dia_20, client)
+        prev_passado = await get_weather_forecast("Gama", dia_passado, client)
+
+    assert prev_10.status == "disponivel"
+    assert prev_10.recomendacao_ambiente == "aberto"
+    assert len(urls_chamadas) == 1
+    assert "forecast_days=16" in urls_chamadas[0]
+
+    assert prev_20.status == "fora_da_cobertura"
+    assert prev_20.recomendacao_ambiente == "indiferente"
+    assert "16 dias" in (prev_20.aviso or "")
+
+    assert prev_passado.status == "fora_da_cobertura"
+    assert prev_passado.recomendacao_ambiente == "indiferente"
+    assert "passado" in (prev_passado.aviso or "").lower()
+
+
+@pytest.mark.anyio
+async def test_c03_c06_agrupamento_por_destino_e_cache_evitam_consultas_repetidas():
+    clear_weather_cache()
+    chamadas_api = 0
+
+    def handler(request: httpx.Request):
+        nonlocal chamadas_api
+        chamadas_api += 1
+        return httpx.Response(200, json={
+            "daily": {
+                "time": [DAY.isoformat()],
+                "weather_code": [0],
+                "temperature_2m_max": [28.0],
+                "temperature_2m_min": [17.0],
+                "precipitation_probability_max": [10],
+                "precipitation_sum": [0.0],
+            }
+        })
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        # 4 variações da mesma RA (Sobradinho II) + 2 de Gama -> apenas 2 chamadas HTTP reais
+        mapa = await get_weather_forecasts_for_regions(
+            ["Sobradinho II", "RA Sobradinho II", "RA-XXVI", "Sobradinho 2", "Gama", "RA-II"],
+            DAY,
+            client,
+        )
+        assert chamadas_api == 2
+        assert "sobradinho ii" in mapa and "gama" in mapa
+
+        # Nova chamada para o mesmo destino e data no mesmo cliente reutiliza o cache
+        repetida = await get_weather_forecast("Sobradinho II", DAY, client)
+        assert chamadas_api == 2
+        assert repetida.status == "disponivel"
+
+
+@pytest.mark.anyio
+async def test_c03_planejador_consulta_clima_do_destino_e_nao_da_origem():
+    from backend.agents.planner import AgentGateway, Planner, PlannerLLM, PlannerSettings, SessionStore
+    from backend.agents.planner.schemas import DetailRequest, PlanRequest, TransportEstimate
+
+    clear_weather_cache()
+    regioes_clima_consultadas: list[str] = []
+
+    candidato_gama_aberto = EventCandidate(
+        codigo="PARQUE-GAMA",
+        nome="Parque Ecológico do Gama",
+        descricao="Trilhas e área verde no Gama.",
+        categoria="natureza",
+        regiao_administrativa="Gama",
+        ambiente="aberto",
+        preco_minimo_centavos=0,
+        preco_maximo_centavos=0,
+        horarios="08:00-18:00",
+        duracao_estimada_minutos=120,
+        fonte_url="https://ibram.df.gov.br/gama",
+        verificado_em=date(2026, 11, 1),
+    )
+    candidato_plano_coberto = EventCandidate(
+        codigo="MUSEU-PLANO",
+        nome="Museu Coberto do Plano",
+        descricao="Exposição coberta no Plano Piloto.",
+        categoria="cultura",
+        regiao_administrativa="Plano Piloto",
+        ambiente="coberto",
+        preco_minimo_centavos=0,
+        preco_maximo_centavos=0,
+        horarios="09:00-18:00",
+        duracao_estimada_minutos=120,
+        fonte_url="https://cultura.df.gov.br/museu",
+        verificado_em=date(2026, 11, 1),
+    )
+
+    async def eventos_override(filtros: EventsFilter):
+        cands = [candidato_gama_aberto, candidato_plano_coberto]
+        if filtros.ambiente == "coberto":
+            cands = [candidato_plano_coberto]
+        return EventsResponse(
+            execution_id=filtros.execution_id,
+            total_encontrados=len(cands),
+            candidatos=cands,
+            filtros_aplicados=filtros,
+        )
+
+    async def clima_override(pedido: PlanRequest):
+        alvo = pedido.regiao or pedido.origem
+        regioes_clima_consultadas.append(alvo)
+        # No Gama faz sol; no Plano Piloto chove
+        chove = (alvo == "Plano Piloto")
+        return WeatherForecast(
+            regiao=alvo,
+            data=pedido.data,
+            status="disponivel",
+            temperatura_maxima=28.0,
+            temperatura_minima=18.0,
+            probabilidade_chuva=80 if chove else 10,
+            precipitacao_mm=10.0 if chove else 0.0,
+            codigo_clima=63 if chove else 0,
+            descricao_clima="Chuva moderada" if chove else "Céu limpo",
+            chove=chove,
+            recomendacao_ambiente="coberto" if chove else "aberto",
+        )
+
+    async def transporte_override(p: PlanRequest, c: EventCandidate):
+        return TransportEstimate(meio=p.meio_transporte, tempo_estimado_min=25, custo_trecho_centavos=500)
+
+    settings = PlannerSettings(agents_mode="mock", llm_mode="fake", max_candidates=3)
+    gateway = AgentGateway(
+        settings,
+        overrides={"eventos": eventos_override, "clima": clima_override, "transporte": transporte_override},
+    )
+    p = Planner(gateway, PlannerLLM(settings), SessionStore())
+
+    pedido = PlanRequest(
+        mensagem="Quero passear no fim de semana saindo de Taguatinga",
+        origem="Taguatinga",
+        data=DAY,
+        participantes=2,
+        orcamento_centavos=10000,
+    )
+    plano = await p.planejar(pedido)
+
+    # Origem é Taguatinga, mas os candidatos são no Gama e no Plano Piloto:
+    # o Planejador deve consultar o clima apenas dos destinos (Gama e Plano Piloto), nunca Taguatinga!
+    assert "Taguatinga" not in regioes_clima_consultadas
+    assert set(regioes_clima_consultadas) == {"Gama", "Plano Piloto"}
+    assert plano.sugestoes[0].codigo == "PARQUE-GAMA"
+    assert plano.clima is not None and plano.clima.regiao == "Gama"
+
+    # No detalhamento da opção 1 (Gama), o Plano B coberto (Plano Piloto) mantém seu próprio contexto climático
+    roteiro = await p.detalhar(DetailRequest(session_id=plano.session_id, opcao=1))
+    assert roteiro.clima is not None and roteiro.clima.regiao == "Gama"
+    assert roteiro.plano_b_chuva.codigo == "MUSEU-PLANO"
+    assert roteiro.plano_b_chuva.clima is not None
+    assert roteiro.plano_b_chuva.clima.regiao == "Plano Piloto"
+    assert roteiro.plano_b_chuva.clima.chove is True
+
+
+@pytest.mark.anyio
+async def test_evolucao1_climatologia_inmet_mes_inteiro_e_protecao_preventiva():
+    clear_weather_cache()
+    assert len(INMET_BRASILIA_CLIMATOLOGY) == 12
+    # Data em mês chuvoso além de 16 dias (ex.: 25 dias à frente ou dezembro)
+    data_futura_chuvosa = date(today_local().year, 12, 18)
+    if (data_futura_chuvosa - today_local()).days < 16:
+        data_futura_chuvosa = date(today_local().year + 1, 1, 25)
+
+    prev_mensal = await get_weather_forecast("Plano Piloto", data_futura_chuvosa, use_cache=False)
+    assert prev_mensal.status == "fora_da_cobertura"
+    assert prev_mensal.estimativa_sazonal_inmet is True
+    assert prev_mensal.chove_preventivo is True
+    assert "INMET" in (prev_mensal.aviso or "")
+
+    # Na época seca (julho, além de 16 dias), chove_preventivo é False
+    data_futura_seca = date(today_local().year + 1, 7, 15)
+    prev_seca = await get_weather_forecast("Plano Piloto", data_futura_seca, use_cache=False)
+    assert prev_seca.estimativa_sazonal_inmet is True
+    assert prev_seca.chove_preventivo is False
+
+
+@pytest.mark.anyio
+async def test_evolucao2_clima_da_rota_completa_origem_corredor_destino():
+    clear_weather_cache()
+    # Entre Taguatinga e Gama existe RA intermediária no corredor (ex.: Riacho Fundo II / Recanto das Emas)
+    ra_meio = find_intermediate_route_ra("Taguatinga", "Gama")
+    assert ra_meio is not None and ra_meio not in ("Taguatinga", "Gama")
+
+    # Simula sol no destino (Gama: lat -16.0178), mas tempestade no corredor da rota ou origem
+    def handler(request: httpx.Request):
+        url = str(request.url)
+        is_gama = "latitude=-16.0178" in url
+        return httpx.Response(200, json={
+            "daily": {
+                "time": [DAY.isoformat()],
+                "weather_code": [0 if is_gama else 95],
+                "temperature_2m_max": [28.0 if is_gama else 22.0],
+                "temperature_2m_min": [18.0],
+                "precipitation_probability_max": [10 if is_gama else 90],
+                "precipitation_sum": [0.0 if is_gama else 15.0],
+            }
+        })
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        rota_prev = await get_route_weather_forecast(
+            origem="Taguatinga",
+            destino="Gama",
+            data_consulta=DAY,
+            client=client,
+            meio_transporte="moto",
+        )
+
+    assert rota_prev.regiao == "Gama"
+    assert rota_prev.regiao_origem == "Taguatinga"
+    assert rota_prev.regiao_rota_intermediaria == ra_meio
+    assert rota_prev.chove is False  # No Gama faz sol
+    assert rota_prev.chove_no_trajeto is True  # Mas chove forte no caminho!
+    assert rota_prev.chove_preventivo is True  # Protege o motociclista/viajante
+    assert rota_prev.recomendacao_ambiente == "coberto"
+    assert "Alerta de Chuva no Trajeto" in (rota_prev.aviso or "")
+
+
+@pytest.mark.anyio
+async def test_evolucao3_previsao_por_turno_manha_sol_tarde_chuva():
+    clear_weather_cache()
+    horas = [f"{DAY.isoformat()}T{h:02d}:00" for h in range(24)]
+    # Manhã (06-11h): sol (código 0, prob 10%, 0mm); Tarde (12-17h): tempestade (código 81, prob 85%, 4mm/h)
+    w_codes = [0 if h < 12 else (81 if h < 18 else 2) for h in range(24)]
+    probs = [10 if h < 12 else (85 if h < 18 else 20) for h in range(24)]
+    precips = [0.0 if h < 12 else (4.0 if h < 18 else 0.0) for h in range(24)]
+    temps = [20.0 + (h * 0.3) for h in range(24)]
+
+    mock_payload = {
+        "daily": {
+            "time": [DAY.isoformat()],
+            "weather_code": [81],
+            "temperature_2m_max": [28.0],
+            "temperature_2m_min": [18.0],
+            "precipitation_probability_max": [85],
+            "precipitation_sum": [24.0],
+        },
+        "hourly": {
+            "time": horas,
+            "weather_code": w_codes,
+            "temperature_2m": temps,
+            "precipitation_probability": probs,
+            "precipitation": precips,
+        },
+    }
+
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda r: httpx.Response(200, json=mock_payload))
+    ) as client:
+        prev_manha = await get_weather_forecast("Plano Piloto", DAY, client, periodo="manha")
+        prev_tarde = await get_weather_forecast("Plano Piloto", DAY, client, periodo="tarde")
+
+    assert prev_manha.turno_avaliado == "manha"
+    assert prev_manha.chove is False
+    assert prev_manha.recomendacao_ambiente == "aberto"
+    assert "No turno da manhã o tempo está firme" in (prev_manha.aviso or "")
+
+    assert prev_tarde.turno_avaliado == "tarde"
+    assert prev_tarde.chove is True
+    assert prev_tarde.recomendacao_ambiente == "coberto"
+    assert "no turno da tarde" in (prev_tarde.aviso or "")
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("chove, ambiente_explicito, esperado", [
+    (True, None, "coberto"),
+    (False, None, "aberto"),
+    (True, "aberto", "aberto"),
+])
+async def test_planejador_troca_para_coberto_quando_pedido_aceita_e_ha_previsao_de_chuva(
+    monkeypatch, chove, ambiente_explicito, esperado,
+):
+    from backend.agents.planner import AgentGateway, Planner, PlannerLLM, PlannerSettings, SessionStore, mocks
+    from backend.agents.planner.schemas import PlanRequest
+
+    aberto, coberto, _, _, feira = mocks.CANDIDATOS_MOCK
+    aberto = aberto.model_copy(update={"categoria": "cultura"})
+    coberto_de_outra_categoria = feira.model_copy(
+        update={"ambiente": "coberto", "regiao_administrativa": "Plano Piloto"}
+    )
+    monkeypatch.setattr(mocks, "CANDIDATOS_MOCK", [aberto, coberto_de_outra_categoria, coberto])
+
+    async def clima(pedido):
+        previsao = await mocks.clima(pedido)
+        return previsao.model_copy(update={"chove": chove, "aviso": previsao.aviso if chove else None})
+
+    settings = PlannerSettings(agents_mode="mock", llm_mode="fake", max_candidates=3)
+    gateway = AgentGateway(settings, overrides={"clima": clima})
+    p = Planner(gateway, PlannerLLM(settings), SessionStore())
+
+    pedido = PlanRequest(
+        mensagem="Quero um passeio cultural ao ar livre. Se houver previsão de chuva, pode sugerir um local coberto?",
+        origem="Taguatinga",
+        regiao="Plano Piloto",
+        categorias=["cultura"],
+        ambiente=ambiente_explicito,
+        data=DAY,
+        participantes=2,
+        orcamento_centavos=10000,
+    )
+    plano = await p.planejar(pedido)
+
+    assert plano.clima is not None and plano.clima.chove is chove
+    assert [s.ambiente for s in plano.sugestoes] == [esperado]
+    if esperado == "coberto":
+        assert plano.sugestoes[0].codigo == coberto.codigo
+        assert plano.sugestoes[0].motivo == coberto.descricao
+    assert any("aceitou como alternativa" in aviso for aviso in plano.avisos) is (esperado == "coberto")
+

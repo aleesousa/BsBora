@@ -21,7 +21,14 @@ from ..contracts import CinemaTour, EventTour, SearchRequest, Tour, period_for_h
 from ..events_adapter import load_events
 from ..retrieval import search
 from .contracts import EventCandidate, EventsFilter, EventsResponse, WeatherForecast
-from .weather import RA_COORDINATES, get_weather_forecast, normalize_ra_name
+from .weather import (
+    RA_CANONICAL_NAMES,
+    RA_COORDINATES,
+    get_weather_forecast,
+    get_weather_forecasts_for_regions,
+    normalize_ra_name,
+    resolve_ra,
+)
 
 # Mapeamento de cinemas do DF para suas respectivas Regiões Administrativas (RAs)
 CINEMA_REGIONS: dict[str, list[str]] = {
@@ -82,24 +89,73 @@ def get_cinema_regions(cinema_nome: str | None, endereco: str | None = None) -> 
     return found if found else ["Não informada"]
 
 
+_ORIGEM_QUERY_RE = re.compile(
+    r"\b(?:saindo|partindo|saida)\s+(?:de|do|da|dos|das)\s+[a-z0-9\s/-]+?(?=\b(?:para|em|no|na|nos|nas|quero|no\s+sabado|no\s+domingo|,|$))",
+    re.I,
+)
+
+
 def extract_mentioned_ra(text: str | None) -> str | None:
-    """Extrai o nome de uma das 37 RAs do DF mencionadas no texto."""
+    """Extrai o nome oficial de uma das 37 RAs de destino mencionadas no texto, ignorando a origem."""
     if not text:
         return None
-    norm = normalize_text(text)
-    for ra in sorted(RA_COORDINATES.keys(), key=len, reverse=True):
-        if re.search(rf"\b{re.escape(ra)}\b", norm):
-            return ra.title()
+    norm = normalize_ra_name(text)
+    sem_origem = _ORIGEM_QUERY_RE.sub(" ", norm)
+    for alvo in (sem_origem, norm):
+        # Verifica códigos explícitos RA-XX ou RA-romano
+        code_match = re.search(r"\bra\s+0*([1-9]|[12]\d|3[0-7]|[ivxlcdm]+)\b", alvo)
+        if code_match:
+            _, display, _, fb = resolve_ra(f"ra {code_match.group(1)}")
+            if not fb:
+                return display
+        for ra in sorted(RA_COORDINATES.keys(), key=len, reverse=True):
+            norm_ra = normalize_ra_name(ra)
+            if norm_ra in ("sobradinho", "riacho fundo"):
+                pattern = rf"\b{re.escape(norm_ra)}\b(?!\s*(?:ii|2)\b)"
+            else:
+                pattern = rf"\b{re.escape(norm_ra)}\b"
+            if re.search(pattern, alvo):
+                return RA_CANONICAL_NAMES.get(ra, ra.title())
     return None
 
 
-def ordenar_candidatos(candidatos: list[EventCandidate], ranking: list[str] | None,
-                       clima: WeatherForecast | None, query: str | None = None) -> list[EventCandidate]:
+def clima_do_candidato(
+    candidato: EventCandidate,
+    clima_padrao: WeatherForecast | None = None,
+    clima_por_regiao: dict[str, WeatherForecast] | None = None,
+) -> WeatherForecast | None:
+    """Retorna a previsão meteorológica correspondente à RA de destino do candidato."""
+    if clima_por_regiao and candidato.regiao_administrativa:
+        chave, _, _, is_fallback = resolve_ra(candidato.regiao_administrativa)
+        if not is_fallback and chave in clima_por_regiao:
+            return clima_por_regiao[chave]
+        fb_key = f"fallback:{normalize_ra_name(candidato.regiao_administrativa) or 'df'}"
+        if fb_key in clima_por_regiao:
+            return clima_por_regiao[fb_key]
+    if clima_padrao is not None and candidato.regiao_administrativa:
+        chave_cand, _, _, fb_cand = resolve_ra(candidato.regiao_administrativa)
+        chave_prev, _, _, fb_prev = resolve_ra(clima_padrao.regiao)
+        if not fb_cand and not fb_prev and chave_cand == chave_prev:
+            return clima_padrao
+    return clima_padrao
+
+
+def ordenar_candidatos(
+    candidatos: list[EventCandidate],
+    ranking: list[str] | None,
+    clima: WeatherForecast | None,
+    query: str | None = None,
+    *,
+    clima_por_regiao: dict[str, WeatherForecast] | None = None,
+) -> list[EventCandidate]:
     posicoes = {codigo: i for i, codigo in enumerate(ranking or [])}
     termos = set(re.findall(r"[a-z]{3,}", normalize_text(query)))
-    chove = bool(clima and clima.chove)
 
     def prioridade(candidato: EventCandidate):
+        clima_cand = clima_do_candidato(candidato, clima, clima_por_regiao)
+        chove = bool(
+            clima_cand and (clima_cand.chove or clima_cand.chove_preventivo)
+        )
         nome = set(re.findall(r"[a-z]{3,}", normalize_text(candidato.nome))) if termos else set()
         descricao = set(re.findall(r"[a-z]{3,}", normalize_text(candidato.descricao))) if termos else set()
         return (
@@ -246,37 +302,66 @@ class EventsAgent:
         # 4. Aplicação de filtros determinísticos
         filtered = self.filtrar_candidatos(candidates, filters, warnings)
 
-        # 5. Consulta da ferramenta de Clima (Open-Meteo) para a RA e data do passeio
+        # 5. Consulta da ferramenta de Clima (Open-Meteo) para a(s) RA(s) de destino e data do passeio
         weather_info = previsao
+        clima_por_regiao: dict[str, WeatherForecast] = {}
+        if weather_info is not None:
+            chave_prev, _, _, fb_prev = resolve_ra(weather_info.regiao)
+            if not fb_prev:
+                clima_por_regiao[chave_prev] = weather_info
+
         if weather_info is None and filters.data_desejada and filters.checar_clima:
-            regiao_alvo = filters.regiao
-            if not regiao_alvo or regiao_alvo == "Não informada":
-                if filters.query:
-                    ra_query = extract_mentioned_ra(filters.query)
-                    if ra_query:
-                        regiao_alvo = ra_query
-                if not regiao_alvo or regiao_alvo == "Não informada":
-                    ras_candidatos = [
-                        c.regiao_administrativa
-                        for c in filtered
-                        if c.regiao_administrativa and c.regiao_administrativa != "Não informada"
-                    ]
-                    if ras_candidatos:
-                        from collections import Counter
+            regiao_explicita = filters.regiao if (filters.regiao and filters.regiao != "Não informada") else None
+            if not regiao_explicita and filters.query:
+                regiao_explicita = extract_mentioned_ra(filters.query)
 
-                        regiao_alvo = Counter(ras_candidatos).most_common(1)[0][0]
+            ras_candidatos = [
+                c.regiao_administrativa
+                for c in filtered
+                if c.regiao_administrativa and c.regiao_administrativa != "Não informada"
+            ]
 
-            weather_info = await get_weather_forecast(regiao_alvo, filters.data_desejada, client)
-        if weather_info and weather_info.aviso:
-            warnings.append(weather_info.aviso)
+            regioes_consulta: list[str | None] = []
+            if regiao_explicita:
+                regioes_consulta.append(regiao_explicita)
+            if ras_candidatos:
+                from collections import Counter
+
+                for ra_cand, _ in Counter(ras_candidatos).most_common():
+                    regioes_consulta.append(ra_cand)
+            if not regioes_consulta:
+                regioes_consulta.append(filters.regiao)
+
+            clima_por_regiao = await get_weather_forecasts_for_regions(
+                regioes_consulta, filters.data_desejada, client, periodo=filters.periodo
+            )
+            if regiao_explicita:
+                chave_exp, _, _, fb_exp = resolve_ra(regiao_explicita)
+                weather_info = clima_por_regiao.get(
+                    chave_exp if not fb_exp else f"fallback:{normalize_ra_name(regiao_explicita) or 'df'}"
+                )
+            if weather_info is None and clima_por_regiao:
+                weather_info = next(iter(clima_por_regiao.values()))
+
+        # 6. Ordenação por destino climático e limitação
+        filtered = ordenar_candidatos(
+            filtered, ranking, weather_info, filters.query, clima_por_regiao=clima_por_regiao
+        )[:filters.limite]
+
+        if previsao is None and weather_info is not None and not filters.regiao and not extract_mentioned_ra(filters.query):
+            if filtered:
+                weather_info = clima_do_candidato(filtered[0], weather_info, clima_por_regiao) or weather_info
+
+        avisos_clima_vistos: set[str] = set()
+        for prev in ([weather_info] if weather_info else []) + list(clima_por_regiao.values()):
+            if prev and prev.aviso and prev.aviso not in avisos_clima_vistos:
+                warnings.append(prev.aviso)
+                avisos_clima_vistos.add(prev.aviso)
         if weather_info and weather_info.chove and filters.ambiente == "aberto":
             warnings.append(
                 f"Alerta de Clima Desfavorável: há previsão de chuva em {weather_info.regiao} "
                 f"em {weather_info.data:%d/%m/%Y}, para quando você solicitou um passeio ao ar livre."
             )
-
-        # 6. Ordenação e limitação
-        filtered = ordenar_candidatos(filtered, ranking, weather_info, filters.query)[:filters.limite]
 
         status = "ok" if filtered else "no_match"
         situacao = "ok" if filtered else "dados_insuficientes"
@@ -334,12 +419,21 @@ class EventsAgent:
             ):
                 continue
 
-            # Filtro por Região Administrativa
+            # Filtro por Região Administrativa (suporta aliases e códigos RA-01 a RA-37 sem colisão)
             if norm_filter_region:
+                key_filter, _, _, fb_filter = resolve_ra(filters.regiao)
                 item_region = normalize_text(item.regiao_administrativa)
-                cinema_regions = [normalize_text(r) for r in get_cinema_regions(item.cinema_nome, item.endereco)] if item.tipo == "cinema" else []
-                if norm_filter_region != item_region and norm_filter_region not in cinema_regions:
-                    continue
+                key_item, _, _, fb_item = resolve_ra(item.regiao_administrativa)
+                cinema_regions = get_cinema_regions(item.cinema_nome, item.endereco) if item.tipo == "cinema" else []
+                norm_cinema_regions = [normalize_text(r) for r in cinema_regions]
+                keys_cinema = {resolve_ra(r)[0] for r in cinema_regions if not resolve_ra(r)[3]}
+                if not fb_filter:
+                    match_ra = (not fb_item and key_item == key_filter) or (key_filter in keys_cinema)
+                    if not match_ra:
+                        continue
+                else:
+                    if norm_filter_region != item_region and norm_filter_region not in norm_cinema_regions:
+                        continue
 
             # Filtro por Categorias
             if norm_filter_categories:

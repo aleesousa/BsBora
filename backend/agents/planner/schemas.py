@@ -170,6 +170,7 @@ class RainPlan(PlannerContract):
     transporte: TransportEstimate | None = None
     custos: FinancialResponse | None = None
     versao_proposta: str | None = None
+    clima: WeatherForecast | None = None
 
 
 class Itinerary(PlannerContract):
@@ -199,6 +200,7 @@ class SessionState(BaseModel):
     candidatos: list[EventCandidate]
     financeiro: dict[str, FinancialResponse] = Field(default_factory=dict)
     clima: WeatherForecast | None = None
+    clima_por_regiao: dict[str, WeatherForecast] = Field(default_factory=dict)
     execution_id: str = ""
     transportes: dict[str, TransportEstimate | None] = Field(default_factory=dict)
     avaliacoes_financeiras: list[FinancialAssessment] = Field(default_factory=list)

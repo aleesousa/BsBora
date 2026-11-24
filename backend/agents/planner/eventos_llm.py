@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Literal
 from pydantic import Field
 
 from ..contracts import AgentContract, EventCandidate, WeatherForecast
+from ..events import clima_do_candidato
 from .llm import LLMError, OllamaLLM
 
 if TYPE_CHECKING:
@@ -99,14 +100,15 @@ def resumo_evento(c: EventCandidate) -> dict:
 
 def selecao_deterministica(candidatos: list[EventCandidate], pedido: "PlanRequest | None",
                            clima: WeatherForecast | None, limite: int,
-                           revisao: dict | None = None) -> list[EventoSelecionado]:
+                           revisao: dict | None = None, *,
+                           clima_por_regiao: dict[str, WeatherForecast] | None = None) -> list[EventoSelecionado]:
     """Fallback determinístico quando a LLM de Eventos não puder ser consultada.
 
     Respeita as mesmas diretrizes:
     1. Revisão financeira:
        - 'reduzir_entrada': ordena por menores tarifas com evidência (preco_maximo_centavos).
        - 'reduzir_transporte': prioriza candidatos na mesma RA de partida do usuário.
-    2. Clima: prioriza locais cobertos se houver previsão de chuva.
+    2. Clima: prioriza locais cobertos se houver previsão de chuva no destino do candidato.
     3. Para cada candidato, associa um campo de evidência real do catálogo.
     """
     if not candidatos:
@@ -114,9 +116,13 @@ def selecao_deterministica(candidatos: list[EventCandidate], pedido: "PlanReques
 
     prioridade = (revisao or {}).get("prioridade")
     origem_usuario = (pedido.origem.lower().strip() if pedido and pedido.origem else "")
-    chove = bool(clima and clima.chove)
+
+    def chove_no_destino(c: EventCandidate) -> bool:
+        clima_cand = clima_do_candidato(c, clima, clima_por_regiao)
+        return bool(clima_cand and (clima_cand.chove or clima_cand.chove_preventivo))
 
     def chave_ordenacao(c: EventCandidate) -> tuple:
+        chove = chove_no_destino(c)
         coberto = 0 if not chove or c.ambiente == "coberto" or c.tipo == "cinema" else 1
         if prioridade == "reduzir_entrada":
             # Gratuitos e baratos primeiro; desconhecidos (None) por último
@@ -131,6 +137,7 @@ def selecao_deterministica(candidatos: list[EventCandidate], pedido: "PlanReques
     selecionados: list[EventoSelecionado] = []
 
     for c in ordenados:
+        chove = chove_no_destino(c)
         # Escolhe o campo de evidência mais representativo do contexto
         if prioridade == "reduzir_entrada" and c.preco_maximo_centavos is not None:
             campo: CampoEvidencia = "preco_maximo_centavos"
