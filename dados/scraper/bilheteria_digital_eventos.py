@@ -20,6 +20,7 @@ import time
 import urllib.error
 import urllib.request
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -296,36 +297,133 @@ def _mapear_local(local_raw: str) -> dict[str, Any]:
     }
 
 
+def _parse_preco_br(raw: Any) -> float | None:
+    if raw is None or raw == "":
+        return None
+    if isinstance(raw, (int, float)):
+        val = float(raw)
+        return round(val, 2) if val >= 0 else None
+    if isinstance(raw, str):
+        s = raw.strip().replace("R$", "").replace("r$", "").replace(" ", "")
+        if "," in s and "." in s:
+            s = s.replace(".", "").replace(",", ".")
+        elif "," in s:
+            s = s.replace(",", ".")
+        try:
+            val = float(s)
+            return round(val, 2) if val >= 0 else None
+        except ValueError:
+            return None
+    return None
+
+
+def extrair_detalhes_evento_bilheteria(html: str) -> dict[str, Any]:
+    """Extrai preço mínimo oficial de ingressos e horário explícito da página de detalhe da Bilheteria Digital."""
+    precos: list[float] = []
+    gratuito: bool | None = None
+    hora_inicio = ""
+
+    # 1. Array estruturado `document.ingressoCombo = [[id, nome, lote, valor, taxa], ...]`
+    combo_m = re.search(r"document\.ingressoCombo\s*=\s*(\[\[.*?\]\])\s*;", html, re.DOTALL)
+    if combo_m:
+        try:
+            combos = json.loads(combo_m.group(1))
+            if isinstance(combos, list):
+                for item in combos:
+                    if isinstance(item, list) and len(item) >= 4:
+                        val = _parse_preco_br(item[3])
+                        if val is not None and val >= 0:
+                            precos.append(val)
+        except Exception:
+            pass
+
+    # 2. Badges/elementos oficiais de valor de ingresso (ignora widget de doação 'Doe R$ 2')
+    if not precos:
+        for pat in (
+            r'class=["\']badge-valor["\'][^>]*>.*?R\$\s*(?:</span>)?\s*([\d.,]+)',
+            r'id=["\']ingressoValor\[\d+\]["\'][^>]*>.*?R\$\s*([\d.,]+)',
+        ):
+            for match in re.finditer(pat, html, re.DOTALL | re.IGNORECASE):
+                val = _parse_preco_br(match.group(1))
+                if val is not None and val >= 0:
+                    precos.append(val)
+
+    # 3. Schema.org JSON-LD (offers e horário)
+    for match in re.finditer(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', html, re.DOTALL | re.IGNORECASE):
+        try:
+            dados = json.loads(match.group(1).strip())
+            itens = dados if isinstance(dados, list) else [dados]
+            for item in itens:
+                if not isinstance(item, dict) or item.get("@type") != "Event":
+                    continue
+                if item.get("isAccessibleForFree") is True:
+                    gratuito = True
+                    precos.append(0.0)
+                offers = item.get("offers")
+                for of in (offers if isinstance(offers, list) else ([offers] if isinstance(offers, dict) else [])):
+                    if isinstance(of, dict):
+                        val = _parse_preco_br(of.get("lowPrice") if of.get("lowPrice") is not None else of.get("price"))
+                        if val is not None:
+                            precos.append(val)
+                start_raw = str(item.get("startDate") or "")
+                tm = re.search(r"T(\d{2}:\d{2})", start_raw)
+                if tm and not hora_inicio:
+                    hora_inicio = tm.group(1)
+        except Exception:
+            continue
+
+    if not hora_inicio:
+        hm = re.search(
+            r"(?:hor[aá]rio|in[ií]cio|abertura(?:\s+dos\s+port[oõ]es)?)\s*[:\-]?\s*(?:às|as)?\s*([01]?\d|2[0-3])\s*(?:h|:)\s*([0-5]\d)?",
+            html,
+            re.IGNORECASE,
+        )
+        if hm:
+            hora_inicio = f"{int(hm.group(1)):02d}:{int(hm.group(2) or 0):02d}"
+
+    preco_minimo = round(min(precos), 2) if precos else None
+    if preco_minimo == 0.0:
+        gratuito = True
+    elif preco_minimo is not None and gratuito is None:
+        gratuito = False
+
+    return {
+        "preco_minimo": preco_minimo,
+        "gratuito": gratuito,
+        "hora_inicio": hora_inicio,
+    }
+
+
 def _calcular_data_evento(data_raw: str, ref_date: datetime | None = None) -> tuple[str, str, str, str, str]:
-    """Converte 'DD de Mês' da Bilheteria Digital para ISO dates e dia da semana.
+    """Converte 'DD de Mês' (ou 'DD de Mês a DD de Mês') da Bilheteria Digital para ISO dates.
 
     Não infere horários fictícios. Caso o horário não venha explícito na fonte,
     retorna strings vazias para hora_inicio e hora_fim.
     """
     agora = ref_date or datetime.now()
-    ano = agora.year
 
-    m = re.search(r"(\d{1,2})\s+de\s+([A-Za-zçãéíóú]+)", data_raw, re.IGNORECASE)
-    if not m:
+    def _resolver_mes_ano(dia: int, mes_str: str) -> datetime:
+        mes = MESES_PT.get(mes_str.lower(), agora.month)
+        ano = agora.year + (1 if mes < agora.month else 0)
+        try:
+            return datetime(ano, mes, dia)
+        except ValueError:
+            return agora
+
+    matches = re.findall(r"(\d{1,2})\s+de\s+([A-Za-zçãéíóú]+)", data_raw, re.IGNORECASE)
+    if not matches:
         data_iso = agora.strftime("%Y-%m-%d")
         dia_semana = DIAS_SEMANA_PT[agora.weekday()]
         return data_iso, "", data_iso, "", dia_semana
 
-    dia = int(m.group(1))
-    mes_str = m.group(2).lower()
-    mes = MESES_PT.get(mes_str, agora.month)
+    dt_ini = _resolver_mes_ano(int(matches[0][0]), matches[0][1])
+    dt_fim = _resolver_mes_ano(int(matches[-1][0]), matches[-1][1]) if len(matches) > 1 else dt_ini
+    if dt_fim < dt_ini:
+        dt_fim = dt_ini
 
-    # Se o mês informado for menor que o mês atual da referência, refere-se ao próximo ano
-    if mes < agora.month:
-        ano += 1
-
-    try:
-        dt = datetime(ano, mes, dia)
-    except ValueError:
-        dt = agora
-
-    data_iso = dt.strftime("%Y-%m-%d")
-    dia_semana = DIAS_SEMANA_PT[dt.weekday()]
+    data_iso = dt_ini.strftime("%Y-%m-%d")
+    data_fim_iso = dt_fim.strftime("%Y-%m-%d")
+    dia_semana = DIAS_SEMANA_PT[dt_ini.weekday()]
 
     # Extrai horário se explícito na string (ex.: 'às 21h', '20:30', '21h30')
     hora_inicio = ""
@@ -333,9 +431,10 @@ def _calcular_data_evento(data_raw: str, ref_date: datetime | None = None) -> tu
     if hm and "de" not in hm.group(0):
         h = int(hm.group(1))
         m_val = int(hm.group(2) or 0)
-        hora_inicio = f"{h:02d}:{m_val:02d}"
+        if 0 <= h <= 23 and 0 <= m_val <= 59:
+            hora_inicio = f"{h:02d}:{m_val:02d}"
 
-    return data_iso, hora_inicio, data_iso, "", dia_semana
+    return data_iso, hora_inicio, data_fim_iso, "", dia_semana
 
 
 def parse_html_bilheteria_digital(html: str) -> list[dict[str, Any]]:
@@ -349,12 +448,22 @@ def parse_html_bilheteria_digital(html: str) -> list[dict[str, Any]]:
             itens = dados if isinstance(dados, list) else [dados]
             for item in itens:
                 if isinstance(item, dict) and item.get("@type") == "Event":
+                    offers = item.get("offers")
+                    min_price = None
+                    if isinstance(offers, dict):
+                        min_price = _parse_preco_br(offers.get("lowPrice") if offers.get("lowPrice") is not None else offers.get("price"))
+                    elif isinstance(offers, list):
+                        ps = [p for p in (_parse_preco_br(o.get("lowPrice") if o.get("lowPrice") is not None else o.get("price")) for o in offers if isinstance(o, dict)) if p is not None]
+                        if ps:
+                            min_price = min(ps)
                     eventos_brutos.append({
                         "titulo": item.get("name", "").strip(),
                         "data_raw": item.get("startDate", "").strip(),
                         "local": item.get("location", {}).get("name", "").strip() if isinstance(item.get("location"), dict) else str(item.get("location", "")),
                         "link": item.get("url", "").strip(),
                         "img": item.get("image", "").strip(),
+                        "min_price": min_price,
+                        "is_free": bool(item.get("isAccessibleForFree")) or (min_price == 0.0),
                     })
         except Exception:
             pass
@@ -362,29 +471,43 @@ def parse_html_bilheteria_digital(html: str) -> list[dict[str, Any]]:
     if eventos_brutos:
         return eventos_brutos
 
-    # 2. Extração baseada em blocos de cartões (HTML cards)
-    bloco_pattern = re.compile(
-        r'<div[^>]*class=["\'][^"\']*col-[^"\']*["\'][^>]*>(.*?)</div>\s*(?=<div[^>]*class=["\'][^"\']*col-|\s*</div>\s*</div>|$)',
+    # 2. Extração baseada em blocos de cartões (<li class="box-li-evento">, col-* ou <a>)
+    blocos = re.findall(
+        r'<li[^>]*class=["\'][^"\']*box-li-evento[^"\']*["\'][^>]*>(.*?)</li>',
+        html,
         re.DOTALL | re.IGNORECASE,
     )
-    blocos = bloco_pattern.findall(html)
     if not blocos:
         blocos = re.findall(r'(<a\s+[^>]*href=["\'][^"\']+["\'][^>]*>.*?</a>)', html, re.DOTALL | re.IGNORECASE)
     if not blocos and "titulo-evento-thumb" in html:
         blocos = [html]
 
     for bloco in blocos:
+        if "{{" in bloco:
+            continue
         link_m = re.search(r'href=["\'](?P<link>[^"\']+)["\']', bloco, re.IGNORECASE)
-        img_m = re.search(r'<img[^>]*src=["\'](?P<img_url>[^"\']+)["\']', bloco, re.IGNORECASE)
+        img_m = re.search(r'<img[^>]+(?:data-src|src)=["\'](?P<img_url>[^"\']+)["\']', bloco, re.IGNORECASE)
         tit_m = re.search(r'class=["\']titulo-evento-thumb["\'][^>]*>(?P<titulo>[^<]+)<', bloco, re.IGNORECASE)
-        data_m = re.search(r'class=["\']data-evento-thumb["\'][^>]*>(?P<data>[^<]+)<', bloco, re.IGNORECASE)
-        loc_m = re.search(r'class=["\']local-box-evento["\'][^>]*>(?P<local>[^<]+)<', bloco, re.IGNORECASE)
+        data_m = re.search(
+            r'<(?P<dtag>p|span|div)[^>]*class=["\']data-evento-thumb["\'][^>]*>(?P<data>.*?)</(?P=dtag)>',
+            bloco,
+            re.DOTALL | re.IGNORECASE,
+        )
+        loc_m = re.search(
+            r'class=["\'](?:local-box-evento|local-evento-thumb)["\'][^>]*>(?P<local>[^<]+)<',
+            bloco,
+            re.IGNORECASE,
+        )
 
         if tit_m and data_m:
+            titulo_limpo = tit_m.group("titulo").strip()
+            data_limpa = re.sub(r"<[^>]+>", " ", data_m.group("data"))
+            data_limpa = re.sub(r"\s+", " ", data_limpa).strip()
+            local_limpo = loc_m.group("local").strip() if loc_m and loc_m.group("local").strip() else "Brasília - DF"
             eventos_brutos.append({
-                "titulo": tit_m.group("titulo").strip(),
-                "data_raw": data_m.group("data").strip(),
-                "local": loc_m.group("local").strip() if loc_m else "Brasília - DF",
+                "titulo": titulo_limpo,
+                "data_raw": data_limpa,
+                "local": local_limpo,
                 "link": link_m.group("link").strip() if link_m else "",
                 "img": img_m.group("img_url").strip() if img_m else "",
             })
@@ -393,7 +516,7 @@ def parse_html_bilheteria_digital(html: str) -> list[dict[str, Any]]:
     if not eventos_brutos:
         pattern = re.compile(
             r"<a [^>]*href=\"(?P<link>[^\"]+)\"[^>]*>.*?"
-            r"<figure[^>]*>\s*<img [^>]*src=\"(?P<img_url>[^\"]+)\".*?"
+            r"<figure[^>]*>\s*<img [^>]*(?:data-src|src)=\"(?P<img_url>[^\"]+)\".*?"
             r"<p class=\"titulo-evento-thumb\">(?P<titulo>[^<]+)</p>.*?"
             r"<p class=\"data-evento-thumb\">(?P<data>[^<]+)</p>.*?"
             r"<div class=\"local-box-evento\"[^>]*>(?P<local>[^<]+)</div>",
@@ -401,6 +524,8 @@ def parse_html_bilheteria_digital(html: str) -> list[dict[str, Any]]:
         )
         for m in pattern.finditer(html):
             d = m.groupdict()
+            if "{{" in d["titulo"]:
+                continue
             eventos_brutos.append({
                 "titulo": d["titulo"].strip(),
                 "data_raw": d["data"].strip(),
@@ -410,6 +535,52 @@ def parse_html_bilheteria_digital(html: str) -> list[dict[str, Any]]:
             })
 
     return eventos_brutos
+
+
+def enriquecer_precos_bilheteria(
+    eventos: list[dict[str, Any]],
+    *,
+    timeout: float = 4.0,
+    max_workers: int = 6,
+    limite_requisicoes: int = 70,
+) -> int:
+    """Consulta páginas de detalhe de eventos ao vivo para preencher preco_minimo e hora_inicio."""
+    alvos = [
+        ev for ev in eventos
+        if ev.get("preco_minimo") is None
+        and not ev.get("gratuito")
+        and str(ev.get("url_evento") or "").startswith("http")
+    ][:limite_requisicoes]
+
+    if not alvos:
+        return 0
+
+    def _buscar_detalhe(ev: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+        try:
+            req = urllib.request.Request(
+                ev["url_evento"],
+                headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"},
+            )
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                html = resp.read().decode("utf-8", errors="ignore")
+            return ev, extrair_detalhes_evento_bilheteria(html)
+        except Exception:
+            return ev, {}
+
+    atualizados = 0
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        for fut in as_completed([pool.submit(_buscar_detalhe, ev) for ev in alvos]):
+            ev, det = fut.result()
+            if det.get("preco_minimo") is not None:
+                ev["preco_minimo"] = det["preco_minimo"]
+                if det.get("gratuito") is not None:
+                    ev["gratuito"] = bool(det["gratuito"])
+                atualizados += 1
+            if det.get("hora_inicio") and not ev.get("hora_inicio"):
+                ev["hora_inicio"] = det["hora_inicio"]
+            ev["hash_conteudo"] = _gerar_hash_conteudo(ev)
+
+    return atualizados
 
 
 def coletar_eventos_bilheteria_digital(
@@ -490,8 +661,10 @@ def coletar_eventos_bilheteria_digital(
         url_evento = link_raw if link_raw.startswith("http") else f"{BASE_URL}{link_raw}"
 
         # Ingressos de bilheteria paga (a menos que explicitamente gratuito)
-        gratuito = any(k in titulo.lower() for k in ["gratuito", "grátis", "entrada franca", "catraca livre"])
-        preco_minimo = 0.0 if gratuito else None
+        gratuito = bool(raw.get("is_free")) or any(
+            k in titulo.lower() for k in ["gratuito", "grátis", "entrada franca", "catraca livre"]
+        )
+        preco_minimo = 0.0 if gratuito else _parse_preco_br(raw.get("min_price"))
 
         slug_evento = re.sub(r"[^a-z0-9]+", "-", titulo.lower()).strip("-")[:40]
         id_evento = f"bilheteria-{slug_evento}-{data_inicio}"
@@ -525,6 +698,9 @@ def coletar_eventos_bilheteria_digital(
         }
         registro["hash_conteudo"] = _gerar_hash_conteudo(registro)
         eventos_normalizados.append(registro)
+
+    if sucesso_rede and not usou_fallback and eventos_normalizados:
+        enriquecer_precos_bilheteria(eventos_normalizados)
 
     telemetria = {
         "tentativa_rede": tentativa_rede,
@@ -706,7 +882,7 @@ def main() -> int:
     parser.add_argument("--sem-fallback", action="store_true", help="Desativa fallback RNF05 se offline")
     args = parser.parse_args()
 
-    eventos = coletar_eventos_bilheteria_digital(
+    eventos, _ = coletar_eventos_bilheteria_digital(
         limite=args.limite,
         usar_fallback=not args.sem_fallback,
     )

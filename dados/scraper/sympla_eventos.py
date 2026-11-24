@@ -61,6 +61,7 @@ import unicodedata
 import urllib.error
 import urllib.request
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -716,6 +717,24 @@ def _extrair_via_json_ld(html: str) -> list[dict[str, Any]]:
             img = ev.get("image")
             img_url = img[0] if isinstance(img, list) and img else (img if isinstance(img, str) else "")
 
+            offers = ev.get("offers")
+            min_price = None
+            is_free = bool(ev.get("isAccessibleForFree"))
+            if isinstance(offers, dict):
+                min_price = _parse_float_seguro(offers.get("lowPrice") if offers.get("lowPrice") is not None else offers.get("price"))
+            elif isinstance(offers, list):
+                precos_of = [
+                    p
+                    for p in (
+                        _parse_float_seguro(o.get("lowPrice") if o.get("lowPrice") is not None else o.get("price"))
+                        for o in offers
+                        if isinstance(o, dict)
+                    )
+                    if p is not None and p >= 0
+                ]
+                if precos_of:
+                    min_price = min(precos_of)
+
             eventos.append(
                 {
                     "id": ev_id,
@@ -723,6 +742,8 @@ def _extrair_via_json_ld(html: str) -> list[dict[str, Any]]:
                     "url": url,
                     "start_date": ev.get("startDate", ""),
                     "end_date": ev.get("endDate", ""),
+                    "is_free": is_free or (min_price == 0.0),
+                    "min_price": min_price,
                     "organizer": {"name": org.get("name", "")},
                     "location": {
                         "name": loc.get("name", ""),
@@ -983,12 +1004,128 @@ def buscar_html_com_retry(
     raise ultimo_erro
 
 
+SYMPLA_TICKETS_BFF_URL = "https://event-page.svc.sympla.com.br/api/event-bff/purchase/event/{event_id}/tickets"
+
+
+def extrair_preco_minimo_tickets(tickets: list[dict[str, Any]]) -> tuple[float | None, bool]:
+    """Extrai o menor preço público disponível dentre os lotes/ingressos retornados pela Sympla."""
+    if not isinstance(tickets, list) or not tickets:
+        return None, False
+
+    visiveis = [
+        t for t in tickets
+        if isinstance(t, dict) and not t.get("isPrivate") and t.get("show") is not False
+    ]
+    if not visiveis:
+        return None, False
+
+    ativos = [
+        t for t in visiveis
+        if t.get("status") == "STARTED" or (t.get("currentAvailableQty") or 0) > 0
+    ]
+    candidatos = ativos or visiveis
+
+    precos: list[float] = []
+    for t in candidatos:
+        if t.get("isFree") is True:
+            precos.append(0.0)
+            continue
+        sale_val = _parse_float_seguro((t.get("salePriceMonetary") or {}).get("decimal"))
+        if sale_val is None:
+            sale_val = _parse_float_seguro((t.get("totalPriceMonetary") or {}).get("decimal"))
+        if sale_val is None:
+            inst = t.get("installments")
+            if isinstance(inst, list) and inst and isinstance(inst[0], dict):
+                sale_val = _parse_float_seguro((inst[0].get("price") or {}).get("decimal"))
+        if sale_val is not None and sale_val >= 0.0:
+            precos.append(round(sale_val, 2))
+
+    if not precos:
+        return None, False
+    menor = round(min(precos), 2)
+    return menor, (menor == 0.0)
+
+
+def consultar_preco_evento_sympla(
+    ev_id: int | str,
+    client: Any | None = None,
+    timeout: float = 4.0,
+) -> tuple[float | None, bool | None]:
+    """Consulta os ingressos públicos do evento na BFF da Sympla e devolve (preco_minimo, gratuito)."""
+    id_str = str(ev_id).strip()
+    if not id_str.isdigit():
+        return None, None
+    url = SYMPLA_TICKETS_BFF_URL.format(event_id=id_str)
+    headers = {"User-Agent": _headers_navegador()["User-Agent"], "Accept": "application/json"}
+    try:
+        if client is not None:
+            resp = client.get(url, headers=headers, timeout=timeout)
+            if resp.status_code != 200:
+                return None, None
+            payload = resp.json()
+        else:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                payload = json.loads(resp.read().decode("utf-8", errors="replace"))
+        preco_min, is_free = extrair_preco_minimo_tickets(payload.get("tickets", []))
+        if preco_min is None:
+            return None, None
+        return preco_min, is_free
+    except Exception:
+        return None, None
+
+
+def enriquecer_precos_sympla(
+    registros: list[dict[str, Any]],
+    client: Any | None = None,
+    *,
+    max_workers: int = 4,
+    limite_requisicoes: int = 100,
+) -> int:
+    """Preenche `preco_minimo` e `gratuito` consultando a BFF de ingressos para eventos sem preço."""
+    alvos = [
+        r for r in registros
+        if r.get("preco_minimo") is None
+        and not r.get("gratuito")
+        and str(r.get("url_evento") or "").startswith("https://www.sympla.com.br/")
+    ][:limite_requisicoes]
+
+    if not alvos:
+        return 0
+
+    atualizados = 0
+
+    def _buscar(reg: dict[str, Any]) -> tuple[dict[str, Any], float | None, bool | None]:
+        ev_id = str(reg.get("id_evento") or "").removeprefix("SMP-")
+        preco, gratuito = consultar_preco_evento_sympla(ev_id, client=client)
+        return reg, preco, gratuito
+
+    if max_workers <= 1 or len(alvos) == 1:
+        resultados = [_buscar(r) for r in alvos]
+    else:
+        resultados = []
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futs = [pool.submit(_buscar, r) for r in alvos]
+            for fut in as_completed(futs):
+                resultados.append(fut.result())
+
+    for reg, preco, gratuito in resultados:
+        if preco is not None:
+            reg["preco_minimo"] = preco
+            reg["gratuito"] = bool(gratuito)
+            reg["hash_conteudo"] = _gerar_hash_conteudo(reg)
+            atualizados += 1
+
+    return atualizados
+
+
 def coletar_eventos_sympla_com_metricas(
     paginas: int = 2,
     timeout: float = 12.0,
     delay_entre_paginas: float = 1.0,
     max_retries: int = 3,
     permitir_fallback: bool = True,
+    enriquecer_precos: bool = True,
 ) -> tuple[list[dict[str, Any]], ColetaMetricas]:
     """Executa a coleta paginada da Sympla em Brasília e retorna `(registros, metricas)`."""
     inicio_perf = time.perf_counter()
@@ -1089,6 +1226,9 @@ def coletar_eventos_sympla_com_metricas(
             if p < paginas and delay_entre_paginas > 0:
                 espera_polida = delay_entre_paginas * random.uniform(0.85, 1.25)
                 time.sleep(espera_polida)
+
+        if enriquecer_precos and metricas.sucesso_rede and not metricas.usou_fallback and registros:
+            enriquecer_precos_sympla(registros, client=http_client)
     finally:
         if http_client is not None:
             http_client.close()
