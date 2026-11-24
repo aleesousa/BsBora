@@ -22,9 +22,9 @@
     "url_evento": "https://asgard.app.br/eventos",
     "publicado": true,
     "hash_conteudo": "d4180c4c84eb02ad",
-    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "coletado_em": "2026-11-24T17:52:14-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-11-24T14:50:17-03:00"
+    "verificado_em": "2026-11-24T17:52:14-03:00"
   },
   {
     "id_evento": "GEEK-bgc-boardgames-sabado",
@@ -49,9 +49,9 @@
     "url_evento": "https://acervodejogos.com.br/ludoteca-bgc-brasilia",
     "publicado": true,
     "hash_conteudo": "b61c785ea40b0d17",
-    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "coletado_em": "2026-11-24T17:52:14-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-11-24T14:50:17-03:00"
+    "verificado_em": "2026-11-24T17:52:14-03:00"
   },
   {
     "id_evento": "GEEK-startgg-x1arena-df",
@@ -76,9 +76,9 @@
     "url_evento": "https://www.start.gg/tournament/x1-arena-df-brasilia",
     "publicado": true,
     "hash_conteudo": "c0de3ea08c2d3d25",
-    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "coletado_em": "2026-11-24T17:52:14-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-24T14:50:17-03:00"
+    "verificado_em": "2026-11-24T17:52:14-03:00"
   },
   {
     "id_evento": "GEEK-gruta-pokemon-tcg",
@@ -103,9 +103,9 @@
     "url_evento": "https://grutabsb.com.br/torneios",
     "publicado": true,
     "hash_conteudo": "a9d3f27f2cc1a3bf",
-    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "coletado_em": "2026-11-24T17:52:14-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-11-24T14:50:17-03:00"
+    "verificado_em": "2026-11-24T17:52:14-03:00"
   },
   {
     "id_evento": "GEEK-anime-summit-brasilia-2027",
@@ -130,8 +130,8 @@
     "url_evento": "https://animesummit.com.br",
     "publicado": true,
     "hash_conteudo": "82ed434bb0a8525c",
-    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "coletado_em": "2026-11-24T17:52:14-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-11-24T14:50:17-03:00"
+    "verificado_em": "2026-11-24T17:52:14-03:00"
   }
 ]

@@ -22,9 +22,9 @@
     "url_evento": "https://caixacultural.gov.br/Paginas/Brasilia.aspx",
     "publicado": true,
     "hash_conteudo": "c677455cb768753c",
-    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "coletado_em": "2026-11-24T17:52:17-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-11-24T14:50:17-03:00"
+    "verificado_em": "2026-11-24T17:52:17-03:00"
   },
   {
     "id_evento": "CUL-infinu-feira-criativa",
@@ -49,9 +49,9 @@
     "url_evento": "https://shotgun.live/venues/infinu-comunidade-criativa",
     "publicado": true,
     "hash_conteudo": "3f159e5add97fcdb",
-    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "coletado_em": "2026-11-24T17:52:17-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-11-24T14:50:17-03:00"
+    "verificado_em": "2026-11-24T17:52:17-03:00"
   },
   {
     "id_evento": "CUL-rr-dente-feira-zines",
@@ -76,9 +76,9 @@
     "url_evento": "https://www.cultura.df.gov.br/espaco-cultural-renato-russo/",
     "publicado": true,
     "hash_conteudo": "effd787a079c7d3f",
-    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "coletado_em": "2026-11-24T17:52:17-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-11-24T14:50:17-03:00"
+    "verificado_em": "2026-11-24T17:52:17-03:00"
   },
   {
     "id_evento": "CUL-cx-gente-arteira-oficinas",
@@ -103,9 +103,9 @@
     "url_evento": "https://caixacultural.gov.br/Paginas/GenteArteira.aspx",
     "publicado": true,
     "hash_conteudo": "b1929f05ca72b1de",
-    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "coletado_em": "2026-11-24T17:52:17-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-11-24T14:50:17-03:00"
+    "verificado_em": "2026-11-24T17:52:17-03:00"
   },
   {
     "id_evento": "CUL-cine-brasilia-classicos",
@@ -130,9 +130,9 @@
     "url_evento": "https://cinebrasilia.com",
     "publicado": true,
     "hash_conteudo": "44088a5d2046dfa5",
-    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "coletado_em": "2026-11-24T17:52:17-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-11-24T14:50:17-03:00"
+    "verificado_em": "2026-11-24T17:52:17-03:00"
   },
   {
     "id_evento": "CUL-galpao17-rock-vinil",
@@ -157,9 +157,9 @@
     "url_evento": "https://shotgun.live/venues/galpao17",
     "publicado": true,
     "hash_conteudo": "b66a5dfe7c84e4d9",
-    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "coletado_em": "2026-11-24T17:52:17-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-11-24T14:50:17-03:00"
+    "verificado_em": "2026-11-24T17:52:17-03:00"
   },
   {
     "id_evento": "CUL-conic-birosca-jazz",
@@ -184,9 +184,9 @@
     "url_evento": "https://shotgun.live/venues/birosca-do-conic",
     "publicado": true,
     "hash_conteudo": "be2f3d14d874f284",
-    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "coletado_em": "2026-11-24T17:52:17-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-11-24T14:50:17-03:00"
+    "verificado_em": "2026-11-24T17:52:17-03:00"
   },
   {
     "id_evento": "CUL-cx-mostra-cinema-latino",
@@ -211,9 +211,9 @@
     "url_evento": "https://caixacultural.gov.br/Paginas/Brasilia.aspx",
     "publicado": true,
     "hash_conteudo": "aa6253fc672bc7e8",
-    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "coletado_em": "2026-11-24T17:52:17-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-11-24T14:50:17-03:00"
+    "verificado_em": "2026-11-24T17:52:17-03:00"
   },
   {
     "id_evento": "CUL-rr-mostra-cenica-508",
@@ -238,8 +238,8 @@
     "url_evento": "https://www.cultura.df.gov.br/espaco-cultural-renato-russo/",
     "publicado": true,
     "hash_conteudo": "4dba83b08bb423c9",
-    "coletado_em": "2026-11-24T14:50:17-03:00",
+    "coletado_em": "2026-11-24T17:52:17-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-11-24T14:50:17-03:00"
+    "verificado_em": "2026-11-24T17:52:17-03:00"
   }
 ]
