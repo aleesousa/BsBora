@@ -19,11 +19,13 @@ from ..cinema import load_cinema
 from ..config import Settings
 from ..contracts import CinemaTour, EventTour, SearchRequest, Tour, period_for_hour
 from ..events_adapter import (
+    CINEMA_REGIONS,
     DadosCartaz,
     DetalheDivergencia,
     ResultadoConciliacao,
     StatusConciliacao,
     conciliar_evento_cartaz,
+    get_cinema_regions,
     load_events,
     reconcile_poster_event,
 )
@@ -38,26 +40,6 @@ from .weather import (
     resolve_ra,
 )
 
-# Mapeamento de cinemas do DF para suas respectivas Regiões Administrativas (RAs)
-CINEMA_REGIONS: dict[str, list[str]] = {
-    "Cine Araújo Lago Sul": ["Lago Sul"],
-    "Cine Brasilia": ["Plano Piloto"],
-    "Cine Brasília": ["Plano Piloto"],
-    "Cine Cultura Liberty Mall": ["Plano Piloto"],
-    "Cine Drive-in": ["Plano Piloto"],
-    "Cine Drive-In": ["Plano Piloto"],
-    "Cine Drive-in de Brasília": ["Plano Piloto"],
-    "Cine Drive-In de Brasília": ["Plano Piloto"],
-    "Cineflix JK Shopping (Brasília)": ["Taguatinga", "Ceilândia"],
-    "Cinemark Iguatemi Brasília": ["Lago Norte"],
-    "Cinemark Pier 21": ["Lago Sul", "Plano Piloto"],
-    "Cinemark Taguatinga": ["Taguatinga", "Águas Claras"],
-    "Cinesystem Caixa Brasília": ["Guará"],
-    "Kinoplex Boulevard": ["Plano Piloto"],
-    "Kinoplex ParkShopping": ["Guará"],
-    "Kinoplex Pátio Brasil": ["Plano Piloto"],
-}
-
 
 def normalize_text(value: str | None) -> str:
     """Remove acentos, converte para minúsculas e remove espaços extras."""
@@ -65,36 +47,6 @@ def normalize_text(value: str | None) -> str:
         return ""
     normalized = unicodedata.normalize("NFKD", value.casefold().strip())
     return "".join(c for c in normalized if not unicodedata.combining(c))
-
-
-def get_cinema_regions(cinema_nome: str | None, endereco: str | None = None) -> list[str]:
-    """Determina a(s) Região(ões) Administrativa(s) de um cinema do DF."""
-    name = (cinema_nome or "").strip()
-    if name in CINEMA_REGIONS:
-        return CINEMA_REGIONS[name]
-
-    for key, regions in CINEMA_REGIONS.items():
-        if key.lower() in name.lower() or name.lower() in key.lower():
-            return regions
-
-    text = f"{name} {endereco or ''}"
-    found = []
-    if re.search(r"Asa Sul|Asa Norte|Setor Comercial|Plano Piloto", text, re.I):
-        found.append("Plano Piloto")
-    if re.search(r"Guará|Guara", text, re.I):
-        found.append("Guará")
-    if re.search(r"Taguatinga|Areal", text, re.I):
-        found.append("Taguatinga")
-    if re.search(r"Lago Sul", text, re.I):
-        found.append("Lago Sul")
-    if re.search(r"Lago Norte", text, re.I):
-        found.append("Lago Norte")
-    if re.search(r"Ceilândia|Ceilandia", text, re.I):
-        found.append("Ceilândia")
-    if re.search(r"Águas Claras|Aguas Claras", text, re.I):
-        found.append("Águas Claras")
-
-    return found if found else ["Não informada"]
 
 
 _ORIGEM_QUERY_RE = re.compile(
