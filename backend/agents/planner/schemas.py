@@ -11,6 +11,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ...contracts import CatalogTable, Period
+from ...events_reconciler import DadosCartaz, ResultadoConciliacao
 from ..contracts import (
     CostIncidence, CostValueType, EventCandidate, FinancialCost, FinancialRequest,
     FinancialResponse, WeatherForecast,
@@ -35,7 +36,8 @@ class PlanRequest(PlannerContract):
 
     session_id: Annotated[str, Field(min_length=1, max_length=100)] | None = None
     mensagem: Annotated[str, Field(min_length=1, max_length=1000)]
-    origem: Annotated[str, Field(min_length=1, max_length=200)] = Field(
+    origem: Annotated[str, Field(max_length=200)] = Field(
+        default="",
         description="Endereço ou Região Administrativa de partida (ex.: 'Taguatinga')."
     )
     data: date
@@ -53,6 +55,7 @@ class PlanRequest(PlannerContract):
     catalog_tables: list[CatalogTable] | None = Field(default=None, min_length=1, max_length=3)
     alimentacao_prevista: bool = False
     gastos_adicionais: list[FinancialCost] = Field(default_factory=list, max_length=180)
+    cartaz: DadosCartaz | None = None
 
     @model_validator(mode="after")
     def validar_gastos_adicionais(self):
@@ -135,6 +138,8 @@ class Suggestion(PlannerContract):
     sessao_horario: time | None = None
     versao_proposta: str | None = None
     custos: FinancialResponse | None = None
+    origem_preco: Literal["catalogo", "cartaz", "divergente", "desconhecido"] | None = None
+    origem_horario: Literal["catalogo", "cartaz", "divergente", "desconhecido"] | None = None
 
 
 class PlanResponse(PlannerContract):
@@ -151,6 +156,7 @@ class PlanResponse(PlannerContract):
     orientacoes_financeiras: list[OrientacaoFinanceira] = Field(default_factory=list)
     modelo_planejador: str | None = None
     observability: PlannerObservability | None = None
+    conciliacao_cartaz: ResultadoConciliacao | None = None
 
 
 # ---------------------------------------------------------------- Fase 2

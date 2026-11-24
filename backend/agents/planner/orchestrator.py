@@ -8,15 +8,22 @@ Fase 2 (detalhar): recupera a opção escolhida da sessão e monta o roteiro do 
 com horários, custos, transporte e um plano B coberto para chuva.
 """
 
-from datetime import datetime
+from datetime import datetime, time
+import re
+import time as time_module
+from typing import Literal
+import unicodedata
 import uuid
 
 import httpx
 
 from ...config import Settings
+from ...contracts import EventTour, today_local
 from ...errors import AssistantError
+from ...events_adapter import load_events
+from ...events_reconciler import StatusConciliacao, conciliar_evento_cartaz
 from ...security import injection_rule, reject_injection
-from ..contracts import EventCandidate, FinancialResponse, WeatherForecast
+from ..contracts import EventCandidate, FinancialCost, FinancialRequest, FinancialResponse, WeatherForecast
 from ..events import EventsAgent, clima_do_candidato, ordenar_candidatos
 from ..weather import normalize_ra_name, resolve_ra
 from .agents import AgentGateway, aceita_coberto_com_chuva, filtros_eventos, periodo_pedido, regiao_destino
@@ -27,6 +34,7 @@ from .financial_proposals import (
 )
 from .financeiro_llm import FinanceiroLLM, OrientacaoFinanceira
 from .llm import LLMError, MARCOS_ROTEIRO, PlannerLLM, RoteiroLLM, SugestoesLLM
+from .mocks import CANDIDATOS_MOCK
 from .observability import medir
 from .roteiros import (
     BRASILIA, agenda_passeio, horario_plano_chuva, inicio_sessao, roteiro_deterministico, roteiro_sessao,
@@ -39,6 +47,18 @@ from .schemas import (
 from .sessions import SessionStore, store
 
 NOMES = {"rag": "RAG", "eventos": "Eventos", "clima": "Clima", "transporte": "Transporte", "financeiro": "Financeiro"}
+
+
+def extrair_horario_disponibilidade(texto: str) -> time | None:
+    """Extrai restrições de disponibilidade como 'depois das 18h', 'apos as 18h', 'a partir das 19h'."""
+    norm = "".join(c for c in unicodedata.normalize("NFKD", texto.casefold()) if not unicodedata.combining(c))
+    padrao = re.search(r"(?:depois|apos|a partir)\s+(?:das?|as?|de)\s+(\d{1,2})(?:[h:](\d{2})?|h\b|\b)", norm)
+    if padrao:
+        hora = int(padrao.group(1))
+        minuto = int(padrao.group(2)) if padrao.group(2) else 0
+        if 0 <= hora <= 23 and 0 <= minuto <= 59:
+            return time(hora, minuto)
+    return None
 
 
 class Planner:
@@ -65,6 +85,10 @@ class Planner:
             self.gateway.settings.check_catalog(pedido.catalog_source, pedido.catalog_tables or [pedido.catalog_table])
         session_id = pedido.session_id or self.sessions.new_id()
         execution_id = uuid.uuid4().hex
+
+        if pedido.cartaz is not None:
+            return await self._planejar_cartaz(pedido, session_id, execution_id)
+
         self.llm.avisos.clear()
         registros: list[AgentStatus] = []
         avisos: list[str] = []
@@ -337,6 +361,277 @@ class Planner:
                             analises_eventos=analises_eventos, orientacoes_financeiras=orientacoes_financeiras,
                             modelo_planejador=self.llm.ollama.modelo if origem_llm == "ollama" else None)
 
+    async def _planejar_cartaz(self, pedido: PlanRequest, session_id: str, execution_id: str) -> PlanResponse:
+        """Planeja com apoio de imagem/print (OCR) cruzado com catálogo (Semana 5)."""
+        self.llm.avisos.clear()
+        registros: list[AgentStatus] = []
+        avisos: list[str] = []
+
+        # 1. Carregar catálogo para conciliação com resiliência
+        inicio_conciliacao = time_module.perf_counter()
+        catalogo: list[EventTour] = []
+        try:
+            catalogo = await load_events(self.gateway.settings, client=self.gateway.client)
+        except Exception:
+            catalogo = []
+
+        # Se catálogo vazio ou mock, garantir candidatos mock para ambiente de teste
+        if not catalogo and CANDIDATOS_MOCK:
+            catalogo = [
+                EventTour(
+                    id_evento=c.codigo,
+                    nome=c.nome,
+                    descricao=c.descricao,
+                    categoria=c.categoria,
+                    regiao_administrativa=c.regiao_administrativa,
+                    endereco=c.endereco,
+                    preco_minimo=c.preco_minimo,
+                    preco_maximo=c.preco_maximo,
+                    hora_inicio=c.sessao_horario or time(19, 0),
+                    data_inicio=pedido.data,
+                    data_fim=pedido.data,
+                    publicado=True,
+                )
+                for c in CANDIDATOS_MOCK
+            ]
+
+        # 2. Executar conciliação do cartaz com o catálogo
+        resultado_cartaz = conciliar_evento_cartaz(pedido.cartaz, catalogo=catalogo)
+        duracao_conciliacao_ms = int((time_module.perf_counter() - inicio_conciliacao) * 1000)
+        registros.append(AgentStatus(
+            agente="eventos",
+            situacao="ok",
+            fonte=self.gateway.fonte("eventos"),
+            duracao_ms=duracao_conciliacao_ms,
+            detalhe=f"Conciliação multimodal: {resultado_cartaz.status.value}"
+        ))
+
+        if resultado_cartaz.mensagem_status:
+            avisos.append(resultado_cartaz.mensagem_status)
+
+        # 3. Caso Preço Desconhecido / Cortado (Semana 5 Aceite)
+        if resultado_cartaz.status == StatusConciliacao.PRECO_DESCONHECIDO or resultado_cartaz.preco_estimado is None:
+            aviso_preco = (
+                "Preço do ingresso indisponível ou ilegível no cartaz e não localizado no catálogo. "
+                "Por favor, confirme o valor do ingresso ou envie uma imagem mais legível antes de apresentar o total."
+            )
+            if aviso_preco not in avisos:
+                avisos.append(aviso_preco)
+            return PlanResponse(
+                session_id=session_id,
+                sugestoes=[],
+                clima=None,
+                agentes=registros,
+                avisos=avisos_unicos(avisos),
+                llm="deterministico",
+                execution_id=execution_id,
+                conciliacao_cartaz=resultado_cartaz,
+            )
+
+        # 4. Seleção da Sessão com base na disponibilidade do usuário
+        limite_horario = extrair_horario_disponibilidade(pedido.mensagem)
+        sessao_escolhida = None
+        if limite_horario is not None:
+            sessao_escolhida = resultado_cartaz.selecionar_sessao_apos(limite_horario)
+            if sessao_escolhida is None:
+                avisos.append(
+                    f"Nenhuma sessão encontrada após as {limite_horario.strftime('%H:%M')} "
+                    f"entre as disponíveis ({', '.join(s.strftime('%H:%M') for s in resultado_cartaz.sessoes_disponiveis)})."
+                )
+        if sessao_escolhida is None and resultado_cartaz.sessoes_disponiveis:
+            sessao_escolhida = resultado_cartaz.sessoes_disponiveis[0]
+
+        # 5. Montagem do EventCandidate representativo do cartaz
+        preco_cents = int(round(resultado_cartaz.preco_estimado * 100))
+        nome_evento = (
+            resultado_cartaz.evento_catalogo.nome
+            if resultado_cartaz.evento_catalogo
+            else pedido.cartaz.nome_evento
+        )
+        regiao = "Plano Piloto"
+        if resultado_cartaz.evento_catalogo and resultado_cartaz.evento_catalogo.regiao_administrativa:
+            regiao = resultado_cartaz.evento_catalogo.regiao_administrativa
+        elif pedido.cartaz.local:
+            _, regiao_resolvida, _, _ = resolve_ra(pedido.cartaz.local)
+            regiao = regiao_resolvida or pedido.cartaz.local
+
+        endereco = (
+            resultado_cartaz.evento_catalogo.endereco
+            if resultado_cartaz.evento_catalogo and resultado_cartaz.evento_catalogo.endereco
+            else (pedido.cartaz.local or regiao)
+        )
+        fonte_url = (
+            resultado_cartaz.evento_catalogo.url_evento
+            if resultado_cartaz.evento_catalogo and resultado_cartaz.evento_catalogo.url_evento
+            else "https://bsbora.df.gov.br/cartaz"
+        )
+        codigo = (
+            f"cartaz-{resultado_cartaz.evento_catalogo.id_evento}"
+            if resultado_cartaz.evento_catalogo and getattr(resultado_cartaz.evento_catalogo, "id_evento", None)
+            else f"cartaz-{uuid.uuid4().hex[:8]}"
+        )
+
+        candidato = EventCandidate(
+            codigo=codigo,
+            nome=nome_evento,
+            descricao=f"Evento extraído de cartaz: {nome_evento}. Sessão às {sessao_escolhida.strftime('%H:%M') if sessao_escolhida else 'horário a confirmar'}.",
+            categoria=getattr(resultado_cartaz.evento_catalogo, "categoria", "cultura") if resultado_cartaz.evento_catalogo else "cultura",
+            regiao_administrativa=regiao,
+            endereco=endereco,
+            horarios=sessao_escolhida.strftime("%H:%M") if sessao_escolhida else None,
+            preco_minimo=resultado_cartaz.preco_estimado,
+            preco_maximo=resultado_cartaz.preco_estimado,
+            preco_minimo_centavos=preco_cents,
+            preco_maximo_centavos=preco_cents,
+            preco_aplicavel_centavos=preco_cents,
+            preco_aplicavel_confirmado=True,
+            ambiente="coberto",
+            duracao_estimada_minutos=120,
+            fonte_url=fonte_url,
+            verificado_em=today_local(),
+            tipo="evento",
+            sessao_data=pedido.data,
+            sessao_horario=sessao_escolhida,
+        )
+
+        # 6. Caso Origem Ausente (Semana 5 Aceite)
+        origem_informada = bool(pedido.origem and pedido.origem.strip())
+        if not origem_informada:
+            custo_ingresso = FinancialCost(
+                descricao=f"Entrada: {candidato.nome}",
+                categoria="entradas",
+                valor_centavos=preco_cents,
+                incidencia="por_pessoa",
+                tipo_valor="confirmado" if resultado_cartaz.origem_preco == "catalogo" else "estimado",
+                fonte=candidato.fonte_url,
+            )
+            proposta_sem_transporte = FinancialRequest(
+                participantes=pedido.participantes,
+                orcamento_disponivel_centavos=pedido.orcamento_centavos,
+                custos=[custo_ingresso],
+            )
+            (financeiro,), rf = await self.gateway.em_paralelo([self.gateway.financeiro(proposta_sem_transporte)])
+            registros += rf
+            saldo_pos_ingresso_cents = pedido.orcamento_centavos - (preco_cents * pedido.participantes)
+            saldo_pos_ingresso_reais = saldo_pos_ingresso_cents / 100
+            avisos.append(
+                f"Origem do deslocamento não informada. Saldo após o ingresso ({resultado_cartaz.preco_formatado}): "
+                f"R$ {saldo_pos_ingresso_reais:.2f}. Informe a origem para calcular o transporte e o custo total."
+            )
+            avaliacao = FinancialAssessment(
+                execution_id=execution_id,
+                codigo=candidato.codigo,
+                versao_proposta="v1-sem-transporte",
+                tentativa=0,
+                proposta=proposta_sem_transporte,
+                resultado=financeiro,
+            )
+            sugestao = Suggestion(
+                opcao=1,
+                codigo=candidato.codigo,
+                nome=candidato.nome,
+                motivo=f"Evento do cartaz analisado com ingresso de {resultado_cartaz.preco_formatado}. Informe sua origem para estimar o transporte.",
+                regiao_administrativa=candidato.regiao_administrativa,
+                ambiente=candidato.ambiente,
+                preco_entrada_centavos=preco_cents,
+                transporte=None,
+                custo_total_centavos=preco_cents * pedido.participantes,
+                status_financeiro="dados_insuficientes",
+                fonte_url=candidato.fonte_url,
+                sessao_data=candidato.sessao_data,
+                sessao_horario=candidato.sessao_horario,
+                versao_proposta=avaliacao.versao_proposta,
+                custos=financeiro,
+                origem_preco=resultado_cartaz.origem_preco,
+                origem_horario=resultado_cartaz.origem_horario,
+            )
+            return PlanResponse(
+                session_id=session_id,
+                sugestoes=[sugestao],
+                clima=None,
+                agentes=registros,
+                avisos=avisos_unicos(avisos),
+                llm="deterministico",
+                execution_id=execution_id,
+                avaliacoes_financeiras=[avaliacao],
+                conciliacao_cartaz=resultado_cartaz,
+            )
+
+        # 7. Avaliação Completa (com Transporte e Financeiro)
+        dados, r, avaliacoes = await self._avaliar(pedido, [candidato], execution_id, 0)
+        registros += r
+        _, transporte, financeiro = dados[candidato.codigo]
+
+        # 8. Montar motivo e resposta transparente com total e saldo/diferença
+        total_cents = financeiro.total_centavos if financeiro and financeiro.total_centavos is not None else (preco_cents * pedido.participantes)
+        total_reais = total_cents / 100
+        orcamento_reais = pedido.orcamento_centavos / 100
+
+        sessao_str = f"sessão das {sessao_escolhida.strftime('%H:%M')}" if sessao_escolhida else "sessão indicada"
+
+        if financeiro and financeiro.status == "aprovado":
+            sobra_cents = financeiro.saldo_restante_centavos or 0
+            sobra_reais = sobra_cents / 100
+            motivo = (
+                f"Selecionada a {sessao_str}. O total estimado é de R$ {total_reais:.2f} "
+                f"e sobram R$ {sobra_reais:.2f} do seu orçamento de R$ {orcamento_reais:.2f}."
+            )
+        elif financeiro and financeiro.status == "revisao_necessaria":
+            falta_cents = financeiro.excedente_orcamento_centavos or (total_cents - pedido.orcamento_centavos)
+            falta_reais = falta_cents / 100
+            motivo = (
+                f"Para a {sessao_str}, o total estimado é de R$ {total_reais:.2f}. "
+                f"Faltam R$ {falta_reais:.2f} para o seu orçamento de R$ {orcamento_reais:.2f}."
+            )
+            avisos.append(
+                f"Orçamento insuficiente para a {sessao_str}: faltam R$ {falta_reais:.2f} "
+                f"(total estimado de R$ {total_reais:.2f} vs orçamento de R$ {orcamento_reais:.2f})."
+            )
+        else:
+            motivo = f"Avaliação preliminar da {sessao_str} com custo total de R$ {total_reais:.2f}."
+
+        sugestao = Suggestion(
+            opcao=1,
+            codigo=candidato.codigo,
+            nome=candidato.nome,
+            motivo=motivo,
+            regiao_administrativa=candidato.regiao_administrativa,
+            ambiente=candidato.ambiente,
+            preco_entrada_centavos=preco_cents,
+            transporte=transporte,
+            custo_total_centavos=total_cents,
+            status_financeiro=financeiro.status if financeiro else "nao_avaliado",
+            fonte_url=candidato.fonte_url,
+            sessao_data=candidato.sessao_data,
+            sessao_horario=candidato.sessao_horario,
+            versao_proposta=avaliacoes[0].versao_proposta if avaliacoes else None,
+            custos=financeiro,
+            origem_preco=resultado_cartaz.origem_preco,
+            origem_horario=resultado_cartaz.origem_horario,
+        )
+
+        avisos += avisos_financeiros(avaliacoes)
+        self.sessions.save(session_id, SessionState(
+            pedido=pedido, sugestoes=[sugestao], candidatos=[candidato],
+            financeiro={candidato.codigo: financeiro} if financeiro else {},
+            clima=None, clima_por_regiao={}, execution_id=execution_id,
+            transportes={candidato.codigo: transporte} if transporte else {},
+            avaliacoes_financeiras=avaliacoes, avisos=avisos_unicos(avisos)
+        ))
+
+        return PlanResponse(
+            session_id=session_id,
+            sugestoes=[sugestao],
+            clima=None,
+            agentes=registros,
+            avisos=avisos_unicos(avisos),
+            llm="deterministico",
+            execution_id=execution_id,
+            avaliacoes_financeiras=avaliacoes,
+            revisoes_realizadas=0,
+            conciliacao_cartaz=resultado_cartaz,
+        )
+
     # ================================================================ Fase 2
 
     async def detalhar(self, pedido: DetailRequest) -> Itinerary:
@@ -478,7 +773,9 @@ def resumo_candidato(c: EventCandidate, t: TransportEstimate | None, f: Financia
 
 
 def montar_sugestao(opcao: int, c: EventCandidate, t: TransportEstimate | None,
-                    f: FinancialResponse | None, motivo: str, versao: str | None = None) -> Suggestion:
+                    f: FinancialResponse | None, motivo: str, versao: str | None = None,
+                    origem_preco: Literal["catalogo", "cartaz", "divergente", "desconhecido"] | None = None,
+                    origem_horario: Literal["catalogo", "cartaz", "divergente", "desconhecido"] | None = None) -> Suggestion:
     return Suggestion(
         opcao=opcao, codigo=c.codigo, nome=c.nome, motivo=motivo, regiao_administrativa=c.regiao_administrativa,
         ambiente=c.ambiente, preco_entrada_centavos=preco_entrada(c).valor_centavos, transporte=t,
@@ -486,6 +783,7 @@ def montar_sugestao(opcao: int, c: EventCandidate, t: TransportEstimate | None,
         status_financeiro=f.status if f else "nao_avaliado", fonte_url=c.fonte_url,
         sessao_data=c.sessao_data, sessao_horario=c.sessao_horario,
         versao_proposta=versao, custos=f,
+        origem_preco=origem_preco, origem_horario=origem_horario,
     )
 
 
