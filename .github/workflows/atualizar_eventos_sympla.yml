@@ -35,10 +35,14 @@ jobs:
           python-version: '3.12'
           cache: 'pip'
 
-      - name: Instalar dependências do coletor
+      - name: Instalar dependências do coletor e testes
         run: |
           python -m pip install --upgrade pip
-          pip install -r dados/scraper/requirements.txt pydantic
+          pip install -r dados/scraper/requirements.txt pydantic pytest pytest-asyncio
+
+      - name: Executar testes de contrato e validação semântica dos scrapers
+        run: |
+          PYTHONPATH=. pytest backend/tests/test_*scraper*.py backend/tests/test_coletar_todos_eventos.py -v
 
       - name: Executar orquestrador de eventos e sincronizar com Supabase
         env:
@@ -61,15 +65,26 @@ jobs:
               m = json.loads(metricas_path.read_text(encoding="utf-8"))
               top_ras = ", ".join(f"{k} ({v})" for k, v in list(m.get("distribuicao_ra", {}).items())[:6])
               fontes = ", ".join(m.get("fontes_executadas", []))
+              origens = ", ".join(f"{k}: {v}" for k, v in m.get("distribuicao_origem_tipo", {}).items())
+              alertas = m.get("alertas_operacionais", [])
+              alertas_md = "\n".join(f"- {a}" for a in alertas) if alertas else "_Nenhum alerta operacional detectado._"
+
               lines = [
                   "### 🌟 Relatório de Coleta de Eventos — BSBora",
                   "",
                   f"- **Executado em:** `{m.get('executado_em')}`",
                   f"- **Fontes processadas:** `{fontes}`",
-                  f"- **Total consolidado:** `{m.get('total_eventos_consolidados')}` eventos válidos (duplicatas evitadas: `{m.get('total_duplicatas_removidas')}`)",
+                  f"- **Total consolidado:** `{m.get('total_eventos_consolidados')}` eventos válidos",
+                  f"- **Duplicatas evitadas:** `{m.get('total_duplicatas_removidas')}`",
+                  f"- **Descartados por data vencida:** `{m.get('total_descartados_vencidos', 0)}`",
                   f"- **Duração total:** `{m.get('duracao_total_segundos')}s`",
+                  f"- **Distribuição por procedência:** {origens or 'N/A'}",
                   f"- **Principais RAs:** {top_ras or 'N/A'}",
                   f"- **Sincronizados no Supabase:** `{m.get('total_sincronizado_supabase')}`",
+                  f"- **Despublicados no Supabase (vencidos):** `{m.get('total_despublicados_supabase', 0)}`",
+                  "",
+                  "#### 🩺 Alertas e Observabilidade Operacional",
+                  alertas_md,
               ]
               with open(summary_path, "a", encoding="utf-8") as f:
                   f.write("\n".join(lines) + "\n")

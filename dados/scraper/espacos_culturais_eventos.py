@@ -122,6 +122,8 @@ COLUNAS_EVENTOS = [
     "publicado",
     "hash_conteudo",
     "coletado_em",
+    "origem_tipo",
+    "verificado_em",
 ]
 
 DIAS_SEMANA_MAP = {
@@ -337,7 +339,13 @@ class MetricasCulturais:
     eventos_validos: int = 0
     total_gratuitos: int = 0
     total_pagos: int = 0
+    tentativa_rede: bool = False
+    sucesso_rede: bool = False
     usou_fallback: bool = False
+    origem_tipo: str = "editorial"
+    idade_snapshot_dias: int = 0
+    quantidade_descartados: int = 0
+    quantidade_descartados_vencidos: int = 0
     distribuicao_ra: dict[str, int] = field(default_factory=dict)
     distribuicao_categoria: dict[str, int] = field(default_factory=dict)
     detalhes_fontes: dict[str, int] = field(default_factory=dict)
@@ -380,6 +388,8 @@ def _formatar_item(raw: dict[str, Any], agora_iso: str) -> dict[str, Any]:
     if gratuito:
         preco_min = 0.0
 
+    origem = "recorrente" if any(k in str(raw.get("id", "")).lower() for k in ["feira", "vinil", "encontro"]) else "editorial"
+
     item: dict[str, Any] = {
         "id_evento": f"CUL-{raw.get('id')}",
         "fonte": raw.get("fonte", "espacos_culturais"),
@@ -402,7 +412,10 @@ def _formatar_item(raw: dict[str, Any], agora_iso: str) -> dict[str, Any]:
         "imagem_url": raw.get("image_url"),
         "url_evento": raw.get("url", "https://caixacultural.gov.br"),
         "publicado": True,
+        "hash_conteudo": "",
         "coletado_em": agora_iso,
+        "origem_tipo": origem,
+        "verificado_em": agora_iso,
     }
     item["hash_conteudo"] = _calcular_hash(item)
     return item
@@ -415,18 +428,28 @@ def coletar_eventos_culturais_com_metricas(
     inicio_perf = time.perf_counter()
     agora_iso = datetime.now(TZ_BRASILIA).isoformat(timespec="seconds")
     metricas = MetricasCulturais(executado_em=agora_iso)
+    metricas.tentativa_rede = False
+    metricas.sucesso_rede = False
+    metricas.origem_tipo = "editorial"
+    metricas.usou_fallback = False
+
+    if not permitir_fallback:
+        metricas.duracao_segundos = round(time.perf_counter() - inicio_perf, 3)
+        return [], metricas
 
     itens: list[dict[str, Any]] = []
-    usou_fallback = False
+    hoje_iso = agora_iso[:10]
 
-    # Processamento determinístico do acervo curado com resiliência RNF05
     for raw in _FALLBACK_CULTURAIS_EVENTS:
         formatado = _formatar_item(raw, agora_iso)
+        data_exp = formatado.get("data_fim") or formatado.get("data_inicio") or ""
+        if data_exp and data_exp < hoje_iso:
+            metricas.quantidade_descartados_vencidos += 1
+            metricas.quantidade_descartados += 1
+            continue
         itens.append(formatado)
 
-    usou_fallback = True
-    metricas.usou_fallback = usou_fallback
-    metricas.total_coletados = len(itens)
+    metricas.total_coletados = len(_FALLBACK_CULTURAIS_EVENTS)
     metricas.total_validos = len(itens)
     metricas.eventos_validos = len(itens)
     metricas.total_gratuitos = sum(1 for it in itens if it.get("gratuito"))
@@ -518,9 +541,24 @@ def sincronizar_supabase_culturais(
     }
 
     total_sincronizados = 0
+    colunas_validas = {
+        "id_evento", "fonte", "nome_evento", "categoria", "data_inicio", "hora_inicio",
+        "data_fim", "hora_fim", "dia_semana", "local_nome", "endereco", "bairro",
+        "regiao_administrativa", "latitude", "longitude", "organizador", "gratuito",
+        "preco_minimo", "imagem_url", "url_evento", "publicado", "hash_conteudo", "coletado_em"
+    }
+    campos_nullable = {"data_inicio", "hora_inicio", "data_fim", "hora_fim", "dia_semana", "endereco", "bairro", "organizador", "imagem_url"}
+    preparados = []
+    for ev in eventos:
+        p = {k: v for k, v in ev.items() if k in colunas_validas}
+        for campo in campos_nullable:
+            if p.get(campo) == "":
+                p[campo] = None
+        preparados.append(p)
+
     with httpx.Client(timeout=15.0) as client:
-        for i in range(0, len(eventos), lote_tamanho):
-            lote = eventos[i : i + lote_tamanho]
+        for i in range(0, len(preparados), lote_tamanho):
+            lote = preparados[i : i + lote_tamanho]
             try:
                 resp = client.post(endpoint, json=lote, headers=headers)
                 if resp.status_code in (200, 201):

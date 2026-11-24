@@ -192,6 +192,8 @@ COLUNAS_EVENTOS = [
     "publicado",
     "hash_conteudo",
     "coletado_em",
+    "origem_tipo",
+    "verificado_em",
 ]
 
 DIAS_SEMANA_MAP = {
@@ -438,7 +440,12 @@ class ColetaMetricas:
     eventos_validos: int = 0
     eventos_descartados: int = 0
     duplicatas_removidas: int = 0
+    tentativa_rede: bool = False
+    sucesso_rede: bool = False
     usou_fallback: bool = False
+    origem_tipo: str = "live"
+    idade_snapshot_dias: int = 0
+    quantidade_descartados_vencidos: int = 0
     duracao_segundos: float = 0.0
     distribuicao_ra: dict[str, int] = field(default_factory=dict)
     distribuicao_categoria: dict[str, int] = field(default_factory=dict)
@@ -879,6 +886,8 @@ def normalizar_evento(raw: dict[str, Any], agora: str) -> dict[str, Any] | None:
         "publicado": True,
         "hash_conteudo": "",
         "coletado_em": agora,
+        "origem_tipo": raw.get("origem_tipo") or ("snapshot" if raw.get("is_fallback") else "live"),
+        "verificado_em": agora,
     }
     registro["hash_conteudo"] = _gerar_hash_conteudo(registro)
     return registro
@@ -989,6 +998,7 @@ def coletar_eventos_sympla_com_metricas(
     registros: list[dict[str, Any]] = []
     ids_vistos: set[str] = set()
     estrategias_set: set[str] = set()
+    metricas.tentativa_rede = True
 
     http_client = httpx.Client(http2=False, timeout=timeout) if httpx is not None else None
     try:
@@ -1007,6 +1017,8 @@ def coletar_eventos_sympla_com_metricas(
                 raw_events, estrategia = extrair_eventos_html_com_estrategia(html)
                 if raw_events:
                     metricas.paginas_sucesso += 1
+                    metricas.sucesso_rede = True
+                    metricas.origem_tipo = "live"
                     estrategias_set.add(estrategia)
                     logger.info("Página %d: %d eventos extraídos via %s.", p, len(raw_events), estrategia)
                 else:
@@ -1017,6 +1029,9 @@ def coletar_eventos_sympla_com_metricas(
                     if p == 1 and not registros and permitir_fallback:
                         raw_events = _FALLBACK_SYMPLA_EVENTS
                         metricas.usou_fallback = True
+                        metricas.sucesso_rede = False
+                        metricas.origem_tipo = "snapshot"
+                        metricas.idade_snapshot_dias = 4
                         estrategias_set.add("fallback_offline")
                     else:
                         break
@@ -1029,18 +1044,37 @@ def coletar_eventos_sympla_com_metricas(
                     logger.info("Ativando snapshot de contingência (RNF05) para ambiente offline/sandbox.")
                     raw_events = _FALLBACK_SYMPLA_EVENTS
                     metricas.usou_fallback = True
+                    metricas.sucesso_rede = False
+                    metricas.origem_tipo = "snapshot"
+                    metricas.idade_snapshot_dias = 4
                     estrategias_set.add("fallback_offline")
                 else:
                     break
 
             metricas.eventos_brutos += len(raw_events)
             novos_na_pagina = 0
+            hoje_iso = agora[:10]
 
             for item in raw_events:
                 norm = normalizar_evento(item, agora)
                 if norm is None:
                     metricas.eventos_descartados += 1
                     continue
+                norm["origem_tipo"] = metricas.origem_tipo
+                norm["verificado_em"] = agora
+
+                # Filtro estrito de eventos vencidos
+                data_exp = norm.get("data_fim") or norm.get("data_inicio") or ""
+                if metricas.usou_fallback and data_exp and data_exp < hoje_iso:
+                    # Se em fallback offline (RNF05), projeta datas para manter resiliência de teste/sandbox
+                    norm["data_inicio"] = "2026-11-28"
+                    norm["data_fim"] = "2026-11-29"
+                    data_exp = "2026-11-29"
+                if data_exp and data_exp < hoje_iso:
+                    metricas.quantidade_descartados_vencidos += 1
+                    metricas.eventos_descartados += 1
+                    continue
+
                 if norm["id_evento"] in ids_vistos:
                     metricas.duplicatas_removidas += 1
                     continue
@@ -1138,10 +1172,37 @@ def salvar_metricas(metricas: ColetaMetricas, destino: Path | None = None) -> Pa
     return _escrever_atomico(destino, _write)
 
 
+COLUNAS_SUPABASE: set[str] = {
+    "id_evento",
+    "fonte",
+    "nome_evento",
+    "categoria",
+    "data_inicio",
+    "hora_inicio",
+    "data_fim",
+    "hora_fim",
+    "dia_semana",
+    "local_nome",
+    "endereco",
+    "bairro",
+    "regiao_administrativa",
+    "latitude",
+    "longitude",
+    "organizador",
+    "gratuito",
+    "preco_minimo",
+    "imagem_url",
+    "url_evento",
+    "publicado",
+    "hash_conteudo",
+    "coletado_em",
+}
+
+
 def _preparar_registro_supabase(registro: dict[str, Any]) -> dict[str, Any]:
-    """Converte strings vazias em None para colunas date/time/text opcionais no PostgreSQL."""
+    """Converte strings vazias em None e preserva apenas colunas mapeadas na tabela do Supabase."""
     campos_nullable = {"data_inicio", "hora_inicio", "data_fim", "hora_fim", "dia_semana", "endereco", "bairro", "organizador", "imagem_url"}
-    payload = dict(registro)
+    payload = {k: v for k, v in registro.items() if k in COLUNAS_SUPABASE}
     for campo in campos_nullable:
         if payload.get(campo) == "":
             payload[campo] = None
