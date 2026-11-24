@@ -72,7 +72,7 @@ async def test_agente_que_falha_ou_demora_nao_derruba_o_planejador(caplog):
     situacao = {r.agente: r.situacao for r in plano.agentes}
     assert situacao["transporte"] == "falhou" and situacao["clima"] == "timeout"
     assert situacao["eventos"] == "ok"
-    eventos = eventos_planner(caplog)
+    eventos = [e for e in eventos_planner(caplog) if e["event"] == "planner_agente"]
     assert len(eventos) == len(plano.agentes)
     assert {e["agente"]: e["situacao"] for e in eventos} == situacao
     assert all(e["duracao_ms"] >= 0 for e in eventos)
