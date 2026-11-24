@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { centavosFromInput, createPlannerSession, PlannerError, plannerEndpoint, requestPlanner, validFinancial } from '../dist/financial-planner.mjs';
+import { normalizeState, stageFinancialPlan, summarize } from '../dist/model.mjs';
 import { renderFinancialCosts, renderPlannerResults } from '../dist/financial-planner-view.mjs';
 
 const cost = { descricao: 'Transporte ida e volta', categoria: 'transporte', valor_centavos: 2200,
@@ -133,6 +134,68 @@ test('recusa plano B reprovado e roteiro com outro código', async () => {
     await session.plan({}); await session.detail(1);
     assert.equal(session.state.detail, null);
     assert.match(session.state.error, /inconsistentes/);
+  }
+});
+
+const requestBody = { data: '2027-02-03', participantes: 4, meio_transporte: 'moto' };
+const confirmed = { ...detail, data: requestBody.data, participantes: 4, passeio: {
+  ...suggestion, regiao_administrativa: 'Guará', sessao_horario: '18:30:00',
+} };
+
+test('opção única entra no mês com o total reavaliado e sobrevive à recarga sem catálogo', async () => {
+  const now = new Date('2027-01-02T12:00:00');
+  const state = normalizeState(null, [], now);
+  const updatedCosts = { ...approved, total_centavos: 0, total_conhecido_centavos: 0,
+    custos_discriminados: [], saldo_restante_centavos: 5000 };
+  const session = createPlannerSession({
+    request: async (_, phase) => phase === 'planejar' ? plan : { ...confirmed, custos: updatedCosts },
+    onApproved: item => Object.assign(state, stageFinancialPlan(item, state, [], '2027-01-02')),
+  });
+  await session.plan(requestBody);
+  await session.plan(requestBody);
+  assert.equal(session.state.error, null);
+  assert.equal(state.plan.length, 1);
+  const [item] = state.plan;
+  assert.deepEqual([item.code, item.date, item.period, item.financial.total, item.financial.participants, item.financial.transport],
+    ['parque', requestBody.data, 'noite', 0, 4, 'moto']);
+  assert.ok(state.freeDates.includes(item.date));
+  assert.deepEqual(normalizeState(JSON.parse(JSON.stringify(state)), [], now), state);
+});
+
+test('várias alternativas aguardam a escolha e somente a escolhida afeta o saldo do mês', async () => {
+  const second = { ...confirmed.passeio, opcao: 2, codigo: 'outro', sessao_horario: null };
+  const state = normalizeState(null, [], new Date('2027-01-02T12:00:00'));
+  const session = createPlannerSession({
+    request: async (_, phase) => phase === 'planejar' ? { ...plan, sugestoes: [suggestion, second] }
+      : { ...confirmed, opcao: 2, passeio: second, etapas: [] },
+    onApproved: item => Object.assign(state, stageFinancialPlan(item, state, [], '2027-01-02')),
+  });
+  await session.plan(requestBody);
+  assert.deepEqual(state.plan, []);
+  await session.detail(2);
+  assert.equal(session.state.error, null);
+  assert.deepEqual(state.plan.map(({ code, period }) => [code, period]), [['outro', 'a_confirmar']]);
+  assert.equal(summarize(state.plan, [], state.profile, '2027-02').total, 2200);
+  assert.equal(summarize(state.plan, [], state.profile, '2027-01').total, 0);
+});
+
+test('revalidação recusada, conflito ou falta de saldo mantém a agenda anterior', async () => {
+  for (const reason of ['reprovado', 'conflito', 'saldo']) {
+    const state = normalizeState(null, [], new Date('2027-01-02T12:00:00'));
+    if (reason === 'conflito') state.plan.push({ code: 'ocupado', date: requestBody.data, period: 'noite' });
+    if (reason === 'saldo') state.profile.budget = state.profile.reserve;
+    const before = structuredClone(state);
+    const session = createPlannerSession({
+      request: async (_, phase) => {
+        if (phase === 'planejar') return plan;
+        if (reason === 'reprovado') throw new PlannerError('A opção deixou de ter aprovação financeira.', 409);
+        return confirmed;
+      },
+      onApproved: item => Object.assign(state, stageFinancialPlan(item, state, [], '2027-01-02')),
+    });
+    await session.plan(requestBody);
+    assert.ok(session.state.error);
+    assert.deepEqual(state, before);
   }
 });
 
