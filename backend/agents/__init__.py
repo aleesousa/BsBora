@@ -9,12 +9,15 @@ from .contracts import (
     FinancialRequest,
     FinancialResponse,
     FinancialRevisionConstraints,
+    PosterExtraction,
+    PosterReadRequest,
     StoreCheckRequest,
     StoreCheckResponse,
     WeatherForecast,
 )
 from .events import CINEMA_REGIONS, EventsAgent, get_cinema_regions
 from .financial import FinancialAgent
+from .poster_reader import extract_poster_fields, read_poster
 from .stores import (
     StoresTool,
     consultar_lojas_comercio,
@@ -39,15 +42,19 @@ __all__ = [
     "FinancialRequest",
     "FinancialResponse",
     "FinancialRevisionConstraints",
+    "PosterExtraction",
+    "PosterReadRequest",
     "RA_COORDINATES",
     "StoreCheckRequest",
     "StoreCheckResponse",
     "StoresTool",
     "WeatherForecast",
     "consultar_lojas_comercio",
+    "extract_poster_fields",
     "gerar_links_google_maps",
     "get_cinema_regions",
     "get_ra_coordinates",
     "get_weather_forecast",
+    "read_poster",
     "verificar_funcionamento",
 ]

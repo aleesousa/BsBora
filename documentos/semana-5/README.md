@@ -2,7 +2,7 @@
 
 A decisão para a Semana 5 é combinar **texto e imagem** na área **Planejar com custos**. A pessoa poderá anexar um cartaz ou print de um evento e perguntar se o passeio cabe no horário e no orçamento dela. Este documento registra a decisão, o fluxo previsto e o roteiro da demonstração.
 
-O [plano de implementação](planejamento.md) reúne o cronograma de 24, 26 e 27 de novembro, os resultados esperados e os critérios de aceite da demonstração.
+O [plano de implementação](planejamento.md) reúne o cronograma de 24, 26 e 27 de novembro, os resultados esperados e os critérios de aceite da demonstração. O [contrato e exemplos de saída da leitura de cartazes (OCR)](contrato_leitura_cartazes.md) define o modelo `PosterExtraction`, as duas imagens de teste e os JSONs compartilhados para as demais frentes.
 
 ## Modalidades e integração
 
