@@ -8,33 +8,34 @@ const fold = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u03
 const searchPattern = value => fold(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   .replace(/[aceinouy]/g, char => ({ a: '[aáàâãä]', c: '[cç]', e: '[eéèêë]', i: '[iíìîï]', n: '[nñ]', o: '[oóòôõö]', u: '[uúùûü]', y: '[yýÿ]' }[char]));
 export const catalogPageSize = () => 6;
-const sampleLimit = 6;
+const sampleLimit = 10;
 const pageNumber = query => query.category ? 1 : Math.max(1, Number.isSafeInteger(query.page) ? query.page : 1);
 
 export async function loadCatalog(config, fetcher = fetch, query = {}) {
   if (query.category || query.codes || config.catalogSource === 'demo') {
-    const result = await loadCatalogPage(config, fetcher, query);
-    if (query.category) result.total = Math.min(sampleLimit, result.total);
+    const limit = query.category && !query.codes ? sampleLimit : catalogPageSize();
+    const result = await loadCatalogPage(config, fetcher, query, { limit });
+    if (query.category) result.total = Math.min(limit, result.total);
     return result;
   }
-  // “Todos” reúne exatamente a amostra de até seis de cada vibe.
+  // “Todos” reúne as amostras por vibe em páginas de seis cards.
   // Só as contagens são consultadas antecipadamente; os cards vêm por página.
   const categories = Object.keys(CATEGORIES);
   const counts = await Promise.all(categories.map(category =>
     loadCatalogPage(config, fetcher, { ...query, category }, { countOnly: true })));
   const sizes = counts.map(result => Math.min(sampleLimit, result.total));
   const total = sizes.reduce((sum, size) => sum + size, 0);
-  const page = pageNumber(query), trips = [];
-  let skip = (page - 1) * sampleLimit;
-  for (let i = 0; i < categories.length && trips.length < sampleLimit; i++) {
+  const pageSize = catalogPageSize(), page = pageNumber(query), trips = [];
+  let skip = (page - 1) * pageSize;
+  for (let i = 0; i < categories.length && trips.length < pageSize; i++) {
     if (skip >= sizes[i]) { skip -= sizes[i]; continue; }
-    const take = Math.min(sampleLimit - trips.length, sizes[i] - skip);
+    const take = Math.min(pageSize - trips.length, sizes[i] - skip);
     const result = await loadCatalogPage(config, fetcher, { ...query, category: categories[i] }, { offset: skip, limit: take });
     trips.push(...result.trips);
     skip = 0;
   }
   if (new Set(trips.map(trip => trip.codigo)).size !== trips.length) throw new Error('Códigos duplicados entre tabelas do catálogo. Revise os códigos.');
-  return { trips, total, page, pageSize: sampleLimit, pageCount: Math.ceil(total / sampleLimit),
+  return { trips, total, page, pageSize, pageCount: Math.ceil(total / pageSize),
     source: 'supabase', storageKey: counts[0].storageKey };
 }
 

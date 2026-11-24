@@ -3,7 +3,7 @@ import { loadTripDetails } from './catalog.mjs?v=20261124-passeio';
 import { CATEGORIES, formatDate, money } from './model.mjs';
 import { photoFor, remotePhoto, photoCredit } from './trip-photo.mjs';
 
-const byId = id => document.getElementById(id);
+const byId = id => document.getElementById('detail-' + id);
 const environments = { ao_ar_livre: 'Ao ar livre', coberto: 'Coberto', misto: 'Misto' };
 const price = value => money(Math.round(value * 100));
 
@@ -19,6 +19,7 @@ function entryPrice(trip) {
 function renderPhoto(trip) {
   const image = byId('photo');
   const creditLine = byId('credit');
+  image.onerror = null;
   const fallback = `assets/${photoFor(trip)}.jpg`;
   const remote = remotePhoto(trip);
   const showIllustration = () => {
@@ -38,12 +39,17 @@ function renderPhoto(trip) {
     creditLine.append(' · ', link);
   }
   creditLine.hidden = false;
-  image.addEventListener('error', showIllustration, { once: true });
+  image.onerror = () => { image.onerror = null; showIllustration(); };
   image.referrerPolicy = 'no-referrer';
   image.src = remote;
 }
 
-function renderDetails(trip) {
+const dialog = byId('dialog');
+const originalTitle = document.title;
+
+export function showTripDetails(trip) {
+  byId('facts').replaceChildren();
+  byId('source').replaceChildren();
   document.title = `${trip.nome} · BSBora`;
   byId('name').textContent = trip.nome;
   byId('category').textContent = CATEGORIES[trip.categoria] || 'Passeio';
@@ -83,24 +89,38 @@ function renderDetails(trip) {
       source.append(`${source.hasChildNodes() ? ' · ' : ''}Verificado em ${date}`);
     }
   }
-  byId('status').hidden = true;
-  byId('details').hidden = false;
+  byId('feedback').hidden = true;
+  byId('sheet').hidden = false;
+  dialog.setAttribute('aria-labelledby', 'detail-name');
+  if (!dialog.open) dialog.showModal();
+  dialog.querySelector('.detail-scroll').scrollTop = 0;
 }
 
-async function load() {
-  const status = byId('status');
+export async function openLinkedTrip() {
+  const code = new URLSearchParams(location.search).get('codigo');
+  if (!code) return;
+  byId('sheet').hidden = true;
+  byId('feedback').hidden = false;
   byId('retry').hidden = true;
-  status.textContent = 'Carregando passeio…';
+  byId('status').textContent = 'Carregando passeio…';
+  dialog.removeAttribute('aria-labelledby');
+  if (!dialog.open) dialog.showModal();
   try {
-    const code = new URLSearchParams(location.search).get('codigo');
     const trip = await loadTripDetails(config, code);
-    if (trip) renderDetails(trip);
-    else status.textContent = 'Passeio não encontrado no catálogo.';
+    if (!dialog.open || !new URLSearchParams(location.search).has('codigo')) return;
+    if (trip) showTripDetails(trip);
+    else byId('status').textContent = 'Passeio não encontrado no catálogo.';
   } catch {
-    status.textContent = 'Não foi possível carregar este passeio.';
+    byId('status').textContent = 'Não foi possível carregar este passeio.';
     byId('retry').hidden = false;
   }
 }
 
-byId('retry').addEventListener('click', load);
-load();
+byId('retry').addEventListener('click', openLinkedTrip);
+dialog.addEventListener('close', () => {
+  document.title = originalTitle;
+  const url = new URL(location.href);
+  if (!url.searchParams.has('codigo')) return;
+  url.searchParams.delete('codigo');
+  history.replaceState(history.state, '', url);
+});
