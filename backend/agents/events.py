@@ -18,7 +18,15 @@ from ..catalog import load_catalog
 from ..cinema import load_cinema
 from ..config import Settings
 from ..contracts import CinemaTour, EventTour, SearchRequest, Tour, period_for_hour
-from ..events_adapter import load_events
+from ..events_adapter import (
+    DadosCartaz,
+    DetalheDivergencia,
+    ResultadoConciliacao,
+    StatusConciliacao,
+    conciliar_evento_cartaz,
+    load_events,
+    reconcile_poster_event,
+)
 from ..retrieval import search
 from .contracts import EventCandidate, EventsFilter, EventsResponse, WeatherForecast
 from .weather import (
@@ -514,3 +522,13 @@ class EventsAgent:
             )
 
         return result
+
+
+async def reconcile_multimodal_event(
+    dados_cartaz: DadosCartaz | dict,
+    settings: Settings,
+    client: httpx.AsyncClient | None = None,
+) -> ResultadoConciliacao:
+    """Concilia dados extraídos de cartazes/prints (OCR) com o catálogo de eventos (Semana 5)."""
+    return await reconcile_poster_event(dados_cartaz, settings, client=client)
+

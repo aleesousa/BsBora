@@ -1,0 +1,393 @@
+"""Testes da integração multimodal do Agente Planejador (Semana 5 — BSBora).
+
+Valida os critérios de aceite definidos em documentos/semana-5/planejamento.md:
+1. Pergunta "Só posso sair depois das 18h e tenho R$ 50", cartaz com sessões às 16h e 19h
+   e ingresso de R$ 30, transporte de ida e volta R$ 12:
+   - Seleciona a sessão das 19h.
+   - Total estimado de R$ 42,00.
+   - Mostra que sobram R$ 8,00.
+2. Mesma pergunta com orçamento de R$ 35:
+   - Seleciona a sessão das 19h.
+   - Mostra que faltam R$ 7,00 para o orçamento.
+3. Preço cortado no cartaz e indisponível no catálogo:
+   - Pede o valor ou imagem mais legível antes de apresentar o total.
+4. Origem do deslocamento ausente:
+   - Informa saldo após ingresso e solicita origem para estimar custo total.
+5. Divergência entre cartaz e catálogo:
+   - Reporta divergência detalhada com fontes e pede confirmação.
+6. Evento ausente do catálogo:
+   - Realiza avaliação preliminar com base nos dados do cartaz.
+7. Teste de API REST (POST /api/agents/planner/plan com payload multimodal).
+"""
+
+from datetime import date, time, timedelta
+from decimal import Decimal
+
+from fastapi.testclient import TestClient
+import pytest
+
+from backend.agents.planner import AgentGateway, Planner, PlannerLLM, PlannerSettings, SessionStore
+from backend.agents.planner.schemas import PlanRequest, TransportEstimate, TransportLeg
+from backend.agents.planner.server import create_app
+from backend.contracts import today_local
+from backend.events_reconciler import DadosCartaz, StatusConciliacao
+
+MOCK_SETTINGS = PlannerSettings(agents_mode="mock", llm_mode="fake", agent_timeout_seconds=0.5)
+HOJE = today_local()
+DATA_TESTE = HOJE + timedelta(days=2)
+
+
+def make_planner(overrides=None) -> Planner:
+    return Planner(
+        AgentGateway(MOCK_SETTINGS, overrides=overrides),
+        PlannerLLM(MOCK_SETTINGS),
+        SessionStore(),
+    )
+
+
+# =============================================================================
+# CRITÉRIO DE ACEITE 1: Orçamento R$ 50, saída após 18h -> Sessão 19h, Total R$ 42, Sobram R$ 8
+# =============================================================================
+
+@pytest.mark.anyio
+async def test_planejador_multimodal_orcamento_50_sessao_19h_sobra_8():
+    """Critério 1: Cartaz R$ 30 (16h e 19h), transporte R$ 12, orçamento R$ 50 -> sobra R$ 8."""
+    p = make_planner()
+
+    cartaz = DadosCartaz(
+        nome_evento="Peça Teatral Experimental Fictícia",
+        data=DATA_TESTE,
+        local="Teatro dos Bancários",
+        sessoes=["16:00", "19:00"],
+        preco_ingresso="30.00",
+    )
+
+    pedido = PlanRequest(
+        mensagem="Só posso sair depois das 18h e tenho R$ 50. Esse rolê cabe no meu plano?",
+        origem="Origem Teste (Semana 5)",  # Configuração testada com ida e volta R$ 12 (600 + 600 centavos)
+        data=DATA_TESTE,
+        participantes=1,
+        orcamento_centavos=5000,
+        meio_transporte="onibus",
+        cartaz=cartaz,
+    )
+
+    resposta = await p.planejar(pedido)
+
+    # 1. Deve retornar exatamente 1 sugestão conciliada do cartaz
+    assert len(resposta.sugestoes) == 1
+    sugestao = resposta.sugestoes[0]
+
+    # 2. Sessão selecionada deve ser estritamente após 18h -> 19h
+    assert sugestao.sessao_horario == time(19, 0)
+
+    # 3. Custos: ingresso R$ 30 (3000 centavos) + transporte R$ 12 (1200 centavos) = R$ 42 (4200 centavos)
+    assert sugestao.preco_entrada_centavos == 3000
+    assert sugestao.custo_total_centavos == 4200
+
+    # 4. Saldo financeiro: sobra de R$ 8 (800 centavos)
+    assert sugestao.status_financeiro == "aprovado"
+    assert sugestao.custos is not None
+    assert sugestao.custos.saldo_restante_centavos == 800
+
+    # 5. Motivo e avisos devem deixar claro o total e a sobra
+    assert "19:00" in sugestao.motivo
+    assert "42.00" in sugestao.motivo
+    assert "8.00" in sugestao.motivo
+
+    # 6. Metadados multimodais de conciliação
+    assert resposta.conciliacao_cartaz is not None
+    assert sugestao.origem_preco in ("cartaz", "catalogo")
+
+
+# =============================================================================
+# CRITÉRIO DE ACEITE 2: Orçamento R$ 35, saída após 18h -> Sessão 19h, Faltam R$ 7
+# =============================================================================
+
+@pytest.mark.anyio
+async def test_planejador_multimodal_orcamento_35_sessao_19h_faltam_7():
+    """Critério 2: Cartaz R$ 30 (16h e 19h), transporte R$ 12, orçamento R$ 35 -> faltam R$ 7."""
+    p = make_planner()
+
+    cartaz = DadosCartaz(
+        nome_evento="Peça Teatral Experimental Fictícia",
+        data=DATA_TESTE,
+        local="Teatro dos Bancários",
+        sessoes=["16:00", "19:00"],
+        preco_ingresso="30.00",
+    )
+
+    pedido = PlanRequest(
+        mensagem="Só posso sair depois das 18h e tenho R$ 35. Esse rolê cabe no meu plano?",
+        origem="Origem Teste (Semana 5)",
+        data=DATA_TESTE,
+        participantes=1,
+        orcamento_centavos=3500,
+        meio_transporte="onibus",
+        cartaz=cartaz,
+    )
+
+    resposta = await p.planejar(pedido)
+
+    # 1. Sugestão da sessão das 19h é apresentada para transparência com o usuário
+    assert len(resposta.sugestoes) == 1
+    sugestao = resposta.sugestoes[0]
+
+    # 2. Sessão selecionada deve ser a das 19h
+    assert sugestao.sessao_horario == time(19, 0)
+
+    # 3. Total estimado continua sendo R$ 42 (4200 centavos)
+    assert sugestao.custo_total_centavos == 4200
+
+    # 4. Status financeiro indica necessidade de revisão/ajuste
+    assert sugestao.status_financeiro == "revisao_necessaria"
+    assert sugestao.custos is not None
+    assert sugestao.custos.excedente_orcamento_centavos == 700
+
+    # 5. Motivo e avisos informam expressamente que faltam R$ 7,00
+    assert "19:00" in sugestao.motivo
+    assert "Faltam R$ 7.00" in sugestao.motivo or "7.00" in sugestao.motivo
+    assert any("faltam R$ 7.00" in a for a in resposta.avisos)
+
+
+# =============================================================================
+# CRITÉRIO DE ACEITE 3: Preço cortado no cartaz e indisponível no catálogo
+# =============================================================================
+
+@pytest.mark.anyio
+async def test_planejador_multimodal_preco_cortado_pede_confirmacao():
+    """Critério 3: Preço cortado/ilegível sem catálogo pede confirmação antes de apresentar total."""
+    p = make_planner()
+
+    cartaz_cortado = DadosCartaz(
+        nome_evento="Festival de Música Independente Desconhecido",
+        data=DATA_TESTE,
+        local="Teatro dos Bancários",
+        sessoes=["16:00", "19:00"],
+        preco_ingresso=None,
+        preco_cortado=True,
+    )
+
+    pedido = PlanRequest(
+        mensagem="Esse rolê cabe no meu orçamento de R$ 50?",
+        origem="Origem Teste (Semana 5)",
+        data=DATA_TESTE,
+        participantes=1,
+        orcamento_centavos=5000,
+        cartaz=cartaz_cortado,
+    )
+
+    resposta = await p.planejar(pedido)
+
+    # Não apresenta total se o preço não puder ser determinado
+    assert len(resposta.sugestoes) == 0
+    assert resposta.conciliacao_cartaz is not None
+    assert resposta.conciliacao_cartaz.status == StatusConciliacao.PRECO_DESCONHECIDO
+    assert resposta.conciliacao_cartaz.precisa_confirmacao is True
+
+    # Avisos orientam a confirmar o valor ou enviar imagem mais legível
+    assert any("mais legível" in a or "informe o valor" in a or "confirme o valor" in a for a in resposta.avisos)
+
+
+# =============================================================================
+# CRITÉRIO DE ACEITE 4: Origem do deslocamento ausente
+# =============================================================================
+
+@pytest.mark.anyio
+async def test_planejador_multimodal_origem_ausente():
+    """Origem ausente: mostra saldo pós-ingresso e pede a origem para estimar transporte."""
+    p = make_planner()
+
+    cartaz = DadosCartaz(
+        nome_evento="Peça Teatral Experimental Fictícia",
+        data=DATA_TESTE,
+        local="Teatro dos Bancários",
+        sessoes=["19:00"],
+        preco_ingresso="30.00",
+    )
+
+    pedido = PlanRequest(
+        mensagem="Tenho R$ 50 para gastar nesse evento.",
+        origem="",  # Origem não informada
+        data=DATA_TESTE,
+        participantes=1,
+        orcamento_centavos=5000,
+        cartaz=cartaz,
+    )
+
+    resposta = await p.planejar(pedido)
+
+    assert len(resposta.sugestoes) == 1
+    sugestao = resposta.sugestoes[0]
+    assert sugestao.status_financeiro == "dados_insuficientes"
+    assert sugestao.transporte is None
+    assert sugestao.preco_entrada_centavos == 3000
+
+    # Aviso destaca saldo pós-ingresso (50 - 30 = 20) e solicita a origem
+    assert any("Origem do deslocamento não informada" in a and "R$ 20.00" in a for a in resposta.avisos)
+
+
+# =============================================================================
+# CRITÉRIO DE ACEITE 5: Divergência de dados entre cartaz e catálogo
+# =============================================================================
+
+@pytest.mark.anyio
+async def test_planejador_multimodal_divergencia_horario():
+    """Divergência: cartaz anuncia 22h enquanto catálogo tem 19h; alerta ambas as fontes."""
+    from unittest.mock import patch
+    from backend.contracts import EventTour
+
+    catalogo_mock = [
+        EventTour(
+            id_evento="teatro-bancarios-1",
+            codigo="teatro-bancarios-1",
+            nome="Peça Teatral Oficial",
+            descricao="Apresentação Teatral",
+            categoria="cultura",
+            regiao_administrativa="Plano Piloto",
+            endereco="EQS 314/315",
+            preco_minimo=Decimal("30.00"),
+            preco_maximo=Decimal("30.00"),
+            hora_inicio=time(19, 0),
+            data_inicio=DATA_TESTE,
+            data_fim=DATA_TESTE,
+            fonte_url="https://exemplo.invalid/teatro",
+            verificado_em=HOJE,
+            publicado=True,
+        )
+    ]
+
+    p = make_planner()
+
+    cartaz = DadosCartaz(
+        nome_evento="Peça Teatral Oficial",
+        data=DATA_TESTE,
+        local="Plano Piloto",
+        sessoes=["22:00"],  # Divergente do catálogo (19:00)
+        preco_ingresso="30.00",
+    )
+
+    pedido = PlanRequest(
+        mensagem="Consigo ir?",
+        origem="Origem Teste (Semana 5)",
+        data=DATA_TESTE,
+        participantes=1,
+        orcamento_centavos=5000,
+        cartaz=cartaz,
+    )
+
+    with patch("backend.agents.planner.orchestrator.load_events", return_value=catalogo_mock):
+        resposta = await p.planejar(pedido)
+
+    assert resposta.conciliacao_cartaz is not None
+    assert resposta.conciliacao_cartaz.status == StatusConciliacao.DIVERGENCIA
+    assert len(resposta.sugestoes) >= 1
+    assert any("divergência" in a.lower() or "divergencia" in a.lower() or "horário" in a.lower() or "sessões" in a.lower() for a in resposta.avisos)
+
+
+# =============================================================================
+# CRITÉRIO DE ACEITE 6: Evento ausente do catálogo (avaliação preliminar)
+# =============================================================================
+
+@pytest.mark.anyio
+async def test_planejador_multimodal_evento_ausente_catalogo():
+    """Evento ausente: realiza avaliação preliminar e avisa que aguarda confirmação."""
+    p = make_planner()
+
+    cartaz = DadosCartaz(
+        nome_evento="Sarau Alternativo Inédito de Brasília",
+        data=DATA_TESTE,
+        local="Taguatinga",
+        sessoes=["19:30"],
+        preco_ingresso="25.00",
+    )
+
+    pedido = PlanRequest(
+        mensagem="Quero ir a esse sarau, tenho R$ 40.",
+        origem="Origem Teste (Semana 5)",
+        data=DATA_TESTE,
+        participantes=1,
+        orcamento_centavos=4000,
+        cartaz=cartaz,
+    )
+
+    resposta = await p.planejar(pedido)
+
+    assert len(resposta.sugestoes) == 1
+    assert resposta.conciliacao_cartaz is not None
+    assert resposta.conciliacao_cartaz.status == StatusConciliacao.AUSENTE_NO_CATALOGO
+    assert any("não consta no catálogo oficial" in a or "aguardam confirmação" in a for a in resposta.avisos)
+
+
+# =============================================================================
+# CRITÉRIO 7: Endpoint HTTP /api/agents/planner/planejar com payload multimodal
+# =============================================================================
+
+def test_api_planner_plan_com_cartaz():
+    """Verifica que o endpoint HTTP /api/agents/planner/planejar aceita e processa o cartaz multimodal."""
+    app = create_app(MOCK_SETTINGS)
+    client = TestClient(app)
+
+    payload = {
+        "mensagem": "Só posso sair depois das 18h e tenho R$ 50. Esse rolê cabe no meu plano?",
+        "origem": "Origem Teste (Semana 5)",
+        "data": DATA_TESTE.isoformat(),
+        "participantes": 1,
+        "orcamento_centavos": 5000,
+        "meio_transporte": "onibus",
+        "cartaz": {
+            "nome_evento": "Peça Teatral Experimental Fictícia",
+            "data": DATA_TESTE.isoformat(),
+            "local": "Teatro dos Bancários",
+            "sessoes": ["16:00", "19:00"],
+            "preco_ingresso": "30.00",
+            "preco_cortado": False,
+        },
+    }
+
+    resp = client.post("/api/agents/planner/planejar", json=payload)
+    assert resp.status_code == 200, resp.text
+    data = resp.json()
+
+    assert "sugestoes" in data
+    assert len(data["sugestoes"]) == 1
+    sug = data["sugestoes"][0]
+    assert sug["sessao_horario"] == "19:00:00"
+    assert sug["custo_total_centavos"] == 4200
+    assert sug["status_financeiro"] == "aprovado"
+    assert data["conciliacao_cartaz"] is not None
+
+
+# =============================================================================
+# CRITÉRIO 8: Integração direta com PosterExtraction gerado pelo OCR da Eduarda
+# =============================================================================
+
+@pytest.mark.anyio
+async def test_planejador_multimodal_integracao_direta_poster_extraction():
+    """Valida que o PosterExtraction de Eduarda integra diretamente no PlanRequest do Planejador."""
+    from pathlib import Path
+    from backend.agents.poster_reader import read_poster
+
+    cartaz_path = Path("documentos/semana-5/cartazes/cartaz_completo.png")
+    extracao = read_poster(cartaz_path)
+    p = make_planner()
+
+    pedido = PlanRequest(
+        mensagem="Só posso sair depois das 18h e tenho R$ 50. Esse rolê cabe no meu plano?",
+        origem="Origem Teste (Semana 5)",
+        data=extracao.data or DATA_TESTE,
+        participantes=1,
+        orcamento_centavos=5000,
+        meio_transporte="onibus",
+        cartaz=extracao,
+    )
+
+    resposta = await p.planejar(pedido)
+
+    assert len(resposta.sugestoes) == 1
+    sugestao = resposta.sugestoes[0]
+    assert sugestao.sessao_horario == time(19, 0)
+    assert sugestao.custo_total_centavos == 4200
+    assert sugestao.status_financeiro == "aprovado"
+    assert sugestao.custos.saldo_restante_centavos == 800
+    assert resposta.conciliacao_cartaz is not None

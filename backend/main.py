@@ -17,10 +17,11 @@ from .retrieval import SearchResult, search
 from .auto_index import logger, watch_catalog
 from .index_catalog import IndexingError, write_headers
 from .agents import (
-    EventsAgent, EventsFilter, EventsResponse,
+    DadosCartaz, EventsAgent, EventsFilter, EventsResponse,
     FinancialAgent, FinancialRequest, FinancialResponse,
     PosterExtraction, PosterReadRequest, read_poster,
-    StoreCheckRequest, StoreCheckResponse, consultar_lojas_comercio,
+    ResultadoConciliacao, StoreCheckRequest, StoreCheckResponse,
+    consultar_lojas_comercio, reconcile_multimodal_event,
 )
 from .agents.planner.router import router as planner_router
 
@@ -100,6 +101,12 @@ def create_app(settings: Settings | None = None, transport=None):
             return await agent.discover(body, client)
         async with httpx.AsyncClient(trust_env=False) as temp_client:
             return await agent.discover(body, temp_client)
+
+    @app.post("/api/agents/events/reconcile", response_model=ResultadoConciliacao)
+    async def reconcile_events(body: DadosCartaz):
+        settings_app = getattr(app.state, "settings", settings)
+        client = getattr(app.state, "client", None)
+        return await reconcile_multimodal_event(body, settings_app, client=client)
 
     @app.post("/api/agents/financial/evaluate", response_model=FinancialResponse)
     def evaluate_finances(body: FinancialRequest):
