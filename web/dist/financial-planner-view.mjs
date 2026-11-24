@@ -131,10 +131,13 @@ export function renderPlannerResults(container, state) {
     }
     renderSource(card, suggestion);
     renderFinancialCosts(card, suggestion.custos);
-    const button = element(doc, 'button', 'Escolher e adicionar a Meu mês', 'primary-button');
-    button.type = 'button'; button.dataset.financialOption = suggestion.opcao;
-    button.disabled = !!state.pending;
-    card.append(button); options.append(card);
+    if (suggestion.status_financeiro === 'aprovado') {
+      const button = element(doc, 'button', 'Escolher e adicionar a Meu mês', 'primary-button');
+      button.type = 'button'; button.dataset.financialOption = suggestion.opcao;
+      button.disabled = !!state.pending;
+      card.append(button);
+    }
+    options.append(card);
   }
   container.append(options);
   const selected = new Set(plan.sugestoes.map(s => s.codigo));

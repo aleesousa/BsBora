@@ -14,7 +14,7 @@ from ...contracts import CatalogTable, Period
 from ...events_reconciler import DadosCartaz, ResultadoConciliacao
 from ..contracts import (
     CostIncidence, CostValueType, EventCandidate, FinancialCost, FinancialRequest,
-    FinancialResponse, WeatherForecast,
+    FinancialResponse, PosterExtraction, WeatherForecast,
 )
 from .eventos_llm import AnaliseEventos
 from .financeiro_llm import OrientacaoFinanceira
@@ -56,6 +56,7 @@ class PlanRequest(PlannerContract):
     alimentacao_prevista: bool = False
     gastos_adicionais: list[FinancialCost] = Field(default_factory=list, max_length=180)
     cartaz: DadosCartaz | None = None
+    imagem_cartaz_base64: Annotated[str, Field(min_length=1, max_length=15_000_000)] | None = None
 
     @model_validator(mode="after")
     def validar_gastos_adicionais(self):
@@ -157,6 +158,7 @@ class PlanResponse(PlannerContract):
     modelo_planejador: str | None = None
     observability: PlannerObservability | None = None
     conciliacao_cartaz: ResultadoConciliacao | None = None
+    extracao_cartaz: PosterExtraction | None = None
 
 
 # ---------------------------------------------------------------- Fase 2

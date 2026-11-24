@@ -8,6 +8,7 @@ Fase 2 (detalhar): recupera a opção escolhida da sessão e monta o roteiro do 
 com horários, custos, transporte e um plano B coberto para chuva.
 """
 
+import asyncio
 from datetime import datetime, time
 import re
 import time as time_module
@@ -21,10 +22,11 @@ from ...config import Settings
 from ...contracts import EventTour, today_local
 from ...errors import AssistantError
 from ...events_adapter import load_events
-from ...events_reconciler import StatusConciliacao, conciliar_evento_cartaz
+from ...events_reconciler import DadosCartaz, StatusConciliacao, conciliar_evento_cartaz
 from ...security import injection_rule, reject_injection
-from ..contracts import EventCandidate, FinancialCost, FinancialRequest, FinancialResponse, WeatherForecast
+from ..contracts import EventCandidate, FinancialCost, FinancialRequest, FinancialResponse, PosterExtraction, WeatherForecast
 from ..events import EventsAgent, clima_do_candidato, ordenar_candidatos
+from ..poster_reader import read_poster
 from ..weather import normalize_ra_name, resolve_ra
 from .agents import AgentGateway, aceita_coberto_com_chuva, filtros_eventos, periodo_pedido, regiao_destino
 from .config import PlannerSettings
@@ -80,13 +82,13 @@ class Planner:
     # ================================================================ Fase 1
 
     async def planejar(self, pedido: PlanRequest) -> PlanResponse:
-        reject_injection(pedido.model_dump(mode="json"), source="request")
+        reject_injection(pedido.model_dump(mode="json", exclude={"imagem_cartaz_base64"}), source="request")
         if pedido.catalog_source is not None:
             self.gateway.settings.check_catalog(pedido.catalog_source, pedido.catalog_tables or [pedido.catalog_table])
         session_id = pedido.session_id or self.sessions.new_id()
         execution_id = uuid.uuid4().hex
 
-        if pedido.cartaz is not None:
+        if pedido.cartaz is not None or pedido.imagem_cartaz_base64 is not None:
             return await self._planejar_cartaz(pedido, session_id, execution_id)
 
         self.llm.avisos.clear()
@@ -392,6 +394,27 @@ class Planner:
         self.llm.avisos.clear()
         registros: list[AgentStatus] = []
         avisos: list[str] = []
+        extracao_ocr: PosterExtraction | None = None
+        cartaz_dados = pedido.cartaz
+
+        # 0. Se a imagem do cartaz foi enviada em Base64, acionar o leitor OCR automaticamente
+        if pedido.imagem_cartaz_base64 is not None:
+            extracao_ocr = await asyncio.to_thread(read_poster, pedido.imagem_cartaz_base64)
+            avisos.extend(extracao_ocr.avisos)
+            if extracao_ocr.status in ("arquivo_invalido", "ilegivel"):
+                return PlanResponse(
+                    session_id=session_id,
+                    sugestoes=[],
+                    clima=None,
+                    agentes=registros,
+                    avisos=avisos_unicos(avisos),
+                    llm="deterministico",
+                    execution_id=execution_id,
+                    extracao_cartaz=extracao_ocr,
+                )
+            if cartaz_dados is None:
+                cartaz_dados = DadosCartaz.model_validate(extracao_ocr.to_dados_cartaz())
+                pedido = pedido.model_copy(update={"cartaz": cartaz_dados})
 
         # 1. Carregar catálogo para conciliação com resiliência
         inicio_conciliacao = time_module.perf_counter()
@@ -452,6 +475,7 @@ class Planner:
                 llm="deterministico",
                 execution_id=execution_id,
                 conciliacao_cartaz=resultado_cartaz,
+                extracao_cartaz=extracao_ocr,
             )
 
         # 4. Seleção da Sessão com base na disponibilidade do usuário
@@ -581,6 +605,7 @@ class Planner:
                 execution_id=execution_id,
                 avaliacoes_financeiras=[avaliacao],
                 conciliacao_cartaz=resultado_cartaz,
+                extracao_cartaz=extracao_ocr,
             )
 
         # 7. Avaliação Completa (com Transporte e Financeiro)
@@ -656,6 +681,7 @@ class Planner:
             avaliacoes_financeiras=avaliacoes,
             revisoes_realizadas=0,
             conciliacao_cartaz=resultado_cartaz,
+            extracao_cartaz=extracao_ocr,
         )
 
     # ================================================================ Fase 2

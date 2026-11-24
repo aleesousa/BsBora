@@ -42,12 +42,16 @@ function validAssessment(a) {
 }
 
 function validPlan(plan) {
+  const isPosterPlan = Boolean(plan?.conciliacao_cartaz || plan?.extracao_cartaz);
   return plan && typeof plan.session_id === 'string' && Array.isArray(plan.sugestoes) && plan.sugestoes.length <= 3
     && new Set(plan.sugestoes.map(s => s?.codigo)).size === plan.sugestoes.length
     && plan.sugestoes.every((s, i) => s && s.opcao === i + 1 && typeof s.codigo === 'string' && typeof s.nome === 'string'
-      && typeof s.motivo === 'string' && s.status_financeiro === 'aprovado' && validFinancial(s.custos)
+      && typeof s.motivo === 'string'
+      && (s.status_financeiro === 'aprovado' || (isPosterPlan && ['revisao_necessaria', 'dados_insuficientes'].includes(s.status_financeiro)))
+      && validFinancial(s.custos)
       && (s.sessao_horario == null || (typeof s.sessao_horario === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d/.test(s.sessao_horario)))
-      && s.custos.status === 'aprovado' && s.custo_total_centavos === s.custos.total_centavos)
+      && (s.custos.status === 'aprovado' || (isPosterPlan && s.custos.status === s.status_financeiro))
+      && (s.custo_total_centavos === s.custos.total_centavos || (isPosterPlan && Number.isSafeInteger(s.custo_total_centavos))))
     && Array.isArray(plan.avaliacoes_financeiras) && plan.avaliacoes_financeiras.every(validAssessment)
     && Array.isArray(plan.avisos) && plan.avisos.every(v => typeof v === 'string');
 }
