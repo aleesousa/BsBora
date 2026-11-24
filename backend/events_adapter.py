@@ -88,16 +88,24 @@ class EventRecord(BaseModel):
             horarios = "Horário sob consulta"
 
         texto_loc = f"{self.local_nome or ''} {self.endereco or ''} {self.categoria or ''} {self.nome_evento or ''}".lower()
-        if any(k in texto_loc for k in ["corrida", "maratona", "trail run", "eixao", "eixão", "trilha", "caminhada ecologica", "caminhada ecológica", "canoa", "sup", "remada", "deck", "agua mineral", "água mineral"]):
+        if any(k in texto_loc for k in ["corrida", "maratona", "trail run", "eixao", "eixão", "trilha", "caminhada ecologica", "caminhada ecológica", "canoa", "sup", "remada", "deck", "agua mineral", "água mineral", "cachoeira", "poço azul", "poco azul", "chapada imperial", "salto do tororó", "salto do tororo"]):
             ambiente = "ao_ar_livre"
-        elif any(k in texto_loc for k in ["feira da torre", "torre de tv", "quituart", "troca da bandeira", "praça dos três poderes"]):
+        elif any(k in texto_loc for k in ["feira da torre", "torre de tv", "quituart", "troca da bandeira", "praça dos três poderes", "nicolândia", "nicolandia", "fazendinha", "zoológico", "zoologico", "prainha", "garças", "garcas"]):
             ambiente = "ao_ar_livre"
-        elif any(k in texto_loc for k in ["ccbb", "teatro", "luderia", "shopping", "cinema", "galeria", "museu", "caixa cultural", "renato russo", "cine brasilia", "conic", "infinu", "feira do guara", "feira do guará", "feira central de ceilandia", "feira central de ceilândia", "mercadao", "mercadão", "clube do choro", "ulysses", "arena - mané garrincha", "arena brb", "itamaraty", "congresso", "memorial jk", "panteão", "panteao"]):
+        elif any(k in texto_loc for k in ["ccbb", "teatro", "luderia", "shopping", "cinema", "galeria", "museu", "caixa cultural", "renato russo", "cine brasilia", "conic", "infinu", "feira do guara", "feira do guará", "feira central de ceilandia", "feira central de ceilândia", "mercadao", "mercadão", "clube do choro", "ulysses", "arena - mané garrincha", "arena brb", "itamaraty", "congresso", "memorial jk", "panteão", "panteao", "planetário", "planetario", "sesi lab", "correios"]):
             ambiente = "coberto"
         elif any(k in texto_loc for k in ["parque", "ar livre", "ao ar livre", "orla", "estacionamento", "esplanada", "lago paranoa", "lago paranoá", "jardim botanico", "jardim botânico", "ermida", "praca", "praça", "zoologico", "zoológico", "flona"]):
             ambiente = "ao_ar_livre"
         else:
             ambiente = "coberto"
+
+        # Classificação para crianças / famílias
+        if self.fonte == "infantil_familia" or any(k in texto_loc for k in ["infantil", "criança", "crianca", "família", "familia", "planetário", "planetario", "zoológico", "zoologico", "nicolândia", "nicolandia", "fazendinha", "sesi lab", "gente arteira", "bonecos"]):
+            adequado_criancas = True
+        elif any(k in texto_loc for k in ["balada", "open bar", "funk", "rave", "18+", "maiores de 18", "proibido menores"]):
+            adequado_criancas = False
+        else:
+            adequado_criancas = None
 
         verificado = self.coletado_em.date() if self.coletado_em else today_local()
 
@@ -109,7 +117,7 @@ class EventRecord(BaseModel):
             regiao_administrativa=self.regiao_administrativa or "Plano Piloto",
             endereco=self.endereco,
             ambiente=ambiente,
-            adequado_criancas=None,
+            adequado_criancas=adequado_criancas,
             acessibilidade=None,
             horarios=horarios,
             preco_minimo=preco_min,

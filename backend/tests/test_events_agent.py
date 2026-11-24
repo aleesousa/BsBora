@@ -446,6 +446,38 @@ async def test_events_adapter_classifica_esportes_e_eixao_como_ao_ar_livre():
     tour_ccbb = rec_ccbb.as_tour()
     assert tour_ccbb.ambiente == "coberto"
 
+    rec_poco = EventRecord(
+        id_evento="teste_eco",
+        nome_evento="Expedição Ecológica às Cachoeiras do Poço Azul",
+        local_nome="Complexo Poço Azul",
+        regiao_administrativa="Brazlândia",
+        categoria="Ecoturismo & Cachoeiras",
+    )
+    tour_poco = rec_poco.as_tour()
+    assert tour_poco.ambiente == "ao_ar_livre"
+
+    rec_zoo = EventRecord(
+        id_evento="teste_zoo",
+        nome_evento="Circuito Educativo da Fauna no Zoológico de Brasília",
+        local_nome="Fundação Jardim Zoológico de Brasília",
+        regiao_administrativa="Plano Piloto",
+        categoria="Infantil, Família & Natureza",
+    )
+    tour_zoo = rec_zoo.as_tour()
+    assert tour_zoo.ambiente == "ao_ar_livre"
+    assert tour_zoo.adequado_criancas is True
+
+    rec_planetario = EventRecord(
+        id_evento="teste_planetario",
+        nome_evento="Sessão Astronômica Infantil na Cúpula",
+        local_nome="Planetário de Brasília Luiz Cruls",
+        regiao_administrativa="Plano Piloto",
+        categoria="Infantil, Família & Ciência",
+    )
+    tour_planetario = rec_planetario.as_tour()
+    assert tour_planetario.ambiente == "coberto"
+    assert tour_planetario.adequado_criancas is True
+
 
 @pytest.mark.anyio
 async def test_events_agent_integra_eventos_sympla_e_brasilia():

@@ -1,7 +1,7 @@
 {
-  "executado_em": "2026-11-24T09:23:03-03:00",
-  "duracao_total_segundos": 13.169,
-  "total_eventos_consolidados": 225,
+  "executado_em": "2026-11-24T09:39:49-03:00",
+  "duracao_total_segundos": 11.965,
+  "total_eventos_consolidados": 241,
   "total_duplicatas_removidas": 0,
   "fontes_executadas": [
     "sympla",
@@ -12,11 +12,13 @@
     "esportes_corridas",
     "gastronomia_feiras",
     "bilheteria_digital",
-    "turismo_civico"
+    "turismo_civico",
+    "infantil_familia",
+    "ecoturismo_natureza"
   ],
   "detalhes_por_fonte": {
     "sympla": {
-      "executado_em": "2026-11-24T09:23:03-03:00",
+      "executado_em": "2026-11-24T09:39:49-03:00",
       "paginas_solicitadas": 2,
       "paginas_sucesso": 2,
       "paginas_falha": 0,
@@ -28,7 +30,7 @@
       "eventos_descartados": 0,
       "duplicatas_removidas": 10,
       "usou_fallback": false,
-      "duracao_segundos": 1.412,
+      "duracao_segundos": 1.613,
       "distribuicao_ra": {
         "Plano Piloto": 54,
         "Taguatinga": 6,
@@ -58,7 +60,7 @@
       "erros": []
     },
     "geek_torneios": {
-      "executado_em": "2026-11-24T09:23:04-03:00",
+      "executado_em": "2026-11-24T09:39:51-03:00",
       "fontes_consultadas": [
         "fallback_oficial_brasilia"
       ],
@@ -67,7 +69,7 @@
       "eventos_descartados": 0,
       "duplicatas_removidas": 0,
       "usou_fallback": true,
-      "duracao_segundos": 0.668,
+      "duracao_segundos": 0.518,
       "distribuicao_ra": {
         "Plano Piloto": 4,
         "Águas Claras": 1
@@ -81,12 +83,12 @@
       "erros": []
     },
     "ccbb_brasilia": {
-      "executado_em": "2026-11-24T09:23:05-03:00",
+      "executado_em": "2026-11-24T09:39:51-03:00",
       "eventos_brutos": 6,
       "eventos_validos": 6,
       "eventos_descartados": 0,
       "usou_fallback": true,
-      "duracao_segundos": 5.561,
+      "duracao_segundos": 4.46,
       "distribuicao_categoria": {
         "Exposições e Artes Visuais": 2,
         "Infantil e Oficinas": 1,
@@ -97,7 +99,7 @@
       "erros": []
     },
     "espacos_culturais": {
-      "executado_em": "2026-11-24T09:23:11-03:00",
+      "executado_em": "2026-11-24T09:39:56-03:00",
       "duracao_segundos": 0.002,
       "total_coletados": 9,
       "total_validos": 9,
@@ -127,8 +129,8 @@
       }
     },
     "tech_rpg_comunidades": {
-      "executado_em": "2026-11-24T09:23:11-03:00",
-      "duracao_segundos": 4.876,
+      "executado_em": "2026-11-24T09:39:56-03:00",
+      "duracao_segundos": 4.928,
       "total_coletados": 11,
       "total_validos": 11,
       "eventos_validos": 11,
@@ -148,7 +150,7 @@
       }
     },
     "esportes_corridas": {
-      "executado_em": "2026-11-24T09:23:16-03:00",
+      "executado_em": "2026-11-24T09:40:00-03:00",
       "eventos_validos": 12,
       "total_coletados": 12,
       "total_duplicatas": 0,
@@ -168,7 +170,7 @@
       }
     },
     "gastronomia_feiras": {
-      "executado_em": "2026-11-24T09:23:16-03:00",
+      "executado_em": "2026-11-24T09:40:00-03:00",
       "eventos_validos": 9,
       "total_coletados": 9,
       "total_duplicatas": 0,
@@ -189,7 +191,7 @@
       }
     },
     "bilheteria_digital": {
-      "executado_em": "2026-11-24T09:23:16",
+      "executado_em": "2026-11-24T09:40:00",
       "eventos_validos": 63,
       "total_coletados": 63,
       "total_duplicatas": 0,
@@ -197,7 +199,7 @@
       "total_shows_musica": 60,
       "total_teatros_comedia": 3,
       "usou_fallback": false,
-      "duracao_segundos": 0.647,
+      "duracao_segundos": 0.442,
       "distribuicao_ra": {
         "Plano Piloto": 39,
         "Águas Claras": 21,
@@ -212,7 +214,7 @@
       }
     },
     "turismo_civico": {
-      "executado_em": "2026-11-24T09:23:16",
+      "executado_em": "2026-11-24T09:40:01",
       "eventos_validos": 9,
       "total_coletados": 9,
       "total_duplicatas": 0,
@@ -230,26 +232,76 @@
         "Turismo Cívico & Solenidades": 6,
         "História & Patrimônio Candango": 3
       }
+    },
+    "infantil_familia": {
+      "executado_em": "2026-11-24T09:40:01",
+      "eventos_validos": 8,
+      "total_coletados": 8,
+      "total_duplicatas": 0,
+      "total_gratuitos": 3,
+      "total_atividades_ciencias": 3,
+      "total_natureza_parques": 5,
+      "usou_fallback": false,
+      "duracao_segundos": 0.0,
+      "distribuicao_ra": {
+        "Plano Piloto": 6,
+        "Park Way": 1,
+        "Jardim Botânico": 1
+      },
+      "distribuicao_categoria": {
+        "Infantil, Família & Ciência": 2,
+        "Infantil, Família & Natureza": 2,
+        "Infantil, Família & Parques": 1,
+        "Infantil, Família & Vivência Rural": 1,
+        "Infantil, Família & Teatro": 1,
+        "Infantil, Família & Educação": 1
+      }
+    },
+    "ecoturismo_natureza": {
+      "executado_em": "2026-11-24T09:40:01",
+      "eventos_validos": 8,
+      "total_coletados": 8,
+      "total_duplicatas": 0,
+      "total_gratuitos": 6,
+      "total_cachoeiras_aventura": 3,
+      "total_parques_trilhas": 5,
+      "usou_fallback": false,
+      "duracao_segundos": 0.0,
+      "distribuicao_ra": {
+        "Brazlândia": 2,
+        "Santa Maria": 1,
+        "Taguatinga": 1,
+        "Plano Piloto": 1,
+        "Lago Sul": 1,
+        "Lago Norte": 2
+      },
+      "distribuicao_categoria": {
+        "Ecoturismo & Cachoeiras": 1,
+        "Ecoturismo & Aventura": 2,
+        "Ecoturismo & Natureza Ativa": 5
+      }
     }
   },
   "distribuicao_ra": {
-    "Plano Piloto": 141,
+    "Plano Piloto": 148,
     "Águas Claras": 24,
-    "Taguatinga": 9,
+    "Taguatinga": 10,
+    "Lago Sul": 7,
     "Núcleo Bandeirante": 7,
     "Ceilândia": 6,
     "Sudoeste/Octogonal": 6,
-    "Lago Sul": 6,
     "SIA": 5,
     "Guará": 4,
     "Samambaia": 3,
+    "Lago Norte": 3,
+    "Park Way": 3,
     "Candangolândia": 2,
     "Cruzeiro": 2,
+    "Brazlândia": 2,
+    "Jardim Botânico": 2,
     "São Sebastião": 2,
-    "Park Way": 2,
     "Sol Nascente/Pôr do Sol": 1,
-    "Lago Norte": 1,
-    "Jardim Botânico": 1,
+    "Santa Maria": 1,
     "SCIA/Estrutural": 1,
     "Itapoã": 1,
     "Planaltina": 1
@@ -263,6 +315,7 @@
     "Gastronomia, Lazer e Feiras": 10,
     "Tecnologia e Inovação": 8,
     "Turismo Cívico & Solenidades": 6,
+    "Ecoturismo & Natureza Ativa": 5,
     "Teatro e Comédia": 4,
     "Exposições e Artes Visuais": 3,
     "Cinema e Audiovisual": 3,
@@ -273,11 +326,19 @@
     "Infantil e Oficinas": 2,
     "Teatro e Artes Cênicas": 2,
     "Card Games (TCG)": 2,
+    "Ecoturismo & Aventura": 2,
+    "Infantil, Família & Natureza": 2,
+    "Infantil, Família & Ciência": 2,
     "Jogos de Tabuleiro e RPG": 1,
     "Geek, Quadrinhos e Feiras": 1,
     "Shows e Vida Noturna": 1,
     "Música e Shows": 1,
+    "Ecoturismo & Cachoeiras": 1,
+    "Infantil, Família & Vivência Rural": 1,
     "Torneios e eSports": 1,
+    "Infantil, Família & Educação": 1,
+    "Infantil, Família & Parques": 1,
+    "Infantil, Família & Teatro": 1,
     "Gastronomia": 1,
     "Cultura Pop e Anime": 1
   },

@@ -1,0 +1,456 @@
+"""Coletor e gerador de eventos e atrativos de Ecoturismo, Cachoeiras e Natureza Ativa no DF.
+
+Este módulo cataloga e projeta expedições de ecoturismo, circuitos de cachoeiras,
+trilhas na mata, unidades de conservação e parques ecológicos do Distrito Federal
+(Poço Azul, Chapada Imperial, Salto do Tororó, FLONA, Olhos D'Água, Ermida e Parque das Garças).
+
+Compatível com o contrato unificado de 23 colunas (COLUNAS_EVENTOS) e RNF05.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import logging
+import os
+import sys
+import time
+from collections import Counter
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+logger = logging.getLogger(__name__)
+
+ROOT = Path(__file__).resolve().parents[2]
+
+COLUNAS_EVENTOS: list[str] = [
+    "id_evento",
+    "fonte",
+    "nome_evento",
+    "categoria",
+    "data_inicio",
+    "hora_inicio",
+    "data_fim",
+    "hora_fim",
+    "dia_semana",
+    "local_nome",
+    "endereco",
+    "bairro",
+    "regiao_administrativa",
+    "latitude",
+    "longitude",
+    "organizador",
+    "gratuito",
+    "preco_minimo",
+    "imagem_url",
+    "url_evento",
+    "publicado",
+    "hash_conteudo",
+    "coletado_em",
+]
+
+DIAS_SEMANA_PT: list[str] = [
+    "segunda-feira",
+    "terça-feira",
+    "quarta-feira",
+    "quinta-feira",
+    "sexta-feira",
+    "sábado",
+    "domingo",
+]
+
+ATRATIVOS_ECOTURISMO: list[dict[str, Any]] = [
+    {
+        "slug": "poco-azul-circuito-cachoeiras",
+        "nome_evento": "Expedição Ecológica às Cachoeiras do Poço Azul e Cascata da Gruta",
+        "categoria": "Ecoturismo & Cachoeiras",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "08:30",
+        "hora_fim": "16:30",
+        "local_nome": "Complexo Turístico Poço Azul",
+        "endereco": "DF-540 / Chapada da Vendinha, Brazlândia",
+        "bairro": "Área Rural de Brazlândia",
+        "regiao_administrativa": "Brazlândia",
+        "latitude": -15.5450,
+        "longitude": -48.2480,
+        "organizador": "Ecoturismo Poço Azul DF",
+        "gratuito": False,
+        "preco_minimo": 25.0,
+        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Poco_Azul_Brasilia.jpg/800px-Poco_Azul_Brasilia.jpg",
+        "url_evento": "https://turismo.df.gov.br/poco-azul/",
+        "descricao": (
+            "Trilha ecológica pelo cânion de rochas calcárias esculpidas pelas águas cristalinas do Rio Maranhão. "
+            "Banho nas piscinas naturais do Poço Azul, Cascata da Gruta e Poço da Lapa, "
+            "com vegetação densa de mata de galeria e rica fauna do Cerrado."
+        ),
+    },
+    {
+        "slug": "chapada-imperial-circuito-trilhas",
+        "nome_evento": "Circuito de Trilhas Ecológicas e Cachoeiras na Chapada Imperial",
+        "categoria": "Ecoturismo & Aventura",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "09:00",
+        "hora_fim": "17:30",
+        "local_nome": "Santuário Ecológico Chapada Imperial",
+        "endereco": "Rodovia DF-001 / DF-220, Brazlândia",
+        "bairro": "Setor Habitacional Chapada Imperial",
+        "regiao_administrativa": "Brazlândia",
+        "latitude": -15.6020,
+        "longitude": -48.2150,
+        "organizador": "Reserva Chapada Imperial",
+        "gratuito": False,
+        "preco_minimo": 120.0,
+        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Chapada_Imperial_DF.jpg/800px-Chapada_Imperial_DF.jpg",
+        "url_evento": "https://chapadaimperial.com.br",
+        "descricao": (
+            "Maior reserva particular do Distrito Federal com mais de 30 cachoeiras naturais preservadas. "
+            "Trekking ecológico guiado de 3km a 4km, banho de cachoeira em poços límpidos, arvorismo, tirolesa "
+            "e almoço típico no fogão a lenha incluso no day use."
+        ),
+    },
+    {
+        "slug": "salto-do-tororo-trekking-rapel",
+        "nome_evento": "Trekking Ecológico e Rapel no Salto do Tororó",
+        "categoria": "Ecoturismo & Aventura",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "08:30",
+        "hora_fim": "15:00",
+        "local_nome": "Cachoeira Salto do Tororó",
+        "endereco": "DF-140 km 6, Setor Habitacional Tororó",
+        "bairro": "Tororó",
+        "regiao_administrativa": "Santa Maria",
+        "latitude": -15.9810,
+        "longitude": -47.8860,
+        "organizador": "Coletivo de Ecoturismo Candango",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Salto_do_Tororo_DF.jpg/800px-Salto_do_Tororo_DF.jpg",
+        "url_evento": "https://turismo.df.gov.br/salto-do-tororo/",
+        "descricao": (
+            "Trilha rústica de nível moderado por mata nativa até a imponente queda d'água de 18 metros do Salto do Tororó. "
+            "Ponto de encontro tradicional de amantes de trekking, banho refrescante de cachoeira e prática esportiva de rapel aquático."
+        ),
+    },
+    {
+        "slug": "flona-trilhas-mata-mountain-bike",
+        "nome_evento": "Circuito de Trilhas na Mata e Mountain Bike na FLONA Brasília",
+        "categoria": "Ecoturismo & Natureza Ativa",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "07:30",
+        "hora_fim": "16:00",
+        "local_nome": "Floresta Nacional de Brasília (FLONA)",
+        "endereco": "BR-070 km 01, Setor Habitacional Primavera",
+        "bairro": "Floresta Nacional",
+        "regiao_administrativa": "Taguatinga",
+        "latitude": -15.7550,
+        "longitude": -48.0750,
+        "organizador": "Instituto Chico Mendes de Conservação da Biodiversidade (ICMBio)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/FLONA_Brasilia.jpg/800px-FLONA_Brasilia.jpg",
+        "url_evento": "https://www.icmbio.gov.br/flonabrasilia/",
+        "descricao": (
+            "Unidade de conservação federal com 9.000 hectares de Cerrado nativo. "
+            "Oferece 4 circuitos demarcados de trilhas de caminhada e mountain bike (MTB) de 5km a 44km, "
+            "nascentes preservadas, observação de aves e áreas de descanso arborizadas."
+        ),
+    },
+    {
+        "slug": "parque-olhos-dagua-trilha-nascentes",
+        "nome_evento": "Trilha das Nascentes e Banho de Floresta no Parque Olhos D'Água",
+        "categoria": "Ecoturismo & Natureza Ativa",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "07:00",
+        "hora_fim": "18:00",
+        "local_nome": "Parque Ecológico Olhos D'Água",
+        "endereco": "SQN 413 / 414, Asa Norte",
+        "bairro": "Asa Norte",
+        "regiao_administrativa": "Plano Piloto",
+        "latitude": -15.7485,
+        "longitude": -47.8835,
+        "organizador": "Instituto Brasília Ambiental (IBRAM)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Parque_Olhos_d_Agua_Brasilia.jpg/800px-Parque_Olhos_d_Agua_Brasilia.jpg",
+        "url_evento": "https://www.ibram.df.gov.br/parque-ecologico-olhos-dagua/",
+        "descricao": (
+            "Oásis verde no coração da Asa Norte com a famosa Trilha do Bosque de 2 km, "
+            "Lagoa do Sapo alimentada por nascentes cristalinas, mirante de pássaros, "
+            "micos-estrela em habitat livre e gramados para yoga e piquenique ecológico."
+        ),
+    },
+    {
+        "slug": "ermida-dom-bosco-trilha-orla",
+        "nome_evento": "Trilha Ecológica do Mirante e Pôr do Sol na Ermida Dom Bosco",
+        "categoria": "Ecoturismo & Natureza Ativa",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "08:00",
+        "hora_fim": "19:00",
+        "local_nome": "Parque Ecológico Dom Bosco (Ermida)",
+        "endereco": "Estrada Parque Dom Bosco, QL 30 / 32, Lago Sul",
+        "bairro": "Setor de Habitações Individuais Sul",
+        "regiao_administrativa": "Lago Sul",
+        "latitude": -15.8270,
+        "longitude": -47.7980,
+        "organizador": "Instituto Brasília Ambiental (IBRAM)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Ermida_Dom_Bosco_DF.jpg/800px-Ermida_Dom_Bosco_DF.jpg",
+        "url_evento": "https://www.ibram.df.gov.br/parque-ecologico-dom-bosco/",
+        "descricao": (
+            "Caminhada pela orla rústica do Lago Paranoá, trilhas em declive por vegetação de Cerrado rupestre, "
+            "deck de madeira para contemplação e o pôr do sol mais icônico de Brasília ao lado da histórica capela de Oscar Niemeyer."
+        ),
+    },
+    {
+        "slug": "parque-das-garcas-observacao-aves",
+        "nome_evento": "Passeio Ecológico na Ponta do Lago e Observação de Aves Silvestres",
+        "categoria": "Ecoturismo & Natureza Ativa",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "08:00",
+        "hora_fim": "18:00",
+        "local_nome": "Parque Ecológico das Garças",
+        "endereco": "SHIN QL 15, Ponta da Península do Lago Norte",
+        "bairro": "Setor de Habitações Individuais Norte",
+        "regiao_administrativa": "Lago Norte",
+        "latitude": -15.7220,
+        "longitude": -47.8450,
+        "organizador": "Instituto Brasília Ambiental (IBRAM)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Parque_das_Garcas_Lago_Norte.jpg/800px-Parque_das_Garcas_Lago_Norte.jpg",
+        "url_evento": "https://www.ibram.df.gov.br/parque-ecologico-das-garcas/",
+        "descricao": (
+            "Refúgio ecológico tranquilo na ponta norte da orla do Lago Paranoá. "
+            "Extenso bosque com trilhas na grama, ponto de observação de garças brancas, martins-pescadores e tucanos, "
+            "com acesso suave à água límpida para prática de caiaque e contemplação."
+        ),
+    },
+    {
+        "slug": "prainha-lago-norte-trilha-sensorial",
+        "nome_evento": "Trilha Sensorial Ribeirinha e Piquenique Ecológico na Prainha",
+        "categoria": "Ecoturismo & Natureza Ativa",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "08:30",
+        "hora_fim": "17:30",
+        "local_nome": "Monumento Natural Prainha do Lago Norte",
+        "endereco": "SHIN QL 16 / Trecho ML 7, Lago Norte",
+        "bairro": "Setor de Habitações Individuais Norte",
+        "regiao_administrativa": "Lago Norte",
+        "latitude": -15.7280,
+        "longitude": -47.8380,
+        "organizador": "Instituto Brasília Ambiental (IBRAM)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Prainha_Lago_Norte_Brasilia.jpg/800px-Prainha_Lago_Norte_Brasilia.jpg",
+        "url_evento": "https://www.ibram.df.gov.br",
+        "descricao": (
+            "Ponto de encontro ecológico com praia natural de areia doce e águas calmas no Lago Norte. "
+            "Bosque de árvores nativas com sombra densa, trilha de caminhada plana às margens do lago "
+            "e estrutura perfeita para passar o dia em contato direto com a natureza."
+        ),
+    },
+]
+
+
+@dataclass
+class MetricasEcoturismo:
+    """Métricas de observabilidade para a malha de ecoturismo e natureza do DF."""
+
+    executado_em: str = ""
+    eventos_validos: int = 0
+    total_coletados: int = 0
+    total_duplicatas: int = 0
+    total_gratuitos: int = 0
+    total_cachoeiras_aventura: int = 0
+    total_parques_trilhas: int = 0
+    usou_fallback: bool = False
+    duracao_segundos: float = 0.0
+    distribuicao_ra: dict[str, int] = field(default_factory=dict)
+    distribuicao_categoria: dict[str, int] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def _gerar_hash_conteudo(evento: dict[str, Any]) -> str:
+    campos = [
+        str(evento.get("nome_evento", "")),
+        str(evento.get("data_inicio", "")),
+        str(evento.get("hora_inicio", "")),
+        str(evento.get("local_nome", "")),
+        str(evento.get("url_evento", "")),
+    ]
+    payload = "|".join(campos).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _calcular_proximo_dia_semana(ref_date: datetime, dia_semana_alvo: int) -> datetime:
+    dias_a_frente = (dia_semana_alvo - ref_date.weekday()) % 7
+    if dias_a_frente == 0 and ref_date.hour >= 20:
+        dias_a_frente = 7
+    return ref_date + timedelta(days=dias_a_frente)
+
+
+def coletar_eventos_ecoturismo_natureza(
+    ref_date: datetime | None = None,
+    limite: int | None = None,
+) -> list[dict[str, Any]]:
+    """Gera eventos de ecoturismo e natureza ativa no DF com datas dinâmicas."""
+    agora = ref_date or datetime.now()
+    coletado_em = agora.isoformat()
+
+    eventos: list[dict[str, Any]] = []
+
+    for item in ATRATIVOS_ECOTURISMO:
+        dia_alvo = item.get("dia_semana_alvo", 5)
+        dt_alvo = _calcular_proximo_dia_semana(agora, dia_alvo)
+
+        data_iso = dt_alvo.strftime("%Y-%m-%d")
+        dia_semana = DIAS_SEMANA_PT[dt_alvo.weekday()]
+
+        slug = item["slug"]
+        id_evento = f"eco-{slug}-{data_iso}"
+
+        registro: dict[str, Any] = {
+            "id_evento": id_evento,
+            "fonte": "ecoturismo_natureza",
+            "nome_evento": item["nome_evento"],
+            "categoria": item["categoria"],
+            "data_inicio": data_iso,
+            "hora_inicio": item["hora_inicio"],
+            "data_fim": data_iso,
+            "hora_fim": item["hora_fim"],
+            "dia_semana": dia_semana,
+            "local_nome": item["local_nome"],
+            "endereco": item["endereco"],
+            "bairro": item["bairro"],
+            "regiao_administrativa": item["regiao_administrativa"],
+            "latitude": item["latitude"],
+            "longitude": item["longitude"],
+            "organizador": item["organizador"],
+            "gratuito": item["gratuito"],
+            "preco_minimo": item["preco_minimo"],
+            "imagem_url": item["imagem_url"],
+            "url_evento": item["url_evento"],
+            "publicado": True,
+            "hash_conteudo": "",
+            "coletado_em": coletado_em,
+        }
+        registro["hash_conteudo"] = _gerar_hash_conteudo(registro)
+        eventos.append(registro)
+
+    if limite and limite > 0:
+        eventos = eventos[:limite]
+
+    logger.info("Ecoturismo gerou %d eventos ecológicos no DF", len(eventos))
+    return eventos
+
+
+def coletar_eventos_ecoturismo_com_metricas(
+    permitir_fallback: bool = True,
+    limite: int | None = None,
+) -> tuple[list[dict[str, Any]], MetricasEcoturismo]:
+    """Coleta eventos de ecoturismo com rastreamento de métricas e telemetria."""
+    inicio_perf = time.perf_counter()
+    agora_iso = datetime.now().isoformat(timespec="seconds")
+    metricas = MetricasEcoturismo(executado_em=agora_iso)
+
+    eventos = coletar_eventos_ecoturismo_natureza(limite=limite)
+    metricas.total_coletados = len(eventos)
+
+    itens_validos: list[dict[str, Any]] = []
+    vistos: set[str] = set()
+
+    for ev in eventos:
+        id_ev = ev["id_evento"]
+        if id_ev in vistos:
+            metricas.total_duplicatas += 1
+            continue
+        vistos.add(id_ev)
+
+        if ev.get("gratuito"):
+            metricas.total_gratuitos += 1
+        cat = ev.get("categoria", "")
+        if "Cachoeiras" in cat or "Aventura" in cat:
+            metricas.total_cachoeiras_aventura += 1
+        else:
+            metricas.total_parques_trilhas += 1
+
+        itens_validos.append(ev)
+
+    metricas.eventos_validos = len(itens_validos)
+    metricas.duracao_segundos = round(time.perf_counter() - inicio_perf, 3)
+    metricas.distribuicao_ra = dict(Counter(it.get("regiao_administrativa", "Plano Piloto") for it in itens_validos))
+    metricas.distribuicao_categoria = dict(Counter(it.get("categoria", "Ecoturismo & Natureza Ativa") for it in itens_validos))
+
+    return itens_validos, metricas
+
+
+def _escrever_atomico(caminho: Path, conteudo: str) -> None:
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    temp = caminho.with_suffix(f"{caminho.suffix}.tmp.{os.getpid()}")
+    try:
+        temp.write_text(conteudo, encoding="utf-8-sig" if caminho.suffix == ".csv" else "utf-8")
+        temp.replace(caminho)
+    except Exception:
+        if temp.exists():
+            temp.unlink(missing_ok=True)
+        raise
+
+
+def salvar_csv_ecoturismo(eventos: list[dict[str, Any]], caminho: Path | None = None) -> Path:
+    if caminho is None:
+        caminho = ROOT / "dados" / "scraper" / "eventos_ecoturismo_brasilia.csv"
+    import io
+
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=COLUNAS_EVENTOS, extrasaction="ignore")
+    writer.writeheader()
+    for ev in eventos:
+        writer.writerow(ev)
+    _escrever_atomico(caminho, output.getvalue())
+    return caminho
+
+
+def salvar_json_ecoturismo(eventos: list[dict[str, Any]], caminho: Path | None = None) -> Path:
+    if caminho is None:
+        caminho = ROOT / "dados" / "scraper" / "eventos_ecoturismo_brasilia.json"
+    conteudo = json.dumps(eventos, ensure_ascii=False, indent=2)
+    _escrever_atomico(caminho, conteudo)
+    return caminho
+
+
+def salvar_metricas_ecoturismo(metricas: MetricasEcoturismo, caminho: Path | None = None) -> Path:
+    if caminho is None:
+        caminho = ROOT / "dados" / "scraper" / "eventos_ecoturismo_brasilia_metricas.json"
+    conteudo = json.dumps(metricas.to_dict(), ensure_ascii=False, indent=2)
+    _escrever_atomico(caminho, conteudo)
+    return caminho
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Coletor Ecoturismo, Cachoeiras e Natureza Ativa DF")
+    parser.add_argument("--csv", default="dados/scraper/eventos_ecoturismo_brasilia.csv", help="Caminho do CSV de saída")
+    parser.add_argument("--json", default="dados/scraper/eventos_ecoturismo_brasilia.json", help="Caminho do JSON de saída")
+    parser.add_argument("--limite", type=int, default=None, help="Limite de eventos a gerar")
+    args = parser.parse_args()
+
+    eventos = coletar_eventos_ecoturismo_natureza(limite=args.limite)
+    if not eventos:
+        logger.warning("Nenhum evento de ecoturismo gerado.")
+        return 1
+
+    salvar_csv_ecoturismo(eventos, Path(args.csv))
+    salvar_json_ecoturismo(eventos, Path(args.json))
+    print(f"Sucesso: {len(eventos)} eventos de Ecoturismo e Natureza gerados no DF.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

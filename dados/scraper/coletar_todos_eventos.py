@@ -85,6 +85,18 @@ from dados.scraper.turismo_civico_eventos import (
     salvar_json_turismo_civico,
     salvar_metricas_turismo_civico,
 )
+from dados.scraper.infantil_familia_eventos import (
+    coletar_eventos_infantil_com_metricas,
+    salvar_csv_infantil,
+    salvar_json_infantil,
+    salvar_metricas_infantil,
+)
+from dados.scraper.ecoturismo_natureza_eventos import (
+    coletar_eventos_ecoturismo_com_metricas,
+    salvar_csv_ecoturismo,
+    salvar_json_ecoturismo,
+    salvar_metricas_ecoturismo,
+)
 from dados.scraper.geek_eventos import (
     coletar_eventos_geek_com_metricas,
     salvar_csv_geek,
@@ -135,6 +147,8 @@ def consolidar_eventos(
     incluir_gastronomia: bool = True,
     incluir_bilheteria_digital: bool = True,
     incluir_turismo_civico: bool = True,
+    incluir_infantil_familia: bool = True,
+    incluir_ecoturismo: bool = True,
     permitir_fallback: bool = True,
 ) -> tuple[list[dict[str, Any]], MetricasConsolidadas]:
     """Executa a coleta de todas as fontes habilitadas e gera dataset consolidado."""
@@ -318,6 +332,42 @@ def consolidar_eventos(
             logger.error("Falha ao coletar Turismo Cívico: %s", exc)
             metricas.detalhes_por_fonte["turismo_civico"] = {"erro": str(exc)}
 
+    # 10. Coletor Família, Infantil e Atividades Educativas (Planetário, Zoológico, SESI Lab, Nicolândia, Fazendinhas)
+    if incluir_infantil_familia:
+        try:
+            evs_inf, met_inf = coletar_eventos_infantil_com_metricas(
+                permitir_fallback=permitir_fallback,
+            )
+            metricas.fontes_executadas.append("infantil_familia")
+            metricas.detalhes_por_fonte["infantil_familia"] = met_inf.to_dict()
+            for ev in evs_inf:
+                if ev["id_evento"] not in ids_vistos:
+                    ids_vistos.add(ev["id_evento"])
+                    todos_eventos.append(ev)
+                else:
+                    metricas.total_duplicatas_removidas += 1
+        except Exception as exc:
+            logger.error("Falha ao coletar Infantil/Família: %s", exc)
+            metricas.detalhes_por_fonte["infantil_familia"] = {"erro": str(exc)}
+
+    # 11. Coletor Ecoturismo, Cachoeiras e Natureza Ativa (Poço Azul, Chapada Imperial, Tororó, FLONA, Olhos D'Água)
+    if incluir_ecoturismo:
+        try:
+            evs_eco, met_eco = coletar_eventos_ecoturismo_com_metricas(
+                permitir_fallback=permitir_fallback,
+            )
+            metricas.fontes_executadas.append("ecoturismo_natureza")
+            metricas.detalhes_por_fonte["ecoturismo_natureza"] = met_eco.to_dict()
+            for ev in evs_eco:
+                if ev["id_evento"] not in ids_vistos:
+                    ids_vistos.add(ev["id_evento"])
+                    todos_eventos.append(ev)
+                else:
+                    metricas.total_duplicatas_removidas += 1
+        except Exception as exc:
+            logger.error("Falha ao coletar Ecoturismo/Natureza: %s", exc)
+            metricas.detalhes_por_fonte["ecoturismo_natureza"] = {"erro": str(exc)}
+
     # Ordenação canônica por data, horário e título
     todos_eventos.sort(
         key=lambda r: (
@@ -389,6 +439,8 @@ def main() -> None:
     parser.add_argument("--somente-gastronomia", action="store_true", help="Executa apenas Gastronomia Tradicional e Feiras de Rua")
     parser.add_argument("--somente-bilheteria", action="store_true", help="Executa apenas o coletor da Bilheteria Digital")
     parser.add_argument("--somente-turismo-civico", action="store_true", help="Executa apenas Turismo Cívico e Solenidades")
+    parser.add_argument("--somente-infantil", action="store_true", help="Executa apenas Família, Infantil e Atividades Educativas")
+    parser.add_argument("--somente-ecoturismo", action="store_true", help="Executa apenas Ecoturismo, Cachoeiras e Natureza Ativa")
     parser.add_argument("--sem-supabase", action="store_true", help="Desabilita sincronização com Supabase")
     parser.add_argument("--salvar-metricas", action="store_true", help="Salva relatório JSON consolidado")
     parser.add_argument("--saida-dir", type=Path, default=None, help="Diretório de destino para arquivos")
@@ -413,6 +465,8 @@ def main() -> None:
         or args.somente_gastronomia
         or args.somente_bilheteria
         or args.somente_turismo_civico
+        or args.somente_infantil
+        or args.somente_ecoturismo
     )
     inc_sympla = args.somente_sympla if tem_filtro else True
     inc_geek = args.somente_geek if tem_filtro else True
@@ -423,6 +477,8 @@ def main() -> None:
     inc_gastronomia = args.somente_gastronomia if tem_filtro else True
     inc_bilheteria_digital = args.somente_bilheteria if tem_filtro else True
     inc_turismo_civico = args.somente_turismo_civico if tem_filtro else True
+    inc_infantil_familia = args.somente_infantil if tem_filtro else True
+    inc_ecoturismo = args.somente_ecoturismo if tem_filtro else True
 
     print("═══════════════════════════════════════════════════════════════════")
     print(" 🌟 BSBora — Orquestrador Unificado de Coleta Cultural e Lazer")
@@ -436,7 +492,9 @@ def main() -> None:
           f"{'Esportes/Corridas ' if inc_esportes else ''}"
           f"{'Gastronomia/Feiras ' if inc_gastronomia else ''}"
           f"{'Bilheteria Digital ' if inc_bilheteria_digital else ''}"
-          f"{'Turismo Cívico ' if inc_turismo_civico else ''}")
+          f"{'Turismo Cívico ' if inc_turismo_civico else ''}"
+          f"{'Infantil/Família ' if inc_infantil_familia else ''}"
+          f"{'Ecoturismo/Natureza ' if inc_ecoturismo else ''}")
 
     eventos, metricas = consolidar_eventos(
         paginas_sympla=args.paginas_sympla,
@@ -449,6 +507,8 @@ def main() -> None:
         incluir_gastronomia=inc_gastronomia,
         incluir_bilheteria_digital=inc_bilheteria_digital,
         incluir_turismo_civico=inc_turismo_civico,
+        incluir_infantil_familia=inc_infantil_familia,
+        incluir_ecoturismo=inc_ecoturismo,
     )
 
     print(f" • Total de eventos consolidados: {metricas.total_eventos_consolidados}")
@@ -523,6 +583,18 @@ def main() -> None:
         if evs_civ:
             salvar_csv_turismo_civico(evs_civ, caminho=saida_dir / "eventos_turismo_civico.csv")
             salvar_json_turismo_civico(evs_civ, caminho=saida_dir / "eventos_turismo_civico.json")
+
+    if inc_infantil_familia and "infantil_familia" in metricas.detalhes_por_fonte:
+        evs_inf = [e for e in eventos if e.get("fonte") == "infantil_familia"]
+        if evs_inf:
+            salvar_csv_infantil(evs_inf, caminho=saida_dir / "eventos_infantil_brasilia.csv")
+            salvar_json_infantil(evs_inf, caminho=saida_dir / "eventos_infantil_brasilia.json")
+
+    if inc_ecoturismo and "ecoturismo_natureza" in metricas.detalhes_por_fonte:
+        evs_eco = [e for e in eventos if e.get("fonte") == "ecoturismo_natureza"]
+        if evs_eco:
+            salvar_csv_ecoturismo(evs_eco, caminho=saida_dir / "eventos_ecoturismo_brasilia.csv")
+            salvar_json_ecoturismo(evs_eco, caminho=saida_dir / "eventos_ecoturismo_brasilia.json")
 
     # Salva arquivos consolidados
     csv_p = salvar_csv_consolidado(eventos, destino=saida_dir / "eventos_consolidados_brasilia.csv")
