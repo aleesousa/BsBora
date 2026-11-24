@@ -9,6 +9,8 @@ import { buildChatRequest, requestAssistant, formatAssistantResponse } from './a
 import { stageAssistantPlan } from './chat-planning.mjs';
 import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261120-chat-agents';
 import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261120-planner-catalog';
+// NOVO IMPORT ADICIONADO AQUI:
+import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
 
 const ICONS = {
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -389,6 +391,11 @@ function openProfile() {
   form.elements.children.checked = p.children;
   form.querySelectorAll('[name=interests]').forEach(input => { input.checked = p.interests.includes(input.value); });
   $('#profile-error').hidden = true;
+  
+  // NOVO: Limpa a mensagem de status de localização ao abrir o perfil
+  const locationStatus = form.querySelector('[data-location-status]');
+  if (locationStatus) locationStatus.textContent = '';
+
   openDialog('#profile-dialog');
 }
 function saveProfile(event) {
@@ -709,6 +716,29 @@ function bindEvents() {
       else renderCards();
     });
   }
+
+  // NOVO: Lógica do botão de localização no Perfil
+  const profileForm = document.getElementById('profile-form');
+  const locationBtn = profileForm.querySelector('[data-action="use-location"]');
+  const locationStatus = profileForm.querySelector('[data-location-status]');
+
+  if (locationBtn && canUseGeolocation()) {
+    locationBtn.hidden = false;
+    locationBtn.addEventListener('click', async () => {
+      locationBtn.disabled = true;
+      locationStatus.textContent = "Localizando…";
+      try {
+        const region = await requestRegion();
+        profileForm.elements.origin.value = region;
+        locationStatus.textContent = `Localização aproximada: ${region}. Você pode alterar.`;
+      } catch (errorCode) {
+        locationStatus.textContent = geolocationMessage(errorCode);
+      } finally {
+        locationBtn.disabled = false;
+      }
+    });
+  }
+
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('click',event=>{ if(event.target === dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();} }));
   document.addEventListener('click', event => {
     const action = event.target.closest('[data-action]');

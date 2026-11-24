@@ -1,6 +1,8 @@
 import { dateKey, money } from './model.mjs';
 import { centavosFromInput, createPlannerSession, FINANCIAL_STATUS } from './financial-planner.mjs';
 import { renderResponseTimings } from './observability.mjs?v=20261120-agent-timings';
+// NOVO IMPORT ADICIONADO AQUI:
+import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
 
 const VALUE_TYPES = { confirmado: 'Confirmado', estimado: 'Estimativa', limite_conservador: 'Limite conservador' };
 const CATEGORIES = { entradas: 'Entrada', transporte: 'Transporte', alimentacao: 'Alimentação', outros: 'Outros gastos' };
@@ -176,7 +178,35 @@ export function mountFinancialPlanner(root, {
     }
     wasPending = !!state.pending;
   } });
+  
   function invalidate() { session.invalidate(); }
+  
+  // NOVO: Lógica do botão de localização no Planejador
+  const locationBtn = form.querySelector('[data-action="use-location"]');
+  const locationStatus = form.querySelector('[data-location-status]');
+
+  if (locationBtn && canUseGeolocation()) {
+    locationBtn.hidden = false;
+    locationBtn.addEventListener('click', async () => {
+      locationBtn.disabled = true;
+      locationStatus.textContent = "Localizando…";
+      
+      try {
+        const region = await requestRegion();
+        form.elements.origem.value = region;
+        locationStatus.textContent = `Localização aproximada: ${region}. Você pode alterar.`;
+        
+        // Dispara o evento para o planejador recalcular os custos
+        form.elements.origem.dispatchEvent(new Event('input', { bubbles: true }));
+      } catch (errorCode) {
+        locationStatus.textContent = geolocationMessage(errorCode);
+      } finally {
+        locationBtn.disabled = false;
+      }
+    });
+  }
+  // FIM DO NOVO BLOCO
+
   form.addEventListener('input', invalidate);
   form.addEventListener('change', invalidate);
   form.addEventListener('submit', event => {
