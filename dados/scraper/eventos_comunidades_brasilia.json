@@ -21,7 +21,7 @@
     "imagem_url": "https://images.lumacdn.com/uploads/ap/5dbea27c-f395-41f8-9691-02a01335bbb4.png",
     "url_evento": "https://lu.ma/tjtwramu",
     "publicado": true,
-    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "coletado_em": "2026-11-23T19:13:26-03:00",
     "hash_conteudo": "084573d7e87bbe97"
   },
   {
@@ -46,7 +46,7 @@
     "imagem_url": "https://images.lumacdn.com/uploads/6s/947ee373-18c4-4fd4-8759-eed467fb700c.png",
     "url_evento": "https://lu.ma/6fxb86o1",
     "publicado": true,
-    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "coletado_em": "2026-11-23T19:13:26-03:00",
     "hash_conteudo": "135834ebbb6d6403"
   },
   {
@@ -71,7 +71,7 @@
     "imagem_url": "https://images.lumacdn.com/uploads/hx/288051d6-0a48-414f-9acc-4808882ca2d5.jpg",
     "url_evento": "https://lu.ma/ufozsk0x",
     "publicado": true,
-    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "coletado_em": "2026-11-23T19:13:26-03:00",
     "hash_conteudo": "4c3b112910419ae7"
   },
   {
@@ -96,8 +96,33 @@
     "imagem_url": "https://images.lumacdn.com/uploads/hk/8edb2d7f-61ff-4991-bb4b-4f38dba86e19.jpg",
     "url_evento": "https://lu.ma/7qw1cjnb",
     "publicado": true,
-    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "coletado_em": "2026-11-23T19:13:26-03:00",
     "hash_conteudo": "f556826db8b7a0f2"
+  },
+  {
+    "id_evento": "TEC-meetup-19869ab53c",
+    "fonte": "meetup",
+    "nome_evento": "Mundo Lingo Brasília",
+    "categoria": "Geek e Tecnologia",
+    "data_inicio": "2026-11-26",
+    "hora_inicio": "22:00:00",
+    "data_fim": "2026-11-26",
+    "hora_fim": "22:00:00",
+    "dia_semana": "quinta-feira",
+    "local_nome": "Black Sheep",
+    "endereco": "Asa Norte Superquadra Norte 102 CLN 102 Bloco A, Loja 52 - Asa Norte, Brasília - DF, 70722-510, Brasília",
+    "bairro": "Brasília",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7725,
+    "longitude": -47.886,
+    "organizador": "Mundo Lingo Brasilia",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "/images/fallbacks/redesign/group-cover-3-square.webp",
+    "url_evento": "https://www.meetup.com/mundo-lingo-brasilia/events/317507283/",
+    "publicado": true,
+    "coletado_em": "2026-11-23T19:13:26-03:00",
+    "hash_conteudo": "7e4250ff8d37d7a6"
   },
   {
     "id_evento": "TEC-luma-evt-nYDS3eRv8kM6cHQ",
@@ -121,7 +146,7 @@
     "imagem_url": "https://images.lumacdn.com/uploads/j8/b4b40bfc-1845-4f58-9dc1-70c92527b6be.png",
     "url_evento": "https://lu.ma/ktnlexpu",
     "publicado": true,
-    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "coletado_em": "2026-11-23T19:13:26-03:00",
     "hash_conteudo": "b8fa6a02c32c3d03"
   },
   {
@@ -146,7 +171,7 @@
     "imagem_url": "https://images.lumacdn.com/uploads/oe/696d083a-45c8-4f9d-9846-b9246e572af8.png",
     "url_evento": "https://lu.ma/bmuon24c",
     "publicado": true,
-    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "coletado_em": "2026-11-23T19:13:26-03:00",
     "hash_conteudo": "f02f1ef0ca3b39e4"
   },
   {
@@ -171,7 +196,7 @@
     "imagem_url": "/images/fallbacks/redesign/group-cover-4-square.webp",
     "url_evento": "https://www.meetup.com/aws-user-group-brasilia/events/317471698/",
     "publicado": true,
-    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "coletado_em": "2026-11-23T19:13:26-03:00",
     "hash_conteudo": "978ae7f164319201"
   },
   {
@@ -196,7 +221,7 @@
     "imagem_url": "/images/fallbacks/redesign/group-cover-5-square.webp",
     "url_evento": "https://www.meetup.com/clube-poliglitas-brasil-asa-sul/events/317313418/",
     "publicado": true,
-    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "coletado_em": "2026-11-23T19:13:26-03:00",
     "hash_conteudo": "10e4ce451357e7c5"
   },
   {
@@ -221,7 +246,7 @@
     "imagem_url": "https://images.lumacdn.com/uploads/de/e5db3d8d-cc80-4afe-adcf-f11f97a63348.png",
     "url_evento": "https://lu.ma/recip-2026",
     "publicado": true,
-    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "coletado_em": "2026-11-23T19:13:26-03:00",
     "hash_conteudo": "e13db7d09db4c505"
   },
   {
@@ -246,7 +271,7 @@
     "imagem_url": "https://images.lumacdn.com/uploads/b3/22dfdd1a-1d24-4385-a941-ab6073aa8f5f.png",
     "url_evento": "https://lu.ma/jtexcpvu",
     "publicado": true,
-    "coletado_em": "2026-11-20T15:48:13-03:00",
+    "coletado_em": "2026-11-23T19:13:26-03:00",
     "hash_conteudo": "310abae2d42b4b87"
   }
 ]
