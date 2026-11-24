@@ -248,3 +248,27 @@ async def test_reconcile_poster_event_integracao_catalogo_real():
     if resultado.evento_catalogo:
         assert "planetario" in resultado.evento_catalogo.codigo.lower() or "planetário" in resultado.evento_catalogo.nome.lower()
         assert resultado.preco_estimado == Decimal("0.00")
+
+
+def test_api_endpoint_reconcile_events():
+    """Valida o endpoint POST /api/agents/events/reconcile servido pelo FastAPI."""
+    from fastapi.testclient import TestClient
+    from backend.main import create_app
+
+    settings = Settings(catalog_source="demo")
+    app = create_app(settings)
+
+    with TestClient(app) as client:
+        payload = {
+            "nome_evento": "Concerto Fictício no Ulysses",
+            "local": "Centro de Convenções Ulysses",
+            "sessoes": ["16h", "19h"],
+            "preco_ingresso": 30.0,
+        }
+        resp = client.post("/api/agents/events/reconcile", json=payload)
+        assert resp.status_code == 200
+        dados = resp.json()
+        assert "status" in dados
+        assert dados["preco_estimado"] == "30.00" or dados["preco_estimado"] == 30.0 or float(dados["preco_estimado"]) == 30.0
+        assert "19:00:00" in dados["sessoes_disponiveis"] or "19:00" in str(dados["sessoes_disponiveis"])
+
