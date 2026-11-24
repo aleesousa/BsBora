@@ -52,7 +52,7 @@ test('consulta somente publicados com chave pública no cabeçalho e preserva pr
     assert.equal(request.pathname, '/rest/v1/passeios');
     assert.equal(request.searchParams.get('publicado'), 'eq.true');
     assert.equal(request.searchParams.get('order'), 'nome.asc,codigo.asc');
-    assert.equal(request.searchParams.get('limit'), '6');
+    assert.equal(request.searchParams.get('limit'), '10');
     assert.equal(request.searchParams.get('offset'), '0');
     assert.equal(options.headers.Prefer, 'count=exact');
     assert.equal(options.headers.apikey, config.supabasePublishableKey);
@@ -123,7 +123,7 @@ test('permite o catálogo completo com armazenamento separado e recusa outros no
   await assert.rejects(loadCatalog({ ...config, catalogTable: '../outro' }, async () => assert.fail()), /catalogTable/);
 });
 
-test('Todos é a união de até seis por vibe, com páginas só dessa amostra', async () => {
+test('Todos é a união de até dez por vibe, com páginas só dessa amostra', async () => {
   const sizes = { natureza: 14, cultura: 2, gastronomia: 0, esporte: 1, entretenimento: 1105, outros: 8 };
   const data = Object.fromEntries(Object.entries(sizes).map(([categoria, size]) => [categoria,
     Array.from({ length: size }, (_, i) => ({ ...published, categoria, codigo: `${categoria}-${i}` }))]));
@@ -132,14 +132,14 @@ test('Todos é a união de até seis por vibe, com páginas só dessa amostra', 
     const params = new URL(url).searchParams, category = params.get('categoria').slice(3);
     const rows = data[category], offset = Number(params.get('offset')), limit = Number(params.get('limit'));
     if (options.method === 'HEAD') return new Response(null, { headers: { 'Content-Range': `*/${rows.length}` } });
-    assert.ok(limit > 0 && limit <= 6);
-    assert.ok(offset + limit <= 6, 'não consulta além dos seis demonstrativos da vibe');
+    assert.ok(limit > 0 && limit <= 10);
+    assert.ok(offset + limit <= 10, 'não consulta além dos dez demonstrativos da vibe');
     getCalls.push({ category, offset, limit });
     return Response.json(rows.slice(offset, offset + limit), { headers: { 'Content-Range': `${offset}-${offset + limit - 1}/${rows.length}` } });
   };
   const first = await loadCatalog(config, fetcher);
-  assert.equal(first.total, 21);
-  assert.equal(first.pageCount, 4);
+  assert.equal(first.total, 31);
+  assert.equal(first.pageCount, 6);
   assert.equal(first.trips.length, 6);
   assert.deepEqual(getCalls, [{ category: 'natureza', offset: 0, limit: 6 }]);
   const pages = [first];
@@ -149,24 +149,24 @@ test('Todos é a união de até seis por vibe, com páginas só dessa amostra', 
     assert.ok(getCalls.slice(before).reduce((sum, call) => sum + call.limit, 0) <= 6);
     pages.push(result);
   }
-  assert.equal(pages.at(-1).trips.length, 3);
+  assert.equal(pages.at(-1).trips.length, 1);
   const all = pages.flatMap(result => result.trips.map(trip => trip.codigo));
   const categories = [];
   for (const category of Object.keys(sizes)) {
     const result = await loadCatalog(config, fetcher, { category });
-    assert.equal(result.total, Math.min(6, sizes[category]));
+    assert.equal(result.total, Math.min(10, sizes[category]));
     categories.push(...result.trips.map(trip => trip.codigo));
   }
   assert.deepEqual(all, categories);
-  assert.equal(new Set(all).size, 21);
-  assert.deepEqual((await loadCatalog(config, fetcher, { page: 5 })).trips, []);
+  assert.equal(new Set(all).size, 31);
+  assert.deepEqual((await loadCatalog(config, fetcher, { page: 7 })).trips, []);
 });
 
-test('cada vibe consulta até seis e envia busca e filtros ao banco antes de limitar', async () => {
+test('cada vibe consulta até dez e envia busca e filtros ao banco antes de limitar', async () => {
   for (const category of ['natureza', 'cultura', 'gastronomia', 'esporte', 'entretenimento', 'outros']) {
     const result = await loadCatalog(config, async url => {
       const params = new URL(url).searchParams;
-      assert.equal(params.get('limit'), '6');
+      assert.equal(params.get('limit'), '10');
       assert.equal(params.get('offset'), '0');
       assert.equal(params.get('categoria'), `eq.${category}`);
       assert.equal(params.get('adequado_criancas'), 'eq.true');
@@ -179,7 +179,7 @@ test('cada vibe consulta até seis e envia busca e filtros ao banco antes de lim
     }, { category, page: 8, search: 'Arte, cultura', region: 'Guará', freeOnly: true, childrenOnly: true, environment: 'ao_ar_livre' });
     assert.equal(result.trips.length, 1);
     assert.equal(result.pageCount, 1);
-    assert.equal(result.total, 6);
+    assert.equal(result.total, 10);
     assert.equal(result.page, 1);
   }
 });
@@ -218,25 +218,33 @@ test('busca remota preserva acentos e trata pontuação como texto literal', asy
   }, { category: 'cultura', search: 'Brasília (arte)' });
 });
 
-test('modo demo respeita seis por vibe, menos opções e páginas de seis', async () => {
-  const data = ['natureza', 'cultura', 'gastronomia'].flatMap((categoria, group) =>
-    Array.from({ length: group === 2 ? 3 : 8 }, (_, i) => ({ ...published, codigo: `${categoria}-${i}`, categoria })));
+test('modo demo mostra no máximo 60 passeios e dez por vibe', async () => {
+  const categories = ['natureza', 'cultura', 'gastronomia', 'esporte', 'entretenimento', 'outros'];
+  const data = categories.flatMap(categoria => Array.from({ length: 12 }, (_, i) =>
+    ({ ...published, codigo: `${categoria}-${i}`, categoria })));
+  const demo = { catalogSource: 'demo' };
   const fetcher = async () => Response.json(data);
-  for (const category of ['natureza', 'cultura']) {
-    const result = await loadCatalog({ catalogSource: 'demo' }, fetcher, { category });
-    assert.equal(result.trips.length, 6);
+  const selected = [];
+  for (const category of categories) {
+    const result = await loadCatalog(demo, fetcher, { category });
+    assert.equal(result.trips.length, 10);
     assert.ok(result.trips.every(trip => trip.categoria === category));
-    assert.equal(result.pageCount, 1);
+    selected.push(...result.trips);
   }
-  const food = await loadCatalog({ catalogSource: 'demo' }, fetcher, { category: 'gastronomia' });
-  assert.equal(food.trips.length, 3);
-  const last = await loadCatalog({ catalogSource: 'demo' }, fetcher, { page: 3 });
-  assert.equal(last.trips.length, 3);
-  assert.equal(last.total, 15);
-  assert.equal(last.pageCount, 3);
+  const all = [];
+  for (let page = 1; page <= 10; page++) {
+    const result = await loadCatalog(demo, fetcher, { page });
+    assert.equal(result.total, 60);
+    assert.equal(result.pageCount, 10);
+    assert.equal(result.trips.length, 6);
+    all.push(...result.trips);
+  }
+  assert.deepEqual(all, selected);
+  assert.deepEqual((await loadCatalog(demo, fetcher, { page: 11 })).trips, []);
+  assert.deepEqual(await loadTripDetails(demo, data[11].codigo, fetcher), data[11]);
 });
 
-test('o limite de seis da vibe é compartilhado entre fontes, inclusive nas páginas de Todos', async () => {
+test('o limite de dez da vibe é compartilhado entre fontes, inclusive nas páginas de Todos', async () => {
   const calls = [];
   const mixed = { ...config, catalogTables: ['passeios', 'passeios_catalogo'] };
   const fetcher = async (url, options) => {
@@ -251,17 +259,17 @@ test('o limite de seis da vibe é compartilhado entre fontes, inclusive nas pág
   };
   const first = await loadCatalog(mixed, fetcher);
   const second = await loadCatalog(mixed, fetcher, { page: 2 });
-  assert.equal(first.total, 7);
+  assert.equal(first.total, 11);
   assert.equal(first.pageCount, 2);
   assert.equal(first.trips.length, 6);
-  assert.equal(second.trips.length, 1);
+  assert.equal(second.trips.length, 5);
   assert.deepEqual(calls, [
     { table: 'passeios', category: 'natureza', offset: 0, limit: 1 },
     { table: 'passeios', category: 'cultura', offset: 0, limit: 4 },
     { table: 'passeios_catalogo', category: 'cultura', offset: 0, limit: 1 },
-    { table: 'passeios_catalogo', category: 'cultura', offset: 1, limit: 1 },
+    { table: 'passeios_catalogo', category: 'cultura', offset: 1, limit: 5 },
   ]);
   const culture = await loadCatalog(mixed, fetcher, { category: 'cultura' });
-  assert.equal(culture.total, 6);
+  assert.equal(culture.total, 10);
   assert.deepEqual([...first.trips.slice(1), ...second.trips], culture.trips);
 });

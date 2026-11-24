@@ -1,38 +1,9 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c1623">
   <title>Detalhes do passeio · BSBora</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <script src="theme.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20261124-passeio">
-  <script type="module" src="trip-details.mjs"></script>
+  <script>location.replace('./' + location.search + '#explorar');</script>
 </head>
-<body>
-  <main class="trip-page">
-    <nav aria-label="Navegação do passeio">
-      <a href="./#explorar">← Vitrine de passeios</a>
-      <button type="button" class="outline-button" id="theme-toggle">Alternar tema</button>
-    </nav>
-    <h1 id="status" role="status">Carregando passeio…</h1>
-    <button type="button" class="outline-button" id="retry" hidden>Tentar novamente</button>
-    <article class="trip-sheet" id="details" hidden>
-      <div class="trip-detail-photo">
-        <img id="photo" width="700" height="260" alt="">
-        <span class="card-badge" id="category"></span>
-      </div>
-      <div class="trip-detail-body">
-        <p class="card-location" id="location"></p>
-        <h1 id="name"></h1>
-        <p class="trip-detail-description" id="description"></p>
-        <dl class="trip-facts" id="facts"></dl>
-        <p class="source-note" id="source"></p>
-        <p class="photo-credit" id="credit" hidden></p>
-      </div>
-    </article>
-    <noscript>Ative o JavaScript para consultar os detalhes do passeio.</noscript>
-  </main>
-</body>
+<body><noscript>Ative o JavaScript para consultar os detalhes do passeio.</noscript></body>
 </html>
