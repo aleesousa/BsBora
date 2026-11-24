@@ -6,15 +6,15 @@ Até **sexta-feira, 27 de novembro de 2026, às 18h**, o fluxo **Planejar com cu
 
 ## Divisão de trabalho entre cinco pessoas
 
-Cada pessoa conduz uma frente e prepara a evidência correspondente para a demonstração. A equipe pode distribuir as frentes entre os cinco integrantes.
+Cada pessoa conduz sua frente e prepara a evidência correspondente para a demonstração.
 
-| Frente | Entrega e verificação |
-| --- | --- |
-| Leitura de cartazes - Eduarda | Selecionar e configurar o OCR, preparar as versões legível e cortada do cartaz e implementar a extração de evento, data, local, horários e preço. Mostrar o resultado da leitura das duas imagens. |
-| API e Planejador - Isabela | Receber a pergunta e o anexo na API, acionar a leitura e combinar os campos extraídos com a disponibilidade da pessoa e o retorno dos agentes. Verificar a seleção da sessão das 19h e a consulta apenas com texto. |
-| Eventos e catálogo | Cruzar os dados extraídos com a programação do catálogo e devolver a origem de preço e horário. Preparar cenários de evento encontrado, ausente e com divergência, e mostrar o retorno em cada caso. |
-| Interface e Transporte - Larissa | Adicionar envio e remoção do cartaz em **Planejar com custos**, exibir erros e identificar o custo de transporte como estimativa. Validar uso de origem e destino no cálculo do deslocamento e o caso com origem ausente. |
-| Financeiro e validação dos custos | Integrar o preço do ingresso e o custo do transporte ao cálculo existente. Verificar os saldos para R$ 50 e R$ 35 e o tratamento de preço indisponível. Registrar as entradas e saídas financeiras da demonstração. |
+| Frente | Responsavel | Entrega e verificação |
+| --- | --- | --- |
+| Leitura de cartazes | Eduarda | Selecionar e configurar o OCR, preparar as versões legível e cortada do cartaz e implementar a extração de evento, data, local, horários e preço. Mostrar o resultado da leitura das duas imagens. |
+| API e Planejador | Isabela | Receber a pergunta e o anexo na API, acionar a leitura e combinar os campos extraídos com a disponibilidade da pessoa e o retorno dos agentes. Verificar a seleção da sessão das 19h e a consulta apenas com texto. |
+| Eventos e catálogo | Brano | Cruzar os dados extraídos com a programação do catálogo e devolver a origem de preço e horário. Preparar cenários de evento encontrado, ausente e com divergência, e mostrar o retorno em cada caso. |
+| Interface e Transporte | Larissa | Adicionar envio e remoção do cartaz em **Planejar com custos**, exibir erros e identificar o custo de transporte como estimativa. Validar uso de origem e destino no cálculo do deslocamento e o caso com origem ausente. |
+| Financeiro e validação dos custos | Alexandre | Integrar o preço do ingresso e o custo do transporte ao cálculo existente. Verificar os saldos para R$ 50 e R$ 35 e o tratamento de preço indisponível. Registrar as entradas e saídas financeiras da demonstração. |
 
 ### Pontos de integração
 
