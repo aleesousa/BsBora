@@ -320,6 +320,15 @@ def _formatar_item(raw: dict[str, Any], agora_iso: str) -> dict[str, Any]:
     if gratuito:
         preco_min = 0.0
 
+    img_raw = raw.get("image_url")
+    img_url: str | None = None
+    if img_raw and isinstance(img_raw, str):
+        img_str = img_raw.strip()
+        if img_str.startswith("/"):
+            img_url = f"https://www.meetup.com{img_str}"
+        elif img_str.startswith(("http://", "https://")):
+            img_url = img_str
+
     item: dict[str, Any] = {
         "id_evento": f"TEC-{raw.get('id')}",
         "fonte": raw.get("fonte", "luma_meetup"),
@@ -339,7 +348,7 @@ def _formatar_item(raw: dict[str, Any], agora_iso: str) -> dict[str, Any]:
         "organizador": raw.get("organizer", "Comunidade Local"),
         "gratuito": gratuito,
         "preco_minimo": float(preco_min) if preco_min is not None else None,
-        "imagem_url": raw.get("image_url"),
+        "imagem_url": img_url,
         "url_evento": raw.get("url", "https://lu.ma"),
         "publicado": True,
         "coletado_em": agora_iso,
@@ -488,11 +497,14 @@ def coletar_eventos_tech_rpg_com_metricas(
             logger.debug("Falha na conexão web com Luma/Meetup: %s", exc)
 
     # 2. Se a coleta retornou pouco ou rede indisponível, mescla com contingência verificada (RNF05)
-    if len(itens_raw) < 4 and permitir_fallback:
+    # Garante também presença de encontros comunitários de RPG e jogos de tabuleiro
+    tem_rpg = any("rpg" in (r.get("nome") or "").lower() or "board games" in (r.get("nome") or "").lower() for r in itens_raw)
+    if (len(itens_raw) < 4 or not tem_rpg) and permitir_fallback:
         usou_fallback = True
         metricas.usou_fallback = True
-        metricas.origem_tipo = "snapshot"
-        metricas.idade_snapshot_dias = 4
+        if not metricas.sucesso_rede:
+            metricas.origem_tipo = "snapshot"
+            metricas.idade_snapshot_dias = 4
         nomes_vistos = {r.get("nome", "").lower() for r in itens_raw}
         for fb in _FALLBACK_TECH_RPG_EVENTS:
             if fb.get("nome", "").lower() not in nomes_vistos:
