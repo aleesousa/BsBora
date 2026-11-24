@@ -34,7 +34,7 @@ Usar um cartaz fictício com sessões às **16h** e às **19h** e ingresso de **
 | “Tenho R$ 50 e só posso sair depois das 18h. Esse rolê cabe no meu plano?” | Selecionar a sessão das 19h. O total estimado é de R$ 42 e sobram R$ 8. |
 | Repetir a pergunta com o orçamento de R$ 35. | Selecionar a mesma sessão e informar que faltam R$ 7. |
 
-Registrar o cartaz, o texto enviado, os campos extraídos e a resposta de cada execução. A comparação mostra como a imagem fornece os dados do evento e como a pergunta determina a sessão e a avaliação do orçamento.
+Registrar o cartaz, o texto enviado, os campos extraídos e a resposta de cada execução. A comparação mostra como a imagem fornece os dados do evento e como a pergunta determina a sessão e a avaliação do orçamento. O script reproduzível [`demonstrar_multimodal.py`](demonstrar_multimodal.py) executa os 4 cenários oficiais com OCR real sobre os cartazes de teste e salva a evidência completa em [`evidencia_demonstracao_multimodal.json`](evidencia_demonstracao_multimodal.json).
 
 ## Limitações e tratamento de falhas
 

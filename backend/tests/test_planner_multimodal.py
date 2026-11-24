@@ -391,3 +391,34 @@ async def test_planejador_multimodal_integracao_direta_poster_extraction():
     assert sugestao.status_financeiro == "aprovado"
     assert sugestao.custos.saldo_restante_centavos == 800
     assert resposta.conciliacao_cartaz is not None
+
+
+@pytest.mark.anyio
+async def test_planejador_multimodal_recebe_imagem_cartaz_base64_e_aciona_ocr():
+    """Critério 9: PlanRequest recebe `imagem_cartaz_base64` diretamente e executa o OCR automaticamente."""
+    import base64
+    from pathlib import Path
+
+    b64 = base64.b64encode(Path("documentos/semana-5/cartazes/cartaz_completo.png").read_bytes()).decode("ascii")
+    p = make_planner()
+
+    pedido = PlanRequest(
+        mensagem="Só posso sair depois das 18h e tenho R$ 50. Esse rolê cabe no meu plano?",
+        origem="Origem Teste (Semana 5)",
+        data=DATA_TESTE,
+        participantes=1,
+        orcamento_centavos=5000,
+        meio_transporte="onibus",
+        imagem_cartaz_base64=f"data:image/png;base64,{b64}",
+    )
+
+    resposta = await p.planejar(pedido)
+    assert resposta.extracao_cartaz is not None
+    assert resposta.extracao_cartaz.status == "completa"
+    assert resposta.extracao_cartaz.horarios_sessoes == ["16:00", "19:00"]
+    assert resposta.extracao_cartaz.preco_ingresso_centavos == 3000
+    assert len(resposta.sugestoes) == 1
+    assert resposta.sugestoes[0].sessao_horario == time(19, 0)
+    assert resposta.sugestoes[0].custo_total_centavos == 4200
+    assert resposta.sugestoes[0].custos.saldo_restante_centavos == 800
+
