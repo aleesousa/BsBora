@@ -1,4 +1,5 @@
 import copy
+from dataclasses import replace
 from datetime import timedelta
 import json
 
@@ -208,6 +209,51 @@ def test_catalogo_diferente_bloqueia_a_conversa():
     for changes in ({"catalog_source": "demo"}, {"catalog_table": "passeios_catalogo"}):
         with client_for() as client:
             assert client.post("/api/chat", json={**BODY, **changes}).status_code == 409
+
+
+@pytest.mark.parametrize("api_tables,site_tables", [
+    ((), ["passeios", "sessoes_cinema"]),
+    (("passeios", "sessoes_cinema"), ["passeios"]),
+    (("passeios", "sessoes_cinema"), ["passeios", "sessoes_cinema", "sessoes_cinema"]),
+])
+def test_divergencia_de_tabelas_mostra_configuracoes_e_correcao(api_tables, site_tables):
+    settings = replace(SETTINGS, catalog_tables=api_tables)
+    def unexpected(request):
+        pytest.fail("Divergência deve ser detectada antes de consultar serviços.")
+
+    with TestClient(create_app(settings, httpx.MockTransport(unexpected))) as client:
+        response = client.post("/api/chat", json={**BODY, "catalog_tables": site_tables})
+    assert response.status_code == 409
+    detail = response.json()["detail"]
+    assert f"Tabelas do site: {', '.join(site_tables)}." in detail
+    assert f"Tabelas da API: {', '.join(settings.enabled_tables)}." in detail
+    assert "SUPABASE_CATALOG_TABLES em backend/.env" in detail
+    assert "reinicie a API" in detail
+    assert "git pull não atualiza" in detail
+    assert settings.supabase_publishable_key not in detail
+
+
+def test_divergencia_de_modo_mostra_fontes_e_correcao():
+    with client_for() as client:
+        response = client.post("/api/chat", json={**BODY, "catalog_source": "demo"})
+    assert response.status_code == 409
+    detail = response.json()["detail"]
+    assert "O site usa demo; a API usa supabase." in detail
+    assert "CATALOG_SOURCE em backend/.env" in detail
+
+
+@pytest.mark.parametrize("site_tables", [
+    ["passeios", "sessoes_cinema"],
+    ["sessoes_cinema", "passeios"],
+])
+def test_chat_aceita_mesmas_tabelas_em_qualquer_ordem(site_tables):
+    settings = replace(SETTINGS, catalog_tables=("passeios", "sessoes_cinema"))
+    def unexpected(request):
+        pytest.fail("Saudação não deve consultar serviços.")
+
+    with TestClient(create_app(settings, httpx.MockTransport(unexpected))) as client:
+        response = client.post("/api/chat", json={**BODY, "message": "Oi", "catalog_tables": site_tables})
+    assert response.status_code == 200, response.text
 
 
 @pytest.mark.parametrize("message", ["Oi", "Olá!", "Bom dia", "Boa tarde!", "Boa noite."])

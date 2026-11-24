@@ -9,8 +9,9 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script src="theme.js"></script>
   <script src="sidebar.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20261110-chat-options-1">
-  <script type="module" src="app.mjs?v=20261110-auto-planning-1"></script>
+  <link rel="stylesheet" href="styles.css?v=20261120-plano-com-custo">
+  <link rel="stylesheet" href="financial-planner.css?v=20261119-1">
+  <script type="module" src="app.mjs?v=20261120-planner-catalog"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Ir para o conteúdo</a>
@@ -22,6 +23,7 @@
     <nav class="main-nav" aria-label="Navegação">
       <a href="#explorar" data-nav="explorar" aria-label="Explorar passeios" title="Explorar passeios"><span data-icon="compass"></span><span>Explorar</span><span class="nav-dot"></span></a>
       <a href="#chat" class="nav-chat" data-nav="chat" aria-label="Abrir chat BSBora" title="Abrir chat BSBora"><span data-icon="message-circle"></span><span>Chat</span></a>
+      <a href="#financeiro" data-nav="financeiro" aria-label="Plano com custo" title="Plano com custo"><span data-icon="wallet"></span><span>Plano com custo</span></a>
       <a href="#meu-mes" data-nav="meu-mes" aria-label="Meu mês" title="Meu mês"><span data-icon="calendar"></span><span>Meu mês</span><span class="nav-count" id="plan-count">0</span></a>
       <a href="#favoritos" data-nav="favoritos" aria-label="Favoritos" title="Favoritos"><span data-icon="heart"></span><span>Favoritos</span></a>
       <button type="button" data-action="profile" aria-label="Minhas preferências" title="Minhas preferências"><span data-icon="sliders"></span><span>Minhas preferências</span></button>
@@ -61,6 +63,7 @@
         <header class="chat-toolbar">
           <h1 id="assistant-title">Chat BSBora</h1>
           <div class="chat-toolbar-actions">
+            <a href="#financeiro" class="outline-button">Planejar com custos</a>
             <button type="button" class="outline-button" id="chat-history-toggle" aria-controls="chat-history" aria-expanded="false"><span data-icon="clock"></span><span>Histórico</span></button>
             <button type="button" class="outline-button" id="chat-new" aria-label="Nova conversa"><span data-icon="plus"></span><span>Nova conversa</span></button>
             <div class="chat-options" id="chat-options">
@@ -88,6 +91,28 @@
           </div>
         </div>
       </section>
+      <section id="financial-screen" class="financial-screen" aria-label="Planejamento com avaliação financeira" hidden>
+        <a href="#chat" class="text-button">Voltar ao chat</a>
+        <p>Conte o passeio que você quer fazer. Compare os custos do grupo e escolha uma opção aprovada para ver o roteiro.</p>
+        <form class="financial-form">
+          <label class="financial-full">O que você quer fazer?<textarea name="mensagem" maxlength="1000" rows="3" placeholder="Ex.: um passeio cultural com almoço" required></textarea></label>
+          <label>De onde vocês saem?<input name="origem" maxlength="200" placeholder="Endereço ou região de partida" required></label>
+          <label>Data do passeio<input name="data" type="date" required></label>
+          <label>Participantes<input name="participantes" type="number" min="1" max="50" step="1" required></label>
+          <label>Orçamento do grupo para este passeio (R$)<input name="orcamento" type="number" min="0" step="0.01" required></label>
+          <label>Como vocês vão?<select name="meio_transporte"><option value="onibus">Ônibus</option><option value="carro">Carro</option><option value="moto">Moto</option><option value="uber">Aplicativo</option></select></label>
+          <div class="financial-checkboxes"><label><input type="checkbox" name="criancas"> Vamos com crianças</label><label><input type="checkbox" name="alimentacao_prevista"> Incluir alimentação</label></div>
+          <fieldset class="financial-full"><legend>Alimentação e outros gastos previstos</legend><p>Inclua todos os gastos. Deixe o valor vazio quando ainda precisar confirmá-lo. Informe zero somente para um gasto gratuito confirmado.</p>
+            <div data-financial-extra-costs></div>
+            <button type="button" class="outline-button" data-financial-add-cost>Adicionar gasto</button>
+          </fieldset>
+          <div class="financial-actions financial-full"><button type="submit" class="primary-button">Buscar opções e avaliar custos</button><button type="button" class="outline-button" data-financial-cancel hidden>Cancelar consulta</button></div>
+        </form>
+        <p data-financial-status role="status" aria-live="polite"></p>
+        <p data-financial-error class="form-error" role="alert" tabindex="-1" hidden></p>
+        <button type="button" class="outline-button" data-financial-retry hidden>Buscar novamente</button>
+        <div data-financial-results></div>
+      </section>
       <div class="content-layout">
         <section class="discovery" aria-labelledby="section-title">
           <div id="catalog-section">
@@ -104,6 +129,7 @@
         <aside class="planning-column" aria-label="Planejamento do mês">
           <section class="calendar-card" aria-labelledby="calendar-title"><div class="side-heading"><h2 id="calendar-title">Uma pausa na agenda</h2><span data-icon="calendar"></span></div><p>Marque os dias livres. O resto é com a gente.</p><div class="calendar-heading"><button class="icon-button" data-action="previous-month" aria-label="Mês anterior"><span data-icon="chevron-left"></span></button><strong id="calendar-month"></strong><button class="icon-button" data-action="next-month" aria-label="Próximo mês"><span data-icon="chevron-right"></span></button></div><div class="calendar-week" aria-hidden="true"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div><div id="calendar-days" class="calendar-days" role="group" aria-label="Selecionar dias livres"></div><div class="calendar-legend"><span><i class="legend-free"></i> Dia livre</span><span><i class="legend-planned"></i> Rolê marcado</span></div><div class="free-days-caption"><span data-icon="check-circle"></span><span id="free-days-count"></span></div></section>
           <section class="budget-card" aria-labelledby="budget-title"><div class="side-heading"><h2 id="budget-title">Cabe no seu bolso</h2><button class="icon-button" data-action="profile" aria-label="Editar orçamento"><span data-icon="edit"></span></button></div><div class="budget-limit"><span>Seu orçamento de lazer</span><strong id="budget-limit"></strong></div><div class="budget-progress" id="budget-progress" role="img" aria-label="Uso do orçamento"><span id="progress-planned"></span><span id="progress-reserve"></span></div><dl class="budget-breakdown"><div><dt><i class="legend-planned"></i> Planejado</dt><dd id="budget-planned"></dd></div><div><dt><i class="legend-reserve"></i> Reserva para imprevistos</dt><dd id="budget-reserve"></dd></div></dl><div class="budget-remaining"><span>Pra aproveitar ainda</span><strong id="budget-remaining"></strong></div><p><span data-icon="shield"></span> Transporte incluído na estimativa.</p><p class="budget-caveat">Alimentação e gastos extras ficam por sua conta.</p></section>
+          <a href="#financeiro" class="outline-button">Planejar um passeio com custos completos</a>
           <div class="little-note"><span data-icon="leaf"></span><p>Tempo bem vivido não precisa<br>custar muito. <strong>Bora descobrir?</strong></p></div>
         </aside>
       </div>

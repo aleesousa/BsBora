@@ -9,6 +9,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from ..contracts import Period
 
 class AgentContract(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
@@ -17,6 +18,7 @@ class AgentContract(BaseModel):
 Centavos = Annotated[int, Field(ge=0, strict=True)]
 CostCategory = Literal["entradas", "transporte", "alimentacao", "outros"]
 CostIncidence = Literal["por_pessoa", "grupo"]
+CostValueType = Literal["confirmado", "limite_conservador", "estimado"]
 
 
 class FinancialCost(AgentContract):
@@ -26,6 +28,9 @@ class FinancialCost(AgentContract):
     categoria: CostCategory
     valor_centavos: Centavos | None = None
     incidencia: CostIncidence | None = None
+    tipo_valor: CostValueType | None = None
+    fonte: Annotated[str, Field(min_length=1, max_length=1000)] | None = None
+    observacao: Annotated[str, Field(max_length=1000)] | None = None
 
 
 class FinancialRequest(AgentContract):
@@ -74,9 +79,15 @@ class EventsFilter(AgentContract):
     acessibilidade: Annotated[str, Field(max_length=100)] | None = None
     ambiente: Literal["aberto", "coberto"] | None = None
     preco_maximo: Annotated[Decimal, Field(ge=0, allow_inf_nan=False)] | None = None
+    entrada_gratuita: bool = False
+    somente_cinema: bool = False
+    periodo: Period | None = None
+    periodos_ocupados: list[Period] = Field(default_factory=list, max_length=3)
+    sessao_horario: time | None = None
+    duracao_maxima_minutos: Annotated[int, Field(gt=0)] | None = None
     data_desejada: date | None = None
     checar_clima: bool = True
-    exclude_codigos: list[Annotated[str, Field(max_length=80)]] = Field(default_factory=list, max_length=50)
+    exclude_codigos: list[Annotated[str, Field(max_length=80)]] = Field(default_factory=list, max_length=60)
     limite: Annotated[int, Field(ge=1, le=50)] = 10
 
 
@@ -97,6 +108,20 @@ class WeatherForecast(BaseModel):
     chove: bool = False
     recomendacao_ambiente: Literal["aberto", "coberto", "indiferente"] = "indiferente"
     aviso: str | None = None
+    regiao_normalizada: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    localizacao_aproximada: bool = False
+    fonte: str = "Open-Meteo"
+    estimativa_sazonal_inmet: bool = False
+    chove_preventivo: bool = False
+    estacao_sazonal_df: str | None = None
+    regiao_origem: str | None = None
+    regiao_rota_intermediaria: str | None = None
+    chove_no_trajeto: bool = False
+    alerta_trajeto: str | None = None
+    turno_avaliado: Literal["manha", "tarde", "noite", "dia_inteiro"] = "dia_inteiro"
+    previsao_turnos: dict[str, dict] | None = None
 
 
 class EventCandidate(BaseModel):
@@ -113,8 +138,11 @@ class EventCandidate(BaseModel):
     horarios: str | None = None
     preco_minimo: Annotated[Decimal, Field(ge=0, allow_inf_nan=False)] | None = None
     preco_maximo: Annotated[Decimal, Field(ge=0, allow_inf_nan=False)] | None = None
-    preco_minimo_centavos: int | None = None
-    preco_maximo_centavos: int | None = None
+    preco_minimo_centavos: Centavos | None = None
+    preco_maximo_centavos: Centavos | None = None
+    # Preenchido por Eventos somente após confirmar a tarifa para este perfil.
+    preco_aplicavel_centavos: Centavos | None = None
+    preco_aplicavel_confirmado: bool = False
     custo_base_tipo: Literal["por_pessoa", "grupo"] = "por_pessoa"
     regras_preco: str | None = None
     ambiente: str | None = None
@@ -123,10 +151,13 @@ class EventCandidate(BaseModel):
     duracao_estimada_minutos: int | None = None
     fonte_url: str
     verificado_em: date
-    tipo: Literal["passeio", "cinema"] = "passeio"
+    tipo: Literal["passeio", "cinema", "evento"] = "passeio"
     sessao_data: date | None = None
     sessao_horario: time | None = None
     cinema_nome: str | None = None
+    data_inicio: date | None = None
+    data_fim: date | None = None
+    fonte: str | None = None
 
 
 class EventsResponse(AgentContract):

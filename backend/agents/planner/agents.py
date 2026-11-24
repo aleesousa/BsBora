@@ -13,19 +13,102 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from decimal import Decimal
 import logging
+import re
 import time
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 
 from ...config import Settings
-from ...contracts import SearchRequest
-from ..contracts import EventCandidate, EventsFilter, EventsResponse, FinancialRequest, FinancialResponse, WeatherForecast
+from ...contracts import Period, SearchRequest
+from ...intent import REGIOES, extrair_criterios
+from ...planning import normalized
+from ..contracts import (
+    EventCandidate, EventsFilter, EventsResponse, FinancialRequest, FinancialResponse,
+    FinancialRevisionConstraints, WeatherForecast,
+)
 from . import mocks
 from .config import PlannerSettings
-from .schemas import AgentStatus, PlanRequest, TransportEstimate
+from .observability import registrar
+from .schemas import AgentStatus, PlanRequest, TransportEstimate, TransportLeg
 
 logger = logging.getLogger("uvicorn.error")
+
+NOMES_REGIOES = "|".join(re.escape(regiao) for regiao in sorted(REGIOES, key=len, reverse=True))
+REGIAO_DESTINO = re.compile(rf"\b(?:em|no|na|nos|nas|para|perto de) ({NOMES_REGIOES})\b")
+ORIGEM_EXPLICITA = re.compile(
+    rf"\b(?:saindo|partindo|saida) (?:de|do|da|dos|das) (?:{NOMES_REGIOES})\b"
+)
+PEDIDO_COBERTO_COM_CHUVA = re.compile(
+    r"\b(?:se chover|se houver (?:previsao de )?chuva|em caso de chuva)\s*,?\s*"
+    r"(?:aceito|(?:pode )?(?:sugerir|recomendar)|sugira|recomende)\s+"
+    r"(?:(?:um|uma) )?(?:(?:local|lugar|passeio|opcao|alternativa) )?"
+    r"(?:cobert[oa]|fechad[oa])\b"
+)
+
+
+def aceita_coberto_com_chuva(pedido: PlanRequest) -> bool:
+    return (
+        pedido.ambiente is None
+        and PEDIDO_COBERTO_COM_CHUVA.search(normalized(pedido.mensagem)) is not None
+        and filtros_eventos(pedido).ambiente == "aberto"
+    )
+
+
+def regiao_destino(pedido: PlanRequest) -> str | None:
+    if pedido.regiao:
+        return pedido.regiao
+    if destino := REGIAO_DESTINO.search(normalized(pedido.mensagem)):
+        return REGIOES[destino[1]]
+    return None
+
+
+def periodo_pedido(texto: str) -> Period | None:
+    periodos = re.findall(r"\b(?:a|de|pela|durante a) (manha|tarde|noite)\b", normalized(texto))
+    return periodos[0] if len(set(periodos)) == 1 else None
+
+
+def filtros_eventos(pedido: PlanRequest, *, execution_id: str | None = None,
+                    exclude_codigos: list[str] | None = None, ambiente: Literal["aberto", "coberto"] | None = None,
+                    restricoes: FinancialRevisionConstraints | None = None) -> EventsFilter:
+    teto = pedido.orcamento_centavos
+    if restricoes is not None:
+        if restricoes.participantes_a_manter != pedido.participantes:
+            raise ValueError("A revisão deve manter os participantes originais.")
+        if restricoes.custo_maximo_total_centavos is not None:
+            teto = min(teto, restricoes.custo_maximo_total_centavos)
+    texto = ORIGEM_EXPLICITA.sub("", normalized(pedido.mensagem))
+    criterios = extrair_criterios(re.sub(r"\b(?:ao )?ar livre\b", "", texto))
+    ambiente_inferido = "aberto" if re.search(r"\b(?:ao )?ar livre\b", texto) else criterios.ambiente
+    cinema = bool(re.search(r"\b(?:cinemas?|cine|filmes?)\b", texto))
+    horario = re.search(r"\b(?:as|das) ([01]?\d|2[0-3])(?:h([0-5]\d)?|:([0-5]\d))\b", texto)
+    duracao = re.search(r"\b(?:duracao de|dure|no maximo|ate) (\d+\s*(?:h|horas?|min|minutos?)\b|meia hora\b)", texto)
+    acesso = re.search(r"\b(rampas?|banheiro acessivel|cadeira de rodas|cadeirantes?|mobilidade reduzida|acessibilidade)\b", texto)
+    acessibilidade = acesso[1] if acesso else None
+    if acessibilidade in ("cadeirante", "cadeirantes"):
+        acessibilidade = "cadeira de rodas"
+    elif acessibilidade == "rampas":
+        acessibilidade = "rampa"
+    if "pessoas_com_deficiencia" in criterios.publico and acessibilidade is None:
+        acessibilidade = "acessibilidade"
+    categorias = pedido.categorias or (["entretenimento"] if cinema else criterios.tipos)
+    return EventsFilter(
+        execution_id=execution_id, exclude_codigos=exclude_codigos or [],
+        query=pedido.mensagem[:500], regiao=regiao_destino(pedido), categorias=categorias,
+        criancas=pedido.criancas if pedido.criancas is not None else "criancas" in criterios.publico,
+        acessibilidade=pedido.acessibilidade or acessibilidade,
+        ambiente=ambiente or pedido.ambiente or ambiente_inferido,
+        entrada_gratuita=bool(criterios.gratuito), somente_cinema=cinema,
+        periodo=periodo_pedido(texto),
+        periodos_ocupados=pedido.periodos_ocupados,
+        sessao_horario=f"{int(horario[1]):02d}:{horario[2] or horario[3] or '00'}" if cinema and horario else None,
+        duracao_maxima_minutos=extrair_criterios(duracao[1]).duracao_maxima_minutos if duracao else None,
+        # O Financeiro aplica o teto ao grupo após reunir os gastos.
+        preco_maximo=Decimal(teto) / 100,
+        data_desejada=pedido.data,
+        checar_clima=False,
+        limite=50,
+    )
 
 
 @dataclass
@@ -69,6 +152,7 @@ class AgentGateway:
         A posição de cada resultado corresponde à da chamada; falhas viram None.
         """
         duracao = [0.0] * len(chamadas)
+        espera = [0.0] * len(chamadas)
 
         async def com_timeout(i: int, chamada: Chamada):
             async def medir():
@@ -80,7 +164,9 @@ class AgentGateway:
 
             if chamada.fila is None:
                 return await medir()
+            inicio_fila = time.perf_counter()
             async with chamada.fila:
+                espera[i] = time.perf_counter() - inicio_fila
                 return await medir()
 
         brutos = await asyncio.gather(*(com_timeout(i, c) for i, c in enumerate(chamadas)),
@@ -91,18 +177,21 @@ class AgentGateway:
             fonte = self.fonte(chamada.agente)
             if isinstance(bruto, TimeoutError):
                 detalhe = f"Sem resposta em {self.planner.agent_timeout_seconds:g}s."
-                registros.append(AgentStatus(agente=chamada.agente, situacao="timeout", fonte=fonte,
-                                             duracao_ms=ms, detalhe=detalhe))
+                registro = AgentStatus(agente=chamada.agente, situacao="timeout", fonte=fonte,
+                                       duracao_ms=ms, detalhe=detalhe)
                 resultados.append(None)
             elif isinstance(bruto, BaseException):
                 # A mensagem vai para o log; a resposta recebe só o tipo do erro.
                 logger.warning("Agente %s falhou: %r", chamada.agente, bruto)
-                registros.append(AgentStatus(agente=chamada.agente, situacao="falhou", fonte=fonte,
-                                             duracao_ms=ms, detalhe=type(bruto).__name__))
+                registro = AgentStatus(agente=chamada.agente, situacao="falhou", fonte=fonte,
+                                       duracao_ms=ms, detalhe=type(bruto).__name__)
                 resultados.append(None)
             else:
-                registros.append(AgentStatus(agente=chamada.agente, situacao="ok", fonte=fonte, duracao_ms=ms))
+                registro = AgentStatus(agente=chamada.agente, situacao="ok", fonte=fonte, duracao_ms=ms)
                 resultados.append(bruto)
+            registros.append(registro)
+            registrar("planner_agente", agente=registro.agente, fonte=registro.fonte, situacao=registro.situacao,
+                      duracao_ms=round(duracao[i] * 1000, 2), fila_ms=round(espera[i] * 1000, 2))
         return resultados, registros
 
     def _escolher(self, agente: str, real: Callable, mock: Callable) -> Callable:
@@ -115,19 +204,21 @@ class AgentGateway:
     def rag(self, pedido: PlanRequest) -> Chamada:
         return Chamada("rag", lambda: self._escolher("rag", self._rag_real, mocks.rag)(pedido))
 
-    def eventos(self, pedido: PlanRequest) -> Chamada:
-        filtros = EventsFilter(
-            categorias=pedido.categorias, criancas=pedido.criancas, acessibilidade=pedido.acessibilidade,
-            # Teto por pessoa, em reais, como o Agente de Eventos espera.
-            preco_maximo=Decimal(pedido.orcamento_centavos) / 100 / pedido.participantes,
-            data_desejada=pedido.data,
-            checar_clima=False,  # o clima é consultado em paralelo pelo próprio Planejador
-            limite=20,
-        )
-        return Chamada("eventos", lambda: self._escolher("eventos", self._eventos_real, mocks.eventos)(filtros))
+    def eventos(self, pedido: PlanRequest, *, execution_id: str | None = None,
+                exclude_codigos: list[str] | None = None,
+                restricoes: FinancialRevisionConstraints | None = None,
+                ranking: list[str] | None = None,
+                clima: WeatherForecast | None = None,
+                ambiente: Literal["aberto", "coberto"] | None = None) -> Chamada:
+        filtros = filtros_eventos(pedido, execution_id=execution_id, exclude_codigos=exclude_codigos,
+                                 ambiente=ambiente, restricoes=restricoes)
+        return Chamada("eventos", lambda: self._escolher(
+            "eventos", lambda f: self._eventos_real(f, ranking or [], clima),
+            lambda f: mocks.eventos(f, ranking=ranking, previsao=clima))(filtros))
 
-    def clima(self, pedido: PlanRequest) -> Chamada:
-        return Chamada("clima", lambda: self._escolher("clima", self._clima_real, mocks.clima)(pedido))
+    def clima(self, pedido: PlanRequest, regiao: str | None = None) -> Chamada:
+        pedido_clima = pedido.model_copy(update={"regiao": regiao}) if regiao else pedido
+        return Chamada("clima", lambda: self._escolher("clima", self._clima_real, mocks.clima)(pedido_clima))
 
     def transporte(self, pedido: PlanRequest, candidato: EventCandidate) -> Chamada:
         fila = None if self.fonte("transporte") == "mock" else self._transport_lock
@@ -143,26 +234,36 @@ class AgentGateway:
     async def _rag_real(self, pedido: PlanRequest) -> list[str]:
         from ...retrieval import search
 
-        resultado = await search(SearchRequest(message=pedido.mensagem, preferred_dates=[pedido.data]),
+        if self.settings.catalog_source == "demo":
+            return []  # Eventos usa a consulta textual sobre o catálogo local.
+        resultado = await search(SearchRequest(message=pedido.mensagem, requested_dates=[pedido.data]),
                                  self.settings, self._client())
         return [match.codigo for match in resultado.matches]
 
-    async def _eventos_real(self, filtros: EventsFilter) -> EventsResponse:
+    async def _eventos_real(self, filtros: EventsFilter, ranking: list[str], clima: WeatherForecast | None) -> EventsResponse:
         from ..events import EventsAgent
 
-        resposta = await EventsAgent(self.settings).discover(filtros, self._client())
+        resposta = await EventsAgent(self.settings).discover(
+            filtros, self._client(), ranking_codigos=ranking, previsao=clima)
         if resposta.status == "error":
             raise RuntimeError("; ".join(resposta.mensagens_aviso) or "Agente de Eventos retornou erro.")
         return resposta
 
     async def _clima_real(self, pedido: PlanRequest) -> WeatherForecast:
-        from ..weather import get_weather_forecast
+        from ..weather import get_route_weather_forecast
 
-        return await get_weather_forecast(pedido.origem, pedido.data, self._client())
+        destino = regiao_destino(pedido) or pedido.origem
+        return await get_route_weather_forecast(
+            origem=pedido.origem,
+            destino=destino,
+            data_consulta=pedido.data,
+            client=self._client(),
+            meio_transporte=pedido.meio_transporte,
+            periodo=periodo_pedido(pedido.mensagem),
+        )
 
     async def _transporte_real(self, pedido: PlanRequest, candidato: EventCandidate) -> TransportEstimate:
-        # Import tardio: transport.py depende de 'requests', que ainda não está no
-        # backend/requirements.txt. Se faltar, só o Transporte falha.
+        # Import tardio mantém a avaliação financeira independente de requests.
         from ..transport import calcular_transporte
 
         # O Nominatim costuma não encontrar os endereços completos do catálogo
@@ -170,17 +271,31 @@ class AgentGateway:
         # Por isso a RA é o destino; a distância fica aproximada ao centro da RA.
         regiao = candidato.regiao_administrativa
         destino = regiao if regiao and regiao != "Não informada" else (candidato.endereco or regiao)
-        # Feriados ainda não são considerados; só domingo libera a tarifa zero do ônibus.
-        domingo = pedido.data.weekday() == 6
         resposta = await asyncio.to_thread(calcular_transporte, pedido.meio_transporte,
-                                           pedido.participantes, pedido.origem, destino, domingo)
+                                           pedido.participantes, pedido.origem, destino, pedido.data.isoformat())
         if "erro" in resposta:
             raise RuntimeError(resposta["erro"])
+        # O contrato novo já devolve centavos para o grupo inteiro. No ônibus,
+        # calcular_onibus ainda calcula uma tarifa por pessoa para apenas um trecho.
+        # Nos demais meios, o módulo já usa a distância de ida e volta.
+        custo = resposta.get("custo_total_centavos")
+        if resposta["meio"] == "onibus":
+            trechos = [TransportLeg(
+                sentido=sentido, valor_centavos=custo, incidencia="grupo", tipo_valor="estimado",
+                fonte="Agente de Transporte: tarifa de um trecho para o grupo.",
+                observacao=(resposta.get("aviso") or "") + (
+                    " Volta estimada com a mesma tarifa da ida." if sentido == "volta" else ""),
+            ) for sentido in ("ida", "volta")]
+        else:
+            trechos = [TransportLeg(
+                sentido="ida_e_volta", valor_centavos=custo, incidencia="grupo", tipo_valor="estimado",
+                fonte="Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                observacao=resposta.get("aviso"),
+            )]
         return TransportEstimate(
-            meio=resposta["meio"], distancia_km=resposta.get("distancia_km"),
+            meio=resposta["meio"], distancia_km=resposta.get("distancia_ida_km"),
             tempo_estimado_min=resposta.get("tempo_estimado_min"),
-            # O Transporte devolve reais em float; o Planejador trabalha em centavos inteiros.
-            custo_trecho_centavos=int(round(Decimal(str(resposta["custo_total_brl"])) * 100)),
+            trechos=trechos,
         )
 
     async def _financeiro_real(self, proposta: FinancialRequest) -> FinancialResponse:

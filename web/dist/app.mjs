@@ -1,13 +1,14 @@
 import { CATEGORIES, REGIONS, TRANSPORTS, DEFAULT_PROFILE, money, dateKey, formatDate, estimateTrip, summarize, validatePlanItem, normalizeState, planningDates } from './model.mjs';
-import config from './config.mjs?v=20261105-catalogo-completo-1';
+import config, { catalogSelection } from './config.mjs?v=20261120-planner-catalog';
 import { loadCatalog, loadPlannedTrips } from './catalog.mjs?v=20261105-vibe-sample-2';
 import { sessionStatus, sessionMinutesDiff, nextSessionForFilm } from './cinema.mjs';
 import { renderCinemaReferences } from './cinema-references.mjs';
 import { renderPlaceReferences } from './place-references.mjs';
-import { formatResponseTiming } from './observability.mjs';
-import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261110-auto-planning-1';
+import { renderResponseTimings } from './observability.mjs?v=20261120-chat-agents';
+import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261120-chat-agents';
 import { stageAssistantPlan } from './chat-planning.mjs';
-import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261110-chat-options-1';
+import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261120-chat-agents';
+import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261120-planner-catalog';
 
 const ICONS = {
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -113,6 +114,21 @@ const conversationStore = createConversationStore(config, { onUnavailable: () =>
   toast('O navegador não permitiu salvar as conversas. O histórico ficará disponível apenas nesta sessão.');
 } });
 const usesLocalAssistant = config.assistantMode === 'local';
+const financialPlanner = mountFinancialPlanner($('#financial-screen'), {
+  endpoint: config.plannerEndpoint ?? '/api/agents/planner',
+  catalog: catalogSelection(config),
+  getOccupiedPeriods: date => [...new Set(state?.plan.filter(item => item.date === date).map(item => item.period) ?? [])],
+  getDefaults: () => {
+    const profile = state?.profile ?? DEFAULT_PROFILE;
+    const month = `${calendarDate.getFullYear()}-${String(calendarDate.getMonth() + 1).padStart(2, '0')}`;
+    return { origem: profile.origin, participantes: profile.participants,
+      orcamento_centavos: state ? Math.max(0, summarize(state.plan, trips, profile, month).available)
+        : Math.max(0, profile.budget - profile.reserve),
+      meio_transporte: profile.transport === 'aplicativo' ? 'uber' : profile.transport,
+      criancas: profile.children,
+      data: state?.freeDates.find(date => date >= today && date.startsWith(month)) ?? today };
+  },
+});
 const cinemaOnly = config.catalogSource === 'supabase'
   && (config.catalogTables ?? [config.catalogTable]).every(table => table === 'sessoes_cinema');
 document.querySelectorAll('[data-icon]').forEach(el => {
@@ -234,7 +250,7 @@ function renderPagination(result) {
     + button(result.page + 1, 'Próxima página', icon('chevron-right'), result.page === result.pageCount);
 }
 async function renderCards(focusPage = false) {
-  if (!state || view === 'chat' || view === 'meu-mes') return;
+  if (!state || view === 'chat' || view === 'financeiro' || view === 'meu-mes') return;
   const requestId = ++catalogRequest, query = catalogQuery(), key = JSON.stringify(query);
   $('#cards').setAttribute('aria-busy', 'true');
   $('#cards').removeAttribute('role');
@@ -332,7 +348,7 @@ function renderPlan() {
 function route() {
   const previousView = view;
   const hash = location.hash.slice(1);
-  view = ['explorar', 'meu-mes', 'favoritos', 'chat'].includes(hash) ? hash : 'explorar';
+  view = ['explorar', 'meu-mes', 'favoritos', 'chat', 'financeiro'].includes(hash) ? hash : 'explorar';
   if (view !== previousView) { catalogPage = 1; catalogRequest++; }
   document.querySelectorAll('[data-nav]').forEach(link => {
     link.classList.toggle('active', link.dataset.nav === view);
@@ -341,11 +357,14 @@ function route() {
   $('#explore-content').hidden = view !== 'explorar';
   $('#main').dataset.view = view;
   $('#chat-screen').hidden = view !== 'chat';
-  $('.content-layout').hidden = view === 'chat';
+  $('#financial-screen').hidden = view !== 'financeiro';
+  if (view === 'financeiro') financialPlanner.open();
+  else if (previousView === 'financeiro') financialPlanner.close();
+  $('.content-layout').hidden = view === 'chat' || view === 'financeiro';
   $('#catalog-section').hidden = view === 'meu-mes';
   $('#month-section').hidden = view !== 'meu-mes';
-  $('#page-title').textContent = { explorar: 'Bora fazer algo diferente?', favoritos: 'A vontade de ir fica guardada.', 'meu-mes': 'Seu tempo livre merece um plano.', chat: 'Chat BSBora' }[view];
-  $('#page-description').textContent = { explorar:'Seu próximo rolê pode estar mais perto do que você imagina.', favoritos:'Seus lugares favoritos, prontos para virar boas histórias.', 'meu-mes':'Dias livres, boas escolhas e o orçamento sob controle.', chat:'Seu próximo rolê começa com uma conversa.' }[view];
+  $('#page-title').textContent = { explorar: 'Bora fazer algo diferente?', favoritos: 'A vontade de ir fica guardada.', 'meu-mes': 'Seu tempo livre merece um plano.', chat: 'Chat BSBora', financeiro: 'Seu passeio, com todos os custos.' }[view];
+  $('#page-description').textContent = { explorar:'Seu próximo rolê pode estar mais perto do que você imagina.', favoritos:'Seus lugares favoritos, prontos para virar boas histórias.', 'meu-mes':'Dias livres, boas escolhas e o orçamento sob controle.', chat:'Seu próximo rolê começa com uma conversa.', financeiro: 'Veja o que está confirmado, estimado ou ainda precisa de informação.' }[view];
   $('#section-title').textContent = view === 'favoritos' ? 'Seus próximos “bora?”' : 'Principais Passeios';
   if (view === 'chat') {
     initializeConversation();
@@ -468,15 +487,7 @@ function messageElement(text, user = false, references = [], observability = nul
   element.textContent = text;
   if (placeReferences.length) renderPlaceReferences(element, placeReferences);
   else renderCinemaReferences(element, references);
-  const timing = !user && formatResponseTiming(observability);
-  if (timing) {
-    const footer = document.createElement('small');
-    footer.className = 'chat-response-timing';
-    footer.textContent = timing;
-    footer.title = `Tempo no servidor, incluindo busca e validação. Requisição: ${observability.request_id}`;
-    footer.dataset.requestId = observability.request_id;
-    element.append(footer);
-  }
+  if (!user) renderResponseTimings(element, observability);
   return element;
 }
 function renderConversationHistory() {
@@ -581,7 +592,7 @@ async function assistantReply(message) {
         context: true, contextContent: formatAssistantResponse(result), references: result.cinema_references,
         placeReferences: result.place_references,
         observability: result.observability,
-        itineraryText: result.itinerary.length ? formatAssistantResponse(result) : undefined });
+        itineraryText: result.itinerary.length || result.planner_itinerary ? formatAssistantResponse(result) : undefined });
     } catch (error) {
       conversationStore.append(conversation, { role: 'assistant', content: error.message });
     } finally {

@@ -280,8 +280,11 @@ Em 05/11/2026, a migração foi aplicada no Supabase e a inspeção real recuper
 - `history`: até 12 mensagens recentes, apenas `user` e `assistant`. Para limitar o contexto do modelo local, a inferência recebe as seis últimas, com até 1500 caracteres cada; campos extensos do catálogo também são abreviados somente no prompt.
 - `catalog_source` e `catalog_table`: fonte e tabela selecionadas no site.
 - `context`: mês, participantes, região de partida, interesses, presença de crianças, saldo em centavos, dias livres e períodos ocupados.
+- `agent_planning` e `transport` indicam que o cliente quer o fluxo multiagente para pedidos de roteiro e informam o meio de transporte do perfil. A interface do site envia `agent_planning: true`.
 
 Retorna `message`, `itinerary`, `calendar_dates`, `total_entradas_centavos`, `warnings`, `catalog_source`, `schedule_requested`, `required_context_month` e `observability`. Cada etapa inclui código, nome, data, período, motivo, endereço, funcionamento cadastrado, duração, entrada para o grupo, regras de preço, fonte e data do registro.
+
+Pedidos de roteiro de um dia, como “Monte um roteiro cultural para amanhã”, usam as fases de planejamento e detalhamento com Eventos, Financeiro e Planejador. O chat considera o saldo do mês e usa o próximo dia livre quando o pedido não traz data. Se nenhum dia estiver disponível, pede uma data na conversa. `planner_itinerary: true` identifica o roteiro detalhado em `message` para download. O pedido de roteiro gera uma sugestão, e as instruções explícitas de agendamento seguem o fluxo de inclusão na agenda.
 
 Pedidos explícitos como “marque o Parque da Cidade no dia 14 à tarde” usam a data informada como disponibilidade, sem exigir marcação manual no calendário. `schedule_requested` autoriza a interface a incluir as etapas; perguntas informativas, negativas e pedidos de sugestão não autorizam inclusão. Se faltar a data, o chat pergunta e aceita a resposta na conversa. Para uma data de outro mês, `required_context_month` solicita o saldo e os conflitos daquele mês; a interface refaz a chamada automaticamente, antes da inferência.
 
@@ -302,7 +305,7 @@ Cada resposta do chat inclui metadados medidos pelo backend com relógio monotô
 
 `total_elapsed_ms` mede o processamento da conversa, incluindo busca, preparação do prompt, chamada ao modelo e validação do roteiro. Não inclui transporte entre navegador e API nem renderização. `model_elapsed_ms` mede a chamada HTTP ao Ollama e a leitura/validação da resposta estruturada, incluindo eventual carregamento do modelo. Não representa apenas o tempo de geração de tokens. Saudações, consultas de datas e respostas sem evidência suficiente usam `model_called: false` e `model_elapsed_ms: null`.
 
-O chat mostra os tempos em segundos no rodapé da mensagem e preserva os metadados no histórico local. Eles ficam separados do texto e não são enviados como contexto nas próximas perguntas. Mensagens antigas continuam disponíveis, sem tempo estimado retroativamente.
+O rodapé da mensagem mostra o tempo total e os tempos acumulados de A-Planejador, A-Eventos e A-Financeiro nas duas fases do roteiro. Os campos `planejador_elapsed_ms`, `eventos_elapsed_ms` e `financeiro_elapsed_ms` ficam em `observability`. O valor `null` aparece como “Não acionado”. Nos roteiros multiagente, `model_elapsed_ms` soma as consultas ao Ollama e o mesmo `request_id` correlaciona os eventos dos agentes com a resposta do chat. Os metadados ficam no histórico local, separados do texto e do contexto enviado nas próximas perguntas.
 
 O terminal da API recebe um evento JSON `chat_response` por chamada, pelo logger `uvicorn.error` em nível `INFO`, com os mesmos metadados, `status_code`, `provider`, `model` e `catalog_source`. O `request_id` identifica a resposta e seu evento. Falhas de busca, respostas inválidas e timeouts também registram duração e status no log; o contrato HTTP de erro continua usando `detail`. Os eventos não incluem mensagens, histórico ou credenciais. A coleta e retenção dos logs ficam a cargo do ambiente que executa a API.
 
@@ -327,9 +330,29 @@ valores em centavos inteiros e devolve custos discriminados, saldo, excesso,
 restrições para revisão e um dos estados `aprovado`, `revisao_necessaria` ou
 `dados_insuficientes`.
 
-O cálculo é determinístico em Python. Esta primeira versão tem endpoint próprio;
-a integração com o Orquestrador e o chat está pendente. Consulte o
+O cálculo é determinístico em Python e está integrado às duas fases do Planejador,
+com seleção somente de opções aprovadas, revisão limitada e reavaliação do plano B.
+O site consome essas rotas na área **Planejar com custos** (`#financeiro`), com
+composição, estimativas, pendências e seleção somente de aprovados. O chat usa
+as duas fases do Planejador para pedidos de roteiro e apresenta a primeira opção aprovada.
+Consulte o
 [contrato e exemplos](agents/README.md).
+
+## Eventos na recuperação e no fluxo financeiro
+
+As fontes `eventos_sympla` e `eventos_brasilia` podem ser habilitadas em
+`SUPABASE_CATALOG_TABLES`, por exemplo `passeios,eventos_sympla`. A recuperação
+consulta essas fontes pelo adaptador de eventos e faz a seleção textual por
+assunto e datas; elas não são enviadas à RPC vetorial `buscar_passeios`.
+Quando ambas estão habilitadas, os eventos são reunidos sem repetir `id_evento`,
+preservando a tabela de origem. O adaptador mantém o fallback para snapshots
+locais quando não obtém eventos remotos utilizáveis.
+
+Um preço de evento anunciado como "a partir de" permanece somente como mínimo:
+o máximo fica desconhecido. O Financeiro retorna `dados_insuficientes` até haver
+tarifa aplicável ou teto confirmado. Apenas `gratuito=true` confirma entrada de
+valor zero. Nos testes do fluxo com carro e aplicativo, o Transporte entrega
+centavos para o grupo e o trecho `ida_e_volta` é contabilizado uma única vez.
 
 ## Testes
 

@@ -7,8 +7,10 @@ from urllib.parse import urlparse
 
 from dotenv import load_dotenv
 
+from .errors import AssistantError
+
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG_TABLES = {"passeios", "passeios_catalogo", "sessoes_cinema"}
+CATALOG_TABLES = {"passeios", "passeios_catalogo", "sessoes_cinema", "eventos_sympla", "eventos_brasilia"}
 
 
 @dataclass(frozen=True)
@@ -91,7 +93,21 @@ class Settings:
 
     @property
     def vector_tables(self):
-        return tuple(table for table in self.enabled_tables if table != "sessoes_cinema")
+        return tuple(table for table in self.enabled_tables if table not in ("sessoes_cinema", "eventos_sympla", "eventos_brasilia"))
+
+    def check_catalog(self, source: str, tables: list[str]) -> None:
+        if source != self.catalog_source:
+            raise AssistantError(409,
+                "O site e a API estão usando catálogos diferentes. "
+                f"O site usa {source}; a API usa {self.catalog_source}. "
+                "Alinhe catalogSource em web/dist/config.mjs com CATALOG_SOURCE em backend/.env, "
+                "reinicie a API e recarregue o site.")
+        if source == "supabase" and (len(set(tables)) != len(tables) or set(tables) != set(self.enabled_tables)):
+            raise AssistantError(409,
+                "O site e a API estão usando catálogos diferentes. "
+                f"Tabelas do site: {', '.join(tables)}. Tabelas da API: {', '.join(self.enabled_tables)}. "
+                "Alinhe catalogTables em web/dist/config.mjs com SUPABASE_CATALOG_TABLES em backend/.env, "
+                "reinicie a API e recarregue o site. O git pull não atualiza o backend/.env local.")
 
     @property
     def catalog_configured(self):

@@ -7,11 +7,15 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Text = Annotated[str, Field(min_length=1, max_length=1000, strict=True)]
 Period = Literal["manha", "tarde", "noite"]
-CatalogTable = Literal["passeios", "passeios_catalogo", "sessoes_cinema"]
+CatalogTable = Literal["passeios", "passeios_catalogo", "sessoes_cinema", "eventos_sympla", "eventos_brasilia"]
 
 
 def today_local():
     return datetime.now(ZoneInfo("America/Sao_Paulo")).date()
+
+
+def period_for_hour(hour: int) -> Period:
+    return "manha" if hour < 12 else "tarde" if hour < 18 else "noite"
 
 
 class Contract(BaseModel):
@@ -50,6 +54,8 @@ class Context(Contract):
 class ChatRequest(Contract):
     message: Text
     history: list[Message] = Field(default_factory=list, max_length=12)
+    agent_planning: bool = False
+    transport: Literal["onibus", "carro", "moto", "uber"] = "onibus"
     catalog_source: Literal["supabase", "demo"]
     catalog_table: CatalogTable = "passeios"
     catalog_tables: list[CatalogTable] | None = Field(default=None, min_length=1, max_length=3)
@@ -92,15 +98,44 @@ class CinemaTour(Tour):
 
     @property
     def sessao_periodo(self):
-        return "manha" if self.sessao_horario.hour < 12 else "tarde" if self.sessao_horario.hour < 18 else "noite"
+        return period_for_hour(self.sessao_horario.hour)
 
     @property
     def upcoming(self):
         return datetime.combine(self.sessao_data, self.sessao_horario, ZoneInfo("America/Sao_Paulo")) > datetime.now(ZoneInfo("America/Sao_Paulo"))
 
 
+class EventTour(Tour):
+    origem_tabela: Literal["eventos_sympla", "eventos_brasilia"] = "eventos_sympla"
+    fonte: str = "sympla"
+    data_inicio: date | None = None
+    hora_inicio: time | None = None
+    data_fim: date | None = None
+    hora_fim: time | None = None
+    dia_semana: str | None = None
+    local_nome: str | None = None
+    organizador: str | None = None
+    gratuito: bool = False
+    imagem_url: str | None = None
+    url_evento: str | None = None
+
+    @property
+    def upcoming(self) -> bool:
+        hoje = today_local()
+        if self.data_fim:
+            return self.data_fim >= hoje
+        if self.data_inicio:
+            return self.data_inicio >= hoje
+        return True
+
+
 def parse_tour(row: dict) -> Tour:
-    return (CinemaTour if row.get("origem_tabela") == "sessoes_cinema" else Tour).model_validate(row)
+    origem = row.get("origem_tabela")
+    if origem == "sessoes_cinema":
+        return CinemaTour.model_validate(row)
+    if origem in ("eventos_sympla", "eventos_brasilia", "eventos_culturais"):
+        return EventTour.model_validate(row)
+    return Tour.model_validate(row)
 
 
 class DraftStep(Contract):
@@ -156,7 +191,13 @@ class PlaceReference(Contract):
     cinema_nome: str | None = None
 
 
-class ChatObservability(Contract):
+class PlannerTimings(Contract):
+    planejador_elapsed_ms: Annotated[float, Field(ge=0, allow_inf_nan=False)] | None = None
+    eventos_elapsed_ms: Annotated[float, Field(ge=0, allow_inf_nan=False)] | None = None
+    financeiro_elapsed_ms: Annotated[float, Field(ge=0, allow_inf_nan=False)] | None = None
+
+
+class ChatObservability(PlannerTimings):
     request_id: str
     total_elapsed_ms: Annotated[float, Field(ge=0, allow_inf_nan=False)]
     model_called: bool
@@ -173,5 +214,6 @@ class ChatResponse(Contract):
     warnings: list[str] = Field(default_factory=list)
     catalog_source: Literal["supabase", "demo"]
     schedule_requested: bool = False
+    planner_itinerary: bool = False
     required_context_month: Annotated[str, Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")] | None = None
     observability: ChatObservability | None = None

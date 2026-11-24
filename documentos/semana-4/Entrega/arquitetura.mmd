@@ -1,0 +1,24 @@
+flowchart TB
+    U[Usuário / Frontend: Planejar com custos] -->|Perfil, data, participantes, orçamento| O
+    O[Planejador · LLM]
+    O -->|Pedido, clima, ranking e restrições| E[Eventos · LLM]
+    E -->|Códigos selecionados e evidências| O
+    O --> R[Ferramenta RAG: ranking semântico]
+    R --> S[(Supabase / pgvector e catálogo)]
+    E --> S
+    O --> C[Ferramenta Clima / Open-Meteo]
+    O -->|Origem, destino, data e grupo| T[Transporte · cálculo]
+    T --> M[Ferramentas: Nominatim e OSRM]
+    T -->|Tempo e custos estimados| O
+    O -->|Proposta em centavos| F[Financeiro · cálculo e LLM]
+    F -->|Status calculado e prioridade| O
+    F -.->|Orientação via Planejador, com teto e grupo preservados| E
+    L[Ollama · modelos configuráveis]
+    O <--> L
+    E <--> L
+    F <--> L
+    O --> G[Validações por código: fontes, custos e roteiro]
+    G -->|Até 3 sugestões aprovadas| U
+    U -->|Escolha por session_id e opção| D[Detalhamento pelo Planejador]
+    D -->|Recalcula transporte e finanças; valida plano B| O
+    G -->|Roteiro aprovado ou indicação de pendências| U

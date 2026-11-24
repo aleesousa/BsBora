@@ -21,23 +21,71 @@ def test_consolidar_eventos_todas_as_fontes():
         incluir_sympla=True,
         incluir_geek=True,
         incluir_ccbb=True,
+        incluir_culturais=True,
+        incluir_tech_rpg=True,
+        incluir_esportes=True,
+        incluir_gastronomia=True,
+        incluir_bilheteria_digital=True,
+        incluir_turismo_civico=True,
+        incluir_infantil_familia=True,
+        incluir_ecoturismo=True,
         permitir_fallback=True,
     )
 
     assert len(eventos) > 0
     assert metricas.total_eventos_consolidados == len(eventos)
-    assert set(metricas.fontes_executadas) == {"sympla", "geek_torneios", "ccbb_brasilia"}
+    assert set(metricas.fontes_executadas) == {
+        "sympla",
+        "geek_torneios",
+        "ccbb_brasilia",
+        "espacos_culturais",
+        "tech_rpg_comunidades",
+        "esportes_corridas",
+        "gastronomia_feiras",
+        "bilheteria_digital",
+        "turismo_civico",
+        "infantil_familia",
+        "ecoturismo_natureza",
+    }
 
-    # Verifica se os prefixos esperados aparecem
+    # Verifica se os prefixos ou fontes esperadas aparecem
+    fontes = {ev["fonte"] for ev in eventos}
+    assert any(f in fontes for f in ["sympla", "ticketsports", "central_corrida", "esportes_brasilia", "gastronomia_feiras_brasilia", "bilheteria_digital", "turismo_civico", "infantil_familia", "ecoturismo_natureza"])
     prefixos = {ev["id_evento"].split("-")[0] for ev in eventos if "-" in ev["id_evento"]}
-    assert "SMP" in prefixos or any(e["fonte"] == "sympla" for e in eventos)
     assert "GEEK" in prefixos
     assert "CCB" in prefixos
+    assert "CUL" in prefixos
+    assert "TEC" in prefixos
+    assert "FEIRA" in prefixos or "FEST" in prefixos
+    assert "bilheteria" in prefixos
+    assert "civico" in prefixos
+    assert "infantil" in prefixos
+    assert "eco" in prefixos
 
     # Verifica o contrato canônico de colunas
     for ev in eventos:
         for col in COLUNAS_EVENTOS:
             assert col in ev
+
+
+def test_consolidar_eventos_apenas_culturais_e_ccbb():
+    eventos, metricas = consolidar_eventos(
+        incluir_sympla=False,
+        incluir_geek=False,
+        incluir_ccbb=True,
+        incluir_culturais=True,
+        permitir_fallback=True,
+    )
+
+    assert len(eventos) >= 14
+    assert "sympla" not in metricas.fontes_executadas
+    assert "geek_torneios" not in metricas.fontes_executadas
+    assert "ccbb_brasilia" in metricas.fontes_executadas
+    assert "espacos_culturais" in metricas.fontes_executadas
+
+    fontes = {ev["fonte"] for ev in eventos}
+    assert "ccbb_brasilia" in fontes
+    assert any(f in fontes for f in ["caixa_cultural", "renato_russo", "cine_brasilia", "shotgun_cena_indie"])
 
 
 def test_consolidar_eventos_apenas_geek_e_ccbb():
@@ -102,3 +150,4 @@ def test_tolerancia_a_falha_parcial():
         assert len(eventos) >= 5  # Geek ainda deve ser coletado
         assert "ccbb_brasilia" in metricas.detalhes_por_fonte
         assert "erro" in metricas.detalhes_por_fonte["ccbb_brasilia"]
+

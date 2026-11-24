@@ -14,7 +14,7 @@ O BSBora é um **site** que ajuda moradores do Distrito Federal a planejar os pa
 
 Projeto da **Residência em Inteligência Artificial — Challenge 2**, alinhado à Big Idea **Qualidade de Vida**.
 
-> **Status:** protótipo web interativo implementado em [web/](web/README.md), com filtros, preferências, favoritos, agenda, orçamento mensal e temas claro e escuro. O [catálogo Supabase](supabase/README.md) usa tabelas separadas por fonte; a configuração atual combina `passeios`, incluindo opções ao ar livre, com as sessões publicadas em `sessoes_cinema`, que têm datas e horários fixos. As tabelas de passeios continuam compatíveis com os vetores de 768 dimensões gerados localmente pelo `embeddinggemma:300m`. A [API de conversa local](backend/README.md), em Python/FastAPI, recupera sessões por texto e filtros ou passeios por similaridade de cosseno, integra Ollama com `qwen3:8b` configurável e retorna roteiros validados contra o catálogo. A avaliação sistemática da recuperação e a calibração do limiar continuam pendentes. O modo de demonstração mantém exemplos fictícios. Login, sincronização por usuário e agentes especialistas ainda precisam ser implementados. O restante deste planejamento continua como **proposta**, sujeito à revisão da equipe e dos mentores, com base em pesquisa documental e fontes confiáveis. O nome e o slogan também são provisórios.
+> **Status:** protótipo web interativo implementado em [web/](web/README.md), com filtros, preferências, favoritos, agenda, orçamento mensal e temas claro e escuro. O [catálogo Supabase](supabase/README.md) usa tabelas separadas por fonte; a configuração atual combina `passeios`, incluindo opções ao ar livre, com as sessões publicadas em `sessoes_cinema`, que têm datas e horários fixos. As tabelas de passeios continuam compatíveis com os vetores de 768 dimensões gerados localmente pelo `embeddinggemma:300m`. A [API de conversa local](backend/README.md), em Python/FastAPI, recupera sessões por texto e filtros ou passeios por similaridade de cosseno, integra Ollama com `qwen3:8b` configurável e retorna roteiros validados contra o catálogo. A avaliação sistemática da recuperação e a calibração do limiar continuam pendentes. O modo de demonstração mantém exemplos fictícios. Os agentes Planejador, Eventos, Transporte e Financeiro estão implementados e integrados à área **Planejar com custos** e aos pedidos de roteiro no chat. A [entrega da Semana 4](documentos/semana-4/Entrega/README.md) inclui diagrama, responsabilidades e execução controlada com simulações identificadas. Login e sincronização por usuário continuam pendentes. O restante deste planejamento continua como **proposta**, sujeito à revisão da equipe e dos mentores, com base em pesquisa documental e fontes confiáveis. O nome e o slogan também são provisórios.
 
 **Foco:** o projeto será um **sistema web** (abre no navegador do computador ou do celular). O aplicativo mobile fica apenas como **plano de backup / evolução futura**.
 
@@ -148,23 +148,30 @@ A interação com o assistente será por texto.
 | Frontend web | **HTML + JavaScript simples** no início, com possibilidade de evoluir para um framework se o projeto crescer. Telas responsivas com calendário e cartões de passeios. |
 | API e regras | **Python + FastAPI**: primeira API de chat local implementada; perfis persistentes e demais serviços continuam previstos. |
 | Dados | **Supabase/PostgreSQL** para login, perfis, passeios e planos; **pgvector** para a recuperação vetorial do RAG. |
-| Inteligência artificial | **Ollama + `embeddinggemma:300m` + `qwen3:8b` configurável**, recuperação vetorial no Supabase e validação de roteiro. Avaliação sistemática da recuperação e agentes especialistas continuam pendentes. |
+| Inteligência artificial | **Ollama + `embeddinggemma:300m` + `qwen3:8b` configurável**, recuperação vetorial no Supabase e validação de roteiro. Avaliação sistemática da recuperação continua pendente; os quatro agentes e a demonstração controlada estão documentados na entrega da Semana 4. |
 | Serviços externos | Fontes de passeios e serviços de rotas/mapas, escolhidos conforme cobertura, licença, custo e disponibilidade. |
 
 No fluxo técnico proposto, a interface web consulta a API, o motor de IA recupera informações do catálogo por RAG e os serviços calculam trajetos e custos. Regras de negócio validam datas e orçamento antes da apresentação das opções ao usuário.
 
 ### Papéis dos agentes (Semanas 4 e 5)
 
-A [decisão da Semana 4](documentos/semana-4/decisao-multiagentes.md), registrada em 17/11/2026, prevê **quatro agentes**, com implementação e demonstração ainda pendentes:
+A [entrega da Semana 4](documentos/semana-4/Entrega/README.md) documenta três
+agentes LLM e o cálculo de Transporte:
 
-- **Orquestrador:** interpreta o pedido, distribui as tarefas, organiza datas e horários com apoio de validações por código, solicita revisões e consolida o roteiro.
-- **Eventos:** recupera passeios e eventos do catálogo por RAG, avalia preferências e utiliza a API de clima para considerar as condições de passeios abertos ou cobertos.
-- **Transporte:** compara alternativas de deslocamento e informa custos e duração estimados, com fontes, hipóteses e dados indisponíveis identificados.
-- **Financeiro:** utiliza cálculos determinísticos para avaliar o orçamento, informar total e saldo e indicar ajustes necessários.
+- **Planejador (LLM):** coordena as revisões, apresenta opções aprovadas e consolida o roteiro.
+- **Eventos (LLM):** seleciona candidatos a partir do catálogo e das evidências disponíveis.
+- **Transporte:** estima tempo e custo de deslocamento por regras determinísticas, Nominatim e OSRM.
+- **Financeiro (LLM e cálculo em código):** o cálculo valida o teto em centavos e a LLM orienta as revisões.
 
-**Clima será uma ferramenta de Eventos**, sem agente exclusivo. A organização da agenda ficará com o Orquestrador. Essa decisão substitui o planejamento anterior de cinco especialistas mais um agente principal.
+O Planejador consulta clima e ranking RAG em paralelo e usa os resultados na
+seleção de Eventos. Depois vêm Transporte e Financeiro por candidato. Uma
+reprovação devolve uma orientação a Eventos e preserva teto e participantes.
+O detalhamento recalcula os custos antes de montar o roteiro.
 
-A construção começará pela colaboração entre Orquestrador e Eventos, reaproveitando o backend existente; depois serão integrados Transporte, Financeiro, revisão por orçamento e API de clima. O [cronograma](documentos/semana-4/cronograma.md) prevê trabalho na terça (17/11) e quinta (19/11), das 8h às 12h e das 14h às 18h, e na sexta (20/11), das 14h às 18h: **20 horas por integrante**. A Semana 5 mantém o foco na evolução das integrações e da multimodalidade.
+O pacote inclui [diagrama importável no Figma](documentos/semana-4/Entrega/arquitetura.svg),
+[logs da execução de 19/11](documentos/semana-4/Entrega/evidencia-fluxo.json) e
+instruções para reproduzir a demonstração atual com Ollama local e dados controlados.
+A publicação do diagrama no Figma e o envio ao Teams ainda estão pendentes.
 
 Somas, limites financeiros e validações de datas devem ser implementados com **regras determinísticas e testes**. A IA apoia a recuperação, a interpretação e a explicação das opções.
 
@@ -203,7 +210,7 @@ O cronograma segue o roadmap oficial do Challenge 2, com **7 semanas**. Cada sem
 | 1 | Problema, stakeholders, riscos e métricas | Definições do projeto | [Documentos da Semana 1](documentos/semana-1/README.md) e wireframes. |
 | 2 | Base de conhecimento e recuperação | Primeiro mecanismo RAG | [Catálogo, planilha e integração](documentos/semana-2/README.md), recuperação com pgvector e telas básicas. |
 | 3 | Comparação LLM x RAG | Respostas baseadas em evidências | Mesmo conjunto de perguntas para o LLM com e sem RAG. |
-| 4 | Sistema multiagentes | Primeiro sistema multiagentes | Primeira versão dos quatro agentes (Orquestrador, Eventos, Transporte e Financeiro), clima como ferramenta de Eventos e regras de negócio determinísticas. [Decisão e cronograma](documentos/semana-4/README.md). |
+| 4 | Sistema multiagentes | Primeiro sistema multiagentes | Primeira versão dos quatro agentes (Orquestrador, Eventos, Transporte e Financeiro), clima como ferramenta de Eventos e regras de negócio determinísticas. [Decisão e cronograma](documentos/semana-4/Readme.md). |
 | 5 | Multimodalidade | Agentes multimodais | Cada agente passa a combinar diferentes fontes de dados por APIs (catálogo, mapas e rotas, previsão do clima). |
 | 6 | Integração completa | Aplicação funcional | Telas, API e IA no fluxo completo do sistema web. |
 | 7 | Testes e refinamento | Relatório final + apresentação | Testes de usabilidade, avaliação das métricas e apresentação. |
@@ -245,7 +252,7 @@ Essas evoluções dependem de tempo, disponibilidade de dados e consentimento qu
 - [Semana 1 — Definições do projeto](documentos/semana-1/README.md): problema, requisitos, stakeholders, riscos e métricas.
 - [Semana 2 — Catálogo e primeiro RAG](documentos/semana-2/README.md): divisão do trabalho e campos compartilhados pela planilha e pelo frontend.
 - [Semana 3 — Comparação LLM sem RAG × LLM com RAG](documentos/semana-3/README.md): planejamento de terça, quinta e sexta, avaliação e pacote de evidências.
-- [Semana 4 — Primeiro sistema multiagentes](documentos/semana-4/README.md): decisão dos quatro agentes, diagrama, fluxo de colaboração e cronograma de 17, 19 e 20/11/2026.
+- [Semana 4 — Primeiro sistema multiagentes](documentos/semana-4/Readme.md): quatro papéis implementados, diagrama, colaboração, evidência controlada e prazo de 19/11/2026.
 - [Decisão técnica — Recuperação semântica local](documentos/semana-2/decisao-rag-semantico-local.md) ([PDF](documentos/semana-2/decisao-rag-semantico-local.pdf)): modelo de embeddings candidato, arquitetura, alternativas e critérios de validação do primeiro RAG.
 - [Banco inicial — Supabase](supabase/README.md): aplicação da estrutura SQL, importação do catálogo e consulta dos passeios publicados.
 - [Assistente local — FastAPI e Ollama](backend/README.md): configuração, conversa, roteiro, testes e limites da primeira integração com LLM.

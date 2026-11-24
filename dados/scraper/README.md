@@ -4,11 +4,19 @@
 
 Este diretório centraliza os módulos de engenharia de dados e web scraping do **BSBora**, automatizando a ingestão contínua de programação cultural, cinema e eventos no Distrito Federal:
 
-0. **`coletar_todos_eventos.py`**: **Orquestrador unificado** que executa todos os coletores de eventos de Brasília (Sympla, Geek/Torneios, CCBB), gerando relatórios atômicos por fonte e um catálogo unificado consolidado (`eventos_consolidados_brasilia.csv/json`).
+0. **`coletar_todos_eventos.py`**: **Orquestrador unificado** que executa todos os coletores de eventos de Brasília (Sympla, Geek/Torneios, CCBB, Espaços Culturais Públicos, Comunidades Tech/RPG, Esportes/Corridas e Gastronomia/Feiras), gerando relatórios atômicos por fonte e um catálogo unificado consolidado (`eventos_consolidados_brasilia.csv/json`).
 1. **`sympla_eventos.py`**: Coletor sênior de eventos culturais, shows, espetáculos teatrais, gastronomia e feiras em Brasília via **Sympla (sympla.com.br/eventos/brasilia-df)** com parsing multi-camada e georreferenciamento para as 37 RAs.
 2. **`geek_eventos.py`**: Coletor sênior de torneios presenciais de eSports (Start.gg), campeonatos de TCGs (Pokémon, Magic, One Piece), encontros em luderias e lojas geek de Brasília (Asgard Jogos, Ludoteca BGC, Gruta BSB, Quadrado ao Cubo) e grandes convenções nerds (Anime Summit, BGF).
 3. **`ccbb_eventos.py`**: Coletor sênior da programação cultural oficial do **CCBB Brasília** (Centro Cultural Banco do Brasil), cobrindo exposições, cinema de arte, espetáculos teatrais, música e oficinas infantis do Educativo com indicação de gratuidade/preços populares e transporte gratuito de van.
-4. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
+4. **`espacos_culturais_eventos.py`**: Coletor sênior de espaços culturais públicos e da cena independente do DF: **Caixa Cultural Brasília** (Setor Bancário Sul), **Espaço Cultural Renato Russo** (508 Sul), **Cine Brasília** (cinema de autor) e **Cena Independente / Shotgun** (Infinu 506 Sul, Galpão 17 e Conic).
+5. **`luma_meetup_eventos.py`**: Coletor sênior de comunidades de tecnologia, inteligência artificial, programação e mesas abertas de RPG no DF via **Luma (lu.ma)** e **Meetup (meetup.com)**: encontros do GDG Brasília, PyDF, AI Brasília Meetup e Guilda de RPG do Cerrado.
+6. **`esportes_corridas_eventos.py`**: Coletor sênior de corridas de rua oficiais no DF (Ticket Sports, Central da Corrida), circuito do **Eixão do Lazer** (DF-002 Norte e Sul), treinos matinais no **Parque da Cidade**, esportes náuticos no **Lago Paranoá** (SUP, canoa havaiana) e trilhas rústicas no **Parque Nacional (Água Mineral)** e **Jardim Botânico**.
+7. **`gastronomia_feiras_eventos.py`**: Coletor sênior de gastronomia tradicional e feiras de rua do DF: **Feira da Torre de TV**, **Quituart** (Lago Norte), **Feira do Guará**, **Feira Central de Ceilândia**, **Mercadão de Taguatinga**, **Mercado Cobogó** e grandes festivais gastronômicos (**Restaurant Week**, **Panela Candanga**, **Comida di Buteco**).
+8. **`bilheteria_digital_eventos.py`**: Coletor sênior de grandes shows, música ao vivo, comédia stand-up e teatros no DF via **Bilheteria Digital (bilheteriadigital.com/DF/as/1)**: eventos na **Arena BRB Mané Garrincha**, **Centro de Convenções Ulysses Guimarães**, **Clube do Choro de Brasília**, **Teatro Royal Tulip**, **Teatro Nacional**, **Teatro Católica** e **Mané Mercado**.
+9. **`turismo_civico_eventos.py`**: Coletor e projetor de solenidades cívicas e visitas oficiais a palácios e memoriais históricos de Brasília: **Solenidade da Troca da Bandeira Nacional** (Praça dos Três Poderes), **Palácio do Itamaraty**, **Congresso Nacional**, **Palácios Presidenciais (Planalto e Alvorada)**, **Catetinho - O Palácio de Tábuas**, **Museu Vivo da Memória Candanga**, **Panteão da Pátria**, **Memorial JK** e **Mirante da Torre de TV**.
+10. **`infantil_familia_eventos.py`**: Coletor e projetor de atrativos infantis, científicos e de lazer familiar no DF: **Planetário de Brasília Luiz Cruls** (sessões na cúpula hemisférica), **Jardim Zoológico de Brasília** (circuito educativo e Borboletário), **SESI Lab** (museu interativo de ciência e laboratório maker), **Nova Nicolândia Center Park** (parque de diversões familiar), **Fazendinha Educativa** (vivência rural no Park Way), **Teatro de Bonecos e Fantoches no Espaço Renato Russo**, **Trilha dos Dinossauros no Jardim Botânico** e **Museu dos Correios**.
+11. **`ecoturismo_natureza_eventos.py`**: Coletor e projetor de expedições de ecoturismo, cachoeiras e natureza ativa no DF: **Cachoeiras do Poço Azul e Cascata da Gruta** (Brazlândia), **Santuário Ecológico Chapada Imperial** (trekking e cachoeiras), **Salto do Tororó** (Santa Maria - trekking e rapel), **Floresta Nacional de Brasília (FLONA - trilhas e mountain bike)**, **Parque Ecológico Olhos D'Água** (Asa Norte - trilha das nascentes), **Ermida Dom Bosco**, **Parque das Garças** e **Monumento Natural Prainha do Lago Norte**.
+12. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
 
 ---
 
@@ -17,11 +25,11 @@ Este diretório centraliza os módulos de engenharia de dados e web scraping do 
 Para executar todos os scrapers de eventos de Brasília em um único pipeline coordenado com telemetria consolidada:
 
 ```bash
-# Executa todas as fontes (Sympla + Geek + CCBB) e gera catálogos consolidados:
-python -m dados.scraper.coletar_todos_eventos --sem-supabase --salvar-metricas
+# Executa todas as 11 fontes de eventos de Brasília (Sympla, Geek, CCBB, Espaços Culturais, Tech/RPG, Esportes, Gastronomia, Bilheteria Digital, Turismo Cívico, Infantil/Família e Ecoturismo/Natureza):
+python -m dados.scraper.coletar_todos_eventos --salvar-metricas
 
 # Ou execute apenas fontes específicas:
-python -m dados.scraper.coletar_todos_eventos --somente-geek --somente-ccbb
+python -m dados.scraper.coletar_todos_eventos --somente-infantil --somente-ecoturismo
 ```
 
 * **Arquivos individuais gerados:** `eventos_brasilia.csv/json`, `eventos_geek_brasilia.csv/json`, `eventos_ccbb_brasilia.csv/json`.
@@ -62,6 +70,124 @@ O módulo [`ccbb_eventos.py`](ccbb_eventos.py) monitora a grade ativa do mais em
 python -m dados.scraper.ccbb_eventos --sem-supabase --salvar-metricas
 ```
 * **Arquivos gerados:** `eventos_ccbb_brasilia.csv`, `eventos_ccbb_brasilia.json` e `eventos_ccbb_brasilia_metricas.json`.
+
+---
+
+## 🎨 Coletor de Espaços Culturais Públicos e Cena Independente (espacos_culturais_eventos.py)
+
+### 1. Visão Geral e Polos Cobertos
+O módulo [`espacos_culturais_eventos.py`](espacos_culturais_eventos.py) complementa a malha de eventos de Brasília cobrindo os centros culturais públicos gratuitos e os principais espaços da cena independente:
+* **Caixa Cultural Brasília (Setor Bancário Sul - SBS Quadra 4):**
+  - Exposições de artes visuais e fotográficas com entrada franca nas Galerias Piccola e Principal;
+  - Mostras de cinema de arte e teatro contemporâneo com ingressos populares (R$ 10 a R$ 20);
+  - Oficinas artísticas e visitas mediadas gratuitas para famílias e crianças do **Programa Gente Arteira**.
+* **Espaço Cultural Renato Russo (508 Sul - W3 Sul):**
+  - Mostras cênicas de teatro e dança no Teatro Galpão;
+  - Feiras de publicações, fanzines e quadrinhos independentes (Dente Feira de Zines);
+  - Oficinas gratuitas de artes plásticas e roteiro de quadrinhos.
+* **Cine Brasília (EQS 106/107 Sul):**
+  - Mostras públicas de cinema independente, clássicos restaurados e cinema de autor a preços populares (R$ 10 meia / R$ 20 inteira).
+* **Cena Independente e Alternativa / Shotgun Brasília:**
+  - Encontros de economia criativa e gastronomia na **Infinu Comunidade Criativa** (506 Sul);
+  - Feiras de vinil, encontros de coletivos e rock autoral no **Galpão 17** (SIA);
+  - Noites de jazz e música instrumental na **Birosca do Conic** (Setor de Diversões Sul).
+
+### 2. Como Executar
+```bash
+python -m dados.scraper.espacos_culturais_eventos --sem-supabase --salvar-metricas
+```
+* **Arquivos gerados:** `eventos_culturais_brasilia.csv`, `eventos_culturais_brasilia.json` e `eventos_culturais_brasilia_metricas.json`.
+
+---
+
+## 💻 Coletor de Comunidades Tech, IA e Mesas de RPG (luma_meetup_eventos.py)
+
+### 1. Visão Geral e Comunidades Cobertas
+O módulo [`luma_meetup_eventos.py`](luma_meetup_eventos.py) captura a efervescência das comunidades presenciais de tecnologia, inovação e jogos de RPG de mesa no DF através das plataformas **Luma (lu.ma)** e **Meetup (meetup.com)**:
+* **Inteligência Artificial e Desenvolvimento:**
+  - Meetups de GenAI, LLMs e Machine Learning na prática (**AI Brasília Meetup** no SebraeLab do Parque da Cidade);
+  - Encontros mensais de Python e Data Science (**PyDF** no Parque Tecnológico Biotic);
+  - Eventos de Google Cloud, Flutter e Firebase (**GDG Brasília** no Espaço Multiplicidade);
+  - Watch & Build Parties da AWS (**AWS User Group Brasília** no Brasília Game Hub).
+* **Comunidades Presenciais de RPG e Tabuleiro:**
+  - Mesas abertas de D&D 5e e Tormenta 20 (**Guilda de RPG do Cerrado** na Asa Norte);
+  - Encontros universitários de board games modernos (**Clube de Jogos da Colina** no Centro Comunitário da UnB).
+
+### 2. Destaques Técnicos
+* **Integração Dupla Luma + Meetup:**
+  - Consulta ao endpoint de geolocalização da Luma (`/discover/get-paginated-events`) filtrado por coordenadas de Brasília e eventos presenciais (`location_type: offline`);
+  - Parser semântico de metadados Schema.org (`application/ld+json`, `@type: Event`) das páginas do Meetup Brasília.
+* **Resiliência e Continuidade (RNF05):**
+  - Snapshot de contingência verificado cobrindo as comunidades ativas do DF, garantindo execução perfeita sem falhas de rede.
+
+### 3. Como Executar
+```bash
+python -m dados.scraper.luma_meetup_eventos --sem-supabase --salvar-metricas
+```
+* **Arquivos gerados:** `eventos_comunidades_brasilia.csv`, `eventos_comunidades_brasilia.json` e `eventos_comunidades_metricas.json`.
+
+---
+
+## 🏃 Coletor de Corridas de Rua, Esportes e Lazer ao Ar Livre (esportes_corridas_eventos.py)
+
+### 1. Visão Geral e Fontes Cobertas
+O módulo [`esportes_corridas_eventos.py`](esportes_corridas_eventos.py) atende a um dos maiores polos esportivos ao ar livre do Brasil, monitorando e integrando o ecossistema ativo de atletas, famílias e praticantes de atividades no DF:
+* **Corridas de Rua Oficiais do DF (Ticket Sports e Central da Corrida):**
+  - **Circuito das Estações Brasília** (Esplanada dos Ministérios, 5k, 10k e 13k);
+  - **Meia Maratona Internacional de Brasília** (Eixo Monumental / Museu Nacional, 21k);
+  - **BSB Night Run** (Complexo Arena BRB Mané Garrincha, corrida noturna com DJ);
+  - **Corrida da Mulher Brasília** (Parque da Cidade - Estacionamento 9/10);
+  - **Tradicional Corrida do Fogo CBMDF** (Complexo Quartel Geral dos Bombeiros no Setor Policial Sul);
+  - **Desafio das Pontes** (Orla da Ponte JK / Lago Sul);
+  - **Desafio Trail Run FLONA** (Trilhas rústicas na Floresta Nacional de Brasília).
+* **Circuitos Semanais e Lazer ao Ar Livre (100% Gratuitos ou Populares):**
+  - **Eixão do Lazer (DF-002 Norte e Sul):** Toda semana, aos domingos e feriados (06h às 18h), com o Eixão fechado a carros para caminhadas, treinos de corrida, bike, patins e feirinhas comunitárias;
+  - **Circuito do Parque da Cidade:** Pistas pavimentadas de cooper de 10 km, treinos funcionais e futevôlei nos estacionamentos 4 e 7 (Parque dos Patins);
+  - **Remada Matinal no Lago Paranoá:** Prática de Stand Up Paddle (SUP) e Canoa Havaiana no Deck Sul e Orla da Ponte JK;
+  - **Trilhas Ecológicas e Piscinas Naturais:** Trilha da Capivara no **Parque Nacional de Brasília (Água Mineral)** e circuito ecológico no **Jardim Botânico de Brasília**.
+
+### 2. Destaques de Engenharia
+* **Georreferenciamento e Bounding Box do DF:**
+  - Coordenadas de GPS validadas e mapeamento para as RAs oficiais (*Plano Piloto*, *Lago Sul*, *Jardim Botânico*, *Taguatinga*).
+* **Classificação Financeira e Gratuidade:**
+  - Sinalização estrita para os agentes (ex.: Eixão e Parque da Cidade com `gratuito=True` e `preco_minimo=0.0`; corridas oficiais com faixa de inscrição em reais).
+* **Datas Dinâmicas:**
+  - Recálculo contínuo de datas para as próximas semanas a fim de manter o catálogo de fim de semana sempre vivo.
+
+### 3. Como Executar
+```bash
+python -m dados.scraper.esportes_corridas_eventos --sem-supabase --salvar-metricas
+```
+* **Arquivos gerados:** `eventos_esportes_brasilia.csv`, `eventos_esportes_brasilia.json` e `eventos_esportes_brasilia_metricas.json`.
+
+---
+
+## 🍲 Coletor de Gastronomia Tradicional, Feiras de Rua e Festivais (gastronomia_feiras_eventos.py)
+
+### 1. Visão Geral e Fontes Cobertas
+O módulo [`gastronomia_feiras_eventos.py`](gastronomia_feiras_eventos.py) monitora a rica identidade gastronômica e as feiras de rua do Distrito Federal:
+* **Feiras Tradicionais Candangas:**
+  - **Feira da Torre de TV de Brasília:** Tradicional pastel de feira com caldo de cana, tapiocas nordestinas recheadas, acarajé baiano e galinhada caipira;
+  - **Quituart (Lago Norte):** Polo de gastronomia artesanal em canteiro central com cozinhas de cerca de 20 chefs independentes, chopp artesanal e música ao vivo;
+  - **Feira do Guará:** O polo gastronômico popular mais tradicional da cidade, com pastéis premiados, queijarias do cerrado e de Minas e empórios;
+  - **Feira Central de Ceilândia:** O mais rico polo gastronômico nordestino do Centro-Oeste (sarapatel, buchada, carne de sol com pirão de macaxeira e feijão verde);
+  - **Mercado Municipal de Taguatinga (Mercadão):** Comida caseira tradicional, caldos e lanchonetes históricas de Taguatinga;
+  - **Mercado Cobogó (Asa Norte):** Encontro de pequenos produtores, cafés especiais de grãos do cerrado e pães artesanais.
+* **Circuitos e Festivais Gastronômicos Oficiais:**
+  - **Brasília Restaurant Week:** Menus em 3 etapas com preço fixo nos principais restaurantes da capital;
+  - **Festival Panela Candanga:** Celebração de ingredientes nativos do Cerrado (baru, baunilha do cerrado, pequi, buriti) com chefs locais no Parque da Cidade;
+  - **Concurso Comida di Buteco:** Circuito tradicional de petiscos exclusivos nos bares do Guará, Taguatinga, Águas Claras e Plano Piloto.
+
+### 2. Destaques de Engenharia e Conexão com o Financeiro (Sprint 2)
+* **Apoio ao Agente Financeiro:** Todas as feiras e eventos gastronômicos trazem a entrada franca (`gratuito=True`, `preco_minimo=0.0`) e o detalhamento do ticket médio de consumo por pessoa em `regras_preco` (ex.: R$ 20,00 a R$ 40,00 na Torre; R$ 45,00 a R$ 85,00 na Quituart).
+* **Georreferenciamento nas RAs:** Cobertura de Plano Piloto, Lago Norte, Guará, Ceilândia e Taguatinga.
+* **Datas Dinâmicas:** Sincronização automática para sextas, sábados e domingos das próximas semanas.
+
+### 3. Como Executar
+```bash
+python -m dados.scraper.gastronomia_feiras_eventos --sem-supabase --salvar-metricas
+```
+* **Arquivos gerados:** `eventos_gastronomia_brasilia.csv`, `eventos_gastronomia_brasilia.json` e `eventos_gastronomia_brasilia_metricas.json`.
 
 ---
 

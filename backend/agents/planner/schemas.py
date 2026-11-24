@@ -5,12 +5,19 @@ backend/agents/contracts.py. Aqui ficam apenas os modelos próprios do Planejado
 e os do Transporte, que hoje devolve um dict sem contrato formal.
 """
 
-from datetime import date
+from datetime import date, time
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from ..contracts import EventCandidate, FinancialResponse, WeatherForecast
+from ...contracts import CatalogTable, Period
+from ..contracts import (
+    CostIncidence, CostValueType, EventCandidate, FinancialCost, FinancialRequest,
+    FinancialResponse, WeatherForecast,
+)
+from .eventos_llm import AnaliseEventos
+from .financeiro_llm import OrientacaoFinanceira
+from .observability import PlannerObservability
 
 Centavos = Annotated[int, Field(ge=0, strict=True)]
 MeioTransporte = Literal["onibus", "carro", "moto", "uber"]
@@ -38,6 +45,20 @@ class PlanRequest(PlannerContract):
     categorias: list[Annotated[str, Field(max_length=40)]] = Field(default_factory=list, max_length=10)
     criancas: bool | None = None
     acessibilidade: Annotated[str, Field(max_length=100)] | None = None
+    regiao: Annotated[str, Field(max_length=100)] | None = None
+    ambiente: Literal["aberto", "coberto"] | None = None
+    periodos_ocupados: list[Period] = Field(default_factory=list, max_length=3)
+    catalog_source: Literal["demo", "supabase"] | None = None
+    catalog_table: CatalogTable = "passeios"
+    catalog_tables: list[CatalogTable] | None = Field(default=None, min_length=1, max_length=3)
+    alimentacao_prevista: bool = False
+    gastos_adicionais: list[FinancialCost] = Field(default_factory=list, max_length=180)
+
+    @model_validator(mode="after")
+    def validar_gastos_adicionais(self):
+        if any(c.categoria in {"entradas", "transporte"} for c in self.gastos_adicionais):
+            raise ValueError("Entradas e transporte são montados pelos agentes; informe apenas alimentação e outros gastos.")
+        return self
 
 
 class DetailRequest(PlannerContract):
@@ -49,13 +70,41 @@ class DetailRequest(PlannerContract):
 
 # ---------------------------------------------------------------- Respostas dos agentes
 
+class TransportLeg(PlannerContract):
+    sentido: Literal["ida", "volta", "ida_e_volta"]
+    valor_centavos: Centavos | None = None
+    incidencia: CostIncidence | None = "grupo"
+    tipo_valor: CostValueType | None = "estimado"
+    fonte: Annotated[str, Field(min_length=1, max_length=1000)] | None = None
+    observacao: Annotated[str, Field(max_length=1000)] | None = None
+
+
 class TransportEstimate(PlannerContract):
-    """Saída normalizada do Agente de Transporte (um trecho, origem -> destino)."""
+    """Custo legado de ida para o grupo, ou trechos explícitos com precedência."""
 
     meio: MeioTransporte
     distancia_km: float | None = None
     tempo_estimado_min: int | None = None
-    custo_trecho_centavos: Centavos
+    custo_trecho_centavos: Centavos | None = None
+    trechos: list[TransportLeg] | None = Field(default=None, max_length=2)
+
+    @model_validator(mode="after")
+    def validar_trechos(self):
+        sentidos = [t.sentido for t in self.trechos or []]
+        if len(sentidos) != len(set(sentidos)) or ("ida_e_volta" in sentidos and len(sentidos) > 1):
+            raise ValueError("Cada trecho de transporte deve ser contabilizado uma única vez.")
+        return self
+
+
+class FinancialAssessment(PlannerContract):
+    """Correlação fora do contrato HTTP do Financeiro; uma versão por proposta."""
+
+    execution_id: str
+    codigo: str
+    versao_proposta: str
+    tentativa: int
+    proposta: FinancialRequest
+    resultado: FinancialResponse | None = None
 
 
 class AgentStatus(PlannerContract):
@@ -82,6 +131,10 @@ class Suggestion(PlannerContract):
     custo_total_centavos: Centavos | None = None
     status_financeiro: Literal["aprovado", "revisao_necessaria", "dados_insuficientes", "nao_avaliado"]
     fonte_url: str
+    sessao_data: date | None = None
+    sessao_horario: time | None = None
+    versao_proposta: str | None = None
+    custos: FinancialResponse | None = None
 
 
 class PlanResponse(PlannerContract):
@@ -91,22 +144,33 @@ class PlanResponse(PlannerContract):
     agentes: list[AgentStatus]
     avisos: list[str] = Field(default_factory=list)
     llm: Literal["ollama", "fake", "deterministico"]
+    execution_id: str | None = None
+    avaliacoes_financeiras: list[FinancialAssessment] = Field(default_factory=list)
+    revisoes_realizadas: int = 0
+    analises_eventos: list[AnaliseEventos] = Field(default_factory=list)
+    orientacoes_financeiras: list[OrientacaoFinanceira] = Field(default_factory=list)
+    modelo_planejador: str | None = None
+    observability: PlannerObservability | None = None
 
 
 # ---------------------------------------------------------------- Fase 2
 
 class ItineraryStep(PlannerContract):
-    horario: Annotated[str, Field(pattern=r"^\d{2}:\d{2}$")]
+    horario: Annotated[str, Field(pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")]
     atividade: str
     observacao: str | None = None
 
 
 class RainPlan(PlannerContract):
-    """Plano B para chuva: alternativa coberta entre os candidatos já consultados."""
+    """Passeio coberto validado para o dia ou indicação de ausência de alternativa."""
 
     codigo: str | None = None
     nome: str | None = None
     descricao: str
+    transporte: TransportEstimate | None = None
+    custos: FinancialResponse | None = None
+    versao_proposta: str | None = None
+    clima: WeatherForecast | None = None
 
 
 class Itinerary(PlannerContract):
@@ -121,6 +185,9 @@ class Itinerary(PlannerContract):
     clima: WeatherForecast | None = None
     avisos: list[str] = Field(default_factory=list)
     llm: Literal["ollama", "fake", "deterministico"]
+    execution_id: str | None = None
+    avaliacoes_financeiras: list[FinancialAssessment] = Field(default_factory=list)
+    observability: PlannerObservability | None = None
 
 
 # ---------------------------------------------------------------- Estado da sessão
@@ -133,3 +200,8 @@ class SessionState(BaseModel):
     candidatos: list[EventCandidate]
     financeiro: dict[str, FinancialResponse] = Field(default_factory=dict)
     clima: WeatherForecast | None = None
+    clima_por_regiao: dict[str, WeatherForecast] = Field(default_factory=dict)
+    execution_id: str = ""
+    transportes: dict[str, TransportEstimate | None] = Field(default_factory=dict)
+    avaliacoes_financeiras: list[FinancialAssessment] = Field(default_factory=list)
+    avisos: list[str] = Field(default_factory=list)
