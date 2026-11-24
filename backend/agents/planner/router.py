@@ -4,11 +4,16 @@ Registradas em backend/main.py. server.py também permite subir somente o
 Planejador para testes manuais.
 """
 
-from fastapi import APIRouter, Request
+from typing import Annotated
 
+from fastapi import APIRouter, File, Form, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
+from pydantic import ValidationError
+
+from .leitura_cartaz import LIMITE_BYTES, CartazRecebido, LeitorCartaz, ler_cartaz_simulado, validar_imagem
 from .observability import medir_fase
 from .orchestrator import Planner
-from .schemas import DetailRequest, Itinerary, PlanRequest, PlanResponse
+from .schemas import DetailRequest, Itinerary, PedidoComCartaz, PlanRequest, PlanResponse
 
 router = APIRouter(prefix="/api/agents/planner", tags=["planejador"])
 
@@ -21,12 +26,49 @@ def criar_planner(request: Request) -> Planner:
     return Planner.from_settings(client, settings, planner_settings)
 
 
+def obter_leitor(request: Request) -> LeitorCartaz:
+    # Até a integração com a frente de Leitura de cartazes, a leitura é simulada.
+    return getattr(request.app.state, "leitor_cartaz", None) or ler_cartaz_simulado
+
+
 @router.post("/planejar", response_model=PlanResponse)
 async def planejar(body: PlanRequest, request: Request):
     with medir_fase("planejar") as (campos, medicao):
         plano = await criar_planner(request).planejar(body)
         campos.update(execution_id=plano.execution_id, llm=plano.llm)
     plano.observability = medicao.resposta()
+    return plano
+
+
+@router.post("/planejar-com-cartaz", response_model=PlanResponse)
+async def planejar_com_cartaz(
+    request: Request,
+    pedido: Annotated[str, Form(description="PlanRequest em JSON, com a pergunta da pessoa.")],
+    cartaz: Annotated[UploadFile | None, File(description="Imagem do cartaz (PNG, JPEG ou WebP, até 5 MB).")] = None,
+):
+    """Pergunta + imagem opcional. Sem imagem, o resultado é o mesmo de /planejar."""
+    recebido: CartazRecebido | None = None
+    if cartaz is not None:
+        # Lê um byte além do limite para recusar arquivos grandes sem carregá-los inteiros.
+        conteudo = await cartaz.read(LIMITE_BYTES + 1)
+        # Navegadores enviam um campo de arquivo vazio quando nada foi anexado.
+        if conteudo or cartaz.filename:
+            imagem = validar_imagem(conteudo, cartaz.filename)
+            recebido = CartazRecebido(imagem=imagem, leitura=obter_leitor(request)(conteudo, imagem.mime))
+
+    # Com cartaz, a origem pode faltar (o Planejador pede depois); sem cartaz, vale o contrato de /planejar.
+    try:
+        body = (PedidoComCartaz if recebido else PlanRequest).model_validate_json(pedido)
+    except ValidationError as erro:
+        raise RequestValidationError(erro.errors(include_url=False, include_context=False)) from erro
+
+    planner = criar_planner(request)
+    with medir_fase("planejar_com_cartaz" if recebido else "planejar") as (campos, medicao):
+        plano = await (planner.planejar_com_cartaz(body, recebido) if recebido else planner.planejar(body))
+        campos.update(execution_id=plano.execution_id, llm=plano.llm)
+    plano.observability = medicao.resposta()
+    if recebido is not None and recebido.leitura.fonte == "simulada":
+        plano.avisos.append("A leitura do cartaz é simulada nesta versão; os campos não vieram da imagem enviada.")
     return plano
 
 
