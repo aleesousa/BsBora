@@ -131,7 +131,7 @@ export function renderPlannerResults(container, state) {
     }
     renderSource(card, suggestion);
     renderFinancialCosts(card, suggestion.custos);
-    const button = element(doc, 'button', 'Escolher e ver roteiro', 'primary-button');
+    const button = element(doc, 'button', 'Escolher e adicionar a Meu mês', 'primary-button');
     button.type = 'button'; button.dataset.financialOption = suggestion.opcao;
     button.disabled = !!state.pending;
     card.append(button); options.append(card);
@@ -158,21 +158,40 @@ export function renderPlannerResults(container, state) {
 }
 
 export function mountFinancialPlanner(root, {
-  endpoint, catalog = {}, getDefaults = () => ({}), getOccupiedPeriods = () => [], request,
+  endpoint, catalog = {}, getDefaults = () => ({}), getOccupiedPeriods = () => [], request, onApproved,
 } = {}) {
   const form = root.querySelector('form'), results = root.querySelector('[data-financial-results]');
   const status = root.querySelector('[data-financial-status]'), error = root.querySelector('[data-financial-error]');
   const cancel = root.querySelector('[data-financial-cancel]'), retry = root.querySelector('[data-financial-retry]');
   const submit = form.querySelector('[type=submit]');
+  const dateInput = form.elements.data;
+  function openDatePicker(event) {
+    if (!dateInput.showPicker || (event.type === 'keydown' && !['Enter', ' '].includes(event.key))) return;
+    try {
+      dateInput.showPicker();
+      event.preventDefault();
+    } catch (error) {
+      // Em uma página incorporada, o navegador pode permitir apenas a abertura nativa.
+      if (error.name !== 'SecurityError' && error.name !== 'NotAllowedError') throw error;
+    }
+  }
+  dateInput.addEventListener('click', openDatePicker);
+  dateInput.addEventListener('keydown', openDatePicker);
   let initialized = false, wasPending = false;
-  const session = createPlannerSession({ endpoint, request, onChange(state) {
+  const session = createPlannerSession({ endpoint, request, onApproved, onChange(state) {
     root.setAttribute('aria-busy', String(!!state.pending));
     submit.disabled = !!state.pending; cancel.hidden = !state.pending;
     error.hidden = !state.error; error.textContent = state.error || ''; retry.hidden = !state.error;
     status.textContent = state.pending === 'planejar' ? 'Consultando opções, transporte e custos. Isso pode levar alguns minutos…'
       : state.pending === 'detalhar' ? 'Reavaliando os custos do passeio e da alternativa de chuva…'
+        : state.detail && onApproved ? 'Passeio adicionado a Meu mês.'
         : state.plan ? `${state.plan.sugestoes.length} opção(ões) aprovadas financeiramente.` : '';
     renderPlannerResults(results, state);
+    if (state.detail && onApproved) {
+      const link = element(root.ownerDocument, 'a', 'Ver em Meu mês', 'text-button');
+      link.href = '#meu-mes';
+      status.append(' ', link);
+    }
     if (!root.hidden && wasPending && !state.pending) {
       if (state.error) error.focus(); else results.querySelector('h2')?.focus();
     }
@@ -264,8 +283,8 @@ export function mountFinancialPlanner(root, {
       form.elements.orcamento.value = ((defaults.orcamento_centavos ?? 0) / 100).toFixed(2);
       form.elements.meio_transporte.value = defaults.meio_transporte ?? 'onibus';
       form.elements.criancas.checked = defaults.criancas === true;
-      form.elements.data.min = dateKey(new Date());
-      form.elements.data.value = defaults.data ?? dateKey(new Date());
+      dateInput.min = dateKey(new Date());
+      dateInput.value = defaults.data ?? dateInput.min;
     },
     close() { session.cancel(); },
   };

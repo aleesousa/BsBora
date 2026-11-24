@@ -20,7 +20,7 @@ from ...config import Settings
 from .config import PlannerSettings
 from .observability import medir
 
-Tarefa = Literal["sugestoes", "roteiro"]
+Tarefa = Literal["sugestoes", "orientar_sem_sugestoes", "roteiro"]
 M = TypeVar("M", bound=BaseModel)
 
 
@@ -39,6 +39,10 @@ class SugestoesLLM(BaseModel):
     sugestoes: list[SugestaoLLM] = Field(min_length=1, max_length=3)
 
 
+class ProximoPassoLLM(BaseModel):
+    acao: str = Field(description="Uma chave de acoes_disponiveis.")
+
+
 MARCOS_ROTEIRO = ("saida", "chegada", "fim_visita", "chegada_origem")
 
 
@@ -54,6 +58,11 @@ class RoteiroLLM(BaseModel):
 
 
 INSTRUCOES = {
+    "orientar_sem_sugestoes": (
+        "Você é o Agente Planejador do BSBora. A busca terminou sem passeios aprovados. "
+        "Escolha em acoes_disponiveis o próximo passo mais útil para o pedido. "
+        "Devolva a chave da ação no JSON solicitado."
+    ),
     "sugestoes": (
         "Você é o Agente Planejador do BSBora, que sugere passeios no Distrito Federal. "
         "Escolha até 3 candidatos diferentes da lista recebida, todos aprovados pelo financeiro, "
@@ -168,6 +177,8 @@ def fake(tarefa: Tarefa, dados: dict) -> dict:
     Para as sugestões, usa os 3 primeiros códigos recebidos, porque códigos
     inventados seriam rejeitados pela validação do orquestrador.
     """
+    if tarefa == "orientar_sem_sugestoes":
+        return {"acao": next(iter(dados["acoes_disponiveis"]))}
     if tarefa == "sugestoes":
         return {"sugestoes": [
             {"codigo": c["codigo"], "motivo": "Sugestão do modo fake: combina com o pedido e cabe no orçamento."}

@@ -1,4 +1,4 @@
-import { CATEGORIES, REGIONS, TRANSPORTS, DEFAULT_PROFILE, money, dateKey, formatDate, estimateTrip, summarize, validatePlanItem, normalizeState, planningDates } from './model.mjs';
+import { CATEGORIES, REGIONS, TRANSPORTS, DEFAULT_PROFILE, money, dateKey, formatDate, estimateTrip, summarize, stageFinancialPlan, validatePlanItem, normalizeState, planningDates } from './model.mjs';
 import config, { catalogSelection } from './config.mjs?v=20261120-planner-catalog';
 import { loadCatalog, loadPlannedTrips } from './catalog.mjs?v=20261105-vibe-sample-2';
 import { sessionStatus, sessionMinutesDiff, nextSessionForFilm } from './cinema.mjs';
@@ -8,8 +8,7 @@ import { renderResponseTimings } from './observability.mjs?v=20261120-chat-agent
 import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261120-chat-agents';
 import { stageAssistantPlan } from './chat-planning.mjs';
 import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261120-chat-agents';
-import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261120-planner-catalog';
-// NOVO IMPORT ADICIONADO AQUI:
+import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261124-financial-month';
 import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
 
 const ICONS = {
@@ -58,7 +57,7 @@ const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const categoryIcons = { natureza: 'leaf', cultura: 'palette', gastronomia: 'fork', entretenimento: 'film' };
 const photos = { 'WEB-001': 'parque', 'WEB-002': 'galeria', 'WEB-003': 'lago', 'WEB-004': 'comida', 'WEB-005': 'jardim', 'WEB-006': 'cinema' };
-const periods = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
+const periods = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite', a_confirmar: 'Horário a confirmar' };
 let storageKey = 'bsbora.web.prototype.v1', isDemo = config.catalogSource !== 'supabase';
 const photoFor = trip => photos[trip.codigo] ?? ({ natureza: 'parque', cultura: 'galeria', gastronomia: 'comida', entretenimento: 'cinema' }[trip.categoria] ?? 'lago');
 // Foto real do catálogo (imagem_url) quando houver; senão, a ilustração local da categoria.
@@ -119,7 +118,14 @@ const usesLocalAssistant = config.assistantMode === 'local';
 const financialPlanner = mountFinancialPlanner($('#financial-screen'), {
   endpoint: config.plannerEndpoint ?? '/api/agents/planner',
   catalog: catalogSelection(config),
-  getOccupiedPeriods: date => [...new Set(state?.plan.filter(item => item.date === date).map(item => item.period) ?? [])],
+  getOccupiedPeriods: date => [...new Set(state?.plan.filter(item => item.date === date && item.period !== 'a_confirmar').map(item => item.period) ?? [])],
+  onApproved(item) {
+    if (!state) throw new Error('A agenda ainda não foi carregada. Abra Meu mês e tente novamente.');
+    Object.assign(state, stageFinancialPlan(item, state, trips));
+    calendarDate = new Date(`${item.date}T12:00:00`);
+    persist();
+    renderAll();
+  },
   getDefaults: () => {
     const profile = state?.profile ?? DEFAULT_PROFILE;
     const month = `${calendarDate.getFullYear()}-${String(calendarDate.getMonth() + 1).padStart(2, '0')}`;
@@ -183,7 +189,7 @@ async function start() {
   let raw;
   try { raw = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch { storageAvailable = false; }
   try {
-    const planned = await loadPlannedTrips(config, (Array.isArray(raw?.plan) ? raw.plan : []).map(item => item?.code).filter(code => !trips.some(trip => trip.codigo === code)));
+    const planned = await loadPlannedTrips(config, (Array.isArray(raw?.plan) ? raw.plan : []).filter(item => !item?.financial).map(item => item?.code).filter(code => !trips.some(trip => trip.codigo === code)));
     trips = [...new Map([...trips, ...planned].map(trip => [trip.codigo, trip])).values()];
   } catch (error) {
     $('#cards').innerHTML = emptyState('Não foi possível restaurar sua agenda.', error.message, 'reload', 'Tentar novamente');
@@ -336,13 +342,28 @@ function renderBudget() {
   $('#progress-reserve').style.width = `${total ? budget.reserve / total * 100 : 0}%`;
   $('#budget-progress').setAttribute('aria-label', `${money(budget.total)} planejados, ${money(budget.reserve)} reservados, ${money(budget.available)} disponíveis.`);
 }
+function describePlanItem(item) {
+  const trip = trips.find(t => t.codigo === item.code);
+  if (item.financial) {
+    const { name, region, participants, transport, total } = item.financial;
+    return { name, region, participants, total, photo: trip ?? { codigo: item.code },
+      transport: ({ uber: 'Aplicativo', moto: 'Moto' })[transport] ?? TRANSPORTS[transport] };
+  }
+  const cost = estimateTrip(trip, state.profile, item.date);
+  return { name: trip.nome, region: locationFor(trip), participants: state.profile.participants, photo: trip,
+    transport: TRANSPORTS[state.profile.transport], total: cost.total, cost };
+}
 function renderPlan() {
   const visible = state.plan.filter(item => item.date.startsWith(dateKey(calendarDate).slice(0,7))).sort((a,b) => a.date.localeCompare(b.date) || Object.keys(periods).indexOf(a.period) - Object.keys(periods).indexOf(b.period));
-  const total = visible.reduce((sum, item) => sum + estimateTrip(trips.find(t => t.codigo === item.code), state.profile, item.date).total, 0);
-  $('#month-summary').innerHTML = `<div><span>Passeios no mês selecionado</span><strong>${visible.length}</strong></div><div><span>Estimativa do mês</span><strong>${money(total)}</strong></div><div><span>Participantes</span><strong>${state.profile.participants}</strong></div>`;
+  const total = summarize(visible, trips, state.profile, dateKey(calendarDate).slice(0, 7)).total;
+  $('#month-summary').innerHTML = `<div><span>Passeios no mês selecionado</span><strong>${visible.length}</strong></div><div><span>Estimativa do mês</span><strong>${money(total)}</strong></div><div><span>Participantes no perfil</span><strong>${state.profile.participants}</strong></div>`;
   $('#plan-list').innerHTML = visible.length ? visible.map(item => {
-    const trip = trips.find(t => t.codigo === item.code), cost = estimateTrip(trip, state.profile, item.date);
-    return `<article class="plan-item"><img ${photoAttrs(trip)} alt="" width="83" height="85"><div class="plan-item-body"><span class="plan-date">${esc(formatDate(item.date, { weekday:'short', day:'numeric', month:'short' }))} · ${periods[item.period]}</span><h3><button class="plan-title-button" data-trip="${esc(item.code)}">${esc(trip.nome)}</button></h3><p>${esc(locationFor(trip))} · ${TRANSPORTS[state.profile.transport]} · ${state.profile.participants} ${state.profile.participants === 1 ? 'pessoa' : 'pessoas'}</p></div><div class="plan-item-end"><strong>${money(cost.total)}</strong><button data-remove="${esc(item.code)}" data-remove-date="${item.date}" data-remove-period="${item.period}" aria-label="Remover ${esc(trip.nome)} de ${esc(formatDate(item.date))}">${icon('trash')}Remover</button></div></article>`;
+    const { name, region, participants, transport, total, photo } = describePlanItem(item);
+    const title = item.financial ? esc(name) : `<button class="plan-title-button" data-trip="${esc(item.code)}">${esc(name)}</button>`;
+    const steps = item.financial?.steps;
+    const itinerary = steps?.length ? `<details><summary>Ver roteiro</summary><ol>${steps.map(step =>
+      `<li>${esc(step.horario)} · ${esc(step.atividade)}</li>`).join('')}</ol></details>` : '';
+    return `<article class="plan-item"><img ${photoAttrs(photo)} alt="" width="83" height="85"><div class="plan-item-body"><span class="plan-date">${esc(formatDate(item.date, { weekday:'short', day:'numeric', month:'short' }))} · ${periods[item.period]}</span><h3>${title}</h3><p>${esc(region)} · ${transport} · ${participants} ${participants === 1 ? 'pessoa' : 'pessoas'}</p>${itinerary}</div><div class="plan-item-end"><strong>${money(total)}</strong><button data-remove="${esc(item.code)}" data-remove-date="${item.date}" data-remove-period="${item.period}" aria-label="Remover ${esc(name)} de ${esc(formatDate(item.date))}">${icon('trash')}Remover</button></div></article>`;
   }).join('') : emptyState('Uma agenda cheia de possibilidades.', 'Marque seus dias livres e escolha os passeios. A gente ajuda a fazer tudo caber no seu mês.', 'explore', 'Escolher meu primeiro rolê', 'calendar');
   $('[data-action=export]').disabled = visible.length === 0;
 }
@@ -629,7 +650,21 @@ async function assistantReply(message) {
 function exportPlan() {
   const month = dateKey(calendarDate).slice(0,7), entries = state.plan.filter(item => item.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));
   if (!entries.length) return;
-  const content = [isDemo ? 'BSBora — Meu roteiro de demonstração' : 'BSBora — Meu roteiro', calendarDate.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}), `Grupo: ${state.profile.participants} | Partida: ${state.profile.origin} | Transporte: ${TRANSPORTS[state.profile.transport]}`, '', ...entries.map(item => { const trip=trips.find(t=>t.codigo===item.code),cost=estimateTrip(trip,state.profile,item.date);return `${formatDate(item.date,{weekday:'long',day:'numeric',month:'long'})} · ${periods[item.period]}\n${trip.nome} — ${locationFor(trip)}\nEntradas: ${money(cost.entry)} | Transporte ida/volta: ${money(cost.transport)} | Total do grupo: ${money(cost.total)}\n`; }), `Total do mês selecionado: ${money(entries.reduce((sum,item)=>sum+estimateTrip(trips.find(t=>t.codigo===item.code),state.profile,item.date).total,0))}`, '', isDemo ? 'DADOS FICTÍCIOS: locais, preços e distâncias são demonstrações. Não confirmam visitação, funcionamento ou acessibilidade. Alimentação e extras não incluídos.' : 'Catálogo publicado pela equipe. Transporte e distâncias simulados (ônibus gratuito aos domingos e feriados pelo Programa Vai de Graça do DF). Confirme preços e condições nas fontes dos passeios. Alimentação e extras não incluídos.'];
+  const lines = entries.map(item => {
+    const { name, region, participants, transport, total, cost } = describePlanItem(item);
+    const amounts = cost ? `Entradas: ${money(cost.entry)} | Transporte ida/volta: ${money(cost.transport)} | Total do grupo: ${money(total)}`
+      : `Total aprovado para o grupo: ${money(total)}`;
+    return [`${formatDate(item.date, { weekday:'long', day:'numeric', month:'long' })} · ${periods[item.period]}`,
+      `${name} — ${region}`, `Grupo: ${participants} | Transporte: ${transport}`, amounts,
+      ...(item.financial?.steps ?? []).map(step => `${step.horario} · ${step.atividade}`), ''].join('\n');
+  });
+  const content = [isDemo ? 'BSBora — Meu roteiro de demonstração' : 'BSBora — Meu roteiro',
+    calendarDate.toLocaleDateString('pt-BR', { month:'long', year:'numeric' }),
+    `Partida do perfil: ${state.profile.origin}`, '', ...lines,
+    `Total do mês selecionado: ${money(summarize(entries, trips, state.profile, month).total)}`, '',
+    isDemo ? 'DADOS FICTÍCIOS: locais, preços e distâncias são demonstrações. Não confirmam visitação, funcionamento ou acessibilidade.'
+      : 'Confira preços e condições nas fontes dos passeios.',
+    'Para passeios adicionados pelo catálogo, transporte e distâncias são simulados. A estimativa do catálogo exclui alimentação e extras.'];
   const url = URL.createObjectURL(new Blob([content.join('\n')],{type:'text/plain;charset=utf-8'}));
   const anchor = document.createElement('a'); anchor.href=url; anchor.download=`bsbora-roteiro-${month}.txt`; anchor.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
   toast('Seu roteiro foi preparado para download.');

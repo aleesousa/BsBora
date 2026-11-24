@@ -97,9 +97,24 @@ export async function requestPlanner(base, phase, body, { fetcher = globalThis.f
   return result;
 }
 
+function approvedPlanItem(result, planRequest) {
+  const trip = result.passeio;
+  if (result.data !== planRequest.data || result.participantes !== planRequest.participantes
+      || (trip.sessao_data && trip.sessao_data !== result.data)) {
+    throw new PlannerError('O roteiro recebido diverge da data ou do grupo do pedido. Faça uma nova consulta.');
+  }
+  const time = trip.sessao_horario ?? result.etapas[1]?.horario;
+  const hour = time ? Number(time.slice(0, 2)) : null;
+  const period = hour === null ? 'a_confirmar' : hour < 12 ? 'manha' : hour < 18 ? 'tarde' : 'noite';
+  return { code: trip.codigo, date: result.data, period, financial: {
+    name: trip.nome, region: trip.regiao_administrativa, total: result.custos.total_centavos,
+    participants: result.participantes, transport: planRequest.meio_transporte, steps: result.etapas,
+  } };
+}
+
 // A geração impede uma resposta antiga de reaparecer mesmo se o transporte ignorar AbortSignal.
-export function createPlannerSession({ request = requestPlanner, endpoint = '/api/agents/planner', onChange = () => {} } = {}) {
-  let generation = 0, controller;
+export function createPlannerSession({ request = requestPlanner, endpoint = '/api/agents/planner', onChange = () => {}, onApproved } = {}) {
+  let generation = 0, controller, planRequest;
   const state = { plan: null, detail: null, pending: null, error: null };
   const notify = () => onChange({ ...state });
   function cancel({ clear = false } = {}) {
@@ -118,7 +133,14 @@ export function createPlannerSession({ request = requestPlanner, endpoint = '/ap
       const result = await request(endpoint, phase, body, { signal: controller.signal });
       if (current !== generation) return;
       if (!validate(result)) throw new PlannerError('O planejamento retornou custos ou opções inconsistentes. Faça uma nova consulta.');
-      if (phase === 'planejar') state.plan = result; else state.detail = result;
+      if (phase === 'planejar') {
+        state.plan = result;
+      } else {
+        if (onApproved) {
+          onApproved(approvedPlanItem(result, planRequest));
+        }
+        state.detail = result;
+      }
     } catch (error) {
       if (current !== generation) return;
       state.error = error.message;
@@ -131,14 +153,23 @@ export function createPlannerSession({ request = requestPlanner, endpoint = '/ap
       if (current === generation) { state.pending = null; controller = null; notify(); }
     }
   }
+  function detail(option) {
+    const plan = state.plan;
+    if (!plan?.sugestoes.some(s => s.opcao === option && s.status_financeiro === 'aprovado') || state.pending) return;
+    return execute('detalhar', { session_id: plan.session_id, opcao: option }, result => validDetail(result, plan, option));
+  }
   return {
     get state() { return { ...state }; }, cancel,
     invalidate() { cancel({ clear: true }); },
-    plan(body) { return execute('planejar', body, validPlan); },
-    detail(option) {
-      const plan = state.plan;
-      if (!plan?.sugestoes.some(s => s.opcao === option && s.status_financeiro === 'aprovado') || state.pending) return;
-      return execute('detalhar', { session_id: plan.session_id, opcao: option }, result => validDetail(result, plan, option));
+    async plan(body) {
+      planRequest = body;
+      const pending = execute('planejar', body, validPlan);
+      const current = generation;
+      await pending;
+      if (onApproved && current === generation && state.plan?.sugestoes.length === 1) {
+        await detail(state.plan.sugestoes[0].opcao);
+      }
     },
+    detail,
   };
 }
