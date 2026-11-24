@@ -177,10 +177,10 @@ def calcular_similaridade(cartaz_nome: str, catalogo_nome: str, cartaz_local: st
     uniao = tokens_cartaz | tokens_cat
     score = len(intersecao) / len(uniao)
 
-    # Substring exata de título confere pontuação alta
+    # Substring exata de título (com pelo menos 2 tokens significativos) confere pontuação alta
     norm_c = " ".join(sorted(tokens_cartaz))
     norm_k = " ".join(sorted(tokens_cat))
-    if norm_c in norm_k or norm_k in norm_c:
+    if len(tokens_cartaz) >= 2 and len(tokens_cat) >= 2 and (norm_c in norm_k or norm_k in norm_c):
         score = max(score, 0.75)
 
     # Bônus por coincidência de local
