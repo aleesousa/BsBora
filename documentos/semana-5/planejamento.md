@@ -4,6 +4,24 @@
 
 Até **sexta-feira, 27 de novembro de 2026, às 18h**, o fluxo **Planejar com custos** deverá receber uma pergunta e a imagem de um cartaz. O assistente usará os dados extraídos da imagem para avaliar se o passeio cabe na disponibilidade e no orçamento informados pela pessoa.
 
+## Divisão de trabalho entre cinco pessoas
+
+Cada pessoa conduz uma frente e prepara a evidência correspondente para a demonstração. A equipe pode distribuir as frentes entre os cinco integrantes.
+
+| Frente | Entrega e verificação |
+| --- | --- |
+| Leitura de cartazes | Selecionar e configurar o OCR, preparar as versões legível e cortada do cartaz e implementar a extração de evento, data, local, horários e preço. Mostrar o resultado da leitura das duas imagens. |
+| API e Planejador | Receber a pergunta e o anexo na API, acionar a leitura e combinar os campos extraídos com a disponibilidade da pessoa e o retorno dos agentes. Verificar a seleção da sessão das 19h e a consulta apenas com texto. |
+| Eventos e catálogo | Cruzar os dados extraídos com a programação do catálogo e devolver a origem de preço e horário. Preparar cenários de evento encontrado, ausente e com divergência, e mostrar o retorno em cada caso. |
+| Interface e Transporte | Adicionar envio e remoção do cartaz em **Planejar com custos**, exibir erros e identificar o custo de transporte como estimativa. Validar uso de origem e destino no cálculo do deslocamento e o caso com origem ausente. |
+| Financeiro e validação dos custos | Integrar o preço do ingresso e o custo do transporte ao cálculo existente. Verificar os saldos para R$ 50 e R$ 35 e o tratamento de preço indisponível. Registrar as entradas e saídas financeiras da demonstração. |
+
+### Pontos de integração
+
+- **Terça até 10h.** Combinar quais campos a leitura retorna, como indicar um valor desconhecido e quais dados seguem para Eventos, Transporte e Financeiro. A frente de Leitura de cartazes compartilha exemplos de saída para viabilizar o trabalho em paralelo.
+- **Quinta até 16h.** A frente de API e Planejador integra as entregas. A equipe reserva o bloco das 16h às 18h para testar o fluxo no navegador e registrar o que precisa de correção.
+- **Sexta a partir das 14h.** Cada pessoa corrige e valida sua frente. A frente de API e Planejador reúne as evidências produzidas pela equipe, e todos revisam a demonstração final no bloco das 17h às 18h.
+
 ## Cronograma
 
 São **20 horas de trabalho**, no horário de Brasília.
