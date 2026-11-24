@@ -4,14 +4,15 @@
 
 Este diretório centraliza os módulos de engenharia de dados e web scraping do **BSBora**, automatizando a ingestão contínua de programação cultural, cinema e eventos no Distrito Federal:
 
-0. **`coletar_todos_eventos.py`**: **Orquestrador unificado** que executa todos os coletores de eventos de Brasília (Sympla, Geek/Torneios, CCBB, Espaços Culturais Públicos, Comunidades Tech/RPG e Esportes/Corridas), gerando relatórios atômicos por fonte e um catálogo unificado consolidado (`eventos_consolidados_brasilia.csv/json`).
+0. **`coletar_todos_eventos.py`**: **Orquestrador unificado** que executa todos os coletores de eventos de Brasília (Sympla, Geek/Torneios, CCBB, Espaços Culturais Públicos, Comunidades Tech/RPG, Esportes/Corridas e Gastronomia/Feiras), gerando relatórios atômicos por fonte e um catálogo unificado consolidado (`eventos_consolidados_brasilia.csv/json`).
 1. **`sympla_eventos.py`**: Coletor sênior de eventos culturais, shows, espetáculos teatrais, gastronomia e feiras em Brasília via **Sympla (sympla.com.br/eventos/brasilia-df)** com parsing multi-camada e georreferenciamento para as 37 RAs.
 2. **`geek_eventos.py`**: Coletor sênior de torneios presenciais de eSports (Start.gg), campeonatos de TCGs (Pokémon, Magic, One Piece), encontros em luderias e lojas geek de Brasília (Asgard Jogos, Ludoteca BGC, Gruta BSB, Quadrado ao Cubo) e grandes convenções nerds (Anime Summit, BGF).
 3. **`ccbb_eventos.py`**: Coletor sênior da programação cultural oficial do **CCBB Brasília** (Centro Cultural Banco do Brasil), cobrindo exposições, cinema de arte, espetáculos teatrais, música e oficinas infantis do Educativo com indicação de gratuidade/preços populares e transporte gratuito de van.
 4. **`espacos_culturais_eventos.py`**: Coletor sênior de espaços culturais públicos e da cena independente do DF: **Caixa Cultural Brasília** (Setor Bancário Sul), **Espaço Cultural Renato Russo** (508 Sul), **Cine Brasília** (cinema de autor) e **Cena Independente / Shotgun** (Infinu 506 Sul, Galpão 17 e Conic).
 5. **`luma_meetup_eventos.py`**: Coletor sênior de comunidades de tecnologia, inteligência artificial, programação e mesas abertas de RPG no DF via **Luma (lu.ma)** e **Meetup (meetup.com)**: encontros do GDG Brasília, PyDF, AI Brasília Meetup e Guilda de RPG do Cerrado.
 6. **`esportes_corridas_eventos.py`**: Coletor sênior de corridas de rua oficiais no DF (Ticket Sports, Central da Corrida), circuito do **Eixão do Lazer** (DF-002 Norte e Sul), treinos matinais no **Parque da Cidade**, esportes náuticos no **Lago Paranoá** (SUP, canoa havaiana) e trilhas rústicas no **Parque Nacional (Água Mineral)** e **Jardim Botânico**.
-7. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
+7. **`gastronomia_feiras_eventos.py`**: Coletor sênior de gastronomia tradicional e feiras de rua do DF: **Feira da Torre de TV**, **Quituart** (Lago Norte), **Feira do Guará**, **Feira Central de Ceilândia**, **Mercadão de Taguatinga**, **Mercado Cobogó** e grandes festivais gastronômicos (**Restaurant Week**, **Panela Candanga**, **Comida di Buteco**).
+8. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
 
 ---
 
@@ -154,6 +155,35 @@ O módulo [`esportes_corridas_eventos.py`](esportes_corridas_eventos.py) atende 
 python -m dados.scraper.esportes_corridas_eventos --sem-supabase --salvar-metricas
 ```
 * **Arquivos gerados:** `eventos_esportes_brasilia.csv`, `eventos_esportes_brasilia.json` e `eventos_esportes_brasilia_metricas.json`.
+
+---
+
+## 🍲 Coletor de Gastronomia Tradicional, Feiras de Rua e Festivais (gastronomia_feiras_eventos.py)
+
+### 1. Visão Geral e Fontes Cobertas
+O módulo [`gastronomia_feiras_eventos.py`](gastronomia_feiras_eventos.py) monitora a rica identidade gastronômica e as feiras de rua do Distrito Federal:
+* **Feiras Tradicionais Candangas:**
+  - **Feira da Torre de TV de Brasília:** Tradicional pastel de feira com caldo de cana, tapiocas nordestinas recheadas, acarajé baiano e galinhada caipira;
+  - **Quituart (Lago Norte):** Polo de gastronomia artesanal em canteiro central com cozinhas de cerca de 20 chefs independentes, chopp artesanal e música ao vivo;
+  - **Feira do Guará:** O polo gastronômico popular mais tradicional da cidade, com pastéis premiados, queijarias do cerrado e de Minas e empórios;
+  - **Feira Central de Ceilândia:** O mais rico polo gastronômico nordestino do Centro-Oeste (sarapatel, buchada, carne de sol com pirão de macaxeira e feijão verde);
+  - **Mercado Municipal de Taguatinga (Mercadão):** Comida caseira tradicional, caldos e lanchonetes históricas de Taguatinga;
+  - **Mercado Cobogó (Asa Norte):** Encontro de pequenos produtores, cafés especiais de grãos do cerrado e pães artesanais.
+* **Circuitos e Festivais Gastronômicos Oficiais:**
+  - **Brasília Restaurant Week:** Menus em 3 etapas com preço fixo nos principais restaurantes da capital;
+  - **Festival Panela Candanga:** Celebração de ingredientes nativos do Cerrado (baru, baunilha do cerrado, pequi, buriti) com chefs locais no Parque da Cidade;
+  - **Concurso Comida di Buteco:** Circuito tradicional de petiscos exclusivos nos bares do Guará, Taguatinga, Águas Claras e Plano Piloto.
+
+### 2. Destaques de Engenharia e Conexão com o Financeiro (Sprint 2)
+* **Apoio ao Agente Financeiro:** Todas as feiras e eventos gastronômicos trazem a entrada franca (`gratuito=True`, `preco_minimo=0.0`) e o detalhamento do ticket médio de consumo por pessoa em `regras_preco` (ex.: R$ 20,00 a R$ 40,00 na Torre; R$ 45,00 a R$ 85,00 na Quituart).
+* **Georreferenciamento nas RAs:** Cobertura de Plano Piloto, Lago Norte, Guará, Ceilândia e Taguatinga.
+* **Datas Dinâmicas:** Sincronização automática para sextas, sábados e domingos das próximas semanas.
+
+### 3. Como Executar
+```bash
+python -m dados.scraper.gastronomia_feiras_eventos --sem-supabase --salvar-metricas
+```
+* **Arquivos gerados:** `eventos_gastronomia_brasilia.csv`, `eventos_gastronomia_brasilia.json` e `eventos_gastronomia_brasilia_metricas.json`.
 
 ---
 

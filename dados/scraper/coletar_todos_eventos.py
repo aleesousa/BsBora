@@ -67,6 +67,12 @@ from dados.scraper.esportes_corridas_eventos import (
     salvar_json_esportes,
     salvar_metricas_esportes,
 )
+from dados.scraper.gastronomia_feiras_eventos import (
+    coletar_eventos_gastronomia_com_metricas,
+    salvar_csv_gastronomia,
+    salvar_json_gastronomia,
+    salvar_metricas_gastronomia,
+)
 from dados.scraper.geek_eventos import (
     coletar_eventos_geek_com_metricas,
     salvar_csv_geek,
@@ -114,6 +120,7 @@ def consolidar_eventos(
     incluir_culturais: bool = True,
     incluir_tech_rpg: bool = True,
     incluir_esportes: bool = True,
+    incluir_gastronomia: bool = True,
     permitir_fallback: bool = True,
 ) -> tuple[list[dict[str, Any]], MetricasConsolidadas]:
     """Executa a coleta de todas as fontes habilitadas e gera dataset consolidado."""
@@ -243,6 +250,24 @@ def consolidar_eventos(
             logger.error("Falha ao coletar Esportes/Corridas: %s", exc)
             metricas.detalhes_por_fonte["esportes_corridas"] = {"erro": str(exc)}
 
+    # 7. Coletor Gastronomia Tradicional & Feiras de Rua (Torre de TV, Quituart, Feira do Guará, Ceilândia, Taguatinga)
+    if incluir_gastronomia:
+        try:
+            evs_gast, met_gast = coletar_eventos_gastronomia_com_metricas(
+                permitir_fallback=permitir_fallback,
+            )
+            metricas.fontes_executadas.append("gastronomia_feiras")
+            metricas.detalhes_por_fonte["gastronomia_feiras"] = met_gast.to_dict()
+            for ev in evs_gast:
+                if ev["id_evento"] not in ids_vistos:
+                    ids_vistos.add(ev["id_evento"])
+                    todos_eventos.append(ev)
+                else:
+                    metricas.total_duplicatas_removidas += 1
+        except Exception as exc:
+            logger.error("Falha ao coletar Gastronomia/Feiras: %s", exc)
+            metricas.detalhes_por_fonte["gastronomia_feiras"] = {"erro": str(exc)}
+
     # Ordenação canônica por data, horário e título
     todos_eventos.sort(
         key=lambda r: (
@@ -311,6 +336,7 @@ def main() -> None:
     parser.add_argument("--somente-culturais", action="store_true", help="Executa apenas os Espaços Culturais Públicos e Independentes")
     parser.add_argument("--somente-tech-rpg", action="store_true", help="Executa apenas Comunidades Tech e RPG (Luma e Meetup)")
     parser.add_argument("--somente-esportes", action="store_true", help="Executa apenas Corridas de Rua e Esportes ao Ar Livre")
+    parser.add_argument("--somente-gastronomia", action="store_true", help="Executa apenas Gastronomia Tradicional e Feiras de Rua")
     parser.add_argument("--sem-supabase", action="store_true", help="Desabilita sincronização com Supabase")
     parser.add_argument("--salvar-metricas", action="store_true", help="Salva relatório JSON consolidado")
     parser.add_argument("--saida-dir", type=Path, default=None, help="Diretório de destino para arquivos")
@@ -332,6 +358,7 @@ def main() -> None:
         or args.somente_culturais
         or args.somente_tech_rpg
         or args.somente_esportes
+        or args.somente_gastronomia
     )
     inc_sympla = args.somente_sympla if tem_filtro else True
     inc_geek = args.somente_geek if tem_filtro else True
@@ -339,6 +366,7 @@ def main() -> None:
     inc_culturais = args.somente_culturais if tem_filtro else True
     inc_tech_rpg = args.somente_tech_rpg if tem_filtro else True
     inc_esportes = args.somente_esportes if tem_filtro else True
+    inc_gastronomia = args.somente_gastronomia if tem_filtro else True
 
     print("═══════════════════════════════════════════════════════════════════")
     print(" 🌟 BSBora — Orquestrador Unificado de Coleta Cultural e Lazer")
@@ -349,7 +377,8 @@ def main() -> None:
           f"{'CCBB ' if inc_ccbb else ''}"
           f"{'Espaços Culturais ' if inc_culturais else ''}"
           f"{'Comunidades Tech/RPG ' if inc_tech_rpg else ''}"
-          f"{'Esportes/Corridas ' if inc_esportes else ''}")
+          f"{'Esportes/Corridas ' if inc_esportes else ''}"
+          f"{'Gastronomia/Feiras ' if inc_gastronomia else ''}")
 
     eventos, metricas = consolidar_eventos(
         paginas_sympla=args.paginas_sympla,
@@ -359,6 +388,7 @@ def main() -> None:
         incluir_culturais=inc_culturais,
         incluir_tech_rpg=inc_tech_rpg,
         incluir_esportes=inc_esportes,
+        incluir_gastronomia=inc_gastronomia,
     )
 
     print(f" • Total de eventos consolidados: {metricas.total_eventos_consolidados}")
@@ -415,6 +445,12 @@ def main() -> None:
         if evs_esp:
             salvar_csv_esportes(evs_esp, caminho=saida_dir / "eventos_esportes_brasilia.csv")
             salvar_json_esportes(evs_esp, caminho=saida_dir / "eventos_esportes_brasilia.json")
+
+    if inc_gastronomia and "gastronomia_feiras" in metricas.detalhes_por_fonte:
+        evs_gast = [e for e in eventos if e.get("fonte") == "gastronomia_feiras_brasilia"]
+        if evs_gast:
+            salvar_csv_gastronomia(evs_gast, caminho=saida_dir / "eventos_gastronomia_brasilia.csv")
+            salvar_json_gastronomia(evs_gast, caminho=saida_dir / "eventos_gastronomia_brasilia.json")
 
     # Salva arquivos consolidados
     csv_p = salvar_csv_consolidado(eventos, destino=saida_dir / "eventos_consolidados_brasilia.csv")

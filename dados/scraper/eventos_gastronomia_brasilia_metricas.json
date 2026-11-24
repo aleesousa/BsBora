@@ -1,0 +1,21 @@
+{
+  "executado_em": "2026-11-24T08:49:52-03:00",
+  "eventos_validos": 9,
+  "total_coletados": 9,
+  "total_duplicatas": 0,
+  "total_gratuitos": 7,
+  "total_feiras_populares": 6,
+  "total_circuitos_festivais": 3,
+  "usou_fallback": false,
+  "duracao_segundos": 0.0,
+  "distribuicao_ra": {
+    "Plano Piloto": 4,
+    "Lago Norte": 1,
+    "Guará": 2,
+    "Ceilândia": 1,
+    "Taguatinga": 1
+  },
+  "distribuicao_categoria": {
+    "Gastronomia, Lazer e Feiras": 9
+  }
+}
