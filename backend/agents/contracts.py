@@ -201,3 +201,94 @@ class StoreCheckResponse(AgentContract):
     maps_lojas_entorno: str
     maps_como_chegar: str
     resposta_formatada_chat: str
+
+
+class PosterReadRequest(AgentContract):
+    """Requisição HTTP para leitura de cartaz ou print de evento via OCR (Semana 5)."""
+
+    imagem_base64: Annotated[str, Field(min_length=1, max_length=15_000_000)]
+    nome_arquivo: Annotated[str, Field(max_length=255)] | None = None
+
+
+class PosterExtraction(AgentContract):
+    """Contrato dos campos extraídos de um cartaz ou print de evento via OCR (Semana 5).
+
+    Valores ilegíveis, cortados ou ausentes permanecem None e são listados em
+    `campos_ausentes`, sem inventar nem assumir preço zero.
+    """
+
+    status: Literal["completa", "incompleta", "ilegivel", "arquivo_invalido"]
+    nome_evento: Annotated[str, Field(min_length=1, max_length=300)] | None = None
+    data_evento: date | None = None
+    local_nome: Annotated[str, Field(min_length=1, max_length=300)] | None = None
+    endereco: Annotated[str, Field(min_length=1, max_length=500)] | None = None
+    regiao_administrativa: Annotated[str, Field(min_length=1, max_length=100)] | None = None
+    horarios_sessoes: list[Annotated[str, Field(pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")]] = Field(
+        default_factory=list, max_length=20
+    )
+    preco_ingresso_reais: Annotated[Decimal, Field(ge=0, allow_inf_nan=False)] | None = None
+    preco_ingresso_centavos: Centavos | None = None
+    gratuito: bool | None = None
+    campos_legiveis: list[str] = Field(default_factory=list)
+    campos_ausentes: list[str] = Field(default_factory=list)
+    confianca_media: Annotated[float, Field(ge=0.0, le=1.0)] | None = None
+    motor_ocr: str = "rapidocr"
+    texto_bruto_ocr: str = ""
+    avisos: list[str] = Field(default_factory=list)
+    fonte: Literal["cartaz_ocr"] = "cartaz_ocr"
+
+    @property
+    def data(self) -> date | None:
+        """Alias compatível com DadosCartaz (Eventos e catálogo)."""
+        return self.data_evento
+
+    @property
+    def local(self) -> str | None:
+        """Alias compatível com DadosCartaz (Eventos e catálogo)."""
+        return self.local_nome
+
+    @property
+    def sessoes(self) -> list[str]:
+        """Alias compatível com DadosCartaz (Eventos e catálogo)."""
+        return list(self.horarios_sessoes)
+
+    @property
+    def preco_ingresso(self) -> Decimal | None:
+        """Alias compatível com DadosCartaz (Eventos e catálogo)."""
+        return self.preco_ingresso_reais
+
+    @property
+    def preco_cortado(self) -> bool:
+        """Indica se o preço do ingresso ficou ausente/cortado na leitura do cartaz."""
+        return "preco_ingresso" in self.campos_ausentes or self.preco_ingresso_centavos is None
+
+    def to_dados_cartaz(self) -> dict[str, object]:
+        """Converte para o formato esperado por `DadosCartaz` / `conciliar_evento_cartaz` (Frente Eventos)."""
+        return {
+            "nome_evento": self.nome_evento or "Evento não identificado no cartaz",
+            "data": self.data_evento,
+            "local": self.local_nome,
+            "sessoes": list(self.horarios_sessoes),
+            "preco_ingresso": self.preco_ingresso_reais,
+            "preco_cortado": self.preco_cortado,
+            "texto_bruto_ocr": self.texto_bruto_ocr,
+        }
+
+    def to_financial_cost(self, descricao: str | None = None) -> FinancialCost:
+        """Converte o ingresso extraído do cartaz em um item `FinancialCost` para o Agente Financeiro."""
+        titulo = descricao or (f"Ingresso: {self.nome_evento}" if self.nome_evento else "Ingresso do cartaz")
+        return FinancialCost(
+            descricao=titulo[:300],
+            categoria="entradas",
+            valor_centavos=self.preco_ingresso_centavos,
+            incidencia="por_pessoa",
+            tipo_valor="confirmado" if self.preco_ingresso_centavos is not None else None,
+            fonte="Leitura de cartaz (OCR)",
+            observacao=self.avisos[0] if self.preco_cortado and self.avisos else None,
+        )
+
+    def destino_transporte(self) -> str:
+        """Retorna o melhor destino disponível no cartaz para o Agente de Transporte."""
+        return self.regiao_administrativa or self.endereco or self.local_nome or ""
+
+

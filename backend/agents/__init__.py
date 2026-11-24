@@ -9,6 +9,8 @@ from .contracts import (
     FinancialRequest,
     FinancialResponse,
     FinancialRevisionConstraints,
+    PosterExtraction,
+    PosterReadRequest,
     StoreCheckRequest,
     StoreCheckResponse,
     WeatherForecast,
@@ -25,6 +27,12 @@ from .events import (
     reconcile_multimodal_event,
 )
 from .financial import FinancialAgent
+from .poster_reader import (
+    extrair_horario_minimo_pergunta,
+    extract_poster_fields,
+    read_poster,
+    selecionar_sessoes_compativeis,
+)
 from .stores import (
     StoresTool,
     consultar_lojas_comercio,
@@ -51,6 +59,8 @@ __all__ = [
     "FinancialRequest",
     "FinancialResponse",
     "FinancialRevisionConstraints",
+    "PosterExtraction",
+    "PosterReadRequest",
     "RA_COORDINATES",
     "ResultadoConciliacao",
     "StatusConciliacao",
@@ -60,10 +70,14 @@ __all__ = [
     "WeatherForecast",
     "conciliar_evento_cartaz",
     "consultar_lojas_comercio",
+    "extrair_horario_minimo_pergunta",
+    "extract_poster_fields",
     "gerar_links_google_maps",
     "get_cinema_regions",
     "get_ra_coordinates",
     "get_weather_forecast",
+    "read_poster",
     "reconcile_multimodal_event",
+    "selecionar_sessoes_compativeis",
     "verificar_funcionamento",
 ]

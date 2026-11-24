@@ -30,7 +30,10 @@ e `asyncio.to_thread` para os agentes síncronos.
    e as restrições a Eventos. Até duas revisões buscam novos candidatos e recalculam
    transporte e custos com o teto e o grupo originais.
 4. A LLM do **Planejador** usa as evidências de Eventos e a prioridade financeira
-   para sugerir até três opções aprovadas. Se uma chamada falhar ou devolver uma
+   para sugerir até três opções aprovadas. Se a busca terminar sem candidatos
+   ou sem aprovação financeira, o Planejador escolhe uma orientação compatível
+   com o resultado. Ela aparece primeiro nos avisos do planejamento.
+   Se uma chamada falhar ou devolver uma
    decisão incompatível, a API aplica as regras fixas e informa o fallback.
 
 Os três papéis têm instruções e contratos JSON próprios. Compartilham `OLLAMA_MODEL`
@@ -155,7 +158,7 @@ Filtre pelo campo `event` para consultar as medições.
 | --- | --- |
 | `planner_agente` | Cada chamada ao RAG, Eventos, Clima, Transporte ou Financeiro. `duracao_ms` mede a execução e `fila_ms` mede a espera pelo semáforo do Transporte. `fonte` distingue `real` de `mock` e `situacao` distingue `ok`, `falhou` e `timeout`. |
 | `planner_ollama` | Cada consulta de Eventos, Financeiro ou Planejador ao Ollama, identificada por `agente`, `tarefa` e `modelo`. Inclui a chamada HTTP e a validação do JSON no contrato de saída. As verificações de negócio do agente podem acionar um fallback depois da consulta. |
-| `planner_geracao` | Geração das sugestões ou do roteiro pelo Planejador. Inclui a consulta ao modelo ou a geração no modo `fake`. |
+| `planner_geracao` | Geração das sugestões, da orientação quando a busca termina sem sugestões ou do roteiro pelo Planejador. Inclui a consulta ao modelo ou a geração no modo `fake`. |
 | `planner_fase` | O processamento de `planejar` ou `detalhar` no handler da API, incluindo filas, revisões e fallbacks. Registra `status_code` e, nas respostas concluídas, o `execution_id` da resposta e a origem final em `llm`. |
 
 Os eventos da mesma requisição HTTP têm o mesmo `request_id`. Em `/planejar`, a lista `agentes` da resposta também traz a duração de execução de cada chamada do gateway em milissegundos inteiros. Agentes que rodam em paralelo podem ocupar o mesmo intervalo. Use `planner_fase` para medir o tempo total de cada fase.

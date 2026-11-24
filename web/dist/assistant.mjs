@@ -28,7 +28,7 @@ export function buildChatRequest(message, history, state, trips, month, config, 
       interests: state.profile.interests,
       children: state.profile.children,
       free_dates: state.freeDates.filter(date => date.startsWith(month) && date >= today),
-      occupied_slots: state.plan.filter(item => item.date.startsWith(month)).map(({ date, period }) => ({ date, period })),
+      occupied_slots: state.plan.filter(item => item.date.startsWith(month) && item.period !== 'a_confirmar').map(({ date, period }) => ({ date, period })),
     },
   };
 }

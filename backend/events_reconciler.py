@@ -21,7 +21,7 @@ from enum import Enum
 from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .contracts import EventTour, today_local
 
@@ -50,6 +50,13 @@ class DadosCartaz(BaseModel):
     preco_ingresso: Decimal | float | int | str | None = None
     preco_cortado: bool = False
     texto_bruto_ocr: str | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def preparar_dados(cls, data: Any) -> Any:
+        if hasattr(data, "to_dados_cartaz"):
+            return data.to_dados_cartaz()
+        return data
 
 
 class DetalheDivergencia(BaseModel):
@@ -195,8 +202,12 @@ def conciliar_evento_cartaz(
     Gera diagnóstico auditável com procedência de preço e horário, alertas de divergência
     ou ausência e suporte a seleção de sessões.
     """
-    if isinstance(dados_cartaz, dict):
+    if hasattr(dados_cartaz, "to_dados_cartaz"):
+        cartaz = DadosCartaz.model_validate(dados_cartaz.to_dados_cartaz())
+    elif isinstance(dados_cartaz, dict):
         cartaz = DadosCartaz.model_validate(dados_cartaz)
+    elif not isinstance(dados_cartaz, DadosCartaz) and hasattr(dados_cartaz, "model_dump"):
+        cartaz = DadosCartaz.model_validate(dados_cartaz.model_dump())
     else:
         cartaz = dados_cartaz
 

@@ -33,7 +33,7 @@ from .financial_proposals import (
     preco_entrada, proposta_financeira, roteiro_inclui_gasto_novo, versao_proposta,
 )
 from .financeiro_llm import FinanceiroLLM, OrientacaoFinanceira
-from .llm import LLMError, MARCOS_ROTEIRO, PlannerLLM, RoteiroLLM, SugestoesLLM
+from .llm import LLMError, MARCOS_ROTEIRO, PlannerLLM, ProximoPassoLLM, RoteiroLLM, SugestoesLLM
 from .mocks import CANDIDATOS_MOCK
 from .observability import medir
 from .roteiros import (
@@ -133,9 +133,6 @@ class Planner:
                 avisos.append("Sem candidatos do Agente de Eventos: não foi possível sugerir passeios.")
             else:
                 avisos.append("Nenhum passeio atendeu aos filtros do pedido.")
-            return self._resposta_fase1(session_id, execution_id, pedido, [], {}, [], clima,
-                                        registros, avisos, "deterministico", 0, analises_eventos, [],
-                                        clima_por_regiao=clima_por_regiao)
 
         dados = {}
         avaliacoes = []
@@ -147,8 +144,8 @@ class Planner:
             avaliacoes += novas_avaliacoes
 
             reprovados = {codigo: f for codigo, (_, _, f) in dados.items() if f and f.status == "revisao_necessaria"}
-            aprovados = sum(f is not None and f.status == "aprovado" for _, _, f in dados.values())
-            buscar_alternativa = bool(reprovados) and aprovados < 3 and revisoes < self.gateway.planner.max_revision_rounds
+            total_aprovados = sum(f is not None and f.status == "aprovado" for _, _, f in dados.values())
+            buscar_alternativa = bool(reprovados) and total_aprovados < 3 and revisoes < self.gateway.planner.max_revision_rounds
             orientacao = await self._orientar_financeiro(pedido, avaliacoes, revisoes, buscar_alternativa, avisos)
             if orientacao is not None:
                 orientacoes_financeiras.append(orientacao)
@@ -181,7 +178,14 @@ class Planner:
             if not candidatos:
                 avisos.append("A busca de revisão não encontrou novos candidatos.")
 
-        escolhidos, origem_llm = await self._escolher(pedido, dados, clima, analises_eventos, orientacoes_financeiras)
+        aprovados = {codigo: item for codigo, item in dados.items() if item[2] and item[2].status == "aprovado"}
+        if aprovados:
+            escolhidos, origem_llm = await self._escolher(
+                pedido, aprovados, clima, analises_eventos, orientacoes_financeiras)
+        else:
+            escolhidos = []
+            orientacao, origem_llm = await self._orientar_sem_sugestoes(pedido, avaliacoes, registros)
+            avisos.insert(0, orientacao)
         if ambiente == "coberto":
             escolhidos = [(codigo, dados[codigo][0].descricao or motivo) for codigo, motivo in escolhidos[:1]]
         if escolhidos:
@@ -190,9 +194,9 @@ class Planner:
         por_codigo = {a.codigo: a for a in avaliacoes}
         sugestoes = [montar_sugestao(i + 1, *dados[codigo], motivo, por_codigo[codigo].versao_proposta)
                     for i, (codigo, motivo) in enumerate(escolhidos)]
-        if not sugestoes:
-            avisos.append("Nenhuma opção recebeu aprovação financeira. Complete as pendências ou peça outro planejamento.")
-        elif ambiente is None and len(sugestoes) < 3:
+        if avaliacoes and not sugestoes:
+            avisos.append("Nenhuma opção recebeu aprovação financeira.")
+        elif ambiente is None and 0 < len(sugestoes) < 3:
             avisos.append(f"Somente {len(sugestoes)} opção(ões) receberam aprovação financeira.")
         if revisoes == self.gateway.planner.max_revision_rounds and any(
                 f and f.status == "revisao_necessaria" for _, _, f in dados.values()):
@@ -306,11 +310,33 @@ class Planner:
         dados = {c.codigo: (c, t, f) for c, t, f in zip(candidatos, transportes, financeiros)}
         return dados, r + rf, avaliacoes
 
+    async def _orientar_sem_sugestoes(self, pedido: PlanRequest, avaliacoes: list[FinancialAssessment],
+                                      registros: list[AgentStatus]) -> tuple[str, str]:
+        acoes = {}
+        if any(r.situacao != "ok" and r.agente in ("eventos", "transporte", "financeiro") for r in registros):
+            acoes["tentar_novamente"] = "Tente a busca novamente para atualizar os dados indisponíveis."
+        if not avaliacoes and "tentar_novamente" not in acoes:
+            acoes["alterar_data"] = "Consulte outra data para o passeio."
+            acoes["rever_filtros"] = "Revise os filtros do pedido para ampliar a busca."
+        if any(a.resultado and a.resultado.status == "dados_insuficientes" for a in avaliacoes):
+            acoes["completar_custos"] = "Confira os dados que faltam nas avaliações de custo antes de refazer o plano."
+        if any(a.resultado and a.resultado.status == "revisao_necessaria" for a in avaliacoes):
+            acoes["buscar_menor_custo"] = "Peça um passeio de menor custo para manter o orçamento do grupo."
+        if not acoes:
+            acoes["tentar_novamente"] = "Repita a consulta para obter a avaliação financeira."
+        try:
+            resposta, origem = await self.llm.gerar("orientar_sem_sugestoes", {
+                "pedido": pedido.mensagem, "acoes_disponiveis": acoes,
+            }, ProximoPassoLLM)
+            if resposta.acao not in acoes:
+                raise LLMError("O Planejador indicou uma ação incompatível com o resultado da busca.")
+            return acoes[resposta.acao], origem
+        except LLMError as exc:
+            self.llm.avisos.append(f"{exc} O próximo passo foi definido por regra fixa.")
+            return next(iter(acoes.values())), "deterministico"
+
     async def _escolher(self, pedido, dados, clima, analises_eventos, orientacoes) -> tuple[list[tuple[str, str]], str]:
         """A LLM só recebe e pode escolher candidatos financeiramente aprovados."""
-        dados = {codigo: item for codigo, item in dados.items() if item[2] and item[2].status == "aprovado"}
-        if not dados:
-            return [], "deterministico"
         evidencias = {s.codigo: s.model_dump(mode="json") for a in analises_eventos for s in a.selecao
                       if s.codigo in dados}
         resumo = {

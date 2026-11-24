@@ -36,7 +36,7 @@
   applyTheme(theme);
   document.addEventListener('DOMContentLoaded', () => {
     applyTheme(theme);
-    document.getElementById('theme-toggle').addEventListener('click', () => {
+    document.getElementById('theme-toggle')?.addEventListener('click', () => {
       applyTheme(theme === 'dark' ? 'light' : 'dark', true);
     });
   });

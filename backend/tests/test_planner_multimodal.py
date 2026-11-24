@@ -356,3 +356,38 @@ def test_api_planner_plan_com_cartaz():
     assert sug["custo_total_centavos"] == 4200
     assert sug["status_financeiro"] == "aprovado"
     assert data["conciliacao_cartaz"] is not None
+
+
+# =============================================================================
+# CRITÉRIO 8: Integração direta com PosterExtraction gerado pelo OCR da Eduarda
+# =============================================================================
+
+@pytest.mark.anyio
+async def test_planejador_multimodal_integracao_direta_poster_extraction():
+    """Valida que o PosterExtraction de Eduarda integra diretamente no PlanRequest do Planejador."""
+    from pathlib import Path
+    from backend.agents.poster_reader import read_poster
+
+    cartaz_path = Path("documentos/semana-5/cartazes/cartaz_completo.png")
+    extracao = read_poster(cartaz_path)
+    p = make_planner()
+
+    pedido = PlanRequest(
+        mensagem="Só posso sair depois das 18h e tenho R$ 50. Esse rolê cabe no meu plano?",
+        origem="Origem Teste (Semana 5)",
+        data=extracao.data or DATA_TESTE,
+        participantes=1,
+        orcamento_centavos=5000,
+        meio_transporte="onibus",
+        cartaz=extracao,
+    )
+
+    resposta = await p.planejar(pedido)
+
+    assert len(resposta.sugestoes) == 1
+    sugestao = resposta.sugestoes[0]
+    assert sugestao.sessao_horario == time(19, 0)
+    assert sugestao.custo_total_centavos == 4200
+    assert sugestao.status_financeiro == "aprovado"
+    assert sugestao.custos.saldo_restante_centavos == 800
+    assert resposta.conciliacao_cartaz is not None
