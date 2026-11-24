@@ -65,7 +65,7 @@ async function loadCatalogPage(config, fetcher, query = {}, window = {}) {
     let data;
     try { data = await response.json(); } catch { throw new Error('O catálogo retornou uma resposta inválida.'); }
     if (!Array.isArray(data)) throw new Error('O catálogo não está no formato esperado.');
-    if (cinema) return data.map(adaptCinemaSession).filter(trip => trip.publicado && upcomingSession(trip, new Date(), query.userRegion));
+    if (cinema) return data.map(adaptCinemaSession).filter(trip => trip.publicado && (window.includePastSessions || upcomingSession(trip, new Date(), query.userRegion)));
     if (data.some(trip => !trip || ['codigo', 'nome', 'descricao', 'categoria', 'regiao_administrativa'].some(field => typeof trip[field] !== 'string'))) {
       throw new Error('O catálogo não está no formato esperado. Confira a estrutura da tabela passeios.');
     }
@@ -105,7 +105,7 @@ async function loadCatalogPage(config, fetcher, query = {}, window = {}) {
     const params = url.searchParams;
     params.set('select', '*'); params.set('publicado', 'eq.true');
     params.set('order', cinema ? 'data.asc,horario.asc,id.asc' : 'nome.asc,codigo.asc');
-    if (cinema) {
+    if (cinema && !window.includePastSessions) {
       const now = new Date(), day = cinemaToday(now);
       const toleranceMs = 20 * 60 * 1000;
       const thresholdTime = new Date(now.getTime() - toleranceMs);
@@ -113,7 +113,7 @@ async function loadCatalogPage(config, fetcher, query = {}, window = {}) {
       const clock = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(thresholdTime);
       params.set('data', `gte.${thresholdDay}`);
       params.append('and', `(or(data.gt.${day},and(data.eq.${day},horario.gt.${clock})))`);
-    } else {
+    } else if (!cinema) {
       if (query.category) params.set('categoria', `eq.${query.category}`);
       if (query.childrenOnly) params.set('adequado_criancas', 'eq.true');
       if (query.environment) params.set('ambiente', `eq.${query.environment}`);
@@ -174,6 +174,13 @@ async function loadCatalogPage(config, fetcher, query = {}, window = {}) {
   }
   if (new Set(trips.map(trip => trip.codigo)).size !== trips.length) throw new Error('Códigos duplicados entre tabelas do catálogo. Revise os códigos.');
   return result(trips, totals.reduce((sum, total) => sum + total, 0), storageKey);
+}
+
+// A ficha continua consultável pelo link enquanto o registro estiver publicado.
+export async function loadTripDetails(config, code, fetcher = fetch) {
+  if (!code) return null;
+  const result = await loadCatalogPage(config, fetcher, { codes: [code] }, { includePastSessions: true });
+  return result.trips.find(trip => trip.codigo === code) ?? null;
 }
 
 // Restaura somente os passeios já usados na agenda, em consultas de até seis registros.

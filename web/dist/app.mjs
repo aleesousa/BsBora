@@ -1,6 +1,7 @@
+import { photoFor, remotePhoto, photoCredit } from './trip-photo.mjs';
 import { CATEGORIES, REGIONS, TRANSPORTS, DEFAULT_PROFILE, money, dateKey, formatDate, estimateTrip, summarize, stageFinancialPlan, validatePlanItem, normalizeState, planningDates } from './model.mjs';
 import config, { catalogSelection } from './config.mjs?v=20261120-planner-catalog';
-import { loadCatalog, loadPlannedTrips } from './catalog.mjs?v=20261105-vibe-sample-2';
+import { loadCatalog, loadPlannedTrips } from './catalog.mjs?v=20261124-passeio';
 import { sessionStatus, sessionMinutesDiff, nextSessionForFilm } from './cinema.mjs';
 import { renderCinemaReferences } from './cinema-references.mjs';
 import { renderPlaceReferences } from './place-references.mjs';
@@ -55,25 +56,11 @@ const icon = name => `<svg class="icon" width="20" height="20" viewBox="0 0 24 2
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const categoryIcons = { natureza: 'leaf', cultura: 'palette', gastronomia: 'fork', entretenimento: 'film' };
-const photos = { 'WEB-001': 'parque', 'WEB-002': 'galeria', 'WEB-003': 'lago', 'WEB-004': 'comida', 'WEB-005': 'jardim', 'WEB-006': 'cinema' };
 const periods = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite', a_confirmar: 'Horário a confirmar' };
 let storageKey = 'bsbora.web.prototype.v1', isDemo = config.catalogSource !== 'supabase';
-const photoFor = trip => photos[trip.codigo] ?? ({ natureza: 'parque', cultura: 'galeria', gastronomia: 'comida', entretenimento: 'cinema' }[trip.categoria] ?? 'lago');
-// Foto real do catálogo (imagem_url) quando houver; senão, a ilustração local da categoria.
-const remotePhoto = trip => {
-  const url = typeof trip.imagem_url === 'string' ? trip.imagem_url.trim() : '';
-  return !isDemo && /^https:\/\/[^\s"'<>]+$/.test(url) ? url : '';
-};
 const photoAttrs = trip => {
   const fallback = `assets/${photoFor(trip)}.jpg`, remote = remotePhoto(trip);
   return remote ? `src="${esc(remote)}" data-fallback="${fallback}" referrerpolicy="no-referrer"` : `src="${fallback}"`;
-};
-// imagem_credito: "Foto: Autor, Licença, via Wikimedia Commons (https://página-do-arquivo)".
-const photoCredit = trip => {
-  if (!remotePhoto(trip)) return null;
-  const raw = String(trip.imagem_credito ?? '').trim();
-  const match = raw.match(/^(.*\S)\s+\((https:\/\/\S+)\)$/);
-  return { text: (match ? match[1] : raw) || 'Foto do local', url: match ? match[2] : '' };
 };
 const photoLabel = trip => {
   if (isDemo) return '<span class="card-photo-label">Experiência fictícia</span>';
@@ -296,7 +283,7 @@ async function renderCards(focusPage = false) {
         const next = nextSessionForFilm(trip, list, new Date());
         return `<div class="session-warning">${icon('alert')} Sessão iniciada há ${mins} min${next ? ` · Próxima: ${esc(next.sessao_horario)}` : ''}</div>`;
       })() : '';
-      return `<article class="trip-card${started ? ' session-started-card' : ''}"><div class="card-photo"><img ${photoAttrs(trip)} alt="" loading="lazy" width="400" height="260"><span class="card-badge">${icon(categoryIcons[trip.categoria])}${CATEGORIES[trip.categoria]}</span><button class="favorite-button" data-favorite="${esc(trip.codigo)}" aria-pressed="${favorite}" aria-label="${favorite ? 'Remover' : 'Salvar'} ${esc(trip.nome)} ${favorite ? 'dos' : 'nos'} favoritos">${icon('heart')}</button>${photoLabel(trip)}</div><div class="card-body"><div class="card-location">${icon('pin')}${esc(locationFor(trip))}</div><h3>${esc(trip.nome)}</h3>${trip.sessao_data ? `<p class="card-entry">${esc(trip.horarios)} · Ingresso.com</p>${warningHtml}` : ''}<p class="card-description">${esc(trip.descricao)}</p><div class="card-tags">${env ? `<span>${icon(env[0])}${env[1]}</span>` : ''}${trip.duracao_estimada_minutos ? `<span>${icon('clock')}${trip.duracao_estimada_minutos} min</span>` : ''}${trip.adequado_criancas === true ? `<span>${icon('users')}Pra família</span>` : ''}</div><div class="card-cost"><div><strong>${cost ? money(cost.total) : 'A confirmar'}</strong><small>${cost ? `estimativa · ${state.profile.participants === 1 ? '1 pessoa' : `grupo de ${state.profile.participants}`}` : 'preço ainda indisponível'}</small></div><button class="card-add" data-trip="${esc(trip.codigo)}" aria-label="Ver detalhes e planejar ${esc(trip.nome)}">${icon(planned ? 'check' : 'plus')}</button></div><p class="card-entry">${trip.preco_minimo === 0 && trip.preco_maximo === 0 ? 'Entrada gratuita' : trip.preco_maximo !== null ? `Entrada até ${money(Math.round(trip.preco_maximo * 100))}/pessoa` : 'Entrada não confirmada'}${cost ? ' · transporte incluído' : ''}</p></div></article>`;
+      return `<article class="trip-card${started ? ' session-started-card' : ''}"><div class="card-photo"><img ${photoAttrs(trip)} alt="" loading="lazy" width="400" height="260"><span class="card-badge">${icon(categoryIcons[trip.categoria])}${CATEGORIES[trip.categoria]}</span><button class="favorite-button" data-favorite="${esc(trip.codigo)}" aria-pressed="${favorite}" aria-label="${favorite ? 'Remover' : 'Salvar'} ${esc(trip.nome)} ${favorite ? 'dos' : 'nos'} favoritos">${icon('heart')}</button>${photoLabel(trip)}</div><div class="card-body"><div class="card-location">${icon('pin')}${esc(locationFor(trip))}</div><h3><a class="trip-card-link" href="passeio.html?codigo=${encodeURIComponent(trip.codigo)}" target="_blank" rel="noopener">${esc(trip.nome)} <span class="sr-only">(detalhes em nova aba)</span>${icon('arrow-up-right')}</a></h3>${trip.sessao_data ? `<p class="card-entry">${esc(trip.horarios)} · Ingresso.com</p>${warningHtml}` : ''}<p class="card-description">${esc(trip.descricao)}</p><div class="card-tags">${env ? `<span>${icon(env[0])}${env[1]}</span>` : ''}${trip.duracao_estimada_minutos ? `<span>${icon('clock')}${trip.duracao_estimada_minutos} min</span>` : ''}${trip.adequado_criancas === true ? `<span>${icon('users')}Pra família</span>` : ''}</div><div class="card-cost"><div><strong>${cost ? money(cost.total) : 'A confirmar'}</strong><small>${cost ? `estimativa · ${state.profile.participants === 1 ? '1 pessoa' : `grupo de ${state.profile.participants}`}` : 'preço ainda indisponível'}</small></div><button class="card-add" data-trip="${esc(trip.codigo)}" aria-label="Ver detalhes e planejar ${esc(trip.nome)}">${icon(planned ? 'check' : 'plus')}</button></div><p class="card-entry">${trip.preco_minimo === 0 && trip.preco_maximo === 0 ? 'Entrada gratuita' : trip.preco_maximo !== null ? `Entrada até ${money(Math.round(trip.preco_maximo * 100))}/pessoa` : 'Entrada não confirmada'}${cost ? ' · transporte incluído' : ''}</p></div></article>`;
     }).join('');
     if (focusPage) {
       $('#catalog-pagination [aria-current="page"]')?.focus({ preventScroll: true });
