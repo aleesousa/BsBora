@@ -1,12 +1,50 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCatalog, loadPlannedTrips } from '../dist/catalog.mjs';
+import { loadCatalog, loadPlannedTrips, loadTripDetails } from '../dist/catalog.mjs';
 
 const config = {
   catalogSource: 'supabase', supabaseUrl: 'https://example.supabase.co',
   supabasePublishableKey: 'sb_publishable_test',
 };
 const published = { codigo: 'REAL-001', nome: 'Passeio', descricao: 'Descrição', categoria: 'outros', regiao_administrativa: 'Guará', publicado: true, preco_minimo: null, preco_maximo: null };
+
+test('detalhes consultam o código independentemente da página e respeitam a publicação', async () => {
+  const code = 'PASSEIO-"ESPECIAL"';
+  const trip = { ...published, codigo: code };
+  const result = await loadTripDetails(config, code, async url => {
+    const params = new URL(url).searchParams;
+    assert.equal(params.get('publicado'), 'eq.true');
+    assert.equal(params.get('codigo'), 'in.("PASSEIO-\\"ESPECIAL\\"")');
+    assert.equal(params.get('offset'), '0');
+    return Response.json([trip]);
+  });
+  assert.deepEqual(result, trip);
+  assert.equal(await loadTripDetails(config, code, async () => Response.json([{ ...trip, publicado: false }])), null);
+  assert.equal(await loadTripDetails(config, '', async () => assert.fail('código ausente')), null);
+});
+
+test('link de detalhes recupera sessão publicada após o horário, preservando o filtro da vitrine', async () => {
+  const cinemaConfig = { ...config, catalogTable: 'sessoes_cinema' };
+  const row = {
+    id: '00000000-0000-4000-8000-000000000001', cinema_nome: 'Cinema', filme: 'Filme',
+    data: '2020-01-01', horario: '15:00', publicado: true, coletado_em: '2020-01-01T12:00:00Z',
+  };
+  const code = `CIN-${row.id}`;
+  const trip = await loadTripDetails(cinemaConfig, code, async url => {
+    const params = new URL(url).searchParams;
+    assert.equal(params.get('id'), `in.("${row.id}")`);
+    assert.equal(params.get('publicado'), 'eq.true');
+    assert.equal(params.has('data'), false);
+    assert.equal(params.has('and'), false);
+    return Response.json([row]);
+  });
+  assert.equal(trip.codigo, code);
+  const catalog = await loadCatalog(cinemaConfig, async url => {
+    assert.ok(new URL(url).searchParams.get('data').startsWith('gte.'));
+    return Response.json([row]);
+  }, { category: 'entretenimento' });
+  assert.deepEqual(catalog.trips, []);
+});
 
 test('consulta somente publicados com chave pública no cabeçalho e preserva preços desconhecidos', async () => {
   const result = await loadCatalog(config, async (url, options) => {
