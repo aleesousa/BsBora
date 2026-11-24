@@ -39,6 +39,20 @@ REGIAO_DESTINO = re.compile(rf"\b(?:em|no|na|nos|nas|para|perto de) ({NOMES_REGI
 ORIGEM_EXPLICITA = re.compile(
     rf"\b(?:saindo|partindo|saida) (?:de|do|da|dos|das) (?:{NOMES_REGIOES})\b"
 )
+PEDIDO_COBERTO_COM_CHUVA = re.compile(
+    r"\b(?:se chover|se houver (?:previsao de )?chuva|em caso de chuva)\s*,?\s*"
+    r"(?:aceito|(?:pode )?(?:sugerir|recomendar)|sugira|recomende)\s+"
+    r"(?:(?:um|uma) )?(?:(?:local|lugar|passeio|opcao|alternativa) )?"
+    r"(?:cobert[oa]|fechad[oa])\b"
+)
+
+
+def aceita_coberto_com_chuva(pedido: PlanRequest) -> bool:
+    return (
+        pedido.ambiente is None
+        and PEDIDO_COBERTO_COM_CHUVA.search(normalized(pedido.mensagem)) is not None
+        and filtros_eventos(pedido).ambiente == "aberto"
+    )
 
 
 def regiao_destino(pedido: PlanRequest) -> str | None:

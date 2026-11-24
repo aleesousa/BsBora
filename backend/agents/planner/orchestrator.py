@@ -19,7 +19,7 @@ from ...security import injection_rule, reject_injection
 from ..contracts import EventCandidate, FinancialResponse, WeatherForecast
 from ..events import EventsAgent, clima_do_candidato, ordenar_candidatos
 from ..weather import normalize_ra_name, resolve_ra
-from .agents import AgentGateway, filtros_eventos, periodo_pedido, regiao_destino
+from .agents import AgentGateway, aceita_coberto_com_chuva, filtros_eventos, periodo_pedido, regiao_destino
 from .config import PlannerSettings
 from .eventos_llm import AnaliseEventos, EventosLLM, selecao_deterministica
 from .financial_proposals import (
@@ -74,18 +74,28 @@ class Planner:
         orientacoes_financeiras: list[OrientacaoFinanceira] = []
         clima_por_regiao: dict[str, WeatherForecast] = {}
         regioes_consultadas: set[str] = set()
+        clima: WeatherForecast | None = None
+        ambiente = None
 
         (ranking,), r = await self.gateway.em_paralelo([self.gateway.rag(pedido)])
         registros += r
+        if aceita_coberto_com_chuva(pedido):
+            clima = await self._atualizar_clima_destinos(
+                pedido, [], clima_por_regiao, regioes_consultadas, registros, avisos
+            )
+            if clima is not None and (clima.chove or clima.chove_preventivo):
+                ambiente = "coberto"
+                avisos.append("Com chuva prevista, buscamos os locais cobertos que você aceitou como alternativa.")
         (eventos,), r = await self.gateway.em_paralelo([
-            self.gateway.eventos(pedido, execution_id=execution_id, ranking=ranking)])
+            self.gateway.eventos(pedido, execution_id=execution_id, ranking=ranking, clima=clima, ambiente=ambiente)])
         registros += r
         if eventos is not None:
             avisos += eventos.mensagens_aviso
 
         unicos = {c.codigo: c for c in eventos.candidatos} if eventos else {}
         clima = await self._atualizar_clima_destinos(
-            pedido, list(unicos.values()), clima_por_regiao, regioes_consultadas, registros, avisos
+            pedido, list(unicos.values()), clima_por_regiao, regioes_consultadas, registros, avisos,
+            clima_atual=clima,
         )
 
         candidatos = await self._selecionar_eventos(
@@ -128,7 +138,7 @@ class Planner:
                           f"{pedido.orcamento_centavos} centavos; buscar outra opção após a reprovação.")
             (alternativas,), r = await self.gateway.em_paralelo([self.gateway.eventos(
                 pedido, execution_id=execution_id, exclude_codigos=list(dados), restricoes=restricoes,
-                ranking=ranking, clima=clima)])
+                ranking=ranking, clima=clima, ambiente=ambiente)])
             registros += r
             if alternativas is None:
                 break
@@ -148,6 +158,8 @@ class Planner:
                 avisos.append("A busca de revisão não encontrou novos candidatos.")
 
         escolhidos, origem_llm = await self._escolher(pedido, dados, clima, analises_eventos, orientacoes_financeiras)
+        if ambiente == "coberto":
+            escolhidos = [(codigo, dados[codigo][0].descricao or motivo) for codigo, motivo in escolhidos[:1]]
         if escolhidos:
             primeiro_candidato = dados[escolhidos[0][0]][0]
             clima = clima_do_candidato(primeiro_candidato, clima, clima_por_regiao) or clima
@@ -156,7 +168,7 @@ class Planner:
                     for i, (codigo, motivo) in enumerate(escolhidos)]
         if not sugestoes:
             avisos.append("Nenhuma opção recebeu aprovação financeira. Complete as pendências ou peça outro planejamento.")
-        elif len(sugestoes) < 3:
+        elif ambiente is None and len(sugestoes) < 3:
             avisos.append(f"Somente {len(sugestoes)} opção(ões) receberam aprovação financeira.")
         if revisoes == self.gateway.planner.max_revision_rounds and any(
                 f and f.status == "revisao_necessaria" for _, _, f in dados.values()):
