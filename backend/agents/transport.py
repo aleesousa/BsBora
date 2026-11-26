@@ -67,9 +67,13 @@ def buscar_rota_api(origem, destino):
 # 2. REGRAS DETERMINÍSTICAS (A sua matemática)
 # ==========================================
 def calcular_onibus(pessoas, is_gratis):
+    """
+    Tarifa de ônibus: R$ 12,00 por pessoa (ida e volta).
+    Aos domingos e feriados, é grátis (Programa Vai de Graça).
+    """
     if is_gratis:
         return 0
-    return 550 * pessoas # R$ 5,50
+    return 1200 * pessoas # R$ 12,00 por pessoa (ida + volta)
 
 def calcular_carro(distancia_ida_km, pessoas):
     qtd_carros = math.ceil(pessoas / 5)
@@ -110,10 +114,9 @@ def verificar_gratuidade(data_str):
 
 def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viagem):
     """
-    Calcula o custo de transporte. Agora com validação de entrada 
+    Calcula o custo de transporte. Com validação de entrada 
     e flag de estimativa para a Interface (Frontend).
     """
-    # NOVO: Validação de Origem e Destino (Requisito da Semana 5/6)
     if not origem or str(origem).strip() == "":
         return {"erro": "Origem não informada. Por favor, diga de onde você está saindo."}
         
@@ -142,14 +145,13 @@ def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viage
     else:
         return {"erro": "Meio de transporte não suportado"}
 
-    # NOVO: Retorno formatado para a Interface (Frontend)
     resultado = {
         "meio": meio_de_transporte,
         "distancia_ida_km": distancia_ida_km,
-        "tempo_estimado_min": int(tempo_min),
+        "tempo_estimado_min": int(tempo_min), # Esse é o tempo SÓ DE IDA
         "custo_total_centavos": custo_centavos,
         "gratuidade_aplicada": is_gratis,
-        "is_estimativa": True, # Avisa o Frontend que o valor é uma estimativa (OSRM)
+        "is_estimativa": True,
         "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
     }
     if aviso:
@@ -171,10 +173,14 @@ if __name__ == "__main__":
     res2 = calcular_transporte("onibus", 2, "Ceilândia", "Plano Piloto", "2026-11-20")
     print(f"Teste Ônibus Feriado: {res2}\n")
     
-    # NOVO Teste 3: Origem Ausente (Para testar o seu novo erro)
+    # Teste 3: Origem Ausente
     res3 = calcular_transporte("uber", 2, "", "Plano Piloto", "2026-11-19")
     print(f"Teste Origem Ausente: {res3}\n")
     
-    # NOVO Teste 4: Destino Ausente (Para testar o erro do OCR)
+    # Teste 4: Destino Ausente
     res4 = calcular_transporte("carro", 2, "Taguatinga", "", "2026-11-19")
     print(f"Teste Destino Ausente: {res4}\n")
+
+    # NOVO Teste 5: Ônibus em dia útil (Deve dar 1200 centavos = R$ 12,00)
+    res5 = calcular_transporte("onibus", 1, "Ceilândia", "Plano Piloto", "2026-11-24")
+    print(f"Teste Ônibus Dia Útil (1 pessoa): {res5}\n")
