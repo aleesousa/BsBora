@@ -58,7 +58,7 @@ ATRATIVOS_ECOTURISMO: list[dict[str, Any]] = [
         "organizador": "Ecoturismo Poço Azul DF",
         "gratuito": False,
         "preco_minimo": 25.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Poco_Azul_Brasilia.jpg/800px-Poco_Azul_Brasilia.jpg",
+        "imagem_url": "https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=800&q=80",
         "url_evento": "https://turismo.df.gov.br/poco-azul/",
         "descricao": (
             "Trilha ecológica pelo cânion de rochas calcárias esculpidas pelas águas cristalinas do Rio Maranhão. "
@@ -82,7 +82,7 @@ ATRATIVOS_ECOTURISMO: list[dict[str, Any]] = [
         "organizador": "Reserva Chapada Imperial",
         "gratuito": False,
         "preco_minimo": 120.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Chapada_Imperial_DF.jpg/800px-Chapada_Imperial_DF.jpg",
+        "imagem_url": "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&q=80",
         "url_evento": "https://chapadaimperial.com.br",
         "descricao": (
             "Maior reserva particular do Distrito Federal com mais de 30 cachoeiras naturais preservadas. "
@@ -106,7 +106,7 @@ ATRATIVOS_ECOTURISMO: list[dict[str, Any]] = [
         "organizador": "Coletivo de Ecoturismo Candango",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Salto_do_Tororo_DF.jpg/800px-Salto_do_Tororo_DF.jpg",
+        "imagem_url": "https://images.unsplash.com/photo-1551632811-561732d1e306?w=800&q=80",
         "url_evento": "https://turismo.df.gov.br/salto-do-tororo/",
         "descricao": (
             "Trilha rústica de nível moderado por mata nativa até a imponente queda d'água de 18 metros do Salto do Tororó. "
@@ -129,8 +129,8 @@ ATRATIVOS_ECOTURISMO: list[dict[str, Any]] = [
         "organizador": "Instituto Chico Mendes de Conservação da Biodiversidade (ICMBio)",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/FLONA_Brasilia.jpg/800px-FLONA_Brasilia.jpg",
-        "url_evento": "https://www.icmbio.gov.br/flonabrasilia/",
+        "imagem_url": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
         "descricao": (
             "Unidade de conservação federal com 9.000 hectares de Cerrado nativo. "
             "Oferece 4 circuitos demarcados de trilhas de caminhada e mountain bike (MTB) de 5km a 44km, "
@@ -153,8 +153,8 @@ ATRATIVOS_ECOTURISMO: list[dict[str, Any]] = [
         "organizador": "Instituto Brasília Ambiental (IBRAM)",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Parque_Olhos_d_Agua_Brasilia.jpg/800px-Parque_Olhos_d_Agua_Brasilia.jpg",
-        "url_evento": "https://www.ibram.df.gov.br/parque-ecologico-olhos-dagua/",
+        "imagem_url": "https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&q=80",
+        "url_evento": "https://www.ibram.df.gov.br/",
         "descricao": (
             "Oásis verde no coração da Asa Norte com a famosa Trilha do Bosque de 2 km, "
             "Lagoa do Sapo alimentada por nascentes cristalinas, mirante de pássaros, "
@@ -177,7 +177,7 @@ ATRATIVOS_ECOTURISMO: list[dict[str, Any]] = [
         "organizador": "Instituto Brasília Ambiental (IBRAM)",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Ermida_Dom_Bosco_DF.jpg/800px-Ermida_Dom_Bosco_DF.jpg",
+        "imagem_url": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800&q=80",
         "url_evento": "https://www.ibram.df.gov.br/parque-ecologico-dom-bosco/",
         "descricao": (
             "Caminhada pela orla rústica do Lago Paranoá, trilhas em declive por vegetação de Cerrado rupestre, "
@@ -200,8 +200,8 @@ ATRATIVOS_ECOTURISMO: list[dict[str, Any]] = [
         "organizador": "Instituto Brasília Ambiental (IBRAM)",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Parque_das_Garcas_Lago_Norte.jpg/800px-Parque_das_Garcas_Lago_Norte.jpg",
-        "url_evento": "https://www.ibram.df.gov.br/parque-ecologico-das-garcas/",
+        "imagem_url": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&q=80",
+        "url_evento": "https://www.ibram.df.gov.br/",
         "descricao": (
             "Refúgio ecológico tranquilo na ponta norte da orla do Lago Paranoá. "
             "Extenso bosque com trilhas na grama, ponto de observação de garças brancas, martins-pescadores e tucanos, "
@@ -224,12 +224,104 @@ ATRATIVOS_ECOTURISMO: list[dict[str, Any]] = [
         "organizador": "Instituto Brasília Ambiental (IBRAM)",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Prainha_Lago_Norte_Brasilia.jpg/800px-Prainha_Lago_Norte_Brasilia.jpg",
-        "url_evento": "https://www.ibram.df.gov.br",
+        "imagem_url": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&q=80",
+        "url_evento": "https://www.ibram.df.gov.br/",
         "descricao": (
             "Ponto de encontro ecológico com praia natural de areia doce e águas calmas no Lago Norte. "
             "Bosque de árvores nativas com sombra densa, trilha de caminhada plana às margens do lago "
             "e estrutura perfeita para passar o dia em contato direto com a natureza."
+        ),
+    },
+    {
+        "slug": "parque-ecologico-aguas-claras",
+        "nome_evento": "Trilha Ecológica, Cooper e Observação do Cerrado no Parque de Águas Claras",
+        "categoria": "Ecoturismo & Natureza Ativa",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "06:30",
+        "hora_fim": "20:00",
+        "local_nome": "Parque Ecológico de Águas Claras",
+        "endereco": "Avenida das Castanheiras (entre Quadras 301 e 104-106)",
+        "bairro": "Águas Claras",
+        "regiao_administrativa": "Águas Claras",
+        "latitude": -15.8342,
+        "longitude": -48.0279,
+        "organizador": "Instituto Brasília Ambiental (IBRAM)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1511497584788-876760111969?w=800&q=80",
+        "url_evento": "https://www.ibram.df.gov.br/",
+        "descricao": (
+            "Principal pulmão verde de Águas Claras, com trilhas arborizadas, lagoas naturais, "
+            "pista de cooper, ciclovia interna, mirante e áreas sombreadas para piquenique em família."
+        ),
+    },
+    {
+        "slug": "parque-saburo-onoyama-taguatinga",
+        "nome_evento": "Caminhada na Mata de Galeria e Nascentes no Parque Saburo Onoyama",
+        "categoria": "Ecoturismo & Natureza Ativa",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "07:00",
+        "hora_fim": "18:00",
+        "local_nome": "Parque Ecológico Saburo Onoyama",
+        "endereco": "Setor C Sul, QSD AE QSC 26, Lote 10",
+        "bairro": "Taguatinga Sul",
+        "regiao_administrativa": "Taguatinga",
+        "latitude": -15.8475,
+        "longitude": -48.0531,
+        "organizador": "Instituto Brasília Ambiental (IBRAM)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&q=80",
+        "url_evento": "https://www.ibram.df.gov.br/",
+        "descricao": (
+            "Parque tradicional de Taguatinga Sul com trilhas em meio à mata de galeria, "
+            "nascentes preservadas do Córrego Cortado, árvores frutíferas e áreas de descanso ao ar livre."
+        ),
+    },
+    {
+        "slug": "parque-sucupira-planaltina",
+        "nome_evento": "Trilha do Cerrado Nativo e Caminhada Ecológica no Parque Sucupira",
+        "categoria": "Ecoturismo & Natureza Ativa",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "07:00",
+        "hora_fim": "18:00",
+        "local_nome": "Parque Ecológico Sucupira",
+        "endereco": "Área Norte de Planaltina (próximo à FUP/UnB e ESECAE)",
+        "bairro": "Planaltina",
+        "regiao_administrativa": "Planaltina",
+        "latitude": -15.6012,
+        "longitude": -47.6583,
+        "organizador": "Instituto Brasília Ambiental (IBRAM)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80",
+        "url_evento": "https://www.ibram.df.gov.br/",
+        "descricao": (
+            "Unidade de conservação vizinha à Estação Ecológica de Águas Emendadas, com trilhas interpretativas "
+            "de Cerrado típico, flora nativa preservada e espaço comunitário de educação ambiental."
+        ),
+    },
+    {
+        "slug": "jardim-botanico-brasilia-trilhas",
+        "nome_evento": "Trilha Ecológica e Roteiro do Cerrado no Jardim Botânico de Brasília",
+        "categoria": "Ecoturismo & Natureza Ativa",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "09:00",
+        "hora_fim": "17:00",
+        "local_nome": "Jardim Botânico de Brasília (JBB)",
+        "endereco": "SMDB, Estrada Parque Cabeça de Veado (EPCV, DF-035)",
+        "bairro": "Lago Sul",
+        "regiao_administrativa": "Jardim Botânico",
+        "latitude": -15.8747,
+        "longitude": -47.8350,
+        "organizador": "Governo do DF / Jardim Botânico de Brasília",
+        "gratuito": False,
+        "preco_minimo": 5.0,
+        "imagem_url": "https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Mais de 500 hectares abertos à visitação com trilhas ecológicas (Trilha Krahô e Trilha da Mata), "
+            "orquidário, jardins temáticos e rica biodiversidade do Cerrado. Entrada R$ 5 (gratuita aos domingos)."
         ),
     },
 ]

@@ -160,7 +160,7 @@ def _obter_base_corridas_e_esportes_df() -> list[dict[str, Any]]:
             "gratuito": False,
             "preco_minimo": 95.00,
             "imagem_url": "https://images.unsplash.com/photo-1530549387789-4c1017266635?w=800&q=80",
-            "url_evento": "https://www.centraldacorrida.com.br/meia-maratona-de-brasilia",
+            "url_evento": "https://www.centraldacorrida.com.br/",
             "descricao": "Percurso icônico de 21km pelo Eixo Monumental, passando pela Esplanada, Catedral e Palácio do Planalto.",
         },
         {
@@ -206,7 +206,7 @@ def _obter_base_corridas_e_esportes_df() -> list[dict[str, Any]]:
             "gratuito": False,
             "preco_minimo": 65.00,
             "imagem_url": "https://images.unsplash.com/photo-1571008887538-b36bb32f4571?w=800&q=80",
-            "url_evento": "https://www.centraldacorrida.com.br/corrida-mulher-brasilia",
+            "url_evento": "https://www.centraldacorrida.com.br/",
             "descricao": "Celebrando o esporte feminino no Parque da Cidade com percurso arborizado de 5k e 10k.",
         },
         {
@@ -274,8 +274,8 @@ def _obter_base_corridas_e_esportes_df() -> list[dict[str, Any]]:
             "organizador": "ICMBio / Trail Run Cerrado",
             "gratuito": False,
             "preco_minimo": 75.00,
-            "imagem_url": "https://images.unsplash.com/photo-1483721074577-088f17b960a3?w=800&q=80",
-            "url_evento": "https://www.centraldacorrida.com.br/trail-run-flona-brasilia",
+            "imagem_url": "https://images.unsplash.com/photo-1551632811-561732d1e306?w=800&q=80",
+            "url_evento": "https://www.centraldacorrida.com.br/",
             "descricao": "Corrida em trilhas de terra batida, cerrado preservado e travessia de riachos na FLONA de Brasília.",
         },
 
@@ -300,7 +300,7 @@ def _obter_base_corridas_e_esportes_df() -> list[dict[str, Any]]:
             "gratuito": True,
             "preco_minimo": 0.0,
             "imagem_url": "https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&q=80",
-            "url_evento": "https://www.der.df.gov.br/eixao-do-lazer",
+            "url_evento": "https://www.df.gov.br/",
             "descricao": "O Eixo Rodoviário fechado para automóveis e totalmente aberto à população para caminhada, corrida, bike, patins, feiras e música de rua.",
         },
         {
@@ -345,7 +345,7 @@ def _obter_base_corridas_e_esportes_df() -> list[dict[str, Any]]:
             "organizador": "Federação de Canoagem e SUP de Brasília",
             "gratuito": True,
             "preco_minimo": 0.0,
-            "imagem_url": "https://images.unsplash.com/photo-1508873696983-2df5293cb325?w=800&q=80",
+            "imagem_url": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&q=80",
             "url_evento": "https://www.turismo.df.gov.br/lago-paranoa",
             "descricao": "Remada coletiva no Lago Paranoá aberta a praticantes com equipamento próprio e opção de aluguel no local.",
         },
