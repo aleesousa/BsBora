@@ -82,7 +82,7 @@ ATRATIVOS_CIVICOS: list[dict[str, Any]] = [
         "organizador": "Ministério da Defesa e Forças Armadas do Brasil",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Troca_da_Bandeira_DF.jpg/800px-Troca_da_Bandeira_DF.jpg",
+        "imagem_url": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=800&q=80",
         "url_evento": "https://www.gov.br/defesa/pt-br/assuntos/solenidades/troca-da-bandeira",
         "descricao": (
             "Cerimônia cívica solene realizada no mastro especial de 100 metros da Praça dos Três Poderes. "
@@ -107,7 +107,7 @@ ATRATIVOS_CIVICOS: list[dict[str, Any]] = [
         "organizador": "Ministério das Relações Exteriores",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Itamaraty_Palace_Brasilia.jpg/800px-Itamaraty_Palace_Brasilia.jpg",
+        "imagem_url": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=800&q=80",
         "url_evento": "https://www.gov.br/mre/pt-br/canais_atendimento/visite-o-itamaraty",
         "descricao": (
             "Visitação guiada pelos salões nobres da diplomacia brasileira. Projetado por Oscar Niemeyer "
@@ -131,7 +131,7 @@ ATRATIVOS_CIVICOS: list[dict[str, Any]] = [
         "organizador": "Câmara dos Deputados e Senado Federal",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/National_Congress_of_Brazil_exterior.jpg/800px-National_Congress_of_Brazil_exterior.jpg",
+        "imagem_url": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=800&q=80",
         "url_evento": "https://www.congressonacional.leg.br/visite",
         "descricao": (
             "Roteiro guiado pelos plenários da Câmara dos Deputados e do Senado Federal, Salão Negro, "
@@ -155,7 +155,7 @@ ATRATIVOS_CIVICOS: list[dict[str, Any]] = [
         "organizador": "Presidência da República",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Palacio_do_Planalto_em_Brasilia.jpg/800px-Palacio_do_Planalto_em_Brasilia.jpg",
+        "imagem_url": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=800&q=80",
         "url_evento": "https://www.gov.br/planalto/pt-br/conheca-o-planalto/visite",
         "descricao": (
             "Visitação pública aos palácios projetados por Oscar Niemeyer. Oportunidade de conhecer "
@@ -179,8 +179,8 @@ ATRATIVOS_CIVICOS: list[dict[str, Any]] = [
         "organizador": "Secretaria de Cultura e Economia Criativa do DF",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Museu_Vivo_da_Memoria_Candanga.jpg/800px-Museu_Vivo_da_Memoria_Candanga.jpg",
-        "url_evento": "https://cultura.df.gov.br/museu-vivo-da-memoria-candanga/",
+        "imagem_url": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
         "descricao": (
             "Antigo Hospital Juscelino Kubitschek de Oliveira (HJKO), preserva as casas originais de madeira "
             "de 1956 onde os primeiros operários e pioneiros candangos foram acolhidos. Oficinas de gravura, tecelagem e bosque arborizado."
@@ -203,8 +203,8 @@ ATRATIVOS_CIVICOS: list[dict[str, Any]] = [
         "organizador": "Secretaria de Cultura e Economia Criativa do DF",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Catetinho_01.jpg/800px-Catetinho_01.jpg",
-        "url_evento": "https://cultura.df.gov.br/catetinho/",
+        "imagem_url": "https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
         "descricao": (
             "Primeira residência oficial de Juscelino Kubitschek no Planalto Central (1956). Construída "
             "em madeira rústica em apenas dez dias. Tombada pelo IPHAN, preserva o mobiliário original e a nascente Bica d'Água."
@@ -227,8 +227,8 @@ ATRATIVOS_CIVICOS: list[dict[str, Any]] = [
         "organizador": "Secretaria de Cultura e Economia Criativa do DF",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Pantheon_of_Fatherland_Brasilia.jpg/800px-Pantheon_of_Fatherland_Brasilia.jpg",
-        "url_evento": "https://cultura.df.gov.br/panteao-da-patria/",
+        "imagem_url": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
         "descricao": (
             "Monumento em forma de pomba na Praça dos Três Poderes. Abriga a Pira da Pátria, o vitral "
             "monumental de Marianne Peretti, mural de Athos Bulcão e o Livro de Aço com os heróis da pátria."
@@ -251,7 +251,7 @@ ATRATIVOS_CIVICOS: list[dict[str, Any]] = [
         "organizador": "Fundação Memorial JK",
         "gratuito": False,
         "preco_minimo": 5.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Memorial_JK_Brasilia_01.jpg/800px-Memorial_JK_Brasilia_01.jpg",
+        "imagem_url": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&q=80",
         "url_evento": "http://www.memorialjk.com.br",
         "descricao": (
             "Mausoléu e centro cultural projetado por Oscar Niemeyer com a câmara mortuária de Juscelino Kubitschek. "
@@ -275,11 +275,107 @@ ATRATIVOS_CIVICOS: list[dict[str, Any]] = [
         "organizador": "Secretaria de Turismo do DF",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Torre_de_TV_de_Bras%C3%ADlia_2014.jpg/800px-Torre_de_TV_de_Bras%C3%ADlia_2014.jpg",
-        "url_evento": "https://turismo.df.gov.br/torre-de-tv/",
+        "imagem_url": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
         "descricao": (
             "Vista panorâmica de 360 graus a 75 metros de altura no coração de Brasília, "
             "acompanhado do espetáculo de som e luzes na Fonte Luminosa da Torre de TV ao entardecer."
+        ),
+    },
+    {
+        "slug": "catedral-metropolitana-brasilia",
+        "nome_evento": "Visita Arquitetônica à Catedral Metropolitana Nossa Senhora Aparecida",
+        "categoria": "Turismo Cívico & Solenidades",
+        "tipo_data": "fim_de_semana",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "08:00",
+        "hora_fim": "17:00",
+        "local_nome": "Catedral Metropolitana de Brasília",
+        "endereco": "Esplanada dos Ministérios, Lote 12",
+        "bairro": "Zona Cívico-Administrativa",
+        "regiao_administrativa": "Plano Piloto",
+        "latitude": -15.7983,
+        "longitude": -47.8756,
+        "organizador": "Arquidiocese de Brasília / Patrimônio IPHAN",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Obra-prima de Oscar Niemeyer com 16 colunas curvas de concreto, vitrais de Marianne Peretti, "
+            "esculturas dos Evangelistas por Alfredo Ceschiatti e anjos suspensos na nave principal."
+        ),
+    },
+    {
+        "slug": "museu-nacional-da-republica",
+        "nome_evento": "Circuito de Exposições no Museu Nacional da República",
+        "categoria": "Turismo Cívico & Solenidades",
+        "tipo_data": "fim_de_semana",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "09:00",
+        "hora_fim": "18:30",
+        "local_nome": "Museu Nacional da República",
+        "endereco": "Setor Cultural Sul, Lote 2, Esplanada dos Ministérios",
+        "bairro": "Zona Cívico-Administrativa",
+        "regiao_administrativa": "Plano Piloto",
+        "latitude": -15.7975,
+        "longitude": -47.8781,
+        "organizador": "Secretaria de Cultura e Economia Criativa do DF",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Icônica cúpula branca de Oscar Niemeyer no Complexo Cultural da República, recebendo exposições "
+            "nacionais e internacionais de artes visuais, fotografia e design com acesso gratuito."
+        ),
+    },
+    {
+        "slug": "memorial-dos-povos-indigenas",
+        "nome_evento": "Visitação ao Memorial dos Povos Indígenas e Acervo Etnográfico",
+        "categoria": "História & Patrimônio Candango",
+        "tipo_data": "fim_de_semana",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "09:00",
+        "hora_fim": "17:00",
+        "local_nome": "Memorial dos Povos Indígenas",
+        "endereco": "Eixo Monumental Oeste, Praça do Buriti (em frente ao Memorial JK)",
+        "bairro": "Eixo Monumental Oeste",
+        "regiao_administrativa": "Plano Piloto",
+        "latitude": -15.7825,
+        "longitude": -47.9125,
+        "organizador": "Secretaria de Cultura e Economia Criativa do DF",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Edifício circular inspirado em maloca indígena Yanomami, com acervo de artesanato, arte plumária, "
+            "instrumentos musicais e objetos cerimoniais de diversos povos originários do Brasil."
+        ),
+    },
+    {
+        "slug": "casa-do-cantador-ceilandia",
+        "nome_evento": "Visitação e Poesia Popular na Casa do Cantador de Ceilândia",
+        "categoria": "História & Patrimônio Candango",
+        "tipo_data": "fim_de_semana",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "09:00",
+        "hora_fim": "17:00",
+        "local_nome": "Casa do Cantador",
+        "endereco": "QNN 32, Área Especial G, Ceilândia Sul",
+        "bairro": "Ceilândia Sul",
+        "regiao_administrativa": "Ceilândia",
+        "latitude": -15.8294,
+        "longitude": -48.1172,
+        "organizador": "Secretaria de Cultura e Economia Criativa do DF",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Palácio da Poesia Popular projetado por Oscar Niemeyer em Ceilândia, dedicado ao repente, "
+            "literatura de cordel, viola nordestina e memória dos trabalhadores que construíram Brasília."
         ),
     },
 ]

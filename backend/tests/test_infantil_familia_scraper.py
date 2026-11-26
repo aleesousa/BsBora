@@ -17,11 +17,11 @@ from dados.scraper.infantil_familia_eventos import (
 
 def test_coleta_infantil_metricas_contrato_canonico():
     eventos, metricas = coletar_eventos_infantil_com_metricas()
-    assert len(eventos) == 8
-    assert metricas.eventos_validos == 8
+    assert len(eventos) >= 12
+    assert metricas.eventos_validos == len(eventos)
     assert metricas.total_atividades_ciencias >= 3
-    assert metricas.total_natureza_parques >= 4
-    assert metricas.total_gratuitos >= 3
+    assert metricas.total_natureza_parques >= 8
+    assert metricas.total_gratuitos >= 7
 
     for ev in eventos:
         for col in COLUNAS_EVENTOS:
@@ -33,15 +33,15 @@ def test_coleta_infantil_metricas_contrato_canonico():
 
 def test_infantil_georreferenciamento_e_ra():
     eventos, _ = coletar_eventos_infantil_com_metricas()
-    ras_esperadas = {"Plano Piloto", "Park Way", "Jardim Botânico"}
+    ras_esperadas = {"Plano Piloto", "Park Way", "Jardim Botânico", "Taguatinga", "Gama", "Águas Claras"}
 
     for ev in eventos:
         ra = ev["regiao_administrativa"]
         assert ra in ras_esperadas, f"RA inesperada para atrativo infantil do DF: {ra}"
         lat = ev["latitude"]
         lon = ev["longitude"]
-        assert -16.0 <= lat <= -15.7, f"Latitude fora do DF: {lat}"
-        assert -48.1 <= lon <= -47.8, f"Longitude fora do DF: {lon}"
+        assert -16.15 <= lat <= -15.65, f"Latitude fora do DF: {lat}"
+        assert -48.2 <= lon <= -47.7, f"Longitude fora do DF: {lon}"
 
 
 def test_infantil_gratuidade_e_precos():
