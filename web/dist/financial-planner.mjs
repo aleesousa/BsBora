@@ -42,7 +42,7 @@ function validAssessment(a) {
 }
 
 function validPlan(plan) {
-  const isPosterPlan = Boolean(plan?.analise_cartaz || plan?.conciliacao_cartaz || plan?.extracao_cartaz);
+  const isPosterPlan = Boolean(plan?.cartaz || plan?.analise_cartaz || plan?.conciliacao_cartaz || plan?.extracao_cartaz);
   return plan && typeof plan.session_id === 'string' && Array.isArray(plan.sugestoes) && plan.sugestoes.length <= 3
     && new Set(plan.sugestoes.map(s => s?.codigo)).size === plan.sugestoes.length
     && plan.sugestoes.every((s, i) => s && s.opcao === i + 1 && typeof s.codigo === 'string' && typeof s.nome === 'string'
@@ -51,7 +51,8 @@ function validPlan(plan) {
       && validFinancial(s.custos)
       && (s.sessao_horario == null || (typeof s.sessao_horario === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d/.test(s.sessao_horario)))
       && (s.custos.status === 'aprovado' || (isPosterPlan && s.custos.status === s.status_financeiro))
-      && (s.custo_total_centavos === s.custos.total_centavos || (isPosterPlan && Number.isSafeInteger(s.custo_total_centavos))))
+      && (s.custo_total_centavos === s.custos.total_centavos
+        || (isPosterPlan && s.status_financeiro !== 'aprovado' && amount(s.custo_total_centavos))))
     && Array.isArray(plan.avaliacoes_financeiras) && plan.avaliacoes_financeiras.every(validAssessment)
     && Array.isArray(plan.avisos) && plan.avisos.every(v => typeof v === 'string');
 }
@@ -82,24 +83,25 @@ export function plannerEndpoint(base, phase, location = globalThis.location) {
   return endpoint;
 }
 
-// Com cartaz, envia multipart para a rota da Semana 5: `pedido` leva o mesmo JSON de /planejar
-// e `cartaz` leva a imagem. Sem cartaz, o envio continua igual ao de /planejar.
-function plannerRequest(phase, body, cartaz) {
-  if (phase !== 'planejar' || !cartaz) {
-    return { phase, init: { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } };
-  }
-  const form = new FormData();
-  form.append('pedido', JSON.stringify(body));
-  form.append('cartaz', cartaz, cartaz.name || 'cartaz');
-  // Sem Content-Type: o navegador define o multipart com o boundary.
-  return { phase: 'planejar-com-cartaz', init: { body: form } };
+function posterBase64(file) {
+  if (!file.size) throw new PlannerError('O arquivo do cartaz está vazio. Envie outra imagem.');
+  if (file.size > 10 * 1024 * 1024) throw new PlannerError('Envie um cartaz de até 10 MB.');
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',', 2)[1]);
+    reader.onerror = () => reject(new PlannerError('Não foi possível ler o cartaz. Selecione a imagem novamente.'));
+    reader.readAsDataURL(file);
+  });
 }
 
 export async function requestPlanner(base, phase, body, { fetcher = globalThis.fetch, signal, cartaz = null } = {}) {
   let response;
-  const pedido = plannerRequest(phase, body, cartaz);
+  const payload = phase === 'planejar' && cartaz
+    ? { ...body, imagem_cartaz_base64: await posterBase64(cartaz) } : body;
+  signal?.throwIfAborted();
   try {
-    response = await fetcher(plannerEndpoint(base, pedido.phase), { method: 'POST', ...pedido.init,
+    response = await fetcher(plannerEndpoint(base, phase), { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
       signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(300000)]) : AbortSignal.timeout(300000) });
   } catch (error) {
     if (signal?.aborted) throw error;

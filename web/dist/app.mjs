@@ -10,7 +10,7 @@ import { renderResponseTimings } from './observability.mjs?v=20261120-chat-agent
 import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261120-chat-agents';
 import { stageAssistantPlan } from './chat-planning.mjs';
 import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261120-chat-agents';
-import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261124-financial-month';
+import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261126-ocr';
 import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
 
 const ICONS = {

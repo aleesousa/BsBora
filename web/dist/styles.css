@@ -514,3 +514,33 @@ main[data-view="chat"] .page-footer { display: none; }
 .trip-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px 24px; padding-top: 18px; border-top: 1px solid var(--line); }
 .trip-facts dt { color: var(--ink); }
 .trip-facts dd { margin: 2px 0 0; font-weight: 600; }
+
+.location-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-weight: 600; }
+.location-controls { --location-control-size: 44px; display: flex; gap: 8px; }
+.location-controls > :is(input, .form-select) { flex: 1; }
+.location-controls .icon-button {
+  flex: none;
+  width: var(--location-control-size);
+  min-height: var(--location-control-size);
+  height: auto;
+  border: 1px solid var(--control-border);
+  border-radius: 9px;
+  color: var(--primary);
+}
+.form-select { display: block; position: relative; min-width: 0; }
+.form-select > select { appearance: none; display: block; width: 100%; padding-inline-end: 32px; }
+.form-select::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 14px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.location-field .form-note { margin: 0; font-weight: 400; }
+.location-field .form-note:empty { position: absolute; }
+#profile-form .form-grid :is(input, select) { min-height: 44px; }
