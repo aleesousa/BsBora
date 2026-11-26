@@ -27,7 +27,7 @@ def test_contrato_colunas_eventos_culturais():
             assert col in ev, f"Coluna faltante: {col}"
 
         assert ev["id_evento"].startswith("CUL-")
-        assert ev["regiao_administrativa"] in ("Plano Piloto", "SIA")
+        assert ev["regiao_administrativa"] in ("Plano Piloto", "SIA", "Samambaia", "Taguatinga", "Planaltina", "Gama")
         assert ev["latitude"] is not None and -16.12 <= ev["latitude"] <= -15.42
         assert ev["longitude"] is not None and -48.35 <= ev["longitude"] <= -47.22
         assert len(ev["hash_conteudo"]) == 16

@@ -29,6 +29,10 @@ def test_consolidar_eventos_todas_as_fontes():
         incluir_turismo_civico=True,
         incluir_infantil_familia=True,
         incluir_ecoturismo=True,
+        incluir_bares=True,
+        incluir_osm=True,
+        incluir_agenda_df=True,
+        incluir_grandes_shows=True,
         permitir_fallback=True,
     )
 
@@ -46,6 +50,10 @@ def test_consolidar_eventos_todas_as_fontes():
         "turismo_civico",
         "infantil_familia",
         "ecoturismo_natureza",
+        "bares_vida_noturna",
+        "osm_overpass",
+        "agenda_cultural_df",
+        "grandes_shows_df",
     }
 
     # Verifica se os prefixos ou fontes esperadas aparecem
@@ -61,6 +69,7 @@ def test_consolidar_eventos_todas_as_fontes():
     assert "civico" in prefixos
     assert "infantil" in prefixos
     assert "eco" in prefixos
+    assert "BAR" in prefixos
 
     # Verifica o contrato canônico de colunas
     for ev in eventos:

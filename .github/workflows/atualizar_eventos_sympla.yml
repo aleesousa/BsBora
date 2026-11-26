@@ -10,7 +10,7 @@ on:
       paginas:
         description: 'Número de páginas do catálogo Sympla Brasília a coletar'
         required: false
-        default: '2'
+        default: '4'
         type: string
 
 concurrency:
@@ -42,14 +42,15 @@ jobs:
 
       - name: Executar testes de contrato e validação semântica dos scrapers
         run: |
-          PYTHONPATH=. pytest backend/tests/test_*scraper*.py backend/tests/test_coletar_todos_eventos.py -v
+          PYTHONPATH=. pytest backend/tests/test_*scraper*.py backend/tests/test_osm_overpass_locais.py backend/tests/test_coletar_todos_eventos.py -v
 
       - name: Executar orquestrador de eventos e sincronizar com Supabase
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           STARTGG_API_KEY: ${{ secrets.STARTGG_API_KEY }}
-          SYMPLA_PAGINAS: ${{ inputs.paginas || '2' }}
+          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+          SYMPLA_PAGINAS: ${{ inputs.paginas || '4' }}
         run: python -m dados.scraper.coletar_todos_eventos --paginas-sympla "$SYMPLA_PAGINAS" --salvar-metricas
 
       - name: Publicar resumo de telemetria no Job Summary

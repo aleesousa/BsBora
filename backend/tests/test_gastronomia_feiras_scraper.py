@@ -40,6 +40,10 @@ def test_gastronomia_georreferenciamento_e_ra_brasilia():
         "Taguatinga",
         "Águas Claras",
         "Lago Sul",
+        "Sobradinho",
+        "Núcleo Bandeirante",
+        "SIA",
+        "Vicente Pires",
     }
 
     for ev in eventos:
