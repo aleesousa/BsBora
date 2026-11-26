@@ -26,9 +26,11 @@ from decimal import Decimal
 from fastapi.testclient import TestClient
 import pytest
 
+from backend.agents import transport
 from backend.agents.planner import AgentGateway, Planner, PlannerLLM, PlannerSettings, SessionStore
 from backend.agents.planner.schemas import PlanRequest, TransportEstimate, TransportLeg
 from backend.agents.planner.server import create_app
+from backend.config import Settings
 from backend.contracts import today_local
 from backend.events_reconciler import DadosCartaz, StatusConciliacao
 
@@ -323,21 +325,29 @@ async def test_planejador_multimodal_evento_ausente_catalogo():
 # CRITÉRIO 7: Endpoint HTTP /api/agents/planner/planejar com payload multimodal
 # =============================================================================
 
-def test_api_planner_plan_com_cartaz():
-    """Verifica que o endpoint HTTP /api/agents/planner/planejar aceita e processa o cartaz multimodal."""
-    app = create_app(MOCK_SETTINGS)
-    client = TestClient(app)
+@pytest.mark.parametrize("orcamento,status,saldo", [
+    (50, "aprovado", 800),
+    (35, "revisao_necessaria", -700),
+])
+def test_api_planner_plan_com_cartaz(monkeypatch, orcamento, status, saldo):
+    """Confere o total do cartaz com Transporte e Financeiro reais e rota simulada."""
+    monkeypatch.setattr(transport, "buscar_rota_api", lambda origem, destino: (9.0, 20))
+    app = create_app(PlannerSettings(
+        agents_mode="real", llm_mode="fake", mock_agents=frozenset({"rag", "eventos", "clima"}),
+    ))
+    app.state.settings = Settings(catalog_source="demo")
+    data_tarifada = "2026-11-19"
 
     payload = {
-        "mensagem": "Só posso sair depois das 18h e tenho R$ 50. Esse rolê cabe no meu plano?",
+        "mensagem": f"Só posso sair depois das 18h e tenho R$ {orcamento}. Esse rolê cabe no meu plano?",
         "origem": "Origem Teste (Semana 5)",
-        "data": DATA_TESTE.isoformat(),
+        "data": data_tarifada,
         "participantes": 1,
-        "orcamento_centavos": 5000,
+        "orcamento_centavos": orcamento * 100,
         "meio_transporte": "onibus",
         "cartaz": {
             "nome_evento": "Peça Teatral Experimental Fictícia",
-            "data": DATA_TESTE.isoformat(),
+            "data": data_tarifada,
             "local": "Teatro dos Bancários",
             "sessoes": ["16:00", "19:00"],
             "preco_ingresso": "30.00",
@@ -345,7 +355,8 @@ def test_api_planner_plan_com_cartaz():
         },
     }
 
-    resp = client.post("/api/agents/planner/planejar", json=payload)
+    with TestClient(app) as client:
+        resp = client.post("/api/agents/planner/planejar", json=payload)
     assert resp.status_code == 200, resp.text
     data = resp.json()
 
@@ -354,7 +365,8 @@ def test_api_planner_plan_com_cartaz():
     sug = data["sugestoes"][0]
     assert sug["sessao_horario"] == "19:00:00"
     assert sug["custo_total_centavos"] == 4200
-    assert sug["status_financeiro"] == "aprovado"
+    assert sug["status_financeiro"] == status
+    assert sug["custos"]["saldo_restante_centavos"] == saldo
     assert data["conciliacao_cartaz"] is not None
 
 

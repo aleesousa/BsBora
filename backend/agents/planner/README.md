@@ -197,9 +197,9 @@ detalhamento. Não representam uma validação real da implementação atual.
   feitas uma por vez, por causa do limite do Nominatim. Se uma passar de 10 s, o
   Planejador registra `timeout`, mas a thread termina em segundo plano.
 - **Integração de Transporte:** o adaptador envia data ISO e recebe centavos.
-  Carro, moto e aplicativo fornecem um total de ida e volta, contado uma vez.
-  Ônibus fornece uma tarifa por trecho para o grupo; a volta é estimada na mesma
-  tarifa, com a limitação de tempo rodoviário identificada nas observações.
+  Todos os meios fornecem um total de ida e volta para o grupo, contado uma vez.
+  Para ônibus, a estimativa é de R$ 12 por pessoa pela ida e volta nos dias
+  tarifados. A estimativa de tempo usa rota de carro, conforme indicado nas observações.
 - **Feriados:** a regra do Transporte considera domingos e uma lista limitada
   de feriados, sem calendário completo. Os timeouts internos de 20 s e as
   repetições ainda podem ultrapassar o timeout externo; a espera em thread
