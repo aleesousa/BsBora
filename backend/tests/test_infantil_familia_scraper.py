@@ -33,7 +33,7 @@ def test_coleta_infantil_metricas_contrato_canonico():
 
 def test_infantil_georreferenciamento_e_ra():
     eventos, _ = coletar_eventos_infantil_com_metricas()
-    ras_esperadas = {"Plano Piloto", "Park Way", "Jardim Botânico", "Taguatinga", "Gama", "Águas Claras"}
+    ras_esperadas = {"Plano Piloto", "Park Way", "Jardim Botânico", "Taguatinga", "Gama", "Águas Claras", "Guará"}
 
     for ev in eventos:
         ra = ev["regiao_administrativa"]

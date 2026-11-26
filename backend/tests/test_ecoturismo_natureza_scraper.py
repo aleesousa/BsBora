@@ -43,6 +43,8 @@ def test_ecoturismo_georreferenciamento_e_ra():
         "Águas Claras",
         "Planaltina",
         "Jardim Botânico",
+        "Samambaia",
+        "Riacho Fundo",
     }
 
     for ev in eventos:

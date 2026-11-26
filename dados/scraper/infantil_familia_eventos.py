@@ -347,6 +347,144 @@ ATRATIVOS_INFANTIS: list[dict[str, Any]] = [
             "lagoa com patos, pista plana para patins e bicicletas infantis e áreas para piquenique."
         ),
     },
+    {
+        "slug": "circo-teatro-artetude-parque-cidade",
+        "nome_evento": "Circo Teatro Artetude — Espetáculo Itinerante de Palhaçaria e Circo",
+        "categoria": "Infantil, Família & Teatro",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "10:00",
+        "hora_fim": "12:00",
+        "local_nome": "Circo Teatro Artetude (Parque da Cidade / Ana Lídia)",
+        "endereco": "Parque da Cidade Dona Sarah Kubitschek, Próximo ao Parque Ana Lídia",
+        "bairro": "Asa Sul",
+        "regiao_administrativa": "Plano Piloto",
+        "latitude": -15.8029,
+        "longitude": -47.9038,
+        "organizador": "Circo Teatro Artetude (Irmãos Saúde)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Tradicional companhia circense de Brasília com o picadeiro móvel, malabarismo, acrobacias, "
+            "teatro de rua e palhaçaria gratuita para crianças e famílias."
+        ),
+    },
+    {
+        "slug": "lona-circo-tradicional-parque-cidade",
+        "nome_evento": "Temporada de Circo Tradicional — Trapezistas, Mágica e Malabarismo",
+        "categoria": "Infantil, Família & Teatro",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "16:00",
+        "hora_fim": "18:30",
+        "local_nome": "Lona de Circo do Parque da Cidade (Estacionamento 10)",
+        "endereco": "Parque da Cidade Dona Sarah Kubitschek, Estacionamento 10",
+        "bairro": "Asa Sul",
+        "regiao_administrativa": "Plano Piloto",
+        "latitude": -15.8050,
+        "longitude": -47.9050,
+        "organizador": "Circo Itinerante DF",
+        "gratuito": False,
+        "preco_minimo": 30.0,
+        "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Espetáculo clássico sob lona de circo com números aéreos, palhaços, ilusionismo e atrações "
+            "para toda a família no fim de semana."
+        ),
+    },
+    {
+        "slug": "hotzone-fliperamas-parkshopping",
+        "nome_evento": "HotZone — Parque Indoor de Fliperamas, Simuladores e Brinquedos",
+        "categoria": "Infantil, Família & Parques",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "11:00",
+        "hora_fim": "22:00",
+        "local_nome": "HotZone — ParkShopping",
+        "endereco": "SAI/SO Área 6580, ParkShopping, Guará",
+        "bairro": "Guará",
+        "regiao_administrativa": "Guará",
+        "latitude": -15.8331,
+        "longitude": -47.9548,
+        "organizador": "HotZone Entretenimento",
+        "gratuito": False,
+        "preco_minimo": 40.0,
+        "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Parque de diversões indoor com dezenas de máquinas arcade, simuladores de corrida, basquete eletrônico "
+            "e brinquedos radicais cobertos para crianças e jovens."
+        ),
+    },
+    {
+        "slug": "play-bowling-pier-21",
+        "nome_evento": "Boliche e Lazer em Família no Play Bowling (Shopping Pier 21)",
+        "categoria": "Infantil, Família & Parques",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "12:00",
+        "hora_fim": "22:00",
+        "local_nome": "Play Bowling — Shopping Pier 21",
+        "endereco": "SCES Trecho 2, Conjunto 32, Shopping Pier 21",
+        "bairro": "Setor de Clubes Esportivos Sul",
+        "regiao_administrativa": "Plano Piloto",
+        "latitude": -15.8211,
+        "longitude": -47.8351,
+        "organizador": "Play Bowling Brasília",
+        "gratuito": False,
+        "preco_minimo": 45.0,
+        "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Pistas modernas de boliche à beira do Lago Paranoá com canaletas adaptáveis para crianças, "
+            "lanchonete e área de jogos eletrônicos."
+        ),
+    },
+    {
+        "slug": "boliche-striker-parkshopping",
+        "nome_evento": "Boliche Striker — Pistas Automatizadas e Jogos no ParkShopping",
+        "categoria": "Infantil, Família & Parques",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "12:00",
+        "hora_fim": "23:00",
+        "local_nome": "Boliche Striker — ParkShopping",
+        "endereco": "SAI/SO Área 6580, Piso Superior, ParkShopping",
+        "bairro": "Guará",
+        "regiao_administrativa": "Guará",
+        "latitude": -15.8333,
+        "longitude": -47.9551,
+        "organizador": "Striker Boliche",
+        "gratuito": False,
+        "preco_minimo": 45.0,
+        "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Tradicional boliche de Brasília com pistas automatizadas, mesas de sinuca, cardápio de petiscos "
+            "e programação para famílias e grupos de amigos."
+        ),
+    },
+    {
+        "slug": "brasil-boliche-jk-shopping",
+        "nome_evento": "Brasil Boliche — Pistas Temáticas Rockabilly no JK Shopping",
+        "categoria": "Infantil, Família & Parques",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "12:00",
+        "hora_fim": "22:00",
+        "local_nome": "Brasil Boliche — JK Shopping",
+        "endereco": "Avenida Hélio Prates, QNM 34, Área Especial 1, JK Shopping",
+        "bairro": "Taguatinga Norte",
+        "regiao_administrativa": "Taguatinga",
+        "latitude": -15.8141,
+        "longitude": -48.0785,
+        "organizador": "Brasil Boliche DF",
+        "gratuito": False,
+        "preco_minimo": 40.0,
+        "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Boliche com ambientação rockabilly no JK Shopping, pistas automatizadas para adultos e crianças "
+            "e lanchonete temática."
+        ),
+    },
 ]
 
 
