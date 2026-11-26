@@ -1,6 +1,8 @@
-import { CATEGORIES, REGIONS, TRANSPORTS, DEFAULT_PROFILE, money, dateKey, formatDate, estimateTrip, summarize, validatePlanItem, normalizeState, planningDates } from './model.mjs';
+import { showTripDetails, openLinkedTrip } from './trip-details.mjs?v=20261124-overlay';
+import { photoFor, remotePhoto, photoCredit } from './trip-photo.mjs';
+import { CATEGORIES, REGIONS, TRANSPORTS, DEFAULT_PROFILE, money, dateKey, formatDate, estimateTrip, summarize, stageFinancialPlan, validatePlanItem, normalizeState, planningDates } from './model.mjs';
 import config, { catalogSelection } from './config.mjs?v=20261120-planner-catalog';
-import { loadCatalog, loadPlannedTrips } from './catalog.mjs?v=20261105-vibe-sample-2';
+import { loadCatalog, loadPlannedTrips } from './catalog.mjs?v=20261124-passeio';
 import { sessionStatus, sessionMinutesDiff, nextSessionForFilm } from './cinema.mjs';
 import { renderCinemaReferences } from './cinema-references.mjs';
 import { renderPlaceReferences } from './place-references.mjs';
@@ -8,7 +10,8 @@ import { renderResponseTimings } from './observability.mjs?v=20261120-chat-agent
 import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261120-chat-agents';
 import { stageAssistantPlan } from './chat-planning.mjs';
 import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261120-chat-agents';
-import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261120-planner-catalog';
+import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261124-financial-month';
+import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
 
 const ICONS = {
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -55,25 +58,11 @@ const icon = name => `<svg class="icon" width="20" height="20" viewBox="0 0 24 2
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const categoryIcons = { natureza: 'leaf', cultura: 'palette', gastronomia: 'fork', entretenimento: 'film' };
-const photos = { 'WEB-001': 'parque', 'WEB-002': 'galeria', 'WEB-003': 'lago', 'WEB-004': 'comida', 'WEB-005': 'jardim', 'WEB-006': 'cinema' };
-const periods = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
+const periods = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite', a_confirmar: 'Horário a confirmar' };
 let storageKey = 'bsbora.web.prototype.v1', isDemo = config.catalogSource !== 'supabase';
-const photoFor = trip => photos[trip.codigo] ?? ({ natureza: 'parque', cultura: 'galeria', gastronomia: 'comida', entretenimento: 'cinema' }[trip.categoria] ?? 'lago');
-// Foto real do catálogo (imagem_url) quando houver; senão, a ilustração local da categoria.
-const remotePhoto = trip => {
-  const url = typeof trip.imagem_url === 'string' ? trip.imagem_url.trim() : '';
-  return !isDemo && /^https:\/\/[^\s"'<>]+$/.test(url) ? url : '';
-};
 const photoAttrs = trip => {
   const fallback = `assets/${photoFor(trip)}.jpg`, remote = remotePhoto(trip);
   return remote ? `src="${esc(remote)}" data-fallback="${fallback}" referrerpolicy="no-referrer"` : `src="${fallback}"`;
-};
-// imagem_credito: "Foto: Autor, Licença, via Wikimedia Commons (https://página-do-arquivo)".
-const photoCredit = trip => {
-  if (!remotePhoto(trip)) return null;
-  const raw = String(trip.imagem_credito ?? '').trim();
-  const match = raw.match(/^(.*\S)\s+\((https:\/\/\S+)\)$/);
-  return { text: (match ? match[1] : raw) || 'Foto do local', url: match ? match[2] : '' };
 };
 const photoLabel = trip => {
   if (isDemo) return '<span class="card-photo-label">Experiência fictícia</span>';
@@ -117,7 +106,14 @@ const usesLocalAssistant = config.assistantMode === 'local';
 const financialPlanner = mountFinancialPlanner($('#financial-screen'), {
   endpoint: config.plannerEndpoint ?? '/api/agents/planner',
   catalog: catalogSelection(config),
-  getOccupiedPeriods: date => [...new Set(state?.plan.filter(item => item.date === date).map(item => item.period) ?? [])],
+  getOccupiedPeriods: date => [...new Set(state?.plan.filter(item => item.date === date && item.period !== 'a_confirmar').map(item => item.period) ?? [])],
+  onApproved(item) {
+    if (!state) throw new Error('A agenda ainda não foi carregada. Abra Meu mês e tente novamente.');
+    Object.assign(state, stageFinancialPlan(item, state, trips));
+    calendarDate = new Date(`${item.date}T12:00:00`);
+    persist();
+    renderAll();
+  },
   getDefaults: () => {
     const profile = state?.profile ?? DEFAULT_PROFILE;
     const month = `${calendarDate.getFullYear()}-${String(calendarDate.getMonth() + 1).padStart(2, '0')}`;
@@ -181,7 +177,7 @@ async function start() {
   let raw;
   try { raw = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch { storageAvailable = false; }
   try {
-    const planned = await loadPlannedTrips(config, (Array.isArray(raw?.plan) ? raw.plan : []).map(item => item?.code).filter(code => !trips.some(trip => trip.codigo === code)));
+    const planned = await loadPlannedTrips(config, (Array.isArray(raw?.plan) ? raw.plan : []).filter(item => !item?.financial).map(item => item?.code).filter(code => !trips.some(trip => trip.codigo === code)));
     trips = [...new Map([...trips, ...planned].map(trip => [trip.codigo, trip])).values()];
   } catch (error) {
     $('#cards').innerHTML = emptyState('Não foi possível restaurar sua agenda.', error.message, 'reload', 'Tentar novamente');
@@ -289,7 +285,7 @@ async function renderCards(focusPage = false) {
         const next = nextSessionForFilm(trip, list, new Date());
         return `<div class="session-warning">${icon('alert')} Sessão iniciada há ${mins} min${next ? ` · Próxima: ${esc(next.sessao_horario)}` : ''}</div>`;
       })() : '';
-      return `<article class="trip-card${started ? ' session-started-card' : ''}"><div class="card-photo"><img ${photoAttrs(trip)} alt="" loading="lazy" width="400" height="260"><span class="card-badge">${icon(categoryIcons[trip.categoria])}${CATEGORIES[trip.categoria]}</span><button class="favorite-button" data-favorite="${esc(trip.codigo)}" aria-pressed="${favorite}" aria-label="${favorite ? 'Remover' : 'Salvar'} ${esc(trip.nome)} ${favorite ? 'dos' : 'nos'} favoritos">${icon('heart')}</button>${photoLabel(trip)}</div><div class="card-body"><div class="card-location">${icon('pin')}${esc(locationFor(trip))}</div><h3>${esc(trip.nome)}</h3>${trip.sessao_data ? `<p class="card-entry">${esc(trip.horarios)} · Ingresso.com</p>${warningHtml}` : ''}<p class="card-description">${esc(trip.descricao)}</p><div class="card-tags">${env ? `<span>${icon(env[0])}${env[1]}</span>` : ''}${trip.duracao_estimada_minutos ? `<span>${icon('clock')}${trip.duracao_estimada_minutos} min</span>` : ''}${trip.adequado_criancas === true ? `<span>${icon('users')}Pra família</span>` : ''}</div><div class="card-cost"><div><strong>${cost ? money(cost.total) : 'A confirmar'}</strong><small>${cost ? `estimativa · ${state.profile.participants === 1 ? '1 pessoa' : `grupo de ${state.profile.participants}`}` : 'preço ainda indisponível'}</small></div><button class="card-add" data-trip="${esc(trip.codigo)}" aria-label="Ver detalhes e planejar ${esc(trip.nome)}">${icon(planned ? 'check' : 'plus')}</button></div><p class="card-entry">${trip.preco_minimo === 0 && trip.preco_maximo === 0 ? 'Entrada gratuita' : trip.preco_maximo !== null ? `Entrada até ${money(Math.round(trip.preco_maximo * 100))}/pessoa` : 'Entrada não confirmada'}${cost ? ' · transporte incluído' : ''}</p></div></article>`;
+      return `<article class="trip-card${started ? ' session-started-card' : ''}"><div class="card-photo"><img ${photoAttrs(trip)} alt="" loading="lazy" width="400" height="260"><span class="card-badge">${icon(categoryIcons[trip.categoria])}${CATEGORIES[trip.categoria]}</span><button class="favorite-button" data-favorite="${esc(trip.codigo)}" aria-pressed="${favorite}" aria-label="${favorite ? 'Remover' : 'Salvar'} ${esc(trip.nome)} ${favorite ? 'dos' : 'nos'} favoritos">${icon('heart')}</button>${photoLabel(trip)}</div><div class="card-body"><div class="card-location">${icon('pin')}${esc(locationFor(trip))}</div><h3><button type="button" class="trip-card-link" data-details="${esc(trip.codigo)}" aria-haspopup="dialog">${esc(trip.nome)}</button></h3>${trip.sessao_data ? `<p class="card-entry">${esc(trip.horarios)} · Ingresso.com</p>${warningHtml}` : ''}<p class="card-description">${esc(trip.descricao)}</p><div class="card-tags">${env ? `<span>${icon(env[0])}${env[1]}</span>` : ''}${trip.duracao_estimada_minutos ? `<span>${icon('clock')}${trip.duracao_estimada_minutos} min</span>` : ''}${trip.adequado_criancas === true ? `<span>${icon('users')}Pra família</span>` : ''}</div><div class="card-cost"><div><strong>${cost ? money(cost.total) : 'A confirmar'}</strong><small>${cost ? `estimativa · ${state.profile.participants === 1 ? '1 pessoa' : `grupo de ${state.profile.participants}`}` : 'preço ainda indisponível'}</small></div><button class="card-add" data-trip="${esc(trip.codigo)}" aria-label="Ver detalhes e planejar ${esc(trip.nome)}">${icon(planned ? 'check' : 'plus')}</button></div><p class="card-entry">${trip.preco_minimo === 0 && trip.preco_maximo === 0 ? 'Entrada gratuita' : trip.preco_maximo !== null ? `Entrada até ${money(Math.round(trip.preco_maximo * 100))}/pessoa` : 'Entrada não confirmada'}${cost ? ' · transporte incluído' : ''}</p></div></article>`;
     }).join('');
     if (focusPage) {
       $('#catalog-pagination [aria-current="page"]')?.focus({ preventScroll: true });
@@ -334,13 +330,28 @@ function renderBudget() {
   $('#progress-reserve').style.width = `${total ? budget.reserve / total * 100 : 0}%`;
   $('#budget-progress').setAttribute('aria-label', `${money(budget.total)} planejados, ${money(budget.reserve)} reservados, ${money(budget.available)} disponíveis.`);
 }
+function describePlanItem(item) {
+  const trip = trips.find(t => t.codigo === item.code);
+  if (item.financial) {
+    const { name, region, participants, transport, total } = item.financial;
+    return { name, region, participants, total, photo: trip ?? { codigo: item.code },
+      transport: ({ uber: 'Aplicativo', moto: 'Moto' })[transport] ?? TRANSPORTS[transport] };
+  }
+  const cost = estimateTrip(trip, state.profile, item.date);
+  return { name: trip.nome, region: locationFor(trip), participants: state.profile.participants, photo: trip,
+    transport: TRANSPORTS[state.profile.transport], total: cost.total, cost };
+}
 function renderPlan() {
   const visible = state.plan.filter(item => item.date.startsWith(dateKey(calendarDate).slice(0,7))).sort((a,b) => a.date.localeCompare(b.date) || Object.keys(periods).indexOf(a.period) - Object.keys(periods).indexOf(b.period));
-  const total = visible.reduce((sum, item) => sum + estimateTrip(trips.find(t => t.codigo === item.code), state.profile, item.date).total, 0);
-  $('#month-summary').innerHTML = `<div><span>Passeios no mês selecionado</span><strong>${visible.length}</strong></div><div><span>Estimativa do mês</span><strong>${money(total)}</strong></div><div><span>Participantes</span><strong>${state.profile.participants}</strong></div>`;
+  const total = summarize(visible, trips, state.profile, dateKey(calendarDate).slice(0, 7)).total;
+  $('#month-summary').innerHTML = `<div><span>Passeios no mês selecionado</span><strong>${visible.length}</strong></div><div><span>Estimativa do mês</span><strong>${money(total)}</strong></div><div><span>Participantes no perfil</span><strong>${state.profile.participants}</strong></div>`;
   $('#plan-list').innerHTML = visible.length ? visible.map(item => {
-    const trip = trips.find(t => t.codigo === item.code), cost = estimateTrip(trip, state.profile, item.date);
-    return `<article class="plan-item"><img ${photoAttrs(trip)} alt="" width="83" height="85"><div class="plan-item-body"><span class="plan-date">${esc(formatDate(item.date, { weekday:'short', day:'numeric', month:'short' }))} · ${periods[item.period]}</span><h3><button class="plan-title-button" data-trip="${esc(item.code)}">${esc(trip.nome)}</button></h3><p>${esc(locationFor(trip))} · ${TRANSPORTS[state.profile.transport]} · ${state.profile.participants} ${state.profile.participants === 1 ? 'pessoa' : 'pessoas'}</p></div><div class="plan-item-end"><strong>${money(cost.total)}</strong><button data-remove="${esc(item.code)}" data-remove-date="${item.date}" data-remove-period="${item.period}" aria-label="Remover ${esc(trip.nome)} de ${esc(formatDate(item.date))}">${icon('trash')}Remover</button></div></article>`;
+    const { name, region, participants, transport, total, photo } = describePlanItem(item);
+    const title = item.financial ? esc(name) : `<button class="plan-title-button" data-trip="${esc(item.code)}">${esc(name)}</button>`;
+    const steps = item.financial?.steps;
+    const itinerary = steps?.length ? `<details><summary>Ver roteiro</summary><ol>${steps.map(step =>
+      `<li>${esc(step.horario)} · ${esc(step.atividade)}</li>`).join('')}</ol></details>` : '';
+    return `<article class="plan-item"><img ${photoAttrs(photo)} alt="" width="83" height="85"><div class="plan-item-body"><span class="plan-date">${esc(formatDate(item.date, { weekday:'short', day:'numeric', month:'short' }))} · ${periods[item.period]}</span><h3>${title}</h3><p>${esc(region)} · ${transport} · ${participants} ${participants === 1 ? 'pessoa' : 'pessoas'}</p>${itinerary}</div><div class="plan-item-end"><strong>${money(total)}</strong><button data-remove="${esc(item.code)}" data-remove-date="${item.date}" data-remove-period="${item.period}" aria-label="Remover ${esc(name)} de ${esc(formatDate(item.date))}">${icon('trash')}Remover</button></div></article>`;
   }).join('') : emptyState('Uma agenda cheia de possibilidades.', 'Marque seus dias livres e escolha os passeios. A gente ajuda a fazer tudo caber no seu mês.', 'explore', 'Escolher meu primeiro rolê', 'calendar');
   $('[data-action=export]').disabled = visible.length === 0;
 }
@@ -389,6 +400,11 @@ function openProfile() {
   form.elements.children.checked = p.children;
   form.querySelectorAll('[name=interests]').forEach(input => { input.checked = p.interests.includes(input.value); });
   $('#profile-error').hidden = true;
+  
+  // NOVO: Limpa a mensagem de status de localização ao abrir o perfil
+  const locationStatus = form.querySelector('[data-location-status]');
+  if (locationStatus) locationStatus.textContent = '';
+
   openDialog('#profile-dialog');
 }
 function saveProfile(event) {
@@ -622,7 +638,21 @@ async function assistantReply(message) {
 function exportPlan() {
   const month = dateKey(calendarDate).slice(0,7), entries = state.plan.filter(item => item.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));
   if (!entries.length) return;
-  const content = [isDemo ? 'BSBora — Meu roteiro de demonstração' : 'BSBora — Meu roteiro', calendarDate.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}), `Grupo: ${state.profile.participants} | Partida: ${state.profile.origin} | Transporte: ${TRANSPORTS[state.profile.transport]}`, '', ...entries.map(item => { const trip=trips.find(t=>t.codigo===item.code),cost=estimateTrip(trip,state.profile,item.date);return `${formatDate(item.date,{weekday:'long',day:'numeric',month:'long'})} · ${periods[item.period]}\n${trip.nome} — ${locationFor(trip)}\nEntradas: ${money(cost.entry)} | Transporte ida/volta: ${money(cost.transport)} | Total do grupo: ${money(cost.total)}\n`; }), `Total do mês selecionado: ${money(entries.reduce((sum,item)=>sum+estimateTrip(trips.find(t=>t.codigo===item.code),state.profile,item.date).total,0))}`, '', isDemo ? 'DADOS FICTÍCIOS: locais, preços e distâncias são demonstrações. Não confirmam visitação, funcionamento ou acessibilidade. Alimentação e extras não incluídos.' : 'Catálogo publicado pela equipe. Transporte e distâncias simulados (ônibus gratuito aos domingos e feriados pelo Programa Vai de Graça do DF). Confirme preços e condições nas fontes dos passeios. Alimentação e extras não incluídos.'];
+  const lines = entries.map(item => {
+    const { name, region, participants, transport, total, cost } = describePlanItem(item);
+    const amounts = cost ? `Entradas: ${money(cost.entry)} | Transporte ida/volta: ${money(cost.transport)} | Total do grupo: ${money(total)}`
+      : `Total aprovado para o grupo: ${money(total)}`;
+    return [`${formatDate(item.date, { weekday:'long', day:'numeric', month:'long' })} · ${periods[item.period]}`,
+      `${name} — ${region}`, `Grupo: ${participants} | Transporte: ${transport}`, amounts,
+      ...(item.financial?.steps ?? []).map(step => `${step.horario} · ${step.atividade}`), ''].join('\n');
+  });
+  const content = [isDemo ? 'BSBora — Meu roteiro de demonstração' : 'BSBora — Meu roteiro',
+    calendarDate.toLocaleDateString('pt-BR', { month:'long', year:'numeric' }),
+    `Partida do perfil: ${state.profile.origin}`, '', ...lines,
+    `Total do mês selecionado: ${money(summarize(entries, trips, state.profile, month).total)}`, '',
+    isDemo ? 'DADOS FICTÍCIOS: locais, preços e distâncias são demonstrações. Não confirmam visitação, funcionamento ou acessibilidade.'
+      : 'Confira preços e condições nas fontes dos passeios.',
+    'Para passeios adicionados pelo catálogo, transporte e distâncias são simulados. A estimativa do catálogo exclui alimentação e extras.'];
   const url = URL.createObjectURL(new Blob([content.join('\n')],{type:'text/plain;charset=utf-8'}));
   const anchor = document.createElement('a'); anchor.href=url; anchor.download=`bsbora-roteiro-${month}.txt`; anchor.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
   toast('Seu roteiro foi preparado para download.');
@@ -698,6 +728,43 @@ function bindChatEvents() {
     if (action?.dataset.action === 'assistant') openAssistant();
     const prompt = event.target.closest('[data-prompt]');
     if (prompt) openAssistant(prompt.dataset.prompt);
+
+
+      // NOVO: Lógica dos botões de localização no Chat
+  const chatGeoBtn = document.getElementById('chat-geolocation');
+  const chatStartGeoBtn = document.getElementById('chat-start-geolocation');
+
+  const handleGeoClick = async (btn, inputId) => {
+    if (!canUseGeolocation()) {
+      toast(geolocationMessage('unavailable'));
+      return;
+    }
+    
+    const inputElement = document.getElementById(inputId);
+    if (!inputElement) return;
+
+    btn.disabled = true;
+    
+    try {
+      const region = await requestRegion();
+      const textToInsert = `[Localização: ${region}] `;
+      // Adiciona a localização no início do texto que já está no input
+      inputElement.value = textToInsert + inputElement.value;
+      inputElement.focus();
+      toast(`Localização aproximada adicionada: ${region}`);
+    } catch (errorCode) {
+      toast(geolocationMessage(errorCode));
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  if (chatGeoBtn) {
+    chatGeoBtn.addEventListener('click', () => handleGeoClick(chatGeoBtn, 'chat-input'));
+  }
+  if (chatStartGeoBtn) {
+    chatStartGeoBtn.addEventListener('click', () => handleGeoClick(chatStartGeoBtn, 'chat-start-input'));
+  }
   });
 }
 function bindEvents() {
@@ -709,6 +776,29 @@ function bindEvents() {
       else renderCards();
     });
   }
+
+  // NOVO: Lógica do botão de localização no Perfil
+  const profileForm = document.getElementById('profile-form');
+  const locationBtn = profileForm.querySelector('[data-action="use-location"]');
+  const locationStatus = profileForm.querySelector('[data-location-status]');
+
+  if (locationBtn && canUseGeolocation()) {
+    locationBtn.hidden = false;
+    locationBtn.addEventListener('click', async () => {
+      locationBtn.disabled = true;
+      locationStatus.textContent = "Localizando…";
+      try {
+        const region = await requestRegion();
+        profileForm.elements.origin.value = region;
+        locationStatus.textContent = `Localização aproximada: ${region}. Você pode alterar.`;
+      } catch (errorCode) {
+        locationStatus.textContent = geolocationMessage(errorCode);
+      } finally {
+        locationBtn.disabled = false;
+      }
+    });
+  }
+
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('click',event=>{ if(event.target === dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();} }));
   document.addEventListener('click', event => {
     const action = event.target.closest('[data-action]');
@@ -741,6 +831,12 @@ function bindEvents() {
     if (categoryButton) { category=categoryButton.dataset.category;catalogPage=1;renderCategories();renderCards();return; }
     const favorite = event.target.closest('[data-favorite]');
     if (favorite) { const code=favorite.dataset.favorite, saved=state.favorites.includes(code);state.favorites=saved?state.favorites.filter(c=>c!==code):[...state.favorites,code];persist();if(view==='favoritos')renderCards();else{favorite.setAttribute('aria-pressed',String(!saved));const trip=trips.find(t=>t.codigo===code);favorite.setAttribute('aria-label',`${saved?'Salvar':'Remover'} ${trip.nome} ${saved?'nos':'dos'} favoritos`);}toast(saved?'Passeio removido dos favoritos.':'Salvo nos favoritos. Essa vontade fica guardada!');return; }
+    const detailsButton = event.target.closest('[data-details]');
+    if (detailsButton) {
+      const trip = trips.find(item => item.codigo === detailsButton.dataset.details);
+      if (trip) showTripDetails(trip);
+      return;
+    }
     const tripButton=event.target.closest('[data-trip]');if(tripButton){openTrip(tripButton.dataset.trip);return;}
     const dateButton=event.target.closest('[data-date]');if(dateButton){toggleDate(dateButton.dataset.date);return;}
     const remove=event.target.closest('[data-remove]');if(remove){state.plan=state.plan.filter(item=>!(item.code===remove.dataset.remove&&item.date===remove.dataset.removeDate&&item.period===remove.dataset.removePeriod));persist();renderAll();toast('Passeio removido. O valor voltou para seu saldo disponível.');return;}
@@ -748,4 +844,5 @@ function bindEvents() {
 }
 bindChatEvents();
 route();
+openLinkedTrip();
 start();

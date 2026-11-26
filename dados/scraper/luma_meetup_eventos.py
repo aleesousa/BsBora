@@ -118,6 +118,8 @@ COLUNAS_EVENTOS = [
     "publicado",
     "hash_conteudo",
     "coletado_em",
+    "origem_tipo",
+    "verificado_em",
 ]
 
 DIAS_SEMANA_MAP = {
@@ -269,7 +271,13 @@ class MetricasTechRPG:
     eventos_validos: int = 0
     total_gratuitos: int = 0
     total_pagos: int = 0
+    tentativa_rede: bool = False
+    sucesso_rede: bool = False
     usou_fallback: bool = False
+    origem_tipo: str = "recorrente"
+    idade_snapshot_dias: int = 0
+    quantidade_descartados: int = 0
+    quantidade_descartados_vencidos: int = 0
     distribuicao_ra: dict[str, int] = field(default_factory=dict)
     distribuicao_categoria: dict[str, int] = field(default_factory=dict)
     detalhes_fontes: dict[str, int] = field(default_factory=dict)
@@ -312,6 +320,15 @@ def _formatar_item(raw: dict[str, Any], agora_iso: str) -> dict[str, Any]:
     if gratuito:
         preco_min = 0.0
 
+    img_raw = raw.get("image_url")
+    img_url: str | None = None
+    if img_raw and isinstance(img_raw, str):
+        img_str = img_raw.strip()
+        if img_str.startswith("/"):
+            img_url = f"https://www.meetup.com{img_str}"
+        elif img_str.startswith(("http://", "https://")):
+            img_url = img_str
+
     item: dict[str, Any] = {
         "id_evento": f"TEC-{raw.get('id')}",
         "fonte": raw.get("fonte", "luma_meetup"),
@@ -331,10 +348,12 @@ def _formatar_item(raw: dict[str, Any], agora_iso: str) -> dict[str, Any]:
         "organizador": raw.get("organizer", "Comunidade Local"),
         "gratuito": gratuito,
         "preco_minimo": float(preco_min) if preco_min is not None else None,
-        "imagem_url": raw.get("image_url"),
+        "imagem_url": img_url,
         "url_evento": raw.get("url", "https://lu.ma"),
         "publicado": True,
         "coletado_em": agora_iso,
+        "origem_tipo": raw.get("origem_tipo") or ("recorrente" if "rpg" in str(raw.get("id", "")).lower() else "editorial"),
+        "verificado_em": agora_iso,
     }
     item["hash_conteudo"] = _calcular_hash(item)
     return item
@@ -458,6 +477,7 @@ def coletar_eventos_tech_rpg_com_metricas(
     inicio_perf = time.perf_counter()
     agora_iso = datetime.now(TZ_BRASILIA).isoformat(timespec="seconds")
     metricas = MetricasTechRPG(executado_em=agora_iso)
+    metricas.tentativa_rede = True
 
     itens_raw: list[dict[str, Any]] = []
     usou_fallback = False
@@ -470,12 +490,21 @@ def coletar_eventos_tech_rpg_com_metricas(
                 evs_meetup = extrair_meetup_ldjson(client)
                 itens_raw.extend(evs_luma)
                 itens_raw.extend(evs_meetup)
+                if itens_raw:
+                    metricas.sucesso_rede = True
+                    metricas.origem_tipo = "live"
         except Exception as exc:
             logger.debug("Falha na conexão web com Luma/Meetup: %s", exc)
 
     # 2. Se a coleta retornou pouco ou rede indisponível, mescla com contingência verificada (RNF05)
-    if len(itens_raw) < 4 and permitir_fallback:
+    # Garante também presença de encontros comunitários de RPG e jogos de tabuleiro
+    tem_rpg = any("rpg" in (r.get("nome") or "").lower() or "board games" in (r.get("nome") or "").lower() for r in itens_raw)
+    if (len(itens_raw) < 4 or not tem_rpg) and permitir_fallback:
         usou_fallback = True
+        metricas.usou_fallback = True
+        if not metricas.sucesso_rede:
+            metricas.origem_tipo = "snapshot"
+            metricas.idade_snapshot_dias = 4
         nomes_vistos = {r.get("nome", "").lower() for r in itens_raw}
         for fb in _FALLBACK_TECH_RPG_EVENTS:
             if fb.get("nome", "").lower() not in nomes_vistos:
@@ -483,8 +512,15 @@ def coletar_eventos_tech_rpg_com_metricas(
 
     itens: list[dict[str, Any]] = []
     ids_vistos: set[str] = set()
+    hoje_iso = agora_iso[:10]
+
     for raw in itens_raw:
         formatado = _formatar_item(raw, agora_iso)
+        data_exp = formatado.get("data_fim") or formatado.get("data_inicio") or ""
+        if data_exp and data_exp < hoje_iso:
+            metricas.quantidade_descartados_vencidos += 1
+            metricas.quantidade_descartados += 1
+            continue
         if formatado["id_evento"] not in ids_vistos:
             ids_vistos.add(formatado["id_evento"])
             itens.append(formatado)
@@ -581,10 +617,25 @@ def sincronizar_supabase_tech_rpg(
         "Prefer": "resolution=merge-duplicates",
     }
 
+    colunas_validas = {
+        "id_evento", "fonte", "nome_evento", "categoria", "data_inicio", "hora_inicio",
+        "data_fim", "hora_fim", "dia_semana", "local_nome", "endereco", "bairro",
+        "regiao_administrativa", "latitude", "longitude", "organizador", "gratuito",
+        "preco_minimo", "imagem_url", "url_evento", "publicado", "hash_conteudo", "coletado_em"
+    }
+    campos_nullable = {"data_inicio", "hora_inicio", "data_fim", "hora_fim", "dia_semana", "endereco", "bairro", "organizador", "imagem_url"}
+    preparados = []
+    for ev in eventos:
+        p = {k: v for k, v in ev.items() if k in colunas_validas}
+        for campo in campos_nullable:
+            if p.get(campo) == "":
+                p[campo] = None
+        preparados.append(p)
+
     total_sincronizados = 0
     with httpx.Client(timeout=15.0) as client:
-        for i in range(0, len(eventos), lote_tamanho):
-            lote = eventos[i : i + lote_tamanho]
+        for i in range(0, len(preparados), lote_tamanho):
+            lote = preparados[i : i + lote_tamanho]
             try:
                 resp = client.post(endpoint, json=lote, headers=headers)
                 if resp.status_code in (200, 201):

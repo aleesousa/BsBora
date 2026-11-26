@@ -151,3 +151,100 @@ def test_tolerancia_a_falha_parcial():
         assert "ccbb_brasilia" in metricas.detalhes_por_fonte
         assert "erro" in metricas.detalhes_por_fonte["ccbb_brasilia"]
 
+
+def test_deduplicacao_canonica_cross_source():
+    """Valida se dois eventos iguais de fontes diferentes são unificados com prioridade para a oficial."""
+    from dados.scraper.coletar_todos_eventos import _processar_lote_fonte, gerar_chave_canonica
+
+    hoje = "2026-11-24"
+    ev_sympla = {
+        "id_evento": "SMP-9999",
+        "fonte": "sympla",
+        "nome_evento": "Exposição Arte Ancestral",
+        "data_inicio": "2026-11-28",
+        "data_fim": "2026-11-28",
+        "local_nome": "Centro Cultural Banco do Brasil - CCBB",
+        "url_evento": "https://sympla.com.br/arte-ancestral",
+    }
+    ev_ccbb = {
+        "id_evento": "CCB-001",
+        "fonte": "ccbb_brasilia",
+        "nome_evento": "Exposição de Arte Ancestral",
+        "data_inicio": "2026-11-28",
+        "data_fim": "2026-11-28",
+        "local_nome": "CCBB Brasília",
+        "url_evento": "https://ccbb.com.br/brasilia/arte-ancestral",
+    }
+
+    eventos_map = {}
+    chaves_map = {}
+    metricas = MetricasConsolidadas()
+
+    # Primeiro insere sympla
+    _processar_lote_fonte([ev_sympla], eventos_map, chaves_map, metricas, hoje)
+    assert len(eventos_map) == 1
+    assert "SMP-9999" in eventos_map
+
+    # Em seguida insere ccbb (prioridade mais alta)
+    _processar_lote_fonte([ev_ccbb], eventos_map, chaves_map, metricas, hoje)
+    assert len(eventos_map) == 1
+    assert "CCB-001" in eventos_map
+    assert metricas.total_duplicatas_removidas == 1
+
+    consolidado = eventos_map["CCB-001"]
+    assert consolidado["fonte"] == "ccbb_brasilia"
+    assert "https://sympla.com.br/arte-ancestral" in consolidado.get("urls_secundarias", [])
+
+
+def test_filtro_eventos_vencidos():
+    """Eventos com data_fim ou data_inicio anterior à data de corte são sumariamente descartados."""
+    from dados.scraper.coletar_todos_eventos import _processar_lote_fonte
+
+    hoje = "2026-11-24"
+    ev_passado = {
+        "id_evento": "SMP-OLD",
+        "fonte": "sympla",
+        "nome_evento": "Festival Passado",
+        "data_inicio": "2026-11-10",
+        "data_fim": "2026-11-12",
+        "local_nome": "Parque da Cidade",
+    }
+    ev_futuro = {
+        "id_evento": "SMP-FUTURE",
+        "fonte": "sympla",
+        "nome_evento": "Festival Futuro",
+        "data_inicio": "2026-11-28",
+        "data_fim": "2026-11-29",
+        "local_nome": "Parque da Cidade",
+    }
+
+    eventos_map = {}
+    chaves_map = {}
+    metricas = MetricasConsolidadas()
+
+    _processar_lote_fonte([ev_passado, ev_futuro], eventos_map, chaves_map, metricas, hoje)
+
+    assert len(eventos_map) == 1
+    assert "SMP-FUTURE" in eventos_map
+    assert "SMP-OLD" not in eventos_map
+    assert metricas.total_descartados_vencidos == 1
+
+
+def test_gerar_alertas_operacionais():
+    """Valida se o monitoramento operacional gera alertas adequados."""
+    from dados.scraper.coletar_todos_eventos import gerar_alertas_operacionais
+
+    metricas = MetricasConsolidadas()
+    metricas.detalhes_por_fonte = {
+        "sympla": {"eventos_validos": 10, "usou_fallback": True, "idade_snapshot_dias": 8},
+        "geek_torneios": {"eventos_validos": 0},
+    }
+    eventos = [
+        {"id_evento": "E1", "nome_evento": "Sem Data", "data_inicio": ""},
+    ]
+
+    alertas = gerar_alertas_operacionais(metricas, eventos)
+    assert any("excede 7 dias" in a for a in alertas)
+    assert any("retornou 0 eventos" in a for a in alertas)
+    assert any("sem 'data_inicio'" in a for a in alertas)
+

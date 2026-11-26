@@ -85,16 +85,44 @@ export function estimateTrip(trip, profile, date = null) {
   else transport = Math.ceil((800 + distance * 210) * 2 * Math.ceil(profile.participants / 4));
   return { entry, transport, total: entry + transport, distance };
 }
+const validDate = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(new Date(`${d}T12:00:00`).valueOf()) && dateKey(new Date(`${d}T12:00:00`)) === d;
+export function planItemTotal(item, trips, profile) {
+  if (item.financial) return item.financial.total;
+  const trip = trips.find(trip => trip.codigo === item.code);
+  return trip ? estimateTrip(trip, profile, item.date)?.total ?? 0 : 0;
+}
+
 export function summarize(plan, trips, profile, month = dateKey(new Date()).slice(0, 7)) {
   let total = 0;
   for (const item of plan) {
     if (!item.date.startsWith(month)) continue;
-    const trip = trips.find(trip => trip.codigo === item.code);
-    const cost = trip && estimateTrip(trip, profile, item.date);
-    if (cost) total += cost.total;
+    total += planItemTotal(item, trips, profile);
   }
   return { total, reserve: profile.reserve, available: profile.budget - profile.reserve - total };
 }
+// O Planejador aprova o custo do grupo inteiro, inclusive alimentação e extras.
+export function stageFinancialPlan(item, state, trips, today = dateKey(new Date())) {
+  const { code, date, period, financial } = item;
+  if (!validDate(date) || date < today) throw new Error('Escolha uma data de hoje em diante.');
+  if (typeof code !== 'string' || !code || !financial || typeof financial.name !== 'string' || !financial.name
+      || typeof financial.region !== 'string' || !['manha', 'tarde', 'noite', 'a_confirmar'].includes(period)
+      || !Number.isSafeInteger(financial.total) || financial.total < 0
+      || !Number.isInteger(financial.participants) || financial.participants < 1 || financial.participants > 50
+      || !['onibus', 'carro', 'uber', 'moto'].includes(financial.transport)
+      || !Array.isArray(financial.steps) || !financial.steps.every(step => step
+        && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(step.horario) && typeof step.atividade === 'string')) {
+    throw new Error('Os dados do passeio estão incompletos. Faça uma nova consulta.');
+  }
+  const plan = state.plan.filter(existing => !(existing.code === code && existing.date === date && existing.period === period));
+  if (period !== 'a_confirmar' && plan.some(other => other.date === date && other.period === period)) {
+    throw new Error('Você já tem um passeio nesse dia e período. Escolha outro horário.');
+  }
+  if (financial.total > summarize(plan, trips, state.profile, date.slice(0, 7)).available) {
+    throw new Error('O custo aprovado ultrapassa o saldo disponível em Meu mês. Confira o orçamento do mês.');
+  }
+  return { plan: [...plan, item], freeDates: [...new Set([...state.freeDates, date])].sort() };
+}
+
 export function validatePlanItem({ trip, date, period, plan, trips, profile, freeDates, today = dateKey(new Date()) }) {
   if (!trip || !estimateTrip(trip, profile, date)) return 'Este passeio ainda não tem preço confirmado. Escolha outro para planejar o orçamento.';
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(`${date}T12:00:00`).valueOf()) || dateKey(new Date(`${date}T12:00:00`)) !== date || date < today) return 'Escolha uma data de hoje em diante.';
@@ -133,13 +161,19 @@ export function normalizeState(raw, trips, now = new Date()) {
     children: p.children === true,
   };
   profile.reserve = Math.min(profile.reserve, profile.budget);
-  const validDate = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(new Date(`${d}T12:00:00`).valueOf()) && dateKey(new Date(`${d}T12:00:00`)) === d;
   const freeDates = Array.isArray(raw?.freeDates) ? [...new Set(raw.freeDates.filter(d => validDate(d) && d >= today))] : initialFreeDates(now);
   const favorites = Array.isArray(raw?.favorites) ? [...new Set(raw.favorites.filter(c => trips.some(t => t.codigo === c)))] : [];
-  const plan = [];
+  let plan = [];
   for (const item of Array.isArray(raw?.plan) ? raw.plan : []) {
-    const trip = trips.find(t => t.codigo === item?.code);
     if (!validDate(item?.date)) continue;
+    if (item.financial) {
+      try {
+        plan = stageFinancialPlan(item, { plan, profile, freeDates }, trips, today).plan;
+        if (!freeDates.includes(item.date)) freeDates.push(item.date);
+      } catch { /* Descarta registros inválidos do armazenamento local. */ }
+      continue;
+    }
+    const trip = trips.find(t => t.codigo === item.code);
     if (!validatePlanItem({ trip, date: item.date, period: item.period, plan, trips, profile, freeDates, today })) plan.push({ code: item.code, date: item.date, period: item.period });
   }
   return { profile, freeDates, favorites, plan };

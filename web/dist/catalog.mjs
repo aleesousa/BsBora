@@ -8,33 +8,34 @@ const fold = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u03
 const searchPattern = value => fold(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   .replace(/[aceinouy]/g, char => ({ a: '[aáàâãä]', c: '[cç]', e: '[eéèêë]', i: '[iíìîï]', n: '[nñ]', o: '[oóòôõö]', u: '[uúùûü]', y: '[yýÿ]' }[char]));
 export const catalogPageSize = () => 6;
-const sampleLimit = 6;
+const sampleLimit = 10;
 const pageNumber = query => query.category ? 1 : Math.max(1, Number.isSafeInteger(query.page) ? query.page : 1);
 
 export async function loadCatalog(config, fetcher = fetch, query = {}) {
   if (query.category || query.codes || config.catalogSource === 'demo') {
-    const result = await loadCatalogPage(config, fetcher, query);
-    if (query.category) result.total = Math.min(sampleLimit, result.total);
+    const limit = query.category && !query.codes ? sampleLimit : catalogPageSize();
+    const result = await loadCatalogPage(config, fetcher, query, { limit });
+    if (query.category) result.total = Math.min(limit, result.total);
     return result;
   }
-  // “Todos” reúne exatamente a amostra de até seis de cada vibe.
+  // “Todos” reúne as amostras por vibe em páginas de seis cards.
   // Só as contagens são consultadas antecipadamente; os cards vêm por página.
   const categories = Object.keys(CATEGORIES);
   const counts = await Promise.all(categories.map(category =>
     loadCatalogPage(config, fetcher, { ...query, category }, { countOnly: true })));
   const sizes = counts.map(result => Math.min(sampleLimit, result.total));
   const total = sizes.reduce((sum, size) => sum + size, 0);
-  const page = pageNumber(query), trips = [];
-  let skip = (page - 1) * sampleLimit;
-  for (let i = 0; i < categories.length && trips.length < sampleLimit; i++) {
+  const pageSize = catalogPageSize(), page = pageNumber(query), trips = [];
+  let skip = (page - 1) * pageSize;
+  for (let i = 0; i < categories.length && trips.length < pageSize; i++) {
     if (skip >= sizes[i]) { skip -= sizes[i]; continue; }
-    const take = Math.min(sampleLimit - trips.length, sizes[i] - skip);
+    const take = Math.min(pageSize - trips.length, sizes[i] - skip);
     const result = await loadCatalogPage(config, fetcher, { ...query, category: categories[i] }, { offset: skip, limit: take });
     trips.push(...result.trips);
     skip = 0;
   }
   if (new Set(trips.map(trip => trip.codigo)).size !== trips.length) throw new Error('Códigos duplicados entre tabelas do catálogo. Revise os códigos.');
-  return { trips, total, page, pageSize: sampleLimit, pageCount: Math.ceil(total / sampleLimit),
+  return { trips, total, page, pageSize, pageCount: Math.ceil(total / pageSize),
     source: 'supabase', storageKey: counts[0].storageKey };
 }
 
@@ -65,7 +66,7 @@ async function loadCatalogPage(config, fetcher, query = {}, window = {}) {
     let data;
     try { data = await response.json(); } catch { throw new Error('O catálogo retornou uma resposta inválida.'); }
     if (!Array.isArray(data)) throw new Error('O catálogo não está no formato esperado.');
-    if (cinema) return data.map(adaptCinemaSession).filter(trip => trip.publicado && upcomingSession(trip, new Date(), query.userRegion));
+    if (cinema) return data.map(adaptCinemaSession).filter(trip => trip.publicado && (window.includePastSessions || upcomingSession(trip, new Date(), query.userRegion)));
     if (data.some(trip => !trip || ['codigo', 'nome', 'descricao', 'categoria', 'regiao_administrativa'].some(field => typeof trip[field] !== 'string'))) {
       throw new Error('O catálogo não está no formato esperado. Confira a estrutura da tabela passeios.');
     }
@@ -105,7 +106,7 @@ async function loadCatalogPage(config, fetcher, query = {}, window = {}) {
     const params = url.searchParams;
     params.set('select', '*'); params.set('publicado', 'eq.true');
     params.set('order', cinema ? 'data.asc,horario.asc,id.asc' : 'nome.asc,codigo.asc');
-    if (cinema) {
+    if (cinema && !window.includePastSessions) {
       const now = new Date(), day = cinemaToday(now);
       const toleranceMs = 20 * 60 * 1000;
       const thresholdTime = new Date(now.getTime() - toleranceMs);
@@ -113,7 +114,7 @@ async function loadCatalogPage(config, fetcher, query = {}, window = {}) {
       const clock = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(thresholdTime);
       params.set('data', `gte.${thresholdDay}`);
       params.append('and', `(or(data.gt.${day},and(data.eq.${day},horario.gt.${clock})))`);
-    } else {
+    } else if (!cinema) {
       if (query.category) params.set('categoria', `eq.${query.category}`);
       if (query.childrenOnly) params.set('adequado_criancas', 'eq.true');
       if (query.environment) params.set('ambiente', `eq.${query.environment}`);
@@ -174,6 +175,13 @@ async function loadCatalogPage(config, fetcher, query = {}, window = {}) {
   }
   if (new Set(trips.map(trip => trip.codigo)).size !== trips.length) throw new Error('Códigos duplicados entre tabelas do catálogo. Revise os códigos.');
   return result(trips, totals.reduce((sum, total) => sum + total, 0), storageKey);
+}
+
+// A ficha continua consultável pelo link enquanto o registro estiver publicado.
+export async function loadTripDetails(config, code, fetcher = fetch) {
+  if (!code) return null;
+  const result = await loadCatalogPage(config, fetcher, { codes: [code] }, { includePastSessions: true });
+  return result.trips.find(trip => trip.codigo === code) ?? null;
 }
 
 // Restaura somente os passeios já usados na agenda, em consultas de até seis registros.

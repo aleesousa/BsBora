@@ -2,7 +2,7 @@
 
 A decisão para a Semana 5 é combinar **texto e imagem** na área **Planejar com custos**. A pessoa poderá anexar um cartaz ou print de um evento e perguntar se o passeio cabe no horário e no orçamento dela. Este documento registra a decisão, o fluxo previsto e o roteiro da demonstração.
 
-O [plano de implementação](planejamento.md) reúne o cronograma de 24, 26 e 27 de novembro, os resultados esperados e os critérios de aceite da demonstração.
+O [plano de implementação](planejamento.md) reúne o cronograma de 24, 26 e 27 de novembro, os resultados esperados e os critérios de aceite da demonstração. O [contrato e exemplos de saída da leitura de cartazes (OCR)](contrato_leitura_cartazes.md) define o modelo `PosterExtraction`, as duas imagens de teste e os JSONs compartilhados para as demais frentes. O [relatório de conciliação de eventos e catálogo](relatorio_conciliacao_eventos.md) documenta os cenários canônicos de cruzamento entre cartaz e catálogo oficial, além da seleção da sessão e dos custos orçamentários.
 
 ## Modalidades e integração
 
@@ -18,7 +18,7 @@ Começar pelo contrato compartilhado. Definir os campos que a leitura do cartaz 
 | Ordem de integração | Frente | Entrega |
 | --- | --- | --- |
 | 1 | Leitura de cartazes | Ler um cartaz de teste com OCR e devolver os campos extraídos. Validar também a versão com o preço cortado. |
-| 2 | Eventos e catálogo | Usar os campos extraídos para localizar o evento e conferir horários e preço. Tratar evento ausente e divergências. |
+| 2 | Eventos e catálogo | Usar os campos extraídos para localizar o evento e conferir horários e preço. Tratar evento ausente e divergências. [Relatório de conciliação](relatorio_conciliacao_eventos.md) |
 | 3 | Interface e Transporte | Desenvolver o anexo em paralelo com a leitura. Estimar o tempo e o custo do deslocamento quando houver origem e destino. |
 | 4 | Financeiro | Validar o cálculo do total e do saldo com dados de teste desde terça. Na quinta, integrar os valores do ingresso e do transporte. |
 | 5 | API e Planejador | Definir a requisição na terça e integrar as frentes na quinta. Combinar a pergunta com os dados do cartaz, verificar se dá tempo de chegar à sessão e apresentar o resultado financeiro. |
@@ -34,7 +34,7 @@ Usar um cartaz fictício com sessões às **16h** e às **19h** e ingresso de **
 | “Tenho R$ 50 e só posso sair depois das 18h. Esse rolê cabe no meu plano?” | Selecionar a sessão das 19h. O total estimado é de R$ 42 e sobram R$ 8. |
 | Repetir a pergunta com o orçamento de R$ 35. | Selecionar a mesma sessão e informar que faltam R$ 7. |
 
-Registrar o cartaz, o texto enviado, os campos extraídos e a resposta de cada execução. A comparação mostra como a imagem fornece os dados do evento e como a pergunta determina a sessão e a avaliação do orçamento.
+Registrar o cartaz, o texto enviado, os campos extraídos e a resposta de cada execução. A comparação mostra como a imagem fornece os dados do evento e como a pergunta determina a sessão e a avaliação do orçamento. O script reproduzível [`demonstrar_multimodal.py`](demonstrar_multimodal.py) executa os 4 cenários oficiais com OCR real sobre os cartazes de teste e salva a evidência completa em [`evidencia_demonstracao_multimodal.json`](evidencia_demonstracao_multimodal.json).
 
 ## Limitações e tratamento de falhas
 

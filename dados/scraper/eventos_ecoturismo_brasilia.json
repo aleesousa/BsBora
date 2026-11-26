@@ -22,7 +22,9 @@
     "url_evento": "https://www.ibram.df.gov.br/parque-ecologico-olhos-dagua/",
     "publicado": true,
     "hash_conteudo": "1fee077f2a74be883d1b7da3005c77d6735d698ec09c666faaeb40a1eb44294c",
-    "coletado_em": "2026-11-24T09:40:01.378969"
+    "coletado_em": "2026-11-25T20:09:43.698344",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-25T20:09:43.698344"
   },
   {
     "id_evento": "eco-parque-das-garcas-observacao-aves-2026-11-28",
@@ -47,7 +49,9 @@
     "url_evento": "https://www.ibram.df.gov.br/parque-ecologico-das-garcas/",
     "publicado": true,
     "hash_conteudo": "18a45c1a7e9f97b87c00e24f8934e06289bd85e1efa6435f2ebf7e8e8515d3bb",
-    "coletado_em": "2026-11-24T09:40:01.378969"
+    "coletado_em": "2026-11-25T20:09:43.698344",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-25T20:09:43.698344"
   },
   {
     "id_evento": "eco-poco-azul-circuito-cachoeiras-2026-11-28",
@@ -72,7 +76,9 @@
     "url_evento": "https://turismo.df.gov.br/poco-azul/",
     "publicado": true,
     "hash_conteudo": "54a94c649cbd058f376e582017b3914e5e1d263478d3752e1ca1d7c63b576647",
-    "coletado_em": "2026-11-24T09:40:01.378969"
+    "coletado_em": "2026-11-25T20:09:43.698344",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-25T20:09:43.698344"
   },
   {
     "id_evento": "eco-salto-do-tororo-trekking-rapel-2026-11-28",
@@ -97,7 +103,9 @@
     "url_evento": "https://turismo.df.gov.br/salto-do-tororo/",
     "publicado": true,
     "hash_conteudo": "87e7860ab00eec3b8c091ff4abd8e5c65c3f740588f6d01e0b35f2b50b3beb76",
-    "coletado_em": "2026-11-24T09:40:01.378969"
+    "coletado_em": "2026-11-25T20:09:43.698344",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-25T20:09:43.698344"
   },
   {
     "id_evento": "eco-flona-trilhas-mata-mountain-bike-2026-11-29",
@@ -122,7 +130,9 @@
     "url_evento": "https://www.icmbio.gov.br/flonabrasilia/",
     "publicado": true,
     "hash_conteudo": "6d7692a7aa845bed80e277292ee56ff3349c84bbf6d42bf900aa7af324bafc1f",
-    "coletado_em": "2026-11-24T09:40:01.378969"
+    "coletado_em": "2026-11-25T20:09:43.698344",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-25T20:09:43.698344"
   },
   {
     "id_evento": "eco-ermida-dom-bosco-trilha-orla-2026-11-29",
@@ -147,7 +157,9 @@
     "url_evento": "https://www.ibram.df.gov.br/parque-ecologico-dom-bosco/",
     "publicado": true,
     "hash_conteudo": "83bd1e43c00dce871ea41a65670de1d2ebe012b66fd0d0187c74544c162c74bc",
-    "coletado_em": "2026-11-24T09:40:01.378969"
+    "coletado_em": "2026-11-25T20:09:43.698344",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-25T20:09:43.698344"
   },
   {
     "id_evento": "eco-prainha-lago-norte-trilha-sensorial-2026-11-29",
@@ -172,7 +184,9 @@
     "url_evento": "https://www.ibram.df.gov.br",
     "publicado": true,
     "hash_conteudo": "108e57f54e234dc3c383a6838217ba917d34ab9aa653965eb13d895dc6a3ac3d",
-    "coletado_em": "2026-11-24T09:40:01.378969"
+    "coletado_em": "2026-11-25T20:09:43.698344",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-25T20:09:43.698344"
   },
   {
     "id_evento": "eco-chapada-imperial-circuito-trilhas-2026-11-29",
@@ -197,6 +211,8 @@
     "url_evento": "https://chapadaimperial.com.br",
     "publicado": true,
     "hash_conteudo": "5c2cdfc6482b327d2b8dfdc71988a16cb6fe029672dcca4f938435e9e40b65c3",
-    "coletado_em": "2026-11-24T09:40:01.378969"
+    "coletado_em": "2026-11-25T20:09:43.698344",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-11-25T20:09:43.698344"
   }
 ]

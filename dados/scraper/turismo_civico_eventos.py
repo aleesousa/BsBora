@@ -50,6 +50,8 @@ COLUNAS_EVENTOS: list[str] = [
     "publicado",
     "hash_conteudo",
     "coletado_em",
+    "origem_tipo",
+    "verificado_em",
 ]
 
 DIAS_SEMANA_PT: list[str] = [
@@ -377,6 +379,8 @@ def coletar_eventos_turismo_civico(
             "publicado": True,
             "hash_conteudo": "",
             "coletado_em": coletado_em,
+            "origem_tipo": "recorrente",
+            "verificado_em": coletado_em,
         }
         registro["hash_conteudo"] = _gerar_hash_conteudo(registro)
         eventos.append(registro)
@@ -438,7 +442,13 @@ class MetricasTurismoCivico:
     total_gratuitos: int = 0
     total_solenidades_palacios: int = 0
     total_memoria_historica: int = 0
+    tentativa_rede: bool = False
+    sucesso_rede: bool = False
     usou_fallback: bool = False
+    origem_tipo: str = "recorrente"
+    idade_snapshot_dias: int = 0
+    quantidade_descartados: int = 0
+    quantidade_descartados_vencidos: int = 0
     duracao_segundos: float = 0.0
     distribuicao_ra: dict[str, int] = field(default_factory=dict)
     distribuicao_categoria: dict[str, int] = field(default_factory=dict)
@@ -455,17 +465,29 @@ def coletar_eventos_turismo_civico_com_metricas(
     inicio_perf = time.perf_counter()
     agora_iso = datetime.now().isoformat(timespec="seconds")
     metricas = MetricasTurismoCivico(executado_em=agora_iso)
+    metricas.tentativa_rede = False
+    metricas.sucesso_rede = False
+    metricas.origem_tipo = "recorrente"
+    metricas.usou_fallback = False
 
     eventos = coletar_eventos_turismo_civico(limite=limite)
     metricas.total_coletados = len(eventos)
 
     itens_validos: list[dict[str, Any]] = []
     vistos: set[str] = set()
+    hoje_iso = agora_iso[:10]
 
     for ev in eventos:
+        data_exp = ev.get("data_fim") or ev.get("data_inicio") or ""
+        if data_exp and data_exp < hoje_iso:
+            metricas.quantidade_descartados_vencidos += 1
+            metricas.quantidade_descartados += 1
+            continue
+
         id_ev = ev["id_evento"]
         if id_ev in vistos:
             metricas.total_duplicatas += 1
+            metricas.quantidade_descartados += 1
             continue
         vistos.add(id_ev)
 

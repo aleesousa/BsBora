@@ -96,10 +96,10 @@ def test_arquivo_invalido_e_recusado_com_mensagem(arquivo, status):
 
 def test_pedido_invalido_ou_ausente_retorna_422():
     with TestClient(create_app(MOCK)) as client:
-        sem_origem = enviar(client, pedido={k: v for k, v in PEDIDO.items() if k != "origem"})
+        sem_mensagem = enviar(client, pedido={k: v for k, v in PEDIDO.items() if k != "mensagem"})
         json_quebrado = client.post(ROTA, data={"pedido": "{nao e json"})
         sem_pedido = client.post(ROTA, files={"cartaz": ("cartaz.png", PNG, "image/png")})
-    assert [r.status_code for r in (sem_origem, json_quebrado, sem_pedido)] == [422, 422, 422]
+    assert [r.status_code for r in (sem_mensagem, json_quebrado, sem_pedido)] == [422, 422, 422]
 
 
 def test_contrato_exige_valor_nulo_para_campo_desconhecido():
@@ -288,4 +288,6 @@ def test_rota_com_cartaz_e_origem_vazia_nao_recusa_o_pedido():
         sem_cartaz = enviar(client, {**PEDIDO, "origem": ""})
     assert resposta.status_code == 200, resposta.text
     assert any("Informe a origem" in p for p in resposta.json()["analise_cartaz"]["pendencias"])
-    assert sem_cartaz.status_code == 422   # sem cartaz, vale o contrato de /planejar
+    # Sem cartaz, segue o contrato atual de /planejar (PlanRequest aceita origem vazia na main).
+    assert sem_cartaz.status_code == 200
+    assert sem_cartaz.json()["analise_cartaz"] is None

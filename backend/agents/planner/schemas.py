@@ -11,9 +11,10 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from ...contracts import CatalogTable, Period
+from ...events_reconciler import DadosCartaz, ResultadoConciliacao
 from ..contracts import (
     CostIncidence, CostValueType, EventCandidate, FinancialCost, FinancialRequest,
-    FinancialResponse, WeatherForecast,
+    FinancialResponse, PosterExtraction, WeatherForecast,
 )
 from .eventos_llm import AnaliseEventos
 from .financeiro_llm import OrientacaoFinanceira
@@ -36,7 +37,8 @@ class PlanRequest(PlannerContract):
 
     session_id: Annotated[str, Field(min_length=1, max_length=100)] | None = None
     mensagem: Annotated[str, Field(min_length=1, max_length=1000)]
-    origem: Annotated[str, Field(min_length=1, max_length=200)] = Field(
+    origem: Annotated[str, Field(max_length=200)] = Field(
+        default="",
         description="Endereço ou Região Administrativa de partida (ex.: 'Taguatinga')."
     )
     data: date
@@ -54,6 +56,8 @@ class PlanRequest(PlannerContract):
     catalog_tables: list[CatalogTable] | None = Field(default=None, min_length=1, max_length=3)
     alimentacao_prevista: bool = False
     gastos_adicionais: list[FinancialCost] = Field(default_factory=list, max_length=180)
+    cartaz: DadosCartaz | None = None
+    imagem_cartaz_base64: Annotated[str, Field(min_length=1, max_length=15_000_000)] | None = None
 
     @model_validator(mode="after")
     def validar_gastos_adicionais(self):
@@ -147,6 +151,8 @@ class Suggestion(PlannerContract):
     sessao_horario: time | None = None
     versao_proposta: str | None = None
     custos: FinancialResponse | None = None
+    origem_preco: Literal["catalogo", "cartaz", "divergente", "desconhecido"] | None = None
+    origem_horario: Literal["catalogo", "cartaz", "divergente", "desconhecido"] | None = None
 
 
 class PlanResponse(PlannerContract):
@@ -166,6 +172,8 @@ class PlanResponse(PlannerContract):
     # Presente só quando o pedido veio com a imagem de um cartaz.
     cartaz: CartazRecebido | None = None
     analise_cartaz: AnaliseCartaz | None = None
+    conciliacao_cartaz: ResultadoConciliacao | None = None
+    extracao_cartaz: PosterExtraction | None = None
 
 
 # ---------------------------------------------------------------- Fase 2

@@ -249,7 +249,9 @@ def test_tres_agentes_colaboram_no_planejamento_http(monkeypatch, caplog, distan
             return resposta_ollama({"codigo": "mock-museu", "prioridade": prioridade_museu})
 
         assert papel == "Você é o Agente Planejador"
-        assert alternativa_viavel
+        if not alternativa_viavel:
+            assert set(dados["acoes_disponiveis"]) == {"buscar_menor_custo"}
+            return resposta_ollama({"acao": "buscar_menor_custo"})
         assert dados["prioridade_financeira"] == "mock-museu"
         assert [c["codigo"] for c in dados["candidatos"]] == ["mock-museu"]
         assert dados["evidencias_eventos"]["mock-museu"]["evidencia"] == "cultura"
@@ -265,13 +267,12 @@ def test_tres_agentes_colaboram_no_planejamento_http(monkeypatch, caplog, distan
     assert resposta.status_code == 200, resposta.text
     plano = resposta.json()
     chamadas_esperadas = ["Você é o Agente de Eventos", "Você é o Agente Financeiro"] * 2
-    if alternativa_viavel:
-        chamadas_esperadas.append("Você é o Agente Planejador")
+    chamadas_esperadas.append("Você é o Agente Planejador")
     assert chamadas == chamadas_esperadas
     eventos = [json.loads(msg) for msg in caplog.messages if msg.startswith('{"event": "planner_')]
     fase, = [e for e in eventos if e["event"] == "planner_fase"]
     consultas = [e for e in eventos if e["event"] == "planner_ollama"]
-    papeis = ["eventos", "financeiro"] * 2 + (["planejador"] if alternativa_viavel else [])
+    papeis = ["eventos", "financeiro"] * 2 + ["planejador"]
     assert [e["agente"] for e in consultas] == papeis
     assert all(e["request_id"] == fase["request_id"] and e["situacao"] == "ok" for e in consultas)
     assert all(0 <= e["duracao_ms"] <= fase["duracao_ms"] for e in consultas)
@@ -281,8 +282,8 @@ def test_tres_agentes_colaboram_no_planejamento_http(monkeypatch, caplog, distan
         assert medidas[f"{papel}_elapsed_ms"] == pytest.approx(sum(
             e["duracao_ms"] for e in eventos if e.get("agente") == papel
         ))
-    geracoes = [e["duracao_ms"] for e in eventos if e["event"] == "planner_geracao"]
-    assert medidas["planejador_elapsed_ms"] == (geracoes[0] if alternativa_viavel else None)
+    geracao, = [e for e in eventos if e["event"] == "planner_geracao"]
+    assert medidas["planejador_elapsed_ms"] == geracao["duracao_ms"]
     assert [a["tentativa"] for a in plano["analises_eventos"]] == [0, 1]
     assert [o["prioridade"] for o in plano["orientacoes_financeiras"]] == ["reduzir_entrada", prioridade_museu]
     assert plano["revisoes_realizadas"] == 1
@@ -295,11 +296,12 @@ def test_tres_agentes_colaboram_no_planejamento_http(monkeypatch, caplog, distan
         assert avaliacao["proposta"]["orcamento_disponivel_centavos"] == teto
         assert avaliacao["proposta"]["participantes"] == grupo
 
+    assert plano["llm"] == "ollama" and plano["modelo_planejador"]
     if alternativa_viavel:
-        assert plano["llm"] == "ollama" and plano["modelo_planejador"]
         assert [s["codigo"] for s in plano["sugestoes"]] == ["mock-museu"]
     else:
         assert plano["sugestoes"] == []
+        assert "menor custo" in plano["avisos"][0]
 
 
 def test_financeiro_llm_recebe_gastos_pendentes_identificados():
@@ -307,6 +309,10 @@ def test_financeiro_llm_recebe_gastos_pendentes_identificados():
         mensagens = json.loads(request.content)["messages"]
         if "Agente de Eventos" in mensagens[0]["content"]:
             return resposta_ollama({"selecao": [{"codigo": "mock-museu", "campo_evidencia": "categoria"}]})
+
+        if "Agente Planejador" in mensagens[0]["content"]:
+            assert set(json.loads(mensagens[1]["content"])["acoes_disponiveis"]) == {"completar_custos"}
+            return resposta_ollama({"acao": "completar_custos"})
 
         assert "Agente Financeiro" in mensagens[0]["content"]
         avaliacao, = json.loads(mensagens[1]["content"])["avaliacoes"]
@@ -333,12 +339,35 @@ def test_financeiro_llm_recebe_gastos_pendentes_identificados():
     plano = resposta.json()
     assert plano["revisoes_realizadas"] == 0
     assert plano["sugestoes"] == []
+    assert plano["llm"] == "ollama" and "dados que faltam" in plano["avisos"][0]
     orientacao, = plano["orientacoes_financeiras"]
     assert (orientacao["codigo"], orientacao["prioridade"]) == ("mock-museu", "completar_dados")
     avaliacao, = plano["avaliacoes_financeiras"]
     assert avaliacao["resultado"]["dados_faltantes"] == [
         "custos[3].valor_centavos", "custos[4].valor_centavos", "custos[4].incidencia",
     ]
+
+
+@pytest.mark.parametrize("acao, origem", [("rever_filtros", "ollama"), ("aprovar_passeio", "deterministico")])
+def test_planejador_orienta_busca_sem_candidatos(acao, origem):
+    def ollama(request):
+        mensagens = json.loads(request.content)["messages"]
+        assert "Agente Planejador" in mensagens[0]["content"]
+        assert "rever_filtros" in json.loads(mensagens[1]["content"])["acoes_disponiveis"]
+        return resposta_ollama({"acao": acao})
+
+    with TestClient(create_app(PlannerSettings(llm_mode="ollama"), transport=httpx.MockTransport(ollama))) as client:
+        resposta = client.post("/api/agents/planner/planejar", json={**PEDIDO, "regiao": "Brazlândia"})
+    assert resposta.status_code == 200
+    plano = resposta.json()
+    assert plano["llm"] == origem
+    assert plano["sugestoes"] == plano["avaliacoes_financeiras"] == []
+    assert plano["observability"]["planejador_elapsed_ms"] is not None
+    assert plano["observability"]["financeiro_elapsed_ms"] is None
+    if origem == "ollama":
+        assert "filtros" in plano["avisos"][0]
+    else:
+        assert any("regra fixa" in aviso for aviso in plano["avisos"])
 
 
 @pytest.mark.parametrize("falha, situacao", [("http", "falhou"), ("conteudo", "ok"), ("timeout", "timeout")])

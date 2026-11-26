@@ -9,9 +9,9 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script src="theme.js"></script>
   <script src="sidebar.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20261120-plano-com-custo">
+  <link rel="stylesheet" href="styles.css?v=20261124-overlay">
   <link rel="stylesheet" href="financial-planner.css?v=20261119-1">
-  <script type="module" src="app.mjs?v=20261120-planner-catalog"></script>
+  <script type="module" src="app.mjs?v=20261124-overlay"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Ir para o conteúdo</a>
@@ -52,7 +52,12 @@
           <h2 id="chat-start-title">Um bom rolê começa<br>com uma conversa.</h2>
           <p>Conte sua vibe. A gente busca no catálogo opções que cabem no seu bolso.</p>
           <div class="quick-prompts chat-start-prompts" role="group" aria-label="Ideias para começar a conversa"><button type="button" data-prompt="Quero gastar pouco"><span data-icon="wallet"></span>Gastar pouco</button><button type="button" data-prompt="Quero natureza"><span data-icon="leaf"></span>Curtir a natureza</button><button type="button" data-prompt="Quero cultura"><span data-icon="palette"></span>Explorar cultura</button></div>
-          <form id="chat-start-form" class="chat-start-form"><label class="sr-only" for="chat-start-input">Conte o que você quer fazer</label><input id="chat-start-input" name="message" maxlength="300" placeholder="O que você está a fim de fazer?" required><button type="submit" class="primary-button" aria-label="Iniciar conversa"><span data-icon="arrow-up"></span></button></form>
+          <form id="chat-start-form" class="chat-start-form">
+            <button type="button" id="chat-start-geolocation" class="icon-button" aria-label="Usar minha localização" title="Usar minha localização"><span data-icon="pin"></span></button>
+            <label class="sr-only" for="chat-start-input">Conte o que você quer fazer</label>
+            <input id="chat-start-input" name="message" maxlength="300" placeholder="O que você está a fim de fazer?" required>
+            <button type="submit" class="primary-button" aria-label="Iniciar conversa"><span data-icon="arrow-up"></span></button>
+          </form>
           <button type="button" class="text-button chat-start-link" data-action="assistant" aria-controls="chat-screen">Abrir conversa <span data-icon="arrow-right"></span></button>
         </section>
         <section class="hero" aria-labelledby="hero-title"><div class="hero-shade"></div><div class="hero-content"><span class="hero-label"><span data-icon="sparkles"></span> SEU ROLÊ, SEU TEMPO, SEU BOLSO.</span><h2 id="hero-title">O DF tem muito pra viver.<br>Encontre o seu próximo <em>rolê.</em></h2><p>A gente cuida do planejamento.<br>Você fica com a melhor parte: aproveitar.</p><button class="primary-button" data-action="auto-plan">Planejar meu mês <span data-icon="arrow-up-right"></span></button></div><div class="hero-note"><span data-icon="sun"></span><span>Desacelera.<br><strong>O tempo livre é seu.</strong></span></div><span class="hero-photo-credit">Ponte JK · <a href="https://commons.wikimedia.org/wiki/File:Brasilia_JK_bridge_pano_20101015.jpg" target="_blank" rel="noopener noreferrer">Eric Gaba / Wikimedia</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · recorte visual</span></section>
@@ -86,17 +91,24 @@
             <div class="chat-messages" id="chat-messages" role="log" aria-label="Conversa com o BSBora" aria-live="polite" tabindex="0"></div>
             <div class="chat-composer">
               <div class="quick-prompts" role="group" aria-label="Sugestões de mensagem"><button type="button" data-prompt="Quero gastar pouco">Quero gastar pouco</button><button type="button" data-prompt="Quero natureza">Um pouco de natureza</button><button type="button" data-prompt="Quero cultura">Uma dose de cultura</button></div>
-              <form id="chat-form" class="chat-form"><label class="sr-only" for="chat-input">O que você quer fazer?</label><input id="chat-input" maxlength="300" placeholder="O que você está a fim de fazer?" required><button class="primary-button" aria-label="Enviar mensagem"><span data-icon="arrow-up"></span></button></form>
+              <form id="chat-form" class="chat-form">
+                <button type="button" id="chat-geolocation" class="icon-button" aria-label="Usar minha localização" title="Usar minha localização"><span data-icon="pin"></span></button>
+                <label class="sr-only" for="chat-input">O que você quer fazer?</label>
+                <input id="chat-input" maxlength="300" placeholder="O que você está a fim de fazer?" required>
+                <button class="primary-button" aria-label="Enviar mensagem"><span data-icon="arrow-up"></span></button>
+              </form>
             </div>
           </div>
         </div>
       </section>
       <section id="financial-screen" class="financial-screen" aria-label="Planejamento com avaliação financeira" hidden>
         <a href="#chat" class="text-button">Voltar ao chat</a>
-        <p>Conte o passeio que você quer fazer. Compare os custos do grupo e escolha uma opção aprovada para ver o roteiro.</p>
+        <p>Conte o passeio que você quer fazer. Se houver uma única opção aprovada, ela entra automaticamente em Meu mês. Se houver várias, escolha qual adicionar.</p>
         <form class="financial-form">
           <label class="financial-full">O que você quer fazer?<textarea name="mensagem" maxlength="1000" rows="3" placeholder="Ex.: um passeio cultural com almoço" required></textarea></label>
           <label>De onde vocês saem?<input name="origem" maxlength="200" placeholder="Endereço ou região de partida" required></label>
+          <button type="button" class="text-button" data-action="use-location" hidden>📍 Usar minha localização</button>
+          <p class="form-note" data-location-status role="status" aria-live="polite"></p>
           <label>Data do passeio<input name="data" type="date" required></label>
           <label>Participantes<input name="participantes" type="number" min="1" max="50" step="1" required></label>
           <label>Orçamento do grupo para este passeio (R$)<input name="orcamento" type="number" min="0" step="0.01" required></label>
@@ -136,7 +148,7 @@
       <footer class="page-footer"><span>BSBora © <span id="year"></span> · Mais tempo pra viver.</span><button class="text-button" data-action="help">Sobre este protótipo <span data-icon="arrow-up-right"></span></button></footer>
     </main>
   </div>
-  <dialog id="profile-dialog" class="dialog profile-dialog" aria-labelledby="profile-title"><div class="dialog-top"><span class="eyebrow">O PONTO DE PARTIDA É VOCÊ</span><button class="icon-button" data-action="close" aria-label="Fechar preferências"><span data-icon="x"></span></button></div><h2 id="profile-title">Um mês com a sua cara.</h2><p>Conte o básico. A gente encontra as possibilidades.</p><form id="profile-form"><div id="profile-error" class="form-error" tabindex="-1" role="alert" hidden></div><div class="form-grid"><label>Como podemos te chamar?<input name="name" maxlength="40" placeholder="Seu primeiro nome" autocomplete="given-name"></label><label>De onde você sai?<select name="origin" required></select></label><label>Quantas pessoas vão?<input name="participants" type="number" min="1" max="20" required></label><label>Como vocês vão?<select name="transport"><option value="onibus">Ônibus</option><option value="carro">Carro</option><option value="aplicativo">Aplicativo</option></select></label><label>Orçamento mensal do grupo (R$)<input name="budget" type="number" min="0" max="1000000" step="0.01" required></label><label>Reserva para imprevistos (R$)<input name="reserve" type="number" min="0" max="1000000" step="0.01" required></label></div><fieldset class="interests-field"><legend>O que faz seu tipo?</legend><div id="interest-options"></div></fieldset><label class="checkbox-label"><input type="checkbox" name="children"> Vamos com crianças (sugerir opções adequadas)</label><p class="form-note"><span data-icon="info"></span> Orçamento para todo o grupo. Simulação de transporte: ônibus R$ 5 por trecho/pessoa (gratuito aos domingos e feriados pelo Programa Vai de Graça do DF); carro 10 km/L, R$ 6,50/L e R$ 5 de estacionamento; aplicativo R$ 8 + R$ 2,10/km por trecho. Carro e aplicativo: até 4 pessoas por veículo. Todos os valores e distâncias são fictícios.</p><button class="primary-button full-width" type="submit">Salvar minhas preferências <span data-icon="check"></span></button></form></dialog>
+  <dialog id="profile-dialog" class="dialog profile-dialog" aria-labelledby="profile-title"><div class="dialog-top"><span class="eyebrow">O PONTO DE PARTIDA É VOCÊ</span><button class="icon-button" data-action="close" aria-label="Fechar preferências"><span data-icon="x"></span></button></div><h2 id="profile-title">Um mês com a sua cara.</h2><p>Conte o básico. A gente encontra as possibilidades.</p><form id="profile-form"><div id="profile-error" class="form-error" tabindex="-1" role="alert" hidden></div><div class="form-grid"><label>Como podemos te chamar?<input name="name" maxlength="40" placeholder="Seu primeiro nome" autocomplete="given-name"></label><label>De onde você sai?<select name="origin" required></select></label><button type="button" class="text-button" data-action="use-location" hidden>📍 Usar minha localização</button><p class="form-note" data-location-status role="status" aria-live="polite"></p><label>Quantas pessoas vão?<input name="participants" type="number" min="1" max="20" required></label><label>Como vocês vão?<select name="transport"><option value="onibus">Ônibus</option><option value="carro">Carro</option><option value="aplicativo">Aplicativo</option></select></label><label>Orçamento mensal do grupo (R$)<input name="budget" type="number" min="0" max="1000000" step="0.01" required></label><label>Reserva para imprevistos (R$)<input name="reserve" type="number" min="0" max="1000000" step="0.01" required></label></div><fieldset class="interests-field"><legend>O que faz seu tipo?</legend><div id="interest-options"></div></fieldset><label class="checkbox-label"><input type="checkbox" name="children"> Vamos com crianças (sugerir opções adequadas)</label><p class="form-note"><span data-icon="info"></span> Orçamento para todo o grupo. Simulação de transporte: ônibus R$ 5 por trecho/pessoa (gratuito aos domingos e feriados pelo Programa Vai de Graça do DF); carro 10 km/L, R$ 6,50/L e R$ 5 de estacionamento; aplicativo R$ 8 + R$ 2,10/km por trecho. Carro e aplicativo: até 4 pessoas por veículo. Todos os valores e distâncias são fictícios.</p><button class="primary-button full-width" type="submit">Salvar minhas preferências <span data-icon="check"></span></button></form></dialog>
   <dialog id="chat-delete-dialog" class="dialog chat-delete-dialog" aria-labelledby="chat-delete-title" aria-describedby="chat-delete-description">
     <h2 id="chat-delete-title">Excluir esta conversa?</h2>
     <p class="chat-delete-name" id="chat-delete-name"></p>
@@ -146,8 +158,31 @@
       <button type="button" class="outline-button chat-delete-action" id="chat-delete-confirm"><span data-icon="trash"></span>Excluir conversa</button>
     </div>
   </dialog>
+  <dialog id="detail-dialog" aria-label="Detalhes do passeio">
+    <form method="dialog" class="detail-close-form">
+      <button class="icon-button" type="submit" aria-label="Fechar detalhes do passeio" autofocus><span data-icon="x"></span></button>
+    </form>
+    <div id="detail-feedback" role="status">
+      <p id="detail-status"></p>
+      <button type="button" class="outline-button" id="detail-retry" hidden>Tentar novamente</button>
+    </div>
+    <article id="detail-sheet" hidden>
+      <img id="detail-photo" alt="">
+      <div class="detail-scroll" tabindex="0" role="region" aria-labelledby="detail-name">
+        <div class="detail-glass">
+          <span id="detail-category"></span>
+          <h2 id="detail-name"></h2>
+          <p id="detail-location"></p>
+          <p id="detail-description"></p>
+          <dl class="trip-facts" id="detail-facts"></dl>
+          <p class="source-note" id="detail-source"></p>
+          <p class="photo-credit" id="detail-credit"></p>
+        </div>
+      </div>
+    </article>
+  </dialog>
   <dialog id="trip-dialog" class="dialog trip-dialog" aria-labelledby="trip-title"><div id="trip-dialog-content"></div></dialog>
-  <dialog id="help-dialog" class="dialog help-dialog" aria-labelledby="help-title"><div class="dialog-top"><span class="eyebrow">PRA EXPLORAR A IDEIA</span><button class="icon-button" data-action="close" aria-label="Fechar informações"><span data-icon="x"></span></button></div><h2 id="help-title">Bem-vindo ao BSBora.</h2><p>Este é um protótipo web interativo para validar a experiência de planejar lazer no Distrito Federal.</p><ol><li>Ajuste região, grupo, interesses e orçamento.</li><li>Marque seus dias livres na agenda.</li><li>Explore o catálogo e adicione passeios ao seu mês.</li><li>Acompanhe custos, reserva e saldo disponível.</li></ol><p id="help-catalog">Os seis locais do catálogo são inventados. Preços, horários e distâncias são simulações. As fotos são ilustrativas. Nenhum dado de visitação foi verificado.</p><p id="help-storage">As escolhas são guardadas somente neste navegador, quando o armazenamento está disponível. Este protótipo não tem login, banco remoto, rotas reais, previsão do tempo ou IA conectada.</p><button class="primary-button full-width" data-action="close">Entendi, bora explorar <span data-icon="arrow-right"></span></button></dialog>
+  <dialog id="help-dialog" class="dialog help-dialog" aria-labelledby="help-title"><div class="dialog-top"><span class="eyebrow">PRA EXPLORAR A IDEIA</span><button class="icon-button" data-action="close" aria-label="Fechar informações"><span data-icon="x"></span></button></div><h2 id="help-title">Bem-vindo ao BSBora.</h2><p>Este é um protótipo web interativo para validar a experiência de planejar lazer no Distrito Federal.</p><ol><li>Ajuste região, grupo, interesses e orçamento.</li><li>Marque seus dias livres na agenda.</li><li>Explore o catálogo e adicione passeios ao seu mês.</li><li>Acompanhe custos, reserva e saldo disponível.</li></ol><p id="help-catalog">Os seis locais do catálogo são inventados. Preços, horários e distâncias são simulações. As fotos são ilustrativas. Nenhum dado de visitação foi verificado.</p><p id="help-storage">As escolhas são guardadas somente neste navegador, quando o armazenamento está disponível. Este protótipo não tem login, banco remoto, rotas reais, previsão do tempo ou IA conectada. A localização só é usada quando você pede, para sugerir a região de partida, e não é enviada nem guardada.</p><button class="primary-button full-width" data-action="close">Entendi, bora explorar <span data-icon="arrow-right"></span></button></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <noscript><div class="noscript">Ative o JavaScript no navegador para explorar o protótipo interativo do BSBora.</div></noscript>
 </body>
