@@ -30,6 +30,7 @@ def test_consolidar_eventos_todas_as_fontes():
         incluir_infantil_familia=True,
         incluir_ecoturismo=True,
         incluir_bares=True,
+        incluir_osm=True,
         permitir_fallback=True,
     )
 
@@ -48,6 +49,7 @@ def test_consolidar_eventos_todas_as_fontes():
         "infantil_familia",
         "ecoturismo_natureza",
         "bares_vida_noturna",
+        "osm_overpass",
     }
 
     # Verifica se os prefixos ou fontes esperadas aparecem

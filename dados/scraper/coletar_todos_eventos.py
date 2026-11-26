@@ -106,6 +106,12 @@ from dados.scraper.bares_vida_noturna_eventos import (
     salvar_json_bares,
     salvar_metricas_bares,
 )
+from dados.scraper.osm_overpass_locais import (
+    coletar_eventos_osm_com_metricas,
+    salvar_csv_osm,
+    salvar_json_osm,
+    salvar_metricas_osm,
+)
 from dados.scraper.geek_eventos import (
     coletar_eventos_geek_com_metricas,
     salvar_csv_geek,
@@ -397,6 +403,7 @@ def consolidar_eventos(
     incluir_infantil_familia: bool = True,
     incluir_ecoturismo: bool = True,
     incluir_bares: bool = True,
+    incluir_osm: bool = True,
     permitir_fallback: bool = True,
 ) -> tuple[list[dict[str, Any]], MetricasConsolidadas]:
     """Executa a coleta de todas as fontes habilitadas e gera dataset consolidado com deduplicação e filtro estrito."""
@@ -575,6 +582,20 @@ def consolidar_eventos(
             logger.error("Falha ao coletar Bares/Vida Noturna: %s", exc)
             metricas.detalhes_por_fonte["bares_vida_noturna"] = {"erro": str(exc)}
 
+    # 13. Coletor Overpass API (OpenStreetMap — bares, cafés, parques, teatros e cinemas reais do DF)
+    if incluir_osm:
+        try:
+            evs_osm, met_osm = coletar_eventos_osm_com_metricas(
+                permitir_fallback=permitir_fallback,
+                limite=120,
+            )
+            metricas.fontes_executadas.append("osm_overpass")
+            metricas.detalhes_por_fonte["osm_overpass"] = met_osm.to_dict()
+            _processar_lote_fonte(evs_osm, eventos_map, chaves_map, metricas, hoje_iso)
+        except Exception as exc:
+            logger.error("Falha ao coletar OSM Overpass: %s", exc)
+            metricas.detalhes_por_fonte["osm_overpass"] = {"erro": str(exc)}
+
     todos_eventos = list(eventos_map.values())
 
     # Ordenação canônica por data, horário e título
@@ -651,6 +672,7 @@ def main() -> None:
     parser.add_argument("--somente-infantil", action="store_true", help="Executa apenas Família, Infantil e Atividades Educativas")
     parser.add_argument("--somente-ecoturismo", action="store_true", help="Executa apenas Ecoturismo, Cachoeiras e Natureza Ativa")
     parser.add_argument("--somente-bares", action="store_true", help="Executa apenas Bares, Pubs e Vida Noturna")
+    parser.add_argument("--somente-osm", action="store_true", help="Executa apenas API Overpass (OpenStreetMap)")
     parser.add_argument("--sem-supabase", action="store_true", help="Desabilita sincronização com Supabase")
     parser.add_argument("--salvar-metricas", action="store_true", help="Salva relatório JSON consolidado")
     parser.add_argument("--saida-dir", type=Path, default=None, help="Diretório de destino para arquivos")
@@ -678,6 +700,7 @@ def main() -> None:
         or args.somente_infantil
         or args.somente_ecoturismo
         or args.somente_bares
+        or args.somente_osm
     )
     inc_sympla = args.somente_sympla if tem_filtro else True
     inc_geek = args.somente_geek if tem_filtro else True
@@ -691,6 +714,7 @@ def main() -> None:
     inc_infantil_familia = args.somente_infantil if tem_filtro else True
     inc_ecoturismo = args.somente_ecoturismo if tem_filtro else True
     inc_bares = args.somente_bares if tem_filtro else True
+    inc_osm = args.somente_osm if tem_filtro else True
 
     print("═══════════════════════════════════════════════════════════════════")
     print(" 🌟 BSBora — Orquestrador Unificado de Coleta Cultural e Lazer")
@@ -707,7 +731,8 @@ def main() -> None:
           f"{'Turismo Cívico ' if inc_turismo_civico else ''}"
           f"{'Infantil/Família ' if inc_infantil_familia else ''}"
           f"{'Ecoturismo/Natureza ' if inc_ecoturismo else ''}"
-          f"{'Bares/Vida Noturna ' if inc_bares else ''}")
+          f"{'Bares/Vida Noturna ' if inc_bares else ''}"
+          f"{'OSM Overpass ' if inc_osm else ''}")
 
     eventos, metricas = consolidar_eventos(
         paginas_sympla=args.paginas_sympla,
@@ -723,6 +748,7 @@ def main() -> None:
         incluir_infantil_familia=inc_infantil_familia,
         incluir_ecoturismo=inc_ecoturismo,
         incluir_bares=inc_bares,
+        incluir_osm=inc_osm,
     )
 
     print(f" • Total de eventos consolidados: {metricas.total_eventos_consolidados}")
@@ -815,6 +841,12 @@ def main() -> None:
         if evs_bar:
             salvar_csv_bares(evs_bar, caminho=saida_dir / "eventos_bares_brasilia.csv")
             salvar_json_bares(evs_bar, caminho=saida_dir / "eventos_bares_brasilia.json")
+
+    if inc_osm and "osm_overpass" in metricas.detalhes_por_fonte:
+        evs_osm = [e for e in eventos if e.get("fonte") == "osm_overpass"]
+        if evs_osm:
+            salvar_csv_osm(evs_osm, caminho=saida_dir / "eventos_osm_brasilia.csv")
+            salvar_json_osm(evs_osm, caminho=saida_dir / "eventos_osm_brasilia.json")
 
     # Salva arquivos consolidados
     csv_p = salvar_csv_consolidado(eventos, destino=saida_dir / "eventos_consolidados_brasilia.csv")
