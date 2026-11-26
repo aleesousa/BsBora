@@ -18,6 +18,8 @@ Este diretório centraliza os módulos de engenharia de dados e web scraping do 
 11. **`ecoturismo_natureza_eventos.py`**: Coletor e projetor de expedições de ecoturismo, cachoeiras e natureza ativa no DF: **Cachoeiras do Poço Azul e Cascata da Gruta** (Brazlândia), **Santuário Ecológico Chapada Imperial** (trekking e cachoeiras), **Salto do Tororó** (Santa Maria - trekking e rapel), **Floresta Nacional de Brasília (FLONA - trilhas e mountain bike)**, **Parque Ecológico Olhos D'Água** (Asa Norte - trilha das nascentes), **Ermida Dom Bosco**, **Parque das Garças** e **Monumento Natural Prainha do Lago Norte**.
 12. **`ingresso_cinemas.py`**: Sessões das redes comerciais de cinema (Ingresso.com) e integração direta com a API do **Cine Drive-in de Brasília Oficial (cinedrivein.com)**.
 
+> **Nota de arquitetura interna:** Os coletores temáticos (`ecoturismo_natureza_eventos.py`, `gastronomia_feiras_eventos.py`, `esportes_corridas_eventos.py` e `espacos_culturais_eventos.py`) compartilham o módulo [`_common.py`](_common.py) para escrita atômica, contrato de colunas, upsert no Supabase, despublicação lógica (`publicado=false`) e flags de CLI (`--sem-supabase`, `--salvar-metricas`).
+
 ---
 
 ## 🌟 Orquestrador Unificado de Eventos (coletar_todos_eventos.py)
