@@ -11,8 +11,11 @@ from dados.scraper.sympla_eventos import (
     buscar_html_com_retry,
     coletar_eventos_sympla,
     coletar_eventos_sympla_com_metricas,
+    consultar_preco_evento_sympla,
     coordenadas_dentro_df,
+    enriquecer_precos_sympla,
     extrair_eventos_html_com_estrategia,
+    extrair_preco_minimo_tickets,
     inferir_categoria,
     normalizar_evento,
     normalizar_texto_chave,
@@ -244,3 +247,57 @@ def test_sincronizar_supabase_converte_vazios_e_usa_on_conflict(monkeypatch):
     payload_enviado = kwargs["json"][0]
     assert payload_enviado["data_fim"] is None
     assert payload_enviado["hora_fim"] is None
+
+
+def test_extrair_preco_minimo_tickets_prioriza_lotes_ativos_e_gratuito():
+    tickets = [
+        {"name": "Lote Promo Esgotado", "status": "SOLD_OUT", "show": True, "isPrivate": False, "isFree": False, "salePriceMonetary": {"decimal": 20.0}},
+        {"name": "2º Lote Meia", "status": "STARTED", "show": True, "isPrivate": False, "isFree": False, "salePriceMonetary": {"decimal": 45.5}},
+        {"name": "2º Lote Inteira", "status": "STARTED", "show": True, "isPrivate": False, "isFree": False, "salePriceMonetary": {"decimal": 91.0}},
+        {"name": "Cortesia Staff", "status": "STARTED", "show": True, "isPrivate": True, "isFree": True},
+    ]
+    preco, gratuito = extrair_preco_minimo_tickets(tickets)
+    assert preco == 45.5
+    assert gratuito is False
+
+    preco_free, is_free = extrair_preco_minimo_tickets([{"name": "Entrada Franca", "status": "STARTED", "show": True, "isPrivate": False, "isFree": True}])
+    assert preco_free == 0.0
+    assert is_free is True
+
+
+def test_enriquecer_precos_sympla_via_bff():
+    registro = normalizar_evento(
+        {
+            "id": 3592717,
+            "name": "Concerto Especial BSB",
+            "url": "https://www.sympla.com.br/evento/concerto-especial/3592717",
+            "start_date": "2026-12-05T19:00:00-03:00",
+            "location": {"name": "Clube do Choro", "neighborhood": "Asa Sul", "state": "DF"},
+        },
+        agora="2026-11-24T17:00:00",
+    )
+    assert registro is not None
+    assert registro["preco_minimo"] is None
+    hash_antigo = registro["hash_conteudo"]
+
+    mock_client = MagicMock()
+    mock_client.get.return_value = MagicMock(
+        status_code=200,
+        json=lambda: {
+            "tickets": [
+                {"name": "Meia", "status": "STARTED", "show": True, "isPrivate": False, "isFree": False, "salePriceMonetary": {"decimal": 66.0}},
+                {"name": "Inteira", "status": "STARTED", "show": True, "isPrivate": False, "isFree": False, "salePriceMonetary": {"decimal": 132.0}},
+            ]
+        },
+    )
+
+    total = enriquecer_precos_sympla([registro], client=mock_client, max_workers=1)
+    assert total == 1
+    assert registro["preco_minimo"] == 66.0
+    assert registro["gratuito"] is False
+    assert registro["hash_conteudo"] == hash_antigo  # Campos estruturais inalterados
+
+    preco_dir, free_dir = consultar_preco_evento_sympla(3592717, client=mock_client)
+    assert preco_dir == 66.0
+    assert free_dir is False
+
