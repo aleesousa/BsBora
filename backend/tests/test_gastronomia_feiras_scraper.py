@@ -42,6 +42,8 @@ def test_gastronomia_georreferenciamento_e_ra_brasilia():
         "Lago Sul",
         "Sobradinho",
         "Núcleo Bandeirante",
+        "SIA",
+        "Vicente Pires",
     }
 
     for ev in eventos:

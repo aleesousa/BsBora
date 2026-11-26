@@ -324,6 +324,144 @@ ATRATIVOS_ECOTURISMO: list[dict[str, Any]] = [
             "orquidário, jardins temáticos e rica biodiversidade do Cerrado. Entrada R$ 5 (gratuita aos domingos)."
         ),
     },
+    {
+        "slug": "parque-burle-marx-noroeste",
+        "nome_evento": "Trilhas no Cerrado, Quadras e Lazer no Parque Ecológico Burle Marx",
+        "categoria": "Ecoturismo & Natureza Ativa",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "06:30",
+        "hora_fim": "19:00",
+        "local_nome": "Parque Ecológico Burle Marx",
+        "endereco": "Entre a Asa Norte e o Setor Noroeste (W9 Norte)",
+        "bairro": "Setor Noroeste",
+        "regiao_administrativa": "Plano Piloto",
+        "latitude": -15.7448,
+        "longitude": -47.9088,
+        "organizador": "Instituto Brasília Ambiental (IBRAM)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80",
+        "url_evento": "https://www.ibram.df.gov.br/",
+        "descricao": (
+            "Corredor ecológico de Cerrado preservado entre o Noroeste e a Asa Norte, com trilhas de caminhada, "
+            "quadras poliesportivas e de areia, parquinhos e mirantes naturais."
+        ),
+    },
+    {
+        "slug": "parque-tres-meninas-samambaia",
+        "nome_evento": "Trilha Ecológica e Memória Rural no Parque Três Meninas",
+        "categoria": "Ecoturismo & Natureza Ativa",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "07:00",
+        "hora_fim": "18:00",
+        "local_nome": "Parque Ecológico Três Meninas",
+        "endereco": "QR 611, Samambaia Norte",
+        "bairro": "Samambaia Norte",
+        "regiao_administrativa": "Samambaia",
+        "latitude": -15.8622,
+        "longitude": -48.0975,
+        "organizador": "Instituto Brasília Ambiental (IBRAM)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&q=80",
+        "url_evento": "https://www.ibram.df.gov.br/",
+        "descricao": (
+            "Parque tradicional de Samambaia unindo preservação ambiental do Cerrado, a histórica Vila das Bonecas, "
+            "ciclovia, pista de skate e áreas sombreadas para lazer comunitário."
+        ),
+    },
+    {
+        "slug": "parque-veredinha-brazlandia",
+        "nome_evento": "Caminhada Ecológica e Orla do Lago no Parque Veredinha",
+        "categoria": "Ecoturismo & Natureza Ativa",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "07:00",
+        "hora_fim": "18:00",
+        "local_nome": "Parque Ecológico Veredinha",
+        "endereco": "Entre as Quadras 3 e 12, Setor Tradicional de Brazlândia",
+        "bairro": "Brazlândia",
+        "regiao_administrativa": "Brazlândia",
+        "latitude": -15.6762,
+        "longitude": -48.2035,
+        "organizador": "Instituto Brasília Ambiental (IBRAM)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800&q=80",
+        "url_evento": "https://www.ibram.df.gov.br/",
+        "descricao": (
+            "Protege nascentes e veredas junto ao cartão-postal do Lago Veredinha, com trilhas leves, "
+            "playgrounds ecológicos e pistas de caminhada à beira d'água."
+        ),
+    },
+    {
+        "slug": "parque-do-cortado-taguatinga",
+        "nome_evento": "Trilhas em Passarelas Suspensas e Nascentes no Parque do Cortado",
+        "categoria": "Ecoturismo & Natureza Ativa",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "07:00",
+        "hora_fim": "17:30",
+        "local_nome": "Parque Ecológico do Cortado",
+        "endereco": "QNJ / QNL, Taguatinga Norte",
+        "bairro": "Taguatinga Norte",
+        "regiao_administrativa": "Taguatinga",
+        "latitude": -15.8095,
+        "longitude": -48.0748,
+        "organizador": "Instituto Brasília Ambiental (IBRAM)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1511497584788-876760111969?w=800&q=80",
+        "url_evento": "https://www.ibram.df.gov.br/",
+        "descricao": (
+            "Unidade de conservação urbana em Taguatinga protegendo nascentes do Córrego Cortado, com passarelas "
+            "suspensas sobre a mata ciliar, pequenas quedas d'água e trilhas sombreadas."
+        ),
+    },
+    {
+        "slug": "parque-ecologico-riacho-fundo",
+        "nome_evento": "Caminhada na Mata e Lazer Ambiental no Parque Ecológico do Riacho Fundo",
+        "categoria": "Ecoturismo & Natureza Ativa",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "07:00",
+        "hora_fim": "18:00",
+        "local_nome": "Parque Ecológico do Riacho Fundo",
+        "endereco": "QN 7 / Área Especial, Riacho Fundo I",
+        "bairro": "Riacho Fundo I",
+        "regiao_administrativa": "Riacho Fundo",
+        "latitude": -15.8822,
+        "longitude": -48.0167,
+        "organizador": "Instituto Brasília Ambiental (IBRAM)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&q=80",
+        "url_evento": "https://www.ibram.df.gov.br/",
+        "descricao": (
+            "Área verde de preservação do Cerrado no Riacho Fundo I, com trilhas ecológicas, quadras e "
+            "espaço de convivência ao ar livre."
+        ),
+    },
+    {
+        "slug": "cachoeira-pipiripau-planaltina",
+        "nome_evento": "Trilha e Banho na Cachoeira do Pipiripau / Mestre d'Armas",
+        "categoria": "Ecoturismo & Cachoeiras",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "08:00",
+        "hora_fim": "16:30",
+        "local_nome": "Área Rural do Ribeirão Pipiripau (Planaltina)",
+        "endereco": "BR-020 / Núcleo Rural Pipiripau, Planaltina",
+        "bairro": "Núcleo Rural Pipiripau",
+        "regiao_administrativa": "Planaltina",
+        "latitude": -15.5612,
+        "longitude": -47.5528,
+        "organizador": "Ecoturismo Rural de Planaltina",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Roteiro rural e ecológico na região do Pipiripau em Planaltina, com quedas d'água em meio à mata "
+            "de galeria e paisagens preservadas do Planalto Central."
+        ),
+    },
 ]
 
 

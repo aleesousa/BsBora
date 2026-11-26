@@ -19,11 +19,11 @@ from dados.scraper.turismo_civico_eventos import (
 
 def test_coleta_turismo_civico_metricas_contrato_canonico():
     eventos, metricas = coletar_eventos_turismo_civico_com_metricas()
-    assert len(eventos) == 9
-    assert metricas.eventos_validos == 9
-    assert metricas.total_solenidades_palacios >= 5
-    assert metricas.total_memoria_historica >= 3
-    assert metricas.total_gratuitos >= 8
+    assert len(eventos) >= 13
+    assert metricas.eventos_validos == len(eventos)
+    assert metricas.total_solenidades_palacios >= 7
+    assert metricas.total_memoria_historica >= 5
+    assert metricas.total_gratuitos >= 12
 
     for ev in eventos:
         for col in COLUNAS_EVENTOS:
@@ -35,15 +35,15 @@ def test_coleta_turismo_civico_metricas_contrato_canonico():
 
 def test_turismo_civico_georreferenciamento_e_ra():
     eventos, _ = coletar_eventos_turismo_civico_com_metricas()
-    ras_esperadas = {"Plano Piloto", "Núcleo Bandeirante", "Park Way"}
+    ras_esperadas = {"Plano Piloto", "Núcleo Bandeirante", "Park Way", "Ceilândia"}
 
     for ev in eventos:
         ra = ev["regiao_administrativa"]
         assert ra in ras_esperadas, f"RA inesperada para atrativo cívico do DF: {ra}"
         lat = ev["latitude"]
         lon = ev["longitude"]
-        assert -16.0 <= lat <= -15.7, f"Latitude fora do DF: {lat}"
-        assert -48.1 <= lon <= -47.8, f"Longitude fora do DF: {lon}"
+        assert -16.1 <= lat <= -15.6, f"Latitude fora do DF: {lat}"
+        assert -48.3 <= lon <= -47.7, f"Longitude fora do DF: {lon}"
 
 
 def test_turismo_civico_gratuidade_e_regras():

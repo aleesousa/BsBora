@@ -83,8 +83,8 @@ ATRATIVOS_INFANTIS: list[dict[str, Any]] = [
         "organizador": "Secretaria de Ciência, Tecnologia e Inovação do DF",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Planetario_de_Brasilia_01.jpg/800px-Planetario_de_Brasilia_01.jpg",
-        "url_evento": "https://secti.df.gov.br/planetario-de-brasilia/",
+        "imagem_url": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
         "descricao": (
             "Projeção imersiva de astronomia em 360 graus na cúpula hemisférica do Planetário de Brasília. "
             "Filme educativo infantil sobre o sistema solar, constelações visíveis no céu do Planalto Central "
@@ -107,7 +107,7 @@ ATRATIVOS_INFANTIS: list[dict[str, Any]] = [
         "organizador": "Fundação Jardim Zoológico de Brasília (FJZB)",
         "gratuito": False,
         "preco_minimo": 5.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Zoologico_de_Brasilia_Entrada.jpg/800px-Zoologico_de_Brasilia_Entrada.jpg",
+        "imagem_url": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80",
         "url_evento": "https://www.zoo.df.gov.br",
         "descricao": (
             "Passeio ecológico e educativo em família pelo Jardim Zoológico de Brasília. "
@@ -131,7 +131,7 @@ ATRATIVOS_INFANTIS: list[dict[str, Any]] = [
         "organizador": "SESI / CNI",
         "gratuito": False,
         "preco_minimo": 10.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/SESI_Lab_Brasilia.jpg/800px-SESI_Lab_Brasilia.jpg",
+        "imagem_url": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&q=80",
         "url_evento": "https://sesilab.com.br",
         "descricao": (
             "Museu 100% interativo no coração de Brasília projetado por Oscar Niemeyer. "
@@ -155,7 +155,7 @@ ATRATIVOS_INFANTIS: list[dict[str, Any]] = [
         "organizador": "Nova Nicolândia",
         "gratuito": False,
         "preco_minimo": 40.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Nicolandia_Brasilia.jpg/800px-Nicolandia_Brasilia.jpg",
+        "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
         "url_evento": "https://novanicolandia.com.br",
         "descricao": (
             "Parque de diversões ao ar livre no Parque da Cidade. Inclui a imponente Roda-Gigante panorâmica, "
@@ -178,8 +178,8 @@ ATRATIVOS_INFANTIS: list[dict[str, Any]] = [
         "organizador": "Fazendinha Brasília",
         "gratuito": False,
         "preco_minimo": 35.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Fazendinha_Animais.jpg/800px-Fazendinha_Animais.jpg",
-        "url_evento": "https://fazendinhabrasilia.com.br",
+        "imagem_url": "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
         "descricao": (
             "Experiência campestre educativa para famílias: alimentação de cabritos, coelhos, mini-porcos e ovelhas, "
             "passeio de pônei, oficina de ordenha e colheita de verduras orgânicas na horta da fazenda."
@@ -201,8 +201,8 @@ ATRATIVOS_INFANTIS: list[dict[str, Any]] = [
         "organizador": "Secretaria de Cultura e Economia Criativa do DF",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Teatro_de_Bonecos_DF.jpg/800px-Teatro_de_Bonecos_DF.jpg",
-        "url_evento": "https://espacoculturalrenatorusso.com.br",
+        "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
         "descricao": (
             "Espetáculo lúdico de fantoches e mamulengos tradicionais contados por mestres populares de Brasília. "
             "Apresentações de fábulas dos bichos do Cerrado, música infantil ao vivo e oficina rápida de bonecos de meia."
@@ -224,8 +224,8 @@ ATRATIVOS_INFANTIS: list[dict[str, Any]] = [
         "organizador": "Jardim Botânico de Brasília",
         "gratuito": False,
         "preco_minimo": 5.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Jardim_Botanico_Brasilia_01.jpg/800px-Jardim_Botanico_Brasilia_01.jpg",
-        "url_evento": "https://www.jardimbotanico.df.gov.br",
+        "imagem_url": "https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
         "descricao": (
             "Trilha ecológica especial para o público infantil: réplicas em tamanho real de dinossauros fósseis, "
             "Jardim dos Sentidos com texturas e aromas das flores nativas, orquidário e ampla área de piquenique sob pinheiros."
@@ -247,12 +247,242 @@ ATRATIVOS_INFANTIS: list[dict[str, Any]] = [
         "organizador": "Empresa Brasileira de Correios e Telégrafos",
         "gratuito": True,
         "preco_minimo": 0.0,
-        "imagem_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Museu_dos_Correios_Brasilia.jpg/800px-Museu_dos_Correios_Brasilia.jpg",
-        "url_evento": "https://www.correios.com.br/educacao-e-cultura/museu-dos-correios",
+        "imagem_url": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
         "descricao": (
             "Atividade educativa interativa para crianças e pais no Museu dos Correios. "
             "Oficina prática de cartas personalizadas com carimbos antigos, selos ilustrados e exposição "
             "de veículos históricos de entregas e telégrafos da construção de Brasília."
+        ),
+    },
+    {
+        "slug": "parque-ana-lidia-parque-da-cidade",
+        "nome_evento": "Manhã de Brincadeiras no Parque Ana Lídia e Gibiteca",
+        "categoria": "Infantil, Família & Parques",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "08:30",
+        "hora_fim": "17:00",
+        "local_nome": "Parque Infantil Ana Lídia (Parque da Cidade)",
+        "endereco": "Parque da Cidade Dona Sarah Kubitschek, Estacionamento 12",
+        "bairro": "Asa Sul",
+        "regiao_administrativa": "Plano Piloto",
+        "latitude": -15.8028,
+        "longitude": -47.9035,
+        "organizador": "Administração do Parque da Cidade / GDF",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Clássico espaço infantil gratuito de Brasília com o foguete gigante de concreto, brinquedos inclusivos, "
+            "gramados sombreados para piquenique e gibiteca infantil ao lado."
+        ),
+    },
+    {
+        "slug": "taguaparque-lazer-familia-taguatinga",
+        "nome_evento": "Tarde em Família, Parquinhos e Ciclovia no Taguaparque",
+        "categoria": "Infantil, Família & Parques",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "08:00",
+        "hora_fim": "18:00",
+        "local_nome": "Parque Recreativo e Ecológico de Taguatinga (Taguaparque)",
+        "endereco": "Colônia Agrícola Samambaia, Pistão Norte, Taguatinga",
+        "bairro": "Taguatinga Norte",
+        "regiao_administrativa": "Taguatinga",
+        "latitude": -15.8065,
+        "longitude": -48.0398,
+        "organizador": "Instituto Brasília Ambiental (IBRAM)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1511497584788-876760111969?w=800&q=80",
+        "url_evento": "https://www.ibram.df.gov.br/",
+        "descricao": (
+            "Ampla área de lazer em Taguatinga com parques infantis, ciclovias planas para bicicletas de crianças, "
+            "quadras esportivas, pista de skate e espaço para pipas e piqueniques."
+        ),
+    },
+    {
+        "slug": "parque-vivencial-gama-familia",
+        "nome_evento": "Passeio ao Ar Livre e Circuito Infantil no Parque Vivencial do Gama",
+        "categoria": "Infantil, Família & Natureza",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "08:00",
+        "hora_fim": "17:00",
+        "local_nome": "Parque Vivencial do Gama",
+        "endereco": "Área Especial, Setor Norte do Gama",
+        "bairro": "Setor Norte",
+        "regiao_administrativa": "Gama",
+        "latitude": -16.0086,
+        "longitude": -48.0617,
+        "organizador": "Instituto Brasília Ambiental (IBRAM)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&q=80",
+        "url_evento": "https://www.ibram.df.gov.br/",
+        "descricao": (
+            "Parque arborizado no Gama ideal para passeios com crianças, caminhadas leves em trilha curta, "
+            "observação de animais nativos do Cerrado e áreas abertas de convivência familiar."
+        ),
+    },
+    {
+        "slug": "parque-aguas-claras-piquenique-infantil",
+        "nome_evento": "Piquenique em Família e Parquinhos no Parque de Águas Claras",
+        "categoria": "Infantil, Família & Parques",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "08:00",
+        "hora_fim": "18:00",
+        "local_nome": "Parque Ecológico de Águas Claras",
+        "endereco": "Avenida das Castanheiras, Quadras 104-106",
+        "bairro": "Águas Claras",
+        "regiao_administrativa": "Águas Claras",
+        "latitude": -15.8342,
+        "longitude": -48.0279,
+        "organizador": "Instituto Brasília Ambiental (IBRAM)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800&q=80",
+        "url_evento": "https://www.ibram.df.gov.br/",
+        "descricao": (
+            "Ponto de encontro das famílias em Águas Claras com parquinhos infantis sombreados, "
+            "lagoa com patos, pista plana para patins e bicicletas infantis e áreas para piquenique."
+        ),
+    },
+    {
+        "slug": "circo-teatro-artetude-parque-cidade",
+        "nome_evento": "Circo Teatro Artetude — Espetáculo Itinerante de Palhaçaria e Circo",
+        "categoria": "Infantil, Família & Teatro",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "10:00",
+        "hora_fim": "12:00",
+        "local_nome": "Circo Teatro Artetude (Parque da Cidade / Ana Lídia)",
+        "endereco": "Parque da Cidade Dona Sarah Kubitschek, Próximo ao Parque Ana Lídia",
+        "bairro": "Asa Sul",
+        "regiao_administrativa": "Plano Piloto",
+        "latitude": -15.8029,
+        "longitude": -47.9038,
+        "organizador": "Circo Teatro Artetude (Irmãos Saúde)",
+        "gratuito": True,
+        "preco_minimo": 0.0,
+        "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Tradicional companhia circense de Brasília com o picadeiro móvel, malabarismo, acrobacias, "
+            "teatro de rua e palhaçaria gratuita para crianças e famílias."
+        ),
+    },
+    {
+        "slug": "lona-circo-tradicional-parque-cidade",
+        "nome_evento": "Temporada de Circo Tradicional — Trapezistas, Mágica e Malabarismo",
+        "categoria": "Infantil, Família & Teatro",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "16:00",
+        "hora_fim": "18:30",
+        "local_nome": "Lona de Circo do Parque da Cidade (Estacionamento 10)",
+        "endereco": "Parque da Cidade Dona Sarah Kubitschek, Estacionamento 10",
+        "bairro": "Asa Sul",
+        "regiao_administrativa": "Plano Piloto",
+        "latitude": -15.8050,
+        "longitude": -47.9050,
+        "organizador": "Circo Itinerante DF",
+        "gratuito": False,
+        "preco_minimo": 30.0,
+        "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Espetáculo clássico sob lona de circo com números aéreos, palhaços, ilusionismo e atrações "
+            "para toda a família no fim de semana."
+        ),
+    },
+    {
+        "slug": "hotzone-fliperamas-parkshopping",
+        "nome_evento": "HotZone — Parque Indoor de Fliperamas, Simuladores e Brinquedos",
+        "categoria": "Infantil, Família & Parques",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "11:00",
+        "hora_fim": "22:00",
+        "local_nome": "HotZone — ParkShopping",
+        "endereco": "SAI/SO Área 6580, ParkShopping, Guará",
+        "bairro": "Guará",
+        "regiao_administrativa": "Guará",
+        "latitude": -15.8331,
+        "longitude": -47.9548,
+        "organizador": "HotZone Entretenimento",
+        "gratuito": False,
+        "preco_minimo": 40.0,
+        "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Parque de diversões indoor com dezenas de máquinas arcade, simuladores de corrida, basquete eletrônico "
+            "e brinquedos radicais cobertos para crianças e jovens."
+        ),
+    },
+    {
+        "slug": "play-bowling-pier-21",
+        "nome_evento": "Boliche e Lazer em Família no Play Bowling (Shopping Pier 21)",
+        "categoria": "Infantil, Família & Parques",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "12:00",
+        "hora_fim": "22:00",
+        "local_nome": "Play Bowling — Shopping Pier 21",
+        "endereco": "SCES Trecho 2, Conjunto 32, Shopping Pier 21",
+        "bairro": "Setor de Clubes Esportivos Sul",
+        "regiao_administrativa": "Plano Piloto",
+        "latitude": -15.8211,
+        "longitude": -47.8351,
+        "organizador": "Play Bowling Brasília",
+        "gratuito": False,
+        "preco_minimo": 45.0,
+        "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Pistas modernas de boliche à beira do Lago Paranoá com canaletas adaptáveis para crianças, "
+            "lanchonete e área de jogos eletrônicos."
+        ),
+    },
+    {
+        "slug": "boliche-striker-parkshopping",
+        "nome_evento": "Boliche Striker — Pistas Automatizadas e Jogos no ParkShopping",
+        "categoria": "Infantil, Família & Parques",
+        "dia_semana_alvo": 5,  # sábado
+        "hora_inicio": "12:00",
+        "hora_fim": "23:00",
+        "local_nome": "Boliche Striker — ParkShopping",
+        "endereco": "SAI/SO Área 6580, Piso Superior, ParkShopping",
+        "bairro": "Guará",
+        "regiao_administrativa": "Guará",
+        "latitude": -15.8333,
+        "longitude": -47.9551,
+        "organizador": "Striker Boliche",
+        "gratuito": False,
+        "preco_minimo": 45.0,
+        "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Tradicional boliche de Brasília com pistas automatizadas, mesas de sinuca, cardápio de petiscos "
+            "e programação para famílias e grupos de amigos."
+        ),
+    },
+    {
+        "slug": "brasil-boliche-jk-shopping",
+        "nome_evento": "Brasil Boliche — Pistas Temáticas Rockabilly no JK Shopping",
+        "categoria": "Infantil, Família & Parques",
+        "dia_semana_alvo": 6,  # domingo
+        "hora_inicio": "12:00",
+        "hora_fim": "22:00",
+        "local_nome": "Brasil Boliche — JK Shopping",
+        "endereco": "Avenida Hélio Prates, QNM 34, Área Especial 1, JK Shopping",
+        "bairro": "Taguatinga Norte",
+        "regiao_administrativa": "Taguatinga",
+        "latitude": -15.8141,
+        "longitude": -48.0785,
+        "organizador": "Brasil Boliche DF",
+        "gratuito": False,
+        "preco_minimo": 40.0,
+        "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/",
+        "descricao": (
+            "Boliche com ambientação rockabilly no JK Shopping, pistas automatizadas para adultos e crianças "
+            "e lanchonete temática."
         ),
     },
 ]
