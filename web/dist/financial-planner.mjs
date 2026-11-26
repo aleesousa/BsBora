@@ -42,7 +42,7 @@ function validAssessment(a) {
 }
 
 function validPlan(plan) {
-  const isPosterPlan = Boolean(plan?.conciliacao_cartaz || plan?.extracao_cartaz);
+  const isPosterPlan = Boolean(plan?.analise_cartaz || plan?.conciliacao_cartaz || plan?.extracao_cartaz);
   return plan && typeof plan.session_id === 'string' && Array.isArray(plan.sugestoes) && plan.sugestoes.length <= 3
     && new Set(plan.sugestoes.map(s => s?.codigo)).size === plan.sugestoes.length
     && plan.sugestoes.every((s, i) => s && s.opcao === i + 1 && typeof s.codigo === 'string' && typeof s.nome === 'string'
@@ -184,7 +184,7 @@ export function createPlannerSession({ request = requestPlanner, endpoint = '/ap
       const pending = execute('planejar', body, validPlan, cartaz ? { cartaz } : {});
       const current = generation;
       await pending;
-      if (onApproved && current === generation && state.plan?.sugestoes.length === 1) {
+      if (onApproved && current === generation && state.plan?.sugestoes.length === 1 && state.plan.sugestoes[0].status_financeiro === 'aprovado') {
         await detail(state.plan.sugestoes[0].opcao);
       }
     },
