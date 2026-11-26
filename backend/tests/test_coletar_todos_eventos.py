@@ -32,6 +32,7 @@ def test_consolidar_eventos_todas_as_fontes():
         incluir_bares=True,
         incluir_osm=True,
         incluir_agenda_df=True,
+        incluir_grandes_shows=True,
         permitir_fallback=True,
     )
 
@@ -52,6 +53,7 @@ def test_consolidar_eventos_todas_as_fontes():
         "bares_vida_noturna",
         "osm_overpass",
         "agenda_cultural_df",
+        "grandes_shows_df",
     }
 
     # Verifica se os prefixos ou fontes esperadas aparecem

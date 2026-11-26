@@ -49,6 +49,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           STARTGG_API_KEY: ${{ secrets.STARTGG_API_KEY }}
+          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
           SYMPLA_PAGINAS: ${{ inputs.paginas || '4' }}
         run: python -m dados.scraper.coletar_todos_eventos --paginas-sympla "$SYMPLA_PAGINAS" --salvar-metricas
 

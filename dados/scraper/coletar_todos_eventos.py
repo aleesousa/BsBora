@@ -118,6 +118,12 @@ from dados.scraper.agenda_cultural_df_eventos import (
     salvar_json_agenda_df,
     salvar_metricas_agenda_df,
 )
+from dados.scraper.grandes_shows_eventos import (
+    coletar_eventos_grandes_shows_com_metricas,
+    salvar_csv_grandes_shows,
+    salvar_json_grandes_shows,
+    salvar_metricas_grandes_shows,
+)
 from dados.scraper.geek_eventos import (
     coletar_eventos_geek_com_metricas,
     salvar_csv_geek,
@@ -411,6 +417,7 @@ def consolidar_eventos(
     incluir_bares: bool = True,
     incluir_osm: bool = True,
     incluir_agenda_df: bool = True,
+    incluir_grandes_shows: bool = True,
     permitir_fallback: bool = True,
 ) -> tuple[list[dict[str, Any]], MetricasConsolidadas]:
     """Executa a coleta de todas as fontes habilitadas e gera dataset consolidado com deduplicação e filtro estrito."""
@@ -616,6 +623,19 @@ def consolidar_eventos(
             logger.error("Falha ao coletar Agenda Cultural DF: %s", exc)
             metricas.detalhes_por_fonte["agenda_cultural_df"] = {"erro": str(exc)}
 
+    # 15. Coletor Grandes Shows, Festivais e Eletrônica (Ticketmaster API + Eventbrite/Shotgun)
+    if incluir_grandes_shows:
+        try:
+            evs_sh, met_sh = coletar_eventos_grandes_shows_com_metricas(
+                permitir_fallback=permitir_fallback,
+            )
+            metricas.fontes_executadas.append("grandes_shows_df")
+            metricas.detalhes_por_fonte["grandes_shows_df"] = met_sh.to_dict()
+            _processar_lote_fonte(evs_sh, eventos_map, chaves_map, metricas, hoje_iso)
+        except Exception as exc:
+            logger.error("Falha ao coletar Grandes Shows DF: %s", exc)
+            metricas.detalhes_por_fonte["grandes_shows_df"] = {"erro": str(exc)}
+
     todos_eventos = list(eventos_map.values())
 
     # Ordenação canônica por data, horário e título
@@ -694,6 +714,7 @@ def main() -> None:
     parser.add_argument("--somente-bares", action="store_true", help="Executa apenas Bares, Pubs e Vida Noturna")
     parser.add_argument("--somente-osm", action="store_true", help="Executa apenas API Overpass (OpenStreetMap)")
     parser.add_argument("--somente-agenda-df", action="store_true", help="Executa apenas Agendas Culturais Locais do DF")
+    parser.add_argument("--somente-grandes-shows", action="store_true", help="Executa apenas Grandes Shows (Ticketmaster/Eventbrite/Shotgun)")
     parser.add_argument("--sem-supabase", action="store_true", help="Desabilita sincronização com Supabase")
     parser.add_argument("--salvar-metricas", action="store_true", help="Salva relatório JSON consolidado")
     parser.add_argument("--saida-dir", type=Path, default=None, help="Diretório de destino para arquivos")
@@ -723,6 +744,7 @@ def main() -> None:
         or args.somente_bares
         or args.somente_osm
         or args.somente_agenda_df
+        or args.somente_grandes_shows
     )
     inc_sympla = args.somente_sympla if tem_filtro else True
     inc_geek = args.somente_geek if tem_filtro else True
@@ -738,6 +760,7 @@ def main() -> None:
     inc_bares = args.somente_bares if tem_filtro else True
     inc_osm = args.somente_osm if tem_filtro else True
     inc_agenda_df = args.somente_agenda_df if tem_filtro else True
+    inc_grandes_shows = args.somente_grandes_shows if tem_filtro else True
 
     print("═══════════════════════════════════════════════════════════════════")
     print(" 🌟 BSBora — Orquestrador Unificado de Coleta Cultural e Lazer")
@@ -756,7 +779,8 @@ def main() -> None:
           f"{'Ecoturismo/Natureza ' if inc_ecoturismo else ''}"
           f"{'Bares/Vida Noturna ' if inc_bares else ''}"
           f"{'OSM Overpass ' if inc_osm else ''}"
-          f"{'Agenda Cultural DF ' if inc_agenda_df else ''}")
+          f"{'Agenda Cultural DF ' if inc_agenda_df else ''}"
+          f"{'Grandes Shows DF ' if inc_grandes_shows else ''}")
 
     eventos, metricas = consolidar_eventos(
         paginas_sympla=args.paginas_sympla,
@@ -774,6 +798,7 @@ def main() -> None:
         incluir_bares=inc_bares,
         incluir_osm=inc_osm,
         incluir_agenda_df=inc_agenda_df,
+        incluir_grandes_shows=inc_grandes_shows,
     )
 
     print(f" • Total de eventos consolidados: {metricas.total_eventos_consolidados}")
@@ -878,6 +903,12 @@ def main() -> None:
         if evs_ag:
             salvar_csv_agenda_df(evs_ag, caminho=saida_dir / "eventos_agenda_df.csv")
             salvar_json_agenda_df(evs_ag, caminho=saida_dir / "eventos_agenda_df.json")
+
+    if inc_grandes_shows and "grandes_shows_df" in metricas.detalhes_por_fonte:
+        evs_sh = [e for e in eventos if e.get("fonte") == "grandes_shows_df"]
+        if evs_sh:
+            salvar_csv_grandes_shows(evs_sh, caminho=saida_dir / "eventos_grandes_shows_brasilia.csv")
+            salvar_json_grandes_shows(evs_sh, caminho=saida_dir / "eventos_grandes_shows_brasilia.json")
 
     # Salva arquivos consolidados
     csv_p = salvar_csv_consolidado(eventos, destino=saida_dir / "eventos_consolidados_brasilia.csv")
