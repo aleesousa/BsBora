@@ -361,7 +361,11 @@ def despublicar_eventos_vencidos_supabase(
 
     with httpx.Client(timeout=10.0) as client:
         for tab in tabelas_alvo:
-            endpoint = f"{supabase_url.rstrip('/')}/rest/v1/{tab}?data_fim=lt.{hoje}&publicado=eq.true"
+            endpoint = (
+                f"{supabase_url.rstrip('/')}/rest/v1/{tab}"
+                f"?or=(data_fim.lt.{hoje},and(data_fim.is.null,data_inicio.lt.{hoje}))"
+                "&publicado=eq.true"
+            )
             try:
                 resp = client.patch(endpoint, headers=headers, json={"publicado": False})
                 if resp.status_code in (200, 204):
@@ -810,6 +814,19 @@ def main() -> None:
             total_sync = sincronizar_supabase_sympla(eventos, nome_tabela="eventos_brasilia")
             metricas.total_sincronizado_supabase = total_sync
             print(f"OK ({total_sync} registros atualizados)")
+            if total_sync > 0:
+                from dados.scraper._common import reconciliar_eventos_obsoletos_supabase
+
+                fontes_ativas = sorted({str(e.get("fonte", "")).strip() for e in eventos if e.get("fonte")})
+                total_rec = reconciliar_eventos_obsoletos_supabase(
+                    nome_tabela="eventos_brasilia",
+                    dias_obsolescencia=1,
+                    fontes_escopo=fontes_ativas,
+                    log=logger,
+                )
+                if total_rec:
+                    metricas.total_despublicados_supabase += total_rec
+                    print(f" • Reconciliação de obsoletos (>1 dia sem coleta): {total_rec} despublicados")
         except Exception as exc:
             print(f"Aviso: Sincronização remota ignorada ({exc})")
 

@@ -109,6 +109,98 @@ def test_coletores_despublicam_vencidos_no_escopo_proprio(monkeypatch, sync_fn, 
 
     assert qtd == 1
     assert [m for m, _, _ in chamadas] == ["POST", "PATCH"]
+    assert "on_conflict=id_evento" in chamadas[0][1]
+    assert "data_fim.is.null,data_inicio.lt." in chamadas[1][1]
     assert f"fonte=in.({fonte_esperada})" in chamadas[1][1]
     assert chamadas[1][2] == {"publicado": False}
+
+
+def test_reconciliar_eventos_obsoletos_despublica_por_coletado_em(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://exemplo.supabase.co")
+    monkeypatch.setenv("SUPABASE_SERVICE_KEY", "chave-teste")
+
+    chamadas: list[tuple[str, str, object]] = []
+    monkeypatch.setattr(_common.httpx, "Client", lambda timeout=15.0: _DummyClient(chamadas))
+
+    from datetime import datetime
+
+    ref = datetime(2026, 11, 26, 10, 0, 0, tzinfo=_common.TZ_BRASILIA)
+    qtd = _common.reconciliar_eventos_obsoletos_supabase(
+        dias_obsolescencia=3,
+        ref_datetime=ref,
+        fontes_escopo=("sympla", "ecoturismo_natureza"),
+    )
+
+    assert qtd == 1
+    assert len(chamadas) == 1
+    metodo, url, body = chamadas[0]
+    assert metodo == "PATCH"
+    assert "coletado_em=lt.2026-11-23T10:00:00" in url
+    assert "publicado=eq.true" in url
+    assert "fonte=in.(sympla,ecoturismo_natureza)" in url
+    assert body == {"publicado": False}
+
+
+def test_auditar_supabase_classifica_inconsistencias_e_despublica_por_ids(monkeypatch):
+    from datetime import datetime
+    from dados.scraper import auditar_supabase
+
+    ref = datetime(2026, 11, 26, 10, 0, 0, tzinfo=_common.TZ_BRASILIA)
+    registros = [
+        {
+            "id_evento": "SMP-3625155",
+            "fonte": "sympla",
+            "nome_evento": "Evento Antigo Sem Data Fim",
+            "latitude": -15.79,
+            "longitude": -47.88,
+            "data_inicio": "2026-11-10",
+            "data_fim": None,
+            "coletado_em": "2026-11-10T08:00:00-03:00",
+        },
+        {
+            "id_evento": "SMP-FORA-DF",
+            "fonte": "sympla",
+            "nome_evento": "Evento em SP",
+            "latitude": -23.55,
+            "longitude": -46.63,
+            "data_inicio": "2026-12-01",
+            "data_fim": "2026-12-01",
+            "coletado_em": "2026-11-26T09:00:00-03:00",
+        },
+        {
+            "id_evento": "SMP-OK",
+            "fonte": "sympla",
+            "nome_evento": "Evento Valido DF",
+            "latitude": -15.79,
+            "longitude": -47.88,
+            "data_inicio": "2026-11-28",
+            "data_fim": "2026-11-28",
+            "coletado_em": "2026-11-26T09:00:00-03:00",
+        },
+    ]
+
+    diag = auditar_supabase.classificar_registros_publicados(
+        registros,
+        hoje_iso="2026-11-26",
+        dias_obsolescencia=3,
+        ids_locais={"SMP-OK"},
+        ref_datetime=ref,
+    )
+
+    assert [e["id_evento"] for e in diag["vencidos"]] == ["SMP-3625155"]
+    assert [e["id_evento"] for e in diag["fora_do_df"]] == ["SMP-FORA-DF"]
+    assert [e["id_evento"] for e in diag["obsoletos"]] == ["SMP-3625155"]
+    assert {e["id_evento"] for e in diag["ausentes_no_consolidado"]} == {"SMP-3625155", "SMP-FORA-DF"}
+
+    monkeypatch.setenv("SUPABASE_URL", "https://exemplo.supabase.co")
+    monkeypatch.setenv("SUPABASE_SERVICE_KEY", "chave-teste")
+    chamadas: list[tuple[str, str, object]] = []
+    qtd = auditar_supabase.despublicar_por_ids_supabase(
+        ["SMP-3625155", "SMP-FORA-DF"],
+        client=_DummyClient(chamadas),
+    )
+    assert qtd == 1
+    assert chamadas[0][0] == "PATCH"
+    assert "id_evento=in.(SMP-3625155,SMP-FORA-DF)" in chamadas[0][1]
+    assert chamadas[0][2] == {"publicado": False}
 
