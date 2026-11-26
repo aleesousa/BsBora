@@ -8,7 +8,7 @@ e os do Transporte, que hoje devolve um dict sem contrato formal.
 from datetime import date, time
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from ...contracts import CatalogTable, Period
 from ...events_reconciler import DadosCartaz, ResultadoConciliacao
@@ -18,6 +18,7 @@ from ..contracts import (
 )
 from .eventos_llm import AnaliseEventos
 from .financeiro_llm import OrientacaoFinanceira
+from .leitura_cartaz import AnaliseCartaz, CartazRecebido
 from .observability import PlannerObservability
 
 Centavos = Annotated[int, Field(ge=0, strict=True)]
@@ -63,6 +64,17 @@ class PlanRequest(PlannerContract):
         if any(c.categoria in {"entradas", "transporte"} for c in self.gastos_adicionais):
             raise ValueError("Entradas e transporte são montados pelos agentes; informe apenas alimentação e outros gastos.")
         return self
+
+
+class PedidoComCartaz(PlanRequest):
+    """Pedido da rota com cartaz: a origem pode faltar e o Planejador pede depois."""
+
+    origem: Annotated[str, Field(min_length=1, max_length=200)] | None = None
+
+    @field_validator("origem", mode="before")
+    @classmethod
+    def origem_vazia_e_ausente(cls, valor):
+        return None if isinstance(valor, str) and not valor.strip() else valor
 
 
 class DetailRequest(PlannerContract):
@@ -157,6 +169,9 @@ class PlanResponse(PlannerContract):
     orientacoes_financeiras: list[OrientacaoFinanceira] = Field(default_factory=list)
     modelo_planejador: str | None = None
     observability: PlannerObservability | None = None
+    # Presente só quando o pedido veio com a imagem de um cartaz.
+    cartaz: CartazRecebido | None = None
+    analise_cartaz: AnaliseCartaz | None = None
     conciliacao_cartaz: ResultadoConciliacao | None = None
     extracao_cartaz: PosterExtraction | None = None
 

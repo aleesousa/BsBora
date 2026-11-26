@@ -10,11 +10,8 @@ Compatível com o contrato unificado de 23 colunas (COLUNAS_EVENTOS) e RNF05.
 from __future__ import annotations
 
 import argparse
-import csv
 import hashlib
-import json
 import logging
-import os
 import sys
 import time
 from collections import Counter
@@ -23,48 +20,26 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from dados.scraper._common import (
+    COLUNAS_EVENTOS,
+    DIAS_SEMANA_PT,
+    ROOT,
+    TZ_BRASILIA,
+    carregar_env,
+    configurar_stdio_utf8,
+    despublicar_eventos_vencidos_supabase,
+    escrever_atomico as _escrever_atomico,
+    salvar_csv_eventos,
+    salvar_json_eventos,
+    salvar_metricas_json,
+    sincronizar_supabase_eventos,
+)
+
+carregar_env()
+configurar_stdio_utf8()
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
-logger = logging.getLogger(__name__)
-
-ROOT = Path(__file__).resolve().parents[2]
-
-COLUNAS_EVENTOS: list[str] = [
-    "id_evento",
-    "fonte",
-    "nome_evento",
-    "categoria",
-    "data_inicio",
-    "hora_inicio",
-    "data_fim",
-    "hora_fim",
-    "dia_semana",
-    "local_nome",
-    "endereco",
-    "bairro",
-    "regiao_administrativa",
-    "latitude",
-    "longitude",
-    "organizador",
-    "gratuito",
-    "preco_minimo",
-    "imagem_url",
-    "url_evento",
-    "publicado",
-    "hash_conteudo",
-    "coletado_em",
-    "origem_tipo",
-    "verificado_em",
-]
-
-DIAS_SEMANA_PT: list[str] = [
-    "segunda-feira",
-    "terça-feira",
-    "quarta-feira",
-    "quinta-feira",
-    "sexta-feira",
-    "sábado",
-    "domingo",
-]
+logger = logging.getLogger("bsbora.scraper.ecoturismo_natureza")
 
 ATRATIVOS_ECOTURISMO: list[dict[str, Any]] = [
     {
@@ -310,8 +285,8 @@ def coletar_eventos_ecoturismo_natureza(
     limite: int | None = None,
 ) -> list[dict[str, Any]]:
     """Gera eventos de ecoturismo e natureza ativa no DF com datas dinâmicas."""
-    agora = ref_date or datetime.now()
-    coletado_em = agora.isoformat()
+    agora = ref_date or datetime.now(TZ_BRASILIA)
+    coletado_em = agora.isoformat(timespec="seconds")
 
     eventos: list[dict[str, Any]] = []
 
@@ -368,7 +343,7 @@ def coletar_eventos_ecoturismo_com_metricas(
 ) -> tuple[list[dict[str, Any]], MetricasEcoturismo]:
     """Coleta eventos de ecoturismo com rastreamento de métricas e telemetria."""
     inicio_perf = time.perf_counter()
-    agora_iso = datetime.now().isoformat(timespec="seconds")
+    agora_iso = datetime.now(TZ_BRASILIA).isoformat(timespec="seconds")
     metricas = MetricasEcoturismo(executado_em=agora_iso)
     metricas.tentativa_rede = False
     metricas.sucesso_rede = False
@@ -414,46 +389,49 @@ def coletar_eventos_ecoturismo_com_metricas(
     return itens_validos, metricas
 
 
-def _escrever_atomico(caminho: Path, conteudo: str) -> None:
-    caminho.parent.mkdir(parents=True, exist_ok=True)
-    temp = caminho.with_suffix(f"{caminho.suffix}.tmp.{os.getpid()}")
-    try:
-        temp.write_text(conteudo, encoding="utf-8-sig" if caminho.suffix == ".csv" else "utf-8")
-        temp.replace(caminho)
-    except Exception:
-        if temp.exists():
-            temp.unlink(missing_ok=True)
-        raise
-
-
 def salvar_csv_ecoturismo(eventos: list[dict[str, Any]], caminho: Path | None = None) -> Path:
-    if caminho is None:
-        caminho = ROOT / "dados" / "scraper" / "eventos_ecoturismo_brasilia.csv"
-    import io
-
-    output = io.StringIO()
-    writer = csv.DictWriter(output, fieldnames=COLUNAS_EVENTOS, extrasaction="ignore")
-    writer.writeheader()
-    for ev in eventos:
-        writer.writerow(ev)
-    _escrever_atomico(caminho, output.getvalue())
-    return caminho
+    destino = caminho or (ROOT / "dados" / "scraper" / "eventos_ecoturismo_brasilia.csv")
+    return salvar_csv_eventos(eventos, destino)
 
 
 def salvar_json_ecoturismo(eventos: list[dict[str, Any]], caminho: Path | None = None) -> Path:
-    if caminho is None:
-        caminho = ROOT / "dados" / "scraper" / "eventos_ecoturismo_brasilia.json"
-    conteudo = json.dumps(eventos, ensure_ascii=False, indent=2)
-    _escrever_atomico(caminho, conteudo)
-    return caminho
+    destino = caminho or (ROOT / "dados" / "scraper" / "eventos_ecoturismo_brasilia.json")
+    return salvar_json_eventos(eventos, destino)
 
 
 def salvar_metricas_ecoturismo(metricas: MetricasEcoturismo, caminho: Path | None = None) -> Path:
-    if caminho is None:
-        caminho = ROOT / "dados" / "scraper" / "eventos_ecoturismo_brasilia_metricas.json"
-    conteudo = json.dumps(metricas.to_dict(), ensure_ascii=False, indent=2)
-    _escrever_atomico(caminho, conteudo)
-    return caminho
+    destino = caminho or (ROOT / "dados" / "scraper" / "eventos_ecoturismo_brasilia_metricas.json")
+    return salvar_metricas_json(metricas, destino)
+
+
+def despublicar_ecoturismo_vencidos_supabase(
+    hoje_iso: str | None = None,
+    nome_tabela: str = "eventos_brasilia",
+) -> int:
+    """Marca eventos vencidos de ecoturismo como `publicado=false` no Supabase."""
+    return despublicar_eventos_vencidos_supabase(
+        nome_tabela=nome_tabela,
+        hoje_iso=hoje_iso,
+        fontes_escopo=("ecoturismo_natureza",),
+        log=logger,
+    )
+
+
+def sincronizar_supabase_ecoturismo(
+    eventos: list[dict[str, Any]],
+    nome_tabela: str = "eventos_brasilia",
+    lote_tamanho: int = 50,
+    despublicar_vencidos: bool = True,
+) -> int:
+    """Upsert idempotente no Supabase com despublicação lógica de vencidos."""
+    return sincronizar_supabase_eventos(
+        eventos,
+        nome_tabela=nome_tabela,
+        lote_tamanho=lote_tamanho,
+        despublicar_vencidos=despublicar_vencidos,
+        fontes_escopo=("ecoturismo_natureza",),
+        log=logger,
+    )
 
 
 def main() -> int:
@@ -461,15 +439,30 @@ def main() -> int:
     parser.add_argument("--csv", default="dados/scraper/eventos_ecoturismo_brasilia.csv", help="Caminho do CSV de saída")
     parser.add_argument("--json", default="dados/scraper/eventos_ecoturismo_brasilia.json", help="Caminho do JSON de saída")
     parser.add_argument("--limite", type=int, default=None, help="Limite de eventos a gerar")
+    parser.add_argument("--sem-supabase", action="store_true", help="Não sincroniza com o Supabase.")
+    parser.add_argument("--salvar-metricas", action="store_true", help="Grava arquivo de métricas.")
+    parser.add_argument("--verbose", action="store_true", help="Log detalhado.")
     args = parser.parse_args()
 
-    eventos = coletar_eventos_ecoturismo_natureza(limite=args.limite)
+    if args.verbose:
+        logging.getLogger().setLevel(logging.DEBUG)
+
+    eventos, metricas = coletar_eventos_ecoturismo_com_metricas(limite=args.limite)
     if not eventos:
         logger.warning("Nenhum evento de ecoturismo gerado.")
         return 1
 
     salvar_csv_ecoturismo(eventos, Path(args.csv))
     salvar_json_ecoturismo(eventos, Path(args.json))
+
+    if args.salvar_metricas:
+        p_met = salvar_metricas_ecoturismo(metricas)
+        logger.info(f"Métricas gravadas em {p_met}")
+
+    if not args.sem_supabase:
+        qtd = sincronizar_supabase_ecoturismo(eventos)
+        logger.info(f"Sincronizados {qtd} eventos de ecoturismo no Supabase.")
+
     print(f"Sucesso: {len(eventos)} eventos de Ecoturismo e Natureza gerados no DF.")
     return 0
 

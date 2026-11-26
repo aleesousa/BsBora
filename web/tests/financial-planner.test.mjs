@@ -261,3 +261,29 @@ test('rodapé mostra as medições da resposta atual e preserva tempos iguais a 
     ['Resposta do A-Eventos:', 'Não acionado'], ['Resposta do A-Financeiro:', '22 ms'],
   ]);
 });
+
+test('com cartaz envia multipart para a rota da Semana 5 e sem cartaz mantém o JSON', async () => {
+  const body = { mensagem: 'Só posso sair depois das 18h e tenho R$ 50', orcamento_centavos: 5000 };
+  const cartaz = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'cartaz.png', { type: 'image/png' });
+  await requestPlanner('/api/agents/planner', 'planejar', body, { cartaz, fetcher: async (url, options) => {
+    assert.equal(url, '/api/agents/planner/planejar-com-cartaz');
+    assert.ok(options.body instanceof FormData);
+    assert.equal(options.headers, undefined);
+    assert.deepEqual(JSON.parse(options.body.get('pedido')), body);
+    assert.equal(options.body.get('cartaz').name, 'cartaz.png');
+    return Response.json(plan);
+  } });
+  await requestPlanner('/api/agents/planner', 'planejar', body, { cartaz: null, fetcher: async (url, options) => {
+    assert.equal(url, '/api/agents/planner/planejar');
+    assert.deepEqual(JSON.parse(options.body), body);
+    return Response.json(plan);
+  } });
+
+  const chamadas = [];
+  const session = createPlannerSession({ request: async (endpoint, phase, corpo, options) => {
+    chamadas.push(options.cartaz ?? null); return plan;
+  } });
+  await session.plan(body, { cartaz });
+  await session.plan(body);
+  assert.deepEqual(chamadas, [cartaz, null]);
+});

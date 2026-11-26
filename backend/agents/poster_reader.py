@@ -31,7 +31,21 @@ from .contracts import PosterExtraction
 from .weather import resolve_ra
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB
+# Limites de dimensão: um arquivo comprimido pequeno pode "expandir" para uma
+# imagem enorme na memória (bomba de descompressão). Conferimos largura/altura
+# no cabeçalho ANTES de decodificar os pixels.
+MAX_IMAGE_SIDE_PX = 8_000
+MAX_IMAGE_PIXELS = 25_000_000  # 25 megapixels (ex.: 5000 x 5000)
 ALLOWED_FORMATS = {"PNG", "JPEG", "JPG", "WEBP", "BMP"}
+
+# Sem estes campos não é seguro planejar (data errada = plano errado).
+CAMPOS_OBRIGATORIOS_LEITURA_COMPLETA = (
+    "nome_evento",
+    "data_evento",
+    "local_nome",
+    "horarios_sessoes",
+    "preco_ingresso",
+)
 
 _OCR_ENGINE = None
 
@@ -126,8 +140,21 @@ def _validate_and_open_image(raw_bytes: bytes) -> Image.Image:
         fmt = (img.format or "").upper()
         if fmt not in ALLOWED_FORMATS:
             raise ValueError(f"Formato de imagem não suportado: {fmt or 'desconhecido'}.")
+        width, height = img.size
+        if width <= 0 or height <= 0:
+            raise ValueError("Arquivo inválido ou imagem corrompida.")
+        if width > MAX_IMAGE_SIDE_PX or height > MAX_IMAGE_SIDE_PX or width * height > MAX_IMAGE_PIXELS:
+            raise ValueError(
+                f"A imagem excede as dimensões máximas permitidas "
+                f"({MAX_IMAGE_SIDE_PX} px por lado e {MAX_IMAGE_PIXELS // 1_000_000} megapixels). "
+                "Envie uma versão reduzida do cartaz."
+            )
         img.load()
         return img.convert("RGB")
+    except Image.DecompressionBombError as exc:
+        raise ValueError(
+            "A imagem excede as dimensões máximas permitidas. Envie uma versão reduzida do cartaz."
+        ) from exc
     except (UnidentifiedImageError, OSError) as exc:
         raise ValueError("Arquivo inválido ou imagem corrompida.") from exc
 
@@ -349,6 +376,11 @@ def extract_poster_fields(
                 "A data do evento está cortada, ilegível ou inválida no cartaz. "
                 "Confirme a data desejada para o planejamento."
             )
+        else:
+            avisos.append(
+                "A data do evento não foi encontrada no cartaz. "
+                "Confirme a data desejada antes de planejarmos o passeio."
+            )
 
     if local_nome:
         campos_legiveis.append("local_nome")
@@ -394,7 +426,7 @@ def extract_poster_fields(
 
     if not campos_legiveis:
         status = "ilegivel"
-    elif any(c in campos_ausentes for c in ("nome_evento", "local_nome", "horarios_sessoes", "preco_ingresso")):
+    elif any(c in campos_ausentes for c in CAMPOS_OBRIGATORIOS_LEITURA_COMPLETA):
         status = "incompleta"
     else:
         status = "completa"

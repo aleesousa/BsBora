@@ -22,7 +22,7 @@ As duas imagens de referência da demonstração ficam em [`documentos/semana-5/
 
 | Campo | Tipo | Quando legível | Quando cortado / ilegível |
 | --- | --- | --- | --- |
-| `status` | `"completa"` \| `"incompleta"` \| `"ilegivel"` \| `"arquivo_invalido"` | `"completa"` (todos os campos essenciais lidos) | `"incompleta"` (faltam campos como preço ou horário), `"ilegivel"` ou `"arquivo_invalido"` |
+| `status` | `"completa"` \| `"incompleta"` \| `"ilegivel"` \| `"arquivo_invalido"` | `"completa"` (todos os 5 campos essenciais lidos: `nome_evento`, `data_evento`, `local_nome`, `horarios_sessoes` e `preco_ingresso`) | `"incompleta"` (falta qualquer campo essencial, **inclusive a data**), `"ilegivel"` ou `"arquivo_invalido"` (arquivo vazio, corrompido, acima de 10 MB ou acima de 8.000 px por lado / 25 megapixels) |
 | `nome_evento` | `str \| null` | `"Festival de Teatro e Cinema de Brasília"` | `null` (listado em `campos_ausentes`) |
 | `data_evento` | `YYYY-MM-DD \| null` | `"2026-11-28"` | `null` |
 | `local_nome` | `str \| null` | `"Cine Brasília"` | `null` |

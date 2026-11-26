@@ -29,15 +29,21 @@ Como executar (a partir de qualquer pasta):
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import os
 import re
 import sys
+import tempfile
 import time
 import urllib.request
+from collections import Counter
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
 
 # Garante que a raiz do projeto esteja no sys.path mesmo se executado diretamente
 ROOT = Path(__file__).resolve().parents[2]
@@ -93,10 +99,34 @@ DELAY_ENTRE_CINEMAS = 2.0     # Intervalo de segurança (segundos) entre cada ci
 OUTPUT_DIR = Path(__file__).resolve().parent
 CSV_PATH = OUTPUT_DIR / "sessoes_brasilia.csv"
 JSON_PATH = OUTPUT_DIR / "sessoes_brasilia.json"
+METRICS_PATH = OUTPUT_DIR / "sessoes_brasilia_metricas.json"
+TZ_BRASILIA = ZoneInfo("America/Sao_Paulo")
 
 # Configurações do Supabase (lidas do backend/.env caso configuradas pela equipe)
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
 SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY", "")
+
+
+@dataclass
+class MetricasCinema:
+    """Telemetria de execução do coletor de cinemas de Brasília."""
+
+    executado_em: str = ""
+    duracao_segundos: float = 0.0
+    total_cinemas: int = 0
+    total_cinemas_com_sessoes: int = 0
+    total_filmes: int = 0
+    total_sessoes: int = 0
+    total_descartadas_vencidas: int = 0
+    total_sem_preco: int = 0
+    usou_fallback_drivein: bool = False
+    total_despublicados_supabase: int = 0
+    total_sincronizado_supabase: int = 0
+    distribuicao_cinemas: dict[str, int] = field(default_factory=dict)
+    alertas_operacionais: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
 
 
 # ── Helpers de Rede ───────────────────────────────────────────────────────
@@ -189,10 +219,11 @@ def obter_sessoes_cinema(client: httpx.Client, theater_id: str, cinema_nome: str
 
 # ── Etapa 3: Normalizar e estruturar os dados ─────────────────────────────
 
-def extrair_sessoes(cinema: dict, dias: list[dict]) -> list[dict]:
+def extrair_sessoes(cinema: dict, dias: list[dict], *, hoje_iso: str | None = None) -> list[dict]:
     """
     Achata e normaliza o retorno em registros individuais de sessão.
-    
+
+    Filtra sessões passadas (< hoje no fuso America/Sao_Paulo).
     Campos gerados:
       - cinema_nome: Nome fantasia do cinema
       - cinema_endereco: Endereço completo formatado
@@ -217,10 +248,14 @@ def extrair_sessoes(cinema: dict, dias: list[dict]) -> list[dict]:
     endereco_completo = ", ".join(p for p in partes_end if p)
 
     registros: list[dict] = []
-    agora = datetime.now().isoformat(timespec="seconds")
+    agora_dt = datetime.now(TZ_BRASILIA)
+    agora = agora_dt.isoformat(timespec="seconds")
+    hoje_limite = hoje_iso or agora_dt.date().isoformat()
 
     for dia in dias:
-        data = dia.get("date", "")
+        data = str(dia.get("date", "") or "")[:10]
+        if data and data < hoje_limite:
+            continue
         dia_semana = dia.get("dayOfWeek", "")
 
         for filme in dia.get("movies", []):
@@ -517,48 +552,139 @@ COLUNAS = [
 ]
 
 
-def salvar_csv(registros: list[dict]) -> None:
+def _escrever_atomico(destino: Path, escritor: Any) -> Path:
+    """Escreve em arquivo temporário no mesmo diretório e realiza swap atômico via os.replace."""
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{destino.name}.", suffix=".tmp", dir=str(destino.parent))
+    tmp_path = Path(tmp_name)
+    try:
+        os.close(fd)
+        escritor(tmp_path)
+        os.replace(tmp_path, destino)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
+    return destino
+
+
+def salvar_csv(registros: list[dict], destino: Path | None = None) -> Path:
+    """Salva em CSV atômico usando encoding 'utf-8-sig'."""
+    alvo = destino or CSV_PATH
+
+    def _write(path: Path) -> None:
+        with open(path, "w", newline="", encoding="utf-8-sig") as f:
+            writer = csv.DictWriter(f, fieldnames=COLUNAS, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(registros)
+
+    _escrever_atomico(alvo, _write)
+    print(f"   ✓ CSV gerado com sucesso (atômico): {alvo.name} ({len(registros)} linhas)")
+    return alvo
+
+
+def salvar_json(registros: list[dict], destino: Path | None = None) -> Path:
+    """Salva a lista completa estruturada em JSON atômico (UTF-8)."""
+    alvo = destino or JSON_PATH
+
+    def _write(path: Path) -> None:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(registros, f, ensure_ascii=False, indent=2)
+
+    _escrever_atomico(alvo, _write)
+    print(f"   ✓ JSON gerado com sucesso (atômico): {alvo.name}")
+    return alvo
+
+
+def salvar_metricas(metricas: MetricasCinema, destino: Path | None = None) -> Path:
+    """Salva o relatório executivo de telemetria de cinemas em JSON atômico."""
+    alvo = destino or METRICS_PATH
+
+    def _write(path: Path) -> None:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(metricas.to_dict(), f, ensure_ascii=False, indent=2)
+
+    _escrever_atomico(alvo, _write)
+    print(f"   ✓ Métricas geradas com sucesso: {alvo.name}")
+    return alvo
+
+
+def gerar_alertas_operacionais_cinema(metricas: MetricasCinema) -> list[str]:
+    """Gera alertas operacionais acionáveis sobre cobertura, fallback e qualidade de preços."""
+    alertas: list[str] = []
+    if metricas.total_sessoes == 0:
+        alertas.append("[CRÍTICO] Nenhuma sessão de cinema válida foi consolidada.")
+    if metricas.total_cinemas > 0 and metricas.total_cinemas_com_sessoes < metricas.total_cinemas:
+        sem_sessao = metricas.total_cinemas - metricas.total_cinemas_com_sessoes
+        alertas.append(f"[AVISO] {sem_sessao} cinema(s) listado(s) não retornaram sessões ativas.")
+    if metricas.usou_fallback_drivein:
+        alertas.append("[AVISO] Cine Drive-in operou em contingência offline (RNF05).")
+    if metricas.total_sem_preco > 0:
+        alertas.append(f"[INFO] Existem {metricas.total_sem_preco} sessões de cinema sem `preco_inteira` informado.")
+    return alertas
+
+
+# ── Etapa 5 (Opcional): Sincronização e Despublicação com Supabase ─────────
+
+def despublicar_sessoes_vencidas_supabase(
+    hoje_iso: str | None = None,
+    *,
+    client: httpx.Client | None = None,
+) -> int:
+    """Marca `publicado=False` nas sessões de cinema expiradas (< hoje) preservando o histórico no Supabase."""
+    supabase_url = os.getenv("SUPABASE_URL", SUPABASE_URL).rstrip("/")
+    service_key = os.getenv("SUPABASE_SERVICE_KEY", SUPABASE_SERVICE_KEY)
+    if not supabase_url or not service_key:
+        return 0
+
+    hoje = hoje_iso or datetime.now(TZ_BRASILIA).date().isoformat()
+    endpoint = f"{supabase_url}/rest/v1/sessoes_cinema?publicado=eq.true&data=lt.{hoje}"
+    headers = {
+        "apikey": service_key,
+        "Authorization": f"Bearer {service_key}",
+        "Content-Type": "application/json",
+        "Prefer": "return=representation",
+    }
+
+    def _patch(c: httpx.Client) -> int:
+        resp = c.patch(endpoint, json={"publicado": False}, headers=headers)
+        if resp.status_code in (200, 204):
+            try:
+                data = resp.json() if resp.text else []
+                return len(data) if isinstance(data, list) else 0
+            except Exception:
+                return 0
+        return 0
+
+    try:
+        if client is not None:
+            return _patch(client)
+        with httpx.Client(timeout=20) as local_client:
+            return _patch(local_client)
+    except Exception:
+        return 0
+
+
+def enviar_supabase(registros: list[dict]) -> tuple[int, int]:
     """
-    Salva em CSV usando encoding 'utf-8-sig'.
-    Isso garante que acentos e cedilhas funcionem perfeitamente no Excel do Windows,
-    no Google Planilhas, no LibreOffice e no Numbers do macOS.
+    Se configurado o .env com SUPABASE_SERVICE_KEY, despublica sessões expiradas
+    preservando histórico e envia as sessões vigentes para 'sessoes_cinema' via upsert.
     """
-    CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(CSV_PATH, "w", newline="", encoding="utf-8-sig") as f:
-        writer = csv.DictWriter(f, fieldnames=COLUNAS)
-        writer.writeheader()
-        writer.writerows(registros)
-    print(f"   ✓ CSV gerado com sucesso: {CSV_PATH.name} ({len(registros)} linhas)")
-
-
-def salvar_json(registros: list[dict]) -> None:
-    """Salva a lista completa estruturada em JSON (UTF-8)."""
-    JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(JSON_PATH, "w", encoding="utf-8") as f:
-        json.dump(registros, f, ensure_ascii=False, indent=2)
-    print(f"   ✓ JSON gerado com sucesso: {JSON_PATH.name}")
-
-
-# ── Etapa 5 (Opcional): Sincronização com Supabase ─────────────────────────
-
-def enviar_supabase(registros: list[dict]) -> None:
-    """
-    Se configurado o .env com SUPABASE_SERVICE_KEY, envia as sessões
-    diretamente para a tabela 'sessoes_cinema' no Supabase.
-    """
-    if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
+    supabase_url = os.getenv("SUPABASE_URL", SUPABASE_URL).rstrip("/")
+    service_key = os.getenv("SUPABASE_SERVICE_KEY", SUPABASE_SERVICE_KEY)
+    if not supabase_url or not service_key:
         print("   ℹ Supabase nao configurado (.env sem SUPABASE_SERVICE_KEY).")
         print("     Os dados foram salvos normalmente em CSV e JSON.")
-        return
+        return 0, 0
 
     registros_db = []
     for r in registros:
+        dur_raw = str(r.get("duracao_min") or "").strip()
         registros_db.append({
             "cinema_nome": r["cinema_nome"],
             "cinema_endereco": r["cinema_endereco"],
             "filme": r["filme"],
             "genero": r["genero"] or None,
-            "duracao_min": int(r["duracao_min"]) if r["duracao_min"] and r["duracao_min"].isdigit() else None,
+            "duracao_min": int(dur_raw) if dur_raw.isdigit() else None,
             "classificacao": r["classificacao"] or None,
             "data": r["data"],
             "dia_semana": r["dia_semana"] or None,
@@ -572,46 +698,57 @@ def enviar_supabase(registros: list[dict]) -> None:
         })
 
     print(f"-> [4/4] Enviando {len(registros_db)} registros para o Supabase...")
-    url = f"{SUPABASE_URL}/rest/v1/sessoes_cinema?on_conflict=cinema_nome,filme,data,horario,sala"
+    url = f"{supabase_url}/rest/v1/sessoes_cinema?on_conflict=cinema_nome,filme,data,horario,sala"
     headers = {
-        "apikey": SUPABASE_SERVICE_KEY,
-        "Authorization": f"Bearer {SUPABASE_SERVICE_KEY}",
+        "apikey": service_key,
+        "Authorization": f"Bearer {service_key}",
         "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates",  # Upsert idempotente na constraint unica
+        "Prefer": "resolution=merge-duplicates",
     }
 
     BATCH = 100
-    hoje = datetime.now().strftime("%Y-%m-%d")
+    hoje = datetime.now(TZ_BRASILIA).date().isoformat()
+    total_sincronizado = 0
+    total_despublicados = 0
     with httpx.Client(timeout=30) as client:
-        # Remove sessões encerradas (datas anteriores a hoje) para manter o catálogo atual
+        # Preserva histórico marcando sessões passadas como publicado=false (sem DELETE destrutivo)
         try:
-            del_url = f"{SUPABASE_URL}/rest/v1/sessoes_cinema?data=lt.{hoje}"
-            del_resp = client.delete(del_url, headers=headers)
-            if del_resp.status_code in (200, 204):
-                print(f"   ✓ Limpeza automatica de sessoes passadas (< {hoje}) concluida.")
+            total_despublicados = despublicar_sessoes_vencidas_supabase(hoje_iso=hoje, client=client)
+            print(f"   ✓ Retenção e despublicação de sessões passadas (< {hoje}): {total_despublicados} atualizada(s).")
         except Exception as e:
-            print(f"   [AVISO] Nao foi possivel remover sessoes passadas: {e}")
+            print(f"   [AVISO] Nao foi possivel despublicar sessoes passadas: {e}")
 
         for i in range(0, len(registros_db), BATCH):
             lote = registros_db[i : i + BATCH]
             try:
                 resp = client.post(url, json=lote, headers=headers)
                 resp.raise_for_status()
+                total_sincronizado += len(lote)
             except Exception as e:
                 print(f"   [ERRO] Falha ao enviar lote {i // BATCH + 1} para o Supabase: {e}")
-                return
+                return total_sincronizado, total_despublicados
 
     print("   ✓ Sincronizacao com Supabase concluida com sucesso!")
+    return total_sincronizado, total_despublicados
 
 
 # ── Fluxo Principal ───────────────────────────────────────────────────────
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="BSBora | Coletor de Cinemas de Brasília")
+    parser.add_argument("--sem-supabase", action="store_true", help="Desabilita sincronização com Supabase")
+    parser.add_argument("--salvar-metricas", action="store_true", help="Salva relatório JSON de telemetria")
+    args = parser.parse_args()
+
+    inicio_perf = time.perf_counter()
+    agora_dt = datetime.now(TZ_BRASILIA)
+
     print("=" * 65)
     print("  BSBora | Coleta de Programacao de Cinemas (Ingresso.com)")
-    print(f"  Executado em: {datetime.now().strftime('%d/%m/%Y as %H:%M:%S')}")
+    print(f"  Executado em: {agora_dt.strftime('%d/%m/%Y as %H:%M:%S')}")
     print("=" * 65)
 
+    hoje_iso = agora_dt.date().isoformat()
     with httpx.Client(timeout=TIMEOUT, headers=_headers()) as client:
         # 1) Listar cinemas de Brasília
         cinemas = listar_cinemas(client)
@@ -622,16 +759,23 @@ def main() -> None:
         # 2) Coletar sessões de cada cinema
         print(f"\n-> [2/4] Coletando programacao de cada cinema...")
         todos_registros: list[dict] = []
+        total_brutas = 0
         for c in cinemas:
             tid = str(c.get("id", ""))
             nome = c.get("name", "Desconhecido")
             print(f"   • Extraindo: {nome}...", end=" ", flush=True)
 
             dias = obter_sessoes_cinema(client, tid, nome)
-            sessoes = extrair_sessoes(c, dias)
+            total_brutas += sum(
+                len(sala.get("sessions", []))
+                for dia in dias
+                for filme in dia.get("movies", [])
+                for sala in filme.get("rooms", [])
+            )
+            sessoes = extrair_sessoes(c, dias, hoje_iso=hoje_iso)
             todos_registros.extend(sessoes)
             print(f"({len(sessoes)} sessoes)")
-            time.sleep(DELAY_ENTRE_CINEMAS)  # Intervalo seguro para não acionar detecção de rajada (rate limiting)
+            time.sleep(DELAY_ENTRE_CINEMAS)
 
         # 2.1) Incluir programação do Cine Drive-in de Brasília
         print(f"   • Complementando: Cine Drive-in de Brasília...", end=" ", flush=True)
@@ -643,21 +787,40 @@ def main() -> None:
         print("\n[AVISO] Nenhuma sessao foi encontrada no momento.")
         sys.exit(0)
 
-    # 3) Salvar arquivos locais
+    # 3) Salvar arquivos locais atomicamente
     print(f"\n-> [3/4] Exportando arquivos locais...")
     salvar_csv(todos_registros)
     salvar_json(todos_registros)
 
     # 4) Sincronizar com banco (se ativado)
-    enviar_supabase(todos_registros)
+    total_sync, total_despub = (0, 0)
+    if not args.sem_supabase:
+        total_sync, total_despub = enviar_supabase(todos_registros)
 
-    # Resumo amigável
     filmes_unicos = {r["filme"] for r in todos_registros}
     cinemas_com_sessoes = {r["cinema_nome"] for r in todos_registros}
+    dist_cinemas = dict(Counter(r["cinema_nome"] for r in todos_registros).most_common())
+    metricas = MetricasCinema(
+        executado_em=agora_dt.isoformat(timespec="seconds"),
+        duracao_segundos=round(time.perf_counter() - inicio_perf, 3),
+        total_cinemas=len(cinemas) + 1,
+        total_cinemas_com_sessoes=len(cinemas_com_sessoes),
+        total_filmes=len(filmes_unicos),
+        total_sessoes=len(todos_registros),
+        total_descartadas_vencidas=max(0, total_brutas + len(drive_in_sessoes) - len(todos_registros)),
+        total_sem_preco=sum(1 for r in todos_registros if r.get("preco_inteira") is None),
+        total_despublicados_supabase=total_despub,
+        total_sincronizado_supabase=total_sync,
+        distribuicao_cinemas=dist_cinemas,
+    )
+    metricas.alertas_operacionais = gerar_alertas_operacionais_cinema(metricas)
+
+    if args.salvar_metricas:
+        salvar_metricas(metricas)
 
     print("\n" + "-" * 65)
     print("  RESUMO DA COLETA:")
-    print(f"  • Cinemas com sessões: {len(cinemas_com_sessoes)} de {len(cinemas)}")
+    print(f"  • Cinemas com sessões: {len(cinemas_com_sessoes)} de {len(cinemas) + 1}")
     print(f"  • Filmes diferentes em cartaz: {len(filmes_unicos)}")
     print(f"  • Total de sessões catalogadas: {len(todos_registros)}")
     print(f"  • Arquivos gerados na pasta: dados/scraper/")
@@ -667,3 +830,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

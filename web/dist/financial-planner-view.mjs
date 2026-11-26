@@ -1,7 +1,6 @@
 import { dateKey, money } from './model.mjs';
 import { centavosFromInput, createPlannerSession, FINANCIAL_STATUS } from './financial-planner.mjs';
 import { renderResponseTimings } from './observability.mjs?v=20261120-agent-timings';
-// NOVO IMPORT ADICIONADO AQUI:
 import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
 
 const VALUE_TYPES = { confirmado: 'Confirmado', estimado: 'Estimativa', limite_conservador: 'Limite conservador' };
@@ -86,12 +85,56 @@ export function renderPlannerResults(container, state) {
   container.replaceChildren();
   const doc = container.ownerDocument, { plan, detail } = state;
   if (!plan) return;
+  
+  // NOVO: Mostrar a análise do cartaz se existir
+  if (plan.analise_cartaz) {
+    const ac = plan.analise_cartaz;
+    const box = element(doc, 'div', undefined, 'financial-option cartaz-analysis-box');
+    box.style.borderLeft = '4px solid var(--primary)';
+    box.style.paddingLeft = '1rem';
+    
+    box.append(element(doc, 'h3', 'Análise do Cartaz Anexado'));
+    
+    if (ac.resumo) {
+      box.append(element(doc, 'p', ac.resumo, 'financial-status financial-aprovado'));
+    }
+    
+    if (ac.pendencias && ac.pendencias.length > 0) {
+      const pends = element(doc, 'ul', undefined, 'financial-missing');
+      ac.pendencias.forEach(p => pends.append(element(doc, 'li', p)));
+      box.append(element(doc, 'strong', 'Pendências a confirmar:'), pends);
+    }
+    
+    if (ac.sessoes_avaliadas && ac.sessoes_avaliadas.length > 0) {
+      const sess = element(doc, 'ul');
+      ac.sessoes_avaliadas.forEach(s => {
+        const status = s.compativel ? '✅ Compatível' : '❌ ' + s.motivo;
+        sess.append(element(doc, 'li', `${s.horario}: ${status}`));
+      });
+      box.append(element(doc, 'strong', 'Sessões avaliadas:'), sess);
+    }
+    
+    if (ac.origem_dados) {
+      const orig = element(doc, 'ul', undefined, 'financial-note');
+      if (ac.origem_dados.transporte === 'estimativa') {
+        orig.append(element(doc, 'li', 'O valor do transporte é uma estimativa.'));
+      }
+      if (ac.origem_dados.preco === 'cartaz') {
+        orig.append(element(doc, 'li', 'O preço foi lido do cartaz.'));
+      }
+      box.append(element(doc, 'strong', 'Origem dos dados:'), orig);
+    }
+    
+    container.append(box);
+  }
+
   const hasSchedule = Boolean(detail?.etapas.length);
   const title = element(doc, 'h2', detail
     ? (hasSchedule ? 'Seu roteiro sugerido' : 'Horário do passeio a confirmar')
     : 'Opções com avaliação financeira');
   title.tabIndex = -1; container.append(title);
   if (isSimulation(plan, detail)) container.append(element(doc, 'p', 'Demonstração: este planejamento contém dados ou respostas simuladas.', 'financial-simulation'));
+  
   if (detail) {
     container.append(element(doc, 'h3', detail.passeio.nome));
     renderSource(container, detail.passeio);
@@ -116,12 +159,14 @@ export function renderPlannerResults(container, state) {
     renderResponseTimings(container, detail.observability);
     return;
   }
-  if (!plan.sugestoes.length) {
+  
+  if (!plan.sugestoes.length && !plan.analise_cartaz) {
     const message = plan.avaliacoes_financeiras.length
       ? 'Nenhuma opção recebeu aprovação financeira. Veja as pendências abaixo.'
       : 'Nenhuma opção confirmada para os critérios do pedido.';
     container.append(element(doc, 'p', message));
   }
+  
   const options = element(doc, 'div', undefined, 'financial-options');
   for (const suggestion of plan.sugestoes) {
     const card = element(doc, 'article', undefined, 'financial-option');
@@ -131,18 +176,16 @@ export function renderPlannerResults(container, state) {
     }
     renderSource(card, suggestion);
     renderFinancialCosts(card, suggestion.custos);
-    if (suggestion.status_financeiro === 'aprovado') {
-      const button = element(doc, 'button', 'Escolher e adicionar a Meu mês', 'primary-button');
-      button.type = 'button'; button.dataset.financialOption = suggestion.opcao;
-      button.disabled = !!state.pending;
-      card.append(button);
-    }
-    options.append(card);
+    const button = element(doc, 'button', 'Escolher e ver roteiro', 'primary-button');
+    button.type = 'button'; button.dataset.financialOption = suggestion.opcao;
+    button.disabled = !!state.pending;
+    card.append(button); options.append(card);
   }
   container.append(options);
+  
   const selected = new Set(plan.sugestoes.map(s => s.codigo));
   const others = plan.avaliacoes_financeiras.filter(a => !selected.has(a.codigo));
-  if (others.length) {
+  if (others.length && !plan.analise_cartaz) { // Esconde as outras avaliações se for análise de cartaz
     const evaluations = element(doc, 'details', undefined, 'financial-evaluations');
     evaluations.open = !plan.sugestoes.length;
     evaluations.append(element(doc, 'summary', `Outras avaliações e pendências (${others.length})`));
@@ -156,45 +199,27 @@ export function renderPlannerResults(container, state) {
     }
     container.append(evaluations);
   }
+  
   renderWarnings(container, plan.avisos);
   renderResponseTimings(container, plan.observability);
 }
 
 export function mountFinancialPlanner(root, {
-  endpoint, catalog = {}, getDefaults = () => ({}), getOccupiedPeriods = () => [], request, onApproved,
+  endpoint, catalog = {}, getDefaults = () => ({}), getOccupiedPeriods = () => [], request,
 } = {}) {
   const form = root.querySelector('form'), results = root.querySelector('[data-financial-results]');
   const status = root.querySelector('[data-financial-status]'), error = root.querySelector('[data-financial-error]');
   const cancel = root.querySelector('[data-financial-cancel]'), retry = root.querySelector('[data-financial-retry]');
   const submit = form.querySelector('[type=submit]');
-  const dateInput = form.elements.data;
-  function openDatePicker(event) {
-    if (!dateInput.showPicker || (event.type === 'keydown' && !['Enter', ' '].includes(event.key))) return;
-    try {
-      dateInput.showPicker();
-      event.preventDefault();
-    } catch (error) {
-      // Em uma página incorporada, o navegador pode permitir apenas a abertura nativa.
-      if (error.name !== 'SecurityError' && error.name !== 'NotAllowedError') throw error;
-    }
-  }
-  dateInput.addEventListener('click', openDatePicker);
-  dateInput.addEventListener('keydown', openDatePicker);
   let initialized = false, wasPending = false;
-  const session = createPlannerSession({ endpoint, request, onApproved, onChange(state) {
+  const session = createPlannerSession({ endpoint, request, onChange(state) {
     root.setAttribute('aria-busy', String(!!state.pending));
     submit.disabled = !!state.pending; cancel.hidden = !state.pending;
     error.hidden = !state.error; error.textContent = state.error || ''; retry.hidden = !state.error;
     status.textContent = state.pending === 'planejar' ? 'Consultando opções, transporte e custos. Isso pode levar alguns minutos…'
       : state.pending === 'detalhar' ? 'Reavaliando os custos do passeio e da alternativa de chuva…'
-        : state.detail && onApproved ? 'Passeio adicionado a Meu mês.'
         : state.plan ? `${state.plan.sugestoes.length} opção(ões) aprovadas financeiramente.` : '';
     renderPlannerResults(results, state);
-    if (state.detail && onApproved) {
-      const link = element(root.ownerDocument, 'a', 'Ver em Meu mês', 'text-button');
-      link.href = '#meu-mes';
-      status.append(' ', link);
-    }
     if (!root.hidden && wasPending && !state.pending) {
       if (state.error) error.focus(); else results.querySelector('h2')?.focus();
     }
@@ -203,7 +228,38 @@ export function mountFinancialPlanner(root, {
   
   function invalidate() { session.invalidate(); }
   
-  // NOVO: Lógica do botão de localização no Planejador
+  // NOVO: Lógica da imagem
+  const cartazInput = root.querySelector('#cartaz-input');
+  const cartazPreviewContainer = root.querySelector('#cartaz-preview-container');
+  const cartazPreviewImg = root.querySelector('#cartaz-preview-img');
+  const cartazRemoveBtn = root.querySelector('#cartaz-remove-btn');
+
+  if (cartazInput) {
+    cartazInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          cartazPreviewImg.src = e.target.result;
+          cartazPreviewContainer.hidden = false;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        cartazPreviewContainer.hidden = true;
+        cartazPreviewImg.src = '';
+      }
+    });
+
+    if (cartazRemoveBtn) {
+      cartazRemoveBtn.addEventListener('click', () => {
+        cartazInput.value = '';
+        cartazPreviewContainer.hidden = true;
+        cartazPreviewImg.src = '';
+      });
+    }
+  }
+
+  // Lógica do botão de localização no Planejador
   const locationBtn = form.querySelector('[data-action="use-location"]');
   const locationStatus = form.querySelector('[data-location-status]');
 
@@ -217,8 +273,6 @@ export function mountFinancialPlanner(root, {
         const region = await requestRegion();
         form.elements.origem.value = region;
         locationStatus.textContent = `Localização aproximada: ${region}. Você pode alterar.`;
-        
-        // Dispara o evento para o planejador recalcular os custos
         form.elements.origem.dispatchEvent(new Event('input', { bubbles: true }));
       } catch (errorCode) {
         locationStatus.textContent = geolocationMessage(errorCode);
@@ -227,10 +281,10 @@ export function mountFinancialPlanner(root, {
       }
     });
   }
-  // FIM DO NOVO BLOCO
 
   form.addEventListener('input', invalidate);
   form.addEventListener('change', invalidate);
+  
   form.addEventListener('submit', event => {
     event.preventDefault();
     try {
@@ -251,16 +305,21 @@ export function mountFinancialPlanner(root, {
             fonte: 'Informado pelo usuário neste planejamento.' };
         }),
       };
-      session.plan(body);
+      
+      // NOVO: Enviar o arquivo
+      const cartazFile = cartazInput?.files[0] || null;
+      session.plan(body, { cartaz: cartazFile });
+      
     } catch (err) { error.textContent = err.message; error.hidden = false; error.focus(); }
   });
+  
   cancel.addEventListener('click', () => { session.cancel(); status.textContent = 'Consulta cancelada. Você pode buscar novamente.'; submit.focus(); });
   retry.addEventListener('click', () => form.requestSubmit());
+  
   root.querySelector('[data-financial-add-cost]').addEventListener('click', () => {
     if (form.querySelectorAll('[data-financial-cost-row]').length >= 180) return;
     const row = root.ownerDocument.createElement('div');
     row.dataset.financialCostRow = ''; row.className = 'financial-cost-row';
-    // Apenas marcação estática; respostas e textos do usuário usam textContent/value.
     row.innerHTML = `<label>Gasto<input name="descricao" maxlength="300" placeholder="Ex.: almoço, estacionamento" required></label>
       <label>Categoria<select name="categoria"><option value="alimentacao">Alimentação</option><option value="outros">Outros</option></select></label>
       <label>Valor (R$)<input name="valor" type="number" min="0" step="0.01" placeholder="A confirmar"></label>
@@ -272,10 +331,12 @@ export function mountFinancialPlanner(root, {
     });
     root.querySelector('[data-financial-extra-costs]').append(row); invalidate(); row.querySelector('input').focus();
   });
+  
   results.addEventListener('click', event => {
     const button = event.target.closest('[data-financial-option]');
     if (button) session.detail(Number(button.dataset.financialOption));
   });
+  
   return {
     open() {
       if (initialized) return;
@@ -286,8 +347,8 @@ export function mountFinancialPlanner(root, {
       form.elements.orcamento.value = ((defaults.orcamento_centavos ?? 0) / 100).toFixed(2);
       form.elements.meio_transporte.value = defaults.meio_transporte ?? 'onibus';
       form.elements.criancas.checked = defaults.criancas === true;
-      dateInput.min = dateKey(new Date());
-      dateInput.value = defaults.data ?? dateInput.min;
+      form.elements.data.min = dateKey(new Date());
+      form.elements.data.value = defaults.data ?? dateKey(new Date());
     },
     close() { session.cancel(); },
   };

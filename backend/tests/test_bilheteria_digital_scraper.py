@@ -7,7 +7,9 @@ from pathlib import Path
 
 from dados.scraper.bilheteria_digital_eventos import (
     COLUNAS_EVENTOS,
+    _calcular_data_evento,
     coletar_eventos_bilheteria_com_metricas,
+    extrair_detalhes_evento_bilheteria,
     parse_html_bilheteria_digital,
     salvar_csv_bilheteria,
     salvar_json_bilheteria,
@@ -110,4 +112,62 @@ def test_salvar_csv_json_bilheteria_atomico(tmp_path: Path):
     dados = json.loads(json_file.read_text(encoding="utf-8"))
     assert len(dados) == len(eventos)
     assert dados[0]["id_evento"] == eventos[0]["id_evento"]
+
+
+def test_parse_html_box_li_evento_ignora_mustache_e_preserva_periodo():
+    from datetime import datetime
+
+    html = """
+    <ul class="area-item-evento">
+      <li class="box-li-evento">
+        <a href="/mostra-brasilia-cinema">
+          <figure><img data-src="https://s3.amazonaws.com/assets.bilheteriadigital/eventos/123.jpg"></figure>
+          <ul class="info-evento-thumb"><li>
+            <p class="titulo-evento-thumb">Mostra Brasília de Música</p>
+            <div class="data-evento-div"><p class="data-evento-thumb">07 de Novembro <span>a 29 de Novembro</span></p></div>
+            <div class="local-box-evento"> CLUBE DO CHORO BRASÍLIA </div>
+          </li></ul>
+        </a>
+      </li>
+      <li class="box-li-evento">
+        <a href="/{{url}}">
+          <p class="titulo-evento-thumb">{{nomeevento}}</p>
+          <p class="data-evento-thumb">{{diainicio}}</p>
+        </a>
+      </li>
+    </ul>
+    """
+    itens = parse_html_bilheteria_digital(html)
+    assert len(itens) == 1
+    assert itens[0]["titulo"] == "Mostra Brasília de Música"
+    assert itens[0]["local"] == "CLUBE DO CHORO BRASÍLIA"
+    assert "123.jpg" in itens[0]["img"]
+
+    ini, _, fim, _, _ = _calcular_data_evento(itens[0]["data_raw"], ref_date=datetime(2026, 11, 24))
+    assert ini == "2026-11-07"
+    assert fim == "2026-11-29"
+
+
+def test_extrair_detalhes_evento_bilheteria_combo_badge_e_ignora_doacao():
+    html_combo = """
+    <span class="carrinho-ingresso-info">Doe R$ 2 e apoie projetos sociais.</span>
+    <div class="badge-valor">A PARTIR DE R$</span> 80,00</div>
+    <script type="text/javascript">
+      document.ingressoCombo = [["101","PISTA - MEIA","1",45.5,6.8],["102","PISTA - INTEIRA","1",91,13.6]];
+    </script>
+    <p>Horário: 20h30</p>
+    """
+    det = extrair_detalhes_evento_bilheteria(html_combo)
+    assert det["preco_minimo"] == 45.5
+    assert det["gratuito"] is False
+    assert det["hora_inicio"] == "20:30"
+
+    html_badge_apenas = """
+    <span>doar R$ 2,00</span>
+    <div class="badge-valor">A PARTIR DE R$</span> 120,00</div>
+    """
+    det2 = extrair_detalhes_evento_bilheteria(html_badge_apenas)
+    assert det2["preco_minimo"] == 120.0
+    assert det2["gratuito"] is False
+
 

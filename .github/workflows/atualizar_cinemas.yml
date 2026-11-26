@@ -6,12 +6,16 @@ on:
     - cron: '23 10 * * *'
   workflow_dispatch: # Permite disparar manualmente pelo botão "Run workflow" no GitHub
 
+concurrency:
+  group: atualizar-cinemas-bsbora
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
 jobs:
   atualizar-cinemas:
-    name: Coletar e Sincronizar com Supabase
+    name: Validar, Coletar e Sincronizar Cinemas com Supabase
     runs-on: ubuntu-latest
 
     steps:
@@ -27,22 +31,63 @@ jobs:
       - name: Instalar dependências
         run: |
           python -m pip install --upgrade pip
-          pip install -r dados/scraper/requirements.txt
+          pip install -r dados/scraper/requirements.txt pydantic pytest pytest-asyncio
+
+      - name: Executar testes de contrato de cinemas
+        run: |
+          PYTHONPATH=. pytest backend/tests/test_cinema.py backend/tests/test_cinema_scraper.py -v
 
       - name: Executar coletor e sincronizar com Supabase
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: python -m dados.scraper.ingresso_cinemas
+        run: python -m dados.scraper.ingresso_cinemas --salvar-metricas
 
-      - name: Atualizar arquivos CSV e JSON no repositório (opcional)
+      - name: Publicar resumo de telemetria no Job Summary
+        if: always()
+        run: |
+          python - << 'EOF'
+          import json, os
+          from pathlib import Path
+
+          metricas_path = Path("dados/scraper/sessoes_brasilia_metricas.json")
+          summary_path = os.getenv("GITHUB_STEP_SUMMARY")
+          if metricas_path.is_file() and summary_path:
+              m = json.loads(metricas_path.read_text(encoding="utf-8"))
+              top_cinemas = ", ".join(f"{k} ({v})" for k, v in list(m.get("distribuicao_cinemas", {}).items())[:6])
+              alertas = m.get("alertas_operacionais", [])
+              alertas_md = "\n".join(f"- {a}" for a in alertas) if alertas else "_Nenhum alerta operacional detectado._"
+
+              lines = [
+                  "### 🎬 Relatório de Coleta de Cinemas — BSBora",
+                  "",
+                  f"- **Executado em:** `{m.get('executado_em')}`",
+                  f"- **Cinemas ativos:** `{m.get('total_cinemas_com_sessoes')}/{m.get('total_cinemas')}`",
+                  f"- **Filmes em cartaz:** `{m.get('total_filmes')}`",
+                  f"- **Total de sessões:** `{m.get('total_sessoes')}`",
+                  f"- **Descartadas (vencidas):** `{m.get('total_descartadas_vencidas', 0)}`",
+                  f"- **Sessões sem preço:** `{m.get('total_sem_preco', 0)}`",
+                  f"- **Duração:** `{m.get('duracao_segundos')}s`",
+                  f"- **Principais cinemas:** {top_cinemas or 'N/A'}",
+                  f"- **Sincronizados no Supabase:** `{m.get('total_sincronizado_supabase', 0)}`",
+                  f"- **Despublicados no Supabase (vencidos):** `{m.get('total_despublicados_supabase', 0)}`",
+                  "",
+                  "#### 🩺 Alertas Operacionais",
+                  alertas_md,
+              ]
+              with open(summary_path, "a", encoding="utf-8") as f:
+                  f.write("\n".join(lines) + "\n")
+          EOF
+
+      - name: Atualizar arquivos CSV, JSON e métricas no repositório
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add dados/scraper/sessoes_brasilia.csv dados/scraper/sessoes_brasilia.json
+          git add dados/scraper/sessoes_brasilia.csv dados/scraper/sessoes_brasilia.json dados/scraper/sessoes_brasilia_metricas.json
           if ! git diff --quiet || ! git diff --staged --quiet; then
-            git commit -m "data(scraper): atualizar sessoes de cinema [skip ci]"
+            git commit -m "data(scraper): atualizar sessoes de cinema e metricas [skip ci]"
+            git pull --rebase || true
             git push || echo "Aviso: Sem permissão para push no repositório; os dados já foram salvos no Supabase com sucesso."
           else
-            echo "Nenhuma alteração nos arquivos CSV/JSON."
+            echo "Nenhuma alteração nos arquivos de cinemas."
           fi

@@ -15,13 +15,15 @@ from decimal import Decimal
 import pytest
 
 from backend.config import Settings
-from backend.contracts import EventTour
+from backend.contracts import CinemaTour, EventTour, Tour
 from backend.events_adapter import reconcile_poster_event
 from backend.events_reconciler import (
     DadosCartaz,
     ResultadoConciliacao,
     StatusConciliacao,
+    calcular_similaridade,
     conciliar_evento_cartaz,
+    parse_data_cartaz,
     parse_horario_sessao,
     parse_preco_reais,
 )
@@ -271,4 +273,255 @@ def test_api_endpoint_reconcile_events():
         assert "status" in dados
         assert dados["preco_estimado"] == "30.00" or dados["preco_estimado"] == 30.0 or float(dados["preco_estimado"]) == 30.0
         assert "19:00:00" in dados["sessoes_disponiveis"] or "19:00" in str(dados["sessoes_disponiveis"])
+
+
+def test_conciliacao_divergencia_de_data_e_local(catalogo_mock):
+    """Divergências de data e local são reportadas explicitamente em campos_para_confirmar."""
+    cartaz = DadosCartaz(
+        nome_evento="Grande Concerto no Ulysses Guimarães",
+        local="Teatro Nacional Cláudio Santoro",
+        data="2026-12-05",
+        sessoes=["19:00"],
+        preco_ingresso=30.00,
+    )
+    resultado = conciliar_evento_cartaz(cartaz, catalogo=catalogo_mock)
+    assert resultado.status == StatusConciliacao.DIVERGENCIA
+    assert resultado.precisa_confirmacao is True
+    campos = {d.campo for d in resultado.divergencias}
+    assert campos == {"data", "local"}
+    assert "data" in resultado.campos_para_confirmar
+    assert "local" in resultado.campos_para_confirmar
+
+
+def test_conciliacao_alias_canonico_local_sem_falsa_divergencia(catalogo_mock):
+    """Alias canônico ('Centro Cultural Banco do Brasil' vs 'CCBB Brasília') confirma sem erro de local."""
+    cartaz = DadosCartaz(
+        nome_evento="Exposição Terra Conectada",
+        local="Centro Cultural Banco do Brasil",
+        data="2026-11-28",
+        sessoes=["10:00"],
+        preco_ingresso=0.0,
+    )
+    resultado = conciliar_evento_cartaz(cartaz, catalogo=catalogo_mock)
+    assert resultado.status == StatusConciliacao.CONFIRMADO
+    assert resultado.evento_catalogo is not None
+    assert resultado.evento_catalogo.codigo == "EVT-003"
+    assert resultado.divergencias == []
+
+
+def test_conciliacao_desambiguacao_por_data_entre_multiplas_datas():
+    """Quando o mesmo evento ocorre em várias datas, a data do cartaz desambigua o registro correto."""
+    eventos = [
+        EventTour(
+            codigo="EVT-DATA-1",
+            nome="Mostra Sinergia BSB",
+            descricao="Sessão de novembro",
+            categoria="Cultura",
+            regiao_administrativa="Plano Piloto",
+            local_nome="Museu Nacional da República",
+            data_inicio=date(2026, 11, 28),
+            hora_inicio=time(16, 0),
+            preco_minimo=Decimal("20.00"),
+            fonte_url="https://exemplo.invalid/1",
+            verificado_em=date(2026, 11, 24),
+            publicado=True,
+        ),
+        EventTour(
+            codigo="EVT-DATA-2",
+            nome="Mostra Sinergia BSB",
+            descricao="Sessão de dezembro",
+            categoria="Cultura",
+            regiao_administrativa="Plano Piloto",
+            local_nome="Museu Nacional da República",
+            data_inicio=date(2026, 12, 5),
+            hora_inicio=time(19, 0),
+            preco_minimo=Decimal("25.00"),
+            fonte_url="https://exemplo.invalid/2",
+            verificado_em=date(2026, 11, 24),
+            publicado=True,
+        ),
+    ]
+    cartaz = DadosCartaz(
+        nome_evento="Mostra Sinergia BSB",
+        local="Museu Nacional",
+        data="2026-12-05",
+        sessoes=["19:00"],
+        preco_ingresso=25.0,
+    )
+    resultado = conciliar_evento_cartaz(cartaz, catalogo=eventos)
+    assert resultado.status == StatusConciliacao.CONFIRMADO
+    assert resultado.evento_catalogo is not None
+    assert resultado.evento_catalogo.codigo == "EVT-DATA-2"
+    assert resultado.preco_estimado == Decimal("25.00")
+
+
+def test_conciliacao_cinema_multiplas_sessoes_agrupadas_e_titulo_curto():
+    """Agrupa múltiplas sessões de um filme no mesmo cinema e reconhece título curto como 'Duna'."""
+    catalogo_cinemas = [
+        CinemaTour(
+            codigo="CIN-1",
+            nome="Duna — Cine Brasília",
+            descricao="Ficção científica",
+            categoria="entretenimento",
+            regiao_administrativa="Plano Piloto",
+            endereco="EQS 106/107, Asa Sul",
+            cinema_nome="Cine Brasília",
+            preco_minimo=Decimal("32.00"),
+            preco_maximo=Decimal("32.00"),
+            fonte_url="https://www.ingresso.com/cinemas",
+            verificado_em=date(2026, 11, 24),
+            publicado=True,
+            sessao_data=date(2026, 11, 28),
+            sessao_horario=time(16, 0),
+        ),
+        CinemaTour(
+            codigo="CIN-2",
+            nome="Duna — Cine Brasília",
+            descricao="Ficção científica",
+            categoria="entretenimento",
+            regiao_administrativa="Plano Piloto",
+            endereco="EQS 106/107, Asa Sul",
+            cinema_nome="Cine Brasília",
+            preco_minimo=Decimal("32.00"),
+            preco_maximo=Decimal("32.00"),
+            fonte_url="https://www.ingresso.com/cinemas",
+            verificado_em=date(2026, 11, 24),
+            publicado=True,
+            sessao_data=date(2026, 11, 28),
+            sessao_horario=time(19, 0),
+        ),
+        CinemaTour(
+            codigo="CIN-3",
+            nome="Duna — Cinemark Pier 21",
+            descricao="Ficção científica VIP",
+            categoria="entretenimento",
+            regiao_administrativa="Lago Sul",
+            endereco="SCES Trecho 2",
+            cinema_nome="Cinemark Pier 21",
+            preco_minimo=Decimal("78.00"),
+            preco_maximo=Decimal("78.00"),
+            fonte_url="https://www.ingresso.com/cinemas",
+            verificado_em=date(2026, 11, 24),
+            publicado=True,
+            sessao_data=date(2026, 11, 28),
+            sessao_horario=time(20, 0),
+        ),
+    ]
+
+    cartaz = DadosCartaz(
+        nome_evento="Duna",
+        local="Cine Brasília",
+        data="28/11/2026",
+        sessoes=["16:00", "19:00"],
+        preco_ingresso="R$ 32,00",
+    )
+    resultado = conciliar_evento_cartaz(cartaz, catalogo=catalogo_cinemas)
+    assert resultado.status == StatusConciliacao.CONFIRMADO
+    assert isinstance(resultado.evento_catalogo, CinemaTour)
+    assert resultado.evento_catalogo.cinema_nome == "Cine Brasília"
+    assert resultado.sessoes_disponiveis == [time(16, 0), time(19, 0)]
+    assert resultado.origem_horario == "catalogo"
+    assert resultado.preco_estimado == Decimal("32.00")
+
+
+def test_conciliacao_catalogo_permanente_tour_e_nao_colisao_mesmo_local():
+    """Suporta Tour permanente e garante que eventos de nomes distintos no mesmo local não colidem."""
+    passeio = Tour(
+        codigo="WEB-002",
+        nome="Galeria Horizontes",
+        descricao="Arte contemporânea",
+        categoria="cultura",
+        regiao_administrativa="Plano Piloto",
+        endereco="Asa Norte",
+        preco_minimo=Decimal("15.00"),
+        preco_maximo=Decimal("20.00"),
+        fonte_url="https://example.org/web-002",
+        verificado_em=date(2026, 11, 24),
+        publicado=True,
+    )
+    cartaz = DadosCartaz(
+        nome_evento="Galeria Horizontes",
+        local="Plano Piloto",
+        sessoes=["14:00"],
+        preco_ingresso="15.00",
+    )
+    res = conciliar_evento_cartaz(cartaz, catalogo=[passeio])
+    assert res.status == StatusConciliacao.CONFIRMADO
+    validado = ResultadoConciliacao.model_validate_json(res.model_dump_json())
+    assert validado.evento_catalogo is not None
+    assert validado.evento_catalogo.codigo == "WEB-002"
+
+    assert calcular_similaridade(
+        "Festival Totalmente Diferente",
+        "Outro Espetáculo Distinto",
+        cartaz_local="Cine Brasília",
+        catalogo_local="Cine Brasília",
+    ) == 0.0
+    assert parse_data_cartaz("28/11/2026") == date(2026, 11, 28)
+
+
+@pytest.mark.anyio
+async def test_reconcile_poster_event_carrega_cinema_snapshot_offline(monkeypatch, tmp_path):
+    """Em modo offline, reconcile_poster_event carrega sessoes_brasilia.json e enriquece RA do cinema."""
+    import json
+    from datetime import timedelta
+    from backend.contracts import today_local
+
+    amanha = (today_local() + timedelta(days=1)).isoformat()
+    monkeypatch.setattr("backend.events_adapter.ROOT", tmp_path)
+    scraper_dir = tmp_path / "dados" / "scraper"
+    scraper_dir.mkdir(parents=True)
+    (scraper_dir / "eventos_consolidados_brasilia.json").write_text("[]", encoding="utf-8")
+    (scraper_dir / "sessoes_brasilia.json").write_text(
+        json.dumps([
+            {
+                "cinema_nome": "Cine Brasilia",
+                "cinema_endereco": "EQS 106/107, Asa Sul",
+                "filme": "O Auto da Compadecida Especial",
+                "genero": "Comédia",
+                "duracao_min": "110",
+                "classificacao": "12 anos",
+                "data": amanha,
+                "horario": "19:00",
+                "sala": "Sala 1",
+                "tipo_sessao": "Nacional",
+                "preco_inteira": 28.00,
+                "preco_meia_estimado": 14.00,
+                "publicado": True,
+                "coletado_em": f"{amanha}T10:00:00",
+            },
+            {
+                "cinema_nome": "Cine Brasilia",
+                "cinema_endereco": "EQS 106/107, Asa Sul",
+                "filme": "O Auto da Compadecida Especial",
+                "genero": "Comédia",
+                "duracao_min": "",
+                "classificacao": "12 anos",
+                "data": amanha,
+                "horario": "21:30",
+                "sala": "Sala 1",
+                "tipo_sessao": "Nacional",
+                "preco_inteira": 28.00,
+                "preco_meia_estimado": 14.00,
+                "publicado": True,
+                "coletado_em": f"{amanha}T10:00:00",
+            },
+        ]),
+        encoding="utf-8",
+    )
+
+    cartaz = {
+        "nome_evento": "O Auto da Compadecida Especial",
+        "local": "Cine Brasília",
+        "data": amanha,
+        "sessoes": [],  # Horário cortado no cartaz é preenchido pelo catálogo!
+        "preco_ingresso": 28.00,
+    }
+    res = await reconcile_poster_event(cartaz, Settings(catalog_source="demo"))
+    assert res.status == StatusConciliacao.CONFIRMADO
+    assert isinstance(res.evento_catalogo, CinemaTour)
+    assert res.evento_catalogo.regiao_administrativa == "Plano Piloto"
+    assert res.sessoes_disponiveis == [time(19, 0), time(21, 30)]
+    assert res.origem_horario == "catalogo"
+
 

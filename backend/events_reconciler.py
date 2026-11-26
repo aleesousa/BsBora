@@ -18,15 +18,42 @@ import unicodedata
 from datetime import date, datetime, time
 from decimal import Decimal
 from enum import Enum
-from typing import Any, Literal
+from typing import Any, Literal, Union
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .contracts import EventTour, today_local
+from .contracts import CinemaTour, EventTour, Tour, today_local
 
 logger = logging.getLogger("bsbora.events_reconciler")
 TZ_BRASILIA = ZoneInfo("America/Sao_Paulo")
+
+CatalogItem = Union[CinemaTour, EventTour, Tour]
+
+ALIAS_LOCAIS_RECONCILIACAO: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("ccbb", ("ccbb", "centro cultural banco do brasil")),
+    ("caixa-cultural", ("caixa cultural", "teatro da caixa")),
+    ("renato-russo", ("renato russo", "espaco cultural 508 sul")),
+    ("cine-brasilia", ("cine brasilia", "cinema brasilia")),
+    ("cine-cultura-liberty", ("cine cultura", "liberty mall")),
+    ("cine-drive-in", ("cine drive in", "cine drive-in", "autodromo")),
+    ("ulysses-guimaraes", ("ulysses guimaraes", "centro de convencoes")),
+    ("mane-garrincha", ("mane garrincha", "arena brb", "estadio nacional")),
+    ("museu-nacional", ("museu nacional", "museu da republica")),
+    ("teatro-nacional", ("teatro nacional", "claudio santoro")),
+    ("teatro-bancarios", ("teatro dos bancarios",)),
+    ("sesi-lab", ("sesi lab", "sesilab")),
+    ("planetario", ("planetario",)),
+    ("quituart", ("quituart",)),
+    ("kinoplex-parkshopping", ("kinoplex parkshopping", "parkshopping")),
+    ("kinoplex-boulevard", ("kinoplex boulevard", "boulevard shopping")),
+    ("kinoplex-patio", ("kinoplex patio", "patio brasil")),
+    ("cinemark-pier-21", ("cinemark pier", "pier 21")),
+    ("cinemark-taguatinga", ("cinemark taguatinga", "taguatinga shopping")),
+    ("cine-araujo", ("cine araujo", "venancio shopping")),
+    ("cinesystem", ("cinesystem", "casa park", "casapark")),
+    ("cineflix-jk", ("cineflix", "jk shopping")),
+)
 
 
 class StatusConciliacao(str, Enum):
@@ -75,7 +102,7 @@ class ResultadoConciliacao(BaseModel):
 
     status: StatusConciliacao
     evento_cartaz: DadosCartaz
-    evento_catalogo: EventTour | None = None
+    evento_catalogo: CatalogItem | None = Field(default=None, union_mode="smart")
 
     # Preço conciliado e procedência
     preco_estimado: Decimal | None = None
@@ -105,6 +132,33 @@ class ResultadoConciliacao(BaseModel):
             if s >= limite_horario:
                 return s
         return None
+
+
+def parse_data_cartaz(raw: Any) -> date | None:
+    """Normaliza datas em string ISO ou DD/MM/YYYY para datetime.date."""
+    if raw is None:
+        return None
+    if isinstance(raw, datetime):
+        return raw.date()
+    if isinstance(raw, date):
+        return raw
+    if isinstance(raw, str):
+        s = raw.strip()
+        if not s:
+            return None
+        try:
+            return date.fromisoformat(s[:10])
+        except ValueError:
+            pass
+        m = re.search(r"\b([0-3]?\d)[/-]([01]?\d)[/-](20\d{2}|\d{2})\b", s)
+        if m:
+            dia, mes, ano_raw = int(m.group(1)), int(m.group(2)), int(m.group(3))
+            ano = ano_raw + 2000 if ano_raw < 100 else ano_raw
+            try:
+                return date(ano, mes, dia)
+            except ValueError:
+                return None
+    return None
 
 
 def parse_horario_sessao(raw: Any) -> time | None:
@@ -152,16 +206,43 @@ def parse_preco_reais(raw: Any) -> Decimal | None:
     return None
 
 
+def _normalizar_sem_acento(texto: str | None) -> str:
+    if not texto:
+        return ""
+    return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode("utf-8").lower().strip()
+
+
+def _normalizar_local_canonico(texto: str | None) -> str | None:
+    norm = re.sub(r"[^a-z0-9\s-]", " ", _normalizar_sem_acento(texto))
+    norm = re.sub(r"\s+", " ", norm).strip()
+    if not norm:
+        return None
+    for canone, variantes in ALIAS_LOCAIS_RECONCILIACAO:
+        if any(var in norm for var in variantes):
+            return canone
+    return None
+
+
 def _tokenizar_texto(texto: str | None) -> set[str]:
     """Extrai conjunto de tokens normalizados sem acentos e stop words para fuzzy match."""
     if not texto:
         return set()
-    norm = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode("utf-8").lower()
+    norm = _normalizar_sem_acento(texto)
     tokens = re.findall(r"\b[a-z0-9]{3,}\b", norm)
     stop_words = {
-        "para", "com", "show", "evento", "festival", "brasilia", "teatro",
+        "para", "com", "show", "evento", "festival", "brasilia",
         "edicao", "espaco", "cultural", "centro", "sala", "audit", "grande",
     }
+    return {t for t in tokens if t not in stop_words}
+
+
+def _tokenizar_local(texto: str | None) -> set[str]:
+    """Extrai tokens significativos de endereço/local preservando termos como teatro/museu/ccbb."""
+    if not texto:
+        return set()
+    norm = _normalizar_sem_acento(texto)
+    tokens = re.findall(r"\b[a-z0-9]{2,}\b", norm)
+    stop_words = {"de", "da", "do", "das", "dos", "em", "no", "na", "nos", "nas", "df", "brasilia"}
     return {t for t in tokens if t not in stop_words}
 
 
@@ -183,24 +264,143 @@ def calcular_similaridade(cartaz_nome: str, catalogo_nome: str, cartaz_local: st
     if len(tokens_cartaz) >= 2 and len(tokens_cat) >= 2 and (norm_c in norm_k or norm_k in norm_c):
         score = max(score, 0.75)
 
-    # Bônus por coincidência de local
-    if cartaz_local and catalogo_local:
-        tokens_loc_c = _tokenizar_texto(cartaz_local)
-        tokens_loc_k = _tokenizar_texto(catalogo_local)
-        if tokens_loc_c & tokens_loc_k:
+    # Bônus por coincidência de local apenas quando há aderência relevante de título (>= 0.34)
+    if score >= 0.34 and cartaz_local and catalogo_local:
+        canon_c = _normalizar_local_canonico(cartaz_local)
+        canon_k = _normalizar_local_canonico(catalogo_local)
+        tokens_loc_c = _tokenizar_local(cartaz_local)
+        tokens_loc_k = _tokenizar_local(catalogo_local)
+        if (canon_c and canon_k and canon_c == canon_k) or (tokens_loc_c & tokens_loc_k):
             score += 0.20
 
     return min(score, 1.0)
 
 
+def _extrair_metadados_item(ev: CatalogItem) -> dict[str, Any]:
+    """Normaliza título, local, datas, horário e preço de EventTour, CinemaTour ou Tour."""
+    if isinstance(ev, CinemaTour):
+        titulo_match = ev.nome.split(" — ", 1)[0].strip() if " — " in ev.nome else ev.nome
+        return {
+            "titulo_match": titulo_match,
+            "local_nome": ev.cinema_nome,
+            "endereco": ev.endereco,
+            "ra": ev.regiao_administrativa,
+            "data_inicio": ev.sessao_data,
+            "data_fim": ev.sessao_data,
+            "horario": ev.sessao_horario,
+            "preco": ev.preco_minimo,
+        }
+    return {
+        "titulo_match": ev.nome,
+        "local_nome": getattr(ev, "local_nome", None),
+        "endereco": ev.endereco,
+        "ra": ev.regiao_administrativa,
+        "data_inicio": getattr(ev, "data_inicio", None),
+        "data_fim": getattr(ev, "data_fim", None),
+        "horario": getattr(ev, "hora_inicio", None),
+        "preco": ev.preco_minimo,
+    }
+
+
+def _compatibilidade_data(cartaz_data: date | None, data_ini: date | None, data_fim: date | None) -> bool | None:
+    if cartaz_data is None or data_ini is None:
+        return None
+    fim = data_fim or data_ini
+    return data_ini <= cartaz_data <= fim
+
+
+def _locais_compativeis(
+    cartaz_local: str | None,
+    cat_local: str | None,
+    cat_endereco: str | None,
+    cat_ra: str | None,
+) -> bool:
+    """Verifica se o local do cartaz é compatível com o local/endereço/RA do catálogo."""
+    if not cartaz_local or not cartaz_local.strip():
+        return True
+
+    local_catalogo_completo = " ".join(p for p in (cat_local, cat_endereco, cat_ra) if p and p != "Não informada")
+    canon_c = _normalizar_local_canonico(cartaz_local)
+    canon_k_local = _normalizar_local_canonico(cat_local)
+    if canon_c and canon_k_local:
+        return canon_c == canon_k_local
+
+    tokens_c = _tokenizar_local(cartaz_local)
+    tokens_k = _tokenizar_local(local_catalogo_completo)
+    if tokens_c & tokens_k:
+        return True
+
+    # Verifica conflito explícito de Região Administrativa (ex.: Taguatinga vs Plano Piloto)
+    from .agents.weather import resolve_ra
+
+    _, ra_c_display, _, fb_c = resolve_ra(cartaz_local)
+    ra_c_norm = _normalizar_sem_acento(ra_c_display)
+    ra_cat_display = cat_ra if cat_ra and cat_ra != "Não informada" else ""
+    _, ra_k_display, _, fb_k = resolve_ra(ra_cat_display) if ra_cat_display else ("", "", None, True)
+
+    if not fb_c and not fb_k and ra_c_display != ra_k_display:
+        return False
+
+    # Se o cartaz apenas nomeou a RA que coincide com a RA do catálogo, não há divergência
+    tokens_ra_c = _tokenizar_local(ra_c_norm)
+    if not fb_c and tokens_c and tokens_c <= tokens_ra_c:
+        return True
+
+    # Se ambos trazem nomes de estabelecimentos concretos sem intersecção, indica divergência de local
+    if cat_local and _normalizar_sem_acento(cat_local) != _normalizar_sem_acento(cat_ra):
+        return False
+
+    return True
+
+
+def _coletar_sessoes_e_preco_equivalentes(
+    evento_base: CatalogItem,
+    catalogo: list[CatalogItem],
+    cartaz_data: date | None,
+    preco_cartaz: Decimal | None,
+) -> tuple[list[time], Decimal | None]:
+    """Agrega sessões irmãs (ex.: múltiplas sessões de um mesmo filme no mesmo cinema/data)."""
+    meta_base = _extrair_metadados_item(evento_base)
+    titulo_base = _normalizar_sem_acento(meta_base["titulo_match"])
+    local_base = _normalizar_sem_acento(meta_base["local_nome"] or meta_base["endereco"] or meta_base["ra"])
+    data_alvo = cartaz_data if _compatibilidade_data(cartaz_data, meta_base["data_inicio"], meta_base["data_fim"]) else meta_base["data_inicio"]
+
+    sessoes: list[time] = []
+    precos_irmaos: list[Decimal] = []
+
+    for ev in catalogo:
+        meta = _extrair_metadados_item(ev)
+        if _normalizar_sem_acento(meta["titulo_match"]) != titulo_base:
+            continue
+        local_ev = _normalizar_sem_acento(meta["local_nome"] or meta["endereco"] or meta["ra"])
+        if local_base and local_ev and local_ev != local_base:
+            continue
+        if data_alvo is not None and meta["data_inicio"] is not None:
+            if not _compatibilidade_data(data_alvo, meta["data_inicio"], meta["data_fim"]):
+                continue
+        if meta["horario"] is not None and meta["horario"] not in sessoes:
+            sessoes.append(meta["horario"])
+        if meta["preco"] is not None and meta["preco"] not in precos_irmaos:
+            precos_irmaos.append(meta["preco"])
+
+    sessoes.sort()
+    cat_preco = meta_base["preco"]
+    if preco_cartaz is not None and precos_irmaos:
+        for p in precos_irmaos:
+            if abs(preco_cartaz - p) <= Decimal("0.01"):
+                cat_preco = p
+                break
+    return sessoes, cat_preco
+
+
 def conciliar_evento_cartaz(
     dados_cartaz: DadosCartaz | dict[str, Any],
-    catalogo: list[EventTour] | None = None,
+    catalogo: list[CatalogItem] | None = None,
 ) -> ResultadoConciliacao:
-    """Realiza o cruzamento semântico entre dados do cartaz e o catálogo de eventos do DF.
+    """Realiza o cruzamento semântico entre dados do cartaz e o catálogo de eventos, cinemas e passeios do DF.
 
     Gera diagnóstico auditável com procedência de preço e horário, alertas de divergência
-    ou ausência e suporte a seleção de sessões.
+    (preço, horário, data e local) ou ausência e suporte a seleção de sessões.
     """
     if hasattr(dados_cartaz, "to_dados_cartaz"):
         cartaz = DadosCartaz.model_validate(dados_cartaz.to_dados_cartaz())
@@ -210,6 +410,8 @@ def conciliar_evento_cartaz(
         cartaz = DadosCartaz.model_validate(dados_cartaz.model_dump())
     else:
         cartaz = dados_cartaz
+
+    cartaz_data = parse_data_cartaz(cartaz.data)
 
     # Normaliza sessões do cartaz
     sessoes_cartaz: list[time] = []
@@ -221,20 +423,43 @@ def conciliar_evento_cartaz(
 
     preco_cartaz = parse_preco_reais(cartaz.preco_ingresso)
 
-    # Busca melhor correspondência no catálogo
-    melhor_evento: EventTour | None = None
+    # Busca melhor correspondência no catálogo (Eventos, Cinemas e Passeios)
+    melhor_evento: CatalogItem | None = None
     melhor_score = 0.0
+    melhor_rank: tuple[float, int] = (0.0, 0)
 
     if catalogo:
         for ev in catalogo:
-            score = calcular_similaridade(
+            meta = _extrair_metadados_item(ev)
+            local_busca = " ".join(p for p in (meta["local_nome"], meta["endereco"], meta["ra"]) if p and p != "Não informada")
+            score_titulo = calcular_similaridade(
                 cartaz_nome=cartaz.nome_evento,
-                catalogo_nome=ev.nome,
+                catalogo_nome=meta["titulo_match"],
                 cartaz_local=cartaz.local,
-                catalogo_local=ev.local_nome or ev.endereco,
+                catalogo_local=local_busca or None,
             )
-            if score > melhor_score:
-                melhor_score = score
+            score_completo = score_titulo
+            if meta["titulo_match"] != ev.nome:
+                score_completo = max(
+                    score_titulo,
+                    calcular_similaridade(
+                        cartaz_nome=cartaz.nome_evento,
+                        catalogo_nome=ev.nome,
+                        cartaz_local=cartaz.local,
+                        catalogo_local=local_busca or None,
+                    ),
+                )
+
+            compat_data = _compatibilidade_data(cartaz_data, meta["data_inicio"], meta["data_fim"])
+            compat_local = _locais_compativeis(cartaz.local, meta["local_nome"], meta["endereco"], meta["ra"])
+            score_final = score_completo
+            if score_completo >= 0.34 and compat_data is True and compat_local:
+                score_final = min(score_completo + 0.15, 1.0)
+
+            rank = (score_final, 1 if compat_data is True else 0)
+            if rank > melhor_rank:
+                melhor_rank = rank
+                melhor_score = score_final
                 melhor_evento = ev
 
     limiar_reconhecimento = 0.45
@@ -247,8 +472,13 @@ def conciliar_evento_cartaz(
     # CENÁRIO 1 & 2: EVENTO LOCALIZADO NO CATÁLOGO
     # =========================================================================
     if evento_encontrado is not None:
-        cat_preco = evento_encontrado.preco_minimo
-        cat_horario = evento_encontrado.hora_inicio
+        meta_ev = _extrair_metadados_item(evento_encontrado)
+        sessoes_catalogo, cat_preco = _coletar_sessoes_e_preco_equivalentes(
+            evento_encontrado,
+            catalogo or [evento_encontrado],
+            cartaz_data,
+            preco_cartaz,
+        )
 
         # 1. Análise de Preço
         if cartaz.preco_cortado or preco_cartaz is None:
@@ -286,33 +516,92 @@ def conciliar_evento_cartaz(
 
         # 2. Análise de Sessões / Horários
         sessoes_disponiveis = list(sessoes_cartaz)
-        if cat_horario:
+        if sessoes_catalogo:
             if sessoes_cartaz:
-                if cat_horario in sessoes_cartaz:
+                compativel_horario = (
+                    sessoes_catalogo[0] in sessoes_cartaz
+                    if len(sessoes_catalogo) == 1
+                    else all(s in sessoes_catalogo for s in sessoes_cartaz)
+                )
+                if compativel_horario:
                     origem_horario: Literal["catalogo", "cartaz", "divergente", "desconhecido"] = "catalogo"
                 else:
                     origem_horario = "divergente"
-                    sessoes_disponiveis.append(cat_horario)
+                    for h_cat in sessoes_catalogo:
+                        if h_cat not in sessoes_disponiveis:
+                            sessoes_disponiveis.append(h_cat)
                     sessoes_disponiveis.sort()
+                    cat_str = ", ".join(h.strftime("%H:%M") for h in sessoes_catalogo)
+                    msg_horario = (
+                        f"Sessões do cartaz ({', '.join(s.strftime('%H:%M') for s in sessoes_cartaz)}) "
+                        f"não incluem o horário catalogado oficialmente ({cat_str})."
+                        if len(sessoes_catalogo) == 1
+                        else f"Sessões do cartaz ({', '.join(s.strftime('%H:%M') for s in sessoes_cartaz)}) "
+                        f"divergem dos horários catalogados oficialmente ({cat_str})."
+                    )
                     divergencias.append(
                         DetalheDivergencia(
                             campo="horario",
                             valor_cartaz=", ".join(s.strftime("%H:%M") for s in sessoes_cartaz),
-                            valor_catalogo=cat_horario.strftime("%H:%M"),
-                            mensagem=(
-                                f"Sessões do cartaz ({', '.join(s.strftime('%H:%M') for s in sessoes_cartaz)}) "
-                                f"não incluem o horário catalogado oficialmente ({cat_horario.strftime('%H:%M')})."
-                            ),
+                            valor_catalogo=cat_str,
+                            mensagem=msg_horario,
                         )
                     )
                     campos_para_confirmar.append("horario")
             else:
-                sessoes_disponiveis = [cat_horario]
+                sessoes_disponiveis = list(sessoes_catalogo)
                 origem_horario = "catalogo"
         else:
             origem_horario = "cartaz" if sessoes_cartaz else "desconhecido"
+            if not sessoes_cartaz:
+                campos_para_confirmar.append("horario")
 
-        # 3. Definição do Status Final
+        # 3. Análise de Data
+        cat_data_ini: date | None = meta_ev["data_inicio"]
+        cat_data_fim: date | None = meta_ev["data_fim"]
+        if cartaz_data is not None and cat_data_ini is not None:
+            fim_efetivo = cat_data_fim or cat_data_ini
+            if not (cat_data_ini <= cartaz_data <= fim_efetivo):
+                data_cat_fmt = (
+                    cat_data_ini.strftime("%d/%m/%Y")
+                    if fim_efetivo == cat_data_ini
+                    else f"{cat_data_ini.strftime('%d/%m/%Y')} a {fim_efetivo.strftime('%d/%m/%Y')}"
+                )
+                divergencias.append(
+                    DetalheDivergencia(
+                        campo="data",
+                        valor_cartaz=cartaz_data.strftime("%d/%m/%Y"),
+                        valor_catalogo=data_cat_fmt,
+                        mensagem=(
+                            f"Data informada no cartaz ({cartaz_data.strftime('%d/%m/%Y')}) "
+                            f"difere do período catalogado ({data_cat_fmt})."
+                        ),
+                    )
+                )
+                campos_para_confirmar.append("data")
+
+        # 4. Análise de Local
+        if cartaz.local and not _locais_compativeis(
+            cartaz.local,
+            meta_ev["local_nome"],
+            meta_ev["endereco"],
+            meta_ev["ra"],
+        ):
+            local_cat_str = meta_ev["local_nome"] or meta_ev["endereco"] or meta_ev["ra"] or "Não informado"
+            divergencias.append(
+                DetalheDivergencia(
+                    campo="local",
+                    valor_cartaz=cartaz.local,
+                    valor_catalogo=local_cat_str,
+                    mensagem=(
+                        f"Local informado no cartaz ('{cartaz.local}') difere do "
+                        f"local oficial catalogado ('{local_cat_str}')."
+                    ),
+                )
+            )
+            campos_para_confirmar.append("local")
+
+        # 5. Definição do Status Final
         if preco_estimado is None:
             status = StatusConciliacao.PRECO_DESCONHECIDO
             mensagem_status = (
@@ -326,6 +615,13 @@ def conciliar_evento_cartaz(
             mensagem_status = (
                 f"Evento '{evento_encontrado.nome}' localizado com divergências: {divergencias_txt} "
                 "Confirme os dados antes da finalização."
+            )
+            precisa_confirmacao = True
+        elif not sessoes_disponiveis:
+            status = StatusConciliacao.CONFIRMADO
+            mensagem_status = (
+                f"Evento '{evento_encontrado.nome}' localizado no catálogo, porém sem horários de sessão definidos "
+                "no cartaz nem no catálogo. Confirme o horário antes de escolher sua saída."
             )
             precisa_confirmacao = True
         else:
@@ -353,6 +649,11 @@ def conciliar_evento_cartaz(
     # =========================================================================
     # CENÁRIO 3 & 4: EVENTO AUSENTE DO CATÁLOGO
     # =========================================================================
+    if not sessoes_cartaz:
+        campos_para_confirmar.append("horario")
+    if not cartaz.local or not str(cartaz.local).strip():
+        campos_para_confirmar.append("local")
+
     if cartaz.preco_cortado or preco_cartaz is None:
         return ResultadoConciliacao(
             status=StatusConciliacao.PRECO_DESCONHECIDO,
@@ -368,8 +669,14 @@ def conciliar_evento_cartaz(
                 "está cortado ou ilegível no cartaz. Por favor, envie uma imagem mais nítida ou informe o valor do ingresso."
             ),
             precisa_confirmacao=True,
-            campos_para_confirmar=["preco"],
+            campos_para_confirmar=["preco", *campos_para_confirmar],
         )
+
+    pendencias_extras = ""
+    if not sessoes_cartaz:
+        pendencias_extras += " Os horários das sessões não estão legíveis no cartaz; confirme o horário desejado."
+    if not cartaz.local or not str(cartaz.local).strip():
+        pendencias_extras += " O local não foi identificado no cartaz; informe o endereço/local para estimar o transporte."
 
     return ResultadoConciliacao(
         status=StatusConciliacao.AUSENTE_NO_CATALOGO,
@@ -383,9 +690,9 @@ def conciliar_evento_cartaz(
         mensagem_status=(
             f"Evento '{cartaz.nome_evento}' não consta no catálogo oficial do BSBora. "
             "Avaliação preliminar realizada com base exclusiva nos dados do cartaz. "
-            "A programação e os valores aguardam confirmação oficial."
+            f"A programação e os valores aguardam confirmação oficial.{pendencias_extras}"
         ),
         precisa_confirmacao=True,
-        campos_para_confirmar=["evento_nao_catalogado"],
+        campos_para_confirmar=["evento_nao_catalogado", *campos_para_confirmar],
     )
 
