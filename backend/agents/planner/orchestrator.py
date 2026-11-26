@@ -10,10 +10,8 @@ com horários, custos, transporte e um plano B coberto para chuva.
 
 import asyncio
 from datetime import datetime, time
-import re
 import time as time_module
 from typing import Literal
-import unicodedata
 import uuid
 
 import httpx
@@ -24,11 +22,14 @@ from ...errors import AssistantError
 from ...events_adapter import load_events, load_reconciliation_catalog
 from ...events_reconciler import DadosCartaz, StatusConciliacao, conciliar_evento_cartaz
 from ...security import injection_rule, reject_injection
-from ..contracts import EventCandidate, FinancialCost, FinancialRequest, FinancialResponse, PosterExtraction, WeatherForecast
+from ..contracts import EventCandidate, FinancialResponse, PosterExtraction, WeatherForecast
 from ..events import EventsAgent, clima_do_candidato, ordenar_candidatos
 from ..poster_reader import read_poster
 from ..weather import normalize_ra_name, resolve_ra
-from .agents import AgentGateway, aceita_coberto_com_chuva, filtros_eventos, periodo_pedido, regiao_destino
+from .agents import (
+    MARGEM_CHEGADA_MIN, AgentGateway, aceita_coberto_com_chuva, avaliar_sessoes, extrair_disponibilidade, filtros_eventos,
+    orcamento_efetivo, periodo_pedido, regiao_destino,
+)
 from .config import PlannerSettings
 from .eventos_llm import AnaliseEventos, EventosLLM, selecao_deterministica
 from .financial_proposals import (
@@ -49,18 +50,6 @@ from .schemas import (
 from .sessions import SessionStore, store
 
 NOMES = {"rag": "RAG", "eventos": "Eventos", "clima": "Clima", "transporte": "Transporte", "financeiro": "Financeiro"}
-
-
-def extrair_horario_disponibilidade(texto: str) -> time | None:
-    """Extrai restrições de disponibilidade como 'depois das 18h', 'apos as 18h', 'a partir das 19h'."""
-    norm = "".join(c for c in unicodedata.normalize("NFKD", texto.casefold()) if not unicodedata.combining(c))
-    padrao = re.search(r"(?:depois|apos|a partir)\s+(?:das?|as?|de)\s+(\d{1,2})(?:[h:](\d{2})?|h\b|\b)", norm)
-    if padrao:
-        hora = int(padrao.group(1))
-        minuto = int(padrao.group(2)) if padrao.group(2) else 0
-        if 0 <= hora <= 23 and 0 <= minuto <= 59:
-            return time(hora, minuto)
-    return None
 
 
 class Planner:
@@ -299,10 +288,12 @@ class Planner:
                 avisos.append(f"{exc} Financeiro manteve os cálculos e a orientação por regra fixa.")
         return None
 
-    async def _avaliar(self, pedido, candidatos, execution_id, tentativa):
-        """Cada candidato recebe transporte próprio e uma nova avaliação da proposta completa."""
-        transportes, r = await self.gateway.em_paralelo(
-            [self.gateway.transporte(pedido, c) for c in candidatos])
+    async def _avaliar(self, pedido, candidatos, execution_id, tentativa, *, transportes=None):
+        """Avalia a proposta completa, reutilizando o transporte quando já estimado."""
+        r = []
+        if transportes is None:
+            transportes, r = await self.gateway.em_paralelo(
+                [self.gateway.transporte(pedido, c) for c in candidatos])
         propostas = [proposta_financeira(pedido, c, t) for c, t in zip(candidatos, transportes)]
         financeiros, rf = await self.gateway.em_paralelo([self.gateway.financeiro(p) for p in propostas])
         avaliacoes = [FinancialAssessment(
@@ -402,6 +393,7 @@ class Planner:
         avisos: list[str] = []
         extracao_ocr: PosterExtraction | None = None
         cartaz_dados = pedido.cartaz
+        disponibilidade = extrair_disponibilidade(pedido.mensagem)
 
         # 0. Se a imagem do cartaz foi enviada em Base64, acionar o leitor OCR automaticamente
         if pedido.imagem_cartaz_base64 is not None:
@@ -420,7 +412,8 @@ class Planner:
                 )
             if cartaz_dados is None:
                 cartaz_dados = DadosCartaz.model_validate(extracao_ocr.to_dados_cartaz())
-                pedido = pedido.model_copy(update={"cartaz": cartaz_dados})
+        pedido = pedido.model_copy(update={"cartaz": cartaz_dados, "imagem_cartaz_base64": None,
+                                           "orcamento_centavos": orcamento_efetivo(pedido)})
 
         # 1. Carregar catálogo unificado (eventos, cinemas e passeios) para conciliação com resiliência
         inicio_conciliacao = time_module.perf_counter()
@@ -496,13 +489,12 @@ class Planner:
             )
 
         # 4. Seleção da Sessão com base na disponibilidade do usuário (incluindo proteção para horário cortado)
-        limite_horario = extrair_horario_disponibilidade(pedido.mensagem)
-        sessao_escolhida = None
-        if not resultado_cartaz.sessoes_disponiveis:
-            if limite_horario is not None:
+        sessoes = resultado_cartaz.sessoes_disponiveis
+        if not sessoes:
+            if disponibilidade.sair_apos is not None or disponibilidade.voltar_ate is not None:
                 avisos.append(
                     "Os horários das sessões estão cortados, ilegíveis ou ausentes no cartaz e não foram localizados no catálogo. "
-                    f"Envie uma imagem mais nítida ou confirme o horário desejado para verificar compatibilidade após as {limite_horario.strftime('%H:%M')}."
+                    "Envie uma imagem mais nítida ou confirme o horário para verificar se a sessão é compatível com sua disponibilidade."
                 )
                 return PlanResponse(
                     session_id=session_id,
@@ -519,16 +511,6 @@ class Planner:
                 "Horários das sessões ausentes ou cortados no cartaz e não informados no catálogo. "
                 "Confirme o horário antes de concluir o planejamento."
             )
-        elif limite_horario is not None:
-            sessao_escolhida = resultado_cartaz.selecionar_sessao_apos(limite_horario)
-            if sessao_escolhida is None:
-                avisos.append(
-                    f"Nenhuma sessão encontrada após as {limite_horario.strftime('%H:%M')} "
-                    f"entre as disponíveis ({', '.join(s.strftime('%H:%M') for s in resultado_cartaz.sessoes_disponiveis)})."
-                )
-        if sessao_escolhida is None and resultado_cartaz.sessoes_disponiveis:
-            sessao_escolhida = resultado_cartaz.sessoes_disponiveis[0]
-
         # 5. Montagem do EventCandidate representativo do cartaz
         ev_cat = resultado_cartaz.evento_catalogo
         preco_cents = int(round(resultado_cartaz.preco_estimado * 100))
@@ -561,12 +543,11 @@ class Planner:
         candidato = EventCandidate(
             codigo=codigo,
             nome=nome_evento,
-            descricao=f"Evento extraído de cartaz: {nome_evento}. Sessão às {sessao_escolhida.strftime('%H:%M') if sessao_escolhida else 'horário a confirmar'}.",
+            descricao=f"Evento extraído de cartaz: {nome_evento}.",
             categoria=getattr(ev_cat, "categoria", "cultura") if ev_cat else "cultura",
             regiao_administrativa=regiao,
             endereco=endereco,
             cinema_nome=ev_cat.cinema_nome if isinstance(ev_cat, CinemaTour) else None,
-            horarios=sessao_escolhida.strftime("%H:%M") if sessao_escolhida else None,
             preco_minimo=resultado_cartaz.preco_estimado,
             preco_maximo=resultado_cartaz.preco_estimado,
             preco_minimo_centavos=preco_cents,
@@ -579,26 +560,36 @@ class Planner:
             verificado_em=today_local(),
             tipo="cinema" if isinstance(ev_cat, CinemaTour) else "evento",
             sessao_data=pedido.data,
-            sessao_horario=sessao_escolhida,
         )
 
-        # 6. Caso Origem ou Destino/Local Ausente (Semana 5 Aceite)
+        # 6. Verificar a chegada antes de avaliar o custo total.
         origem_informada = bool(pedido.origem and pedido.origem.strip())
         destino_informado = bool((ev_cat and regiao != "Não informada") or (pedido.cartaz.local and pedido.cartaz.local.strip()))
+        transporte = None
+        if origem_informada and destino_informado:
+            (transporte,), r = await self.gateway.em_paralelo([self.gateway.transporte(pedido, candidato)])
+            registros += r
+        tempo = transporte.tempo_estimado_min if transporte else None
+        sessao_escolhida, sessoes_avaliadas = avaliar_sessoes(sessoes, disponibilidade, tempo, pedido.data)
+        if sessoes and origem_informada and destino_informado:
+            if sessao_escolhida is None:
+                avisos.append("Nenhuma sessão do cartaz é compatível com a disponibilidade informada.")
+                avisos.extend(f"Sessão das {s.horario:%H:%M}. {s.motivo}" for s in sessoes_avaliadas)
+            elif disponibilidade.sair_apos is not None and tempo is None:
+                avisos.append("Não foi possível estimar o tempo de deslocamento. Tente novamente para verificar a chegada à sessão.")
+            if sessao_escolhida is None or (disponibilidade.sair_apos is not None and tempo is None):
+                return PlanResponse(
+                    session_id=session_id, sugestoes=[], agentes=registros,
+                    avisos=avisos_unicos(avisos + avisos_de_falha(registros)), llm="deterministico",
+                    execution_id=execution_id, conciliacao_cartaz=resultado_cartaz, extracao_cartaz=extracao_ocr,
+                )
+        candidato = candidato.model_copy(update={
+            "sessao_horario": sessao_escolhida,
+            "horarios": sessao_escolhida.strftime("%H:%M") if sessao_escolhida else None,
+        })
+
         if not origem_informada or not destino_informado:
-            custo_ingresso = FinancialCost(
-                descricao=f"Entrada: {candidato.nome}",
-                categoria="entradas",
-                valor_centavos=preco_cents,
-                incidencia="por_pessoa",
-                tipo_valor="confirmado" if resultado_cartaz.origem_preco == "catalogo" else "estimado",
-                fonte=candidato.fonte_url,
-            )
-            proposta_sem_transporte = FinancialRequest(
-                participantes=pedido.participantes,
-                orcamento_disponivel_centavos=pedido.orcamento_centavos,
-                custos=[custo_ingresso],
-            )
+            proposta_sem_transporte = proposta_financeira(pedido, candidato, None)
             (financeiro,), rf = await self.gateway.em_paralelo([self.gateway.financeiro(proposta_sem_transporte)])
             registros += rf
             saldo_pos_ingresso_cents = pedido.orcamento_centavos - (preco_cents * pedido.participantes)
@@ -634,7 +625,7 @@ class Planner:
                 ambiente=candidato.ambiente,
                 preco_entrada_centavos=preco_cents,
                 transporte=None,
-                custo_total_centavos=preco_cents * pedido.participantes,
+                custo_total_centavos=None,
                 status_financeiro="dados_insuficientes",
                 fonte_url=candidato.fonte_url,
                 sessao_data=candidato.sessao_data,
@@ -658,7 +649,7 @@ class Planner:
             )
 
         # 7. Avaliação Completa (com Transporte e Financeiro)
-        dados, r, avaliacoes = await self._avaliar(pedido, [candidato], execution_id, 0)
+        dados, r, avaliacoes = await self._avaliar(pedido, [candidato], execution_id, 0, transportes=[transporte])
         registros += r
         _, transporte, financeiro = dados[candidato.codigo]
 
@@ -688,7 +679,10 @@ class Planner:
                 f"(total estimado de R$ {total_reais:.2f} vs orçamento de R$ {orcamento_reais:.2f})."
             )
         else:
-            motivo = f"Avaliação preliminar da {sessao_str} com custo total de R$ {total_reais:.2f}."
+            motivo = f"Avaliação preliminar da {sessao_str}. Complete os dados para calcular o total."
+
+        if sessao_escolhida is not None and disponibilidade.sair_apos is not None:
+            motivo += " " + next(s.motivo for s in sessoes_avaliadas if s.horario == sessao_escolhida)
 
         if resultado_cartaz.divergencias:
             campos_div = ", ".join(dict.fromkeys(d.campo for d in resultado_cartaz.divergencias))
@@ -763,8 +757,18 @@ class Planner:
             pendencias = ", ".join(financeiro.dados_faltantes) if financeiro else "avaliação indisponível"
             raise AssistantError(409, f"A opção deixou de ter aprovação financeira ({pendencias or financeiro.status}). "
                                  "Peça novas sugestões para consultar os custos atualizados.")
+        margem_chegada = 0
+        if estado.pedido.cartaz is not None and candidato.sessao_horario is not None:
+            disponibilidade = extrair_disponibilidade(estado.pedido.mensagem)
+            tempo = transporte.tempo_estimado_min if transporte else None
+            if disponibilidade.sair_apos is not None:
+                sessao, _ = avaliar_sessoes([candidato.sessao_horario], disponibilidade, tempo, estado.pedido.data)
+                if tempo is None or sessao is None:
+                    raise AssistantError(409, "O tempo de deslocamento atualizado não permite confirmar a chegada à sessão.")
+                margem_chegada = MARGEM_CHEGADA_MIN
         sugestao = montar_sugestao(pedido.opcao, candidato, transporte, financeiro, sugestao.motivo,
-                                   por_codigo[candidato.codigo].versao_proposta)
+                                   por_codigo[candidato.codigo].versao_proposta,
+                                   origem_preco=sugestao.origem_preco, origem_horario=sugestao.origem_horario)
         clima_por_regiao = dict(estado.clima_por_regiao)
         plano_b = plano_chuva(
             candidato, estado.pedido, [dados_atuais[c.codigo] for c in cobertos], por_codigo,
@@ -803,7 +807,7 @@ class Planner:
             with medir("planner_geracao", agente="planejador", tarefa="roteiro_sessao"):
                 agora = datetime.now(BRASILIA)
                 inicio_sessao(candidato, estado.pedido, agora)
-                etapas, pendencias = roteiro_sessao(candidato, inicio, transporte, agora)
+                etapas, pendencias = roteiro_sessao(candidato, inicio, transporte, agora, margem_chegada_min=margem_chegada)
             avisos += pendencias
             origem = "deterministico"
         else:

@@ -7,60 +7,23 @@ sessão em que dá para chegar a tempo e pede ao Financeiro o total e o saldo.
 Tudo é determinístico: nenhum texto do cartaz é enviado a uma LLM.
 """
 
-from datetime import date, datetime, time, timedelta
+from datetime import date
 import uuid
 
 from ...contracts import today_local
 from ...security import reject_injection
 from ..contracts import EventCandidate, FinancialCost, FinancialResponse
-from .agents import Disponibilidade, extrair_disponibilidade, orcamento_efetivo
+from .agents import avaliar_sessoes, extrair_disponibilidade, hhmm, orcamento_efetivo
 from .financial_proposals import proposta_financeira, versao_proposta
-from .leitura_cartaz import AnaliseCartaz, CartazRecebido, LeituraCartaz, SessaoAvaliada
+from .leitura_cartaz import AnaliseCartaz, CartazRecebido, LeituraCartaz
 from .orchestrator import Planner, montar_sugestao
 from .schemas import AgentStatus, FinancialAssessment, PedidoComCartaz, PlanResponse, TransportEstimate
-
-# Folga entre a chegada estimada e o início da sessão (fila, entrada, assento).
-MARGEM_CHEGADA_MIN = 10
 
 
 def reais(centavos: int) -> str:
     sinal = "-" if centavos < 0 else ""
     inteiro, fracao = divmod(abs(centavos), 100)
     return f"{sinal}R$ {inteiro:,}".replace(",", ".") + f",{fracao:02d}"
-
-
-def hhmm(horario: time) -> str:
-    return f"{horario:%H:%M}".replace(":00", "h") if horario.minute == 0 else f"{horario:%Hh%M}"
-
-
-def avaliar_sessoes(sessoes: list[time], disponibilidade: Disponibilidade, tempo_min: int | None,
-                    dia: date) -> tuple[time | None, list[SessaoAvaliada]]:
-    """Marca cada sessão como compatível ou não; a escolhida é a primeira compatível."""
-    avaliadas: list[SessaoAvaliada] = []
-    sair, voltar = disponibilidade.sair_apos, disponibilidade.voltar_ate
-    for sessao in sorted(sessoes):
-        motivo, compativel = "Compatível com a disponibilidade informada.", True
-        if sair is not None and sessao <= sair:
-            motivo, compativel = f"Começa antes de você poder sair ({hhmm(sair)}).", False
-        elif voltar is not None and sessao >= voltar:
-            motivo, compativel = f"Começa depois do horário em que você precisa voltar ({hhmm(voltar)}).", False
-        elif sair is not None and tempo_min is not None:
-            chegada = (datetime.combine(dia, sair) + timedelta(minutes=tempo_min)).time()
-            limite = (datetime.combine(dia, sessao) - timedelta(minutes=MARGEM_CHEGADA_MIN)).time()
-            if chegada > limite:
-                motivo, compativel = (f"Saindo às {hhmm(sair)}, a chegada estimada é {hhmm(chegada)}: "
-                                      f"não sobram {MARGEM_CHEGADA_MIN} minutos antes da sessão."), False
-            else:
-                motivo = f"Saindo às {hhmm(sair)}, a chegada estimada é {hhmm(chegada)}."
-        elif sair is not None:
-            folga = (datetime.combine(dia, sair) + timedelta(minutes=MARGEM_CHEGADA_MIN)).time()
-            if sessao < folga:
-                motivo, compativel = f"Começa logo depois do horário de saída ({hhmm(sair)}).", False
-            else:
-                motivo = "Começa depois do horário de saída; o tempo de deslocamento não foi estimado."
-        avaliadas.append(SessaoAvaliada(horario=sessao, compativel=compativel, motivo=motivo))
-    escolhida = next((s.horario for s in avaliadas if s.compativel), None)
-    return escolhida, avaliadas
 
 
 def preco_do_cartaz(leitura: LeituraCartaz, pendencias: list[str]) -> int | None:

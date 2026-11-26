@@ -16,7 +16,13 @@ Branch: `feat/planejador-cartaz`.
 | 4 | Testes dos critérios de aceite | Pronto (com transporte de demonstração) |
 | 5 | Integração com OCR real e Eventos; teste no navegador; evidências | Quinta e sexta |
 
-## Como funciona
+## Rota do formulário Planejar com custos
+
+O formulário envia `POST /api/agents/planner/planejar` com `Content-Type: application/json`. Com anexo, o corpo inclui `imagem_cartaz_base64`. O RapidOCR lê a imagem e a resposta traz `extracao_cartaz` e `conciliacao_cartaz` para informar o que foi lido e comparado com o catálogo.
+
+O planejamento com cartaz usa o menor valor entre o orçamento do formulário e o da pergunta. Quando a pergunta informa a hora de saída, a sessão deve permitir chegada estimada pelo menos 10 minutos antes do início. Sem origem, o formulário permite consultar o saldo após o ingresso e pede o ponto de partida. Só uma opção aprovada pelo Financeiro e revalidada em `/detalhar` pode entrar em **Meu mês**.
+
+## Rota multipart de demonstração
 
 `POST /api/agents/planner/planejar-com-cartaz`, em `multipart/form-data`:
 
@@ -45,7 +51,7 @@ Erros do arquivo: 415 (formato), 413 (tamanho) e 422 (vazio ou pedido inválido)
 | `backend/agents/planner/agents.py` | `extrair_disponibilidade`, `orcamento_da_mensagem`, `orcamento_efetivo` |
 | `backend/agents/planner/router.py` | Rota `/planejar-com-cartaz` |
 | `backend/agents/planner/schemas.py` | `PedidoComCartaz` (origem opcional) e campos `cartaz` e `analise_cartaz` da resposta |
-| `web/dist/financial-planner.mjs` | `session.plan(corpo, { cartaz })` envia multipart |
+| `web/dist/financial-planner.mjs` | `session.plan(corpo, { cartaz })` envia JSON com os bytes Base64 em `imagem_cartaz_base64` |
 | `backend/tests/test_planner_cartaz.py` | Testes da rota e dos critérios de aceite |
 
 ## Como testar
