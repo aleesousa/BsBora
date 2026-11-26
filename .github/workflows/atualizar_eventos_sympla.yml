@@ -42,7 +42,7 @@ jobs:
 
       - name: Executar testes de contrato e validação semântica dos scrapers
         run: |
-          PYTHONPATH=. pytest backend/tests/test_*scraper*.py backend/tests/test_coletar_todos_eventos.py -v
+          PYTHONPATH=. pytest backend/tests/test_*scraper*.py backend/tests/test_osm_overpass_locais.py backend/tests/test_coletar_todos_eventos.py -v
 
       - name: Executar orquestrador de eventos e sincronizar com Supabase
         env:

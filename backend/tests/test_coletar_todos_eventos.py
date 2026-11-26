@@ -31,6 +31,7 @@ def test_consolidar_eventos_todas_as_fontes():
         incluir_ecoturismo=True,
         incluir_bares=True,
         incluir_osm=True,
+        incluir_agenda_df=True,
         permitir_fallback=True,
     )
 
@@ -50,6 +51,7 @@ def test_consolidar_eventos_todas_as_fontes():
         "ecoturismo_natureza",
         "bares_vida_noturna",
         "osm_overpass",
+        "agenda_cultural_df",
     }
 
     # Verifica se os prefixos ou fontes esperadas aparecem
