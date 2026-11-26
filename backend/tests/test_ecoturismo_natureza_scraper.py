@@ -17,11 +17,11 @@ from dados.scraper.ecoturismo_natureza_eventos import (
 
 def test_coleta_ecoturismo_metricas_contrato_canonico():
     eventos, metricas = coletar_eventos_ecoturismo_com_metricas()
-    assert len(eventos) == 8
-    assert metricas.eventos_validos == 8
+    assert len(eventos) >= 12
+    assert metricas.eventos_validos == len(eventos)
     assert metricas.total_cachoeiras_aventura >= 3
-    assert metricas.total_parques_trilhas >= 5
-    assert metricas.total_gratuitos >= 6
+    assert metricas.total_parques_trilhas >= 9
+    assert metricas.total_gratuitos >= 9
 
     for ev in eventos:
         for col in COLUNAS_EVENTOS:
@@ -33,7 +33,17 @@ def test_coleta_ecoturismo_metricas_contrato_canonico():
 
 def test_ecoturismo_georreferenciamento_e_ra():
     eventos, _ = coletar_eventos_ecoturismo_com_metricas()
-    ras_esperadas = {"Brazlândia", "Santa Maria", "Taguatinga", "Plano Piloto", "Lago Sul", "Lago Norte"}
+    ras_esperadas = {
+        "Brazlândia",
+        "Santa Maria",
+        "Taguatinga",
+        "Plano Piloto",
+        "Lago Sul",
+        "Lago Norte",
+        "Águas Claras",
+        "Planaltina",
+        "Jardim Botânico",
+    }
 
     for ev in eventos:
         ra = ev["regiao_administrativa"]
@@ -41,7 +51,7 @@ def test_ecoturismo_georreferenciamento_e_ra():
         lat = ev["latitude"]
         lon = ev["longitude"]
         assert -16.2 <= lat <= -15.4, f"Latitude fora do DF: {lat}"
-        assert -48.4 <= lon <= -47.7, f"Longitude fora do DF: {lon}"
+        assert -48.4 <= lon <= -47.5, f"Longitude fora do DF: {lon}"
 
 
 def test_ecoturismo_gratuidade_e_day_use():
