@@ -389,6 +389,12 @@ class Planner:
                             analises_eventos=analises_eventos, orientacoes_financeiras=orientacoes_financeiras,
                             modelo_planejador=self.llm.ollama.modelo if origem_llm == "ollama" else None)
 
+    async def planejar_com_cartaz(self, pedido, cartaz) -> PlanResponse:
+        """Fase 1 a partir da imagem de um cartaz (Semana 5); ver planejamento_cartaz.py."""
+        from .planejamento_cartaz import planejar_com_cartaz  # o módulo importa este arquivo
+
+        return await planejar_com_cartaz(self, pedido, cartaz)
+
     async def _planejar_cartaz(self, pedido: PlanRequest, session_id: str, execution_id: str) -> PlanResponse:
         """Planeja com apoio de imagem/print (OCR) cruzado com catálogo (Semana 5)."""
         self.llm.avisos.clear()

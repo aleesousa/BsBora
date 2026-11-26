@@ -11,6 +11,7 @@ registrada em AgentStatus; o Planejador segue com o que tiver.
 import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from datetime import time as time_of_day
 from decimal import Decimal
 import logging
 import re
@@ -66,6 +67,62 @@ def regiao_destino(pedido: PlanRequest) -> str | None:
 def periodo_pedido(texto: str) -> Period | None:
     periodos = re.findall(r"\b(?:a|de|pela|durante a) (manha|tarde|noite)\b", normalized(texto))
     return periodos[0] if len(set(periodos)) == 1 else None
+
+
+# ------------------------------------------------------------ pergunta com cartaz (Semana 5)
+
+# "18h", "18h30", "18 h", "18:30", "18 horas". Exige h/horas/":" para não confundir com valores.
+_HORA = r"([01]?\d|2[0-3])(?:\s?h(?:oras?)?(?:\s?([0-5]\d))?|:([0-5]\d))(?![\d:])"
+_SAIR_APOS = re.compile(
+    r"\b(?:depois (?:d?as|da|de)|apos (?:as|a)?|a partir (?:d?as|da|de)|"
+    r"\bsair(?: as| a)?|\bsaio(?: as| a)?|livre (?:as|a partir das))\s*" + _HORA
+)
+_VOLTAR_ATE = re.compile(
+    r"\b(?:voltar|volto|retornar|chegar em casa|estar em casa)\s+(?:ate|antes d?as?)\s*(?:as\s*)?" + _HORA
+)
+# Só aceita valor com "R$" ou seguido de "reais", para não ler "sair 18h" como dinheiro.
+_REAIS = r"(\d{1,3}(?:\.\d{3})+|\d{1,6})(?:,(\d{2}))?"
+_VALOR = re.compile(rf"\br\$\s?{_REAIS}(?![\d.,]\d)|\b{_REAIS}\s?reais\b")
+
+
+@dataclass(frozen=True)
+class Disponibilidade:
+    """Janela que a pessoa informou na pergunta. None = não informado."""
+
+    sair_apos: time_of_day | None = None
+    voltar_ate: time_of_day | None = None
+
+
+def _hora(match: re.Match) -> time_of_day:
+    hora, minutos_h, minutos_dois_pontos = match.groups()
+    return time_of_day(int(hora), int(minutos_h or minutos_dois_pontos or 0))
+
+
+def extrair_disponibilidade(mensagem: str) -> Disponibilidade:
+    """Lê frases como "só posso sair depois das 18h" e "preciso voltar até 22h"."""
+    texto = normalized(mensagem)
+    saida = [_hora(m) for m in _SAIR_APOS.finditer(texto)]
+    volta = [_hora(m) for m in _VOLTAR_ATE.finditer(texto)]
+    # Mais de um horário diferente para a mesma restrição é ambíguo: não chuta.
+    return Disponibilidade(
+        sair_apos=saida[0] if len(set(saida)) == 1 else None,
+        voltar_ate=volta[0] if len(set(volta)) == 1 else None,
+    )
+
+
+def orcamento_da_mensagem(mensagem: str) -> int | None:
+    """Valor em centavos escrito na pergunta ("tenho R$ 50", "35 reais"). Ambíguo → None."""
+    valores = {
+        int((m[1] or m[3]).replace(".", "")) * 100 + int(m[2] or m[4] or 0)
+        for m in _VALOR.finditer(normalized(mensagem))
+    }
+    return valores.pop() if len(valores) == 1 else None
+
+
+def orcamento_efetivo(pedido: PlanRequest) -> int:
+    """Mesma regra do chat (chat_planner.py): o menor entre o saldo enviado e o valor da pergunta."""
+    da_mensagem = orcamento_da_mensagem(pedido.mensagem)
+    return pedido.orcamento_centavos if da_mensagem is None else min(pedido.orcamento_centavos, da_mensagem)
 
 
 def filtros_eventos(pedido: PlanRequest, *, execution_id: str | None = None,
