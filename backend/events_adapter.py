@@ -4,21 +4,26 @@ Conecta o Agente de Eventos (BSBora) à tabela de eventos no Supabase e a snapsh
 locais verificados em disco (resiliência RNF05).
 """
 
+from dataclasses import replace
 from datetime import date, datetime, time
 from decimal import Decimal
 import json
 import logging
 from pathlib import Path
-from typing import Annotated
+import re
+from typing import Annotated, Any
+import uuid
 from zoneinfo import ZoneInfo
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from .cinema import CinemaSession, load_cinema
 from .config import ROOT, Settings
-from .contracts import EventTour, today_local
+from .contracts import CinemaTour, EventTour, Tour, today_local
 from .errors import AssistantError
 from .events_reconciler import (
+    CatalogItem,
     DadosCartaz,
     DetalheDivergencia,
     ResultadoConciliacao,
@@ -30,6 +35,55 @@ from .events_reconciler import (
 
 logger = logging.getLogger("bsbora.events_adapter")
 TZ_BRASILIA = ZoneInfo("America/Sao_Paulo")
+
+CINEMA_REGIONS: dict[str, list[str]] = {
+    "Cine Araújo Lago Sul": ["Lago Sul"],
+    "Cine Brasilia": ["Plano Piloto"],
+    "Cine Brasília": ["Plano Piloto"],
+    "Cine Cultura Liberty Mall": ["Plano Piloto"],
+    "Cine Drive-in": ["Plano Piloto"],
+    "Cine Drive-In": ["Plano Piloto"],
+    "Cine Drive-in de Brasília": ["Plano Piloto"],
+    "Cine Drive-In de Brasília": ["Plano Piloto"],
+    "Cineflix JK Shopping (Brasília)": ["Taguatinga", "Ceilândia"],
+    "Cinemark Iguatemi Brasília": ["Lago Norte"],
+    "Cinemark Pier 21": ["Lago Sul", "Plano Piloto"],
+    "Cinemark Taguatinga": ["Taguatinga", "Águas Claras"],
+    "Cinesystem Caixa Brasília": ["Guará"],
+    "Kinoplex Boulevard": ["Plano Piloto"],
+    "Kinoplex ParkShopping": ["Guará"],
+    "Kinoplex Pátio Brasil": ["Plano Piloto"],
+}
+
+
+def get_cinema_regions(cinema_nome: str | None, endereco: str | None = None) -> list[str]:
+    """Determina a(s) Região(ões) Administrativa(s) de um cinema do DF."""
+    name = (cinema_nome or "").strip()
+    if name in CINEMA_REGIONS:
+        return CINEMA_REGIONS[name]
+
+    for key, regions in CINEMA_REGIONS.items():
+        if key.lower() in name.lower() or name.lower() in key.lower():
+            return regions
+
+    text = f"{name} {endereco or ''}"
+    found = []
+    if re.search(r"Asa Sul|Asa Norte|Setor Comercial|Plano Piloto", text, re.I):
+        found.append("Plano Piloto")
+    if re.search(r"Guará|Guara", text, re.I):
+        found.append("Guará")
+    if re.search(r"Taguatinga|Areal", text, re.I):
+        found.append("Taguatinga")
+    if re.search(r"Lago Sul", text, re.I):
+        found.append("Lago Sul")
+    if re.search(r"Lago Norte", text, re.I):
+        found.append("Lago Norte")
+    if re.search(r"Ceilândia|Ceilandia", text, re.I):
+        found.append("Ceilândia")
+    if re.search(r"Águas Claras|Aguas Claras", text, re.I):
+        found.append("Águas Claras")
+
+    return found if found else ["Não informada"]
 
 
 class EventRecord(BaseModel):
@@ -232,13 +286,138 @@ async def load_events(settings: Settings, client: httpx.AsyncClient | None = Non
     return tours
 
 
+async def load_cinema_reconciliation(
+    settings: Settings,
+    client: httpx.AsyncClient | None = None,
+) -> list[CinemaTour]:
+    """Carrega sessões de cinema do Supabase ou snapshot local (RNF05) enriquecendo a RA do cinema."""
+    cinema_tours: list[CinemaTour] = []
+    seen_codigos: set[str] = set()
+    hoje = today_local()
+
+    def _enrich_cinema(tour: CinemaTour) -> CinemaTour:
+        if tour.regiao_administrativa == "Não informada":
+            ra_list = get_cinema_regions(tour.cinema_nome, tour.endereco)
+            if ra_list and ra_list[0] != "Não informada":
+                return tour.model_copy(update={"regiao_administrativa": ra_list[0]})
+        return tour
+
+    if (
+        settings.catalog_source == "supabase"
+        and settings.catalog_configured
+        and client is not None
+        and "sessoes_cinema" in settings.enabled_tables
+    ):
+        try:
+            for tour in await load_cinema(settings, client):
+                if tour.codigo not in seen_codigos:
+                    seen_codigos.add(tour.codigo)
+                    cinema_tours.append(_enrich_cinema(tour))
+            if cinema_tours:
+                return cinema_tours
+        except Exception as exc:
+            logger.debug("Consulta Supabase sessoes_cinema falhou na conciliação: %s", exc)
+
+    caminho_cinema = ROOT / "dados" / "scraper" / "sessoes_brasilia.json"
+    if caminho_cinema.is_file():
+        try:
+            dados = json.loads(caminho_cinema.read_text(encoding="utf-8"))
+            if isinstance(dados, list):
+                for row in dados:
+                    if not isinstance(row, dict):
+                        continue
+                    try:
+                        row_norm = dict(row)
+                        if "id" not in row_norm:
+                            chave = "|".join(
+                                str(row_norm.get(k, ""))
+                                for k in ("cinema_nome", "filme", "data", "horario", "sala")
+                            )
+                            row_norm["id"] = str(uuid.uuid5(uuid.NAMESPACE_URL, chave))
+                        dur_raw = row_norm.get("duracao_min")
+                        if isinstance(dur_raw, str):
+                            row_norm["duracao_min"] = int(dur_raw.strip()) if dur_raw.strip().isdigit() else None
+                        session = CinemaSession.model_validate(row_norm)
+                        if session.publicado and session.data >= hoje:
+                            tour = session.as_tour()
+                            if tour.upcoming and tour.codigo not in seen_codigos:
+                                seen_codigos.add(tour.codigo)
+                                cinema_tours.append(_enrich_cinema(tour))
+                    except (ValidationError, ValueError):
+                        continue
+        except Exception as exc:
+            logger.debug("Falha ao ler snapshot local de cinemas: %s", exc)
+
+    return cinema_tours
+
+
+async def load_reconciliation_catalog(
+    settings: Settings,
+    client: httpx.AsyncClient | None = None,
+    *,
+    events: list[EventTour] | None = None,
+    include_cinema: bool = True,
+    include_catalog: bool = True,
+) -> list[CatalogItem]:
+    """Reúne eventos, sessões de cinema e passeios permanentes para conciliação multimodal."""
+    catalogo: list[CatalogItem] = []
+    seen_codigos: set[str] = set()
+
+    eventos = list(events) if events is not None else await load_events(settings, client=client)
+    for ev in eventos:
+        if ev.codigo not in seen_codigos:
+            seen_codigos.add(ev.codigo)
+            catalogo.append(ev)
+
+    if include_cinema:
+        for cin in await load_cinema_reconciliation(settings, client=client):
+            if cin.codigo not in seen_codigos:
+                seen_codigos.add(cin.codigo)
+                catalogo.append(cin)
+
+    if include_catalog:
+        if settings.catalog_source == "supabase" and settings.catalog_configured and client is not None:
+            from .catalog import load_catalog
+
+            for tabela in settings.enabled_tables:
+                if tabela in ("passeios", "passeios_catalogo"):
+                    try:
+                        fonte = replace(settings, catalog_table=tabela, catalog_tables=())
+                        for tour in await load_catalog(fonte, client, all_records=True):
+                            if tour.codigo not in seen_codigos:
+                                seen_codigos.add(tour.codigo)
+                                catalogo.append(tour)
+                    except Exception as exc:
+                        logger.debug("Falha ao carregar %s para conciliação: %s", tabela, exc)
+        elif settings.catalog_source == "demo":
+            demo_path = ROOT / "web" / "dist" / "catalogo-demo.json"
+            if demo_path.is_file():
+                try:
+                    dados = json.loads(demo_path.read_text(encoding="utf-8"))
+                    if isinstance(dados, list):
+                        for row in dados:
+                            try:
+                                tour = Tour.model_validate(row)
+                                if tour.codigo not in seen_codigos:
+                                    seen_codigos.add(tour.codigo)
+                                    catalogo.append(tour)
+                            except ValidationError:
+                                continue
+                except Exception as exc:
+                    logger.debug("Falha ao ler catalogo-demo.json para conciliação: %s", exc)
+
+    return catalogo
+
+
 async def reconcile_poster_event(
     dados_cartaz: DadosCartaz | dict[str, Any],
     settings: Settings,
     client: httpx.AsyncClient | None = None,
+    *,
+    catalogo: list[CatalogItem] | None = None,
 ) -> ResultadoConciliacao:
-    """Carrega o catálogo e executa a conciliação do evento extraído do cartaz (Semana 5)."""
-    catalogo = await load_events(settings, client=client)
-    return conciliar_evento_cartaz(dados_cartaz, catalogo=catalogo)
+    """Carrega o catálogo unificado (eventos, cinemas e passeios) e concilia o cartaz (Semana 5)."""
+    itens_catalogo = catalogo if catalogo is not None else await load_reconciliation_catalog(settings, client=client)
+    return conciliar_evento_cartaz(dados_cartaz, catalogo=itens_catalogo)
 
 

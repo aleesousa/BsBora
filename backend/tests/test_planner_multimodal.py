@@ -422,3 +422,169 @@ async def test_planejador_multimodal_recebe_imagem_cartaz_base64_e_aciona_ocr():
     assert resposta.sugestoes[0].custo_total_centavos == 4200
     assert resposta.sugestoes[0].custos.saldo_restante_centavos == 800
 
+
+# =============================================================================
+# CRITÉRIO 10: Horário cortado (CTZ-07), Local ausente (CTZ-08) e lote dos 10 cartazes
+# =============================================================================
+
+@pytest.mark.anyio
+async def test_planejador_multimodal_horario_cortado_ctz07():
+    """CTZ-07: Horário cortado com restrição de horário pede confirmação e não inventa sessão."""
+    import base64
+    from pathlib import Path
+
+    b64 = base64.b64encode(Path("documentos/semana-5/cartazes/cartaz_07_horario_cortado.png").read_bytes()).decode("ascii")
+    p = make_planner()
+
+    # Com restrição de horário -> bloqueia confirmação de disponibilidade
+    pedido_restrito = PlanRequest(
+        mensagem="Só posso sair depois das 18h e tenho R$ 60. Esse rolê cabe no meu plano?",
+        origem="Origem Teste (Semana 5)",
+        data=DATA_TESTE,
+        participantes=1,
+        orcamento_centavos=6000,
+        meio_transporte="onibus",
+        imagem_cartaz_base64=f"data:image/png;base64,{b64}",
+    )
+    resp_restrita = await p.planejar(pedido_restrito)
+    assert resp_restrita.extracao_cartaz is not None
+    assert resp_restrita.extracao_cartaz.status == "incompleta"
+    assert resp_restrita.sugestoes == []
+    assert resp_restrita.conciliacao_cartaz is not None
+    assert "horario" in resp_restrita.conciliacao_cartaz.campos_para_confirmar
+    assert all("()" not in a for a in resp_restrita.avisos)
+    assert any("horário" in a.lower() or "horarios" in a.lower() for a in resp_restrita.avisos)
+
+    # Sem restrição de horário -> permite estimativa preliminar financeira avisando do horário ausente
+    pedido_aberto = PlanRequest(
+        mensagem="Esse evento cabe no meu orçamento de R$ 60?",
+        origem="Origem Teste (Semana 5)",
+        data=DATA_TESTE,
+        participantes=1,
+        orcamento_centavos=6000,
+        meio_transporte="onibus",
+        imagem_cartaz_base64=f"data:image/png;base64,{b64}",
+    )
+    resp_aberta = await p.planejar(pedido_aberto)
+    assert len(resp_aberta.sugestoes) == 1
+    assert resp_aberta.sugestoes[0].sessao_horario is None
+    assert any("horários das sessões ausentes ou cortados" in a.lower() for a in resp_aberta.avisos)
+
+
+@pytest.mark.anyio
+async def test_planejador_multimodal_local_ausente_ctz08():
+    """CTZ-08: Local ausente no cartaz e catálogo não assume destino nem estima transporte fictício."""
+    import base64
+    from pathlib import Path
+
+    b64 = base64.b64encode(Path("documentos/semana-5/cartazes/cartaz_08_local_ausente.png").read_bytes()).decode("ascii")
+    p = make_planner()
+
+    pedido = PlanRequest(
+        mensagem="Tenho R$ 60 e saio da Asa Sul.",
+        origem="Asa Sul",
+        data=DATA_TESTE,
+        participantes=1,
+        orcamento_centavos=6000,
+        meio_transporte="onibus",
+        imagem_cartaz_base64=f"data:image/png;base64,{b64}",
+    )
+    resposta = await p.planejar(pedido)
+    assert len(resposta.sugestoes) == 1
+    sug = resposta.sugestoes[0]
+    assert sug.transporte is None
+    assert sug.status_financeiro == "dados_insuficientes"
+    assert sug.regiao_administrativa == "Não informada"
+    assert sug.preco_entrada_centavos == 3500
+    assert any("Local do evento não identificado" in a for a in resposta.avisos)
+
+
+@pytest.mark.anyio
+async def test_planejador_multimodal_todos_10_cartazes_duda():
+    """Executa fluxo multimodal completo contra todos os 10 cartazes reais de documentos/semana-5/cartazes/."""
+    import base64
+    from pathlib import Path
+
+    p = make_planner()
+    cartazes = sorted(Path("documentos/semana-5/cartazes").glob("*.png"))
+    assert len(cartazes) == 10
+
+    for path in cartazes:
+        b64 = base64.b64encode(path.read_bytes()).decode("ascii")
+        pedido = PlanRequest(
+            mensagem="Só posso sair depois das 18h e tenho R$ 60.",
+            origem="Origem Teste (Semana 5)",
+            data=DATA_TESTE,
+            participantes=1,
+            orcamento_centavos=6000,
+            meio_transporte="onibus",
+            imagem_cartaz_base64=f"data:image/png;base64,{b64}",
+        )
+        resp = await p.planejar(pedido)
+        assert resp.extracao_cartaz is not None, path.name
+        if path.name in ("cartaz_preco_cortado.png", "cartaz_07_horario_cortado.png", "cartaz_10_ilegivel_borrado.png"):
+            assert resp.sugestoes == [], f"{path.name} deveria bloquear sugestão incompleta"
+        else:
+            assert len(resp.sugestoes) == 1, f"{path.name} deveria gerar 1 sugestão"
+            if path.name == "cartaz_08_local_ausente.png":
+                assert resp.sugestoes[0].status_financeiro == "dados_insuficientes"
+            else:
+                assert resp.sugestoes[0].status_financeiro == "aprovado"
+
+
+@pytest.mark.anyio
+async def test_planejador_multimodal_concilia_cinema_catalogo():
+    """Planejador reconhece e concilia cartaz de cinema com sessoes_cinema no catálogo unificado."""
+    from unittest.mock import patch
+    from backend.contracts import CinemaTour
+
+    sessao_cinema = CinemaTour(
+        codigo="CIN-teste-1",
+        nome="Ainda Estou Aqui — Cine Brasília",
+        descricao="Drama nacional em cartaz",
+        categoria="entretenimento",
+        regiao_administrativa="Plano Piloto",
+        endereco="EQS 106/107, Asa Sul",
+        cinema_nome="Cine Brasília",
+        horarios=f"{DATA_TESTE.strftime('%d/%m/%Y')} às 19:00",
+        preco_minimo=Decimal("30.00"),
+        preco_maximo=Decimal("30.00"),
+        fonte_url="https://www.ingresso.com/cinemas",
+        verificado_em=HOJE,
+        publicado=True,
+        sessao_data=DATA_TESTE,
+        sessao_horario=time(19, 0),
+    )
+
+    p = make_planner()
+    cartaz = DadosCartaz(
+        nome_evento="Ainda Estou Aqui",
+        data=DATA_TESTE,
+        local="Cine Brasília",
+        sessoes=["16:00", "19:00"],
+        preco_ingresso="30.00",
+    )
+    pedido = PlanRequest(
+        mensagem="Só posso sair depois das 18h e tenho R$ 50.",
+        origem="Origem Teste (Semana 5)",
+        data=DATA_TESTE,
+        participantes=1,
+        orcamento_centavos=5000,
+        meio_transporte="onibus",
+        cartaz=cartaz,
+    )
+
+    with (
+        patch("backend.agents.planner.orchestrator.load_events", return_value=[]),
+        patch("backend.agents.planner.orchestrator.load_reconciliation_catalog", return_value=[sessao_cinema]),
+    ):
+        resp = await p.planejar(pedido)
+
+    assert resp.conciliacao_cartaz is not None
+    assert resp.conciliacao_cartaz.status == StatusConciliacao.CONFIRMADO
+    assert len(resp.sugestoes) == 1
+    assert resp.sugestoes[0].sessao_horario == time(19, 0)
+    assert resp.sugestoes[0].custo_total_centavos == 4200
+    assert resp.sugestoes[0].origem_preco == "catalogo"
+
+

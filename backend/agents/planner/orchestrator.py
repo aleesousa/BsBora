@@ -19,9 +19,9 @@ import uuid
 import httpx
 
 from ...config import Settings
-from ...contracts import EventTour, today_local
+from ...contracts import CinemaTour, EventTour, today_local
 from ...errors import AssistantError
-from ...events_adapter import load_events
+from ...events_adapter import load_events, load_reconciliation_catalog
 from ...events_reconciler import DadosCartaz, StatusConciliacao, conciliar_evento_cartaz
 from ...security import injection_rule, reject_injection
 from ..contracts import EventCandidate, FinancialCost, FinancialRequest, FinancialResponse, PosterExtraction, WeatherForecast
@@ -416,19 +416,28 @@ class Planner:
                 cartaz_dados = DadosCartaz.model_validate(extracao_ocr.to_dados_cartaz())
                 pedido = pedido.model_copy(update={"cartaz": cartaz_dados})
 
-        # 1. Carregar catálogo para conciliação com resiliência
+        # 1. Carregar catálogo unificado (eventos, cinemas e passeios) para conciliação com resiliência
         inicio_conciliacao = time_module.perf_counter()
-        catalogo: list[EventTour] = []
+        eventos_base: list[EventTour] = []
         try:
-            catalogo = await load_events(self.gateway.settings, client=self.gateway.client)
+            eventos_base = await load_events(self.gateway.settings, client=self.gateway.client)
         except Exception:
-            catalogo = []
+            eventos_base = []
+
+        try:
+            catalogo = await load_reconciliation_catalog(
+                self.gateway.settings,
+                client=self.gateway.client,
+                events=eventos_base,
+            )
+        except Exception:
+            catalogo = list(eventos_base)
 
         # Se catálogo vazio ou mock, garantir candidatos mock para ambiente de teste
         if not catalogo and CANDIDATOS_MOCK:
             catalogo = [
                 EventTour(
-                    id_evento=c.codigo,
+                    codigo=c.codigo,
                     nome=c.nome,
                     descricao=c.descricao,
                     categoria=c.categoria,
@@ -439,6 +448,8 @@ class Planner:
                     hora_inicio=c.sessao_horario or time(19, 0),
                     data_inicio=pedido.data,
                     data_fim=pedido.data,
+                    fonte_url=c.fonte_url,
+                    verificado_em=c.verificado_em,
                     publicado=True,
                 )
                 for c in CANDIDATOS_MOCK
@@ -478,10 +489,31 @@ class Planner:
                 extracao_cartaz=extracao_ocr,
             )
 
-        # 4. Seleção da Sessão com base na disponibilidade do usuário
+        # 4. Seleção da Sessão com base na disponibilidade do usuário (incluindo proteção para horário cortado)
         limite_horario = extrair_horario_disponibilidade(pedido.mensagem)
         sessao_escolhida = None
-        if limite_horario is not None:
+        if not resultado_cartaz.sessoes_disponiveis:
+            if limite_horario is not None:
+                avisos.append(
+                    "Os horários das sessões estão cortados, ilegíveis ou ausentes no cartaz e não foram localizados no catálogo. "
+                    f"Envie uma imagem mais nítida ou confirme o horário desejado para verificar compatibilidade após as {limite_horario.strftime('%H:%M')}."
+                )
+                return PlanResponse(
+                    session_id=session_id,
+                    sugestoes=[],
+                    clima=None,
+                    agentes=registros,
+                    avisos=avisos_unicos(avisos),
+                    llm="deterministico",
+                    execution_id=execution_id,
+                    conciliacao_cartaz=resultado_cartaz,
+                    extracao_cartaz=extracao_ocr,
+                )
+            avisos.append(
+                "Horários das sessões ausentes ou cortados no cartaz e não informados no catálogo. "
+                "Confirme o horário antes de concluir o planejamento."
+            )
+        elif limite_horario is not None:
             sessao_escolhida = resultado_cartaz.selecionar_sessao_apos(limite_horario)
             if sessao_escolhida is None:
                 avisos.append(
@@ -492,42 +524,42 @@ class Planner:
             sessao_escolhida = resultado_cartaz.sessoes_disponiveis[0]
 
         # 5. Montagem do EventCandidate representativo do cartaz
+        ev_cat = resultado_cartaz.evento_catalogo
         preco_cents = int(round(resultado_cartaz.preco_estimado * 100))
-        nome_evento = (
-            resultado_cartaz.evento_catalogo.nome
-            if resultado_cartaz.evento_catalogo
-            else pedido.cartaz.nome_evento
-        )
-        regiao = "Plano Piloto"
-        if resultado_cartaz.evento_catalogo and resultado_cartaz.evento_catalogo.regiao_administrativa:
-            regiao = resultado_cartaz.evento_catalogo.regiao_administrativa
-        elif pedido.cartaz.local:
+        nome_evento = ev_cat.nome if ev_cat else pedido.cartaz.nome_evento
+
+        regiao = "Não informada"
+        if ev_cat and ev_cat.regiao_administrativa and ev_cat.regiao_administrativa != "Não informada":
+            regiao = ev_cat.regiao_administrativa
+        elif pedido.cartaz.local and pedido.cartaz.local.strip():
             _, regiao_resolvida, _, _ = resolve_ra(pedido.cartaz.local)
             regiao = regiao_resolvida or pedido.cartaz.local
 
         endereco = (
-            resultado_cartaz.evento_catalogo.endereco
-            if resultado_cartaz.evento_catalogo and resultado_cartaz.evento_catalogo.endereco
-            else (pedido.cartaz.local or regiao)
-        )
+            getattr(ev_cat, "endereco", None)
+            or getattr(ev_cat, "local_nome", None)
+            or getattr(ev_cat, "cinema_nome", None)
+            if ev_cat
+            else None
+        ) or pedido.cartaz.local or (regiao if regiao != "Não informada" else None)
+
         fonte_url = (
-            resultado_cartaz.evento_catalogo.url_evento
-            if resultado_cartaz.evento_catalogo and resultado_cartaz.evento_catalogo.url_evento
-            else "https://bsbora.df.gov.br/cartaz"
-        )
-        codigo = (
-            f"cartaz-{resultado_cartaz.evento_catalogo.id_evento}"
-            if resultado_cartaz.evento_catalogo and getattr(resultado_cartaz.evento_catalogo, "id_evento", None)
-            else f"cartaz-{uuid.uuid4().hex[:8]}"
-        )
+            getattr(ev_cat, "url_evento", None) or getattr(ev_cat, "fonte_url", None)
+            if ev_cat
+            else None
+        ) or "https://bsbora.df.gov.br/cartaz"
+
+        id_cat = getattr(ev_cat, "codigo", None) or getattr(ev_cat, "id_evento", None) if ev_cat else None
+        codigo = f"cartaz-{id_cat}" if id_cat else f"cartaz-{uuid.uuid4().hex[:8]}"
 
         candidato = EventCandidate(
             codigo=codigo,
             nome=nome_evento,
             descricao=f"Evento extraído de cartaz: {nome_evento}. Sessão às {sessao_escolhida.strftime('%H:%M') if sessao_escolhida else 'horário a confirmar'}.",
-            categoria=getattr(resultado_cartaz.evento_catalogo, "categoria", "cultura") if resultado_cartaz.evento_catalogo else "cultura",
+            categoria=getattr(ev_cat, "categoria", "cultura") if ev_cat else "cultura",
             regiao_administrativa=regiao,
             endereco=endereco,
+            cinema_nome=ev_cat.cinema_nome if isinstance(ev_cat, CinemaTour) else None,
             horarios=sessao_escolhida.strftime("%H:%M") if sessao_escolhida else None,
             preco_minimo=resultado_cartaz.preco_estimado,
             preco_maximo=resultado_cartaz.preco_estimado,
@@ -536,17 +568,18 @@ class Planner:
             preco_aplicavel_centavos=preco_cents,
             preco_aplicavel_confirmado=True,
             ambiente="coberto",
-            duracao_estimada_minutos=120,
+            duracao_estimada_minutos=getattr(ev_cat, "duracao_estimada_minutos", None) or 120,
             fonte_url=fonte_url,
             verificado_em=today_local(),
-            tipo="evento",
+            tipo="cinema" if isinstance(ev_cat, CinemaTour) else "evento",
             sessao_data=pedido.data,
             sessao_horario=sessao_escolhida,
         )
 
-        # 6. Caso Origem Ausente (Semana 5 Aceite)
+        # 6. Caso Origem ou Destino/Local Ausente (Semana 5 Aceite)
         origem_informada = bool(pedido.origem and pedido.origem.strip())
-        if not origem_informada:
+        destino_informado = bool((ev_cat and regiao != "Não informada") or (pedido.cartaz.local and pedido.cartaz.local.strip()))
+        if not origem_informada or not destino_informado:
             custo_ingresso = FinancialCost(
                 descricao=f"Entrada: {candidato.nome}",
                 categoria="entradas",
@@ -564,10 +597,16 @@ class Planner:
             registros += rf
             saldo_pos_ingresso_cents = pedido.orcamento_centavos - (preco_cents * pedido.participantes)
             saldo_pos_ingresso_reais = saldo_pos_ingresso_cents / 100
-            avisos.append(
-                f"Origem do deslocamento não informada. Saldo após o ingresso ({resultado_cartaz.preco_formatado}): "
-                f"R$ {saldo_pos_ingresso_reais:.2f}. Informe a origem para calcular o transporte e o custo total."
-            )
+            if not origem_informada:
+                avisos.append(
+                    f"Origem do deslocamento não informada. Saldo após o ingresso ({resultado_cartaz.preco_formatado}): "
+                    f"R$ {saldo_pos_ingresso_reais:.2f}. Informe a origem para calcular o transporte e o custo total."
+                )
+            if not destino_informado:
+                avisos.append(
+                    f"Local do evento não identificado no cartaz nem no catálogo. Saldo após o ingresso ({resultado_cartaz.preco_formatado}): "
+                    f"R$ {saldo_pos_ingresso_reais:.2f}. Informe o local ou endereço do evento para calcular o transporte."
+                )
             avaliacao = FinancialAssessment(
                 execution_id=execution_id,
                 codigo=candidato.codigo,
@@ -576,11 +615,15 @@ class Planner:
                 proposta=proposta_sem_transporte,
                 resultado=financeiro,
             )
+            motivo_pendente = (
+                f"Evento do cartaz analisado com ingresso de {resultado_cartaz.preco_formatado}. "
+                + ("Informe sua origem para estimar o transporte." if not origem_informada else "Informe o local do evento para estimar o transporte.")
+            )
             sugestao = Suggestion(
                 opcao=1,
                 codigo=candidato.codigo,
                 nome=candidato.nome,
-                motivo=f"Evento do cartaz analisado com ingresso de {resultado_cartaz.preco_formatado}. Informe sua origem para estimar o transporte.",
+                motivo=motivo_pendente,
                 regiao_administrativa=candidato.regiao_administrativa,
                 ambiente=candidato.ambiente,
                 preco_entrada_centavos=preco_cents,
@@ -618,7 +661,7 @@ class Planner:
         total_reais = total_cents / 100
         orcamento_reais = pedido.orcamento_centavos / 100
 
-        sessao_str = f"sessão das {sessao_escolhida.strftime('%H:%M')}" if sessao_escolhida else "sessão indicada"
+        sessao_str = f"sessão das {sessao_escolhida.strftime('%H:%M')}" if sessao_escolhida else "sessão a confirmar"
 
         if financeiro and financeiro.status == "aprovado":
             sobra_cents = financeiro.saldo_restante_centavos or 0
@@ -640,6 +683,10 @@ class Planner:
             )
         else:
             motivo = f"Avaliação preliminar da {sessao_str} com custo total de R$ {total_reais:.2f}."
+
+        if resultado_cartaz.divergencias:
+            campos_div = ", ".join(dict.fromkeys(d.campo for d in resultado_cartaz.divergencias))
+            motivo += f" Atenção: há divergência de {campos_div} entre o cartaz e o catálogo; confirme antes de concluir."
 
         sugestao = Suggestion(
             opcao=1,
