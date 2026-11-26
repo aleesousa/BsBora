@@ -71,7 +71,7 @@ def classificar_registros_publicados(
     registros: list[dict[str, Any]],
     *,
     hoje_iso: str | None = None,
-    dias_obsolescencia: int = 3,
+    dias_obsolescencia: int = 1,
     ids_locais: set[str] | None = None,
     ref_datetime: datetime | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
@@ -215,7 +215,7 @@ def _carregar_ids_consolidado_local() -> set[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Auditor e reconciliador de eventos publicados no Supabase.")
     parser.add_argument("--tabela", default="eventos_brasilia", help="Tabela alvo no Supabase (padrão: eventos_brasilia).")
-    parser.add_argument("--dias-obsolescencia", type=int, default=3, help="Dias sem coleta para considerar obsoleto.")
+    parser.add_argument("--dias-obsolescencia", type=int, default=1, help="Dias sem coleta para considerar obsoleto (padrão: 1).")
     parser.add_argument("--comparar-local", action="store_true", help="Compara contra dados/scraper/eventos_consolidados_brasilia.json.")
     parser.add_argument("--id", dest="ids_especificos", action="append", default=[], help="ID específico para despublicar.")
     parser.add_argument("--aplicar", action="store_true", help="Aplica PATCH publicado=false nos registros encontrados.")
@@ -265,3 +265,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

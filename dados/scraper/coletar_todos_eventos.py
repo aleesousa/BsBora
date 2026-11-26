@@ -820,13 +820,13 @@ def main() -> None:
                 fontes_ativas = sorted({str(e.get("fonte", "")).strip() for e in eventos if e.get("fonte")})
                 total_rec = reconciliar_eventos_obsoletos_supabase(
                     nome_tabela="eventos_brasilia",
-                    dias_obsolescencia=3,
+                    dias_obsolescencia=1,
                     fontes_escopo=fontes_ativas,
                     log=logger,
                 )
                 if total_rec:
                     metricas.total_despublicados_supabase += total_rec
-                    print(f" • Reconciliação de obsoletos (>3 dias sem coleta): {total_rec} despublicados")
+                    print(f" • Reconciliação de obsoletos (>1 dia sem coleta): {total_rec} despublicados")
         except Exception as exc:
             print(f"Aviso: Sincronização remota ignorada ({exc})")
 

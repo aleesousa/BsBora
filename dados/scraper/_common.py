@@ -266,7 +266,7 @@ def despublicar_eventos_vencidos_supabase(
 
 def reconciliar_eventos_obsoletos_supabase(
     nome_tabela: str = "eventos_brasilia",
-    dias_obsolescencia: int = 3,
+    dias_obsolescencia: int = 1,
     ref_datetime: datetime | None = None,
     fontes_escopo: Iterable[str] | None = None,
     log: logging.Logger | None = None,
