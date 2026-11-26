@@ -54,18 +54,23 @@ async def test_total_de_ida_e_volta_entra_uma_vez_sem_converter_centavos(meio, p
 
 @pytest.mark.anyio
 @pytest.mark.parametrize("data,participantes,esperado", [
-    ("2026-11-19", 2, 2200), ("2026-11-19", 6, 6600),
+    ("2026-11-19", 2, 2400), ("2026-11-19", 6, 7200),
     ("2026-11-22", 2, 0), ("2026-11-20", 2, 0),
 ])
-async def test_onibus_recebe_data_iso_e_inclui_duas_tarifas_do_grupo(data, participantes, esperado):
+async def test_onibus_recebe_data_iso_e_conta_ida_e_volta_uma_vez(data, participantes, esperado):
     p = pedido("onibus", participantes, data, teto=esperado)
     t = await AgentGateway(SETTINGS)._transporte_real(p, CANDIDATOS_MOCK[0])
-    assert [trecho.sentido for trecho in t.trechos] == ["ida", "volta"]
+    assert t.tempo_estimado_min == 20
+    assert len(t.trechos) == 1
+    trecho = t.trechos[0]
+    assert trecho.sentido == "ida_e_volta"
+    assert trecho.valor_centavos == esperado
+    assert trecho.incidencia == "grupo"
     f = FinancialAgent().evaluate(proposta_financeira(p, CANDIDATOS_MOCK[0], t))
     assert f.status == "aprovado"
     assert f.total_centavos == esperado
-    assert all("rotas de carro" in c.observacao for c in f.custos_discriminados[1:])
-    assert "mesma tarifa da ida" in f.custos_discriminados[-1].observacao
+    assert f.custos_discriminados[1].quantidade == 1
+    assert "rotas de carro" in f.custos_discriminados[1].observacao
 
 
 @pytest.mark.anyio
@@ -104,7 +109,7 @@ async def test_custo_desconhecido_no_novo_contrato_permanece_pendente(monkeypatc
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize("meio,teto", [("carro", 1300), ("onibus", 2200)])
+@pytest.mark.parametrize("meio,teto", [("carro", 1300), ("onibus", 2400)])
 async def test_duas_fases_do_planejador_usam_transporte_e_financeiro_reais(meio, teto, monkeypatch):
     # Um passeio aberto e uma alternativa coberta gratuita, para isolar o transporte.
     coberto = CANDIDATOS_MOCK[1].model_copy(update={

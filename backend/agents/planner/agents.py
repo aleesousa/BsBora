@@ -332,27 +332,16 @@ class AgentGateway:
                                            pedido.participantes, pedido.origem, destino, pedido.data.isoformat())
         if "erro" in resposta:
             raise RuntimeError(resposta["erro"])
-        # O contrato novo já devolve centavos para o grupo inteiro. No ônibus,
-        # calcular_onibus ainda calcula uma tarifa por pessoa para apenas um trecho.
-        # Nos demais meios, o módulo já usa a distância de ida e volta.
-        custo = resposta.get("custo_total_centavos")
-        if resposta["meio"] == "onibus":
-            trechos = [TransportLeg(
-                sentido=sentido, valor_centavos=custo, incidencia="grupo", tipo_valor="estimado",
-                fonte="Agente de Transporte: tarifa de um trecho para o grupo.",
-                observacao=(resposta.get("aviso") or "") + (
-                    " Volta estimada com a mesma tarifa da ida." if sentido == "volta" else ""),
-            ) for sentido in ("ida", "volta")]
-        else:
-            trechos = [TransportLeg(
-                sentido="ida_e_volta", valor_centavos=custo, incidencia="grupo", tipo_valor="estimado",
-                fonte="Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
-                observacao=resposta.get("aviso"),
-            )]
+        ida_e_volta = TransportLeg(
+            sentido="ida_e_volta", valor_centavos=resposta.get("custo_total_centavos"),
+            incidencia="grupo", tipo_valor="estimado",
+            fonte="Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+            observacao=resposta.get("aviso"),
+        )
         return TransportEstimate(
             meio=resposta["meio"], distancia_km=resposta.get("distancia_ida_km"),
             tempo_estimado_min=resposta.get("tempo_estimado_min"),
-            trechos=trechos,
+            trechos=[ida_e_volta],
         )
 
     async def _financeiro_real(self, proposta: FinancialRequest) -> FinancialResponse:

@@ -156,11 +156,10 @@ o campo legado `custo_trecho_centavos`. Um total de ida e volta entra uma única
 vez; um trecho ausente vira custo desconhecido. Sem trechos explícitos, o valor
 legado já é do grupo e a volta é uma estimativa igual à ida, identificada na resposta.
 
-O adaptador real atualizado usa `custo_total_centavos` e `distancia_ida_km` do
-Transporte, enviando a data ISO da viagem. Carro, moto e aplicativo entram como
-um total de ida e volta, sem duplicação; ônibus entra como duas tarifas do grupo,
-com a volta estimada igual à ida. Avisos do Transporte acompanham os itens em
-`observacao`. A quantidade de participantes e veículos já foi aplicada pelo módulo.
+O adaptador real usa `custo_total_centavos` e `distancia_ida_km` do Transporte,
+enviando a data ISO da viagem. Para cada modalidade, lança uma única estimativa
+de ida e volta para o grupo. O módulo de Transporte aplica a quantidade de
+participantes e veículos. Seus avisos acompanham o item em `observacao`.
 
 | Estado | Consequência no Planejador |
 | --- | --- |
