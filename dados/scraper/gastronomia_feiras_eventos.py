@@ -30,101 +30,39 @@ Como executar:
 from __future__ import annotations
 
 import argparse
-import csv
-import hashlib
-import json
 import logging
-import os
 import sys
 import time
 from collections import Counter
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from typing import Any
-from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-try:
-    import httpx
-except ImportError:
-    httpx = None
+from dados.scraper._common import (
+    COLUNAS_EVENTOS,
+    DIAS_SEMANA_MAP,
+    TZ_BRASILIA,
+    calcular_proximo_dia_semana as _calcular_proximo_dia_semana,
+    carregar_env,
+    configurar_stdio_utf8,
+    despublicar_eventos_vencidos_supabase,
+    escrever_atomico as _escrever_atomico,
+    gerar_hash_conteudo as _gerar_hash_conteudo,
+    salvar_csv_eventos,
+    salvar_json_eventos,
+    salvar_metricas_json,
+    sincronizar_supabase_eventos,
+)
 
-
-def _carregar_env(caminho_env: Path) -> None:
-    if not caminho_env.is_file():
-        return
-    try:
-        from dotenv import load_dotenv
-
-        load_dotenv(caminho_env)
-    except ImportError:
-        try:
-            with open(caminho_env, "r", encoding="utf-8") as f:
-                for linha in f:
-                    linha = linha.strip()
-                    if linha and not linha.startswith("#") and "=" in linha:
-                        k, _, v = linha.partition("=")
-                        k = k.strip()
-                        v = v.strip().strip("'\"")
-                        if k and k not in os.environ:
-                            os.environ[k] = v
-        except OSError:
-            pass
-
-
-_carregar_env(ROOT / "backend" / ".env")
-
-if sys.stdout and hasattr(sys.stdout, "reconfigure"):
-    try:
-        sys.stdout.reconfigure(encoding="utf-8")
-        sys.stderr.reconfigure(encoding="utf-8")
-    except Exception:
-        pass
+carregar_env()
+configurar_stdio_utf8()
 
 logger = logging.getLogger("bsbora.scraper.gastronomia_feiras")
-TZ_BRASILIA = ZoneInfo("America/Sao_Paulo")
-
-COLUNAS_EVENTOS = [
-    "id_evento",
-    "fonte",
-    "nome_evento",
-    "categoria",
-    "data_inicio",
-    "hora_inicio",
-    "data_fim",
-    "hora_fim",
-    "dia_semana",
-    "local_nome",
-    "endereco",
-    "bairro",
-    "regiao_administrativa",
-    "latitude",
-    "longitude",
-    "organizador",
-    "gratuito",
-    "preco_minimo",
-    "imagem_url",
-    "url_evento",
-    "publicado",
-    "hash_conteudo",
-    "coletado_em",
-    "origem_tipo",
-    "verificado_em",
-]
-
-DIAS_SEMANA_MAP = {
-    0: "segunda-feira",
-    1: "terça-feira",
-    2: "quarta-feira",
-    3: "quinta-feira",
-    4: "sexta-feira",
-    5: "sábado",
-    6: "domingo",
-}
 
 
 @dataclass
@@ -151,21 +89,6 @@ class MetricasGastronomia:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
-
-
-def _calcular_proximo_dia_semana(dia_alvo: int, semanas_a_frente: int = 0) -> datetime:
-    """Calcula a data do próximo dia da semana especificado (0=segunda, 6=domingo)."""
-    hoje = datetime.now(TZ_BRASILIA).date()
-    dias_ate_alvo = (dia_alvo - hoje.weekday()) % 7
-    if dias_ate_alvo == 0 and semanas_a_frente == 0:
-        dias_ate_alvo = 0
-    elif dias_ate_alvo == 0 and semanas_a_frente > 0:
-        dias_ate_alvo = 7 * semanas_a_frente
-    else:
-        dias_ate_alvo += 7 * semanas_a_frente
-
-    data_result = hoje + timedelta(days=dias_ate_alvo)
-    return datetime(data_result.year, data_result.month, data_result.day, tzinfo=TZ_BRASILIA)
 
 
 def _obter_base_gastronomia_e_feiras_df() -> list[dict[str, Any]]:
@@ -399,12 +322,6 @@ def _obter_base_gastronomia_e_feiras_df() -> list[dict[str, Any]]:
     ]
 
 
-def _gerar_hash_conteudo(d: dict[str, Any]) -> str:
-    """Gera hash SHA-256 determinístico para controle de integridade e idempotência."""
-    chave = f"{d.get('fonte')}|{d.get('id_evento')}|{d.get('nome_evento')}|{d.get('data_inicio')}|{d.get('local_nome')}"
-    return hashlib.sha256(chave.encode("utf-8")).hexdigest()[:16]
-
-
 def _formatar_item(raw: dict[str, Any]) -> dict[str, Any]:
     """Valida e normaliza o registro no contrato canônico de 23 colunas."""
     agora_iso = datetime.now(TZ_BRASILIA).isoformat(timespec="seconds")
@@ -492,104 +409,49 @@ def coletar_eventos_gastronomia_com_metricas(
     return itens, metricas
 
 
-def _escrever_atomico(caminho: Path, conteudo: str) -> None:
-    caminho.parent.mkdir(parents=True, exist_ok=True)
-    temp = caminho.with_suffix(f"{caminho.suffix}.tmp.{os.getpid()}")
-    try:
-        temp.write_text(conteudo, encoding="utf-8-sig" if caminho.suffix == ".csv" else "utf-8")
-        temp.replace(caminho)
-    except Exception:
-        if temp.exists():
-            temp.unlink(missing_ok=True)
-        raise
-
-
 def salvar_csv_gastronomia(eventos: list[dict[str, Any]], caminho: Path | None = None) -> Path:
-    if caminho is None:
-        caminho = ROOT / "dados" / "scraper" / "eventos_gastronomia_brasilia.csv"
-    import io
-
-    output = io.StringIO()
-    writer = csv.DictWriter(output, fieldnames=COLUNAS_EVENTOS, extrasaction="ignore")
-    writer.writeheader()
-    for ev in eventos:
-        writer.writerow(ev)
-    _escrever_atomico(caminho, output.getvalue())
-    return caminho
+    destino = caminho or (ROOT / "dados" / "scraper" / "eventos_gastronomia_brasilia.csv")
+    return salvar_csv_eventos(eventos, destino)
 
 
 def salvar_json_gastronomia(eventos: list[dict[str, Any]], caminho: Path | None = None) -> Path:
-    if caminho is None:
-        caminho = ROOT / "dados" / "scraper" / "eventos_gastronomia_brasilia.json"
-    conteudo = json.dumps(eventos, ensure_ascii=False, indent=2)
-    _escrever_atomico(caminho, conteudo)
-    return caminho
+    destino = caminho or (ROOT / "dados" / "scraper" / "eventos_gastronomia_brasilia.json")
+    return salvar_json_eventos(eventos, destino)
 
 
 def salvar_metricas_gastronomia(metricas: MetricasGastronomia, caminho: Path | None = None) -> Path:
-    if caminho is None:
-        caminho = ROOT / "dados" / "scraper" / "eventos_gastronomia_brasilia_metricas.json"
-    conteudo = json.dumps(metricas.to_dict(), ensure_ascii=False, indent=2)
-    _escrever_atomico(caminho, conteudo)
-    return caminho
+    destino = caminho or (ROOT / "dados" / "scraper" / "eventos_gastronomia_brasilia_metricas.json")
+    return salvar_metricas_json(metricas, destino)
+
+
+def despublicar_gastronomia_vencidos_supabase(
+    hoje_iso: str | None = None,
+    nome_tabela: str = "eventos_brasilia",
+) -> int:
+    """Marca eventos vencidos de gastronomia como `publicado=false` no Supabase."""
+    return despublicar_eventos_vencidos_supabase(
+        nome_tabela=nome_tabela,
+        hoje_iso=hoje_iso,
+        fontes_escopo=("gastronomia_feiras_brasilia",),
+        log=logger,
+    )
 
 
 def sincronizar_supabase_gastronomia(
     eventos: list[dict[str, Any]],
     nome_tabela: str = "eventos_brasilia",
     lote_tamanho: int = 50,
+    despublicar_vencidos: bool = True,
 ) -> int:
-    """Upsert idempotente no Supabase."""
-    if not eventos:
-        return 0
-    supabase_url = os.environ.get("SUPABASE_URL") or os.environ.get("VITE_SUPABASE_URL")
-    supabase_key = (
-        os.environ.get("SUPABASE_SERVICE_KEY")
-        or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
-        or os.environ.get("SUPABASE_ANON_KEY")
-        or os.environ.get("SUPABASE_PUBLISHABLE_KEY")
+    """Upsert idempotente no Supabase com despublicação lógica de vencidos."""
+    return sincronizar_supabase_eventos(
+        eventos,
+        nome_tabela=nome_tabela,
+        lote_tamanho=lote_tamanho,
+        despublicar_vencidos=despublicar_vencidos,
+        fontes_escopo=("gastronomia_feiras_brasilia",),
+        log=logger,
     )
-    if not supabase_url or not supabase_key or httpx is None:
-        return 0
-
-    endpoint = f"{supabase_url.rstrip('/')}/rest/v1/{nome_tabela}"
-    headers = {
-        "apikey": supabase_key,
-        "Authorization": f"Bearer {supabase_key}",
-        "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates",
-    }
-
-    colunas_validas = {
-        "id_evento", "fonte", "nome_evento", "categoria", "data_inicio", "hora_inicio",
-        "data_fim", "hora_fim", "dia_semana", "local_nome", "endereco", "bairro",
-        "regiao_administrativa", "latitude", "longitude", "organizador", "gratuito",
-        "preco_minimo", "imagem_url", "url_evento", "publicado", "hash_conteudo", "coletado_em"
-    }
-    campos_nullable = {"data_inicio", "hora_inicio", "data_fim", "hora_fim", "dia_semana", "endereco", "bairro", "organizador", "imagem_url"}
-    preparados = []
-    for ev in eventos:
-        p = {k: v for k, v in ev.items() if k in colunas_validas}
-        for campo in campos_nullable:
-            if p.get(campo) == "":
-                p[campo] = None
-        preparados.append(p)
-
-    total_sincronizados = 0
-    with httpx.Client(timeout=15.0) as client:
-        for i in range(0, len(preparados), lote_tamanho):
-            lote = preparados[i : i + lote_tamanho]
-            try:
-                resp = client.post(endpoint, json=lote, headers=headers)
-                if resp.status_code in (200, 201):
-                    total_sincronizados += len(lote)
-                else:
-                    logger.warning(f"Erro Supabase ({resp.status_code}): {resp.text[:200]}")
-            except Exception as exc:
-                logger.warning(f"Exceção Supabase: {exc}")
-                break
-
-    return total_sincronizados
 
 
 def main() -> int:
