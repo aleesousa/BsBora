@@ -143,7 +143,8 @@ Conic"). O endereço só é usado quando a RA vem como "Não informada".
 }
 ```
 
-**O agente devolve** um dict com custo em **centavos inteiros para o grupo**:
+**O agente devolve** um dict com o custo de ida e volta em **centavos inteiros
+para o grupo** e a distância e o tempo estimado da ida.
 
 ```json
 { "meio": "onibus", "distancia_ida_km": 21.4, "tempo_estimado_min": 28, "custo_total_centavos": 0, "gratuidade_aplicada": true, "aviso": "Tempo estimado baseado em rotas de carro." }
@@ -157,18 +158,16 @@ Em caso de erro, devolve `{"erro": "mensagem"}`, e o Planejador trata isso como 
 {
   "meio": "onibus", "distancia_km": 21.4, "tempo_estimado_min": 28,
   "trechos": [
-    { "sentido": "ida", "valor_centavos": 0, "incidencia": "grupo", "tipo_valor": "estimado" },
-    { "sentido": "volta", "valor_centavos": 0, "incidencia": "grupo", "tipo_valor": "estimado" }
+    { "sentido": "ida_e_volta", "valor_centavos": 0, "incidencia": "grupo", "tipo_valor": "estimado" }
   ]
 }
 ```
 
 O adaptador envia `pedido.data.isoformat()`, preserva `distancia_ida_km` como
-`distancia_km` e usa `custo_total_centavos` sem conversão monetária. Carro, moto
-e aplicativo já calculam a distância de ida e volta: entram como um único item
-`ida_e_volta`. Ônibus retorna uma tarifa de um trecho para o grupo; entram dois
-itens, com a volta estimada na mesma tarifa. Nenhum modo multiplica participantes
-novamente. O aviso de tempo de ônibus baseado em carro é preservado nas observações.
+`distancia_km` e usa `custo_total_centavos` para montar um único item
+`ida_e_volta` para o grupo. A estimativa de ônibus nos dias tarifados é de
+1.200 centavos por pessoa pela ida e volta. O aviso de tempo de ônibus baseado
+em carro é preservado nas observações.
 
 Gratuidade fica a cargo de `verificar_gratuidade` do Transporte, que atualmente
 reconhece domingos e uma lista limitada de datas; isso não comprova cobertura

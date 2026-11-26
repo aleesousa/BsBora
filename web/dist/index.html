@@ -11,7 +11,7 @@
   <script src="sidebar.js"></script>
   <link rel="stylesheet" href="styles.css?v=20261126-cartaz">
   <link rel="stylesheet" href="financial-planner.css?v=20261119-1">
-  <script type="module" src="app.mjs?v=20261126-cartaz"></script>
+  <script type="module" src="app.mjs?v=20261126-ocr"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Ir para o conteúdo</a>
@@ -107,22 +107,18 @@
         <form class="financial-form">
           <label class="financial-full">O que você quer fazer?<textarea name="mensagem" maxlength="1000" rows="3" placeholder="Ex.: um passeio cultural com almoço" required></textarea></label>
           
-          <!-- NOVO CAMPO DE IMAGEM AQUI -->
           <div class="financial-full">
-            <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: normal;">
-              <span class="outline-button" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem;">
-                <span data-icon="plus"></span> Anexar cartaz ou print (opcional)
-              </span>
-              <input type="file" name="cartaz" id="cartaz-input" accept="image/png, image/jpeg, image/webp" style="display: none;">
+            <label>
+              Anexar cartaz ou print (opcional)
+              <input type="file" name="cartaz" id="cartaz-input" accept="image/png, image/jpeg, image/webp">
             </label>
             <div id="cartaz-preview-container" class="form-note" style="margin-top: 1rem;" hidden>
               <img id="cartaz-preview-img" style="max-width: 100%; max-height: 200px; border-radius: 8px; object-fit: contain; border: 1px solid var(--border);" alt="Prévia do cartaz">
               <button type="button" id="cartaz-remove-btn" class="text-button" style="color: #ff4d4d; margin-top: 0.5rem; display: block;">Remover imagem</button>
             </div>
           </div>
-          <!-- FIM DO NOVO CAMPO -->
 
-          <label>De onde vocês saem?<input name="origem" maxlength="200" placeholder="Endereço ou região de partida"></label>
+          <label><span>De onde vocês saem? <span data-origin-optional hidden>(opcional)</span></span><input name="origem" maxlength="200" placeholder="Endereço ou região de partida"></label>
           <button type="button" class="text-button" data-action="use-location" hidden>📍 Usar minha localização</button>
           <p class="form-note" data-location-status role="status" aria-live="polite"></p>
           <label>Data do passeio<input name="data" type="date" required></label>

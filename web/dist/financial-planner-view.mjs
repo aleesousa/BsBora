@@ -1,10 +1,12 @@
 import { dateKey, money } from './model.mjs';
-import { centavosFromInput, createPlannerSession, FINANCIAL_STATUS } from './financial-planner.mjs';
+import { centavosFromInput, createPlannerSession, FINANCIAL_STATUS } from './financial-planner.mjs?v=20261126-ocr';
 import { renderResponseTimings } from './observability.mjs?v=20261120-agent-timings';
 import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
 
 const VALUE_TYPES = { confirmado: 'Confirmado', estimado: 'Estimativa', limite_conservador: 'Limite conservador' };
 const CATEGORIES = { entradas: 'Entrada', transporte: 'Transporte', alimentacao: 'Alimentação', outros: 'Outros gastos' };
+const POSTER_SOURCES = { cartaz: 'Cartaz', catalogo: 'Catálogo', divergente: 'Cartaz e catálogo com divergência',
+  desconhecido: 'A confirmar' };
 function element(doc, tag, text, className) {
   const node = doc.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -71,10 +73,14 @@ function isSimulation(plan, detail) {
 }
 
 function renderSource(container, passeio) {
+  const doc = container.ownerDocument;
+  const price = POSTER_SOURCES[passeio.origem_preco], time = POSTER_SOURCES[passeio.origem_horario];
+  if (price) container.append(element(doc, 'p', `Fonte do preço · ${price}`, 'financial-note'));
+  if (time) container.append(element(doc, 'p', `Fonte do horário · ${time}`, 'financial-note'));
   let url;
   try { url = new URL(passeio.fonte_url); } catch { return; }
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return;
-  const link = element(container.ownerDocument, 'a', 'Consultar fonte do passeio');
+  const link = element(doc, 'a', 'Consultar fonte do passeio');
   link.href = url.href;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
@@ -134,6 +140,7 @@ export function renderPlannerResults(container, state) {
     : 'Opções com avaliação financeira');
   title.tabIndex = -1; container.append(title);
   if (isSimulation(plan, detail)) container.append(element(doc, 'p', 'Demonstração: este planejamento contém dados ou respostas simuladas.', 'financial-simulation'));
+  const posterWarnings = plan.conciliacao_cartaz?.divergencias?.map(item => item.mensagem) ?? [];
   
   if (detail) {
     container.append(element(doc, 'h3', detail.passeio.nome));
@@ -155,7 +162,7 @@ export function renderPlannerResults(container, state) {
       const rain = element(doc, 'details'); rain.append(element(doc, 'summary', 'Ver custos próprios da alternativa de chuva'));
       renderFinancialCosts(rain, detail.plano_b_chuva.custos); container.append(rain);
     }
-    renderWarnings(container, detail.avisos, !hasSchedule);
+    renderWarnings(container, [...new Set([...detail.avisos, ...posterWarnings])], !hasSchedule || Boolean(posterWarnings.length));
     renderResponseTimings(container, detail.observability);
     return;
   }
@@ -176,10 +183,13 @@ export function renderPlannerResults(container, state) {
     }
     renderSource(card, suggestion);
     renderFinancialCosts(card, suggestion.custos);
-    const button = element(doc, 'button', 'Escolher e ver roteiro', 'primary-button');
-    button.type = 'button'; button.dataset.financialOption = suggestion.opcao;
-    button.disabled = !!state.pending;
-    card.append(button); options.append(card);
+    if (suggestion.status_financeiro === 'aprovado') {
+      const button = element(doc, 'button', 'Escolher e ver roteiro', 'primary-button');
+      button.type = 'button'; button.dataset.financialOption = suggestion.opcao;
+      button.disabled = !!state.pending;
+      card.append(button);
+    }
+    options.append(card);
   }
   container.append(options);
   
@@ -200,25 +210,27 @@ export function renderPlannerResults(container, state) {
     container.append(evaluations);
   }
   
-  renderWarnings(container, plan.avisos);
+  const hasPoster = Boolean(plan.extracao_cartaz || plan.conciliacao_cartaz);
+  renderWarnings(container, [...new Set([...plan.avisos, ...posterWarnings])], hasPoster);
   renderResponseTimings(container, plan.observability);
 }
 
 export function mountFinancialPlanner(root, {
-  endpoint, catalog = {}, getDefaults = () => ({}), getOccupiedPeriods = () => [], request,
+  endpoint, catalog = {}, getDefaults = () => ({}), getOccupiedPeriods = () => [], request, onApproved,
 } = {}) {
   const form = root.querySelector('form'), results = root.querySelector('[data-financial-results]');
   const status = root.querySelector('[data-financial-status]'), error = root.querySelector('[data-financial-error]');
   const cancel = root.querySelector('[data-financial-cancel]'), retry = root.querySelector('[data-financial-retry]');
   const submit = form.querySelector('[type=submit]');
   let initialized = false, wasPending = false;
-  const session = createPlannerSession({ endpoint, request, onChange(state) {
+  const session = createPlannerSession({ endpoint, request, onApproved, onChange(state) {
     root.setAttribute('aria-busy', String(!!state.pending));
     submit.disabled = !!state.pending; cancel.hidden = !state.pending;
     error.hidden = !state.error; error.textContent = state.error || ''; retry.hidden = !state.error;
+    const approvedCount = state.plan?.sugestoes.filter(s => s.status_financeiro === 'aprovado').length;
     status.textContent = state.pending === 'planejar' ? 'Consultando opções, transporte e custos. Isso pode levar alguns minutos…'
       : state.pending === 'detalhar' ? 'Reavaliando os custos do passeio e da alternativa de chuva…'
-        : state.plan ? `${state.plan.sugestoes.length} opção(ões) aprovadas financeiramente.` : '';
+        : state.plan ? `${approvedCount} opção(ões) aprovadas financeiramente.` : '';
     renderPlannerResults(results, state);
     if (!root.hidden && wasPending && !state.pending) {
       if (state.error) error.focus(); else results.querySelector('h2')?.focus();
@@ -228,36 +240,32 @@ export function mountFinancialPlanner(root, {
   
   function invalidate() { session.invalidate(); }
   
-  // NOVO: Lógica da imagem
-  const cartazInput = root.querySelector('#cartaz-input');
+  const cartazInput = form.elements.cartaz;
+  const originInput = form.elements.origem;
+  const originOptional = form.querySelector('[data-origin-optional]');
   const cartazPreviewContainer = root.querySelector('#cartaz-preview-container');
   const cartazPreviewImg = root.querySelector('#cartaz-preview-img');
   const cartazRemoveBtn = root.querySelector('#cartaz-remove-btn');
 
-  if (cartazInput) {
-    cartazInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          cartazPreviewImg.src = e.target.result;
-          cartazPreviewContainer.hidden = false;
-        };
-        reader.readAsDataURL(file);
-      } else {
-        cartazPreviewContainer.hidden = true;
-        cartazPreviewImg.src = '';
-      }
-    });
-
-    if (cartazRemoveBtn) {
-      cartazRemoveBtn.addEventListener('click', () => {
-        cartazInput.value = '';
-        cartazPreviewContainer.hidden = true;
-        cartazPreviewImg.src = '';
-      });
-    }
+  const selectedPoster = () => cartazInput.files[0] ?? null;
+  let previewUrl;
+  function updatePoster() {
+    const file = selectedPoster();
+    originInput.required = !file;
+    originOptional.hidden = !file;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = file ? URL.createObjectURL(file) : null;
+    if (previewUrl) cartazPreviewImg.src = previewUrl;
+    else cartazPreviewImg.removeAttribute('src');
+    cartazPreviewContainer.hidden = !file;
   }
+  updatePoster();
+  cartazRemoveBtn.addEventListener('click', () => {
+    cartazInput.value = '';
+    updatePoster();
+    invalidate();
+    cartazInput.focus();
+  });
 
   // Lógica do botão de localização no Planejador
   const locationBtn = form.querySelector('[data-action="use-location"]');
@@ -271,9 +279,9 @@ export function mountFinancialPlanner(root, {
       
       try {
         const region = await requestRegion();
-        form.elements.origem.value = region;
+        originInput.value = region;
         locationStatus.textContent = `Localização aproximada: ${region}. Você pode alterar.`;
-        form.elements.origem.dispatchEvent(new Event('input', { bubbles: true }));
+        originInput.dispatchEvent(new Event('input', { bubbles: true }));
       } catch (errorCode) {
         locationStatus.textContent = geolocationMessage(errorCode);
       } finally {
@@ -282,8 +290,13 @@ export function mountFinancialPlanner(root, {
     });
   }
 
-  form.addEventListener('input', invalidate);
-  form.addEventListener('change', invalidate);
+  form.addEventListener('input', event => {
+    if (event.target !== cartazInput) invalidate();
+  });
+  form.addEventListener('change', event => {
+    if (event.target === cartazInput) updatePoster();
+    invalidate();
+  });
   
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -305,11 +318,7 @@ export function mountFinancialPlanner(root, {
             fonte: 'Informado pelo usuário neste planejamento.' };
         }),
       };
-      
-      // NOVO: Enviar o arquivo
-      const cartazFile = cartazInput?.files[0] || null;
-      session.plan(body, { cartaz: cartazFile });
-      
+      session.plan(body, { cartaz: selectedPoster() });
     } catch (err) { error.textContent = err.message; error.hidden = false; error.focus(); }
   });
   
@@ -342,7 +351,7 @@ export function mountFinancialPlanner(root, {
       if (initialized) return;
       initialized = true;
       const defaults = getDefaults();
-      form.elements.origem.value = defaults.origem ?? '';
+      originInput.value = defaults.origem ?? '';
       form.elements.participantes.value = defaults.participantes ?? 1;
       form.elements.orcamento.value = ((defaults.orcamento_centavos ?? 0) / 100).toFixed(2);
       form.elements.meio_transporte.value = defaults.meio_transporte ?? 'onibus';

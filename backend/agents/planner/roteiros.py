@@ -190,7 +190,7 @@ def horario_plano_chuva(candidato: EventCandidate, pedido: PlanRequest, transpor
 
 
 def roteiro_sessao(candidato: EventCandidate, inicio: datetime, transporte: TransportEstimate | None,
-                   agora: datetime) -> tuple[list[ItineraryStep], list[str]]:
+                   agora: datetime, *, margem_chegada_min: int = 0) -> tuple[list[ItineraryStep], list[str]]:
     minutos = transporte.tempo_estimado_min if transporte else None
     duracao = candidato.duracao_estimada_minutos
     etapas, avisos = [], []
@@ -201,11 +201,14 @@ def roteiro_sessao(candidato: EventCandidate, inicio: datetime, transporte: Tran
         return ItineraryStep(horario=instante.strftime("%H:%M"), atividade=atividade, observacao=observacao)
 
     if minutos is not None and minutos >= 0:
-        saida = inicio - timedelta(minutes=minutos)
+        chegada = inicio - timedelta(minutes=margem_chegada_min)
+        saida = chegada - timedelta(minutes=minutos)
         if saida < agora:
             raise AssistantError(409, "O tempo estimado de deslocamento não permite chegar a tempo para a sessão. "
                                  "Peça novas sugestões para escolher outro horário.")
         etapas.append(etapa(saida, f"Saída de {transporte.meio}", f"Deslocamento estimado em {minutos} min."))
+        if margem_chegada_min:
+            etapas.append(etapa(chegada, "Chegada estimada ao local"))
     else:
         avisos.append("O tempo de deslocamento está pendente. Confirme a hora de saída para chegar a tempo para a sessão.")
 

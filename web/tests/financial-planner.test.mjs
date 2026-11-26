@@ -201,7 +201,7 @@ test('revalidação recusada, conflito ou falta de saldo mantém a agenda anteri
 
 // DOM mínimo, como nos testes de referências do catálogo, sem novas dependências.
 function container() {
-  const doc = { createElement: tag => ({ tag, textContent: '', children: [], ownerDocument: doc, dataset: {},
+  const doc = { createElement: tag => ({ tag, textContent: '', children: [], ownerDocument: doc, dataset: {}, style: {},
     append(...nodes) { this.children.push(...nodes); }, replaceChildren(...nodes) { this.children = nodes; } }) };
   return doc.createElement('div');
 }
@@ -262,15 +262,22 @@ test('rodapé mostra as medições da resposta atual e preserva tempos iguais a 
   ]);
 });
 
-test('com cartaz envia multipart para a rota da Semana 5 e sem cartaz mantém o JSON', async () => {
+test('envia o formulário como JSON na mesma rota, com e sem os bytes do cartaz', async t => {
   const body = { mensagem: 'Só posso sair depois das 18h e tenho R$ 50', orcamento_centavos: 5000 };
   const cartaz = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'cartaz.png', { type: 'image/png' });
+  class TestFileReader {
+    async readAsDataURL(file) {
+      this.result = `data:${file.type};base64,${Buffer.from(await file.arrayBuffer()).toString('base64')}`;
+      this.onload();
+    }
+  }
+  const fileReader = globalThis.FileReader;
+  globalThis.FileReader = TestFileReader;
+  t.after(() => { globalThis.FileReader = fileReader; });
   await requestPlanner('/api/agents/planner', 'planejar', body, { cartaz, fetcher: async (url, options) => {
-    assert.equal(url, '/api/agents/planner/planejar-com-cartaz');
-    assert.ok(options.body instanceof FormData);
-    assert.equal(options.headers, undefined);
-    assert.deepEqual(JSON.parse(options.body.get('pedido')), body);
-    assert.equal(options.body.get('cartaz').name, 'cartaz.png');
+    assert.equal(url, '/api/agents/planner/planejar');
+    assert.equal(options.headers['Content-Type'], 'application/json');
+    assert.deepEqual(JSON.parse(options.body), { ...body, imagem_cartaz_base64: 'iVBORw==' });
     return Response.json(plan);
   } });
   await requestPlanner('/api/agents/planner', 'planejar', body, { cartaz: null, fetcher: async (url, options) => {
@@ -286,4 +293,53 @@ test('com cartaz envia multipart para a rota da Semana 5 e sem cartaz mantém o 
   await session.plan(body, { cartaz });
   await session.plan(body);
   assert.deepEqual(chamadas, [cartaz, null]);
+});
+
+test('aceita R$ 50, R$ 35 e preço cortado nos dois contratos e só inclui a opção aprovada em Meu mês', async () => {
+  const entry = { ...cost, categoria: 'entradas', descricao: 'Ingresso', incidencia: 'por_pessoa',
+    valor_centavos: 3000, subtotal_centavos: 3000, tipo_valor: 'confirmado' };
+  const bus = { ...cost, valor_centavos: 1200, subtotal_centavos: 1200 };
+  const unreadable = { ...entry, valor_centavos: null, subtotal_centavos: null };
+  const costs50 = { ...approved, total_centavos: 4200, total_conhecido_centavos: 4200,
+    saldo_restante_centavos: 800, custos_discriminados: [entry, bus] };
+  const costs35 = { ...costs50, status: 'revisao_necessaria', saldo_restante_centavos: -700,
+    excedente_orcamento_centavos: 700 };
+  const costsCut = { ...incomplete, total_conhecido_centavos: 1200, dados_faltantes: ['custos[0].valor_centavos'],
+    custos_discriminados: [unreadable, bus] };
+  const priceWarning = 'Confirme o preço do ingresso ou envie uma imagem mais legível.';
+
+  for (const multipart of [false, true]) {
+    for (const [budget, costs, cut] of [[5000, costs50, false], [3500, costs35, false], [5000, costsCut, true]]) {
+      const option = { ...confirmed.passeio, sessao_horario: '19:00:00', status_financeiro: costs.status,
+        custo_total_centavos: costs.total_centavos, custos: costs };
+      const response = { ...plan, sugestoes: cut && !multipart ? [] : [option], avaliacoes_financeiras: [],
+        avisos: cut ? [priceWarning] : [], ...(multipart
+          ? { cartaz: {}, analise_cartaz: { pendencias: cut ? [priceWarning] : [] } }
+          : { extracao_cartaz: { status: cut ? 'incompleta' : 'completa' }, conciliacao_cartaz: {} }) };
+      const monthly = normalizeState(null, [], new Date('2027-01-02T12:00:00'));
+      const requests = [];
+      const session = createPlannerSession({ request: async (_, phase) => {
+        requests.push(phase);
+        return phase === 'planejar' ? response : { ...confirmed, passeio: option, custos: costs };
+      }, onApproved: item => Object.assign(monthly, stageFinancialPlan(item, monthly, [], '2027-01-02')) });
+
+      await session.plan({ ...requestBody, orcamento_centavos: budget });
+      assert.equal(session.state.error, null);
+      assert.equal(session.state.plan, response);
+      if (costs.status === 'aprovado') {
+        assert.deepEqual(requests, ['planejar', 'detalhar']);
+        assert.equal(monthly.plan[0].financial.total, 4200);
+      } else {
+        await session.detail(1);
+        assert.deepEqual(requests, ['planejar']);
+        assert.deepEqual(monthly.plan, []);
+      }
+
+      const root = container();
+      renderPlannerResults(root, { plan: session.state.plan });
+      assert.equal(descendants(root).some(node => node.dataset.financialOption === 1), costs.status === 'aprovado');
+      if (cut) assert.ok(textOf(root).includes(priceWarning));
+      else assert.match(textOf(root), /R\$.*42,00/);
+    }
+  }
 });

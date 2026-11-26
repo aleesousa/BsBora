@@ -20,15 +20,20 @@ Valida os critérios de aceite definidos em documentos/semana-5/planejamento.md:
 7. Teste de API REST (POST /api/agents/planner/plan com payload multimodal).
 """
 
-from datetime import date, time, timedelta
+import base64
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 import pytest
 
+from backend.agents import transport
 from backend.agents.planner import AgentGateway, Planner, PlannerLLM, PlannerSettings, SessionStore
+from backend.agents.planner import orchestrator
 from backend.agents.planner.schemas import PlanRequest, TransportEstimate, TransportLeg
 from backend.agents.planner.server import create_app
+from backend.config import Settings
 from backend.contracts import today_local
 from backend.events_reconciler import DadosCartaz, StatusConciliacao
 
@@ -323,39 +328,72 @@ async def test_planejador_multimodal_evento_ausente_catalogo():
 # CRITÉRIO 7: Endpoint HTTP /api/agents/planner/planejar com payload multimodal
 # =============================================================================
 
-def test_api_planner_plan_com_cartaz():
-    """Verifica que o endpoint HTTP /api/agents/planner/planejar aceita e processa o cartaz multimodal."""
-    app = create_app(MOCK_SETTINGS)
-    client = TestClient(app)
+@pytest.mark.parametrize("imagem,orcamento,tempo,status,saldo", [
+    ("cartaz_completo.png", 50, 50, "aprovado", 800),
+    ("cartaz_completo.png", 35, 40, "revisao_necessaria", -700),
+    ("cartaz_completo.png", 50, 51, None, None),
+    ("cartaz_preco_cortado.png", 50, 40, None, None),
+])
+def test_api_planner_plan_com_cartaz(monkeypatch, imagem, orcamento, tempo, status, saldo):
+    """Exercita o envio do formulário com OCR real e duração de viagem controlada."""
+    class RelogioTeste(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 11, 27, 12, tzinfo=tz)
+
+    monkeypatch.setattr(orchestrator, "datetime", RelogioTeste)
+    monkeypatch.setattr(transport, "buscar_rota_api", lambda origem, destino: (9.0, tempo))
+    app = create_app(PlannerSettings(
+        agents_mode="real", llm_mode="fake", mock_agents=frozenset({"rag", "eventos", "clima"}),
+    ))
+    app.state.settings = Settings(catalog_source="demo")
+    data_tarifada = "2026-11-28"
+    arquivo = Path("documentos/semana-5/cartazes") / imagem
 
     payload = {
-        "mensagem": "Só posso sair depois das 18h e tenho R$ 50. Esse rolê cabe no meu plano?",
+        "mensagem": f"Só posso sair depois das 18h e tenho R$ {orcamento}. Esse rolê cabe no meu plano?",
         "origem": "Origem Teste (Semana 5)",
-        "data": DATA_TESTE.isoformat(),
+        "data": data_tarifada,
         "participantes": 1,
-        "orcamento_centavos": 5000,
+        "orcamento_centavos": 10000,
         "meio_transporte": "onibus",
-        "cartaz": {
-            "nome_evento": "Peça Teatral Experimental Fictícia",
-            "data": DATA_TESTE.isoformat(),
-            "local": "Teatro dos Bancários",
-            "sessoes": ["16:00", "19:00"],
-            "preco_ingresso": "30.00",
-            "preco_cortado": False,
-        },
+        "imagem_cartaz_base64": base64.b64encode(arquivo.read_bytes()).decode("ascii"),
     }
 
-    resp = client.post("/api/agents/planner/planejar", json=payload)
-    assert resp.status_code == 200, resp.text
+    with TestClient(app) as client:
+        resp = client.post("/api/agents/planner/planejar", json=payload)
+        assert resp.status_code == 200, resp.text
+        if status is not None:
+            selecao = {"session_id": resp.json()["session_id"], "opcao": 1}
+            roteiro = client.post("/api/agents/planner/detalhar", json=selecao)
+            if status == "aprovado":
+                assert roteiro.status_code == 200, roteiro.text
+                assert roteiro.json()["custos"]["saldo_restante_centavos"] == saldo
+                assert [etapa["horario"] for etapa in roteiro.json()["etapas"][:3]] == ["18:00", "18:50", "19:00"]
+                tempo = 51
+                roteiro = client.post("/api/agents/planner/detalhar", json=selecao)
+                assert "tempo de deslocamento atualizado" in roteiro.json()["detail"]
+            assert roteiro.status_code == 409, roteiro.text
     data = resp.json()
 
-    assert "sugestoes" in data
+    assert data["extracao_cartaz"]["motor_ocr"] == "rapidocr"
+    assert data["conciliacao_cartaz"] is not None
+    if status is None:
+        assert data["sugestoes"] == []
+        if imagem == "cartaz_preco_cortado.png":
+            assert data["extracao_cartaz"]["preco_ingresso_centavos"] is None
+            assert any("confirme o valor do ingresso" in aviso for aviso in data["avisos"])
+        else:
+            assert any("não sobram 10 minutos" in aviso for aviso in data["avisos"])
+        return
+
     assert len(data["sugestoes"]) == 1
     sug = data["sugestoes"][0]
     assert sug["sessao_horario"] == "19:00:00"
     assert sug["custo_total_centavos"] == 4200
-    assert sug["status_financeiro"] == "aprovado"
-    assert data["conciliacao_cartaz"] is not None
+    assert sug["status_financeiro"] == status
+    assert sug["custos"]["saldo_restante_centavos"] == saldo
+    assert data["avaliacoes_financeiras"][0]["proposta"]["orcamento_disponivel_centavos"] == orcamento * 100
 
 
 # =============================================================================
@@ -524,6 +562,9 @@ async def test_planejador_multimodal_todos_10_cartazes_duda():
         assert resp.extracao_cartaz is not None, path.name
         if path.name in ("cartaz_preco_cortado.png", "cartaz_07_horario_cortado.png", "cartaz_10_ilegivel_borrado.png"):
             assert resp.sugestoes == [], f"{path.name} deveria bloquear sugestão incompleta"
+        elif path.name in ("cartaz_04_gratuito_taguatinga.png", "cartaz_06_exposicao_museu.png"):
+            assert resp.sugestoes == [], f"{path.name} tem apenas sessões antes das 18h"
+            assert any("Nenhuma sessão do cartaz é compatível" in aviso for aviso in resp.avisos)
         else:
             assert len(resp.sugestoes) == 1, f"{path.name} deveria gerar 1 sugestão"
             if path.name == "cartaz_08_local_ausente.png":

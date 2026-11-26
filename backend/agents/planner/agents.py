@@ -11,7 +11,7 @@ registrada em AgentStatus; o Planejador segue com o que tiver.
 import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from datetime import time as time_of_day
+from datetime import date, datetime, time as time_of_day, timedelta
 from decimal import Decimal
 import logging
 import re
@@ -30,6 +30,7 @@ from ..contracts import (
 )
 from . import mocks
 from .config import PlannerSettings
+from .leitura_cartaz import SessaoAvaliada
 from .observability import registrar
 from .schemas import AgentStatus, PlanRequest, TransportEstimate, TransportLeg
 
@@ -108,6 +109,43 @@ def extrair_disponibilidade(mensagem: str) -> Disponibilidade:
         sair_apos=saida[0] if len(set(saida)) == 1 else None,
         voltar_ate=volta[0] if len(set(volta)) == 1 else None,
     )
+
+
+MARGEM_CHEGADA_MIN = 10
+
+
+def hhmm(horario: time_of_day) -> str:
+    return f"{horario:%H}h" if horario.minute == 0 else f"{horario:%Hh%M}"
+
+
+def avaliar_sessoes(sessoes: list[time_of_day], disponibilidade: Disponibilidade, tempo_min: int | None,
+                    dia: date) -> tuple[time_of_day | None, list[SessaoAvaliada]]:
+    """Marca cada sessão como compatível e escolhe a primeira que permite chegar a tempo."""
+    avaliadas: list[SessaoAvaliada] = []
+    sair, voltar = disponibilidade.sair_apos, disponibilidade.voltar_ate
+    for sessao in sorted(sessoes):
+        motivo, compativel = "Compatível com a disponibilidade informada.", True
+        if sair is not None and sessao <= sair:
+            motivo, compativel = f"Começa antes de você poder sair ({hhmm(sair)}).", False
+        elif voltar is not None and sessao >= voltar:
+            motivo, compativel = f"Começa depois do horário em que você precisa voltar ({hhmm(voltar)}).", False
+        elif sair is not None:
+            partida = datetime.combine(dia, sair)
+            limite = datetime.combine(dia, sessao) - timedelta(minutes=MARGEM_CHEGADA_MIN)
+            if tempo_min is None:
+                if partida > limite:
+                    motivo, compativel = f"Começa logo depois do horário de saída ({hhmm(sair)}).", False
+                else:
+                    motivo = "Começa depois do horário de saída; o tempo de deslocamento não foi estimado."
+            else:
+                chegada = partida + timedelta(minutes=tempo_min)
+                motivo = f"Saindo às {hhmm(sair)}, a chegada estimada é {hhmm(chegada.time())}."
+                if chegada > limite:
+                    motivo += f" Assim, não sobram {MARGEM_CHEGADA_MIN} minutos antes da sessão."
+                    compativel = False
+        avaliadas.append(SessaoAvaliada(horario=sessao, compativel=compativel, motivo=motivo))
+    escolhida = next((s.horario for s in avaliadas if s.compativel), None)
+    return escolhida, avaliadas
 
 
 def orcamento_da_mensagem(mensagem: str) -> int | None:
@@ -332,27 +370,16 @@ class AgentGateway:
                                            pedido.participantes, pedido.origem, destino, pedido.data.isoformat())
         if "erro" in resposta:
             raise RuntimeError(resposta["erro"])
-        # O contrato novo já devolve centavos para o grupo inteiro. No ônibus,
-        # calcular_onibus ainda calcula uma tarifa por pessoa para apenas um trecho.
-        # Nos demais meios, o módulo já usa a distância de ida e volta.
-        custo = resposta.get("custo_total_centavos")
-        if resposta["meio"] == "onibus":
-            trechos = [TransportLeg(
-                sentido=sentido, valor_centavos=custo, incidencia="grupo", tipo_valor="estimado",
-                fonte="Agente de Transporte: tarifa de um trecho para o grupo.",
-                observacao=(resposta.get("aviso") or "") + (
-                    " Volta estimada com a mesma tarifa da ida." if sentido == "volta" else ""),
-            ) for sentido in ("ida", "volta")]
-        else:
-            trechos = [TransportLeg(
-                sentido="ida_e_volta", valor_centavos=custo, incidencia="grupo", tipo_valor="estimado",
-                fonte="Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
-                observacao=resposta.get("aviso"),
-            )]
+        ida_e_volta = TransportLeg(
+            sentido="ida_e_volta", valor_centavos=resposta.get("custo_total_centavos"),
+            incidencia="grupo", tipo_valor="estimado",
+            fonte="Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+            observacao=resposta.get("aviso"),
+        )
         return TransportEstimate(
             meio=resposta["meio"], distancia_km=resposta.get("distancia_ida_km"),
             tempo_estimado_min=resposta.get("tempo_estimado_min"),
-            trechos=trechos,
+            trechos=[ida_e_volta],
         )
 
     async def _financeiro_real(self, proposta: FinancialRequest) -> FinancialResponse:
