@@ -235,7 +235,11 @@ def despublicar_eventos_vencidos_supabase(
         if fontes_limpas:
             filtro_fonte = f"&fonte=in.({','.join(fontes_limpas)})"
 
-    endpoint = f"{supabase_url.rstrip('/')}/rest/v1/{nome_tabela}?data_fim=lt.{hoje}&publicado=eq.true{filtro_fonte}"
+    endpoint = (
+        f"{supabase_url.rstrip('/')}/rest/v1/{nome_tabela}"
+        f"?or=(data_fim.lt.{hoje},and(data_fim.is.null,data_inicio.lt.{hoje}))"
+        f"&publicado=eq.true{filtro_fonte}"
+    )
     headers = {
         "apikey": supabase_key,
         "Authorization": f"Bearer {supabase_key}",
@@ -260,6 +264,54 @@ def despublicar_eventos_vencidos_supabase(
     return 0
 
 
+def reconciliar_eventos_obsoletos_supabase(
+    nome_tabela: str = "eventos_brasilia",
+    dias_obsolescencia: int = 3,
+    ref_datetime: datetime | None = None,
+    fontes_escopo: Iterable[str] | None = None,
+    log: logging.Logger | None = None,
+) -> int:
+    """Despublica (`publicado=false`) registros que não são recoletados há mais de `dias_obsolescencia` dias."""
+    supabase_url, supabase_key = _obter_credenciais_supabase()
+    if not supabase_url or not supabase_key or httpx is None:
+        return 0
+
+    agora = ref_datetime or datetime.now(TZ_BRASILIA)
+    limite_iso = (agora - timedelta(days=max(1, dias_obsolescencia))).isoformat(timespec="seconds")
+    filtro_fonte = ""
+    if fontes_escopo:
+        fontes_limpas = [f.strip() for f in fontes_escopo if f and f.strip()]
+        if fontes_limpas:
+            filtro_fonte = f"&fonte=in.({','.join(fontes_limpas)})"
+
+    endpoint = (
+        f"{supabase_url.rstrip('/')}/rest/v1/{nome_tabela}"
+        f"?coletado_em=lt.{limite_iso}&publicado=eq.true{filtro_fonte}"
+    )
+    headers = {
+        "apikey": supabase_key,
+        "Authorization": f"Bearer {supabase_key}",
+        "Content-Type": "application/json",
+        "Prefer": "return=representation",
+    }
+
+    active_logger = log or logging.getLogger(__name__)
+    try:
+        with httpx.Client(timeout=15.0) as client:
+            resp = client.patch(endpoint, headers=headers, json={"publicado": False})
+            if resp.status_code in (200, 204):
+                if resp.status_code == 200:
+                    itens = resp.json()
+                    if isinstance(itens, list):
+                        return len(itens)
+                return 0
+            if resp.status_code != 404:
+                active_logger.warning("Erro ao reconciliar obsoletos no Supabase (%s): %s", resp.status_code, resp.text[:200])
+    except Exception as exc:
+        active_logger.warning("Exceção ao reconciliar obsoletos no Supabase: %s", exc)
+    return 0
+
+
 def sincronizar_supabase_eventos(
     eventos: list[dict[str, Any]],
     nome_tabela: str = "eventos_brasilia",
@@ -276,7 +328,7 @@ def sincronizar_supabase_eventos(
     if not supabase_url or not supabase_key or httpx is None:
         return 0
 
-    endpoint = f"{supabase_url.rstrip('/')}/rest/v1/{nome_tabela}"
+    endpoint = f"{supabase_url.rstrip('/')}/rest/v1/{nome_tabela}?on_conflict=id_evento"
     headers = {
         "apikey": supabase_key,
         "Authorization": f"Bearer {supabase_key}",
