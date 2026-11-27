@@ -21,7 +21,7 @@ class Settings:
     catalog_table: str = "passeios"
     catalog_tables: tuple[str, ...] = ()
     ollama_url: str = "http://127.0.0.1:11434"
-    ollama_model: str = "qwen3:8b"
+    ollama_model: str = "qwen2.5:3b"
     ollama_timeout_seconds: int = 120
     ollama_num_ctx: int = 16384
     ollama_embedding_model: str = "embeddinggemma:300m"
@@ -45,7 +45,7 @@ class Settings:
             catalog_table=os.getenv("SUPABASE_CATALOG_TABLE", "passeios"),
             catalog_tables=tuple(t.strip() for t in os.getenv("SUPABASE_CATALOG_TABLES", "").split(",") if t.strip()),
             ollama_url=os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/"),
-            ollama_model=os.getenv("OLLAMA_MODEL", "qwen3:8b"),
+            ollama_model=os.getenv("OLLAMA_MODEL", "qwen2.5:3b"),
             ollama_timeout_seconds=int(os.getenv("OLLAMA_TIMEOUT_SECONDS", "120")),
             ollama_num_ctx=int(os.getenv("OLLAMA_NUM_CTX", "16384")),
             ollama_embedding_model=os.getenv("OLLAMA_EMBEDDING_MODEL", "embeddinggemma:300m"),

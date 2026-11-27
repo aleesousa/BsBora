@@ -1,13 +1,13 @@
 # Assistente local do BSBora
 
-Primeira base de conversa com **Ollama**, usando **`qwen3:8b` como modelo inicial configurável**. A API Python/FastAPI consulta o catálogo, envia informações ao modelo local e retorna uma resposta com roteiro estruturado. Não exige chave de OpenAI ou outro provedor de LLM na nuvem.
+Primeira base de conversa com **Ollama**, usando **`qwen2.5:3b` como modelo padrão configurável**. A API Python/FastAPI consulta o catálogo, envia informações ao modelo local e retorna uma resposta com roteiro estruturado. Não exige chave de OpenAI ou outro provedor de LLM na nuvem.
 
 ```text
 Site / chat → FastAPI → Fontes habilitadas no Supabase
                  ↓
        Cinema: texto + data/horário | Passeios: busca por cosseno
                  ↓
-          Ollama / qwen3:8b → Validação do roteiro → Site
+          Ollama / qwen2.5:3b → Validação do roteiro → Site
 ```
 
 O modelo conversa, esclarece preferências e propõe as etapas. O backend confere códigos dos passeios, dias livres, períodos ocupados, adequação infantil confirmada, repetição de passeios e soma das entradas em centavos. Nome, endereço, preço, fonte e data do registro retornam do catálogo, preenchidos por código, sem depender do texto gerado.
@@ -72,7 +72,7 @@ ollama list
 Se ainda não estiver instalado, baixar uma vez:
 
 ```sh
-ollama pull qwen3:8b
+ollama pull qwen2.5:3b
 ```
 
 Se o Ollama não estiver rodando pelo aplicativo, executar `ollama serve` em outro terminal. Então iniciar o site e a API juntos:
@@ -98,7 +98,7 @@ Para testar **sem Supabase**, definir explicitamente `CATALOG_SOURCE=demo` no `b
 
 ## Trocar o modelo
 
-Alterar `OLLAMA_MODEL` no `backend/.env` para outro modelo instalado com suporte a chat e JSON estruturado. `qwen3:8b` é o ponto de partida, sujeito à avaliação da equipe. A API usa o [endpoint de chat do Ollama](https://docs.ollama.com/api/chat), com `stream: false`, temperatura zero e `think: false`. O tempo de resposta e a memória necessária dependem da máquina.
+Alterar `OLLAMA_MODEL` no `backend/.env` para outro modelo instalado com suporte a chat e JSON estruturado. `qwen2.5:3b` é o padrão da equipe desde a Semana 3, escolhido por responder dentro do limite de 5 s do RNF07 ([ADR-003](../documentos/ADRs/ADR-003-busca-web-complementar.md)); `qwen3:8b` também funciona, mas é mais lento. A API usa o [endpoint de chat do Ollama](https://docs.ollama.com/api/chat), com `stream: false`, temperatura zero e `think: false`. O tempo de resposta e a memória necessária dependem da máquina.
 
 `OLLAMA_TIMEOUT_SECONDS` controla a espera da API; o padrão é 120 segundos. O site espera até 135 segundos; se aumentar o limite do backend acima disso, ajustar também o timeout em `web/dist/assistant.mjs`. `OLLAMA_NUM_CTX` define o contexto local, inicialmente 16384 tokens. Os limites de saída e validações continuam sendo aplicados pelo backend.
 

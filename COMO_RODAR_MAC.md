@@ -87,7 +87,7 @@ Nos dois casos, você editará **`backend/.env`** e **`web/dist/config.mjs`**. S
 Deixe o aplicativo **Ollama aberto**. No mesmo Terminal do projeto, baixe o modelo de conversa:
 
 ```sh
-ollama pull qwen3:8b
+ollama pull qwen2.5:3b
 ```
 
 Se escolheu o catálogo real com passeios, baixe também o modelo de busca:
@@ -102,7 +102,7 @@ Os downloads podem demorar e precisam de espaço em disco. Eles são feitos uma 
 ollama list
 ```
 
-A lista deve incluir `qwen3:8b` e, para passeios reais, `embeddinggemma:300m`.
+A lista deve incluir `qwen2.5:3b` e, para passeios reais, `embeddinggemma:300m`.
 
 Se o comando disser que não consegue conectar ao Ollama, abra o aplicativo. Se preferir iniciá-lo pelo Terminal, abra **outra aba com ⌘ + T**, execute `ollama serve` e deixe essa aba aberta; volte à aba do projeto para continuar. Se aparecer que a porta `11434` já está em uso, confira `ollama list`: o Ollama pode já estar ativo.
 

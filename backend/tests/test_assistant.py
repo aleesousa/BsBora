@@ -61,7 +61,7 @@ def client_for(tours=None, draft=None, ollama_status=200, catalog_status=200, ca
             return httpx.Response(200, json={"embeddings": [[1.0] + [0.0] * 767]})
         assert request.url == "http://127.0.0.1:11434/api/chat"
         payload = json.loads(request.content)
-        assert payload["model"] == "qwen3:8b"
+        assert payload["model"] == "qwen2.5:3b"
         assert payload["stream"] is False
         assert payload["think"] is False
         assert payload["format"]["type"] == "object"
