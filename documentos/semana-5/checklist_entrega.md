@@ -1,6 +1,6 @@
 # Checklist de entrega da Semana 5
 
-**Revisão de 27/11/2026 · Aceite técnico concluído.** Os seis critérios do roteiro passaram no Chrome. Foram registradas 12 execuções com a API real e o RapidOCR na cópia local. A revisão conjunta com Isabela e a verificação da suíte completa do backend seguem pendentes. [Relatório de aceite](relatorio_aceite_navegador.md) · [Respostas da API](evidencias/aceite-2026-11-27-revalidacao/execucoes.json)
+**Revisão de 27/11/2026 · Aceite técnico concluído.** Os seis critérios do roteiro passaram no Chrome. Foram registradas 12 execuções com a API real e o RapidOCR na cópia local. A suíte completa do backend teve 972 testes aprovados e sete falhas que também ocorrem na `main`. A revisão conjunta com Isabela segue pendente. [Relatório de aceite](relatorio_aceite_navegador.md) · [Respostas da API](evidencias/aceite-2026-11-27-revalidacao/execucoes.json)
 
 ## PRs revisados
 
@@ -29,7 +29,7 @@ Em 26/11, os PRs #44 a #54 já estavam integrados à `main`. A branch `feat/sema
 - [x] Validar a integração do anexo. No Chrome, com resposta simulada da API, passaram a seleção, a troca e a remoção do cartaz, o cancelamento da consulta em andamento e a validação da origem. Passaram também os 95 testes web e 58 testes do Planejador que cobrem as rotas JSON e multipart.
 - [x] Executar o roteiro no Chrome com a API e o RapidOCR reais em 27/11. A rodada inicial identificou uma associação incorreta ao catálogo. A revalidação confirmou o orçamento, a margem de chegada, o tratamento de preço ausente e o bloqueio de agendamento em caso de divergência. [Relatório de aceite](relatorio_aceite_navegador.md)
 - [x] Verificar os testes após as correções. Passaram os 97 testes web e os 98 testes de backend de conciliação, Planejador multimodal, cartaz e integração do transporte. [Resultados da revalidação](relatorio_aceite_navegador.md#revalidação-após-a-correção)
-- [ ] Concluir a verificação da suíte completa do backend. A execução anterior à correção da tarifa teve 958 testes aprovados e 3 falhas de integração do transporte.
+- [x] Executar e comparar a suíte completa do backend no Windows. O PR #61 teve 972 testes aprovados e sete falhas. A `main` teve 966 aprovados e nove falhas. Passaram os 20 testes de integração do transporte nas duas revisões e os dois casos de preço cortado que falhavam na base passaram no PR. [Comparação da suíte completa](relatorio_aceite_navegador.md#suíte-completa-do-backend)
 
 ## O que Alexandre pode adiantar
 

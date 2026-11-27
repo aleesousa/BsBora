@@ -61,9 +61,7 @@ A conciliação passou a exigir confirmação do local para títulos aproximados
 
 Nas duas consultas de texto, o agente de Eventos recorreu à seleção por regra fixa após rejeitar a seleção produzida pelo modelo. O Planejador completou o fluxo com Ollama.
 
-Passaram os 97 testes web e os 98 testes de backend de conciliação, Planejador multimodal, cartaz e integração do transporte. A verificação da suíte completa do backend segue pendente.
-
-Passaram 98 testes de conciliação, Planejador multimodal, cartaz e transporte e 97 testes web. A suíte completa do backend segue pendente.
+Passaram os 97 testes web e os 98 testes de backend de conciliação, Planejador multimodal, cartaz e integração do transporte.
 
 - [R$ 50 antes da confirmação](evidencias/aceite-2026-11-27-revalidacao/01_cartaz_r50.png) e [evento em Meu mês após o clique](evidencias/aceite-2026-11-27-revalidacao/01_cartaz_r50_meu_mes.png)
 - [R$ 35 com orçamento insuficiente](evidencias/aceite-2026-11-27-revalidacao/02_cartaz_r35.png)
@@ -71,6 +69,20 @@ Passaram 98 testes de conciliação, Planejador multimodal, cartaz e transporte 
 - [Saldo parcial sem origem](evidencias/aceite-2026-11-27-revalidacao/04_origem_vazia.png)
 - [Evento ausente com aviso preliminar](evidencias/aceite-2026-11-27-revalidacao/05_evento_ausente.png)
 - [Preço e horário divergentes](evidencias/aceite-2026-11-27-revalidacao/12_evento_divergente.png)
+
+## Suíte completa do backend
+
+Em 27/11, o Pytest executou todos os testes em Windows com Python 3.12 e seis processos paralelos. A comparação usou a revisão `d2afa9f` do PR #61 e sua base `27a73f8` na `main`. [PR #61](https://github.com/aleesousa/BsBora/pull/61)
+
+| Revisão | Total | Aprovados | Falhas |
+| --- | ---: | ---: | ---: |
+| `main` (`27a73f8`) | 975 | 966 | 9 |
+| PR #61 (`d2afa9f`) | 979 | 972 | 7 |
+
+Os quatro novos casos de conciliação passaram. Os dois testes de preço cortado que falhavam na `main` também passaram no PR. Os 20 testes de integração do transporte passaram nas duas revisões.
+
+- **Seis falhas de exportação CSV.** No Windows, a gravação atômica acrescenta um segundo `\r` às quebras de linha que o `csv.DictWriter` já produziu. Isso gera linhas vazias nas exportações de Bilheteria Digital, ecoturismo, esportes, gastronomia, infantil e turismo cívico. As seis falhas foram reproduzidas na base do PR. [Gravação atômica compartilhada](../../dados/scraper/_common.py)
+- **Uma falha do Cine Drive-in.** O teste exige pelo menos um título contendo «100 Dias», «Farofeiros» ou «Gatola». A consulta feita durante a revisão devolveu sessões de «Enfeitiçadas» e «Jogos Vorazes». A mesma asserção falhou nas duas revisões. [Teste de sessões complementares](../../backend/tests/test_cinema.py)
 
 ## Reprodução
 
