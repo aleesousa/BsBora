@@ -1,5 +1,5 @@
 import { dateKey, money } from './model.mjs';
-import { centavosFromInput, createPlannerSession, FINANCIAL_STATUS } from './financial-planner.mjs?v=20261126-ocr';
+import { centavosFromInput, createPlannerSession, FINANCIAL_STATUS, podeDetalharSugestao } from './financial-planner.mjs?v=20261127-conciliacao';
 import { renderResponseTimings } from './observability.mjs?v=20261120-agent-timings';
 import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
 
@@ -141,6 +141,9 @@ export function renderPlannerResults(container, state) {
   title.tabIndex = -1; container.append(title);
   if (isSimulation(plan, detail)) container.append(element(doc, 'p', 'Demonstração: este planejamento contém dados ou respostas simuladas.', 'financial-simulation'));
   const posterWarnings = plan.conciliacao_cartaz?.divergencias?.map(item => item.mensagem) ?? [];
+  if (plan.conciliacao_cartaz?.status === 'divergencia') {
+    container.append(element(doc, 'p', 'Confira os dados na fonte e refaça a consulta com um cartaz atualizado para incluir o passeio em Meu mês.', 'financial-note'));
+  }
   
   if (detail) {
     container.append(element(doc, 'h3', detail.passeio.nome));
@@ -183,8 +186,10 @@ export function renderPlannerResults(container, state) {
     }
     renderSource(card, suggestion);
     renderFinancialCosts(card, suggestion.custos);
-    if (suggestion.status_financeiro === 'aprovado') {
-      const button = element(doc, 'button', 'Escolher e ver roteiro', 'primary-button');
+    if (podeDetalharSugestao(plan, suggestion)) {
+      const label = plan.conciliacao_cartaz?.status === 'ausente'
+        ? 'Usar dados do cartaz e adicionar a Meu mês' : 'Escolher e ver roteiro';
+      const button = element(doc, 'button', label, 'primary-button');
       button.type = 'button'; button.dataset.financialOption = suggestion.opcao;
       button.disabled = !!state.pending;
       card.append(button);

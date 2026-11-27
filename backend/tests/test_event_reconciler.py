@@ -196,6 +196,45 @@ def test_conciliacao_preco_cortado_e_catalogo_sem_preco(catalogo_mock):
     assert "cortado ou ilegível" in resultado.mensagem_status
 
 
+@pytest.mark.parametrize("preco", [None, Decimal("30.00")])
+def test_conciliacao_nao_confunde_festival_com_outro_teatro(catalogo_mock, preco):
+    teatro = catalogo_mock[0].model_copy(update={
+        "nome": "Teatro Oi Brasília", "local_nome": "Teatro Oi Brasília",
+        "regiao_administrativa": "Paranoá", "preco_minimo": Decimal("0.00"),
+    })
+    cartaz = DadosCartaz(
+        nome_evento="Festival de Teatro e Cinema de Brasília",
+        local="Cine Brasília",
+        data=teatro.data_inicio,
+        sessoes=["16h", "19h"],
+        preco_ingresso=preco,
+        preco_cortado=preco is None,
+    )
+
+    resultado = conciliar_evento_cartaz(cartaz, catalogo=[teatro])
+
+    assert resultado.evento_catalogo is None
+    assert resultado.preco_estimado == preco
+    assert resultado.status == (
+        StatusConciliacao.PRECO_DESCONHECIDO if preco is None else StatusConciliacao.AUSENTE_NO_CATALOGO
+    )
+
+
+@pytest.mark.parametrize("dado_divergente", ["data", "local"])
+def test_conciliacao_nao_completa_preco_e_horario_de_outra_ocorrencia(catalogo_mock, dado_divergente):
+    evento = catalogo_mock[0]
+    dados = {"nome_evento": evento.nome, "data": evento.data_inicio, "local": evento.local_nome, "preco_cortado": True}
+    dados[dado_divergente] = date(2026, 12, 5) if dado_divergente == "data" else "Teatro Nacional"
+
+    resultado = conciliar_evento_cartaz(dados, catalogo=catalogo_mock)
+
+    assert resultado.evento_catalogo == evento
+    assert resultado.status == StatusConciliacao.PRECO_DESCONHECIDO
+    assert resultado.preco_estimado is None
+    assert resultado.sessoes_disponiveis == []
+    assert resultado.campos_para_confirmar == ["preco", "horario", dado_divergente]
+
+
 def test_selecao_sessao_compativel_demonstracao_semana_5():
     """Critério de Aceite da Semana 5: Sessões às 16h e 19h; após as 18h escolhe 19h."""
     cartaz = DadosCartaz(
@@ -415,7 +454,7 @@ def test_conciliacao_cinema_multiplas_sessoes_agrupadas_e_titulo_curto():
         sessoes=["16:00", "19:00"],
         preco_ingresso="R$ 32,00",
     )
-    resultado = conciliar_evento_cartaz(cartaz, catalogo=catalogo_cinemas)
+    resultado = conciliar_evento_cartaz(cartaz, catalogo=list(reversed(catalogo_cinemas)))
     assert resultado.status == StatusConciliacao.CONFIRMADO
     assert isinstance(resultado.evento_catalogo, CinemaTour)
     assert resultado.evento_catalogo.cinema_nome == "Cine Brasília"

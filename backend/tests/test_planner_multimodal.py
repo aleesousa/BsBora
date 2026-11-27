@@ -240,7 +240,9 @@ async def test_planejador_multimodal_origem_ausente():
 async def test_planejador_multimodal_divergencia_horario():
     """Divergência: cartaz anuncia 22h enquanto catálogo tem 19h; alerta ambas as fontes."""
     from unittest.mock import patch
+    from backend.agents.planner.schemas import DetailRequest
     from backend.contracts import EventTour
+    from backend.errors import AssistantError
 
     catalogo_mock = [
         EventTour(
@@ -269,7 +271,7 @@ async def test_planejador_multimodal_divergencia_horario():
         data=DATA_TESTE,
         local="Plano Piloto",
         sessoes=["22:00"],  # Divergente do catálogo (19:00)
-        preco_ingresso="30.00",
+        preco_ingresso="35.00",  # Divergente do catálogo (R$ 30).
     )
 
     pedido = PlanRequest(
@@ -286,8 +288,15 @@ async def test_planejador_multimodal_divergencia_horario():
 
     assert resposta.conciliacao_cartaz is not None
     assert resposta.conciliacao_cartaz.status == StatusConciliacao.DIVERGENCIA
-    assert len(resposta.sugestoes) >= 1
+    assert {d.campo for d in resposta.conciliacao_cartaz.divergencias} == {"preco", "horario"}
+    assert resposta.sugestoes[0].status_financeiro == "aprovado"
+    entrada = resposta.sugestoes[0].custos.custos_discriminados[0]
+    assert entrada.tipo_valor == "estimado"
+    assert entrada.fonte == "Cartaz enviado."
     assert any("divergência" in a.lower() or "divergencia" in a.lower() or "horário" in a.lower() or "sessões" in a.lower() for a in resposta.avisos)
+    with pytest.raises(AssistantError, match="conciliação do cartaz") as erro:
+        await p.detalhar(DetailRequest(session_id=resposta.session_id, opcao=1))
+    assert erro.value.status == 409
 
 
 # =============================================================================
