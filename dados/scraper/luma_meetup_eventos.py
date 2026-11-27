@@ -553,7 +553,8 @@ def _escrever_atomico(caminho: Path, conteudo: str) -> None:
     caminho.parent.mkdir(parents=True, exist_ok=True)
     temp = caminho.with_suffix(f"{caminho.suffix}.tmp.{os.getpid()}")
     try:
-        temp.write_text(conteudo, encoding="utf-8-sig" if caminho.suffix == ".csv" else "utf-8")
+        with open(temp, "w", encoding="utf-8-sig" if caminho.suffix == ".csv" else "utf-8", newline="") as f:
+            f.write(conteudo)
         temp.replace(caminho)
     except Exception:
         if temp.exists():
