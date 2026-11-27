@@ -343,3 +343,48 @@ test('aceita R$ 50, R$ 35 e preço cortado nos dois contratos e só inclui a op�
     }
   }
 });
+
+test('mantém os custos e avisos visíveis sem agendar cartaz com divergência', async () => {
+  const aviso = 'Cartaz anuncia 20:00 e catálogo indica 19:00.';
+  const response = { ...plan, conciliacao_cartaz: {
+    status: 'divergencia', precisa_confirmacao: true, divergencias: [{ mensagem: aviso }],
+  } };
+  const phases = [];
+  const session = createPlannerSession({
+    request: async (_, phase) => { phases.push(phase); return response; },
+    onApproved: () => assert.fail('Cartaz divergente entrou em Meu mês'),
+  });
+
+  await session.plan(requestBody);
+  await session.detail(1);
+  assert.deepEqual(phases, ['planejar']);
+  assert.equal(session.state.error, null);
+  const root = container();
+  renderPlannerResults(root, session.state);
+  assert.ok(textOf(root).includes(aviso));
+  assert.ok(textOf(root).includes('Aprovado financeiramente'));
+  assert.ok(textOf(root).includes('cartaz atualizado'));
+  assert.ok(descendants(root).every(node => node.dataset.financialOption == null));
+});
+
+test('só inclui um evento ausente do catálogo depois da escolha explícita', async () => {
+  const response = { ...plan, conciliacao_cartaz: { status: 'ausente', precisa_confirmacao: true },
+    avisos: ['Avaliação preliminar com dados do cartaz.'] };
+  const phases = [], items = [];
+  const session = createPlannerSession({
+    request: async (_, phase) => { phases.push(phase); return phase === 'planejar' ? response : confirmed; },
+    onApproved: item => items.push(item),
+  });
+
+  await session.plan(requestBody);
+  assert.deepEqual(phases, ['planejar']);
+  assert.deepEqual(items, []);
+  const root = container();
+  renderPlannerResults(root, session.state);
+  assert.ok(textOf(root).includes('Avaliação preliminar com dados do cartaz.'));
+  assert.ok(textOf(root).includes('Usar dados do cartaz e adicionar a Meu mês'));
+
+  await session.detail(1);
+  assert.deepEqual(phases, ['planejar', 'detalhar']);
+  assert.equal(items.length, 1);
+});

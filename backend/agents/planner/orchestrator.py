@@ -288,13 +288,14 @@ class Planner:
                 avisos.append(f"{exc} Financeiro manteve os cálculos e a orientação por regra fixa.")
         return None
 
-    async def _avaliar(self, pedido, candidatos, execution_id, tentativa, *, transportes=None):
+    async def _avaliar(self, pedido, candidatos, execution_id, tentativa, *, transportes=None, ingresso_do_cartaz=False):
         """Avalia a proposta completa, reutilizando o transporte quando já estimado."""
         r = []
         if transportes is None:
             transportes, r = await self.gateway.em_paralelo(
                 [self.gateway.transporte(pedido, c) for c in candidatos])
-        propostas = [proposta_financeira(pedido, c, t) for c, t in zip(candidatos, transportes)]
+        propostas = [proposta_financeira(pedido, c, t, ingresso_do_cartaz=ingresso_do_cartaz)
+                     for c, t in zip(candidatos, transportes)]
         financeiros, rf = await self.gateway.em_paralelo([self.gateway.financeiro(p) for p in propostas])
         avaliacoes = [FinancialAssessment(
             execution_id=execution_id, codigo=c.codigo, tentativa=tentativa, proposta=p,
@@ -513,29 +514,29 @@ class Planner:
             )
         # 5. Montagem do EventCandidate representativo do cartaz
         ev_cat = resultado_cartaz.evento_catalogo
+        local_catalogo = ev_cat if "local" not in resultado_cartaz.campos_para_confirmar else None
+        ingresso_do_cartaz = resultado_cartaz.origem_preco in {"cartaz", "divergente"}
         preco_cents = int(round(resultado_cartaz.preco_estimado * 100))
         nome_evento = ev_cat.nome if ev_cat else pedido.cartaz.nome_evento
 
         regiao = "Não informada"
-        if ev_cat and ev_cat.regiao_administrativa and ev_cat.regiao_administrativa != "Não informada":
-            regiao = ev_cat.regiao_administrativa
+        if local_catalogo and local_catalogo.regiao_administrativa and local_catalogo.regiao_administrativa != "Não informada":
+            regiao = local_catalogo.regiao_administrativa
         elif pedido.cartaz.local and pedido.cartaz.local.strip():
             _, regiao_resolvida, _, _ = resolve_ra(pedido.cartaz.local)
             regiao = regiao_resolvida or pedido.cartaz.local
 
         endereco = (
-            getattr(ev_cat, "endereco", None)
-            or getattr(ev_cat, "local_nome", None)
-            or getattr(ev_cat, "cinema_nome", None)
-            if ev_cat
-            else None
+            getattr(local_catalogo, "endereco", None)
+            or getattr(local_catalogo, "local_nome", None)
+            or getattr(local_catalogo, "cinema_nome", None)
         ) or pedido.cartaz.local or (regiao if regiao != "Não informada" else None)
 
         fonte_url = (
             getattr(ev_cat, "url_evento", None) or getattr(ev_cat, "fonte_url", None)
             if ev_cat
             else None
-        ) or "https://bsbora.df.gov.br/cartaz"
+        ) or "cartaz:enviado"
 
         id_cat = getattr(ev_cat, "codigo", None) or getattr(ev_cat, "id_evento", None) if ev_cat else None
         codigo = f"cartaz-{id_cat}" if id_cat else f"cartaz-{uuid.uuid4().hex[:8]}"
@@ -553,7 +554,7 @@ class Planner:
             preco_minimo_centavos=preco_cents,
             preco_maximo_centavos=preco_cents,
             preco_aplicavel_centavos=preco_cents,
-            preco_aplicavel_confirmado=True,
+            preco_aplicavel_confirmado=not ingresso_do_cartaz,
             ambiente="coberto",
             duracao_estimada_minutos=getattr(ev_cat, "duracao_estimada_minutos", None) or 120,
             fonte_url=fonte_url,
@@ -589,7 +590,7 @@ class Planner:
         })
 
         if not origem_informada or not destino_informado:
-            proposta_sem_transporte = proposta_financeira(pedido, candidato, None)
+            proposta_sem_transporte = proposta_financeira(pedido, candidato, None, ingresso_do_cartaz=ingresso_do_cartaz)
             (financeiro,), rf = await self.gateway.em_paralelo([self.gateway.financeiro(proposta_sem_transporte)])
             registros += rf
             saldo_pos_ingresso_cents = pedido.orcamento_centavos - (preco_cents * pedido.participantes)
@@ -649,7 +650,9 @@ class Planner:
             )
 
         # 7. Avaliação Completa (com Transporte e Financeiro)
-        dados, r, avaliacoes = await self._avaliar(pedido, [candidato], execution_id, 0, transportes=[transporte])
+        dados, r, avaliacoes = await self._avaliar(
+            pedido, [candidato], execution_id, 0, transportes=[transporte], ingresso_do_cartaz=ingresso_do_cartaz,
+        )
         registros += r
         _, transporte, financeiro = dados[candidato.codigo]
 
@@ -714,7 +717,7 @@ class Planner:
             financeiro={candidato.codigo: financeiro} if financeiro else {},
             clima=None, clima_por_regiao={}, execution_id=execution_id,
             transportes={candidato.codigo: transporte} if transporte else {},
-            avaliacoes_financeiras=avaliacoes, avisos=avisos_unicos(avisos)
+            avaliacoes_financeiras=avaliacoes, avisos=avisos_unicos(avisos), conciliacao_cartaz=resultado_cartaz,
         ))
 
         return PlanResponse(
@@ -741,6 +744,9 @@ class Planner:
             raise AssistantError(404, f"A sessão tem apenas {len(estado.sugestoes)} opção(ões).")
 
         sugestao = estado.sugestoes[pedido.opcao - 1]
+        if estado.conciliacao_cartaz and estado.conciliacao_cartaz.status == StatusConciliacao.DIVERGENCIA:
+            raise AssistantError(409, "A conciliação do cartaz ainda tem pendências. "
+                                 "Confira os dados na fonte e refaça a consulta com um cartaz atualizado.")
         anterior = estado.financeiro.get(sugestao.codigo)
         if sugestao.status_financeiro != "aprovado" or anterior is None or anterior.status != "aprovado":
             raise AssistantError(409, "A opção não tem aprovação financeira. Complete os dados ou peça novas sugestões.")
@@ -750,7 +756,9 @@ class Planner:
         filtros_chuva = filtros_eventos(estado.pedido, ambiente="coberto", execution_id=execution_id)
         cobertos = EventsAgent.filtrar_candidatos(estado.candidatos, filtros_chuva, [])
         reavaliar = [candidato, *(c for c in cobertos if c.codigo != candidato.codigo)]
-        dados_atuais, registros, avaliacoes = await self._avaliar(estado.pedido, reavaliar, execution_id, 0)
+        dados_atuais, registros, avaliacoes = await self._avaliar(
+            estado.pedido, reavaliar, execution_id, 0, ingresso_do_cartaz=sugestao.origem_preco == "cartaz",
+        )
         por_codigo = {a.codigo: a for a in avaliacoes}
         _, transporte, financeiro = dados_atuais[candidato.codigo]
         if financeiro is None or financeiro.status != "aprovado":

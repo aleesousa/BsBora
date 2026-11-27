@@ -3,6 +3,10 @@ export const FINANCIAL_STATUS = {
   aprovado: 'Aprovado financeiramente', revisao_necessaria: 'Acima do orçamento',
   dados_insuficientes: 'Custos pendentes',
 };
+export function podeDetalharSugestao(plan, suggestion) {
+  return suggestion.status_financeiro === 'aprovado' && plan.conciliacao_cartaz?.status !== 'divergencia';
+}
+
 const amount = value => Number.isSafeInteger(value) && value >= 0;
 const nullableAmount = value => value === null || amount(value);
 
@@ -174,7 +178,7 @@ export function createPlannerSession({ request = requestPlanner, endpoint = '/ap
   }
   function detail(option) {
     const plan = state.plan;
-    if (!plan?.sugestoes.some(s => s.opcao === option && s.status_financeiro === 'aprovado') || state.pending) return;
+    if (!plan?.sugestoes.some(s => s.opcao === option && podeDetalharSugestao(plan, s)) || state.pending) return;
     return execute('detalhar', { session_id: plan.session_id, opcao: option }, result => validDetail(result, plan, option));
   }
   return {
@@ -186,7 +190,8 @@ export function createPlannerSession({ request = requestPlanner, endpoint = '/ap
       const pending = execute('planejar', body, validPlan, cartaz ? { cartaz } : {});
       const current = generation;
       await pending;
-      if (onApproved && current === generation && state.plan?.sugestoes.length === 1 && state.plan.sugestoes[0].status_financeiro === 'aprovado') {
+      if (onApproved && current === generation && state.plan?.sugestoes.length === 1
+          && !state.plan.conciliacao_cartaz?.precisa_confirmacao) {
         await detail(state.plan.sugestoes[0].opcao);
       }
     },

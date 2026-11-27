@@ -228,3 +228,4 @@ class SessionState(BaseModel):
     transportes: dict[str, TransportEstimate | None] = Field(default_factory=dict)
     avaliacoes_financeiras: list[FinancialAssessment] = Field(default_factory=list)
     avisos: list[str] = Field(default_factory=list)
+    conciliacao_cartaz: ResultadoConciliacao | None = None

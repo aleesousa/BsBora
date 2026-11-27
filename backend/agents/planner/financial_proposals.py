@@ -54,11 +54,16 @@ def gasto_informado(descricao: str, categoria: str, custos: list[FinancialCost])
     return any(c.categoria == categoria and re.search(padrao, texto_normalizado(c.descricao)) for c in custos)
 
 
-def preco_entrada(candidato: EventCandidate) -> FinancialCost:
+def preco_entrada(candidato: EventCandidate, *, ingresso_do_cartaz: bool = False) -> FinancialCost:
     """Tarifa confirmada para o perfil ou teto cadastrado; mínimo isolado não basta."""
     valor, tipo = None, None
+    fonte = candidato.fonte_url[:1000] or None
     observacao = "Sem tarifa aplicável ou limite superior confirmado; o menor preço isolado não confirma o custo."
-    if candidato.preco_aplicavel_confirmado and candidato.preco_aplicavel_centavos is not None:
+    if ingresso_do_cartaz:
+        valor, tipo = candidato.preco_aplicavel_centavos, "estimado"
+        fonte = "Cartaz enviado."
+        observacao = "Valor anunciado no cartaz, sujeito a confirmação."
+    elif candidato.preco_aplicavel_confirmado and candidato.preco_aplicavel_centavos is not None:
         valor, tipo = candidato.preco_aplicavel_centavos, "confirmado"
         observacao = "Tarifa confirmada por Eventos para o perfil e as condições deste pedido."
     elif candidato.preco_maximo_centavos is not None:
@@ -72,7 +77,7 @@ def preco_entrada(candidato: EventCandidate) -> FinancialCost:
     return FinancialCost(
         descricao=f"Entrada: {candidato.nome}"[:300], categoria="entradas",
         valor_centavos=valor, incidencia=candidato.custo_base_tipo,
-        tipo_valor=tipo, fonte=candidato.fonte_url[:1000] or None, observacao=observacao[:1000],
+        tipo_valor=tipo, fonte=fonte, observacao=observacao[:1000],
     )
 
 
@@ -100,7 +105,7 @@ def custos_transporte(transporte: TransportEstimate | None) -> list[FinancialCos
 
 
 def proposta_financeira(pedido: PlanRequest, candidato: EventCandidate,
-                        transporte: TransportEstimate | None) -> FinancialRequest:
+                        transporte: TransportEstimate | None, *, ingresso_do_cartaz: bool = False) -> FinancialRequest:
     adicionais = [c.model_copy(deep=True) for c in pedido.gastos_adicionais]
     mencionados = gastos_mencionados(pedido.mensagem)
     if pedido.alimentacao_prevista:
@@ -113,7 +118,8 @@ def proposta_financeira(pedido: PlanRequest, candidato: EventCandidate,
             ))
     return FinancialRequest(
         participantes=pedido.participantes, orcamento_disponivel_centavos=pedido.orcamento_centavos,
-        custos=[preco_entrada(candidato), *custos_transporte(transporte), *adicionais],
+        custos=[preco_entrada(candidato, ingresso_do_cartaz=ingresso_do_cartaz),
+                *custos_transporte(transporte), *adicionais],
     )
 
 

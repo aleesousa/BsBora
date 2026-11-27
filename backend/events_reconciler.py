@@ -212,6 +212,10 @@ def _normalizar_sem_acento(texto: str | None) -> str:
     return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode("utf-8").lower().strip()
 
 
+def _chave_titulo(texto: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", _normalizar_sem_acento(texto)))
+
+
 def _normalizar_local_canonico(texto: str | None) -> str | None:
     norm = re.sub(r"[^a-z0-9\s-]", " ", _normalizar_sem_acento(texto))
     norm = re.sub(r"\s+", " ", norm).strip()
@@ -353,6 +357,21 @@ def _locais_compativeis(
     return True
 
 
+def _mesmo_local_identificado(cartaz_local: str | None, *locais_catalogo: str | None) -> bool:
+    canon_cartaz = _normalizar_local_canonico(cartaz_local)
+    tokens_cartaz = _tokenizar_local(cartaz_local)
+    genericos = {"teatro", "cinema", "cine", "museu", "espaco", "centro", "cultural", "sala"}
+    for local in locais_catalogo:
+        if canon_cartaz and canon_cartaz == _normalizar_local_canonico(local):
+            return True
+        tokens_catalogo = _tokenizar_local(local)
+        if (tokens_cartaz & tokens_catalogo) - genericos and (
+            tokens_cartaz <= tokens_catalogo or tokens_catalogo <= tokens_cartaz
+        ):
+            return True
+    return False
+
+
 def _coletar_sessoes_e_preco_equivalentes(
     evento_base: CatalogItem,
     catalogo: list[CatalogItem],
@@ -423,47 +442,27 @@ def conciliar_evento_cartaz(
 
     preco_cartaz = parse_preco_reais(cartaz.preco_ingresso)
 
-    # Busca melhor correspondência no catálogo (Eventos, Cinemas e Passeios)
-    melhor_evento: CatalogItem | None = None
-    melhor_score = 0.0
-    melhor_rank: tuple[float, int] = (0.0, 0)
+    evento_encontrado: CatalogItem | None = None
+    melhor_rank: tuple[bool, bool, bool, bool, float] | None = None
+    titulo_cartaz = _chave_titulo(cartaz.nome_evento)
+    tokens_cartaz = _tokenizar_texto(cartaz.nome_evento)
+    for ev in catalogo or ():
+        meta = _extrair_metadados_item(ev)
+        titulo = meta["titulo_match"]
+        titulo_exato = bool(titulo_cartaz) and titulo_cartaz in {_chave_titulo(titulo), _chave_titulo(ev.nome)}
+        score_titulo = calcular_similaridade(cartaz.nome_evento, titulo)
+        if not titulo_exato and (score_titulo < 0.45 or len(tokens_cartaz & _tokenizar_texto(titulo)) < 2):
+            continue
+        mesmo_local = _mesmo_local_identificado(cartaz.local, meta["local_nome"], meta["endereco"])
+        compat_local = mesmo_local or _locais_compativeis(cartaz.local, meta["local_nome"], meta["endereco"], meta["ra"])
+        compat_data = _compatibilidade_data(cartaz_data, meta["data_inicio"], meta["data_fim"])
+        # Uma leitura parcial de título exige confirmação independente do local.
+        if not titulo_exato and (not mesmo_local or compat_data is False):
+            continue
 
-    if catalogo:
-        for ev in catalogo:
-            meta = _extrair_metadados_item(ev)
-            local_busca = " ".join(p for p in (meta["local_nome"], meta["endereco"], meta["ra"]) if p and p != "Não informada")
-            score_titulo = calcular_similaridade(
-                cartaz_nome=cartaz.nome_evento,
-                catalogo_nome=meta["titulo_match"],
-                cartaz_local=cartaz.local,
-                catalogo_local=local_busca or None,
-            )
-            score_completo = score_titulo
-            if meta["titulo_match"] != ev.nome:
-                score_completo = max(
-                    score_titulo,
-                    calcular_similaridade(
-                        cartaz_nome=cartaz.nome_evento,
-                        catalogo_nome=ev.nome,
-                        cartaz_local=cartaz.local,
-                        catalogo_local=local_busca or None,
-                    ),
-                )
-
-            compat_data = _compatibilidade_data(cartaz_data, meta["data_inicio"], meta["data_fim"])
-            compat_local = _locais_compativeis(cartaz.local, meta["local_nome"], meta["endereco"], meta["ra"])
-            score_final = score_completo
-            if score_completo >= 0.34 and compat_data is True and compat_local:
-                score_final = min(score_completo + 0.15, 1.0)
-
-            rank = (score_final, 1 if compat_data is True else 0)
-            if rank > melhor_rank:
-                melhor_rank = rank
-                melhor_score = score_final
-                melhor_evento = ev
-
-    limiar_reconhecimento = 0.45
-    evento_encontrado = melhor_evento if melhor_score >= limiar_reconhecimento else None
+        rank = (compat_local and compat_data is not False, titulo_exato, mesmo_local, compat_data is True, score_titulo)
+        if melhor_rank is None or rank > melhor_rank:
+            melhor_rank, evento_encontrado = rank, ev
 
     divergencias: list[DetalheDivergencia] = []
     campos_para_confirmar: list[str] = []
@@ -473,6 +472,12 @@ def conciliar_evento_cartaz(
     # =========================================================================
     if evento_encontrado is not None:
         meta_ev = _extrair_metadados_item(evento_encontrado)
+        mesmo_local = _mesmo_local_identificado(cartaz.local, meta_ev["local_nome"], meta_ev["endereco"])
+        compat_local = mesmo_local or _locais_compativeis(
+            cartaz.local, meta_ev["local_nome"], meta_ev["endereco"], meta_ev["ra"],
+        )
+        compat_data = _compatibilidade_data(cartaz_data, meta_ev["data_inicio"], meta_ev["data_fim"])
+        pode_completar_cartaz = mesmo_local and compat_data is not False
         sessoes_catalogo, cat_preco = _coletar_sessoes_e_preco_equivalentes(
             evento_encontrado,
             catalogo or [evento_encontrado],
@@ -482,7 +487,7 @@ def conciliar_evento_cartaz(
 
         # 1. Análise de Preço
         if cartaz.preco_cortado or preco_cartaz is None:
-            if cat_preco is not None:
+            if cat_preco is not None and pode_completar_cartaz:
                 preco_estimado = cat_preco
                 origem_preco: Literal["catalogo", "cartaz", "divergente", "desconhecido"] = "catalogo"
             else:
@@ -527,10 +532,8 @@ def conciliar_evento_cartaz(
                     origem_horario: Literal["catalogo", "cartaz", "divergente", "desconhecido"] = "catalogo"
                 else:
                     origem_horario = "divergente"
-                    for h_cat in sessoes_catalogo:
-                        if h_cat not in sessoes_disponiveis:
-                            sessoes_disponiveis.append(h_cat)
-                    sessoes_disponiveis.sort()
+                    if compat_local and compat_data is not False:
+                        sessoes_disponiveis = sorted(set(sessoes_cartaz) | set(sessoes_catalogo))
                     cat_str = ", ".join(h.strftime("%H:%M") for h in sessoes_catalogo)
                     msg_horario = (
                         f"Sessões do cartaz ({', '.join(s.strftime('%H:%M') for s in sessoes_cartaz)}) "
@@ -548,9 +551,12 @@ def conciliar_evento_cartaz(
                         )
                     )
                     campos_para_confirmar.append("horario")
-            else:
+            elif pode_completar_cartaz:
                 sessoes_disponiveis = list(sessoes_catalogo)
                 origem_horario = "catalogo"
+            else:
+                origem_horario = "desconhecido"
+                campos_para_confirmar.append("horario")
         else:
             origem_horario = "cartaz" if sessoes_cartaz else "desconhecido"
             if not sessoes_cartaz:
@@ -581,12 +587,7 @@ def conciliar_evento_cartaz(
                 campos_para_confirmar.append("data")
 
         # 4. Análise de Local
-        if cartaz.local and not _locais_compativeis(
-            cartaz.local,
-            meta_ev["local_nome"],
-            meta_ev["endereco"],
-            meta_ev["ra"],
-        ):
+        if not compat_local:
             local_cat_str = meta_ev["local_nome"] or meta_ev["endereco"] or meta_ev["ra"] or "Não informado"
             divergencias.append(
                 DetalheDivergencia(
@@ -606,7 +607,8 @@ def conciliar_evento_cartaz(
             status = StatusConciliacao.PRECO_DESCONHECIDO
             mensagem_status = (
                 f"O evento '{evento_encontrado.nome}' foi localizado no catálogo, mas o valor do ingresso "
-                "está cortado no cartaz e não informado no catálogo. Por favor, informe o preço para planejar com custos."
+                "não está legível no cartaz e não pôde ser confirmado para essa sessão. "
+                "Informe o preço ou envie uma imagem mais legível."
             )
             precisa_confirmacao = True
         elif divergencias:
