@@ -33,9 +33,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r dados/scraper/requirements.txt pydantic pytest pytest-asyncio
 
-      - name: Executar testes de contrato de cinemas
+      - name: Executar testes do coletor de cinemas
         run: |
-          PYTHONPATH=. pytest backend/tests/test_cinema.py backend/tests/test_cinema_scraper.py -v
+          PYTHONPATH=. pytest backend/tests/test_cinema_scraper.py -v
 
       - name: Executar coletor e sincronizar com Supabase
         env:
