@@ -1,0 +1,934 @@
+[
+  {
+    "cartaz": "cartaz_completo.png",
+    "pedido": {
+      "mensagem": "Só posso sair depois das 18h e tenho R$ 50. Esse rolê cabe no meu plano?",
+      "origem": "Asa Sul",
+      "data": "2026-11-28",
+      "participantes": 1,
+      "orcamento_centavos": 10000,
+      "meio_transporte": "onibus"
+    },
+    "status_http": 200,
+    "resposta": {
+      "session_id": "642c84955ff442a6921173d2ed491473",
+      "sugestoes": [
+        {
+          "opcao": 1,
+          "codigo": "cartaz-ee29cb2ac2a8",
+          "nome": "Festival de Teatro e Cinema de Brasília",
+          "motivo": "Evento do cartaz enviado, na sessão compatível com sua disponibilidade.",
+          "regiao_administrativa": "Plano Piloto",
+          "ambiente": null,
+          "preco_entrada_centavos": 3000,
+          "transporte": {
+            "meio": "onibus",
+            "distancia_km": 17.49,
+            "tempo_estimado_min": 24,
+            "custo_trecho_centavos": null,
+            "trechos": [
+              {
+                "sentido": "ida_e_volta",
+                "valor_centavos": 1200,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "custo_total_centavos": 4200,
+          "status_financeiro": "aprovado",
+          "fonte_url": "cartaz:sha256:ee29cb2ac2a8e38668f194ba2c84156d0093cad73cfef144b3b45f23669e41a3",
+          "sessao_data": "2026-11-28",
+          "sessao_horario": "19:00:00",
+          "versao_proposta": "795eb5222d2abeb96912a7f6891e4ed00531318b9af5cd23db3388caa644c49c",
+          "custos": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Ingresso: Festival de Teatro e Cinema de Brasília",
+                "categoria": "entradas",
+                "valor_centavos": 3000,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "estimado",
+                "fonte": "Cartaz enviado (leitura do cartaz).",
+                "observacao": null,
+                "quantidade": 1,
+                "subtotal_centavos": 3000
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 1200,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 1200
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 3000,
+              "transporte": 1200,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 4200,
+            "total_centavos": 4200,
+            "saldo_restante_centavos": 800,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 5000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 1,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+                "Manter os 1 participantes informados."
+              ]
+            }
+          },
+          "origem_preco": "cartaz",
+          "origem_horario": "cartaz"
+        }
+      ],
+      "clima": null,
+      "agentes": [
+        {
+          "agente": "eventos",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 3128,
+          "detalhe": "Conciliação multimodal: ausente"
+        },
+        {
+          "agente": "transporte",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 4122,
+          "detalhe": null
+        },
+        {
+          "agente": "financeiro",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 0,
+          "detalhe": null
+        }
+      ],
+      "avisos": [
+        "Evento 'Festival de Teatro e Cinema de Brasília' não consta no catálogo oficial do BSBora. Avaliação preliminar realizada com base exclusiva nos dados do cartaz. A programação e os valores aguardam confirmação oficial."
+      ],
+      "llm": "deterministico",
+      "execution_id": "760a679c33d7444e871e7ddc8294c436",
+      "avaliacoes_financeiras": [
+        {
+          "execution_id": "760a679c33d7444e871e7ddc8294c436",
+          "codigo": "cartaz-ee29cb2ac2a8",
+          "versao_proposta": "795eb5222d2abeb96912a7f6891e4ed00531318b9af5cd23db3388caa644c49c",
+          "tentativa": 0,
+          "proposta": {
+            "participantes": 1,
+            "orcamento_disponivel_centavos": 5000,
+            "custos": [
+              {
+                "descricao": "Ingresso: Festival de Teatro e Cinema de Brasília",
+                "categoria": "entradas",
+                "valor_centavos": 3000,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "estimado",
+                "fonte": "Cartaz enviado (leitura do cartaz).",
+                "observacao": null
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 1200,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "resultado": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Ingresso: Festival de Teatro e Cinema de Brasília",
+                "categoria": "entradas",
+                "valor_centavos": 3000,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "estimado",
+                "fonte": "Cartaz enviado (leitura do cartaz).",
+                "observacao": null,
+                "quantidade": 1,
+                "subtotal_centavos": 3000
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 1200,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 1200
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 3000,
+              "transporte": 1200,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 4200,
+            "total_centavos": 4200,
+            "saldo_restante_centavos": 800,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 5000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 1,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+                "Manter os 1 participantes informados."
+              ]
+            }
+          }
+        }
+      ],
+      "revisoes_realizadas": 0,
+      "analises_eventos": [],
+      "orientacoes_financeiras": [],
+      "modelo_planejador": null,
+      "observability": {
+        "planejador_elapsed_ms": null,
+        "eventos_elapsed_ms": null,
+        "financeiro_elapsed_ms": 0.82,
+        "request_id": "ddae9f3c71e945aebec25a1136fddd8f",
+        "total_elapsed_ms": 7254.87
+      },
+      "cartaz": {
+        "imagem": {
+          "nome_arquivo": "cartaz_completo.png",
+          "mime": "image/png",
+          "tamanho_bytes": 47110,
+          "sha256": "ee29cb2ac2a8e38668f194ba2c84156d0093cad73cfef144b3b45f23669e41a3"
+        },
+        "leitura": {
+          "evento": "Festival de Teatro e Cinema de Brasília",
+          "evento_status": "lido",
+          "data": "2026-11-28",
+          "data_status": "lido",
+          "local": "Cine Brasília",
+          "local_status": "lido",
+          "sessoes": [
+            "16:00:00",
+            "19:00:00"
+          ],
+          "sessoes_status": "lido",
+          "preco_centavos": 3000,
+          "preco_status": "lido",
+          "texto_bruto": "MOSTRA CULTURAL BSBORA\nEVENTO: FESTIVAL DE TEATRO\nE CINEMA DE BRASILIA\nDATA: 28/11/2026\nLOCAL: CINE BRASILIA\nEQS 106/107, ASA SUL (PLANO PILOTO)\nSESSOES: 16h e 19h\nINGRESSO: R$ 30,00",
+          "fonte": "ocr",
+          "endereco": "EQS 106/107, Asa Sul, Brasília - DF",
+          "regiao_administrativa": "Plano Piloto"
+        }
+      },
+      "analise_cartaz": {
+        "sair_apos": "18:00:00",
+        "voltar_ate": null,
+        "tempo_deslocamento_min": 24,
+        "orcamento_considerado_centavos": 5000,
+        "sessao_selecionada": "19:00:00",
+        "sessoes_avaliadas": [
+          {
+            "horario": "16:00:00",
+            "compativel": false,
+            "motivo": "Começa antes de você poder sair (18h)."
+          },
+          {
+            "horario": "19:00:00",
+            "compativel": true,
+            "motivo": "Saindo às 18h, a chegada estimada é 18h24."
+          }
+        ],
+        "ingresso_centavos": 3000,
+        "transporte_centavos": 1200,
+        "total_estimado_centavos": 4200,
+        "saldo_centavos": 800,
+        "origem_dados": {
+          "evento": "cartaz",
+          "local": "cartaz",
+          "data": "cartaz",
+          "preco": "cartaz",
+          "sessoes": "cartaz",
+          "transporte": "estimativa"
+        },
+        "pendencias": [],
+        "resumo": "Sessão das 19h: total estimado de R$ 42,00 (ingresso R$ 30,00 + transporte estimado R$ 12,00). Sobram R$ 8,00 do orçamento de R$ 50,00."
+      },
+      "conciliacao_cartaz": {
+        "status": "ausente",
+        "evento_cartaz": {
+          "nome_evento": "Festival de Teatro e Cinema de Brasília",
+          "data": "2026-11-28",
+          "local": "Cine Brasília",
+          "sessoes": [
+            "16:00:00",
+            "19:00:00"
+          ],
+          "preco_ingresso": "30",
+          "preco_cortado": false,
+          "texto_bruto_ocr": "MOSTRA CULTURAL BSBORA\nEVENTO: FESTIVAL DE TEATRO\nE CINEMA DE BRASILIA\nDATA: 28/11/2026\nLOCAL: CINE BRASILIA\nEQS 106/107, ASA SUL (PLANO PILOTO)\nSESSOES: 16h e 19h\nINGRESSO: R$ 30,00"
+        },
+        "evento_catalogo": null,
+        "preco_estimado": "30.00",
+        "origem_preco": "cartaz",
+        "sessoes_disponiveis": [
+          "16:00:00",
+          "19:00:00"
+        ],
+        "origem_horario": "cartaz",
+        "divergencias": [],
+        "mensagem_status": "Evento 'Festival de Teatro e Cinema de Brasília' não consta no catálogo oficial do BSBora. Avaliação preliminar realizada com base exclusiva nos dados do cartaz. A programação e os valores aguardam confirmação oficial.",
+        "precisa_confirmacao": true,
+        "campos_para_confirmar": [
+          "evento_nao_catalogado"
+        ]
+      },
+      "extracao_cartaz": null
+    }
+  },
+  {
+    "cartaz": "cartaz_completo.png",
+    "pedido": {
+      "mensagem": "Só posso sair depois das 18h e tenho R$ 35. Esse rolê cabe no meu plano?",
+      "origem": "Asa Sul",
+      "data": "2026-11-28",
+      "participantes": 1,
+      "orcamento_centavos": 10000,
+      "meio_transporte": "onibus"
+    },
+    "status_http": 200,
+    "resposta": {
+      "session_id": "93bb596e1c2e4b3985fc5ea4f24a35b0",
+      "sugestoes": [
+        {
+          "opcao": 1,
+          "codigo": "cartaz-ee29cb2ac2a8",
+          "nome": "Festival de Teatro e Cinema de Brasília",
+          "motivo": "Evento do cartaz enviado, na sessão compatível com sua disponibilidade.",
+          "regiao_administrativa": "Plano Piloto",
+          "ambiente": null,
+          "preco_entrada_centavos": 3000,
+          "transporte": {
+            "meio": "onibus",
+            "distancia_km": 17.49,
+            "tempo_estimado_min": 24,
+            "custo_trecho_centavos": null,
+            "trechos": [
+              {
+                "sentido": "ida_e_volta",
+                "valor_centavos": 1200,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "custo_total_centavos": 4200,
+          "status_financeiro": "revisao_necessaria",
+          "fonte_url": "cartaz:sha256:ee29cb2ac2a8e38668f194ba2c84156d0093cad73cfef144b3b45f23669e41a3",
+          "sessao_data": "2026-11-28",
+          "sessao_horario": "19:00:00",
+          "versao_proposta": "85e4dacca8dbed2fe03a1ebca86986973b8a80d284c6307a0299a0e9d61b0698",
+          "custos": {
+            "status": "revisao_necessaria",
+            "custos_discriminados": [
+              {
+                "descricao": "Ingresso: Festival de Teatro e Cinema de Brasília",
+                "categoria": "entradas",
+                "valor_centavos": 3000,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "estimado",
+                "fonte": "Cartaz enviado (leitura do cartaz).",
+                "observacao": null,
+                "quantidade": 1,
+                "subtotal_centavos": 3000
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 1200,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 1200
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 3000,
+              "transporte": 1200,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 4200,
+            "total_centavos": 4200,
+            "saldo_restante_centavos": -700,
+            "excedente_orcamento_centavos": 700,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 3500,
+              "reducao_minima_centavos": 700,
+              "participantes_a_manter": 1,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 3500 centavos.",
+                "Manter os 1 participantes informados.",
+                "Reduzir os gastos em pelo menos 700 centavos.",
+                "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+              ]
+            }
+          },
+          "origem_preco": "cartaz",
+          "origem_horario": "cartaz"
+        }
+      ],
+      "clima": null,
+      "agentes": [
+        {
+          "agente": "eventos",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 3174,
+          "detalhe": "Conciliação multimodal: ausente"
+        },
+        {
+          "agente": "transporte",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 3591,
+          "detalhe": null
+        },
+        {
+          "agente": "financeiro",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 0,
+          "detalhe": null
+        }
+      ],
+      "avisos": [
+        "Evento 'Festival de Teatro e Cinema de Brasília' não consta no catálogo oficial do BSBora. Avaliação preliminar realizada com base exclusiva nos dados do cartaz. A programação e os valores aguardam confirmação oficial."
+      ],
+      "llm": "deterministico",
+      "execution_id": "fb9c18ead1a74490a2cd3251c94cbf15",
+      "avaliacoes_financeiras": [
+        {
+          "execution_id": "fb9c18ead1a74490a2cd3251c94cbf15",
+          "codigo": "cartaz-ee29cb2ac2a8",
+          "versao_proposta": "85e4dacca8dbed2fe03a1ebca86986973b8a80d284c6307a0299a0e9d61b0698",
+          "tentativa": 0,
+          "proposta": {
+            "participantes": 1,
+            "orcamento_disponivel_centavos": 3500,
+            "custos": [
+              {
+                "descricao": "Ingresso: Festival de Teatro e Cinema de Brasília",
+                "categoria": "entradas",
+                "valor_centavos": 3000,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "estimado",
+                "fonte": "Cartaz enviado (leitura do cartaz).",
+                "observacao": null
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 1200,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "resultado": {
+            "status": "revisao_necessaria",
+            "custos_discriminados": [
+              {
+                "descricao": "Ingresso: Festival de Teatro e Cinema de Brasília",
+                "categoria": "entradas",
+                "valor_centavos": 3000,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "estimado",
+                "fonte": "Cartaz enviado (leitura do cartaz).",
+                "observacao": null,
+                "quantidade": 1,
+                "subtotal_centavos": 3000
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 1200,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 1200
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 3000,
+              "transporte": 1200,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 4200,
+            "total_centavos": 4200,
+            "saldo_restante_centavos": -700,
+            "excedente_orcamento_centavos": 700,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 3500,
+              "reducao_minima_centavos": 700,
+              "participantes_a_manter": 1,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 3500 centavos.",
+                "Manter os 1 participantes informados.",
+                "Reduzir os gastos em pelo menos 700 centavos.",
+                "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+              ]
+            }
+          }
+        }
+      ],
+      "revisoes_realizadas": 0,
+      "analises_eventos": [],
+      "orientacoes_financeiras": [],
+      "modelo_planejador": null,
+      "observability": {
+        "planejador_elapsed_ms": null,
+        "eventos_elapsed_ms": null,
+        "financeiro_elapsed_ms": 0.87,
+        "request_id": "63fe15946b0345bc974c0995973debd0",
+        "total_elapsed_ms": 6768.89
+      },
+      "cartaz": {
+        "imagem": {
+          "nome_arquivo": "cartaz_completo.png",
+          "mime": "image/png",
+          "tamanho_bytes": 47110,
+          "sha256": "ee29cb2ac2a8e38668f194ba2c84156d0093cad73cfef144b3b45f23669e41a3"
+        },
+        "leitura": {
+          "evento": "Festival de Teatro e Cinema de Brasília",
+          "evento_status": "lido",
+          "data": "2026-11-28",
+          "data_status": "lido",
+          "local": "Cine Brasília",
+          "local_status": "lido",
+          "sessoes": [
+            "16:00:00",
+            "19:00:00"
+          ],
+          "sessoes_status": "lido",
+          "preco_centavos": 3000,
+          "preco_status": "lido",
+          "texto_bruto": "MOSTRA CULTURAL BSBORA\nEVENTO: FESTIVAL DE TEATRO\nE CINEMA DE BRASILIA\nDATA: 28/11/2026\nLOCAL: CINE BRASILIA\nEQS 106/107, ASA SUL (PLANO PILOTO)\nSESSOES: 16h e 19h\nINGRESSO: R$ 30,00",
+          "fonte": "ocr",
+          "endereco": "EQS 106/107, Asa Sul, Brasília - DF",
+          "regiao_administrativa": "Plano Piloto"
+        }
+      },
+      "analise_cartaz": {
+        "sair_apos": "18:00:00",
+        "voltar_ate": null,
+        "tempo_deslocamento_min": 24,
+        "orcamento_considerado_centavos": 3500,
+        "sessao_selecionada": "19:00:00",
+        "sessoes_avaliadas": [
+          {
+            "horario": "16:00:00",
+            "compativel": false,
+            "motivo": "Começa antes de você poder sair (18h)."
+          },
+          {
+            "horario": "19:00:00",
+            "compativel": true,
+            "motivo": "Saindo às 18h, a chegada estimada é 18h24."
+          }
+        ],
+        "ingresso_centavos": 3000,
+        "transporte_centavos": 1200,
+        "total_estimado_centavos": 4200,
+        "saldo_centavos": -700,
+        "origem_dados": {
+          "evento": "cartaz",
+          "local": "cartaz",
+          "data": "cartaz",
+          "preco": "cartaz",
+          "sessoes": "cartaz",
+          "transporte": "estimativa"
+        },
+        "pendencias": [],
+        "resumo": "Sessão das 19h: total estimado de R$ 42,00 (ingresso R$ 30,00 + transporte estimado R$ 12,00). Faltam R$ 7,00 do orçamento de R$ 35,00."
+      },
+      "conciliacao_cartaz": {
+        "status": "ausente",
+        "evento_cartaz": {
+          "nome_evento": "Festival de Teatro e Cinema de Brasília",
+          "data": "2026-11-28",
+          "local": "Cine Brasília",
+          "sessoes": [
+            "16:00:00",
+            "19:00:00"
+          ],
+          "preco_ingresso": "30",
+          "preco_cortado": false,
+          "texto_bruto_ocr": "MOSTRA CULTURAL BSBORA\nEVENTO: FESTIVAL DE TEATRO\nE CINEMA DE BRASILIA\nDATA: 28/11/2026\nLOCAL: CINE BRASILIA\nEQS 106/107, ASA SUL (PLANO PILOTO)\nSESSOES: 16h e 19h\nINGRESSO: R$ 30,00"
+        },
+        "evento_catalogo": null,
+        "preco_estimado": "30.00",
+        "origem_preco": "cartaz",
+        "sessoes_disponiveis": [
+          "16:00:00",
+          "19:00:00"
+        ],
+        "origem_horario": "cartaz",
+        "divergencias": [],
+        "mensagem_status": "Evento 'Festival de Teatro e Cinema de Brasília' não consta no catálogo oficial do BSBora. Avaliação preliminar realizada com base exclusiva nos dados do cartaz. A programação e os valores aguardam confirmação oficial.",
+        "precisa_confirmacao": true,
+        "campos_para_confirmar": [
+          "evento_nao_catalogado"
+        ]
+      },
+      "extracao_cartaz": null
+    }
+  },
+  {
+    "cartaz": "cartaz_preco_cortado.png",
+    "pedido": {
+      "mensagem": "Só posso sair depois das 18h e tenho R$ 50. Esse rolê cabe no meu plano?",
+      "origem": "Asa Sul",
+      "data": "2026-11-28",
+      "participantes": 1,
+      "orcamento_centavos": 10000,
+      "meio_transporte": "onibus"
+    },
+    "status_http": 200,
+    "resposta": {
+      "session_id": "475e8c8933914a67b83e44eaeee36c68",
+      "sugestoes": [
+        {
+          "opcao": 1,
+          "codigo": "cartaz-79e18d11e93a",
+          "nome": "Festival de Teatro e Cinema de Brasília",
+          "motivo": "Evento do cartaz enviado, na sessão compatível com sua disponibilidade.",
+          "regiao_administrativa": "Plano Piloto",
+          "ambiente": null,
+          "preco_entrada_centavos": null,
+          "transporte": {
+            "meio": "onibus",
+            "distancia_km": 17.49,
+            "tempo_estimado_min": 24,
+            "custo_trecho_centavos": null,
+            "trechos": [
+              {
+                "sentido": "ida_e_volta",
+                "valor_centavos": 1200,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "custo_total_centavos": null,
+          "status_financeiro": "dados_insuficientes",
+          "fonte_url": "cartaz:sha256:79e18d11e93a12be496a4812fe3126b889ecd0ff1384ee96a5360e2084d86e6e",
+          "sessao_data": "2026-11-28",
+          "sessao_horario": "19:00:00",
+          "versao_proposta": "bd91ec4d12963426aae39961f990fb70f87c0c2746c0d6952846546d965894a0",
+          "custos": {
+            "status": "dados_insuficientes",
+            "custos_discriminados": [
+              {
+                "descricao": "Ingresso: Festival de Teatro e Cinema de Brasília",
+                "categoria": "entradas",
+                "valor_centavos": null,
+                "incidencia": "por_pessoa",
+                "tipo_valor": null,
+                "fonte": "Cartaz enviado (leitura do cartaz).",
+                "observacao": "Preço não lido no cartaz nem encontrado no catálogo.",
+                "quantidade": 1,
+                "subtotal_centavos": null
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 1200,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 1200
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": null,
+              "transporte": 1200,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 1200,
+            "total_centavos": null,
+            "saldo_restante_centavos": null,
+            "excedente_orcamento_centavos": null,
+            "dados_faltantes": [
+              "custos[0].valor_centavos"
+            ],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 5000,
+              "reducao_minima_centavos": null,
+              "participantes_a_manter": 1,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+                "Manter os 1 participantes informados.",
+                "Completar os dados faltantes antes de aprovar a proposta.",
+                "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+              ]
+            }
+          },
+          "origem_preco": "desconhecido",
+          "origem_horario": "cartaz"
+        }
+      ],
+      "clima": null,
+      "agentes": [
+        {
+          "agente": "eventos",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 3168,
+          "detalhe": "Conciliação multimodal: preco_desconhecido"
+        },
+        {
+          "agente": "transporte",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 3513,
+          "detalhe": null
+        },
+        {
+          "agente": "financeiro",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 0,
+          "detalhe": null
+        }
+      ],
+      "avisos": [
+        "O evento 'Festival de Teatro e Cinema de Brasília' não foi encontrado no catálogo oficial e o preço do ingresso está cortado ou ilegível no cartaz. Por favor, envie uma imagem mais nítida ou informe o valor do ingresso."
+      ],
+      "llm": "deterministico",
+      "execution_id": "86cd1936e8b74d3c90e91db18d6750e4",
+      "avaliacoes_financeiras": [
+        {
+          "execution_id": "86cd1936e8b74d3c90e91db18d6750e4",
+          "codigo": "cartaz-79e18d11e93a",
+          "versao_proposta": "bd91ec4d12963426aae39961f990fb70f87c0c2746c0d6952846546d965894a0",
+          "tentativa": 0,
+          "proposta": {
+            "participantes": 1,
+            "orcamento_disponivel_centavos": 5000,
+            "custos": [
+              {
+                "descricao": "Ingresso: Festival de Teatro e Cinema de Brasília",
+                "categoria": "entradas",
+                "valor_centavos": null,
+                "incidencia": "por_pessoa",
+                "tipo_valor": null,
+                "fonte": "Cartaz enviado (leitura do cartaz).",
+                "observacao": "Preço não lido no cartaz nem encontrado no catálogo."
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 1200,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "resultado": {
+            "status": "dados_insuficientes",
+            "custos_discriminados": [
+              {
+                "descricao": "Ingresso: Festival de Teatro e Cinema de Brasília",
+                "categoria": "entradas",
+                "valor_centavos": null,
+                "incidencia": "por_pessoa",
+                "tipo_valor": null,
+                "fonte": "Cartaz enviado (leitura do cartaz).",
+                "observacao": "Preço não lido no cartaz nem encontrado no catálogo.",
+                "quantidade": 1,
+                "subtotal_centavos": null
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 1200,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 1200
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": null,
+              "transporte": 1200,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 1200,
+            "total_centavos": null,
+            "saldo_restante_centavos": null,
+            "excedente_orcamento_centavos": null,
+            "dados_faltantes": [
+              "custos[0].valor_centavos"
+            ],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 5000,
+              "reducao_minima_centavos": null,
+              "participantes_a_manter": 1,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+                "Manter os 1 participantes informados.",
+                "Completar os dados faltantes antes de aprovar a proposta.",
+                "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+              ]
+            }
+          }
+        }
+      ],
+      "revisoes_realizadas": 0,
+      "analises_eventos": [],
+      "orientacoes_financeiras": [],
+      "modelo_planejador": null,
+      "observability": {
+        "planejador_elapsed_ms": null,
+        "eventos_elapsed_ms": null,
+        "financeiro_elapsed_ms": 0.41,
+        "request_id": "798841a0aefd4741b860d6835c3ff664",
+        "total_elapsed_ms": 6683.21
+      },
+      "cartaz": {
+        "imagem": {
+          "nome_arquivo": "cartaz_preco_cortado.png",
+          "mime": "image/png",
+          "tamanho_bytes": 43734,
+          "sha256": "79e18d11e93a12be496a4812fe3126b889ecd0ff1384ee96a5360e2084d86e6e"
+        },
+        "leitura": {
+          "evento": "Festival de Teatro e Cinema de Brasília",
+          "evento_status": "lido",
+          "data": "2026-11-28",
+          "data_status": "lido",
+          "local": "Cine Brasília",
+          "local_status": "lido",
+          "sessoes": [
+            "16:00:00",
+            "19:00:00"
+          ],
+          "sessoes_status": "lido",
+          "preco_centavos": null,
+          "preco_status": "desconhecido",
+          "texto_bruto": "MOSTRA CULTURAL BSBORA\nEVENTO: FESTIVAL DE TEATRO\nE CINEMA DE BRASILIA\nDATA: 28/11/2026\nLOCAL: CINE BRASiLIA\nEQS 106/107, ASA SUL (PLANO PILOTO)\nSESSOES: 16h e 19h\nINGRESSO",
+          "fonte": "ocr",
+          "endereco": "EQS 106/107, Asa Sul, Brasília - DF",
+          "regiao_administrativa": "Plano Piloto"
+        }
+      },
+      "analise_cartaz": {
+        "sair_apos": "18:00:00",
+        "voltar_ate": null,
+        "tempo_deslocamento_min": 24,
+        "orcamento_considerado_centavos": 5000,
+        "sessao_selecionada": "19:00:00",
+        "sessoes_avaliadas": [
+          {
+            "horario": "16:00:00",
+            "compativel": false,
+            "motivo": "Começa antes de você poder sair (18h)."
+          },
+          {
+            "horario": "19:00:00",
+            "compativel": true,
+            "motivo": "Saindo às 18h, a chegada estimada é 18h24."
+          }
+        ],
+        "ingresso_centavos": null,
+        "transporte_centavos": 1200,
+        "total_estimado_centavos": null,
+        "saldo_centavos": null,
+        "origem_dados": {
+          "evento": "cartaz",
+          "local": "cartaz",
+          "data": "cartaz",
+          "preco": "indisponivel",
+          "sessoes": "cartaz",
+          "transporte": "estimativa"
+        },
+        "pendencias": [
+          "Não consegui ler o preço do ingresso no cartaz. Informe o valor ou envie uma imagem mais legível para calcular o total."
+        ],
+        "resumo": "Sessão das 19h: ainda não dá para calcular o total, porque falta o preço do ingresso."
+      },
+      "conciliacao_cartaz": {
+        "status": "preco_desconhecido",
+        "evento_cartaz": {
+          "nome_evento": "Festival de Teatro e Cinema de Brasília",
+          "data": "2026-11-28",
+          "local": "Cine Brasília",
+          "sessoes": [
+            "16:00:00",
+            "19:00:00"
+          ],
+          "preco_ingresso": null,
+          "preco_cortado": true,
+          "texto_bruto_ocr": "MOSTRA CULTURAL BSBORA\nEVENTO: FESTIVAL DE TEATRO\nE CINEMA DE BRASILIA\nDATA: 28/11/2026\nLOCAL: CINE BRASiLIA\nEQS 106/107, ASA SUL (PLANO PILOTO)\nSESSOES: 16h e 19h\nINGRESSO"
+        },
+        "evento_catalogo": null,
+        "preco_estimado": null,
+        "origem_preco": "desconhecido",
+        "sessoes_disponiveis": [
+          "16:00:00",
+          "19:00:00"
+        ],
+        "origem_horario": "cartaz",
+        "divergencias": [],
+        "mensagem_status": "O evento 'Festival de Teatro e Cinema de Brasília' não foi encontrado no catálogo oficial e o preço do ingresso está cortado ou ilegível no cartaz. Por favor, envie uma imagem mais nítida ou informe o valor do ingresso.",
+        "precisa_confirmacao": true,
+        "campos_para_confirmar": [
+          "preco"
+        ]
+      },
+      "extracao_cartaz": null
+    }
+  }
+]

@@ -114,7 +114,7 @@ Em 24/11, as duas falhas de `backend/tests/test_luma_meetup_scraper.py` já exis
 - [x] Testar no navegador com R$ 50, R$ 35 e uma consulta só com texto. Feito na rota JSON do formulário em 27/11. [Relatório de aceite](relatorio_aceite_navegador.md)
 - [x] Registrar as execuções e reunir as evidências. [Registro das 12 execuções](evidencias/aceite-2026-11-27-revalidacao/execucoes.json)
 - [ ] Fazer a revisão conjunta do fluxo validado no navegador, que está pendente no [checklist](checklist_entrega.md).
-- [ ] Registrar uma evidência da rota multipart com o OCR real, porque o código mudou depois do aceite. O [plano de fechamento](plano_fechamento_2026-11-30.md) pede essa evidência.
+- [x] Registrar uma evidência da rota multipart com o OCR real, porque o código mudou depois do aceite. O [plano de fechamento](plano_fechamento_2026-11-30.md) pede essa evidência. [Evidência de 27/11 no commit `c6d3699`](evidencias/multipart-2026-11-27/)
 
 ## Dependências das outras frentes
 
