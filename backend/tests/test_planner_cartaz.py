@@ -1,18 +1,29 @@
 """Semana 5: rota do Planejador que recebe a pergunta e a imagem de um cartaz."""
 
 from datetime import date, time, timedelta
+from decimal import Decimal
+from io import BytesIO
 import json
+from pathlib import Path
 
 from fastapi.testclient import TestClient
+from PIL import Image
 import pytest
 
 from backend.agents.planner.agents import (
     Disponibilidade, extrair_disponibilidade, orcamento_da_mensagem, orcamento_efetivo,
 )
 from backend.agents.planner.leitura_cartaz import (
-    LIMITE_BYTES, CartazRecebido, ImagemRecebida, LeituraCartaz, detectar_mime, ler_cartaz_simulado,
+    LIMITE_BYTES, CartazRecebido, ImagemRecebida, LeituraCartaz, detectar_mime, leitura_do_ocr,
+    ler_cartaz_ocr, ler_cartaz_simulado, validar_imagem,
 )
-from backend.agents.planner.schemas import PedidoComCartaz, PlanRequest, TransportEstimate, TransportLeg
+from backend.agents.planner.orchestrator import Planner
+from backend.agents.planner.schemas import (
+    DetailRequest, PedidoComCartaz, PlanRequest, TransportEstimate, TransportLeg,
+)
+from backend.agents.poster_reader import read_poster
+from backend.contracts import EventTour
+from backend.errors import AssistantError
 from backend.agents.planner.server import create_app
 from backend.tests.test_planner_agent import MOCK, PEDIDO, planner as planner_base
 
@@ -33,7 +44,9 @@ def comparavel(corpo):
         return [comparavel(item) for item in corpo]
     if not isinstance(corpo, dict):
         return corpo
-    return {k: comparavel(v) for k, v in corpo.items() if k not in {"session_id", "execution_id", "observability"}}
+    # duracao_ms é o tempo medido de cada agente e oscila entre 0 e 1 ms no modo mock.
+    ignorar = {"session_id", "execution_id", "observability", "duracao_ms"}
+    return {k: comparavel(v) for k, v in corpo.items() if k not in ignorar}
 
 
 def test_sem_anexo_responde_igual_a_rota_so_com_texto():
@@ -291,3 +304,157 @@ def test_rota_com_cartaz_e_origem_vazia_nao_recusa_o_pedido():
     # Sem cartaz, segue o contrato atual de /planejar (PlanRequest aceita origem vazia na main).
     assert sem_cartaz.status_code == 200
     assert sem_cartaz.json()["analise_cartaz"] is None
+
+
+# ---------------------------------------------------------------- Passo 5: OCR real e conciliação com o catálogo
+
+def png_valido():
+    buffer = BytesIO()
+    Image.new("RGB", (64, 64), "white").save(buffer, "PNG")
+    return buffer.getvalue()
+
+
+TEXTO_COMPLETO = ("Festival de Teatro e Cinema de Brasília\nData: 28/11/2026\nLocal: Cine Brasília\n"
+                  "Sessões: 16h e 19h\nIngresso: R$ 30,00")
+
+
+def ocr_falso(texto):
+    """Lê o texto informado sem carregar o RapidOCR."""
+    return read_poster(png_valido(), ocr_runner=lambda imagem: (texto, 0.9, "teste"))
+
+
+def test_ocr_completo_vira_leitura_com_todos_os_campos_lidos():
+    leitura = leitura_do_ocr(ocr_falso(TEXTO_COMPLETO))
+    assert leitura.fonte == "ocr"
+    assert (leitura.evento, leitura.local) == ("Festival de Teatro e Cinema de Brasília", "Cine Brasília")
+    assert leitura.data == date(2026, 11, 28) and leitura.sessoes == [time(16), time(19)]
+    assert leitura.preco_centavos == 3000
+    assert {leitura.evento_status, leitura.data_status, leitura.local_status,
+            leitura.sessoes_status, leitura.preco_status} == {"lido"}
+    # Complementos do local reconhecido, usados como destino do Transporte.
+    assert leitura.regiao_administrativa == "Plano Piloto" and "Asa Sul" in leitura.endereco
+
+
+def test_ocr_com_preco_cortado_deixa_o_preco_desconhecido():
+    leitura = leitura_do_ocr(ocr_falso(TEXTO_COMPLETO.replace("R$ 30,00", "")))
+    assert leitura.preco_centavos is None and leitura.preco_status == "desconhecido"
+    assert leitura.sessoes_status == "lido"
+
+
+def test_ocr_ilegivel_ou_arquivo_invalido_recusa_com_422():
+    with pytest.raises(AssistantError) as ilegivel:
+        leitura_do_ocr(ocr_falso(""))
+    with pytest.raises(AssistantError) as invalido:
+        leitura_do_ocr(read_poster(PNG))       # assinatura PNG sem imagem de verdade
+    assert ilegivel.value.status == 422 and "legível" in ilegivel.value.message
+    assert invalido.value.status == 422 and "PNG, JPG ou WEBP" in invalido.value.message
+
+
+def evento_catalogo(preco, hora=time(19), **campos):
+    dia = date.fromisoformat(PEDIDO["data"])
+    return EventTour.model_validate({
+        "codigo": "EVT-teste", "nome": "Show de demonstração BsBora", "descricao": "Evento de teste.",
+        "categoria": "musica", "regiao_administrativa": "Plano Piloto", "endereco": "SCS Quadra 1, Brasília - DF",
+        "local_nome": "Espaço Cultural de Demonstração", "preco_minimo": Decimal(preco),
+        "preco_maximo": Decimal(preco), "hora_inicio": hora, "data_inicio": dia, "data_fim": dia,
+        "fonte_url": "https://exemplo.invalid/evento", "url_evento": "https://exemplo.invalid/evento",
+        "verificado_em": date(2026, 11, 1), "publicado": True, **campos,
+    })
+
+
+@pytest.fixture
+def catalogo(monkeypatch):
+    itens = []
+
+    async def catalogo_de_teste(self, dia):
+        return itens
+    monkeypatch.setattr(Planner, "_catalogo_conciliacao", catalogo_de_teste)
+    return itens
+
+
+async def planejar_e_detalhar(mensagem, leitura=None):
+    planner = planner_base({"transporte": transporte_demo})
+    plano = await planner.planejar_com_cartaz(pedido_cartaz(mensagem), leitura or cartaz())
+    return planner, plano
+
+
+@pytest.mark.anyio
+async def test_evento_ausente_do_catalogo_usa_o_cartaz_e_avisa_que_e_preliminar(catalogo):
+    planner, plano = await planejar_e_detalhar(PERGUNTA_50)
+    assert plano.conciliacao_cartaz.status == "ausente"
+    assert plano.analise_cartaz.origem_dados["preco"] == "cartaz"
+    assert plano.analise_cartaz.pendencias == []      # ausência não impede o total
+    assert any("Avaliação preliminar" in aviso for aviso in plano.avisos)
+    assert plano.sugestoes[0].origem_preco == "cartaz"
+    # /detalhar recalcula o ingresso do cartaz e reconfere a chegada à sessão das 19h.
+    roteiro = await planner.detalhar(DetailRequest(session_id=plano.session_id, opcao=1))
+    assert roteiro.passeio.custo_total_centavos == 4200 and roteiro.passeio.sessao_horario == time(19)
+
+
+@pytest.mark.anyio
+async def test_catalogo_completa_o_preco_cortado_do_cartaz(catalogo):
+    catalogo.append(evento_catalogo("30"))
+    planner, plano = await planejar_e_detalhar(PERGUNTA_50, cartaz(preco_centavos=None, preco_status="desconhecido"))
+    analise = plano.analise_cartaz
+    assert plano.conciliacao_cartaz.status == "confirmado"
+    assert analise.origem_dados["preco"] == "catalogo" and analise.ingresso_centavos == 3000
+    assert (analise.total_estimado_centavos, analise.saldo_centavos) == (4200, 800)
+    assert analise.pendencias == []
+    assert plano.sugestoes[0].status_financeiro == "aprovado"
+    roteiro = await planner.detalhar(DetailRequest(session_id=plano.session_id, opcao=1))
+    assert roteiro.passeio.custo_total_centavos == 4200 and roteiro.passeio.sessao_horario == time(19)
+
+
+@pytest.mark.anyio
+async def test_preco_divergente_mostra_as_duas_fontes_e_bloqueia_o_detalhamento(catalogo):
+    catalogo.append(evento_catalogo("20"))
+    planner, plano = await planejar_e_detalhar(PERGUNTA_50)
+    assert plano.conciliacao_cartaz.status == "divergencia"
+    assert plano.sugestoes[0].origem_preco == "divergente"
+    assert any("R$ 30.00" in p and "R$ 20.00" in p for p in plano.analise_cartaz.pendencias)
+    with pytest.raises(AssistantError) as erro:
+        await planner.detalhar(DetailRequest(session_id=plano.session_id, opcao=1))
+    assert erro.value.status == 409
+
+
+def test_rota_multipart_devolve_a_conciliacao(catalogo):
+    with TestClient(create_app(MOCK)) as client:
+        resposta = enviar(client, {**PEDIDO, "mensagem": PERGUNTA_50}, ("cartaz.png", PNG, "image/png"))
+    assert resposta.status_code == 200, resposta.text
+    assert resposta.json()["conciliacao_cartaz"]["status"] == "ausente"
+
+
+CARTAZES = Path(__file__).resolve().parents[2] / "documentos" / "semana-5" / "cartazes"
+
+
+def cartaz_real(nome):
+    """Cartaz da demonstração lido pelo RapidOCR. A data impressa (28/11/2026) é trocada
+    pela data do pedido para o teste não depender do dia em que roda."""
+    conteudo = (CARTAZES / nome).read_bytes()
+    leitura = ler_cartaz_ocr(conteudo, "image/png")
+    assert leitura.fonte == "ocr" and leitura.data == date(2026, 11, 28)
+    leitura = leitura.model_copy(update={"data": date.fromisoformat(PEDIDO["data"])})
+    return CartazRecebido(imagem=validar_imagem(conteudo, nome), leitura=leitura)
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("orcamento, total, saldo, trecho", [
+    ("R$ 50", 4200, 800, "Sobram R$ 8,00"),
+    ("R$ 35", 4200, -700, "Faltam R$ 7,00"),
+])
+async def test_aceite_com_ocr_real_no_cartaz_completo(catalogo, orcamento, total, saldo, trecho):
+    _, plano = await planejar_e_detalhar(PERGUNTA_50.replace("R$ 50", orcamento), cartaz_real("cartaz_completo.png"))
+    analise = plano.analise_cartaz
+    assert analise.sessao_selecionada == time(19)
+    assert (analise.ingresso_centavos, analise.transporte_centavos) == (3000, 1200)
+    assert (analise.total_estimado_centavos, analise.saldo_centavos) == (total, saldo)
+    assert trecho in analise.resumo
+    assert not any("simulada" in aviso for aviso in plano.avisos)
+
+
+@pytest.mark.anyio
+async def test_aceite_com_ocr_real_no_cartaz_com_preco_cortado(catalogo):
+    _, plano = await planejar_e_detalhar(PERGUNTA_50, cartaz_real("cartaz_preco_cortado.png"))
+    analise = plano.analise_cartaz
+    assert analise.total_estimado_centavos is None
+    assert any("Informe o valor ou envie uma imagem mais legível" in p for p in analise.pendencias)
