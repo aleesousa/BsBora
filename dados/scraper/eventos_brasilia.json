@@ -22,9 +22,9 @@
     "url_evento": "https://www.sympla.com.br/evento/o-que-fazer-domingo-em-brasilia-samba-sinuca-toto-e-petiscos-no-villa-copacabana-bar/3454816",
     "publicado": true,
     "hash_conteudo": "a9a757ab6ebf6a2e",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3469215",
@@ -49,9 +49,9 @@
     "url_evento": "https://www.sympla.com.br/evento/piseiro-dos-sem-freio/3469215",
     "publicado": true,
     "hash_conteudo": "b895f64aa12c17f0",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-50129058",
@@ -76,9 +76,9 @@
     "url_evento": "https://bileto.sympla.com.br/event/129058",
     "publicado": true,
     "hash_conteudo": "fe790526f859021a",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3630560",
@@ -103,9 +103,9 @@
     "url_evento": "https://www.sympla.com.br/evento/festival-led-globo-brasilia-1a-edicao/3630560",
     "publicado": true,
     "hash_conteudo": "879db58a915b219a",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3656961",
@@ -130,9 +130,9 @@
     "url_evento": "https://www.sympla.com.br/evento/invasao-alien-brasilia/3656961",
     "publicado": true,
     "hash_conteudo": "582b625a54e7f2d2",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3659063",
@@ -157,9 +157,9 @@
     "url_evento": "https://www.sympla.com.br/evento/convidados-vips-confraternizacao-2026-sol-e-lua/3659063",
     "publicado": true,
     "hash_conteudo": "d9caa48217600e60",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3660853",
@@ -184,9 +184,9 @@
     "url_evento": "https://www.sympla.com.br/evento/michael-jackson-tributo-o-rei-vive-pra-sempre-bad-tour-88/3660853",
     "publicado": true,
     "hash_conteudo": "55cc77da1968d7c2",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3619825",
@@ -211,36 +211,36 @@
     "url_evento": "https://www.sympla.com.br/evento/vale-encantado-natal/3619825",
     "publicado": true,
     "hash_conteudo": "ef5b892fb4759023",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
-    "id_evento": "SMP-50075481",
+    "id_evento": "SMP-3665608",
     "fonte": "sympla",
-    "nome_evento": "NOSSO MANÉ - TOUR BASTIDORES",
+    "nome_evento": "VIOLADA NO TARUMÃ | 29/11 às 17h | Tarumã Cozinnha e Bar",
     "categoria": "Eventos Culturais",
     "data_inicio": "2026-11-24",
-    "hora_inicio": "18:00",
-    "data_fim": "2026-11-30",
-    "hora_fim": "18:00",
+    "hora_inicio": "17:03",
+    "data_fim": "2026-11-29",
+    "hora_fim": "23:59",
     "dia_semana": "terça-feira",
-    "local_nome": "Arena Mané Garrincha",
-    "endereco": "RPN Arena Mané Garrincha - Portão 5,0",
+    "local_nome": "Tarumã Cozinha e Bar Sudoeste",
+    "endereco": "SIG Quadra 6",
     "bairro": "",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.78356,
-    "longitude": -47.8992446,
-    "organizador": "P1 DIGITAL LTDA",
+    "regiao_administrativa": "Sudoeste/Octogonal",
+    "latitude": -15.7947583,
+    "longitude": -47.9159853,
+    "organizador": "Violada Original",
     "gratuito": false,
     "preco_minimo": null,
-    "imagem_url": "https://assets.bileto.sympla.com.br/eventmanager/production/2722dt4rp2di858ln0piiq9ih63am7ln2774e0f80vks9jkj75n7ok1v29s8r26psg2j0uqi1gssm5jiirknl1ml00t736sfbl5d24u.webp",
-    "url_evento": "https://bileto.sympla.com.br/event/75481",
+    "imagem_url": "https://images.sympla.com.br/6b05eb2ad1bd1-lg.jpg",
+    "url_evento": "https://www.sympla.com.br/evento/violada-no-taruma-29-11-as-17h-taruma-cozinnha-e-bar/3665608",
     "publicado": true,
-    "hash_conteudo": "b4cc7497d083b41e",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "hash_conteudo": "96be97715975b968",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3666320",
@@ -265,171 +265,9 @@
     "url_evento": "https://www.sympla.com.br/evento/pagode-da-prorrogacao-abencoado-asa-norte-domingo-29-nov/3666320",
     "publicado": true,
     "hash_conteudo": "dee0916f2fd0bc45",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
-  },
-  {
-    "id_evento": "SMP-3667046",
-    "fonte": "sympla",
-    "nome_evento": "AFTER PESQUEIRO SOUSA",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-11-25",
-    "hora_inicio": "19:30",
-    "data_fim": "2026-12-31",
-    "hora_fim": "23:45",
-    "dia_semana": "quarta-feira",
-    "local_nome": "Pesqueiro Sousa Pesca Esportiva",
-    "endereco": "Estrada Parque Contorno",
-    "bairro": "",
-    "regiao_administrativa": "26 de Setembro",
-    "latitude": -15.7486911,
-    "longitude": -48.049745,
-    "organizador": "Pesqueiro Sousa Pesca Esportiva",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6b0754c1800d9-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/after-pesqueiro-sousa/3667046",
-    "publicado": true,
-    "hash_conteudo": "80931282d0a4235e",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
-  },
-  {
-    "id_evento": "SMP-3664186",
-    "fonte": "sympla",
-    "nome_evento": "Amor de Quinta no Oscarito",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-11-26",
-    "hora_inicio": "19:00",
-    "data_fim": "2026-11-27",
-    "hora_fim": "02:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Oscarito Brasília: Esporte, Balada, Lazer, Shows, Música, Feijoada",
-    "endereco": "SIG, Quadra 01, lotes 985",
-    "bairro": "",
-    "regiao_administrativa": "Sudoeste/Octogonal",
-    "latitude": -15.70842,
-    "longitude": -47.9147688,
-    "organizador": "OSCA RITO ENTRETENIMENTO E LAZER LTDA",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6a95e91ce6e9b-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/amor-de-quinta-no-oscarito/3664186",
-    "publicado": true,
-    "hash_conteudo": "a0129e04335028d8",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
-  },
-  {
-    "id_evento": "SMP-3643720",
-    "fonte": "sympla",
-    "nome_evento": "O Tótem da Serpente - Gabriel Strauss",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-11-26",
-    "hora_inicio": "20:00",
-    "data_fim": "2026-11-26",
-    "hora_fim": "22:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Sesc Estação 504 Sul (DF)",
-    "endereco": "Via W3 Sul",
-    "bairro": "Asa Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8053089,
-    "longitude": -47.8978362,
-    "organizador": "Gabriel Nogueira Batista Strauss",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6aeb77e07a7d1-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/o-totem-da-serpente-gabriel-strauss/3643720",
-    "publicado": true,
-    "hash_conteudo": "d9ebc07b19016d16",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
-  },
-  {
-    "id_evento": "SMP-3664699",
-    "fonte": "sympla",
-    "nome_evento": "ROYAL SESSIONS",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-11-26",
-    "hora_inicio": "21:00",
-    "data_fim": "2026-11-27",
-    "hora_fim": "05:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Royal Lounge",
-    "endereco": "St. M EQNM 1/3 Bl C LOTE 01",
-    "bairro": "",
-    "regiao_administrativa": "Ceilândia",
-    "latitude": -15.8214987,
-    "longitude": -48.1065371,
-    "organizador": "Royal Lounge",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6b056bb6540fd-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/royal-sessions/3664699",
-    "publicado": true,
-    "hash_conteudo": "e85319d2c6a7a3c9",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
-  },
-  {
-    "id_evento": "SMP-3625202",
-    "fonte": "sympla",
-    "nome_evento": "We The Funk | 26.11 | Varanda do Contexto | O Funk é Nosso!",
-    "categoria": "Música e Vida Noturna",
-    "data_inicio": "2026-11-26",
-    "hora_inicio": "21:00",
-    "data_fim": "2026-11-27",
-    "hora_fim": "04:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Contexto Bar e Restaurante",
-    "endereco": "SCES Trecho 2",
-    "bairro": "Setor de Clubes",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8165447,
-    "longitude": -47.8478338,
-    "organizador": "Contexto Bar & Restaurante",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6abaad9fb53d2-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/we-the-funk-26-11-varanda-do-contexto-o-funk-e-nosso/3625202",
-    "publicado": true,
-    "hash_conteudo": "d1205f4f02c8b949",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
-  },
-  {
-    "id_evento": "SMP-3658409",
-    "fonte": "sympla",
-    "nome_evento": "CAFÉ DA BIZ - Pontes para a Virada",
-    "categoria": "Gastronomia",
-    "data_inicio": "2026-11-27",
-    "hora_inicio": "09:00",
-    "data_fim": "2026-11-27",
-    "hora_fim": "12:00",
-    "dia_semana": "sexta-feira",
-    "local_nome": "Panapana",
-    "endereco": "St. de Habitações Individuais Sul QI 15 Edifício Nelmar Batista",
-    "bairro": "",
-    "regiao_administrativa": "Lago Sul",
-    "latitude": -15.8529255,
-    "longitude": -47.8784801,
-    "organizador": "Biz Company",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6afc8c3c01632-lg.png",
-    "url_evento": "https://www.sympla.com.br/evento/cafe-da-biz-pontes-para-a-virada/3658409",
-    "publicado": true,
-    "hash_conteudo": "404f8860c2a191d6",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3667519",
@@ -454,9 +292,9 @@
     "url_evento": "https://www.sympla.com.br/evento/boteco-do-ze-medida-dom-muster/3667519",
     "publicado": true,
     "hash_conteudo": "799574bbe6087d33",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3628685",
@@ -481,9 +319,36 @@
     "url_evento": "https://www.sympla.com.br/evento/deu-mo-love-convida-sanchez-27-11-varanda-do-contexto/3628685",
     "publicado": true,
     "hash_conteudo": "01cd063240a4a100",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
+  },
+  {
+    "id_evento": "SMP-50075481",
+    "fonte": "sympla",
+    "nome_evento": "NOSSO MANÉ - TOUR BASTIDORES",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-11-27",
+    "hora_inicio": "18:00",
+    "data_fim": "2026-12-30",
+    "hora_fim": "18:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Arena Mané Garrincha",
+    "endereco": "RPN Arena Mané Garrincha - Portão 5,0",
+    "bairro": "",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.78356,
+    "longitude": -47.8992446,
+    "organizador": "P1 DIGITAL LTDA",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://assets.bileto.sympla.com.br/eventmanager/production/2722dt4rp2di858ln0piiq9ih63am7ln2774e0f80vks9jkj75n7ok1v29s8r26psg2j0uqi1gssm5jiirknl1ml00t736sfbl5d24u.webp",
+    "url_evento": "https://bileto.sympla.com.br/event/75481",
+    "publicado": true,
+    "hash_conteudo": "8fcde003984897fd",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3647955",
@@ -503,14 +368,14 @@
     "longitude": -48.0904531,
     "organizador": "@erickalvesproducoes",
     "gratuito": false,
-    "preco_minimo": null,
+    "preco_minimo": 28.99,
     "imagem_url": "https://images.sympla.com.br/6b0392446728e-lg.png",
     "url_evento": "https://www.sympla.com.br/evento/sextou-no-samambar-joao-bosco-e-gabriel/3647955",
     "publicado": true,
     "hash_conteudo": "8e5e64311d9023ed",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00",
+    "verificado_em": "2026-11-27T16:44:41-03:00",
     "urls_secundarias": [
       "https://www.sympla.com.br/evento/sextou-no-samambar-joao-bosco-e-gabriel/3663015"
     ]
@@ -538,9 +403,9 @@
     "url_evento": "https://www.sympla.com.br/evento/seletto-new-mercadito/3665044",
     "publicado": true,
     "hash_conteudo": "d872d2736d813f3f",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3662618",
@@ -565,9 +430,9 @@
     "url_evento": "https://www.sympla.com.br/evento/6-anos-70x7-church/3662618",
     "publicado": true,
     "hash_conteudo": "0a7cb8d040b5dfc1",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3663122",
@@ -592,9 +457,9 @@
     "url_evento": "https://www.sympla.com.br/evento/boteco-do-ze-medida/3663122",
     "publicado": true,
     "hash_conteudo": "fdd6f41142189438",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3637277",
@@ -619,9 +484,9 @@
     "url_evento": "https://www.sympla.com.br/evento/festa-de-confraternizacao-da-alesfe-de-2026/3637277",
     "publicado": true,
     "hash_conteudo": "b6563c6383562a93",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3639670",
@@ -646,9 +511,9 @@
     "url_evento": "https://www.sympla.com.br/evento/samba-da-ursal-a-primavera-chegou/3639670",
     "publicado": true,
     "hash_conteudo": "7ed59f63f401f6d0",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3664195",
@@ -673,9 +538,9 @@
     "url_evento": "https://www.sympla.com.br/evento/sextanejada-no-oscarito/3664195",
     "publicado": true,
     "hash_conteudo": "6e3ff02d40861a4e",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3635345",
@@ -700,9 +565,9 @@
     "url_evento": "https://www.sympla.com.br/evento/voa-festival-4a-edicao/3635345",
     "publicado": true,
     "hash_conteudo": "a373144da0a345fe",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3662341",
@@ -727,9 +592,9 @@
     "url_evento": "https://www.sympla.com.br/evento/sexta-da-resenha-hoje-eu-vou-na-vibe/3662341",
     "publicado": true,
     "hash_conteudo": "1a6c539562fe4405",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3644812",
@@ -754,9 +619,9 @@
     "url_evento": "https://www.sympla.com.br/evento/27-11-biu-do-piseiro-no-amsterdam/3644812",
     "publicado": true,
     "hash_conteudo": "a4c828d352a63685",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3653283",
@@ -781,9 +646,9 @@
     "url_evento": "https://www.sympla.com.br/evento/casa-de-sol/3653283",
     "publicado": true,
     "hash_conteudo": "db08fa3f917406df",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3563529",
@@ -808,9 +673,36 @@
     "url_evento": "https://www.sympla.com.br/evento/rock-90-galpao-17/3563529",
     "publicado": true,
     "hash_conteudo": "d5bf4affd6600e26",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
+  },
+  {
+    "id_evento": "SMP-3666581",
+    "fonte": "sympla",
+    "nome_evento": "SEXTA • 27/11 | POP & ROCK Bandas: Conecta + The Rochas @bandaconecta @therochas.ro",
+    "categoria": "Música e Vida Noturna",
+    "data_inicio": "2026-11-27",
+    "hora_inicio": "20:00",
+    "data_fim": "2026-11-28",
+    "hora_fim": "03:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "London Music Bar - Asa Sul",
+    "endereco": "SHCS CLS 409 Bloco C s/n, Loja 36",
+    "bairro": "",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.8230478,
+    "longitude": -47.9011868,
+    "organizador": "LONDON MUISC BAR",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6b07125aba8a2-lg.png",
+    "url_evento": "https://www.sympla.com.br/evento/sexta-27-11-pop-rock-bandas-conecta-the-rochas-bandaconecta-therochas-ro/3666581",
+    "publicado": true,
+    "hash_conteudo": "fd5b9633c488e26b",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3666609",
@@ -835,9 +727,9 @@
     "url_evento": "https://www.sympla.com.br/evento/sexta-27-11-tributo-a-queen-pop-rock-bandas-queen-of-magic-lado-a-queenofmagicoficial/3666609",
     "publicado": true,
     "hash_conteudo": "f1ceecec00ff708d",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3649109",
@@ -862,9 +754,9 @@
     "url_evento": "https://www.sympla.com.br/evento/sambinha-na-orla-com-pdj-caju-pra-baixo-encontro-de-batuqueiros-27-11/3649109",
     "publicado": true,
     "hash_conteudo": "b2d9b1bdf279bdc6",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3657730",
@@ -889,9 +781,9 @@
     "url_evento": "https://www.sympla.com.br/evento/sambinha-na-orla-caju-pra-baixo-pdj-encontro-de-batuqueiros/3657730",
     "publicado": true,
     "hash_conteudo": "16f689493aed2de0",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3636959",
@@ -916,9 +808,9 @@
     "url_evento": "https://www.sympla.com.br/evento/texxas-bar-sexta-biu-do-piseiro-chama-na-bota-papai-gala-do-piseiro-dj-eddy-viana/3636959",
     "publicado": true,
     "hash_conteudo": "c6b804f3db451455",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3609300",
@@ -928,7 +820,7 @@
     "data_inicio": "2026-11-27",
     "hora_inicio": "20:00",
     "data_fim": "2026-11-28",
-    "hora_fim": "22:00",
+    "hora_fim": "20:00",
     "dia_semana": "sexta-feira",
     "local_nome": "Teatro POUPEX",
     "endereco": "Avenida Duque de Caxias",
@@ -943,9 +835,9 @@
     "url_evento": "https://www.sympla.com.br/evento/tributo-a-pink-floyd/3609300",
     "publicado": true,
     "hash_conteudo": "0176662c7bf8e7cc",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3660209",
@@ -970,9 +862,9 @@
     "url_evento": "https://www.sympla.com.br/evento/yes-we-dance/3660209",
     "publicado": true,
     "hash_conteudo": "efc4adb8b4485498",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3594013",
@@ -997,9 +889,9 @@
     "url_evento": "https://www.sympla.com.br/evento/a-night-to-remember-hsm-vs-camp-rock-edicao-brasilia-no-anexo-bz-saan-q2-45/3594013",
     "publicado": true,
     "hash_conteudo": "912c664869766476",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3663081",
@@ -1024,9 +916,9 @@
     "url_evento": "https://www.sympla.com.br/evento/baile-dos-cria-sexta-27-11/3663081",
     "publicado": true,
     "hash_conteudo": "9ec9164f393078b8",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3662314",
@@ -1051,36 +943,9 @@
     "url_evento": "https://www.sympla.com.br/evento/balada-black-friday-worlld-brasilia/3662314",
     "publicado": true,
     "hash_conteudo": "c54645721ca2c47b",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
-  },
-  {
-    "id_evento": "SMP-3664703",
-    "fonte": "sympla",
-    "nome_evento": "DONOS DA CAPITAL - ROYAL",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-11-27",
-    "hora_inicio": "21:00",
-    "data_fim": "2026-11-28",
-    "hora_fim": "05:00",
-    "dia_semana": "sexta-feira",
-    "local_nome": "Royal Lounge",
-    "endereco": "St. M EQNM 1/3 Bl C LOTE 01",
-    "bairro": "",
-    "regiao_administrativa": "Ceilândia",
-    "latitude": -15.8214987,
-    "longitude": -48.1065371,
-    "organizador": "Royal Lounge",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6b056c1cda2f3-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/donos-da-capital-royal/3664703",
-    "publicado": true,
-    "hash_conteudo": "155d4a25b8dcde26",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3636749",
@@ -1105,9 +970,9 @@
     "url_evento": "https://www.sympla.com.br/evento/de-volta-pro-passado-solo-de-stand-up-vitinho/3636749",
     "publicado": true,
     "hash_conteudo": "b7b69beb42c21355",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3666532",
@@ -1132,9 +997,9 @@
     "url_evento": "https://www.sympla.com.br/evento/welcome-de-ferias/3666532",
     "publicado": true,
     "hash_conteudo": "0f6e5a4d8fa1db05",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3652711",
@@ -1159,9 +1024,9 @@
     "url_evento": "https://www.sympla.com.br/evento/bailao-2000/3652711",
     "publicado": true,
     "hash_conteudo": "5ddae5db419c226c",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3665619",
@@ -1186,9 +1051,9 @@
     "url_evento": "https://www.sympla.com.br/evento/ritmada-nokhoder/3665619",
     "publicado": true,
     "hash_conteudo": "e1de9a920a80b599",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3658614",
@@ -1213,9 +1078,9 @@
     "url_evento": "https://www.sympla.com.br/evento/samba-do-povo-da-rua/3658614",
     "publicado": true,
     "hash_conteudo": "88cdc894dbc6c0f7",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3650907",
@@ -1240,9 +1105,9 @@
     "url_evento": "https://www.sympla.com.br/evento/conexao-wellness/3650907",
     "publicado": true,
     "hash_conteudo": "2c14624c4510dcf4",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3637234",
@@ -1267,9 +1132,9 @@
     "url_evento": "https://www.sympla.com.br/evento/workshop-para-fisioterapeutas-como-comecar-a-atender-pessoas-idosas/3637234",
     "publicado": true,
     "hash_conteudo": "e598ef83d3856d5c",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3666252",
@@ -1294,9 +1159,9 @@
     "url_evento": "https://www.sympla.com.br/evento/corona-day-no-osca/3666252",
     "publicado": true,
     "hash_conteudo": "e6530e27bde170aa",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3657219",
@@ -1321,9 +1186,9 @@
     "url_evento": "https://www.sympla.com.br/evento/clube-recreativo-vila-movimento-day-use-28-11/3657219",
     "publicado": true,
     "hash_conteudo": "292a25b8d98b4a7e",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3627437",
@@ -1348,9 +1213,9 @@
     "url_evento": "https://www.sympla.com.br/evento/o-vale-encantado/3627437",
     "publicado": true,
     "hash_conteudo": "5c84d5508c12eadf",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3626169",
@@ -1375,9 +1240,9 @@
     "url_evento": "https://www.sympla.com.br/evento/feijoada-com-amor-de-aluguel-28-11-varanda-contexto-bar/3626169",
     "publicado": true,
     "hash_conteudo": "32f58f01ebbdf8a1",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3626211",
@@ -1402,36 +1267,9 @@
     "url_evento": "https://www.sympla.com.br/evento/sabado-magico-28-11-varanda-contexto-bar/3626211",
     "publicado": true,
     "hash_conteudo": "08545ef394007181",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
-  },
-  {
-    "id_evento": "SMP-3657481",
-    "fonte": "sympla",
-    "nome_evento": "Summit Adv - Advogado Empresário",
-    "categoria": "Cursos e Palestras",
-    "data_inicio": "2026-11-28",
-    "hora_inicio": "13:00",
-    "data_fim": "2026-11-28",
-    "hora_fim": "17:00",
-    "dia_semana": "sábado",
-    "local_nome": "Edifício Brunna Martins",
-    "endereco": "QE 56 Conjunto P",
-    "bairro": "Guará 2",
-    "regiao_administrativa": "Guará",
-    "latitude": -15.8578696,
-    "longitude": -47.9671717,
-    "organizador": "FALA CAPITAL PRODUÇÃO",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6afb8b64a4126-lg.png",
-    "url_evento": "https://www.sympla.com.br/evento/summit-adv-advogado-empresario/3657481",
-    "publicado": true,
-    "hash_conteudo": "de443b94493e0091",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3648103",
@@ -1456,9 +1294,9 @@
     "url_evento": "https://www.sympla.com.br/evento/de-roda-a-moda/3648103",
     "publicado": true,
     "hash_conteudo": "71fd83814c4b8e3e",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3654461",
@@ -1483,9 +1321,9 @@
     "url_evento": "https://www.sympla.com.br/evento/oficina-de-natal-happy-place/3654461",
     "publicado": true,
     "hash_conteudo": "67b788db5a9b96e5",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-50129841",
@@ -1510,9 +1348,9 @@
     "url_evento": "https://bileto.sympla.com.br/event/129841",
     "publicado": true,
     "hash_conteudo": "e57d58f204054732",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3566597",
@@ -1537,9 +1375,9 @@
     "url_evento": "https://www.sympla.com.br/evento/a-competicao-2a-edicao-mostra-de-danca-2026/3566597",
     "publicado": true,
     "hash_conteudo": "52f056769b168d2a",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3638573",
@@ -1564,9 +1402,9 @@
     "url_evento": "https://www.sympla.com.br/evento/cantata-natalina-2026-escola-vincit/3638573",
     "publicado": true,
     "hash_conteudo": "e1650ba833965b79",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3624741",
@@ -1591,9 +1429,9 @@
     "url_evento": "https://www.sympla.com.br/evento/tardezinha-do-thylove/3624741",
     "publicado": true,
     "hash_conteudo": "88cb17b60669afa7",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3616831",
@@ -1618,9 +1456,9 @@
     "url_evento": "https://www.sympla.com.br/evento/no-meu-heights-o-musical/3616831",
     "publicado": true,
     "hash_conteudo": "60f9d238bbb192f2",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3662003",
@@ -1640,14 +1478,14 @@
     "longitude": -47.9049729,
     "organizador": "FESTIVAL EM CASA BRASÍLIA",
     "gratuito": false,
-    "preco_minimo": null,
+    "preco_minimo": 23.99,
     "imagem_url": "https://images.sympla.com.br/6b008204802ff-lg.png",
     "url_evento": "https://www.sympla.com.br/evento/batuque-do-my-abertura-da-temporada-casa-my/3662003",
     "publicado": true,
     "hash_conteudo": "459e4720bfc37d65",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3635640",
@@ -1672,9 +1510,9 @@
     "url_evento": "https://www.sympla.com.br/evento/bora-volei-28-11/3635640",
     "publicado": true,
     "hash_conteudo": "6d6c3060bef1c9a7",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3536780",
@@ -1699,9 +1537,9 @@
     "url_evento": "https://www.sympla.com.br/evento/herois-e-viloes-sde-sessao-1/3536780",
     "publicado": true,
     "hash_conteudo": "1741d870ae2395e0",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3627461",
@@ -1726,9 +1564,9 @@
     "url_evento": "https://www.sympla.com.br/evento/infantil-5a-feira/3627461",
     "publicado": true,
     "hash_conteudo": "850474dfdb3d4b04",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3657034",
@@ -1753,9 +1591,9 @@
     "url_evento": "https://www.sympla.com.br/evento/o-natal-do-sitio-do-picapau-amarelo/3657034",
     "publicado": true,
     "hash_conteudo": "94bd4371c7503138",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3664203",
@@ -1780,9 +1618,9 @@
     "url_evento": "https://www.sympla.com.br/evento/sabado-final-da-libertadores-no-oscarito/3664203",
     "publicado": true,
     "hash_conteudo": "499ef712e37f7e45",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-50129806",
@@ -1807,9 +1645,9 @@
     "url_evento": "https://bileto.sympla.com.br/event/129806",
     "publicado": true,
     "hash_conteudo": "dce51b3af4b2d951",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3654676",
@@ -1834,9 +1672,9 @@
     "url_evento": "https://www.sympla.com.br/evento/sobre-a-ira-o-que-seneca-tem-a-nos-ensinar-palestra-beneficente/3654676",
     "publicado": true,
     "hash_conteudo": "deb92c35ba29ae9c",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3659844",
@@ -1861,9 +1699,36 @@
     "url_evento": "https://www.sympla.com.br/evento/celebracao-casacaja-abreportas-2026/3659844",
     "publicado": true,
     "hash_conteudo": "64fb48f668600c21",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
+  },
+  {
+    "id_evento": "SMP-3668813",
+    "fonte": "sympla",
+    "nome_evento": "BUTECADA SERTANEJA | 28/11 | NEW MERCADITO",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-11-28",
+    "hora_inicio": "17:30",
+    "data_fim": "2026-11-29",
+    "hora_fim": "01:30",
+    "dia_semana": "sábado",
+    "local_nome": "New Mercadito Bar e Restaurante",
+    "endereco": "SHCS CLS 201",
+    "bairro": "",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.8043275,
+    "longitude": -47.8853929,
+    "organizador": "Pissu Produções",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6b09a04f5906f-lg.jpg",
+    "url_evento": "https://www.sympla.com.br/evento/butecada-sertaneja-28-11-new-mercadito/3668813",
+    "publicado": true,
+    "hash_conteudo": "6e48f89f765b509b",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3660665",
@@ -1888,9 +1753,9 @@
     "url_evento": "https://www.sympla.com.br/evento/bicharia/3660665",
     "publicado": true,
     "hash_conteudo": "31d72cece97e2f02",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3626522",
@@ -1915,9 +1780,9 @@
     "url_evento": "https://www.sympla.com.br/evento/sorte-de-quem-fica/3626522",
     "publicado": true,
     "hash_conteudo": "1b27d0e74b30a875",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3536786",
@@ -1942,9 +1807,9 @@
     "url_evento": "https://www.sympla.com.br/evento/herois-e-viloes-sde-sessao-2/3536786",
     "publicado": true,
     "hash_conteudo": "89de9f65c3138352",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-50129807",
@@ -1969,9 +1834,9 @@
     "url_evento": "https://bileto.sympla.com.br/event/129807",
     "publicado": true,
     "hash_conteudo": "af0c7d109b102d7d",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3640457",
@@ -1996,9 +1861,9 @@
     "url_evento": "https://www.sympla.com.br/evento/vhs-festa-80-s-90-s/3640457",
     "publicado": true,
     "hash_conteudo": "5c9be7f43b090996",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3646093",
@@ -2023,9 +1888,9 @@
     "url_evento": "https://www.sympla.com.br/evento/biu-do-piseiro-na-adega-dos-amigos/3646093",
     "publicado": true,
     "hash_conteudo": "4c4c70306283054c",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3634141",
@@ -2050,9 +1915,9 @@
     "url_evento": "https://www.sympla.com.br/evento/dexcomplica/3634141",
     "publicado": true,
     "hash_conteudo": "e1f15a13831f0998",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3636339",
@@ -2071,15 +1936,15 @@
     "latitude": -15.8215155,
     "longitude": -47.8821246,
     "organizador": "FESTA TAMBORZÃO",
-    "gratuito": false,
-    "preco_minimo": null,
+    "gratuito": true,
+    "preco_minimo": 0.0,
     "imagem_url": "https://images.sympla.com.br/6af1bfe4272b6-lg.jpg",
     "url_evento": "https://www.sympla.com.br/evento/festa-tamborzao-fp-do-trem-bala-dj-zullu-noobreak-orla-do-clube-de-engenharia-sabado-28-11/3636339",
     "publicado": true,
-    "hash_conteudo": "0c6005016317e682",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "hash_conteudo": "6234f2ac53d136a2",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3653788",
@@ -2104,9 +1969,9 @@
     "url_evento": "https://www.sympla.com.br/evento/fp-do-trem-bala-dj-zullu-noobreak-orla-do-pier-21-sabado-28-11/3653788",
     "publicado": true,
     "hash_conteudo": "de0a006e4ec8c570",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3570674",
@@ -2131,9 +1996,9 @@
     "url_evento": "https://www.sympla.com.br/evento/guto-andrade-entre-quatro-paredes-em-brasilia-28-de-novembro/3570674",
     "publicado": true,
     "hash_conteudo": "0f347ad1fa717545",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3563547",
@@ -2158,9 +2023,9 @@
     "url_evento": "https://www.sympla.com.br/evento/punk-rock-brasilia-galpao-17/3563547",
     "publicado": true,
     "hash_conteudo": "fd1f20bfa4aaf45c",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3659988",
@@ -2179,15 +2044,15 @@
     "latitude": -15.794363,
     "longitude": -47.929472,
     "organizador": "Lobby",
-    "gratuito": false,
-    "preco_minimo": null,
+    "gratuito": true,
+    "preco_minimo": 0.0,
     "imagem_url": "https://images.sympla.com.br/6afdebd13c29b-lg.png",
     "url_evento": "https://www.sympla.com.br/evento/supra-sumo-hip-hop/3659988",
     "publicado": true,
-    "hash_conteudo": "3f41d58e7114135b",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "hash_conteudo": "df9f3cebc59c60e9",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3666614",
@@ -2212,9 +2077,9 @@
     "url_evento": "https://www.sympla.com.br/evento/sabado-28-11-pop-rock-bandas-conecta-liberty-u-bandaconecta-bandalibertyu/3666614",
     "publicado": true,
     "hash_conteudo": "64681e02f53fe480",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3642481",
@@ -2239,9 +2104,9 @@
     "url_evento": "https://www.sympla.com.br/evento/texxas-bar-sabado-marilia-tavares-thalita-rangel-e-dj-hercules/3642481",
     "publicado": true,
     "hash_conteudo": "ab117328fd58172b",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3625328",
@@ -2266,9 +2131,9 @@
     "url_evento": "https://www.sympla.com.br/evento/alo-ex-amor-worlld-brasilia/3625328",
     "publicado": true,
     "hash_conteudo": "96fa9517d4c74320",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3657708",
@@ -2293,9 +2158,9 @@
     "url_evento": "https://www.sympla.com.br/evento/deu-match/3657708",
     "publicado": true,
     "hash_conteudo": "2e3c106f3a5a757e",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3660820",
@@ -2320,9 +2185,9 @@
     "url_evento": "https://www.sympla.com.br/evento/sub-de-favela/3660820",
     "publicado": true,
     "hash_conteudo": "a9f06921d22ce144",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3624433",
@@ -2347,9 +2212,9 @@
     "url_evento": "https://www.sympla.com.br/evento/air-music-ultima-edicao-do-ano/3624433",
     "publicado": true,
     "hash_conteudo": "a33d4d52fe191939",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3658034",
@@ -2374,9 +2239,9 @@
     "url_evento": "https://www.sympla.com.br/evento/festa-dos-clipes-feat-insleaze-rock-no-telao/3658034",
     "publicado": true,
     "hash_conteudo": "b4455a9c6101cf1e",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3665620",
@@ -2401,9 +2266,9 @@
     "url_evento": "https://www.sympla.com.br/evento/fogo-no-parquinho-nokhoder/3665620",
     "publicado": true,
     "hash_conteudo": "1d5e9f02fcdcecfe",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3667695",
@@ -2428,9 +2293,9 @@
     "url_evento": "https://www.sympla.com.br/evento/lista-vip-sabado-casal-r-10000-chegando-ate-as-22-30-tem-100-revertido-em-consumacao/3667695",
     "publicado": true,
     "hash_conteudo": "84891c9ad13dce83",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3657195",
@@ -2455,9 +2320,9 @@
     "url_evento": "https://www.sympla.com.br/evento/vertice-house-28-11-sabado/3657195",
     "publicado": true,
     "hash_conteudo": "be273c8e37d94946",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3663974",
@@ -2482,9 +2347,9 @@
     "url_evento": "https://www.sympla.com.br/evento/sessao-extra-guto-andrade-entre-quatro-paredes-em-brasilia-28-de-novembro/3663974",
     "publicado": true,
     "hash_conteudo": "2aee2e5e91a889bf",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3652149",
@@ -2509,9 +2374,9 @@
     "url_evento": "https://www.sympla.com.br/evento/clarie-club-uma-experiencia-feita-para-voce/3652149",
     "publicado": true,
     "hash_conteudo": "b57015bcc66e1d08",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3639910",
@@ -2536,9 +2401,9 @@
     "url_evento": "https://www.sympla.com.br/evento/trilha-do-trem-cachoeira-picnic-poliglota/3639910",
     "publicado": true,
     "hash_conteudo": "aa9ee67704ac788a",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3535186",
@@ -2563,9 +2428,9 @@
     "url_evento": "https://www.sympla.com.br/evento/yoga-e-saude-visual/3535186",
     "publicado": true,
     "hash_conteudo": "df04f5cbe61113b0",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3657240",
@@ -2590,9 +2455,9 @@
     "url_evento": "https://www.sympla.com.br/evento/clube-recreativo-vila-movimento-day-use-29-11/3657240",
     "publicado": true,
     "hash_conteudo": "a2dc972ff79fc83d",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3612946",
@@ -2617,9 +2482,9 @@
     "url_evento": "https://www.sympla.com.br/evento/o-poder-da-inteligencia-financeira-na-pratica-passo-a-passo/3612946",
     "publicado": true,
     "hash_conteudo": "fc1474f333bcb87a",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3638798",
@@ -2644,9 +2509,9 @@
     "url_evento": "https://www.sympla.com.br/evento/xvi-festival-wl-instituto-de-musica-2026/3638798",
     "publicado": true,
     "hash_conteudo": "d85982eac6d4b32f",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3641133",
@@ -2671,9 +2536,9 @@
     "url_evento": "https://www.sympla.com.br/evento/feijoada-da-agenciauto-confraternizacao-2026/3641133",
     "publicado": true,
     "hash_conteudo": "770f25525e22d69e",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-50129800",
@@ -2698,9 +2563,63 @@
     "url_evento": "https://bileto.sympla.com.br/event/129800",
     "publicado": true,
     "hash_conteudo": "4dc271ee0462efe8",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
+  },
+  {
+    "id_evento": "SMP-3668446",
+    "fonte": "sympla",
+    "nome_evento": "BENZA convida FILHOS DE JORGE",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-11-29",
+    "hora_inicio": "15:00",
+    "data_fim": "2026-11-29",
+    "hora_fim": "23:59",
+    "dia_semana": "domingo",
+    "local_nome": "Cenb",
+    "endereco": "SCES Trecho 2",
+    "bairro": "",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.8166178,
+    "longitude": -47.8453539,
+    "organizador": "Sambinha Na Orla",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6b08e698305d3-lg.jpg",
+    "url_evento": "https://www.sympla.com.br/evento/benza-convida-filhos-de-jorge/3668446",
+    "publicado": true,
+    "hash_conteudo": "48aac74c8477450b",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-11-27T16:44:41-03:00"
+  },
+  {
+    "id_evento": "SMP-3668178",
+    "fonte": "sympla",
+    "nome_evento": "BENZA convida FILHOS DE JORGE (29/11 - Véspera de Feriado)",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-11-29",
+    "hora_inicio": "15:00",
+    "data_fim": "2026-11-30",
+    "hora_fim": "02:00",
+    "dia_semana": "domingo",
+    "local_nome": "Clube de Engenharia",
+    "endereco": "SCES Trecho 2",
+    "bairro": "Lago Sul",
+    "regiao_administrativa": "Lago Sul",
+    "latitude": -15.8181796,
+    "longitude": -47.8448498,
+    "organizador": "Sambinha Na Orla",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6b089cb2d7213-lg.png",
+    "url_evento": "https://www.sympla.com.br/evento/benza-convida-filhos-de-jorge-29-11-vespera-de-feriado/3668178",
+    "publicado": true,
+    "hash_conteudo": "dcf39303225be24c",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3592107",
@@ -2725,9 +2644,9 @@
     "url_evento": "https://www.sympla.com.br/evento/chrigor-em-brasilia-vespera-de-feriado/3592107",
     "publicado": true,
     "hash_conteudo": "358a03b650464732",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3664224",
@@ -2752,9 +2671,9 @@
     "url_evento": "https://www.sympla.com.br/evento/ensaios-de-verao-no-oscarito-vespera-de-feriado/3664224",
     "publicado": true,
     "hash_conteudo": "e71ff59b4f58a945",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3536796",
@@ -2779,9 +2698,9 @@
     "url_evento": "https://www.sympla.com.br/evento/herois-e-viloes-sde-sessao-3/3536796",
     "publicado": true,
     "hash_conteudo": "7eea4b346b722483",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3627476",
@@ -2806,9 +2725,9 @@
     "url_evento": "https://www.sympla.com.br/evento/infantil-6a-manha/3627476",
     "publicado": true,
     "hash_conteudo": "5b74fc673400d1a3",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3635709",
@@ -2833,9 +2752,9 @@
     "url_evento": "https://www.sympla.com.br/evento/bora-jogar-tabuleiro-no-carcassonne/3635709",
     "publicado": true,
     "hash_conteudo": "0a9738641172ad76",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-50128726",
@@ -2860,9 +2779,9 @@
     "url_evento": "https://bileto.sympla.com.br/event/128726",
     "publicado": true,
     "hash_conteudo": "2503c95e89f9822d",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3663973",
@@ -2887,9 +2806,9 @@
     "url_evento": "https://www.sympla.com.br/evento/flashback-total-ville-10/3663973",
     "publicado": true,
     "hash_conteudo": "1954ab773b81162b",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3536808",
@@ -2914,9 +2833,9 @@
     "url_evento": "https://www.sympla.com.br/evento/herois-e-viloes-sde-sessao-4/3536808",
     "publicado": true,
     "hash_conteudo": "6dadd482c9b53d9f",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3652766",
@@ -2941,9 +2860,9 @@
     "url_evento": "https://www.sympla.com.br/evento/o-natal-do-sitio-do-pica-pau-academia-de-ballet-advanced/3652766",
     "publicado": true,
     "hash_conteudo": "b72dd7f0e3182f99",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3663082",
@@ -2968,9 +2887,9 @@
     "url_evento": "https://www.sympla.com.br/evento/molhadera-29-de-novembro/3663082",
     "publicado": true,
     "hash_conteudo": "0640974cae992885",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3660509",
@@ -2995,9 +2914,9 @@
     "url_evento": "https://www.sympla.com.br/evento/texxas-bar-domingo-top-1-vespera-de-feriado-violada-original-gala-do-piseiro-dj-eddy-viana/3660509",
     "publicado": true,
     "hash_conteudo": "47946faf5e8080c8",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3565334",
@@ -3022,9 +2941,9 @@
     "url_evento": "https://www.sympla.com.br/evento/terapia-da-comedia-comportamental-em-brasilia/3565334",
     "publicado": true,
     "hash_conteudo": "455f6dc8c9e98b96",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3667524",
@@ -3049,9 +2968,9 @@
     "url_evento": "https://www.sympla.com.br/evento/farra-com-guterres-29-11-varanda-contexto-bar/3667524",
     "publicado": true,
     "hash_conteudo": "f0dfd57bce3425d2",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3657710",
@@ -3076,9 +2995,9 @@
     "url_evento": "https://www.sympla.com.br/evento/tensao-de-domingo/3657710",
     "publicado": true,
     "hash_conteudo": "394dab80426d0d8e",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3667143",
@@ -3103,9 +3022,9 @@
     "url_evento": "https://www.sympla.com.br/evento/forro-na-varanda-01-12-varanda-do-contexto/3667143",
     "publicado": true,
     "hash_conteudo": "8d233a47433c3b1b",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3665912",
@@ -3130,9 +3049,9 @@
     "url_evento": "https://www.sympla.com.br/evento/surra-de-modao-cardapio-em-dobro-02-12-varanda-do-contexto/3665912",
     "publicado": true,
     "hash_conteudo": "9a0dd7df889e6755",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3667160",
@@ -3157,14 +3076,14 @@
     "url_evento": "https://www.sympla.com.br/evento/we-the-funk-03-12-varanda-do-contexto-o-funk-e-nosso/3667160",
     "publicado": true,
     "hash_conteudo": "221e2a24bc96d79b",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3660369",
     "fonte": "sympla",
-    "nome_evento": "Deu Mó Love | 04.12 | Varanda do Contexto",
+    "nome_evento": "Deu Mó Bailão | 04.12 | Varanda do Contexto",
     "categoria": "Eventos Culturais",
     "data_inicio": "2026-12-04",
     "hora_inicio": "18:00",
@@ -3181,12 +3100,12 @@
     "gratuito": false,
     "preco_minimo": null,
     "imagem_url": "https://images.sympla.com.br/6afe1da0041cd-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/deu-mo-love-04-12-varanda-do-contexto/3660369",
+    "url_evento": "https://www.sympla.com.br/evento/deu-mo-bailao-04-12-varanda-do-contexto/3660369",
     "publicado": true,
-    "hash_conteudo": "50b7cae06a876f1b",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "hash_conteudo": "3f7b562ca3944620",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3651024",
@@ -3211,9 +3130,9 @@
     "url_evento": "https://www.sympla.com.br/evento/balansoul/3651024",
     "publicado": true,
     "hash_conteudo": "70492f75065debea",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3660193",
@@ -3238,9 +3157,9 @@
     "url_evento": "https://www.sympla.com.br/evento/texxas-bar-sexta-forroboys-o-barulho-e-nosso-gala-do-piseiro-dj-eddy-viana/3660193",
     "publicado": true,
     "hash_conteudo": "c1c04d8daa23d378",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3655113",
@@ -3259,15 +3178,15 @@
     "latitude": -15.7629362,
     "longitude": -47.9378517,
     "organizador": "Complexo Fora do Eixo",
-    "gratuito": false,
-    "preco_minimo": null,
+    "gratuito": true,
+    "preco_minimo": 0.0,
     "imagem_url": "https://images.sympla.com.br/6af7d023282e1-lg.jpg",
     "url_evento": "https://www.sympla.com.br/evento/distorcao-04-de-dezembro/3655113",
     "publicado": true,
-    "hash_conteudo": "15241bb77d55a0d0",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "hash_conteudo": "17e25e7d0b9aaa7d",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3664395",
@@ -3292,9 +3211,9 @@
     "url_evento": "https://www.sympla.com.br/evento/regalo-funk-e-brindes-gostoso-demais/3664395",
     "publicado": true,
     "hash_conteudo": "99426828c4ee27ea",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3636348",
@@ -3319,36 +3238,9 @@
     "url_evento": "https://www.sympla.com.br/evento/inauguracao-hey-kids-pandia/3636348",
     "publicado": true,
     "hash_conteudo": "bb1a5917c8e1991f",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
-  },
-  {
-    "id_evento": "SMP-3667184",
-    "fonte": "sympla",
-    "nome_evento": "Sábado Mágico | 05.12 | Varanda Contexto Bar",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-12-05",
-    "hora_inicio": "11:00",
-    "data_fim": "2026-12-06",
-    "hora_fim": "04:00",
-    "dia_semana": "sábado",
-    "local_nome": "Contexto Bar e Restaurante",
-    "endereco": "SCES Trecho 2",
-    "bairro": "Setor de Clubes",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8165447,
-    "longitude": -47.8478338,
-    "organizador": "Contexto Bar & Restaurante",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6aba669a1ea33-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/sabado-magico-05-12-varanda-contexto-bar/3667184",
-    "publicado": true,
-    "hash_conteudo": "fef54dabbc522937",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-50129851",
@@ -3373,9 +3265,9 @@
     "url_evento": "https://bileto.sympla.com.br/event/129851",
     "publicado": true,
     "hash_conteudo": "9626ec9dd291322b",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3662920",
@@ -3395,14 +3287,14 @@
     "longitude": -47.8835959,
     "organizador": "Madelon Guimarães",
     "gratuito": false,
-    "preco_minimo": null,
+    "preco_minimo": 60.5,
     "imagem_url": "https://images.sympla.com.br/6b06e84b07c26-lg.jpg",
     "url_evento": "https://www.sympla.com.br/evento/de-vento-em-popa-pelos-caminhos-de-tom-jobim/3662920",
     "publicado": true,
     "hash_conteudo": "8ffd1ca57ff34eca",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3592717",
@@ -3427,9 +3319,9 @@
     "url_evento": "https://www.sympla.com.br/evento/o-que-sera-ana-reis-e-ticiana-duailibe-cantam-chico-buarque/3592717",
     "publicado": true,
     "hash_conteudo": "68b5e91308b92539",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3659244",
@@ -3454,36 +3346,9 @@
     "url_evento": "https://www.sympla.com.br/evento/baile-do-mc-jacare-edicao-aniversario-orla-do-lago-no-clube-de-engenharia/3659244",
     "publicado": true,
     "hash_conteudo": "b40a565567050ee0",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
-  },
-  {
-    "id_evento": "SMP-3653158",
-    "fonte": "sympla",
-    "nome_evento": "CURRAL - SURRA DE MODÃO",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-12-05",
-    "hora_inicio": "20:00",
-    "data_fim": "2026-12-06",
-    "hora_fim": "05:00",
-    "dia_semana": "sábado",
-    "local_nome": "Cais do lago - Atrás do Pier 21",
-    "endereco": "St. de Clubes Esportivos Sul Trecho 2 1",
-    "bairro": "",
-    "regiao_administrativa": "Lago Sul",
-    "latitude": -15.8166178,
-    "longitude": -47.8453539,
-    "organizador": "@erickalvesproducoes",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6af5c63cc9e36-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/curral-surra-de-modao/3653158",
-    "publicado": true,
-    "hash_conteudo": "397d11c68197e02d",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3626101",
@@ -3508,9 +3373,9 @@
     "url_evento": "https://www.sympla.com.br/evento/gloria-concerto-de-natal-coral-cantus-firmus/3626101",
     "publicado": true,
     "hash_conteudo": "46651462b52a6dda",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3664456",
@@ -3535,9 +3400,9 @@
     "url_evento": "https://www.sympla.com.br/evento/mc-jvila-royal/3664456",
     "publicado": true,
     "hash_conteudo": "1dc45fca502b825d",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3667286",
@@ -3562,9 +3427,9 @@
     "url_evento": "https://www.sympla.com.br/evento/sabado-5-12-pedro-selva-welcome-to-the-jungle-edicao-2026/3667286",
     "publicado": true,
     "hash_conteudo": "765640f04106a1ea",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3658494",
@@ -3589,9 +3454,9 @@
     "url_evento": "https://www.sympla.com.br/evento/texxas-bar-sabado-robson-braazz-ela-danca-forro-rodando-junior-original-e-dj-hercules/3658494",
     "publicado": true,
     "hash_conteudo": "15dc8f9e9a8fbc76",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3563598",
@@ -3616,9 +3481,9 @@
     "url_evento": "https://www.sympla.com.br/evento/the-80s-x-90s-fantasy-party-episodio-3-galpao-17/3563598",
     "publicado": true,
     "hash_conteudo": "b637abaff22f9f57",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3611747",
@@ -3643,9 +3508,9 @@
     "url_evento": "https://www.sympla.com.br/evento/upupa-house-edition/3611747",
     "publicado": true,
     "hash_conteudo": "caa7e0feafc475ee",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3664827",
@@ -3670,9 +3535,63 @@
     "url_evento": "https://www.sympla.com.br/evento/galinhada-carnavalesca-lancamento-enredo-2027/3664827",
     "publicado": true,
     "hash_conteudo": "8fac0c49587fa929",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
+  },
+  {
+    "id_evento": "SMP-3668409",
+    "fonte": "sympla",
+    "nome_evento": "MOLHADÊRA - 06 de Dezembro",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-12-06",
+    "hora_inicio": "20:00",
+    "data_fim": "2026-12-07",
+    "hora_fim": "04:00",
+    "dia_semana": "domingo",
+    "local_nome": "Complexo Fora do Eixo",
+    "endereco": "SAAN Quadra 1",
+    "bairro": "SAAN",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7629362,
+    "longitude": -47.9378517,
+    "organizador": "Complexo Fora do Eixo",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6b08d68493d5a-lg.jpg",
+    "url_evento": "https://www.sympla.com.br/evento/molhadera-06-de-dezembro/3668409",
+    "publicado": true,
+    "hash_conteudo": "21ef4550a498c73c",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-11-27T16:44:41-03:00"
+  },
+  {
+    "id_evento": "SMP-50099223",
+    "fonte": "sympla",
+    "nome_evento": "NOSSO MANÉ - TOUR POCKET",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-12-07",
+    "hora_inicio": "18:00",
+    "data_fim": "2026-12-08",
+    "hora_fim": "18:00",
+    "dia_semana": "segunda-feira",
+    "local_nome": "Arena Mané Garrincha",
+    "endereco": "RPN Arena Mané Garrincha - Portão 5,0",
+    "bairro": "",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.78356,
+    "longitude": -47.8992446,
+    "organizador": "P1 DIGITAL LTDA",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://assets.bileto.sympla.com.br/eventmanager/production/i8kfqb9k3v4gikln6g70nqo1634dqou69bhjdl4fbeb9r6jpj59vstecc2tfca048l3r1pitennalrspf1t35urq0f96v7bl4g8ekp.jpeg",
+    "url_evento": "https://bileto.sympla.com.br/event/99223",
+    "publicado": true,
+    "hash_conteudo": "e80b4ec188e9e63e",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3667163",
@@ -3697,9 +3616,9 @@
     "url_evento": "https://www.sympla.com.br/evento/we-the-funk-10-12-varanda-do-contexto-o-funk-e-nosso/3667163",
     "publicado": true,
     "hash_conteudo": "639f37055a2b7ad5",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3665666",
@@ -3724,9 +3643,36 @@
     "url_evento": "https://www.sympla.com.br/evento/deu-mo-love-11-12-varanda-do-contexto/3665666",
     "publicado": true,
     "hash_conteudo": "e05c2a92ca536adc",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
+  },
+  {
+    "id_evento": "SMP-3668587",
+    "fonte": "sympla",
+    "nome_evento": "VITOR & LUAN NO SAMAMBAR - SEXTOU",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-12-11",
+    "hora_inicio": "18:00",
+    "data_fim": "2026-12-12",
+    "hora_fim": "03:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "SamamBar",
+    "endereco": "Qs 402 Conjunto L",
+    "bairro": "",
+    "regiao_administrativa": "Samambaia",
+    "latitude": -15.8692587,
+    "longitude": -48.0904531,
+    "organizador": "@erickalvesproducoes",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6b0977abe551a-lg.jpg",
+    "url_evento": "https://www.sympla.com.br/evento/vitor-luan-no-samambar-sextou/3668587",
+    "publicado": true,
+    "hash_conteudo": "c75dab2f9de642de",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3657590",
@@ -3751,9 +3697,9 @@
     "url_evento": "https://www.sympla.com.br/evento/muntchako-ao-vivo/3657590",
     "publicado": true,
     "hash_conteudo": "f7ecc4e4a36e2048",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-50127459",
@@ -3778,9 +3724,9 @@
     "url_evento": "https://bileto.sympla.com.br/event/127459",
     "publicado": true,
     "hash_conteudo": "0c8e344d37f4d912",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3658763",
@@ -3805,9 +3751,9 @@
     "url_evento": "https://www.sympla.com.br/evento/isso-e-muuuito-baile-funk/3658763",
     "publicado": true,
     "hash_conteudo": "1489441adb45b4b3",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3658989",
@@ -3832,9 +3778,9 @@
     "url_evento": "https://www.sympla.com.br/evento/isso-e-muito-baile-funk-top-djs-funk-nossa-galera-pagode/3658989",
     "publicado": true,
     "hash_conteudo": "33766ca9da311a3f",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3665475",
@@ -3859,9 +3805,9 @@
     "url_evento": "https://www.sympla.com.br/evento/pre-lancamento-boogie-11-12/3665475",
     "publicado": true,
     "hash_conteudo": "a3efb622cd8d5710",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3664483",
@@ -3886,9 +3832,9 @@
     "url_evento": "https://www.sympla.com.br/evento/hoje-pode-11-de-dezembro/3664483",
     "publicado": true,
     "hash_conteudo": "d40f24a8d5dd3d55",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3666600",
@@ -3913,9 +3859,9 @@
     "url_evento": "https://www.sympla.com.br/evento/baile-loco-c-th4ys/3666600",
     "publicado": true,
     "hash_conteudo": "cfb4d20c83265228",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3660399",
@@ -3940,9 +3886,9 @@
     "url_evento": "https://www.sympla.com.br/evento/glee-party-brasilia-11-12/3660399",
     "publicado": true,
     "hash_conteudo": "e2567d754b97a5ec",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3667168",
@@ -3967,9 +3913,9 @@
     "url_evento": "https://www.sympla.com.br/evento/feijoada-com-amor-de-aluguel-12-12-varanda-contexto-bar/3667168",
     "publicado": true,
     "hash_conteudo": "c1d72665c6dc7577",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3667198",
@@ -3994,9 +3940,9 @@
     "url_evento": "https://www.sympla.com.br/evento/sabado-magico-12-12-varanda-contexto-bar/3667198",
     "publicado": true,
     "hash_conteudo": "019bac0fd378f7f0",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3630168",
@@ -4021,9 +3967,9 @@
     "url_evento": "https://www.sympla.com.br/evento/festival-alternativo-underground/3630168",
     "publicado": true,
     "hash_conteudo": "9b698575eb83a51e",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3652716",
@@ -4048,9 +3994,9 @@
     "url_evento": "https://www.sympla.com.br/evento/resenha-do-sabino-2-anos-12-12/3652716",
     "publicado": true,
     "hash_conteudo": "521747bdb952820c",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3658971",
@@ -4075,9 +4021,9 @@
     "url_evento": "https://www.sympla.com.br/evento/resenha-do-sabino-na-orla-do-lago-clube-de-engenharia/3658971",
     "publicado": true,
     "hash_conteudo": "67edd32ee0036825",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3640596",
@@ -4102,9 +4048,9 @@
     "url_evento": "https://www.sympla.com.br/evento/baile-primavera-verao-dance-se/3640596",
     "publicado": true,
     "hash_conteudo": "cbef6b5ab6a31479",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3665498",
@@ -4129,9 +4075,9 @@
     "url_evento": "https://www.sympla.com.br/evento/canteiro-com-benza-edicao-12-12-12h-de-samba-gratuito/3665498",
     "publicado": true,
     "hash_conteudo": "384d61d7749f9906",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3657581",
@@ -4156,9 +4102,9 @@
     "url_evento": "https://www.sympla.com.br/evento/victor-angeleas-orquestra-de-choro-de-brasilia/3657581",
     "publicado": true,
     "hash_conteudo": "5d95fde9a1bba07b",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3563620",
@@ -4183,9 +4129,9 @@
     "url_evento": "https://www.sympla.com.br/evento/massacration-galpao-17/3563620",
     "publicado": true,
     "hash_conteudo": "85b67379d6d5c5fd",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3660200",
@@ -4210,36 +4156,9 @@
     "url_evento": "https://www.sympla.com.br/evento/texxas-bar-sexta-os-bambaz-retro-danilo-lira/3660200",
     "publicado": true,
     "hash_conteudo": "8af4e69a9d08bd95",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
-  },
-  {
-    "id_evento": "SMP-3620592",
-    "fonte": "sympla",
-    "nome_evento": "TRIBUTO A BOATE LUA - GAMA DANCE",
-    "categoria": "Música e Vida Noturna",
-    "data_inicio": "2026-12-12",
-    "hora_inicio": "20:00",
-    "data_fim": "2026-12-13",
-    "hora_fim": "03:00",
-    "dia_semana": "sábado",
-    "local_nome": "Rancho Uirapuru",
-    "endereco": "Av. Contorno lote 04",
-    "bairro": "Gama",
-    "regiao_administrativa": "Gama",
-    "latitude": -16.0579791,
-    "longitude": -48.0888866,
-    "organizador": "BROTHERS SOLUÇÕES",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6ad159a51821d-lg.png",
-    "url_evento": "https://www.sympla.com.br/evento/tributo-a-boate-lua-gama-dance/3620592",
-    "publicado": true,
-    "hash_conteudo": "77e312442abaa468",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3662918",
@@ -4264,9 +4183,9 @@
     "url_evento": "https://www.sympla.com.br/evento/forro-pisada-black/3662918",
     "publicado": true,
     "hash_conteudo": "3da64d140deb9c69",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3664654",
@@ -4291,9 +4210,9 @@
     "url_evento": "https://www.sympla.com.br/evento/funk-banker-as-bb-quer-banker/3664654",
     "publicado": true,
     "hash_conteudo": "a4b188ed34b4d305",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3657039",
@@ -4313,14 +4232,14 @@
     "longitude": -48.0978174,
     "organizador": "Alice",
     "gratuito": false,
-    "preco_minimo": null,
+    "preco_minimo": 23.99,
     "imagem_url": "https://images.sympla.com.br/6afb533f63059-lg.png",
     "url_evento": "https://www.sympla.com.br/evento/festa-do-preto/3657039",
     "publicado": true,
     "hash_conteudo": "eed00eebbb33db46",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3648023",
@@ -4345,36 +4264,36 @@
     "url_evento": "https://www.sympla.com.br/evento/furdunco-do-manguinha/3648023",
     "publicado": true,
     "hash_conteudo": "d080d3e4596ecbcb",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
-    "id_evento": "SMP-3658157",
+    "id_evento": "SMP-3660500",
     "fonte": "sympla",
-    "nome_evento": "Piseirin do Dandan Vieira",
+    "nome_evento": "Natal 2026 Musicalina - VIOLINO E PIANO",
     "categoria": "Eventos Culturais",
     "data_inicio": "2026-12-13",
-    "hora_inicio": "14:00",
+    "hora_inicio": "17:30",
     "data_fim": "2026-12-13",
-    "hora_fim": "23:00",
+    "hora_fim": "19:00",
     "dia_semana": "domingo",
-    "local_nome": "QN 401 Via Park Cozinha e lounge bar- samambaia Norte, Brasilia- DF",
-    "endereco": "Samambaia, Brasília",
-    "bairro": "Samambaia Norte (Samambaia)",
-    "regiao_administrativa": "Samambaia",
-    "latitude": -15.8768959,
-    "longitude": -48.0885104,
-    "organizador": "Daniel Vieira Rosa",
+    "local_nome": "Quadra Mista Sudoeste 2",
+    "endereco": "Conjunto A Lote 02",
+    "bairro": "Sudoeste",
+    "regiao_administrativa": "Sudoeste/Octogonal",
+    "latitude": -15.8082443,
+    "longitude": -47.9384498,
+    "organizador": "Priscila Petrucci Ribeiro",
     "gratuito": false,
     "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6afc63f506282-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/piseirin-do-dandan-vieira/3658157",
+    "imagem_url": "https://images.sympla.com.br/6afe482694120-lg.png",
+    "url_evento": "https://www.sympla.com.br/evento/natal-2026-musicalina-violino-e-piano/3660500",
     "publicado": true,
-    "hash_conteudo": "4e214fafafdba5b6",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "hash_conteudo": "435cec07bf6a6819",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3667154",
@@ -4399,9 +4318,9 @@
     "url_evento": "https://www.sympla.com.br/evento/forro-na-varanda-15-12-varanda-do-contexto/3667154",
     "publicado": true,
     "hash_conteudo": "c795237dcfde9608",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3667165",
@@ -4426,9 +4345,9 @@
     "url_evento": "https://www.sympla.com.br/evento/we-the-funk-17-12-varanda-do-contexto-o-funk-e-nosso/3667165",
     "publicado": true,
     "hash_conteudo": "bbf5dfcb8d566d95",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3660626",
@@ -4453,9 +4372,9 @@
     "url_evento": "https://www.sympla.com.br/evento/pmdf-in-concert-tropicalissimo-de-natal/3660626",
     "publicado": true,
     "hash_conteudo": "611a03742980619f",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3666044",
@@ -4480,36 +4399,63 @@
     "url_evento": "https://www.sympla.com.br/evento/deu-mo-love-18-12-varanda-do-contexto/3666044",
     "publicado": true,
     "hash_conteudo": "5373b51caa738f02",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
-    "id_evento": "SMP-3667203",
+    "id_evento": "SMP-3662767",
     "fonte": "sympla",
-    "nome_evento": "Sábado Mágico | 19.12 | Varanda Contexto Bar",
+    "nome_evento": "Utopia Collector \"Merry Christmas\"",
     "categoria": "Eventos Culturais",
     "data_inicio": "2026-12-19",
-    "hora_inicio": "11:00",
-    "data_fim": "2026-12-20",
-    "hora_fim": "04:00",
+    "hora_inicio": "14:00",
+    "data_fim": "2026-12-19",
+    "hora_fim": "19:00",
     "dia_semana": "sábado",
-    "local_nome": "Contexto Bar e Restaurante",
-    "endereco": "SCES Trecho 2",
-    "bairro": "Setor de Clubes",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8165447,
-    "longitude": -47.8478338,
-    "organizador": "Contexto Bar & Restaurante",
+    "local_nome": "Go Coffee Águas Claras",
+    "endereco": "Avenida Sibipiruna",
+    "bairro": "",
+    "regiao_administrativa": "Águas Claras",
+    "latitude": -15.8444049,
+    "longitude": -48.0326236,
+    "organizador": "Utopia",
     "gratuito": false,
     "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6aba669a1ea33-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/sabado-magico-19-12-varanda-contexto-bar/3667203",
+    "imagem_url": "https://images.sympla.com.br/6b0389a606522-lg.jpg",
+    "url_evento": "https://www.sympla.com.br/evento/utopia-collector-merry-christmas/3662767",
     "publicado": true,
-    "hash_conteudo": "fb3b0a54f4aafc3d",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "hash_conteudo": "d788cc96afab1371",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
+  },
+  {
+    "id_evento": "SMP-3659060",
+    "fonte": "sympla",
+    "nome_evento": "CONVIDADOS PAGOS - Confraternização 2026 Sol e Lua -",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-12-19",
+    "hora_inicio": "19:00",
+    "data_fim": "2026-12-20",
+    "hora_fim": "01:00",
+    "dia_semana": "sábado",
+    "local_nome": "Salão de Múltiplas Funções do CAVE",
+    "endereco": "Guará II QE 25",
+    "bairro": "",
+    "regiao_administrativa": "Guará",
+    "latitude": -15.8257898,
+    "longitude": -47.9725494,
+    "organizador": "Animação Sol e Lua",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6afcdfca71b8e-lg.png",
+    "url_evento": "https://www.sympla.com.br/evento/convidados-pagos-confraternizacao-2026-sol-e-lua/3659060",
+    "publicado": true,
+    "hash_conteudo": "b1eb383b0d25b25d",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3615612",
@@ -4534,9 +4480,9 @@
     "url_evento": "https://www.sympla.com.br/evento/no-rancho-19-12-rancho-comemore/3615612",
     "publicado": true,
     "hash_conteudo": "f7e93af1e44bb3cf",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3637782",
@@ -4561,9 +4507,9 @@
     "url_evento": "https://www.sympla.com.br/evento/rock-na-veia-galpao-17/3637782",
     "publicado": true,
     "hash_conteudo": "dece9aa2dcf279fc",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3666095",
@@ -4588,9 +4534,9 @@
     "url_evento": "https://www.sympla.com.br/evento/texxas-bar-sabado-trio-chapahalls-vamos-fazer-voce-dancar-spx-so-pra-xamegar-dj-hercules/3666095",
     "publicado": true,
     "hash_conteudo": "d95ae4da91d3d5eb",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-50128006",
@@ -4615,9 +4561,9 @@
     "url_evento": "https://bileto.sympla.com.br/event/128006",
     "publicado": true,
     "hash_conteudo": "bc851b89e5031548",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3664987",
@@ -4642,9 +4588,9 @@
     "url_evento": "https://www.sympla.com.br/evento/classmatic-long-set/3664987",
     "publicado": true,
     "hash_conteudo": "34912b483f5a27cd",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3649187",
@@ -4669,9 +4615,9 @@
     "url_evento": "https://www.sympla.com.br/evento/piseiro-sunset-piseiro-estilizado/3649187",
     "publicado": true,
     "hash_conteudo": "2805bb9f91e431fd",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3637885",
@@ -4696,9 +4642,9 @@
     "url_evento": "https://www.sympla.com.br/evento/after-christmas-25-de-dezembro/3637885",
     "publicado": true,
     "hash_conteudo": "53091945dfc7708a",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3649511",
@@ -4723,9 +4669,9 @@
     "url_evento": "https://www.sympla.com.br/evento/pois-ceia-automotivo/3649511",
     "publicado": true,
     "hash_conteudo": "8023507536e23062",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3667175",
@@ -4750,9 +4696,9 @@
     "url_evento": "https://www.sympla.com.br/evento/feijoada-com-amor-de-aluguel-26-12-varanda-contexto-bar/3667175",
     "publicado": true,
     "hash_conteudo": "97cd739b59a865b6",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3667204",
@@ -4777,9 +4723,9 @@
     "url_evento": "https://www.sympla.com.br/evento/sabado-magico-26-12-varanda-contexto-bar/3667204",
     "publicado": true,
     "hash_conteudo": "941fad49a0be1574",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3666055",
@@ -4804,9 +4750,9 @@
     "url_evento": "https://www.sympla.com.br/evento/surra-de-modao-cardapio-em-dobro-30-12-varanda-do-contexto/3666055",
     "publicado": true,
     "hash_conteudo": "0c3d7255fd8e69a1",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3578484",
@@ -4831,9 +4777,9 @@
     "url_evento": "https://www.sympla.com.br/evento/texxas-bar-reveillon-texxas-prime-open-bar-premium-e-open-food-queima-de-fogos-100-coberto/3578484",
     "publicado": true,
     "hash_conteudo": "f1309f02e8919b61",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3630710",
@@ -4858,36 +4804,9 @@
     "url_evento": "https://www.sympla.com.br/evento/reveillon-de-axe/3630710",
     "publicado": true,
     "hash_conteudo": "27e9b4996c57e59b",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
-  },
-  {
-    "id_evento": "SMP-3660940",
-    "fonte": "sympla",
-    "nome_evento": "Réveillon VBQ 2027",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-12-31",
-    "hora_inicio": "20:00",
-    "data_fim": "2027-01-01",
-    "hora_fim": "04:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Villa Butiquim",
-    "endereco": "Qr 122 Conjunto 1",
-    "bairro": "Samambaia Sul",
-    "regiao_administrativa": "Samambaia",
-    "latitude": -15.8674801,
-    "longitude": -48.058533,
-    "organizador": "VBQ Samambaia",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6aff070523752-lg.png",
-    "url_evento": "https://www.sympla.com.br/evento/reveillon-vbq-2027/3660940",
-    "publicado": true,
-    "hash_conteudo": "72ab72b476c75304",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3665589",
@@ -4912,9 +4831,9 @@
     "url_evento": "https://www.sympla.com.br/evento/reveillon-quant-2027/3665589",
     "publicado": true,
     "hash_conteudo": "5c9e76f154e34023",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3637900",
@@ -4939,9 +4858,36 @@
     "url_evento": "https://www.sympla.com.br/evento/uma-virada-fora-do-eixo-ano-novo/3637900",
     "publicado": true,
     "hash_conteudo": "7081441f394b4269",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
+  },
+  {
+    "id_evento": "SMP-3668654",
+    "fonte": "sympla",
+    "nome_evento": "VIRADA FRENÉTICA 3 PISTAS",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-12-31",
+    "hora_inicio": "21:00",
+    "data_fim": "2027-01-01",
+    "hora_fim": "06:00",
+    "dia_semana": "quinta-feira",
+    "local_nome": "Truvis Bar",
+    "endereco": "St. N CNN 2 BL A Lote 11",
+    "bairro": "",
+    "regiao_administrativa": "Ceilândia",
+    "latitude": -15.8224123,
+    "longitude": -48.1137387,
+    "organizador": "Nando Log Produções/ Airton Varela",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6b09823403d17-lg.jpg",
+    "url_evento": "https://www.sympla.com.br/evento/virada-frenetica-3-pistas/3668654",
+    "publicado": true,
+    "hash_conteudo": "5285b913f33c0569",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3602146",
@@ -4966,9 +4912,9 @@
     "url_evento": "https://www.sympla.com.br/evento/reveillon-eletronico-open-food/3602146",
     "publicado": true,
     "hash_conteudo": "9a31a2dadf6f55f2",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3598968",
@@ -4993,9 +4939,9 @@
     "url_evento": "https://www.sympla.com.br/evento/reveillon-2027-cassab/3598968",
     "publicado": true,
     "hash_conteudo": "2e734ae11f7c7066",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3665965",
@@ -5020,9 +4966,9 @@
     "url_evento": "https://www.sympla.com.br/evento/texxas-bar-sexta-raquel-dos-teclados-gala-do-piseiro-e-dj-eddy-viana/3665965",
     "publicado": true,
     "hash_conteudo": "89a5b70a2a01037c",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3591502",
@@ -5043,40 +4989,13 @@
     "organizador": "JOAO MAIONE E VICTOR BRAGA",
     "gratuito": false,
     "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6ab3f7d5468f3-lg.jpg",
+    "imagem_url": "https://images.sympla.com.br/6b09aefc063a6-lg.jpg",
     "url_evento": "https://www.sympla.com.br/evento/cidade-eletrica-apresenta-bloco-vale-brasilia/3591502",
     "publicado": true,
     "hash_conteudo": "1185a654108513d7",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
-  },
-  {
-    "id_evento": "SMP-3667164",
-    "fonte": "sympla",
-    "nome_evento": "Collapso",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2027-01-16",
-    "hora_inicio": "21:30",
-    "data_fim": "2027-01-17",
-    "hora_fim": "07:00",
-    "dia_semana": "sábado",
-    "local_nome": "Local a definir",
-    "endereco": "",
-    "bairro": "",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7975154,
-    "longitude": -47.8918874,
-    "organizador": "Arthur Henrique Pereira da Silva",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6b0787893f747-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/collapso/3667164",
-    "publicado": true,
-    "hash_conteudo": "18834b7f2aed2cef",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3561398",
@@ -5101,9 +5020,36 @@
     "url_evento": "https://www.sympla.com.br/evento/trema-das-trevas-o-retorno/3561398",
     "publicado": true,
     "hash_conteudo": "141deaa7950c0b6b",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
+  },
+  {
+    "id_evento": "SMP-3668155",
+    "fonte": "sympla",
+    "nome_evento": "Ensaio no Parque :: Benzadeus + Bloco Eduardo & Mônica",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2027-01-24",
+    "hora_inicio": "15:00",
+    "data_fim": "2027-01-24",
+    "hora_fim": "23:59",
+    "dia_semana": "domingo",
+    "local_nome": "Parque da Cidade Sarah Kubitschek",
+    "endereco": "SRPS",
+    "bairro": "",
+    "regiao_administrativa": "Sudoeste/Octogonal",
+    "latitude": -15.7979592,
+    "longitude": -47.9094547,
+    "organizador": "ENSAIO NO PARQUE",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://images.sympla.com.br/6b08b243b3dc7-lg.png",
+    "url_evento": "https://www.sympla.com.br/evento/ensaio-no-parque-benzadeus-bloco-eduardo-monica/3668155",
+    "publicado": true,
+    "hash_conteudo": "89b391d3943ab1dd",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3648042",
@@ -5128,9 +5074,9 @@
     "url_evento": "https://www.sympla.com.br/evento/carnaval-joga-alfazema-30-01/3648042",
     "publicado": true,
     "hash_conteudo": "47c9effb2eaaceeb",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3648864",
@@ -5155,9 +5101,9 @@
     "url_evento": "https://www.sympla.com.br/evento/festa-fliperama-edicao-flashback-no-carnaval-com-o-rodrigo-fernandes/3648864",
     "publicado": true,
     "hash_conteudo": "9fa76472125c6314",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3623286",
@@ -5182,9 +5128,9 @@
     "url_evento": "https://www.sympla.com.br/evento/piseiro-sem-limites/3623286",
     "publicado": true,
     "hash_conteudo": "6fe4604a64289724",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-3621433",
@@ -5209,9 +5155,9 @@
     "url_evento": "https://www.sympla.com.br/evento/pilulas-do-porao-pixies/3621433",
     "publicado": true,
     "hash_conteudo": "4977c9b8b32634fe",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-50129760",
@@ -5236,9 +5182,9 @@
     "url_evento": "https://bileto.sympla.com.br/event/129760",
     "publicado": true,
     "hash_conteudo": "632d7fa0c6cdd028",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-50130067",
@@ -5263,9 +5209,9 @@
     "url_evento": "https://bileto.sympla.com.br/event/130067",
     "publicado": true,
     "hash_conteudo": "7b1acdd0802ab07d",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   },
   {
     "id_evento": "SMP-50130068",
@@ -5290,8 +5236,8 @@
     "url_evento": "https://bileto.sympla.com.br/event/130068",
     "publicado": true,
     "hash_conteudo": "fcd26dcaaa172fde",
-    "coletado_em": "2026-11-26T16:55:43-03:00",
+    "coletado_em": "2026-11-27T16:44:41-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:55:43-03:00"
+    "verificado_em": "2026-11-27T16:44:41-03:00"
   }
 ]

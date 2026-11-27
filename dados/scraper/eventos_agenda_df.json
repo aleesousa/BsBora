@@ -1,5 +1,32 @@
 [
   {
+    "id_evento": "AGDF-ordin-rio-bar-m-sica-oferece-op-es-exclusivas-pa",
+    "fonte": "agenda_cultural_df",
+    "nome_evento": "Ordinário Bar & Música oferece opções exclusivas para confraternizações de fim de ano",
+    "categoria": "Música e Shows",
+    "data_inicio": "2026-11-27",
+    "hora_inicio": "19:00",
+    "data_fim": "2026-11-27",
+    "hora_fim": "22:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Brasília — Agenda Cultural DF",
+    "endereco": "Brasília - DF",
+    "bairro": "",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7975,
+    "longitude": -47.8919,
+    "organizador": "Agenda Cultural DF",
+    "gratuito": false,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+    "url_evento": "https://brasilia.deboa.com/gastronomia/ordinario-bar-musica-oferece-opcoes-exclusivas-para-confraternizacoes-de-fim-de-ano/",
+    "publicado": true,
+    "hash_conteudo": "ca5025e19acb00ba",
+    "coletado_em": "2026-11-27T16:45:34-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-11-27T16:45:34-03:00"
+  },
+  {
     "id_evento": "AGDF-sesc-taguatinga-norte-cinema-cultura",
     "fonte": "agenda_cultural_df",
     "nome_evento": "Mostra Sesc de Cinema Independente e Debates — Taguatinga Norte",
@@ -22,9 +49,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "51992b925319a73d",
-    "coletado_em": "2026-11-26T16:56:34-03:00",
+    "coletado_em": "2026-11-27T16:45:34-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:56:34-03:00"
+    "verificado_em": "2026-11-27T16:45:34-03:00"
   },
   {
     "id_evento": "AGDF-balladz-plataforma-para-encontrar-companhia-para",
@@ -49,9 +76,9 @@
     "url_evento": "https://brasilia.deboa.com/dica-deboa/balladz-e-plataforma-para-encontrar-companhia-para-eventos/",
     "publicado": true,
     "hash_conteudo": "7b1509c8e90c54b0",
-    "coletado_em": "2026-11-26T16:56:34-03:00",
+    "coletado_em": "2026-11-27T16:45:34-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:56:34-03:00"
+    "verificado_em": "2026-11-27T16:45:34-03:00"
   },
   {
     "id_evento": "AGDF-sesc-df-circuito-cultural-ras",
@@ -76,9 +103,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "fb995cfa7994b836",
-    "coletado_em": "2026-11-26T16:56:34-03:00",
+    "coletado_em": "2026-11-27T16:45:34-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:56:34-03:00"
+    "verificado_em": "2026-11-27T16:45:34-03:00"
   },
   {
     "id_evento": "AGDF-empres-rio-daniel-resende-lan-a-camarote-360b-no",
@@ -103,9 +130,9 @@
     "url_evento": "https://brasilia.deboa.com/dica-deboa/empresario-daniel-resende-lanca-camarote-360b-no-estadio-mane-garrincha/",
     "publicado": true,
     "hash_conteudo": "911a8966e3d0845f",
-    "coletado_em": "2026-11-26T16:56:34-03:00",
+    "coletado_em": "2026-11-27T16:45:34-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:56:34-03:00"
+    "verificado_em": "2026-11-27T16:45:34-03:00"
   },
   {
     "id_evento": "AGDF-visite-bsb-orquestra-teatro-nacional",
@@ -130,9 +157,9 @@
     "url_evento": "https://www.visitebrasilia.com.br/",
     "publicado": true,
     "hash_conteudo": "3ec75d875a62a150",
-    "coletado_em": "2026-11-26T16:56:34-03:00",
+    "coletado_em": "2026-11-27T16:45:34-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:56:34-03:00"
+    "verificado_em": "2026-11-27T16:45:34-03:00"
   },
   {
     "id_evento": "AGDF-deboa-roteiro-feira-economia-criativa",
@@ -157,8 +184,8 @@
     "url_evento": "https://www.visitebrasilia.com.br/",
     "publicado": true,
     "hash_conteudo": "9bd4cf81e5a3db77",
-    "coletado_em": "2026-11-26T16:56:34-03:00",
+    "coletado_em": "2026-11-27T16:45:34-03:00",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T16:56:34-03:00"
+    "verificado_em": "2026-11-27T16:45:34-03:00"
   }
 ]

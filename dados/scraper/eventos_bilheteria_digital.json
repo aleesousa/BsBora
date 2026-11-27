@@ -22,36 +22,9 @@
     "url_evento": "https://www.bilheteriadigital.com/bali-park-novembro-07-de-novembro",
     "publicado": true,
     "hash_conteudo": "d52b7d741e319422dd899266ec4956d7759814b831253f1ff3ab30fcedb8ebf2",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
-  },
-  {
-    "id_evento": "bilheteria-mod-o-do-man-com-surra-de-mod-o-2026-11-26",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "MODÃO DO MANÉ COM SURRA DE MODÃO",
-    "categoria": "Show & Música",
-    "data_inicio": "2026-11-26",
-    "hora_inicio": "",
-    "data_fim": "2026-11-26",
-    "hora_fim": "",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Mané Mercado Águas Claras",
-    "endereco": "Av. Pau Brasil, Águas Claras",
-    "bairro": "Águas Claras Sul",
-    "regiao_administrativa": "Águas Claras",
-    "latitude": -15.8398,
-    "longitude": -48.0253,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71779a.jpg?1794922328000",
-    "url_evento": "https://www.bilheteriadigital.com/modao-do-mane-com-surra-de-modao-26-de-novembro",
-    "publicado": true,
-    "hash_conteudo": "db1575177746d17d0ca979c4d1c0a37453eeb378f14d623d70c6ca6943fc6fb3",
-    "coletado_em": "2026-11-26T19:55:56.641842",
-    "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-pablo-fagundes-e-douglas-lora-2026-11-27",
@@ -76,9 +49,9 @@
     "url_evento": "https://www.bilheteriadigital.com/pablo-fagundes-e-douglas-lora-27-de-novembro",
     "publicado": true,
     "hash_conteudo": "bda4146b42bc91cd791254a1ae6fdae21063de2daf90dc64aea1149a3e12d92b",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-rock-do-man-2026-11-27",
@@ -103,9 +76,9 @@
     "url_evento": "https://www.bilheteriadigital.com/rock-do-mane-27-de-novembro",
     "publicado": true,
     "hash_conteudo": "918fd18f2a5e88fc2ed3cf2241eae2db8fa4d2f51580ed79c5a98fa908226424",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-a-guitarra-magn-tica-de-haroldinho-matto-2026-11-28",
@@ -130,9 +103,9 @@
     "url_evento": "https://www.bilheteriadigital.com/a-guitarra-magnetica-de-haroldinho-mattos-28-de-novembro",
     "publicado": true,
     "hash_conteudo": "1c054f2d042df7ebd4de56bca61d1aa22a19e08579d6c9cf5c33b692021bcbac",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-espet-culo-peter-pan-apresenta-o-do-v-a--2026-11-28",
@@ -157,9 +130,9 @@
     "url_evento": "https://www.bilheteriadigital.com/espetaculo-peter-pan-apresentacao-do-v-a-galois-aguas-claras-turno-vespertino-11h-28-de-novembro",
     "publicado": true,
     "hash_conteudo": "06ea128dc39c5a926a5d35af0477dcf27f67d41ff3c208473e3061d4ceb39fa4",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-espet-culo-peter-pan-galois-guas-claras--2026-11-28",
@@ -184,9 +157,9 @@
     "url_evento": "https://www.bilheteriadigital.com/espetaculo-peter-pan-galois-aguas-claras-turno-matutino-9h-28-de-novembro",
     "publicado": true,
     "hash_conteudo": "5dae9eefe1619ce00a8dcabe659b4b145bffef123540a7f6dd18abc5dbabe945",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-festival-kids-teatro-royal-tulip-2026-11-28",
@@ -211,9 +184,9 @@
     "url_evento": "https://www.bilheteriadigital.com/festival-kids-teatro-royal-tulip-28-de-novembro",
     "publicado": true,
     "hash_conteudo": "4966bf87355bb6a3d1680fbab784f9030fbe74391ed43612b2f70c029ba61209",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-final-libertadores-2026-mancha-verde-df-2026-11-28",
@@ -238,9 +211,9 @@
     "url_evento": "https://www.bilheteriadigital.com/final-libertadores-2026-mancha-verde-df-28-de-novembro",
     "publicado": true,
     "hash_conteudo": "c3d3dfd92aabfec83914f8b26d0ad055fcf489e3269d1d3801d80a45163d401c",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-clima-de-boteco-2026-11-29",
@@ -265,9 +238,90 @@
     "url_evento": "https://www.bilheteriadigital.com/clima-de-boteco-29-de-novembro",
     "publicado": true,
     "hash_conteudo": "70b3efa9014726c179408520d60ff6189b6edde932b61d97c4f3663756eacd8c",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
+  },
+  {
+    "id_evento": "bilheteria-gala-de-encerramento-sess-o-10-00-2026-11-29",
+    "fonte": "bilheteria_digital",
+    "nome_evento": "GALA DE ENCERRAMENTO SESSÃO 10:00",
+    "categoria": "Show & Cultura",
+    "data_inicio": "2026-11-29",
+    "hora_inicio": "",
+    "data_fim": "2026-11-29",
+    "hora_fim": "",
+    "dia_semana": "domingo",
+    "local_nome": "Teatro Carmen Salles",
+    "endereco": "SGAN 604 Módulo D",
+    "bairro": "Asa Norte",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7725,
+    "longitude": -47.8835,
+    "organizador": "Bilheteria Digital DF",
+    "gratuito": false,
+    "preco_minimo": 2.0,
+    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71601a.jpg?1793981599000",
+    "url_evento": "https://www.bilheteriadigital.com/gala-de-encerramento-sessao-10-00-29-de-novembro",
+    "publicado": true,
+    "hash_conteudo": "9278b2f056051bd88e33edba2c824f3575ebb2231062bfa6f61e659572123a24",
+    "coletado_em": "2026-11-27T19:44:52.858401",
+    "origem_tipo": "live",
+    "verificado_em": "2026-11-27T19:44:52.858401"
+  },
+  {
+    "id_evento": "bilheteria-gala-de-encerramento-sess-o-14-00-2026-11-29",
+    "fonte": "bilheteria_digital",
+    "nome_evento": "GALA DE ENCERRAMENTO SESSÃO 14:00",
+    "categoria": "Show & Cultura",
+    "data_inicio": "2026-11-29",
+    "hora_inicio": "",
+    "data_fim": "2026-11-29",
+    "hora_fim": "",
+    "dia_semana": "domingo",
+    "local_nome": "Teatro Carmen Salles",
+    "endereco": "SGAN 604 Módulo D",
+    "bairro": "Asa Norte",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7725,
+    "longitude": -47.8835,
+    "organizador": "Bilheteria Digital DF",
+    "gratuito": false,
+    "preco_minimo": 2.0,
+    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71602a.jpg?1793981589000",
+    "url_evento": "https://www.bilheteriadigital.com/gala-de-encerramento-sessao-14-00-29-de-novembro",
+    "publicado": true,
+    "hash_conteudo": "d7145b79e1f40c22fcf9152a4da9a329890e76d0bb58fa1800268cbc8d0ee702",
+    "coletado_em": "2026-11-27T19:44:52.858401",
+    "origem_tipo": "live",
+    "verificado_em": "2026-11-27T19:44:52.858401"
+  },
+  {
+    "id_evento": "bilheteria-gala-de-encerramento-sess-o-16-30-2026-11-29",
+    "fonte": "bilheteria_digital",
+    "nome_evento": "GALA DE ENCERRAMENTO SESSÃO 16:30",
+    "categoria": "Show & Cultura",
+    "data_inicio": "2026-11-29",
+    "hora_inicio": "",
+    "data_fim": "2026-11-29",
+    "hora_fim": "",
+    "dia_semana": "domingo",
+    "local_nome": "Teatro Carmen Salles",
+    "endereco": "SGAN 604 Módulo D",
+    "bairro": "Asa Norte",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7725,
+    "longitude": -47.8835,
+    "organizador": "Bilheteria Digital DF",
+    "gratuito": false,
+    "preco_minimo": 2.0,
+    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71603a.jpg?1793981578000",
+    "url_evento": "https://www.bilheteriadigital.com/gala-de-encerramento-sessao-16-30-29-de-novembro",
+    "publicado": true,
+    "hash_conteudo": "698c57fae78c6965acac0e7a2ff60ac094b21a8410eac79db8c6ca34e78239a1",
+    "coletado_em": "2026-11-27T19:44:52.858401",
+    "origem_tipo": "live",
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-wayf-2026-11-29",
@@ -292,9 +346,9 @@
     "url_evento": "https://www.bilheteriadigital.com/wayf-29-de-novembro",
     "publicado": true,
     "hash_conteudo": "cb8932faeba6db136ef72168a046e7bd83890790c74d8db06f37d46c134ca028",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-somos-todes-cinderelles-2026-11-30",
@@ -319,9 +373,9 @@
     "url_evento": "https://www.bilheteriadigital.com/somos-todes-cinderelles-30-de-novembro",
     "publicado": true,
     "hash_conteudo": "6753423266018ba6bbef6e774d319e969d57862f63b9643cc9d0be0119bd331a",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-somos-todes-cinderelles-2026-12-01",
@@ -346,9 +400,9 @@
     "url_evento": "https://www.bilheteriadigital.com/somos-todes-cinderelles-01-de-dezembro",
     "publicado": true,
     "hash_conteudo": "e2605f2325782ef0159778a37e0eaedc7761724952581785c927dd699e8e6881",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-show-beneficente-com-nebo-o-melhor-dos-a-2026-12-01",
@@ -373,9 +427,9 @@
     "url_evento": "https://www.bilheteriadigital.com/show-beneficente-com-nebo-o-melhor-dos-anos-70-e-80-01-de-dezembro",
     "publicado": true,
     "hash_conteudo": "249118a4db1baf44a6a069bb452501ec74d7c476b3fc83cbac0cf9c2d0504acc",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-caminhos-cruzados-tributo-a-tom-jobim-e--2026-12-02",
@@ -400,9 +454,9 @@
     "url_evento": "https://www.bilheteriadigital.com/caminhos-cruzados-tributo-a-tom-jobim-e-newton-mendonca-02-de-dezembro",
     "publicado": true,
     "hash_conteudo": "c475488de79612f75c64b54be67df08b8f0f38d57e34121325f747169691baa7",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-forr-do-man-2026-12-02",
@@ -427,9 +481,9 @@
     "url_evento": "https://www.bilheteriadigital.com/forro-do-mane-02-de-dezembro",
     "publicado": true,
     "hash_conteudo": "dcc73673a3b7c65cfedbf028a7dc0873a285e134043e23dbff128b950ba9e5e8",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-estradar-joana-duah-convida-lula-galv-o-2026-12-03",
@@ -454,9 +508,9 @@
     "url_evento": "https://www.bilheteriadigital.com/estradar-joana-duah-convida-lula-galvao-03-de-dezembro",
     "publicado": true,
     "hash_conteudo": "2683e18d15512068f4ea29e54c738523b10c34814721498666f3c004336325c2",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-mod-o-do-man-com-surra-de-mod-o-2026-12-03",
@@ -481,9 +535,9 @@
     "url_evento": "https://www.bilheteriadigital.com/modao-do-mane-com-surra-de-modao-03-de-dezembro",
     "publicado": true,
     "hash_conteudo": "b2196e6a8425777755e0150b9db4c0a2084a57b8fc0bcce24391f8c17c6a740f",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-a-pequena-sereia-2026-12-04",
@@ -508,9 +562,9 @@
     "url_evento": "https://www.bilheteriadigital.com/a-pequena-sereia-04-de-dezembro",
     "publicado": true,
     "hash_conteudo": "85e9bceae8c6556b3d3d5aee306d493f3d4f691b872aeb4c1efc3a1d21ebff77",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-kiko-peres-convida-seu-preto-e-renato-pi-2026-12-04",
@@ -535,9 +589,9 @@
     "url_evento": "https://www.bilheteriadigital.com/kiko-peres-convida-seu-preto-e-renato-piau-04-de-dezembro",
     "publicado": true,
     "hash_conteudo": "a0c2fcd274bd3f7240b49fbda037befc5e025bd31be6e69cff65ceb9a9924bf7",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-rock-do-man-2026-12-04",
@@ -562,9 +616,9 @@
     "url_evento": "https://www.bilheteriadigital.com/rock-do-mane-04-de-dezembro",
     "publicado": true,
     "hash_conteudo": "b2ad0c35df1823d5ebd0ac7349651d3fe5ccac435e09662ad94da01d426636a2",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-alucina-o-50-anos-do-lbum-e-lan-amento-d-2026-12-05",
@@ -589,9 +643,9 @@
     "url_evento": "https://www.bilheteriadigital.com/alucinacao-50-anos-do-album-e-lancamento-do-livro-05-de-dezembro",
     "publicado": true,
     "hash_conteudo": "6cfed87214fb5d59e536956fb7dd33eddddcbc6cfdfe8382c1a146e06f010aaf",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-a-pequena-sereia-2026-12-05",
@@ -616,9 +670,9 @@
     "url_evento": "https://www.bilheteriadigital.com/a-pequena-sereia-05-de-dezembro",
     "publicado": true,
     "hash_conteudo": "1bb7fbd2c5cf457bf6db2825a9f1679107cb576ffdf74bc78cc28187d4ad7d48",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-anivers-rio-33-anos-mancha-bras-lia-2026-12-05",
@@ -643,9 +697,9 @@
     "url_evento": "https://www.bilheteriadigital.com/aniversario-33-anos-mancha-brasilia-05-de-dezembro",
     "publicado": true,
     "hash_conteudo": "65d7e02af9117cbe0fb23eb2e99b44b2a445e543fc2079b651421cf833090f4c",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-caravana-est-dio-anivers-rio-33-anos-man-2026-12-05",
@@ -670,9 +724,9 @@
     "url_evento": "https://www.bilheteriadigital.com/caravana-estadio-aniversario-33-anos-mancha-brasilia-05-de-dezembro",
     "publicado": true,
     "hash_conteudo": "ce4d354262d9c81893ccbdcde7dd79819320c848b132875557eb30840897fc3e",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-o-cors-rio-grupo-a-sess-o-01-16h-2026-12-05",
@@ -697,9 +751,9 @@
     "url_evento": "https://www.bilheteriadigital.com/o-corsario-grupo-a-sessao-01-16h-05-de-dezembro",
     "publicado": true,
     "hash_conteudo": "a22c0e29fb90a2ffdb4533127a79315957808183d98ce5e827edc5e0ecd981f2",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-o-cors-rio-grupo-a-sess-o-02-2026-12-05",
@@ -724,9 +778,9 @@
     "url_evento": "https://www.bilheteriadigital.com/o-corsario-grupo-a-sessao-02-05-de-dezembro",
     "publicado": true,
     "hash_conteudo": "4a8e36bee38d51d82be713c23f232a4ffb3fb8cc5ba079238e2f83d6fbca78a1",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-final-copa-do-brasil-gremio-x-palmeiras-2026-12-06",
@@ -746,14 +800,14 @@
     "longitude": -47.8992,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 378.0,
+    "preco_minimo": 498.0,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71753a.jpg?1794840102000",
     "url_evento": "https://www.bilheteriadigital.com/final-copa-do-brasil-gremio-x-palmeiras-06-de-dezembro",
     "publicado": true,
     "hash_conteudo": "7c766171c97e97e08b8913a8d8d6302a8f96c621a6f7262e8836782a7ba41385",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-clima-de-boteco-2026-12-06",
@@ -778,9 +832,9 @@
     "url_evento": "https://www.bilheteriadigital.com/clima-de-boteco-06-de-dezembro",
     "publicado": true,
     "hash_conteudo": "942a9a068bc3a55e106cbbdf5f58fff10c9ef53387a7daf5908fbf45976ee5ba",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-confra-do-passo-largo-2026-12-06",
@@ -805,9 +859,9 @@
     "url_evento": "https://www.bilheteriadigital.com/confra-do-passo-largo-06-de-dezembro",
     "publicado": true,
     "hash_conteudo": "af3c474c0137b625444df637c73749605c62f87f73dac76b27b324c309461184",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-jon-secada-amp-marina-elali-brasila-2026-12-06",
@@ -832,9 +886,9 @@
     "url_evento": "https://www.bilheteriadigital.com/jon-secada-amp-marina-elali-brasila-06-de-dezembro",
     "publicado": true,
     "hash_conteudo": "3bd8338828c990c992fa45be268ec4fda184e9bc288528af331db98a9ee64eec",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-o-cors-rio-grupo-b-sess-o-01-16h-2026-12-06",
@@ -859,9 +913,9 @@
     "url_evento": "https://www.bilheteriadigital.com/o-corsario-grupo-b-sessao-01-16h-06-de-dezembro",
     "publicado": true,
     "hash_conteudo": "d1a2329848e77c04624718cc65a650c48ee4d16e82cf2cc6606fc14275735242",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-o-cors-rio-grupo-b-sess-o-02-2026-12-06",
@@ -886,9 +940,9 @@
     "url_evento": "https://www.bilheteriadigital.com/o-corsario-grupo-b-sessao-02-06-de-dezembro",
     "publicado": true,
     "hash_conteudo": "36c42fb007bdcef06ffc3154f70b0d6300f2c483051f1eea56a21591268a0713",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-apresenta-o-dos-alunos-da-escola-brasile-2026-12-07",
@@ -913,9 +967,9 @@
     "url_evento": "https://www.bilheteriadigital.com/apresentacao-dos-alunos-da-escola-brasileira-de-choro-07-de-dezembro",
     "publicado": true,
     "hash_conteudo": "dd285082e226db06ba56d1e9f5dbf73f7fcfcefcdbe98852ad66c2a4efeabf95",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-apresenta-o-dos-alunos-da-escola-brasile-2026-12-08",
@@ -940,9 +994,9 @@
     "url_evento": "https://www.bilheteriadigital.com/apresentacao-dos-alunos-da-escola-brasileira-de-choro-08-de-dezembro",
     "publicado": true,
     "hash_conteudo": "dff7220701c3ddc73dbeaa0fa41c96ca0868a1a95bb95589e1112769f3b99f89",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-apresenta-o-dos-alunos-da-escola-brasile-2026-12-09",
@@ -967,9 +1021,9 @@
     "url_evento": "https://www.bilheteriadigital.com/apresentacao-dos-alunos-da-escola-brasileira-de-choro-09-de-dezembro",
     "publicado": true,
     "hash_conteudo": "15a6766a7e13f84878cfbdb3f898703525e8acfb6a2350bb6af41a253ef0188a",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-forr-do-man-2026-12-09",
@@ -994,9 +1048,9 @@
     "url_evento": "https://www.bilheteriadigital.com/forro-do-mane-09-de-dezembro",
     "publicado": true,
     "hash_conteudo": "00fdd18b95473e2dad0c7e3e2d151112edb5955e56c02b3ece529b4e946d881a",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-apresenta-o-dos-alunos-da-escola-brasile-2026-12-10",
@@ -1021,9 +1075,9 @@
     "url_evento": "https://www.bilheteriadigital.com/apresentacao-dos-alunos-da-escola-brasileira-de-choro-18h00-10-de-dezembro",
     "publicado": true,
     "hash_conteudo": "5a8ff37398d744be280221aa4545ab9b6b08972d876558a87386b6b739a01a3e",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-mod-o-do-man-com-surra-de-mod-o-2026-12-10",
@@ -1048,9 +1102,9 @@
     "url_evento": "https://www.bilheteriadigital.com/modao-do-mane-com-surra-de-modao-10-de-dezembro",
     "publicado": true,
     "hash_conteudo": "0ea321e618312937da77a64182bbf9e70211b571d89b7a1e80252a45017bff9d",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-apresenta-o-dos-alunos-da-escola-brasile-2026-12-11",
@@ -1075,9 +1129,9 @@
     "url_evento": "https://www.bilheteriadigital.com/apresentacao-dos-alunos-da-escola-brasileira-de-choro-18h00-11-de-dezembro",
     "publicado": true,
     "hash_conteudo": "1b8c182879e0dfeb9fb9ddd9f3d51976102e132933802cc57ac840f0ef28e575",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-rock-do-man-2026-12-11",
@@ -1102,9 +1156,9 @@
     "url_evento": "https://www.bilheteriadigital.com/rock-do-mane-11-de-dezembro",
     "publicado": true,
     "hash_conteudo": "3901f0d957fbe835f87888f9bfb63771ae0efedfa67bd7a606db80bfc77116dd",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-festa-circuito-2026-12-12",
@@ -1129,9 +1183,9 @@
     "url_evento": "https://www.bilheteriadigital.com/festa-circuito-12-de-dezembro",
     "publicado": true,
     "hash_conteudo": "fd4661430c3f7dcefb4e3af76b4c238a97bf19765a58d74ae73eaec7fa4e8905",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-forr-cobog-convida-forr-legal-e-moinho-d-2026-12-12",
@@ -1156,9 +1210,9 @@
     "url_evento": "https://www.bilheteriadigital.com/forro-cobogo-convida-forro-legal-e-moinho-d-agua-12-de-dezembro",
     "publicado": true,
     "hash_conteudo": "266aa63aec7974187949b1b82ee08d9ce6269786a946240e892bd7b1034abd0f",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-clima-de-boteco-2026-12-13",
@@ -1183,9 +1237,9 @@
     "url_evento": "https://www.bilheteriadigital.com/clima-de-boteco-13-de-dezembro",
     "publicado": true,
     "hash_conteudo": "eecfa6b42be8e7e82588a08f75f5d2404aa62af0d53ffa74b604606552a57bd8",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-uniondelic-2026-12-13",
@@ -1210,9 +1264,9 @@
     "url_evento": "https://www.bilheteriadigital.com/uniondelic-13-de-dezembro",
     "publicado": true,
     "hash_conteudo": "2daf9804a3b0c8f01b8f1758657ddb4050697d037aef26cce2f626646c100305",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-jambeiro-solid-rio-com-renata-jambeiro-2026-12-15",
@@ -1237,9 +1291,9 @@
     "url_evento": "https://www.bilheteriadigital.com/jambeiro-solidario-com-renata-jambeiro-15-de-dezembro",
     "publicado": true,
     "hash_conteudo": "7569d1bbab04defb7c45f562bbc5985fe83811f6ba62c9dfa394f886566a0d8b",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-o-avesso-da-voz-uma-homenagem-c-ssia-ell-2026-12-16",
@@ -1264,9 +1318,9 @@
     "url_evento": "https://www.bilheteriadigital.com/o-avesso-da-voz-uma-homenagem-a-cassia-eller-16-de-dezembro",
     "publicado": true,
     "hash_conteudo": "26ecf6d614486f4004d832566d18b51f83ae056840b96b6f7eba971ffa04e6b5",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-forr-do-man-2026-12-16",
@@ -1291,9 +1345,9 @@
     "url_evento": "https://www.bilheteriadigital.com/forro-do-mane-16-de-dezembro",
     "publicado": true,
     "hash_conteudo": "a4abb3180d2e055c7ddd70b6152ef3bcbbf728312a6ee473969046a4a92a8969",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-beto-dourah-canta-beto-guedes-2026-12-17",
@@ -1318,9 +1372,9 @@
     "url_evento": "https://www.bilheteriadigital.com/beto-dourah-canta-beto-guedes-17-de-dezembro",
     "publicado": true,
     "hash_conteudo": "f86cfec84b8cafeaad986fffab8335a9b0a684b2b8f562cec108eaccf6b8d32d",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-mod-o-do-man-com-surra-de-mod-o-2026-12-17",
@@ -1345,9 +1399,9 @@
     "url_evento": "https://www.bilheteriadigital.com/modao-do-mane-com-surra-de-modao-17-de-dezembro",
     "publicado": true,
     "hash_conteudo": "a0ae6f8f5b66fea1b2f32af7954bf37325125f7faf4fcd8f6c1a53e3a771e29e",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-balada-s-a-2026-12-18",
@@ -1372,9 +1426,9 @@
     "url_evento": "https://www.bilheteriadigital.com/balada-s-a-18-de-dezembro",
     "publicado": true,
     "hash_conteudo": "243e31fd6554e58b79eefdc9685f50ca6e4262c945870836ffa77bb9e68939d5",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-rock-do-man-2026-12-18",
@@ -1399,9 +1453,9 @@
     "url_evento": "https://www.bilheteriadigital.com/rock-do-mane-18-de-dezembro",
     "publicado": true,
     "hash_conteudo": "502719fbd6683b34af8b59c5b0010dced5b23fa49d7eb46cccd42817582508bb",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-rodrigo-teaser-tributo-ao-rei-do-pop-2026-12-18",
@@ -1426,9 +1480,9 @@
     "url_evento": "https://www.bilheteriadigital.com/rodrigo-teaser-tributo-ao-rei-do-pop-18-de-dezembro",
     "publicado": true,
     "hash_conteudo": "daf3f65f4710e5e521008530fd59dee5a116ae406615eb64ca5cd888de178951",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-milton-guedes-pra-dan-ar-2026-12-19",
@@ -1453,9 +1507,9 @@
     "url_evento": "https://www.bilheteriadigital.com/milton-guedes-pra-dancar-19-de-dezembro",
     "publicado": true,
     "hash_conteudo": "6102ef80bbc4fa75a30098a864edcebf299e82f121c0788b84edcfee45ded131",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-uma-noite-em-hogwarts-sess-o-19h-2026-12-19",
@@ -1480,9 +1534,9 @@
     "url_evento": "https://www.bilheteriadigital.com/uma-noite-em-hogwarts-sessao-19h-19-de-dezembro",
     "publicado": true,
     "hash_conteudo": "2a6582843a49637dd3d1f7d56f6be5aab0c84e500e8d27a900e82f6b963e2984",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-clima-de-boteco-2026-12-20",
@@ -1507,9 +1561,9 @@
     "url_evento": "https://www.bilheteriadigital.com/clima-de-boteco-20-de-dezembro",
     "publicado": true,
     "hash_conteudo": "b4a6e91d03dd6a875e5df18147222b6e204b90e9689135e4f128ece7e26fd827",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-paggodin-2026-12-20",
@@ -1534,9 +1588,9 @@
     "url_evento": "https://www.bilheteriadigital.com/paggodin-20-de-dezembro",
     "publicado": true,
     "hash_conteudo": "d1c059459745341630b2473d5cbcc6f137b803cc8a699d0c2399a5591561efe8",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-uma-noite-em-hogwarts-sess-o-18h30-2026-12-20",
@@ -1561,9 +1615,9 @@
     "url_evento": "https://www.bilheteriadigital.com/uma-noite-em-hogwarts-sessao-18h30-20-de-dezembro",
     "publicado": true,
     "hash_conteudo": "a080dfaa85098b82fe1db8f704e81fe7670d695949f3aa18ec04518257aaae0c",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-entre-ra-zes-e-asas-mineiras-part-pedro--2026-12-22",
@@ -1588,9 +1642,9 @@
     "url_evento": "https://www.bilheteriadigital.com/entre-raizes-e-asas-mineiras-part-pedro-martins-e-passo-largo-22-de-dezembro",
     "publicado": true,
     "hash_conteudo": "717cfc35b85ea52b956ae49fabebdf115372ce9e7cfebc3c24cc0e451d419b27",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-forr-do-man-2026-12-23",
@@ -1615,9 +1669,9 @@
     "url_evento": "https://www.bilheteriadigital.com/forro-do-mane-23-de-dezembro",
     "publicado": true,
     "hash_conteudo": "30d6d2f3083fc62905f02fb91bd8a41549f02176a4654c2d820f395e959d7b20",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-simbiose-com-daniel-santiago-e-pedro-mar-2026-12-23",
@@ -1642,9 +1696,9 @@
     "url_evento": "https://www.bilheteriadigital.com/simbiose-com-daniel-santiago-e-pedro-martins-23-de-dezembro",
     "publicado": true,
     "hash_conteudo": "99a0885eb858d07ceb707a17fe6cd1df64af137e95bad0fdb09b29955a93424a",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-r-veillon-tempor-neo-2027-2026-12-31",
@@ -1669,9 +1723,9 @@
     "url_evento": "https://www.bilheteriadigital.com/reveillon-temporaneo-2027-31-de-dezembro",
     "publicado": true,
     "hash_conteudo": "72e44f3ce13e2c133cf17fc7d1d01a6f323a4da40fb7b1151c7cc47bd22971d5",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-tribe-pulse-primeira-ed-2027-02-20",
@@ -1696,9 +1750,9 @@
     "url_evento": "https://www.bilheteriadigital.com/tribe-pulse-primeira-ed-20-e-21-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "79b4f018fd082f73be48e05a9d2d19150401c128d8f857f8034f19950c066ff0",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-placebo-brasilia-2027-02-23",
@@ -1723,9 +1777,9 @@
     "url_evento": "https://www.bilheteriadigital.com/placebo-brasilia-23-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "233e8e3d56b361cab1986d27ebe7d139388292f8a9b40cdcdede6e61ba14ac13",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   },
   {
     "id_evento": "bilheteria-escafandristas-cantam-buarque-2027-07-09",
@@ -1750,8 +1804,8 @@
     "url_evento": "https://www.bilheteriadigital.com/escafandristas-cantam-buarque",
     "publicado": true,
     "hash_conteudo": "297823d66de77a6c3f458658bb872d1a06b86baee9d9c6979e036948d49aa85f",
-    "coletado_em": "2026-11-26T19:55:56.641842",
+    "coletado_em": "2026-11-27T19:44:52.858401",
     "origem_tipo": "live",
-    "verificado_em": "2026-11-26T19:55:56.641842"
+    "verificado_em": "2026-11-27T19:44:52.858401"
   }
 ]
