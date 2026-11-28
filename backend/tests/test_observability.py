@@ -34,7 +34,7 @@ def test_resposta_mede_busca_e_modelo_e_correlaciona_com_log(monkeypatch, caplog
     event, = events(caplog)
     assert all(event[key] == value for key, value in metrics.items())
     assert event["status_code"] == 200
-    assert event["model"] == "qwen3:8b"
+    assert event["model"] == "qwen2.5:3b"
     assert "message" not in event and "history" not in event and "context" not in event
     assert BODY["message"] not in json.dumps(event)
 

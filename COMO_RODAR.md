@@ -105,7 +105,7 @@ assistantEndpoint: '/api/chat',
 
 Não é preciso preencher chaves do Supabase neste modo. As linhas acima mantêm as fontes do site e da API alinhadas.
 
-O catálogo usa seis locais fictícios de `web/dist/catalogo-demo.json`. A conversa ainda precisa do Ollama e do modelo `qwen3:8b`; a recuperação dos exemplos é textual e dispensa o modelo de embeddings.
+O catálogo usa seis locais fictícios de `web/dist/catalogo-demo.json`. A conversa ainda precisa do Ollama e do modelo `qwen2.5:3b`; a recuperação dos exemplos é textual e dispensa o modelo de embeddings.
 
 **Após salvar a opção escolhida, volte ao passo 5:** [Mac](COMO_RODAR_MAC.md#5-preparar-a-ia) ou [Windows](COMO_RODAR_WINDOWS.md#5-preparar-a-ia).
 
@@ -119,7 +119,7 @@ Depois de iniciar o servidor pelo guia do seu sistema, estes endereços ficam di
 
 O endpoint `/api/health` deve indicar `status: "configured"`. Isso confirma a configuração, mas **não testa a conexão com o Supabase, a disponibilidade dos modelos ou o índice**.
 
-O `backend/.env.example` já define `OLLAMA_URL=http://127.0.0.1:11434`, `OLLAMA_MODEL=qwen3:8b`, `OLLAMA_EMBEDDING_MODEL=embeddinggemma:300m` e dimensão `768`. Mantenha esses valores no primeiro uso. O modelo de busca deve coincidir com o perfil do índice; atualizar o modelo pode exigir reindexação.
+O `backend/.env.example` já define `OLLAMA_URL=http://127.0.0.1:11434`, `OLLAMA_MODEL=qwen2.5:3b`, `OLLAMA_EMBEDDING_MODEL=embeddinggemma:300m` e dimensão `768`. Mantenha esses valores no primeiro uso. O modelo de busca deve coincidir com o perfil do índice; atualizar o modelo pode exigir reindexação.
 
 ## Acesso de outras pessoas na mesma rede
 

@@ -4,6 +4,7 @@ Registradas em backend/main.py. server.py também permite subir somente o
 Planejador para testes manuais.
 """
 
+import asyncio
 from typing import Annotated
 
 from fastapi import APIRouter, File, Form, Request, UploadFile
@@ -27,7 +28,7 @@ def criar_planner(request: Request) -> Planner:
 
 
 def obter_leitor(request: Request) -> LeitorCartaz:
-    # Até a integração com a frente de Leitura de cartazes, a leitura é simulada.
+    # backend/main.py registra o OCR real; sem registro (servidor só do Planejador, testes), a leitura é simulada.
     return getattr(request.app.state, "leitor_cartaz", None) or ler_cartaz_simulado
 
 
@@ -54,7 +55,9 @@ async def planejar_com_cartaz(
         # Navegadores enviam um campo de arquivo vazio quando nada foi anexado.
         if conteudo or cartaz.filename:
             imagem = validar_imagem(conteudo, cartaz.filename)
-            recebido = CartazRecebido(imagem=imagem, leitura=obter_leitor(request)(conteudo, imagem.mime))
+            # O OCR é pesado e síncrono: roda fora do event loop, como na rota JSON.
+            leitura = await asyncio.to_thread(obter_leitor(request), conteudo, imagem.mime)
+            recebido = CartazRecebido(imagem=imagem, leitura=leitura)
 
     # Com cartaz, a origem pode faltar (o Planejador pede depois); sem cartaz, vale o contrato de /planejar.
     try:

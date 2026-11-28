@@ -367,25 +367,72 @@ class Planner:
 
     def _resposta_fase1(self, session_id, execution_id, pedido, sugestoes, dados, avaliacoes, clima,
                         registros, avisos, origem_llm, revisoes, analises_eventos, orientacoes_financeiras, *,
-                        clima_por_regiao: dict[str, WeatherForecast] | None = None) -> PlanResponse:
+                        clima_por_regiao: dict[str, WeatherForecast] | None = None,
+                        conciliacao_cartaz=None) -> PlanResponse:
         avisos = avisos_unicos(avisos + avisos_de_falha(registros))
+        # A conciliação fica na sessão para /detalhar bloquear planos com divergência.
         self.sessions.save(session_id, SessionState(
             pedido=pedido, sugestoes=sugestoes, candidatos=[c for c, _, _ in dados.values()],
             financeiro={codigo: f for codigo, (_, _, f) in dados.items() if f is not None}, clima=clima,
             clima_por_regiao=clima_por_regiao or {},
             execution_id=execution_id, transportes={codigo: t for codigo, (_, t, _) in dados.items()},
-            avaliacoes_financeiras=avaliacoes, avisos=avisos))
+            avaliacoes_financeiras=avaliacoes, avisos=avisos, conciliacao_cartaz=conciliacao_cartaz))
         return PlanResponse(session_id=session_id, sugestoes=sugestoes, clima=clima, agentes=registros,
                             avisos=avisos, llm=origem_llm, execution_id=execution_id,
                             avaliacoes_financeiras=avaliacoes, revisoes_realizadas=revisoes,
                             analises_eventos=analises_eventos, orientacoes_financeiras=orientacoes_financeiras,
-                            modelo_planejador=self.llm.ollama.modelo if origem_llm == "ollama" else None)
+                            modelo_planejador=self.llm.ollama.modelo if origem_llm == "ollama" else None,
+                            conciliacao_cartaz=conciliacao_cartaz)
 
     async def planejar_com_cartaz(self, pedido, cartaz) -> PlanResponse:
         """Fase 1 a partir da imagem de um cartaz (Semana 5); ver planejamento_cartaz.py."""
         from .planejamento_cartaz import planejar_com_cartaz  # o módulo importa este arquivo
 
         return await planejar_com_cartaz(self, pedido, cartaz)
+
+    async def _catalogo_conciliacao(self, dia) -> list:
+        """Catálogo unificado (eventos, cinemas e passeios) usado na conciliação do cartaz.
+
+        Compartilhado pelas rotas /planejar (JSON) e /planejar-com-cartaz (multipart).
+        Falhas de carga não interrompem o planejamento: sem catálogo, o cartaz é avaliado sozinho.
+        """
+        eventos_base: list[EventTour] = []
+        try:
+            eventos_base = await load_events(self.gateway.settings, client=self.gateway.client)
+        except Exception:
+            eventos_base = []
+
+        try:
+            catalogo = await load_reconciliation_catalog(
+                self.gateway.settings,
+                client=self.gateway.client,
+                events=eventos_base,
+            )
+        except Exception:
+            catalogo = list(eventos_base)
+
+        # Se catálogo vazio ou mock, garantir candidatos mock para ambiente de teste
+        if not catalogo and CANDIDATOS_MOCK:
+            catalogo = [
+                EventTour(
+                    codigo=c.codigo,
+                    nome=c.nome,
+                    descricao=c.descricao,
+                    categoria=c.categoria,
+                    regiao_administrativa=c.regiao_administrativa,
+                    endereco=c.endereco,
+                    preco_minimo=c.preco_minimo,
+                    preco_maximo=c.preco_maximo,
+                    hora_inicio=c.sessao_horario or time(19, 0),
+                    data_inicio=dia,
+                    data_fim=dia,
+                    fonte_url=c.fonte_url,
+                    verificado_em=c.verificado_em,
+                    publicado=True,
+                )
+                for c in CANDIDATOS_MOCK
+            ]
+        return catalogo
 
     async def _planejar_cartaz(self, pedido: PlanRequest, session_id: str, execution_id: str) -> PlanResponse:
         """Planeja com apoio de imagem/print (OCR) cruzado com catálogo (Semana 5)."""
@@ -418,42 +465,7 @@ class Planner:
 
         # 1. Carregar catálogo unificado (eventos, cinemas e passeios) para conciliação com resiliência
         inicio_conciliacao = time_module.perf_counter()
-        eventos_base: list[EventTour] = []
-        try:
-            eventos_base = await load_events(self.gateway.settings, client=self.gateway.client)
-        except Exception:
-            eventos_base = []
-
-        try:
-            catalogo = await load_reconciliation_catalog(
-                self.gateway.settings,
-                client=self.gateway.client,
-                events=eventos_base,
-            )
-        except Exception:
-            catalogo = list(eventos_base)
-
-        # Se catálogo vazio ou mock, garantir candidatos mock para ambiente de teste
-        if not catalogo and CANDIDATOS_MOCK:
-            catalogo = [
-                EventTour(
-                    codigo=c.codigo,
-                    nome=c.nome,
-                    descricao=c.descricao,
-                    categoria=c.categoria,
-                    regiao_administrativa=c.regiao_administrativa,
-                    endereco=c.endereco,
-                    preco_minimo=c.preco_minimo,
-                    preco_maximo=c.preco_maximo,
-                    hora_inicio=c.sessao_horario or time(19, 0),
-                    data_inicio=pedido.data,
-                    data_fim=pedido.data,
-                    fonte_url=c.fonte_url,
-                    verificado_em=c.verificado_em,
-                    publicado=True,
-                )
-                for c in CANDIDATOS_MOCK
-            ]
+        catalogo = await self._catalogo_conciliacao(pedido.data)
 
         # 2. Executar conciliação do cartaz com o catálogo
         resultado_cartaz = conciliar_evento_cartaz(pedido.cartaz, catalogo=catalogo)

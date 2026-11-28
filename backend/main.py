@@ -23,6 +23,7 @@ from .agents import (
     ResultadoConciliacao, StoreCheckRequest, StoreCheckResponse,
     consultar_lojas_comercio, reconcile_multimodal_event,
 )
+from .agents.planner.leitura_cartaz import ler_cartaz_ocr
 from .agents.planner.router import router as planner_router
 
 
@@ -127,6 +128,8 @@ def create_app(settings: Settings | None = None, transport=None):
     # Agente Planejador: POST /api/agents/planner/planejar e /detalhar.
     # Reaproveita as configurações e o httpx.AsyncClient desta API.
     app.state.settings = settings
+    # /planejar-com-cartaz lê a imagem com o RapidOCR, como /planejar com imagem_cartaz_base64.
+    app.state.leitor_cartaz = ler_cartaz_ocr
     app.include_router(planner_router)
 
     # Um comando serve a API e o frontend; somente dist fica acessível ao navegador.

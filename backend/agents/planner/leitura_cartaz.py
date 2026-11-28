@@ -1,9 +1,10 @@
 """Recebimento da imagem do cartaz e contrato da leitura (Semana 5).
 
-A frente de Leitura de cartazes implementa o OCR real. Até a integração, a API
-usa `ler_cartaz_simulado`, que devolve o cartaz fictício da demonstração no
-mesmo formato. Para trocar pela leitura real, basta registrar outra função com a
-assinatura `LeitorCartaz` em `app.state.leitor_cartaz`.
+A frente de Leitura de cartazes implementa o OCR real (`agents/poster_reader.py`).
+A API principal (`backend/main.py`) registra `ler_cartaz_ocr` em
+`app.state.leitor_cartaz`. Sem esse registro, como no servidor só do Planejador
+e nos testes, vale `ler_cartaz_simulado`, que devolve o cartaz fictício da
+demonstração no mesmo formato.
 
 Regra do contrato: um campo que não pôde ser lido fica com valor `None` e status
 "desconhecido" (nunca 0 ou texto vazio); um campo lido com dúvida fica com o
@@ -17,6 +18,8 @@ from typing import Annotated, Callable, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ...errors import AssistantError
+from ..contracts import PosterExtraction
+from ..poster_reader import read_poster
 
 LIMITE_BYTES = 5 * 1024 * 1024
 StatusCampo = Literal["lido", "desconhecido", "ambiguo"]
@@ -50,6 +53,9 @@ class LeituraCartaz(ContratoCartaz):
     preco_status: StatusCampo = "desconhecido"
     texto_bruto: Annotated[str, Field(max_length=5000)] = ""
     fonte: Literal["ocr", "simulada"]
+    # Complementos do local, quando o OCR reconhece o espaço; ajudam o Transporte a achar o destino.
+    endereco: Annotated[str, Field(min_length=1, max_length=500)] | None = None
+    regiao_administrativa: Annotated[str, Field(min_length=1, max_length=100)] | None = None
 
     @model_validator(mode="after")
     def validar_campos(self):
@@ -125,6 +131,37 @@ def validar_imagem(conteudo: bytes, nome_arquivo: str | None = None) -> ImagemRe
         raise AssistantError(415, "Formato não suportado. Envie o cartaz como imagem PNG, JPEG ou WebP.")
     return ImagemRecebida(nome_arquivo=(nome_arquivo or None) and nome_arquivo[:255], mime=mime,
                           tamanho_bytes=len(conteudo), sha256=hashlib.sha256(conteudo).hexdigest())
+
+
+def _status(valor) -> StatusCampo:
+    return "desconhecido" if valor is None or valor == [] else "lido"
+
+
+def leitura_do_ocr(extracao: PosterExtraction) -> LeituraCartaz:
+    """Converte a saída do OCR (PosterExtraction) no contrato usado pelo Planejador.
+
+    Campo ausente ou cortado fica `None` com status "desconhecido". Vários preços
+    ambíguos também chegam sem valor do OCR, então o Planejador pede o preço.
+    """
+    if extracao.status in ("arquivo_invalido", "ilegivel"):
+        detalhe = " ".join(extracao.avisos) or "Não consegui ler o cartaz. Envie uma imagem mais nítida."
+        raise AssistantError(422, detalhe)
+    preco = None if extracao.preco_cortado else extracao.preco_ingresso_centavos
+    sessoes = [time.fromisoformat(h) for h in extracao.horarios_sessoes]
+    return LeituraCartaz(
+        evento=extracao.nome_evento, evento_status=_status(extracao.nome_evento),
+        data=extracao.data_evento, data_status=_status(extracao.data_evento),
+        local=extracao.local_nome, local_status=_status(extracao.local_nome),
+        sessoes=sessoes, sessoes_status=_status(sessoes),
+        preco_centavos=preco, preco_status=_status(preco),
+        texto_bruto=extracao.texto_bruto_ocr[:5000], fonte="ocr",
+        endereco=extracao.endereco, regiao_administrativa=extracao.regiao_administrativa,
+    )
+
+
+def ler_cartaz_ocr(conteudo: bytes, mime: str) -> LeituraCartaz:
+    """Leitura real com o RapidOCR da frente de Leitura de cartazes."""
+    return leitura_do_ocr(read_poster(conteudo))
 
 
 def ler_cartaz_simulado(conteudo: bytes, mime: str) -> LeituraCartaz:
