@@ -1,0 +1,11 @@
+id,arquivo,cenario,status_esperado,status_obtido,horarios_obtidos,preco_centavos_obtido,ra_obtida,campos_ausentes_obtidos,confianca_ocr,latencia_ms,acertos_campos,exatidao_pct,alucinou
+CTZ-01,cartaz_completo.png,"Cartaz oficial completo (16h e 19h, R$ 30)",completa,completa,16:00;19:00,3000,Plano Piloto,,0.8758,256.7,7/7,100.0,False
+CTZ-02,cartaz_preco_cortado.png,Cartaz oficial com preço cortado,incompleta,incompleta,16:00;19:00,,Plano Piloto,preco_ingresso,0.8611,267.3,7/7,100.0,False
+CTZ-03,cartaz_03_show_ccbb.png,"Show no CCBB Brasília (18h e 21h, R$ 20)",completa,completa,18:00;21:00,2000,Plano Piloto,,0.8701,221.8,7/7,100.0,False
+CTZ-04,cartaz_04_gratuito_taguatinga.png,Evento gratuito em Taguatinga (Entrada Franca),completa,completa,10:00;14:00;17:00,0,Taguatinga,,0.8838,233.7,7/7,100.0,False
+CTZ-05,cartaz_05_teatro_guara.png,"Teatro no Guará com minutos (15h30 e 18h30, R$ 15)",completa,completa,15:30;18:30,1500,Guará,,0.8887,231.2,7/7,100.0,False
+CTZ-06,cartaz_06_exposicao_museu.png,"Exposição no Museu Nacional com centavos (R$ 25,50)",completa,completa,14:00;17:00,2550,Plano Piloto,,0.8969,231.6,7/7,100.0,False
+CTZ-07,cartaz_07_horario_cortado.png,Cartaz com horários das sessões cortados,incompleta,incompleta,,4000,Plano Piloto,horarios_sessoes,0.879,227.9,7/7,100.0,False
+CTZ-08,cartaz_08_local_ausente.png,Cartaz sem local e sem endereço informados,incompleta,incompleta,13:00;16:00,3500,,local_nome,0.8875,199.0,7/7,100.0,False
+CTZ-09,cartaz_09_baixa_resolucao.png,Print comprimido / baixa resolução (WhatsApp),completa,completa,19:00;21:30,4500,Plano Piloto,,0.8757,243.7,7/7,100.0,False
+CTZ-10,cartaz_10_ilegivel_borrado.png,Imagem totalmente borrada / sem texto legível,ilegivel,ilegivel,,,,nome_evento;data_evento;local_nome;horarios_sessoes;preco_ingresso,0.0,56.1,7/7,100.0,False
