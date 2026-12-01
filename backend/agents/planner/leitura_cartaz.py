@@ -159,6 +159,11 @@ def leitura_do_ocr(extracao: PosterExtraction) -> LeituraCartaz:
     )
 
 
+def status_dos_campos(leitura: LeituraCartaz) -> dict[str, StatusCampo]:
+    """Resumo para o log: diz SE cada campo foi lido, nunca O QUE foi lido."""
+    return {campo: getattr(leitura, f"{campo}_status") for campo in ("evento", "data", "local", "sessoes", "preco")}
+
+
 def ler_cartaz_ocr(conteudo: bytes, mime: str) -> LeituraCartaz:
     """Leitura real com o RapidOCR da frente de Leitura de cartazes."""
     return leitura_do_ocr(read_poster(conteudo))

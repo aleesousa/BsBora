@@ -10,6 +10,10 @@ from time import perf_counter
 from typing import Annotated
 from uuid import uuid4
 
+from fastapi import FastAPI, Request, Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, PlainTextResponse
 import httpx
 from pydantic import Field
 
@@ -86,6 +90,50 @@ def medir(evento: str, **campos):
         registrar(evento, situacao=situacao, duracao_ms=round((perf_counter() - inicio) * 1000, 2), **campos)
 
 
+CABECALHO_REQUEST_ID = "X-Request-ID"
+
+
+def novo_request_id(request: Request, response: Response) -> str:
+    """Dependência das rotas do Planejador: um request_id por requisição, criado antes de tudo.
+
+    Fica em request.state para os tratadores de erro e no cabeçalho X-Request-ID das
+    respostas de sucesso; o mesmo valor vai para os logs via medir_fase.
+    """
+    request_id = uuid4().hex
+    request.state.request_id = request_id
+    response.headers[CABECALHO_REQUEST_ID] = request_id
+    return request_id
+
+
+def _com_request_id(request: Request, status: int, conteudo: dict) -> JSONResponse:
+    request_id = getattr(request.state, "request_id", None)
+    if request_id is None:
+        return JSONResponse(status_code=status, content=conteudo)
+    return JSONResponse(status_code=status, content={**conteudo, "request_id": request_id},
+                        headers={CABECALHO_REQUEST_ID: request_id})
+
+
+def registrar_tratadores_de_erro(app: FastAPI) -> None:
+    """Respostas de erro com o request_id do log, para ligar o que a pessoa vê ao registro.
+
+    Rotas sem request_id (como o chat) continuam com as respostas de antes.
+    """
+    @app.exception_handler(AssistantError)
+    async def erro_tratado(request: Request, erro: AssistantError):
+        return _com_request_id(request, erro.status, {"detail": erro.message})
+
+    @app.exception_handler(RequestValidationError)
+    async def pedido_invalido(request: Request, erro: RequestValidationError):
+        return _com_request_id(request, 422, {"detail": jsonable_encoder(erro.errors())})
+
+    @app.exception_handler(Exception)
+    async def erro_interno(request: Request, erro: Exception):
+        if getattr(request.state, "request_id", None) is None:
+            return PlainTextResponse("Internal Server Error", status_code=500)
+        # A mensagem do erro fica fora da resposta: pode conter dados internos.
+        return _com_request_id(request, 500, {"detail": "Erro interno ao planejar. Tente novamente."})
+
+
 @contextmanager
 def medir_fase(fase: str, *, request_id: str | None = None):
     medicao = MedicaoFase(fase, request_id or uuid4().hex)
@@ -96,6 +144,10 @@ def medir_fase(fase: str, *, request_id: str | None = None):
                 yield campos, medicao
             except AssistantError as erro:
                 campos["status_code"] = erro.status
+                raise
+            except RequestValidationError:
+                # Pedido malformado: o FastAPI responde 422, e o log precisa dizer o mesmo.
+                campos["status_code"] = 422
                 raise
             except asyncio.CancelledError:
                 campos["status_code"] = None

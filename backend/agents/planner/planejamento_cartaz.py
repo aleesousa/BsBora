@@ -175,11 +175,8 @@ async def planejar_com_cartaz(planner: Planner, pedido: PedidoComCartaz, cartaz:
     dados_cartaz = dados_para_conciliar(leitura)
     inicio = time_module.perf_counter()
     conciliacao = conciliar_evento_cartaz(dados_cartaz, catalogo=await planner._catalogo_conciliacao(dia))
-    registros.append(AgentStatus(
-        agente="eventos", situacao="ok", fonte=planner.gateway.fonte("eventos"),
-        duracao_ms=int((time_module.perf_counter() - inicio) * 1000),
-        detalhe=f"Conciliação multimodal: {conciliacao.status.value}",
-    ))
+    registros.append(planner.registro_conciliacao(conciliacao, inicio))
+    avisos.extend(planner.avisos_do_catalogo())
     if conciliacao.mensagem_status:
         avisos.append(conciliacao.mensagem_status)
     # Cada divergência fica visível com os dois valores; o bloqueio em /detalhar e na

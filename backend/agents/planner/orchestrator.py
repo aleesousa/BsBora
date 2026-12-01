@@ -38,7 +38,7 @@ from .financial_proposals import (
 from .financeiro_llm import FinanceiroLLM, OrientacaoFinanceira
 from .llm import LLMError, MARCOS_ROTEIRO, PlannerLLM, ProximoPassoLLM, RoteiroLLM, SugestoesLLM
 from .mocks import CANDIDATOS_MOCK
-from .observability import medir
+from .observability import medir, registrar
 from .roteiros import (
     BRASILIA, agenda_passeio, horario_plano_chuva, inicio_sessao, roteiro_deterministico, roteiro_sessao,
     validar_roteiro_passeio,
@@ -52,7 +52,16 @@ from .sessions import SessionStore, store
 NOMES = {"rag": "RAG", "eventos": "Eventos", "clima": "Clima", "transporte": "Transporte", "financeiro": "Financeiro"}
 
 
+AVISO_CATALOGO_INDISPONIVEL = ("Não consegui consultar o catálogo agora; a análise usa só os dados do cartaz. "
+                               "Confira preço e horário na fonte do evento.")
+AVISO_CATALOGO_PARCIAL = ("Parte do catálogo não respondeu; a conferência do cartaz pode estar incompleta. "
+                          "Confira preço e horário na fonte do evento.")
+
+
 class Planner:
+    # Origem do catálogo usado na última conciliação: supabase, parcial, indisponivel ou exemplos.
+    catalogo_origem: str | None = None
+
     def __init__(self, gateway: AgentGateway, llm: PlannerLLM, sessions: SessionStore):
         self.gateway = gateway
         self.llm = llm
@@ -395,11 +404,15 @@ class Planner:
 
         Compartilhado pelas rotas /planejar (JSON) e /planejar-com-cartaz (multipart).
         Falhas de carga não interrompem o planejamento: sem catálogo, o cartaz é avaliado sozinho.
+        A origem fica em `self.catalogo_origem` e no evento `planner_catalogo` do log.
         """
+        falhas: list[str] = []
         eventos_base: list[EventTour] = []
         try:
             eventos_base = await load_events(self.gateway.settings, client=self.gateway.client)
-        except Exception:
+        except Exception as erro:
+            # Só o tipo do erro: a mensagem pode conter a URL ou a chave do Supabase.
+            falhas.append(f"eventos:{type(erro).__name__}")
             eventos_base = []
 
         try:
@@ -408,11 +421,15 @@ class Planner:
                 client=self.gateway.client,
                 events=eventos_base,
             )
-        except Exception:
+        except Exception as erro:
+            falhas.append(f"catalogo:{type(erro).__name__}")
             catalogo = list(eventos_base)
 
-        # Se catálogo vazio ou mock, garantir candidatos mock para ambiente de teste
-        if not catalogo and CANDIDATOS_MOCK:
+        origem = ("parcial" if catalogo else "indisponivel") if falhas else "supabase"
+        # Lugares fictícios só no modo de teste: no modo real, um cartaz nunca é
+        # conciliado com eventos inventados.
+        if not catalogo and self.gateway.fonte("eventos") == "mock" and CANDIDATOS_MOCK:
+            origem = "exemplos"
             catalogo = [
                 EventTour(
                     codigo=c.codigo,
@@ -432,7 +449,29 @@ class Planner:
                 )
                 for c in CANDIDATOS_MOCK
             ]
+        self.catalogo_origem = origem
+        registrar("planner_catalogo", origem=origem, itens=len(catalogo), falhas=falhas)
         return catalogo
+
+    def avisos_do_catalogo(self) -> list[str]:
+        """Aviso para a pessoa quando a conciliação não pôde usar o catálogo completo."""
+        if self.catalogo_origem == "indisponivel":
+            return [AVISO_CATALOGO_INDISPONIVEL]
+        if self.catalogo_origem == "parcial":
+            return [AVISO_CATALOGO_PARCIAL]
+        return []
+
+    def registro_conciliacao(self, conciliacao, inicio: float) -> AgentStatus:
+        """Registra a conciliação na resposta (agentes) e no log (planner_agente)."""
+        duracao_ms = (time_module.perf_counter() - inicio) * 1000
+        fonte = self.gateway.fonte("eventos")
+        detalhe = f"Conciliação multimodal: {conciliacao.status.value}"
+        if self.catalogo_origem in ("indisponivel", "parcial", "exemplos"):
+            detalhe += f" (catálogo: {self.catalogo_origem})"
+        registrar("planner_agente", agente="eventos", tarefa="conciliacao", fonte=fonte, situacao="ok",
+                  duracao_ms=round(duracao_ms, 2), resultado=conciliacao.status.value,
+                  catalogo=self.catalogo_origem)
+        return AgentStatus(agente="eventos", situacao="ok", fonte=fonte, duracao_ms=int(duracao_ms), detalhe=detalhe)
 
     async def _planejar_cartaz(self, pedido: PlanRequest, session_id: str, execution_id: str) -> PlanResponse:
         """Planeja com apoio de imagem/print (OCR) cruzado com catálogo (Semana 5)."""
@@ -445,7 +484,12 @@ class Planner:
 
         # 0. Se a imagem do cartaz foi enviada em Base64, acionar o leitor OCR automaticamente
         if pedido.imagem_cartaz_base64 is not None:
-            extracao_ocr = await asyncio.to_thread(read_poster, pedido.imagem_cartaz_base64)
+            with medir("planner_cartaz", rota="base64") as info:
+                extracao_ocr = await asyncio.to_thread(read_poster, pedido.imagem_cartaz_base64)
+                # Só o resultado da leitura e os NOMES dos campos legíveis; nunca o texto lido.
+                info.update(fonte="ocr", ocr_status=extracao_ocr.status,
+                            campos_legiveis=sorted(extracao_ocr.campos_legiveis),
+                            confianca_media=extracao_ocr.confianca_media)
             avisos.extend(extracao_ocr.avisos)
             if extracao_ocr.status in ("arquivo_invalido", "ilegivel"):
                 return PlanResponse(
@@ -469,14 +513,8 @@ class Planner:
 
         # 2. Executar conciliação do cartaz com o catálogo
         resultado_cartaz = conciliar_evento_cartaz(pedido.cartaz, catalogo=catalogo)
-        duracao_conciliacao_ms = int((time_module.perf_counter() - inicio_conciliacao) * 1000)
-        registros.append(AgentStatus(
-            agente="eventos",
-            situacao="ok",
-            fonte=self.gateway.fonte("eventos"),
-            duracao_ms=duracao_conciliacao_ms,
-            detalhe=f"Conciliação multimodal: {resultado_cartaz.status.value}"
-        ))
+        registros.append(self.registro_conciliacao(resultado_cartaz, inicio_conciliacao))
+        avisos.extend(self.avisos_do_catalogo())
 
         if resultado_cartaz.mensagem_status:
             avisos.append(resultado_cartaz.mensagem_status)
