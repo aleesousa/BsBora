@@ -10,10 +10,14 @@ WEEKDAYS = ("segunda", "terca", "quarta", "quinta", "sexta", "sabado", "domingo"
 
 
 def calendar_dates(message, context, today):
+    return resolve_dates(message, today, context.month, context.free_dates)
+
+
+def resolve_dates(message, today, month_key, free_dates=(), *, strict=False):
     text = "".join(c for c in unicodedata.normalize("NFKD", message.lower()) if not unicodedata.combining(c))
     dates = set()
     invalid_date = False
-    year, month = map(int, context.month.split("-"))
+    year, month = map(int, month_key.split("-"))
 
     def add(y, m, d):
         nonlocal invalid_date
@@ -23,7 +27,7 @@ def calendar_dates(message, context, today):
             invalid_date = True  # Datas inexistentes não viram dias de outro mês.
 
     if re.search(r"\b(?:dias?|datas?)\s+(?:que\s+(?:tenho|estou)\s+)?(?:livres?|disponiveis)\b", text):
-        dates.update(context.free_dates)
+        dates.update(free_dates)
     for match in re.finditer(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)", text):
         add(*match.groups())
     for match in re.finditer(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?:/(\d{4}))?(?![\d/])", text):
@@ -72,6 +76,8 @@ def calendar_dates(message, context, today):
         while day.month == named_month:
             dates.add(day)
             day += timedelta(days=1)
+    if strict and invalid_date:
+        raise ValueError("Informe uma data válida para consultar os eventos.")
     return sorted(dates)[:93]
 
 

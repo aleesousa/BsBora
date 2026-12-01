@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import siteConfig, { catalogSelection } from '../dist/config.mjs';
 import { loadCatalog, loadPlannedTrips, loadTripDetails } from '../dist/catalog.mjs';
 
 const config = {
@@ -366,4 +367,9 @@ test('o limite de dez da vibe é compartilhado entre fontes, inclusive nas pági
   const culture = await loadCatalog(mixed, fetcher, { category: 'cultura' });
   assert.equal(culture.total, 10);
   assert.deepEqual([...first.trips.slice(1), ...second.trips], culture.trips);
+});
+
+test('usa a fonte de eventos habilitada em Explorar no catálogo do chat', () => {
+  assert.deepEqual(catalogSelection(siteConfig).catalog_tables, ['passeios', 'sessoes_cinema', 'eventos_brasilia']);
+  assert.deepEqual(catalogSelection({ ...siteConfig, catalogSource: 'demo' }).catalog_tables, siteConfig.catalogTables);
 });

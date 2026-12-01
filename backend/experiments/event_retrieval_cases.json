@@ -1,0 +1,84 @@
+[
+  {
+    "id": "jazz",
+    "message": "Quais eventos têm jazz?",
+    "relevant": ["EVT-CUL-conic-birosca-jazz", "EVT-BAR-mimo-bar-205-norte", "EVT-BAR-pinella-408-norte-musica-vinil"]
+  },
+  {
+    "id": "samba",
+    "message": "Quais eventos de samba gratuitos no Plano Piloto em 05/12/2026 à tarde?",
+    "relevant": ["EVT-BAR-boteco-boa-praca-asa-sul", "EVT-BAR-versao-brasileira-204-sul"],
+    "filters": {"date": "2026-12-05", "region": "Plano Piloto", "from": "12:00", "before": "18:00", "free": true}
+  },
+  {
+    "id": "tabuleiro",
+    "message": "Quais eventos de jogos de tabuleiro no Plano Piloto em 05/12/2026 às 14h e até R$ 20?",
+    "relevant": ["EVT-GEEK-bgc-boardgames-sabado", "EVT-GEEK-quadrado-ao-cubo-rpg-112-sul"],
+    "filters": {"date": "2026-12-05", "region": "Plano Piloto", "time": "14:00", "max_price": 20}
+  },
+  {
+    "id": "addams",
+    "message": "Qual espetáculo da Família Addams no Plano Piloto em 05/12/2026 às 16h?",
+    "relevant": ["EVT-SMP-50129851"],
+    "filters": {"date": "2026-12-05", "region": "Plano Piloto", "time": "16:00"}
+  },
+  {
+    "id": "prancha",
+    "message": "Quais eventos têm atividade de remar de pé em uma prancha no Lago Sul em 05/12/2026 de manhã, de graça?",
+    "relevant": ["EVT-esportes_sup_canoa_lago_paranoa"],
+    "filters": {"date": "2026-12-05", "region": "Lago Sul", "before": "12:00", "free": true}
+  },
+  {
+    "id": "humor",
+    "message": "Quais eventos para dar risada com humor ao vivo no Guará em 04/12/2026 à noite?",
+    "relevant": ["EVT-SMP-3670259"],
+    "filters": {"date": "2026-12-04", "region": "Guará", "from": "18:00"}
+  },
+  {
+    "id": "orquestra",
+    "message": "Quais eventos de música erudita tocada por um conjunto no Plano Piloto em 05/12/2026 à noite, com entrada franca?",
+    "relevant": ["EVT-AGDF-visite-bsb-orquestra-teatro-nacional"],
+    "filters": {"date": "2026-12-05", "region": "Plano Piloto", "from": "18:00", "free": true}
+  },
+  {
+    "id": "fantoches",
+    "message": "Quais eventos com fantoches e histórias narradas para os pequenos no Plano Piloto em 06/12/2026 à tarde, grátis?",
+    "relevant": ["EVT-infantil-teatro-de-bonecos-renato-russo-2026-12-06"],
+    "filters": {"date": "2026-12-06", "region": "Plano Piloto", "from": "12:00", "before": "18:00", "free": true}
+  },
+  {
+    "id": "cultura-japonesa",
+    "message": "Quais eventos de cultura pop japonesa ou encontros com pessoas fantasiadas de personagens?",
+    "relevant": ["EVT-GEEK-anime-summit-brasilia-2027", "EVT-GEEK-geek-prime-brasilia-2027"]
+  },
+  {
+    "id": "gravura",
+    "message": "Quais eventos de gravura e modelagem no Plano Piloto em 01/12/2026 entre 14h e 16h, grátis?",
+    "relevant": ["EVT-CUL-cx-gente-arteira-oficinas"],
+    "filters": {"date": "2026-12-01", "region": "Plano Piloto", "from": "14:00", "through": "16:00", "free": true}
+  },
+  {
+    "id": "bicicleta",
+    "message": "Quais eventos para pedalar por caminhos na mata em Taguatinga em 06/12/2026 de manhã, gratuitos?",
+    "relevant": ["EVT-eco-flona-trilhas-mata-mountain-bike-2026-12-06"],
+    "filters": {"date": "2026-12-06", "region": "Taguatinga", "before": "12:00", "free": true}
+  },
+  {
+    "id": "teto-sem-opcao",
+    "message": "Quais eventos de trilhas e cachoeiras em Brazlândia em 06/12/2026 pela manhã até R$ 40?",
+    "relevant": [],
+    "filters": {"date": "2026-12-06", "region": "Brazlândia", "before": "12:00", "max_price": 40}
+  },
+  {
+    "id": "horario-sem-opcao",
+    "message": "Quais eventos de stand-up no Guará em 04/12/2026 às 19h?",
+    "relevant": [],
+    "filters": {"date": "2026-12-04", "region": "Guará", "time": "19:00"}
+  },
+  {
+    "id": "regiao-sem-opcao",
+    "message": "Quais eventos de teatro em Fercal em 05/12/2026?",
+    "relevant": [],
+    "filters": {"date": "2026-12-05", "region": "Fercal"}
+  }
+]

@@ -12,15 +12,16 @@ from backend.agents.events import EventsAgent
 from backend.agents.financial import FinancialAgent
 from backend.agents.planner.financial_proposals import proposta_financeira
 from backend.agents.planner.schemas import PlanRequest, TransportEstimate
+from backend.assistant import reply
 from backend.config import Settings
-from backend.contracts import SearchRequest, today_local
+from backend.contracts import ChatRequest, EventTour, SearchRequest, today_local
 from backend.events_adapter import load_events
 from backend.retrieval import search
 from backend.tests.test_assistant import TOUR, retrieval_payload
 
 DAY = today_local() + timedelta(days=2)
 SETTINGS = Settings(supabase_url="https://example.supabase.co", supabase_publishable_key="sb_publishable_test",
-                    catalog_table="eventos_sympla", auto_index_enabled=False)
+                    catalog_table="eventos_sympla", event_ranking="text", auto_index_enabled=False)
 EVENT = {"id_evento": "REVIEW-33", "nome_evento": "Torneio de Tabuleiro", "categoria": "Geek",
          "data_inicio": DAY.isoformat(), "data_fim": (DAY + timedelta(days=2)).isoformat(),
          "gratuito": False, "preco_minimo": 50, "publicado": True}
@@ -96,6 +97,82 @@ async def test_busca_de_eventos_filtra_assunto_periodo_e_gratuidade_sem_ollama(q
         result = await search(SearchRequest(message=query, requested_dates=dates), SETTINGS, client)
     assert len(result.matches) == count
     assert result.retrieval_method == "catalog_text"
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("mode", ["text", "hybrid"])
+async def test_chat_eventos_aplica_filtros_antes_de_classificar(mode):
+    settings = replace(SETTINGS, catalog_tables=("passeios", "sessoes_cinema", "eventos_brasilia"),
+                       event_ranking=mode, ollama_embedding_dimensions=2)
+    valid = {**EVENT, "nome_evento": "Festival de Teatro de Bonecos", "regiao_administrativa": "Guará",
+             "hora_inicio": "14:30:00", "preco_minimo": 20}
+    rows = [valid, {**valid, "id_evento": "WORD", "nome_evento": "Fantoches da praça"}]
+    for key, value in [("hora_inicio", None), ("hora_inicio", "17:00:00"), ("regiao_administrativa", "Gama"),
+                       ("regiao_administrativa", None), ("preco_minimo", 20.01), ("preco_minimo", None),
+                       ("data_inicio", (DAY + timedelta(days=1)).isoformat()), ("publicado", False)]:
+        rows.append({**valid, "id_evento": f"BAD-{len(rows)}", "nome_evento": f"Fantoches inválidos {len(rows)}", key: value})
+
+    def handle(request):
+        if request.url.path == "/rest/v1/eventos_brasilia":
+            return httpx.Response(200, json=rows)
+        assert mode == "hybrid"
+        if request.url.path == "/api/tags":
+            return httpx.Response(200, json={"models": [{"name": "embeddinggemma:300m", "digest": "b" * 64}]})
+        assert request.url.path == "/api/embed"
+        inputs = json.loads(request.content)["input"]
+        assert not any("inválidos" in item for item in inputs)
+        return httpx.Response(200, json={"embeddings": [[1, 0] if "Fantoches da praça" not in item else [0, 1]
+                                                       for item in inputs]})
+
+    query = f"Quais eventos de fantoches no Guará em {DAY:%d/%m/%Y} entre 14h e 16h por até R$ 20,00?"
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+        result = await search(SearchRequest(message=query), settings, client)
+    assert result.event_ranking == mode
+    assert [match.codigo for match in result.matches] == (
+        ["EVT-WORD"] if mode == "text" else ["EVT-REVIEW-33", "EVT-WORD"])
+    if mode == "hybrid":
+        assert result.matches[0].text_score == 0
+        assert result.matches[0].similarity == 1
+    assert all(EventTour.model_validate(match.metadata).regiao_administrativa == "Guará" for match in result.matches)
+
+
+@pytest.mark.anyio
+async def test_busca_hibrida_indisponivel_retorna_resultado_textual_com_filtro():
+    settings = replace(SETTINGS, event_ranking="hybrid")
+
+    def handle(request):
+        if request.url.path == "/api/tags":
+            return httpx.Response(503)
+        assert request.url.path == "/rest/v1/eventos_sympla"
+        return httpx.Response(200, json=[EVENT, {**EVENT, "id_evento": "WRONG-DAY", "data_inicio": (DAY + timedelta(days=1)).isoformat()}])
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+        result = await search(SearchRequest(message=f"Torneio de Tabuleiro em {DAY.isoformat()}"), settings, client)
+    assert result.event_ranking == "text_fallback"
+    assert [match.codigo for match in result.matches] == ["EVT-REVIEW-33"]
+    assert result.matches[0].similarity is None
+
+
+@pytest.mark.anyio
+async def test_consulta_de_eventos_entrega_sugestoes_quando_modelo_gera_roteiro_espurio():
+    def handle(request):
+        if request.url.path == "/rest/v1/eventos_sympla":
+            return httpx.Response(200, json=[{**EVENT, "hora_inicio": "14:30:00"}])
+        assert request.url.path == "/api/chat"
+        draft = {"message": "Preparei um roteiro.", "itinerary": [
+            {"codigo": "EVT-REVIEW-33", "date": DAY.isoformat(), "period": "tarde", "motivo": "Torneio"}]}
+        return httpx.Response(200, json={"done": True, "message": {"content": json.dumps(draft)}})
+
+    query = ChatRequest(message=f"Quais eventos de tabuleiro em {DAY.isoformat()} às 14h30?",
+                        catalog_source="supabase", catalog_table="eventos_sympla", agent_planning=True,
+                        context={"month": DAY.strftime("%Y-%m"), "participants": 1,
+                                 "available_centavos": 5000, "origin": "Plano Piloto"})
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+        result = await reply(query, SETTINGS, client)
+    assert not result.itinerary
+    assert not result.schedule_requested
+    assert [reference.codigo for reference in result.place_references] == ["EVT-REVIEW-33"]
+    assert result.place_references[0].horarios.endswith("14:30")
 
 
 @pytest.mark.anyio

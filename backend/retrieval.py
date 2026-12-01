@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 import hashlib
 import json
+import logging
 import math
 import re
 import sys
@@ -18,16 +19,21 @@ import httpx
 from pydantic import BaseModel, Field
 
 from .config import Settings
-from .contracts import SearchRequest, Tour
+from .contracts import EventTour, SearchRequest, Tour
 from .contracts import today_local
 from .cinema import load_cinema
 from .events_adapter import load_events
+from .event_search import STOPWORDS, event_filters, event_similarities, event_words, happens_on, topic_text
 from .embedding_profile import INPUT_VERSION, document_input, model_digest, query_input
 from .embeddings import EmbeddingError, embed_texts
 from .errors import AssistantError
 from .search_documents import PROCESSING_VERSION, SearchDocument, build_document
 from .calendar_queries import is_calendar_only
+from .grounding import normalized
+from .intent import EVENTO_FORTE
 from .planning import asks_to_schedule, SCHEDULE_VERBS
+
+logger = logging.getLogger(__name__)
 
 
 class SearchMatch(SearchDocument):
@@ -52,6 +58,7 @@ class SearchResult(BaseModel):
     matches: list[SearchMatch]
     retrieval_method: Literal["semantic", "catalog_text", "hybrid"] = "semantic"
     catalog_tables: list[str] = Field(default_factory=list)
+    event_ranking: Literal["text", "hybrid", "text_fallback"] | None = None
 
 
 def effective_query(request: SearchRequest, *, include_hints: bool = True) -> str:
@@ -244,57 +251,55 @@ async def search_cinema(request: SearchRequest, settings: Settings, client: http
     )
 
 
-async def search_events(request: SearchRequest, settings: Settings, client: httpx.AsyncClient) -> SearchResult:
-    """Consulta eventos pelo adaptador, sem enviar tabelas não indexadas à RPC vetorial."""
+async def search_events(
+    request: SearchRequest, settings: Settings, client: httpx.AsyncClient, *, tours: list[EventTour] | None = None,
+) -> SearchResult:
     start = perf_counter()
-    tours = await load_events(settings, client)
+    filters = event_filters(request)
+    if tours is None:
+        tours = await load_events(settings, client)
     query = effective_query(request, include_hints=False)
-    text = normalized_text(query)
-    dates = set(request.requested_dates)
-    if not dates:
-        for value in re.findall(r"\b\d{4}-\d{2}-\d{2}\b", text):
-            try:
-                dates.add(date.fromisoformat(value))
-            except ValueError:
-                raise AssistantError(422, "Informe uma data válida para consultar os eventos.")
-        if re.search(r"\bhoje\b", text):
-            dates.add(today_local())
-        if re.search(r"\bamanha\b", text):
-            dates.add(today_local() + timedelta(days=1))
-    stopwords = set((
-        "quero queria gostaria quais qual que como onde quando quanto custa tem para por com sem uma uns umas "
-        "dos das nos nas meu minha pode poderia sugerir sugira sugestoes ver ir fazer encontrar mostre mostrar "
-        "listar lista sobre sao sera hoje amanha dia dias horario horarios preco precos endereco brasilia "
-        "distrito federal opcoes opcao passeio passeios evento eventos agenda cultural culturais programacao "
-        "disponivel disponiveis gratuito gratuitos gratis ingresso ingressos"
-    ).split())
-    terms = set(re.findall(r"[a-z]{3,}", text)) - stopwords
-    free = bool(re.search(r"\b(gratis|gratuit\w*)\b", text))
+    topic = topic_text(query)
+    terms = event_words(topic) - STOPWORDS
+    eligible = [tour for tour in tours if tour.publicado and filters.allows(tour)]
+    similarities = [None] * len(eligible)
+    ranking, digest = "text", ""
+    if settings.event_ranking == "hybrid" and eligible and terms:
+        try:
+            similarities, digest = await event_similarities(topic, eligible, settings, client)
+            ranking = "hybrid"
+        except EmbeddingError as exc:
+            logger.warning("Busca de eventos usando palavras após falha no Ollama: %s", exc)
+            ranking = "text_fallback"
+
     ranked = []
-    for tour in tours:
-        inicio, fim = tour.data_inicio, tour.data_fim or tour.data_inicio
-        if dates and (inicio is None or not any(inicio <= d <= fim for d in dates)):
-            continue
-        if free and not tour.gratuito:
-            continue
+    for tour, similarity in zip(eligible, similarities, strict=True):
         description = f"{tour.nome} {tour.descricao} {tour.categoria} {tour.endereco or ''} {tour.regiao_administrativa}"
-        words = set(re.findall(r"[a-z]{3,}", normalized_text(description)))
-        score = len(terms & words)
-        if terms and not score:
+        text_score = len(terms & event_words(normalized_text(description)))
+        if terms and not text_score and (similarity is None or similarity < settings.retrieval_min_similarity):
             continue
-        preferred = bool(request.preferred_dates) and not (
-            inicio and any(inicio <= d <= fim for d in request.preferred_dates)
-        )
-        ranked.append((tour, score, preferred))
-    ranked.sort(key=lambda item: (-item[1], item[2], item[0].data_inicio or date.max, item[0].codigo))
-    matches = [SearchMatch(**build_document(tour, settings).model_dump(), similarity=None, text_score=score)
-               for tour, score, _ in ranked[:settings.retrieval_match_count]]
+        # Combina cobertura das palavras (0–1) com o cosseno real. A similaridade
+        # pode recuperar candidatos sem palavras em comum acima do limiar.
+        score = text_score if similarity is None else 0.25 * (text_score / len(terms)) + 0.75 * similarity
+        preferred = bool(request.preferred_dates) and not happens_on(tour, request.preferred_dates)
+        ranked.append((tour, text_score, similarity, score, preferred))
+    ranked.sort(key=lambda item: (-item[3], item[4], item[0].data_inicio or date.max, item[0].codigo))
+    matches, seen = [], set()
+    for tour, score, similarity, _, _ in ranked:
+        key = (normalized_text(tour.nome), normalized_text(tour.endereco or tour.regiao_administrativa))
+        if key in seen:
+            continue
+        seen.add(key)
+        matches.append(SearchMatch(**build_document(tour, settings).model_dump(), similarity=similarity, text_score=score))
+        if len(matches) == settings.retrieval_match_count:
+            break
     return SearchResult(
         status="ok" if matches else "no_match" if tours else "catalog_empty", query=request.message,
         effective_query=query, catalog_table=settings.catalog_table, catalog_tables=list(settings.enabled_tables),
-        model="", model_digest="", match_count=settings.retrieval_match_count, min_similarity=0,
+        model=settings.ollama_embedding_model if digest else "", model_digest=digest,
+        match_count=settings.retrieval_match_count, min_similarity=settings.retrieval_min_similarity if digest else 0,
         published_count=len(tours), indexed_count=0, elapsed_ms=round((perf_counter() - start) * 1000, 2),
-        matches=matches, retrieval_method="catalog_text",
+        matches=matches, retrieval_method="hybrid" if digest else "catalog_text", event_ranking=ranking,
     )
 
 
@@ -304,6 +309,9 @@ async def search(request: SearchRequest, settings: Settings, client: httpx.Async
         raise AssistantError(503, "Configure a conexão pública do Supabase para consultar o catálogo.")
     results = []
     event_tables = tuple(t for t in settings.enabled_tables if t in ("eventos_sympla", "eventos_brasilia"))
+    topic = normalized(effective_query(request, include_hints=False))
+    if event_tables and re.search(EVENTO_FORTE, topic) and not re.search(r"\b(?:cinemas?|cine|filmes?|sessoes?)\b", topic):
+        return await search_events(request, replace(settings, catalog_table=event_tables[0], catalog_tables=event_tables), client)
     events_loaded = False
     for table in settings.enabled_tables:
         source = replace(settings, catalog_table=table, catalog_tables=())
@@ -326,6 +334,7 @@ async def search(request: SearchRequest, settings: Settings, client: httpx.Async
     return results[0].model_copy(update={
         "status": "ok" if matches else "catalog_empty" if all(r.status == "catalog_empty" for r in results) else "no_match",
         "catalog_tables": list(settings.enabled_tables), "retrieval_method": "hybrid",
+        "event_ranking": next((r.event_ranking for r in results if r.event_ranking), None),
         "matches": matches, "published_count": sum(r.published_count for r in results),
         "indexed_count": sum(r.indexed_count for r in results), "elapsed_ms": sum(r.elapsed_ms for r in results),
     })
@@ -336,6 +345,7 @@ def main(argv=None):
     parser.add_argument("message")
     parser.add_argument("--min-similarity", type=float)
     parser.add_argument("--match-count", type=int)
+    parser.add_argument("--event-ranking", choices=("text", "hybrid"))
     args = parser.parse_args(argv)
 
     async def run():
@@ -345,6 +355,8 @@ def main(argv=None):
             overrides["retrieval_min_similarity"] = args.min_similarity
         if args.match_count is not None:
             overrides["retrieval_match_count"] = args.match_count
+        if args.event_ranking:
+            overrides["event_ranking"] = args.event_ranking
         settings = replace(settings, **overrides)
         async with httpx.AsyncClient(trust_env=False) as client:
             return await search(SearchRequest(message=args.message), settings, client)

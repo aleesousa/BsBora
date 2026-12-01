@@ -73,7 +73,7 @@ em 1440 px e 390 px, teclado, foco, temas claro/escuro e ausência de overflow.
 
 ## Supabase
 
-O site consulta as fontes publicadas pela Data API, usando URL, chave pública e `catalogTables` em [dist/config.mjs](dist/config.mjs). A configuração atual é `['passeios', 'sessoes_cinema']`; a API usa `SUPABASE_CATALOG_TABLES=passeios,sessoes_cinema`. Assim, natureza, cultura e os demais passeios continuam disponíveis junto dos cinemas. As fontes aceitas são `passeios`, `passeios_catalogo` e `sessoes_cinema`. Para combinar fontes já publicadas, usar a mesma lista no site e no backend. `catalogTable` continua aceito quando não há lista. As validações anteriores de `passeios` documentadas abaixo são históricas. O [guia do banco](../supabase/README.md) orienta a aplicação das migrações pelo SQL Editor.
+O site consulta as fontes publicadas pela Data API, usando URL e chave pública. `catalogTables` reúne `passeios` e `sessoes_cinema`. `catalogEventTable` habilita `eventos_brasilia` na categoria Eventos e no chat. A API usa `SUPABASE_CATALOG_TABLES=passeios,sessoes_cinema,eventos_brasilia`. Mantenha a lista da API alinhada com as fontes do site. [Configuração do site](dist/config.mjs) · [Guia do banco](../supabase/README.md)
 
 As sessões usam um adaptador próprio em [dist/cinema.mjs](dist/cinema.mjs). O frontend consulta apenas os registros necessários para a página ou vibe selecionada em “Principais Passeios”.
 

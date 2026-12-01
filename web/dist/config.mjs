@@ -1,10 +1,15 @@
 // Configuração pública do site. Estes valores ficam visíveis no navegador.
 // Use somente a chave Publishable; nunca coloque senha ou chave Secret aqui.
+import { eventCatalogEnabled } from './events.mjs';
+
 export function catalogSelection(config) {
+  const table = config.catalogTable ?? 'passeios';
+  const tables = config.catalogTables ?? [table];
+  const chatTables = eventCatalogEnabled(config) ? [...new Set([...tables, config.catalogEventTable])] : config.catalogTables;
   return {
     catalog_source: config.catalogSource,
-    catalog_table: config.catalogTable ?? 'passeios',
-    ...(config.catalogTables ? { catalog_tables: config.catalogTables } : {}),
+    catalog_table: table,
+    ...(chatTables ? { catalog_tables: chatTables } : {}),
   };
 }
 

@@ -8,7 +8,7 @@ import { eventCatalogEnabled, EVENT_CATEGORY } from './events.mjs';
 import { renderCinemaReferences } from './cinema-references.mjs';
 import { renderPlaceReferences } from './place-references.mjs';
 import { renderResponseTimings } from './observability.mjs?v=20261120-chat-agents';
-import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261120-chat-agents';
+import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261201-eventos';
 import { stageAssistantPlan } from './chat-planning.mjs';
 import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261120-chat-agents';
 import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261201-date-picker';

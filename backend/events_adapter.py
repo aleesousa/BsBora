@@ -103,7 +103,7 @@ class EventRecord(BaseModel):
     local_nome: str | None = None
     endereco: str | None = None
     bairro: str | None = None
-    regiao_administrativa: str = "Plano Piloto"
+    regiao_administrativa: str | None = None
     latitude: float | None = None
     longitude: float | None = None
     organizador: str | None = None
@@ -177,7 +177,7 @@ class EventRecord(BaseModel):
             nome=self.nome_evento,
             descricao=descricao,
             categoria=self.categoria or "Eventos",
-            regiao_administrativa=self.regiao_administrativa or "Plano Piloto",
+            regiao_administrativa=self.regiao_administrativa or "Não informada",
             endereco=self.endereco,
             ambiente=ambiente,
             adequado_criancas=adequado_criancas,
@@ -229,7 +229,7 @@ async def load_events(settings: Settings, client: httpx.AsyncClient | None = Non
                         headers={"apikey": settings.supabase_publishable_key},
                         timeout=12,
                     )
-                    if resp.status_code == 200:
+                    if resp.is_success:
                         page = resp.json()
                         if not isinstance(page, list) or not page:
                             break

@@ -1,0 +1,680 @@
+{
+  "date": "2026-12-01",
+  "table": "eventos_brasilia",
+  "catalog_size": 581,
+  "catalog_sha256": "19964c66d89575c91d4a0b21348a4669d2050f5900bc0b074d165f47dedc17c5",
+  "catalog_load_ms": 1465.74,
+  "model": "embeddinggemma:300m",
+  "model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+  "k": 3,
+  "min_similarity": 0.3,
+  "metrics": {
+    "text": {
+      "returned_top_3": 19,
+      "relevant_top_3": 14,
+      "precision_at_3": 0.3333,
+      "queries_with_relevant_result": 9,
+      "relevant_first": 8,
+      "invalid_filter_results": 0,
+      "no_match_checks_passed": 3,
+      "first_query_ms": 9.91,
+      "median_ms_after_first_query": 0.61
+    },
+    "hybrid": {
+      "returned_top_3": 24,
+      "relevant_top_3": 16,
+      "precision_at_3": 0.381,
+      "queries_with_relevant_result": 11,
+      "relevant_first": 11,
+      "invalid_filter_results": 0,
+      "no_match_checks_passed": 3,
+      "first_query_ms": 8125.52,
+      "median_ms_after_first_query": 102.73
+    }
+  },
+  "cases": [
+    {
+      "id": "jazz",
+      "message": "Quais eventos têm jazz?",
+      "relevant": [
+        "EVT-CUL-conic-birosca-jazz",
+        "EVT-BAR-mimo-bar-205-norte",
+        "EVT-BAR-pinella-408-norte-musica-vinil"
+      ],
+      "text": {
+        "elapsed_ms": 9.91,
+        "ranked": [
+          {
+            "code": "EVT-CUL-conic-birosca-jazz",
+            "title": "Birosca Sonora: Noite de Jazz Instrumental e Coletivos do Conic",
+            "text_score": 1,
+            "similarity": null,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-BAR-mimo-bar-205-norte",
+            "title": "Drinks Autorais, DJs e Jazz no Mimo Bar (205 Norte)",
+            "text_score": 1,
+            "similarity": null,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-BAR-pinella-408-norte-musica-vinil",
+            "title": "Noite de Jazz, MPB, Samba e Vinil no Bar Pinella",
+            "text_score": 1,
+            "similarity": null,
+            "relevant": true,
+            "respects_filters": true
+          }
+        ]
+      },
+      "hybrid": {
+        "elapsed_ms": 8125.52,
+        "ranked": [
+          {
+            "code": "EVT-BAR-pinella-408-norte-musica-vinil",
+            "title": "Noite de Jazz, MPB, Samba e Vinil no Bar Pinella",
+            "text_score": 1,
+            "similarity": 0.45357383793373607,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-CUL-conic-birosca-jazz",
+            "title": "Birosca Sonora: Noite de Jazz Instrumental e Coletivos do Conic",
+            "text_score": 1,
+            "similarity": 0.3833442606365595,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-BAR-mimo-bar-205-norte",
+            "title": "Drinks Autorais, DJs e Jazz no Mimo Bar (205 Norte)",
+            "text_score": 1,
+            "similarity": 0.3458465415608335,
+            "relevant": true,
+            "respects_filters": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "samba",
+      "message": "Quais eventos de samba gratuitos no Plano Piloto em 05/12/2026 à tarde?",
+      "relevant": [
+        "EVT-BAR-boteco-boa-praca-asa-sul",
+        "EVT-BAR-versao-brasileira-204-sul"
+      ],
+      "filters": {
+        "date": "2026-12-05",
+        "region": "Plano Piloto",
+        "from": "12:00",
+        "before": "18:00",
+        "free": true
+      },
+      "text": {
+        "elapsed_ms": 0.91,
+        "ranked": [
+          {
+            "code": "EVT-BAR-boteco-boa-praca-asa-sul",
+            "title": "Samba, Pagode e Happy Hour no Boteco Boa Praça (201 Sul)",
+            "text_score": 1,
+            "similarity": null,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-BAR-versao-brasileira-204-sul",
+            "title": "Samba, Pagode e Rota de Caipirinhas no Versão Brasileira (204 Sul)",
+            "text_score": 1,
+            "similarity": null,
+            "relevant": true,
+            "respects_filters": true
+          }
+        ]
+      },
+      "hybrid": {
+        "elapsed_ms": 135.0,
+        "ranked": [
+          {
+            "code": "EVT-BAR-boteco-boa-praca-asa-sul",
+            "title": "Samba, Pagode e Happy Hour no Boteco Boa Praça (201 Sul)",
+            "text_score": 1,
+            "similarity": 0.4823621999429069,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-BAR-versao-brasileira-204-sul",
+            "title": "Samba, Pagode e Rota de Caipirinhas no Versão Brasileira (204 Sul)",
+            "text_score": 1,
+            "similarity": 0.47090135688473833,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-BAR-corina-cervejaria-galpao-sof-norte",
+            "title": "Chope Artesanal Candango e Música no Galpão Corina Cervejaria",
+            "text_score": 0,
+            "similarity": 0.30989816238755186,
+            "relevant": false,
+            "respects_filters": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "tabuleiro",
+      "message": "Quais eventos de jogos de tabuleiro no Plano Piloto em 05/12/2026 às 14h e até R$ 20?",
+      "relevant": [
+        "EVT-GEEK-bgc-boardgames-sabado",
+        "EVT-GEEK-quadrado-ao-cubo-rpg-112-sul"
+      ],
+      "filters": {
+        "date": "2026-12-05",
+        "region": "Plano Piloto",
+        "time": "14:00",
+        "max_price": 20
+      },
+      "text": {
+        "elapsed_ms": 1.76,
+        "ranked": [
+          {
+            "code": "EVT-GEEK-bgc-boardgames-sabado",
+            "title": "Sábado de Jogos de Tabuleiro Modernos — Ludoteca BGC",
+            "text_score": 2,
+            "similarity": null,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-GEEK-quadrado-ao-cubo-rpg-112-sul",
+            "title": "Encontro de Jogos de Tabuleiro Modernos e RPG — Quadrado ao Cubo",
+            "text_score": 2,
+            "similarity": null,
+            "relevant": true,
+            "respects_filters": true
+          }
+        ]
+      },
+      "hybrid": {
+        "elapsed_ms": 147.22,
+        "ranked": [
+          {
+            "code": "EVT-GEEK-quadrado-ao-cubo-rpg-112-sul",
+            "title": "Encontro de Jogos de Tabuleiro Modernos e RPG — Quadrado ao Cubo",
+            "text_score": 2,
+            "similarity": 0.46468080781510374,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-GEEK-bgc-boardgames-sabado",
+            "title": "Sábado de Jogos de Tabuleiro Modernos — Ludoteca BGC",
+            "text_score": 2,
+            "similarity": 0.44964660874075624,
+            "relevant": true,
+            "respects_filters": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "addams",
+      "message": "Qual espetáculo da Família Addams no Plano Piloto em 05/12/2026 às 16h?",
+      "relevant": [
+        "EVT-SMP-50129851"
+      ],
+      "filters": {
+        "date": "2026-12-05",
+        "region": "Plano Piloto",
+        "time": "16:00"
+      },
+      "text": {
+        "elapsed_ms": 2.11,
+        "ranked": [
+          {
+            "code": "EVT-SMP-50129851",
+            "title": "A FAMÍLIA ADDAMS - O musical",
+            "text_score": 2,
+            "similarity": null,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-infantil-lona-circo-tradicional-parque-cidade-2026-12-05",
+            "title": "Temporada de Circo Tradicional — Trapezistas, Mágica e Malabarismo",
+            "text_score": 1,
+            "similarity": null,
+            "relevant": false,
+            "respects_filters": true
+          }
+        ]
+      },
+      "hybrid": {
+        "elapsed_ms": 137.62,
+        "ranked": [
+          {
+            "code": "EVT-SMP-50129851",
+            "title": "A FAMÍLIA ADDAMS - O musical",
+            "text_score": 2,
+            "similarity": 0.36850288781706664,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-infantil-lona-circo-tradicional-parque-cidade-2026-12-05",
+            "title": "Temporada de Circo Tradicional — Trapezistas, Mágica e Malabarismo",
+            "text_score": 1,
+            "similarity": 0.2007162800576054,
+            "relevant": false,
+            "respects_filters": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "prancha",
+      "message": "Quais eventos têm atividade de remar de pé em uma prancha no Lago Sul em 05/12/2026 de manhã, de graça?",
+      "relevant": [
+        "EVT-esportes_sup_canoa_lago_paranoa"
+      ],
+      "filters": {
+        "date": "2026-12-05",
+        "region": "Lago Sul",
+        "before": "12:00",
+        "free": true
+      },
+      "text": {
+        "elapsed_ms": 0.78,
+        "ranked": []
+      },
+      "hybrid": {
+        "elapsed_ms": 122.06,
+        "ranked": [
+          {
+            "code": "EVT-esportes_sup_canoa_lago_paranoa",
+            "title": "Remada Matinal de Stand Up Paddle (SUP) e Canoa Havaiana no Lago Paranoá",
+            "text_score": 0,
+            "similarity": 0.4635032444581322,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-FEIRA-pontao-lago-sul-gastronomia",
+            "title": "Pontão do Lago Sul — Polo Gastronômico e Pôr do Sol no Lago Paranoá",
+            "text_score": 0,
+            "similarity": 0.3080063065300275,
+            "relevant": false,
+            "respects_filters": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "humor",
+      "message": "Quais eventos para dar risada com humor ao vivo no Guará em 04/12/2026 à noite?",
+      "relevant": [
+        "EVT-SMP-3670259"
+      ],
+      "filters": {
+        "date": "2026-12-04",
+        "region": "Guará",
+        "from": "18:00"
+      },
+      "text": {
+        "elapsed_ms": 0.43,
+        "ranked": []
+      },
+      "hybrid": {
+        "elapsed_ms": 102.73,
+        "ranked": [
+          {
+            "code": "EVT-SMP-3670259",
+            "title": "Stand-Up Comedy - Rafael Lino e convidados",
+            "text_score": 0,
+            "similarity": 0.4017546974238694,
+            "relevant": true,
+            "respects_filters": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "orquestra",
+      "message": "Quais eventos de música erudita tocada por um conjunto no Plano Piloto em 05/12/2026 à noite, com entrada franca?",
+      "relevant": [
+        "EVT-AGDF-visite-bsb-orquestra-teatro-nacional"
+      ],
+      "filters": {
+        "date": "2026-12-05",
+        "region": "Plano Piloto",
+        "from": "18:00",
+        "free": true
+      },
+      "text": {
+        "elapsed_ms": 0.76,
+        "ranked": [
+          {
+            "code": "EVT-AGDF-visite-bsb-orquestra-teatro-nacional",
+            "title": "Temporada Sinfônica e Concertos Populares da Orquestra do DF",
+            "text_score": 1,
+            "similarity": null,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-BAR-bar-godofredo-408-norte",
+            "title": "Happy Hour Universitário e Música no Bar Godofredo",
+            "text_score": 1,
+            "similarity": null,
+            "relevant": false,
+            "respects_filters": true
+          }
+        ]
+      },
+      "hybrid": {
+        "elapsed_ms": 106.12,
+        "ranked": [
+          {
+            "code": "EVT-AGDF-visite-bsb-orquestra-teatro-nacional",
+            "title": "Temporada Sinfônica e Concertos Populares da Orquestra do DF",
+            "text_score": 1,
+            "similarity": 0.3870186951075235,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-BAR-bar-godofredo-408-norte",
+            "title": "Happy Hour Universitário e Música no Bar Godofredo",
+            "text_score": 1,
+            "similarity": 0.2914623741794406,
+            "relevant": false,
+            "respects_filters": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fantoches",
+      "message": "Quais eventos com fantoches e histórias narradas para os pequenos no Plano Piloto em 06/12/2026 à tarde, grátis?",
+      "relevant": [
+        "EVT-infantil-teatro-de-bonecos-renato-russo-2026-12-06"
+      ],
+      "filters": {
+        "date": "2026-12-06",
+        "region": "Plano Piloto",
+        "from": "12:00",
+        "before": "18:00",
+        "free": true
+      },
+      "text": {
+        "elapsed_ms": 0.57,
+        "ranked": [
+          {
+            "code": "EVT-infantil-museu-correios-oficina-infantil-selos-2026-12-06",
+            "title": "Oficina Lúdica de Selos, Carimbos e Histórias da Comunicação",
+            "text_score": 1,
+            "similarity": null,
+            "relevant": false,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-infantil-teatro-de-bonecos-renato-russo-2026-12-06",
+            "title": "Festival de Teatro de Bonecos e Contação de Histórias Infantis",
+            "text_score": 1,
+            "similarity": null,
+            "relevant": true,
+            "respects_filters": true
+          }
+        ]
+      },
+      "hybrid": {
+        "elapsed_ms": 87.99,
+        "ranked": [
+          {
+            "code": "EVT-infantil-teatro-de-bonecos-renato-russo-2026-12-06",
+            "title": "Festival de Teatro de Bonecos e Contação de Histórias Infantis",
+            "text_score": 1,
+            "similarity": 0.4738103287246986,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-infantil-museu-correios-oficina-infantil-selos-2026-12-06",
+            "title": "Oficina Lúdica de Selos, Carimbos e Histórias da Comunicação",
+            "text_score": 1,
+            "similarity": 0.3368066033430746,
+            "relevant": false,
+            "respects_filters": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "cultura-japonesa",
+      "message": "Quais eventos de cultura pop japonesa ou encontros com pessoas fantasiadas de personagens?",
+      "relevant": [
+        "EVT-GEEK-anime-summit-brasilia-2027",
+        "EVT-GEEK-geek-prime-brasilia-2027"
+      ],
+      "text": {
+        "elapsed_ms": 7.49,
+        "ranked": [
+          {
+            "code": "EVT-GEEK-anime-summit-brasilia-2027",
+            "title": "Anime Summit Brasília — Festival de Cultura Pop Japonesa e Games",
+            "text_score": 3,
+            "similarity": null,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-GEEK-geek-prime-brasilia-2027",
+            "title": "Geek Prime Brasília — Arena Gamer, Cosplay e Cultura Nerd",
+            "text_score": 2,
+            "similarity": null,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-CUL-balaio-cafe-adunb-unb",
+            "title": "Balaio Café — Música ao Vivo, Saraus e Cultura na Casa do Professor (UnB)",
+            "text_score": 1,
+            "similarity": null,
+            "relevant": false,
+            "respects_filters": true
+          }
+        ]
+      },
+      "hybrid": {
+        "elapsed_ms": 116.94,
+        "ranked": [
+          {
+            "code": "EVT-GEEK-anime-summit-brasilia-2027",
+            "title": "Anime Summit Brasília — Festival de Cultura Pop Japonesa e Games",
+            "text_score": 3,
+            "similarity": 0.4699100957455952,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-GEEK-geek-prime-brasilia-2027",
+            "title": "Geek Prime Brasília — Arena Gamer, Cosplay e Cultura Nerd",
+            "text_score": 2,
+            "similarity": 0.4663304578828879,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-CUL-taguatinga-mercado-sul-vive",
+            "title": "Mercado Sul Vive — Cultura Popular, Oficinas e Feira Criativa de Taguatinga",
+            "text_score": 1,
+            "similarity": 0.3757916195420649,
+            "relevant": false,
+            "respects_filters": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "gravura",
+      "message": "Quais eventos de gravura e modelagem no Plano Piloto em 01/12/2026 entre 14h e 16h, grátis?",
+      "relevant": [
+        "EVT-CUL-cx-gente-arteira-oficinas"
+      ],
+      "filters": {
+        "date": "2026-12-01",
+        "region": "Plano Piloto",
+        "from": "14:00",
+        "through": "16:00",
+        "free": true
+      },
+      "text": {
+        "elapsed_ms": 0.45,
+        "ranked": [
+          {
+            "code": "EVT-CUL-cx-gente-arteira-oficinas",
+            "title": "Programa Gente Arteira: Oficinas Gratuitas de Gravura e Modelagem",
+            "text_score": 2,
+            "similarity": null,
+            "relevant": true,
+            "respects_filters": true
+          }
+        ]
+      },
+      "hybrid": {
+        "elapsed_ms": 100.41,
+        "ranked": [
+          {
+            "code": "EVT-CUL-cx-gente-arteira-oficinas",
+            "title": "Programa Gente Arteira: Oficinas Gratuitas de Gravura e Modelagem",
+            "text_score": 2,
+            "similarity": 0.3892463479516047,
+            "relevant": true,
+            "respects_filters": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "bicicleta",
+      "message": "Quais eventos para pedalar por caminhos na mata em Taguatinga em 06/12/2026 de manhã, gratuitos?",
+      "relevant": [
+        "EVT-eco-flona-trilhas-mata-mountain-bike-2026-12-06"
+      ],
+      "filters": {
+        "date": "2026-12-06",
+        "region": "Taguatinga",
+        "before": "12:00",
+        "free": true
+      },
+      "text": {
+        "elapsed_ms": 0.61,
+        "ranked": [
+          {
+            "code": "EVT-eco-flona-trilhas-mata-mountain-bike-2026-12-06",
+            "title": "Circuito de Trilhas na Mata e Mountain Bike na FLONA Brasília",
+            "text_score": 1,
+            "similarity": null,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-eco-parque-saburo-onoyama-taguatinga-2026-12-06",
+            "title": "Caminhada na Mata de Galeria e Nascentes no Parque Saburo Onoyama",
+            "text_score": 1,
+            "similarity": null,
+            "relevant": false,
+            "respects_filters": true
+          }
+        ]
+      },
+      "hybrid": {
+        "elapsed_ms": 90.9,
+        "ranked": [
+          {
+            "code": "EVT-eco-flona-trilhas-mata-mountain-bike-2026-12-06",
+            "title": "Circuito de Trilhas na Mata e Mountain Bike na FLONA Brasília",
+            "text_score": 1,
+            "similarity": 0.46515159798228833,
+            "relevant": true,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-eco-parque-saburo-onoyama-taguatinga-2026-12-06",
+            "title": "Caminhada na Mata de Galeria e Nascentes no Parque Saburo Onoyama",
+            "text_score": 1,
+            "similarity": 0.3312244800223101,
+            "relevant": false,
+            "respects_filters": true
+          },
+          {
+            "code": "EVT-infantil-taguaparque-lazer-familia-taguatinga-2026-12-06",
+            "title": "Tarde em Família, Parquinhos e Ciclovia no Taguaparque",
+            "text_score": 0,
+            "similarity": 0.4081989344921734,
+            "relevant": false,
+            "respects_filters": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "teto-sem-opcao",
+      "message": "Quais eventos de trilhas e cachoeiras em Brazlândia em 06/12/2026 pela manhã até R$ 40?",
+      "relevant": [],
+      "filters": {
+        "date": "2026-12-06",
+        "region": "Brazlândia",
+        "before": "12:00",
+        "max_price": 40
+      },
+      "text": {
+        "elapsed_ms": 0.43,
+        "ranked": []
+      },
+      "hybrid": {
+        "elapsed_ms": 0.36,
+        "ranked": []
+      }
+    },
+    {
+      "id": "horario-sem-opcao",
+      "message": "Quais eventos de stand-up no Guará em 04/12/2026 às 19h?",
+      "relevant": [],
+      "filters": {
+        "date": "2026-12-04",
+        "region": "Guará",
+        "time": "19:00"
+      },
+      "text": {
+        "elapsed_ms": 0.3,
+        "ranked": []
+      },
+      "hybrid": {
+        "elapsed_ms": 0.3,
+        "ranked": []
+      }
+    },
+    {
+      "id": "regiao-sem-opcao",
+      "message": "Quais eventos de teatro em Fercal em 05/12/2026?",
+      "relevant": [],
+      "filters": {
+        "date": "2026-12-05",
+        "region": "Fercal"
+      },
+      "text": {
+        "elapsed_ms": 0.49,
+        "ranked": []
+      },
+      "hybrid": {
+        "elapsed_ms": 0.48,
+        "ranked": []
+      }
+    }
+  ]
+}

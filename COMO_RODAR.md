@@ -33,7 +33,7 @@ CATALOG_SOURCE=supabase
 SUPABASE_URL=https://SEU_PROJETO.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_SUBSTITUIR
 SUPABASE_CATALOG_TABLE=passeios
-SUPABASE_CATALOG_TABLES=passeios,sessoes_cinema
+SUPABASE_CATALOG_TABLES=passeios,sessoes_cinema,eventos_brasilia
 AUTO_INDEX_ENABLED=false
 ```
 
@@ -45,15 +45,16 @@ Em `web/dist/config.mjs`, mantenha as demais propriedades e configure:
 catalogSource: 'supabase',
 catalogTable: 'passeios',
 catalogTables: ['passeios', 'sessoes_cinema'],
+catalogEventTable: 'eventos_brasilia',
 assistantMode: 'local',
 assistantEndpoint: '/api/chat',
 supabaseUrl: 'https://SEU_PROJETO.supabase.co',
 supabasePublishableKey: 'sb_publishable_SUBSTITUIR',
 ```
 
-O backend carrega `backend/.env`; o frontend lê `web/dist/config.mjs` diretamente. Alterar um arquivo não atualiza o outro. A lista `SUPABASE_CATALOG_TABLES` prevalece sobre a tabela individual e precisa conter as mesmas fontes de `catalogTables` no site. A configuração acima combina passeios e cinema. Para usar somente passeios, configure `SUPABASE_CATALOG_TABLES=passeios` e `catalogTables: ['passeios']`.
+O backend carrega `backend/.env` e o frontend lê `web/dist/config.mjs`. A lista `SUPABASE_CATALOG_TABLES` prevalece sobre a tabela individual e precisa reunir `catalogTables` e `catalogEventTable` do site. Para usar somente passeios, configure `SUPABASE_CATALOG_TABLES=passeios` e `catalogTables: ['passeios']` e remova `catalogEventTable`.
 
-**Mesmo na `main` atual, cada computador precisa atualizar seu `backend/.env`.** Esse arquivo é ignorado pelo Git: `git pull` não o altera, e o comando de configuração inicial preserva um `.env` que já existe. Para incluir cinema, ajuste `SUPABASE_CATALOG_TABLES=passeios,sessoes_cinema` nesse arquivo, além de `catalogTables` no site. Encerre a API com `Ctrl+C`, inicie novamente pelo comando do guia do seu sistema e recarregue a página; não dependa do `--reload` para reler o `.env`. Confira `/api/health` no endereço da API usada pelo chat: `catalog_source` deve ser `supabase` e `catalog_tables` deve conter `passeios` e `sessoes_cinema` (a ordem não importa). Se os valores antigos persistirem, confira se está acessando a API correta e se há variáveis `CATALOG_SOURCE` ou `SUPABASE_CATALOG_TABLES` definidas no terminal ou na configuração de execução da IDE: elas prevalecem sobre o `.env`.
+Atualize também o `backend/.env` em instalações existentes. Esse arquivo é ignorado pelo Git. Reinicie a API e recarregue o site para aplicar os valores. Confira em `/api/health` se `catalog_source` é `supabase` e `catalog_tables` contém `passeios`, `sessoes_cinema` e `eventos_brasilia`. Variáveis definidas no terminal ou na IDE prevalecem sobre o `.env`.
 
 A tabela escolhida deve existir, permitir leitura pública e possuir o campo `publicado`. Só registros publicados aparecem. A aplicação também aceita `passeios_catalogo`; se usar essa alternativa, ajuste a tabela nos dois arquivos.
 
