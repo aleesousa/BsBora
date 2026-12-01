@@ -246,6 +246,8 @@ export function mountFinancialPlanner(root, {
   function invalidate() { session.invalidate(); }
   
   const cartazInput = form.elements.cartaz;
+  const dateInput = form.elements.data;
+  dateInput.addEventListener('click', () => dateInput.showPicker?.());
   const originInput = form.elements.origem;
   const originOptional = form.querySelector('[data-origin-optional]');
   const cartazPreviewContainer = root.querySelector('#cartaz-preview-container');
@@ -361,8 +363,8 @@ export function mountFinancialPlanner(root, {
       form.elements.orcamento.value = ((defaults.orcamento_centavos ?? 0) / 100).toFixed(2);
       form.elements.meio_transporte.value = defaults.meio_transporte ?? 'onibus';
       form.elements.criancas.checked = defaults.criancas === true;
-      form.elements.data.min = dateKey(new Date());
-      form.elements.data.value = defaults.data ?? dateKey(new Date());
+      dateInput.min = dateKey(new Date());
+      dateInput.value = defaults.data ?? dateKey(new Date());
     },
     close() { session.cancel(); },
   };
