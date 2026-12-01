@@ -1,0 +1,20 @@
+{
+  "cenario": "04_imagem_invalida",
+  "porta": 8000,
+  "rota": "/api/agents/planner/planejar-com-cartaz",
+  "pedido": {
+    "origem": "Taguatinga",
+    "data": "2026-12-05",
+    "participantes": 1,
+    "mensagem": "Só posso sair depois das 18h e tenho R$ 80",
+    "orcamento_centavos": 8000
+  },
+  "cartaz": "bytes de PDF enviados como PNG",
+  "status_code": 415,
+  "x_request_id": "4d179f431a5d44439c1c57a8b76f2fbd",
+  "tempo_cliente_s": 0.01,
+  "resposta": {
+    "detail": "Formato não suportado. Envie o cartaz como imagem PNG, JPEG ou WebP.",
+    "request_id": "4d179f431a5d44439c1c57a8b76f2fbd"
+  }
+}
