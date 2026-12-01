@@ -2,7 +2,7 @@
 import { dateKey, summarize, money, formatDate } from './model.mjs';
 import { normalizeObservability } from './observability.mjs?v=20261120-chat-agents';
 import { validPlaceReference, placePrice } from './place-references.mjs';
-import { catalogSelection } from './config.mjs';
+import { catalogSelection } from './config.mjs?v=20261201-eventos';
 
 export function resolveAssistantEndpoint(endpoint, location = globalThis.location) {
   // O servidor estático local não possui rotas de API. Usa o FastAPI já iniciado.

@@ -29,7 +29,6 @@ from ..events_adapter import (
     load_events,
     reconcile_poster_event,
 )
-from ..retrieval import search
 from .contracts import EventCandidate, EventsFilter, EventsResponse, WeatherForecast
 from .weather import (
     RA_CANONICAL_NAMES,
@@ -163,6 +162,8 @@ class EventsAgent:
         # 1. Recuperação: Se houver busca semântica em linguagem natural e Supabase configurado
         ranking = ranking_codigos
         if ranking is None and filters.query and self.settings.catalog_source == "supabase" and self.settings.catalog_configured:
+            from ..retrieval import search
+
             try:
                 search_req = SearchRequest(
                     message=filters.query,
