@@ -95,6 +95,7 @@ const locationFor = trip => trip.cinema_nome || trip.regiao_administrativa;
 const today = dateKey(new Date());
 let trips = [], state, view = 'explorar', category = '', selectedTrip = null, calendarDate = new Date();
 let storageAvailable = true, toastTimer;
+let planRemovalItems = [];
 let catalogStatus = 'loading';
 let catalogPage = 1, catalogRequest = 0, catalogResult, catalogQueryKey, searchTimer;
 const compactChat = window.matchMedia('(max-width: 700px)');
@@ -139,8 +140,14 @@ function toast(message) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('visible'), 6500);
 }
 function persist() {
-  try { localStorage.setItem(storageKey, JSON.stringify(state)); }
-  catch { storageAvailable = false; toast('As escolhas funcionam nesta sessão, mas o navegador não permitiu salvá-las.'); }
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    return true;
+  } catch {
+    storageAvailable = false;
+    toast('As escolhas funcionam nesta sessão, mas o navegador não permitiu salvá-las.');
+    return false;
+  }
 }
 function openDialog(id) { const el = $(id); if (!el.open) el.showModal(); }
 function closeDialog() { document.querySelector('dialog[open]')?.close(); }
@@ -340,8 +347,12 @@ function describePlanItem(item) {
   return { name: trip.nome, region: locationFor(trip), participants: state.profile.participants, photo: trip,
     transport: TRANSPORTS[state.profile.transport], total: cost.total, cost };
 }
+function visiblePlanItems() {
+  const month = dateKey(calendarDate).slice(0, 7);
+  return state.plan.filter(item => item.date.startsWith(month)).sort((a,b) => a.date.localeCompare(b.date) || Object.keys(periods).indexOf(a.period) - Object.keys(periods).indexOf(b.period));
+}
 function renderPlan() {
-  const visible = state.plan.filter(item => item.date.startsWith(dateKey(calendarDate).slice(0,7))).sort((a,b) => a.date.localeCompare(b.date) || Object.keys(periods).indexOf(a.period) - Object.keys(periods).indexOf(b.period));
+  const visible = visiblePlanItems();
   const total = summarize(visible, trips, state.profile, dateKey(calendarDate).slice(0, 7)).total;
   $('#month-summary').innerHTML = `<div><span>Passeios no mês selecionado</span><strong>${visible.length}</strong></div><div><span>Estimativa do mês</span><strong>${money(total)}</strong></div><div><span>Participantes no perfil</span><strong>${state.profile.participants}</strong></div>`;
   $('#plan-list').innerHTML = visible.length ? visible.map(item => {
@@ -353,6 +364,36 @@ function renderPlan() {
     return `<article class="plan-item"><img ${photoAttrs(photo)} alt="" width="83" height="85"><div class="plan-item-body"><span class="plan-date">${esc(formatDate(item.date, { weekday:'short', day:'numeric', month:'short' }))} · ${periods[item.period]}</span><h3>${title}</h3><p>${esc(region)} · ${transport} · ${participants} ${participants === 1 ? 'pessoa' : 'pessoas'}</p>${itinerary}</div><div class="plan-item-end"><strong>${money(total)}</strong><button data-remove="${esc(item.code)}" data-remove-date="${item.date}" data-remove-period="${item.period}" aria-label="Remover ${esc(name)} de ${esc(formatDate(item.date))}">${icon('trash')}Remover</button></div></article>`;
   }).join('') : emptyState('Uma agenda cheia de possibilidades.', 'Marque seus dias livres e escolha os passeios. A gente ajuda a fazer tudo caber no seu mês.', 'explore', 'Escolher meu primeiro rolê', 'calendar');
   $('[data-action=export]').disabled = visible.length === 0;
+  $('[data-action=clear-plan]').disabled = visible.length === 0;
+}
+
+function updatePlanRemoval() {
+  const count = $('#plan-removal-list').querySelectorAll('input:checked').length;
+  const submit = $('#plan-removal-submit');
+  submit.disabled = count === 0;
+  submit.textContent = count ? `Excluir selecionados (${count})` : 'Excluir selecionados';
+}
+
+function openPlanRemoval() {
+  planRemovalItems = visiblePlanItems();
+  if (!planRemovalItems.length) return;
+  $('#plan-removal-month').textContent = `Passeios de ${$('#calendar-month').textContent}`;
+  $('#plan-removal-list').innerHTML = planRemovalItems.map((item, index) => {
+    const { name } = describePlanItem(item);
+    return `<label><input type="checkbox" name="trip" value="${index}"><span><strong>${esc(name)}</strong><small>${esc(formatDate(item.date))} · ${periods[item.period]}</small></span></label>`;
+  }).join('');
+  updatePlanRemoval();
+  openDialog('#plan-removal-dialog');
+}
+
+function removePlanItems(matches) {
+  const remaining = state.plan.filter(item => !matches(item));
+  const count = state.plan.length - remaining.length;
+  if (!count) return;
+  state.plan = remaining;
+  const saved = persist();
+  renderAll();
+  if (saved) toast(count === 1 ? 'Passeio removido. O valor voltou para seu saldo disponível.' : `${count} passeios removidos. O valor voltou para seu saldo disponível.`);
 }
 
 function route({ moveFocus = false } = {}) {
@@ -810,6 +851,22 @@ function bindEvents() {
     });
   }
 
+  $('#plan-removal-list').addEventListener('change', updatePlanRemoval);
+  $('#plan-removal-select-all').addEventListener('click', () => {
+    $('#plan-removal-list').querySelectorAll('input').forEach(input => { input.checked = true; });
+    updatePlanRemoval();
+  });
+  $('#plan-removal-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const selected = new Set(new FormData(event.currentTarget).getAll('trip').map(index => planRemovalItems[index]));
+    if (!selected.size) return;
+    $('#plan-removal-dialog').close();
+    removePlanItems(item => selected.has(item));
+    if ($('[data-action=clear-plan]').disabled) $('#month-title').focus();
+  });
+  $('#plan-removal-dialog').addEventListener('close', event => {
+    if (!event.currentTarget.open) planRemovalItems = [];
+  });
   document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('click',event=>{ if(event.target === dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();} }));
   document.addEventListener('click', event => {
     const action = event.target.closest('[data-action]');
@@ -834,6 +891,7 @@ function bindEvents() {
         case 'next-month': calendarDate = new Date(calendarDate.getFullYear(),calendarDate.getMonth()+1,1);renderCalendar();renderPlan();renderBudget();break;
         case 'auto-plan': autoPlan(); break;
         case 'export': exportPlan(); break;
+        case 'clear-plan': openPlanRemoval(); break;
       }
       return;
     }
@@ -849,7 +907,9 @@ function bindEvents() {
     }
     const tripButton=event.target.closest('[data-trip]');if(tripButton){openTrip(tripButton.dataset.trip);return;}
     const dateButton=event.target.closest('[data-date]');if(dateButton){toggleDate(dateButton.dataset.date);return;}
-    const remove=event.target.closest('[data-remove]');if(remove){state.plan=state.plan.filter(item=>!(item.code===remove.dataset.remove&&item.date===remove.dataset.removeDate&&item.period===remove.dataset.removePeriod));persist();renderAll();toast('Passeio removido. O valor voltou para seu saldo disponível.');return;}
+    const remove = event.target.closest('[data-remove]');
+    if (remove) removePlanItems(item => item.code === remove.dataset.remove
+      && item.date === remove.dataset.removeDate && item.period === remove.dataset.removePeriod);
   });
 }
 bindChatEvents();

@@ -644,3 +644,33 @@ main[data-view="guia"] .page-heading > div > p:last-child {
 .location-field .form-note { margin: 0; font-weight: 400; }
 .location-field .form-note:empty { position: absolute; }
 #profile-form .form-grid :is(input, select) { min-height: 44px; }
+
+.month-plan-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+#plan-removal-dialog { width: 440px; }
+#plan-removal-list {
+  display: grid;
+  gap: 8px;
+  margin-block: 12px 16px;
+  padding: 4px;
+  max-height: 40vh;
+  overflow: auto;
+}
+#plan-removal-list label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+#plan-removal-list label:hover,
+#plan-removal-list label:has(input:checked) { background: var(--surface-hover); }
+#plan-removal-list input { flex: none; width: 18px; height: 18px; }
+#plan-removal-list small { display: block; color: var(--muted); }
+.plan-removal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+#plan-removal-dialog button { min-height: 44px; }
+#plan-removal-submit:not(:disabled) { color: var(--danger); border-color: var(--danger-border); }
+#plan-removal-submit:hover:not(:disabled) { background: var(--danger-soft); }

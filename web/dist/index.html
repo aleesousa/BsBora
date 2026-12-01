@@ -9,9 +9,9 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script src="theme.js"></script>
   <script src="sidebar.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20261201-guia">
+  <link rel="stylesheet" href="styles.css?v=20261201-acoes-do-mes">
   <link rel="stylesheet" href="financial-planner.css?v=20261126-controles">
-  <script type="module" src="app.mjs?v=20261201-guia"></script>
+  <script type="module" src="app.mjs?v=20261201-limpar-passeios"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Ir para o conteúdo</a>
@@ -264,7 +264,7 @@
             <nav id="catalog-pagination" class="catalog-pagination" aria-label="Páginas de passeios" hidden></nav>
             <p class="catalog-note"><span data-icon="info"></span> Catálogo de demonstração. Locais, preços e distâncias são fictícios; fotos ilustrativas.</p>
           </div>
-          <section id="month-section" hidden aria-labelledby="month-title"><div class="section-heading"><div><p class="eyebrow">ABRA ESPAÇO PARA VOCÊ</p><h2 id="month-title">Seu mês tem tudo pra ser bom.</h2></div><button class="outline-button" data-action="explore">Explorar passeios <span data-icon="arrow-right"></span></button></div><div class="month-summary" id="month-summary"></div><div id="plan-list"></div><div class="month-actions"><button class="outline-button" data-action="export"><span data-icon="download"></span> Baixar meu roteiro</button><button class="text-button" data-action="auto-plan"><span data-icon="sparkles"></span> Sugerir passeios para meus dias livres</button></div></section>
+          <section id="month-section" hidden aria-labelledby="month-title"><div class="section-heading"><div><p class="eyebrow">ABRA ESPAÇO PARA VOCÊ</p><h2 id="month-title" tabindex="-1">Seu mês tem tudo pra ser bom.</h2></div><button class="outline-button" data-action="explore">Explorar passeios <span data-icon="arrow-right"></span></button></div><div class="month-summary" id="month-summary"></div><div id="plan-list"></div><div class="month-actions"><div class="month-plan-actions"><button class="outline-button" data-action="export"><span data-icon="download"></span> Baixar meu roteiro</button><button type="button" class="outline-button" data-action="clear-plan" aria-haspopup="dialog" disabled><span data-icon="trash"></span> Limpar passeios</button></div><button class="text-button" data-action="auto-plan"><span data-icon="sparkles"></span> Sugerir passeios para meus dias livres</button></div></section>
         </section>
         <aside class="planning-column" aria-label="Planejamento do mês">
           <section class="calendar-card" aria-labelledby="calendar-title"><div class="side-heading"><h2 id="calendar-title">Uma pausa na agenda</h2><span data-icon="calendar"></span></div><p>Marque os dias livres. O resto é com a gente.</p><div class="calendar-heading"><button class="icon-button" data-action="previous-month" aria-label="Mês anterior"><span data-icon="chevron-left"></span></button><strong id="calendar-month"></strong><button class="icon-button" data-action="next-month" aria-label="Próximo mês"><span data-icon="chevron-right"></span></button></div><div class="calendar-week" aria-hidden="true"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div><div id="calendar-days" class="calendar-days" role="group" aria-label="Selecionar dias livres"></div><div class="calendar-legend"><span><i class="legend-free"></i> Dia livre</span><span><i class="legend-planned"></i> Rolê marcado</span></div><div class="free-days-caption"><span data-icon="check-circle"></span><span id="free-days-count"></span></div></section>
@@ -297,6 +297,18 @@
       <button type="button" class="outline-button" id="chat-delete-cancel" data-action="close" autofocus>Cancelar</button>
       <button type="button" class="outline-button chat-delete-action" id="chat-delete-confirm"><span data-icon="trash"></span>Excluir conversa</button>
     </div>
+  </dialog>
+  <dialog id="plan-removal-dialog" class="dialog" aria-labelledby="plan-removal-title" aria-describedby="plan-removal-month">
+    <h2 id="plan-removal-title">Limpar passeios</h2>
+    <p id="plan-removal-month"></p>
+    <form id="plan-removal-form">
+      <button type="button" class="outline-button" id="plan-removal-select-all">Selecionar tudo</button>
+      <div id="plan-removal-list" role="group" aria-label="Passeios para excluir"></div>
+      <div class="plan-removal-actions">
+        <button type="button" class="outline-button" data-action="close" autofocus>Cancelar</button>
+        <button type="submit" class="outline-button" id="plan-removal-submit" disabled>Excluir selecionados</button>
+      </div>
+    </form>
   </dialog>
   <dialog id="detail-dialog" aria-label="Detalhes do passeio">
     <form method="dialog" class="detail-close-form">
