@@ -828,7 +828,17 @@ def coletar_eventos_geek_com_metricas(
 
     # 2. Se a rede externa estiver offline ou não retornar registros, aciona fallback da grade verificada
     if not raw_list and permitir_fallback:
-        raw_list = _FALLBACK_GEEK_EVENTS
+        from dados.scraper._common import calcular_proximo_dia_semana
+
+        prox_sab = calcular_proximo_dia_semana(5, 0).strftime("%Y-%m-%d")
+        hoje_ref = agora[:10]
+        raw_list = []
+        for fb in _FALLBACK_GEEK_EVENTS:
+            copia = dict(fb)
+            if str(copia.get("start_date", ""))[:10] < hoje_ref:
+                copia["start_date"] = f"{prox_sab}T{str(copia.get('start_date', ''))[11:19] or '14:00:00'}-03:00"
+                copia["end_date"] = f"{prox_sab}T{str(copia.get('end_date', ''))[11:19] or '20:00:00'}-03:00"
+            raw_list.append(copia)
         metricas.usou_fallback = True
         metricas.sucesso_rede = False
         metricas.origem_tipo = "snapshot"
