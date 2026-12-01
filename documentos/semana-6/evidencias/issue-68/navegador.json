@@ -1,0 +1,2472 @@
+{
+  "navegador": "Google Chrome 158.0.8127.37",
+  "base_url": "http://127.0.0.1:8768",
+  "chat": {
+    "status_http": 200,
+    "content_type": "application/json",
+    "entrada": {
+      "message": "Onde fica a Catedral Metropolitana de Brasília?",
+      "history": [],
+      "agent_planning": true,
+      "transport": "onibus",
+      "catalog_source": "supabase",
+      "catalog_table": "passeios",
+      "catalog_tables": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "context": {
+        "month": "2026-12",
+        "participants": 2,
+        "available_centavos": 32000,
+        "origin": "Plano Piloto",
+        "interests": [
+          "natureza",
+          "cultura"
+        ],
+        "children": false,
+        "free_dates": [
+          "2026-12-05",
+          "2026-12-12",
+          "2026-12-19",
+          "2026-12-26"
+        ],
+        "occupied_slots": []
+      }
+    },
+    "resposta": {
+      "message": "Catedral Metropolitana de Brasília\nEndereço cadastrado: Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF\nFonte cadastrada: https://catedral.org.br/",
+      "itinerary": [],
+      "calendar_dates": [],
+      "total_entradas_centavos": 0,
+      "cinema_references": [],
+      "place_references": [
+        {
+          "codigo": "PSS-002",
+          "nome": "Catedral Metropolitana de Brasília",
+          "descricao": "Catedral de arquitetura moderna no Eixo Monumental.",
+          "categoria": "outros",
+          "regiao_administrativa": "Plano Piloto",
+          "endereco": "Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF",
+          "horarios": "Terça a sexta e domingo, 08:00 às 16:45; sábado, 08:00 às 17:00",
+          "preco_maximo_centavos": 0,
+          "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+          "fonte_url": "https://catedral.org.br/",
+          "verificado_em": "2026-11-03",
+          "cinema_nome": null
+        }
+      ],
+      "warnings": [],
+      "catalog_source": "supabase",
+      "schedule_requested": false,
+      "planner_itinerary": false,
+      "required_context_month": null,
+      "observability": {
+        "planejador_elapsed_ms": null,
+        "eventos_elapsed_ms": null,
+        "financeiro_elapsed_ms": null,
+        "request_id": "6032511483064639b2b65e153df6e767",
+        "total_elapsed_ms": 13892.87,
+        "model_called": true,
+        "model_elapsed_ms": 9555.1
+      }
+    }
+  },
+  "falha_de_conexao_controlada": {
+    "mensagem": "O planejamento não respondeu. Confira sua conexão e tente novamente.",
+    "botao": "Buscar novamente"
+  },
+  "orcamento_80_nova_tentativa": {
+    "status_http": 200,
+    "content_type": "application/json",
+    "entrada": {
+      "catalog_source": "supabase",
+      "catalog_table": "passeios",
+      "catalog_tables": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "mensagem": "Quero assistir ao espetáculo do cartaz. Posso sair às 18:00.",
+      "origem": "Taguatinga",
+      "data": "2026-12-05",
+      "participantes": 2,
+      "periodos_ocupados": [],
+      "orcamento_centavos": 8000,
+      "meio_transporte": "onibus",
+      "criancas": null,
+      "alimentacao_prevista": false,
+      "gastos_adicionais": [],
+      "cartaz_sha256": "e2d2f5a627ddb798d511f76614cf3eb0b2ac6286129eb3370913985ca30367f3"
+    },
+    "resposta": {
+      "session_id": "2f9db90fb30a4bc6b2bd46b1097ae372",
+      "sugestoes": [
+        {
+          "opcao": 1,
+          "codigo": "cartaz-EVT-CUL-teatro-sesc-garagem-913-sul",
+          "nome": "Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+          "motivo": "Selecionada a sessão das 20:00. O total estimado é de R$ 64.00 e sobram R$ 16.00 do seu orçamento de R$ 80.00. Saindo às 18h, a chegada estimada é 18h18.",
+          "regiao_administrativa": "Plano Piloto",
+          "ambiente": "coberto",
+          "preco_entrada_centavos": 2000,
+          "transporte": {
+            "meio": "onibus",
+            "distancia_km": 14.7,
+            "tempo_estimado_min": 18,
+            "custo_trecho_centavos": null,
+            "trechos": [
+              {
+                "sentido": "ida_e_volta",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "custo_total_centavos": 6400,
+          "status_financeiro": "aprovado",
+          "fonte_url": "https://www.df.gov.br/",
+          "sessao_data": "2026-12-05",
+          "sessao_horario": "20:00:00",
+          "versao_proposta": "ce944f7e82e36863e609e5c1bb6bf2852563f5b4fce4a6b89016272085e5930d",
+          "custos": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+                "categoria": "entradas",
+                "valor_centavos": 2000,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.df.gov.br/",
+                "observacao": "Tarifa confirmada por Eventos para o perfil e as condições deste pedido.",
+                "quantidade": 2,
+                "subtotal_centavos": 4000
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 2400
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 4000,
+              "transporte": 2400,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 6400,
+            "total_centavos": 6400,
+            "saldo_restante_centavos": 1600,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 8000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+                "Manter os 2 participantes informados."
+              ]
+            }
+          },
+          "origem_preco": "catalogo",
+          "origem_horario": "catalogo"
+        }
+      ],
+      "clima": null,
+      "agentes": [
+        {
+          "agente": "eventos",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 4194,
+          "detalhe": "Conciliação multimodal: confirmado"
+        },
+        {
+          "agente": "transporte",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 8407,
+          "detalhe": null
+        },
+        {
+          "agente": "financeiro",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 0,
+          "detalhe": null
+        }
+      ],
+      "avisos": [
+        "Evento 'Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)' confirmado no catálogo oficial do BSBora. Programação, horários e valores validados.",
+        "cartaz-EVT-CUL-teatro-sesc-garagem-913-sul: o cálculo inclui estimativas identificadas nos itens de custo."
+      ],
+      "llm": "deterministico",
+      "execution_id": "603b72af30c44a1b91b574700377aa6b",
+      "avaliacoes_financeiras": [
+        {
+          "execution_id": "603b72af30c44a1b91b574700377aa6b",
+          "codigo": "cartaz-EVT-CUL-teatro-sesc-garagem-913-sul",
+          "versao_proposta": "ce944f7e82e36863e609e5c1bb6bf2852563f5b4fce4a6b89016272085e5930d",
+          "tentativa": 0,
+          "proposta": {
+            "participantes": 2,
+            "orcamento_disponivel_centavos": 8000,
+            "custos": [
+              {
+                "descricao": "Entrada: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+                "categoria": "entradas",
+                "valor_centavos": 2000,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.df.gov.br/",
+                "observacao": "Tarifa confirmada por Eventos para o perfil e as condições deste pedido."
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "resultado": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+                "categoria": "entradas",
+                "valor_centavos": 2000,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.df.gov.br/",
+                "observacao": "Tarifa confirmada por Eventos para o perfil e as condições deste pedido.",
+                "quantidade": 2,
+                "subtotal_centavos": 4000
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 2400
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 4000,
+              "transporte": 2400,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 6400,
+            "total_centavos": 6400,
+            "saldo_restante_centavos": 1600,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 8000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+                "Manter os 2 participantes informados."
+              ]
+            }
+          }
+        }
+      ],
+      "revisoes_realizadas": 0,
+      "analises_eventos": [],
+      "orientacoes_financeiras": [],
+      "modelo_planejador": null,
+      "observability": {
+        "planejador_elapsed_ms": null,
+        "eventos_elapsed_ms": null,
+        "financeiro_elapsed_ms": 0.31,
+        "request_id": "8bfb533a357a4219b6d0c55c6d59ef87",
+        "total_elapsed_ms": 13229.85
+      },
+      "cartaz": null,
+      "analise_cartaz": null,
+      "conciliacao_cartaz": {
+        "status": "confirmado",
+        "evento_cartaz": {
+          "nome_evento": "Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+          "data": "2026-12-05",
+          "local": "Teatro Sesc Garagem (913 Sul)",
+          "sessoes": [
+            "20:00"
+          ],
+          "preco_ingresso": "20.00",
+          "preco_cortado": false,
+          "texto_bruto_ocr": "Espetaculos Contemporaneos e Musica no Teatro Sesc (\nData:05/12/2026\nHorario:20:00\nLocal: Teatro Sesc Garagem (913 Sul)\nIngresso: R$ 20,00"
+        },
+        "evento_catalogo": {
+          "codigo": "EVT-CUL-teatro-sesc-garagem-913-sul",
+          "nome": "Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+          "descricao": "Teatro Sesc Garagem — 913 Sul · Asa Sul · Organização: Sesc-DF · Fonte: espacos_culturais",
+          "categoria": "Teatro e Artes Cênicas",
+          "regiao_administrativa": "Plano Piloto",
+          "endereco": "SEPS 713/913, Lote E, Asa Sul, Brasília - DF",
+          "ambiente": "coberto",
+          "adequado_criancas": null,
+          "acessibilidade": null,
+          "horarios": "01/12/2026 às 20:00",
+          "preco_minimo": "20.0",
+          "preco_maximo": null,
+          "regras_preco": "A partir de R$ 20.00 (conferir taxa e lotes na fonte oficial).",
+          "duracao_estimada_minutos": null,
+          "fonte_url": "https://www.df.gov.br/",
+          "verificado_em": "2026-12-01",
+          "publicado": true,
+          "origem_tabela": "eventos_brasilia",
+          "fonte": "espacos_culturais",
+          "data_inicio": "2026-12-01",
+          "hora_inicio": "20:00:00",
+          "data_fim": "2026-12-28",
+          "hora_fim": "22:00:00",
+          "dia_semana": "terça-feira",
+          "local_nome": "Teatro Sesc Garagem — 913 Sul",
+          "organizador": "Sesc-DF",
+          "gratuito": false,
+          "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
+          "url_evento": "https://www.df.gov.br/"
+        },
+        "preco_estimado": "20.00",
+        "origem_preco": "catalogo",
+        "sessoes_disponiveis": [
+          "20:00:00"
+        ],
+        "origem_horario": "catalogo",
+        "divergencias": [],
+        "mensagem_status": "Evento 'Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)' confirmado no catálogo oficial do BSBora. Programação, horários e valores validados.",
+        "precisa_confirmacao": false,
+        "campos_para_confirmar": []
+      },
+      "extracao_cartaz": {
+        "status": "completa",
+        "nome_evento": "Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+        "data_evento": "2026-12-05",
+        "local_nome": "Teatro Sesc Garagem (913 Sul)",
+        "endereco": null,
+        "regiao_administrativa": null,
+        "horarios_sessoes": [
+          "20:00"
+        ],
+        "preco_ingresso_reais": "20.00",
+        "preco_ingresso_centavos": 2000,
+        "gratuito": false,
+        "campos_legiveis": [
+          "nome_evento",
+          "data_evento",
+          "local_nome",
+          "horarios_sessoes",
+          "preco_ingresso"
+        ],
+        "campos_ausentes": [],
+        "confianca_media": 0.8886,
+        "motor_ocr": "rapidocr",
+        "texto_bruto_ocr": "Espetaculos Contemporaneos e Musica no Teatro Sesc (\nData:05/12/2026\nHorario:20:00\nLocal: Teatro Sesc Garagem (913 Sul)\nIngresso: R$ 20,00",
+        "avisos": [],
+        "fonte": "cartaz_ocr"
+      }
+    },
+    "status_na_tela": "1 opção(ões) aprovadas financeiramente.",
+    "resultado_na_tela": "Seu roteiro sugerido\nEspetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)\n\nFonte do preço · Catálogo\n\nFonte do horário · Catálogo\n\nConsultar fonte do passeio\n\nAprovado financeiramente\n\nTotal previsto do grupo\nR$ 64,00\nSaldo após o passeio\nR$ 16,00\nEntrada: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)\nEntrada · Por pessoa · 2 participante(s)\nValor unitário: R$ 20,00 · Subtotal: R$ 40,00\nConfirmado\n\nTarifa confirmada por Eventos para o perfil e as condições deste pedido.\n\nFonte: https://www.df.gov.br/\n\nTransporte (ida e volta)\nTransporte · Uma cobrança para o grupo\nValor unitário: R$ 24,00 · Subtotal: R$ 24,00\nEstimativa\n\nTempo estimado baseado em rotas de carro.\n\nFonte: Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.\n\n19:32 · Saída de onibus\n\nDeslocamento estimado em 18 min.\n\n19:50 · Chegada estimada ao local\n20:00 · Início da sessão: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)\n\nHorário cadastrado na fonte do passeio.\n\n22:00 · Fim estimado da sessão e saída para o retorno\n22:18 · Chegada estimada à origem\n\nDeslocamento de volta estimado com o mesmo tempo da ida.\n\nSe chover\n\nO passeio escolhido já é coberto: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul) (Plano Piloto). Sessão às 20:00.\n\nVer custos próprios da alternativa de chuva\nAvisos deste planejamento\nResposta total:\n3,19 s\nResposta do A-Planejador:\n0,13 ms\nResposta do A-Eventos:\nNão acionado\nResposta do A-Financeiro:\n0,33 ms"
+  },
+  "meu_mes_aprovado": "Sáb., 5 De Dez. · Noite\nEspetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)\n\nPlano Piloto · Ônibus · 2 pessoas\n\nVer roteiro\nR$ 64,00\nRemover",
+  "orcamento_50": {
+    "status_http": 200,
+    "content_type": "application/json",
+    "entrada": {
+      "catalog_source": "supabase",
+      "catalog_table": "passeios",
+      "catalog_tables": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "mensagem": "Quero assistir ao espetáculo do cartaz. Posso sair às 18:00.",
+      "origem": "Taguatinga",
+      "data": "2026-12-05",
+      "participantes": 2,
+      "periodos_ocupados": [],
+      "orcamento_centavos": 5000,
+      "meio_transporte": "onibus",
+      "criancas": null,
+      "alimentacao_prevista": false,
+      "gastos_adicionais": [],
+      "cartaz_sha256": "e2d2f5a627ddb798d511f76614cf3eb0b2ac6286129eb3370913985ca30367f3"
+    },
+    "resposta": {
+      "session_id": "5a31f44bb8324d478d22ba04f19b0ec9",
+      "sugestoes": [
+        {
+          "opcao": 1,
+          "codigo": "cartaz-EVT-CUL-teatro-sesc-garagem-913-sul",
+          "nome": "Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+          "motivo": "Para a sessão das 20:00, o total estimado é de R$ 64.00. Faltam R$ 14.00 para o seu orçamento de R$ 50.00. Saindo às 18h, a chegada estimada é 18h18.",
+          "regiao_administrativa": "Plano Piloto",
+          "ambiente": "coberto",
+          "preco_entrada_centavos": 2000,
+          "transporte": {
+            "meio": "onibus",
+            "distancia_km": 14.7,
+            "tempo_estimado_min": 18,
+            "custo_trecho_centavos": null,
+            "trechos": [
+              {
+                "sentido": "ida_e_volta",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "custo_total_centavos": 6400,
+          "status_financeiro": "revisao_necessaria",
+          "fonte_url": "https://www.df.gov.br/",
+          "sessao_data": "2026-12-05",
+          "sessao_horario": "20:00:00",
+          "versao_proposta": "a31aa2ac09a799456b354205fe4ea7b88a906afba25f7046ce804ecddda4f312",
+          "custos": {
+            "status": "revisao_necessaria",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+                "categoria": "entradas",
+                "valor_centavos": 2000,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.df.gov.br/",
+                "observacao": "Tarifa confirmada por Eventos para o perfil e as condições deste pedido.",
+                "quantidade": 2,
+                "subtotal_centavos": 4000
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 2400
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 4000,
+              "transporte": 2400,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 6400,
+            "total_centavos": 6400,
+            "saldo_restante_centavos": -1400,
+            "excedente_orcamento_centavos": 1400,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 5000,
+              "reducao_minima_centavos": 1400,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+                "Manter os 2 participantes informados.",
+                "Reduzir os gastos em pelo menos 1400 centavos.",
+                "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+              ]
+            }
+          },
+          "origem_preco": "catalogo",
+          "origem_horario": "catalogo"
+        }
+      ],
+      "clima": null,
+      "agentes": [
+        {
+          "agente": "eventos",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 5129,
+          "detalhe": "Conciliação multimodal: confirmado"
+        },
+        {
+          "agente": "transporte",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 6216,
+          "detalhe": null
+        },
+        {
+          "agente": "financeiro",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 0,
+          "detalhe": null
+        }
+      ],
+      "avisos": [
+        "Evento 'Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)' confirmado no catálogo oficial do BSBora. Programação, horários e valores validados.",
+        "Orçamento insuficiente para a sessão das 20:00: faltam R$ 14.00 (total estimado de R$ 64.00 vs orçamento de R$ 50.00).",
+        "cartaz-EVT-CUL-teatro-sesc-garagem-913-sul: excede o orçamento em 1400 centavos.",
+        "cartaz-EVT-CUL-teatro-sesc-garagem-913-sul: o cálculo inclui estimativas identificadas nos itens de custo."
+      ],
+      "llm": "deterministico",
+      "execution_id": "4c7fb59b91784afcad6832f6682a9fcb",
+      "avaliacoes_financeiras": [
+        {
+          "execution_id": "4c7fb59b91784afcad6832f6682a9fcb",
+          "codigo": "cartaz-EVT-CUL-teatro-sesc-garagem-913-sul",
+          "versao_proposta": "a31aa2ac09a799456b354205fe4ea7b88a906afba25f7046ce804ecddda4f312",
+          "tentativa": 0,
+          "proposta": {
+            "participantes": 2,
+            "orcamento_disponivel_centavos": 5000,
+            "custos": [
+              {
+                "descricao": "Entrada: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+                "categoria": "entradas",
+                "valor_centavos": 2000,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.df.gov.br/",
+                "observacao": "Tarifa confirmada por Eventos para o perfil e as condições deste pedido."
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "resultado": {
+            "status": "revisao_necessaria",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+                "categoria": "entradas",
+                "valor_centavos": 2000,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.df.gov.br/",
+                "observacao": "Tarifa confirmada por Eventos para o perfil e as condições deste pedido.",
+                "quantidade": 2,
+                "subtotal_centavos": 4000
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 2400
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 4000,
+              "transporte": 2400,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 6400,
+            "total_centavos": 6400,
+            "saldo_restante_centavos": -1400,
+            "excedente_orcamento_centavos": 1400,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 5000,
+              "reducao_minima_centavos": 1400,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 5000 centavos.",
+                "Manter os 2 participantes informados.",
+                "Reduzir os gastos em pelo menos 1400 centavos.",
+                "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+              ]
+            }
+          }
+        }
+      ],
+      "revisoes_realizadas": 0,
+      "analises_eventos": [],
+      "orientacoes_financeiras": [],
+      "modelo_planejador": null,
+      "observability": {
+        "planejador_elapsed_ms": null,
+        "eventos_elapsed_ms": null,
+        "financeiro_elapsed_ms": 0.31,
+        "request_id": "5cde5d5ee0bf4b53b26fec099d299b85",
+        "total_elapsed_ms": 11607.46
+      },
+      "cartaz": null,
+      "analise_cartaz": null,
+      "conciliacao_cartaz": {
+        "status": "confirmado",
+        "evento_cartaz": {
+          "nome_evento": "Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+          "data": "2026-12-05",
+          "local": "Teatro Sesc Garagem (913 Sul)",
+          "sessoes": [
+            "20:00"
+          ],
+          "preco_ingresso": "20.00",
+          "preco_cortado": false,
+          "texto_bruto_ocr": "Espetaculos Contemporaneos e Musica no Teatro Sesc (\nData:05/12/2026\nHorario:20:00\nLocal: Teatro Sesc Garagem (913 Sul)\nIngresso: R$ 20,00"
+        },
+        "evento_catalogo": {
+          "codigo": "EVT-CUL-teatro-sesc-garagem-913-sul",
+          "nome": "Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+          "descricao": "Teatro Sesc Garagem — 913 Sul · Asa Sul · Organização: Sesc-DF · Fonte: espacos_culturais",
+          "categoria": "Teatro e Artes Cênicas",
+          "regiao_administrativa": "Plano Piloto",
+          "endereco": "SEPS 713/913, Lote E, Asa Sul, Brasília - DF",
+          "ambiente": "coberto",
+          "adequado_criancas": null,
+          "acessibilidade": null,
+          "horarios": "01/12/2026 às 20:00",
+          "preco_minimo": "20.0",
+          "preco_maximo": null,
+          "regras_preco": "A partir de R$ 20.00 (conferir taxa e lotes na fonte oficial).",
+          "duracao_estimada_minutos": null,
+          "fonte_url": "https://www.df.gov.br/",
+          "verificado_em": "2026-12-01",
+          "publicado": true,
+          "origem_tabela": "eventos_brasilia",
+          "fonte": "espacos_culturais",
+          "data_inicio": "2026-12-01",
+          "hora_inicio": "20:00:00",
+          "data_fim": "2026-12-28",
+          "hora_fim": "22:00:00",
+          "dia_semana": "terça-feira",
+          "local_nome": "Teatro Sesc Garagem — 913 Sul",
+          "organizador": "Sesc-DF",
+          "gratuito": false,
+          "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
+          "url_evento": "https://www.df.gov.br/"
+        },
+        "preco_estimado": "20.00",
+        "origem_preco": "catalogo",
+        "sessoes_disponiveis": [
+          "20:00:00"
+        ],
+        "origem_horario": "catalogo",
+        "divergencias": [],
+        "mensagem_status": "Evento 'Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)' confirmado no catálogo oficial do BSBora. Programação, horários e valores validados.",
+        "precisa_confirmacao": false,
+        "campos_para_confirmar": []
+      },
+      "extracao_cartaz": {
+        "status": "completa",
+        "nome_evento": "Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+        "data_evento": "2026-12-05",
+        "local_nome": "Teatro Sesc Garagem (913 Sul)",
+        "endereco": null,
+        "regiao_administrativa": null,
+        "horarios_sessoes": [
+          "20:00"
+        ],
+        "preco_ingresso_reais": "20.00",
+        "preco_ingresso_centavos": 2000,
+        "gratuito": false,
+        "campos_legiveis": [
+          "nome_evento",
+          "data_evento",
+          "local_nome",
+          "horarios_sessoes",
+          "preco_ingresso"
+        ],
+        "campos_ausentes": [],
+        "confianca_media": 0.8886,
+        "motor_ocr": "rapidocr",
+        "texto_bruto_ocr": "Espetaculos Contemporaneos e Musica no Teatro Sesc (\nData:05/12/2026\nHorario:20:00\nLocal: Teatro Sesc Garagem (913 Sul)\nIngresso: R$ 20,00",
+        "avisos": [],
+        "fonte": "cartaz_ocr"
+      }
+    },
+    "status_na_tela": "0 opção(ões) aprovadas financeiramente.",
+    "resultado_na_tela": "Opções com avaliação financeira\nEspetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)\n\nPara a sessão das 20:00, o total estimado é de R$ 64.00. Faltam R$ 14.00 para o seu orçamento de R$ 50.00. Saindo às 18h, a chegada estimada é 18h18.\n\nSessão às 20:00\n\nFonte do preço · Catálogo\n\nFonte do horário · Catálogo\n\nConsultar fonte do passeio\n\nAcima do orçamento\n\nTotal previsto do grupo\nR$ 64,00\nSaldo após o passeio\n-R$ 14,00\nEntrada: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)\nEntrada · Por pessoa · 2 participante(s)\nValor unitário: R$ 20,00 · Subtotal: R$ 40,00\nConfirmado\n\nTarifa confirmada por Eventos para o perfil e as condições deste pedido.\n\nFonte: https://www.df.gov.br/\n\nTransporte (ida e volta)\nTransporte · Uma cobrança para o grupo\nValor unitário: R$ 24,00 · Subtotal: R$ 24,00\nEstimativa\n\nTempo estimado baseado em rotas de carro.\n\nFonte: Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.\n\nAvisos deste planejamento\nEvento 'Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)' confirmado no catálogo oficial do BSBora. Programação, horários e valores validados.\nOrçamento insuficiente para a sessão das 20:00: faltam R$ 14.00 (total estimado de R$ 64.00 vs orçamento de R$ 50.00).\ncartaz-EVT-CUL-teatro-sesc-garagem-913-sul: excede o orçamento em 1400 centavos.\ncartaz-EVT-CUL-teatro-sesc-garagem-913-sul: o cálculo inclui estimativas identificadas nos itens de custo.\nResposta total:\n11,61 s\nResposta do A-Planejador:\nNão acionado\nResposta do A-Eventos:\nNão acionado\nResposta do A-Financeiro:\n0,31 ms"
+  },
+  "meu_mes_insuficiente": "Uma agenda cheia de possibilidades.\n\nMarque seus dias livres e escolha os passeios. A gente ajuda a fazer tudo caber no seu mês.\n\nEscolher meu primeiro rolê",
+  "arquivo_invalido": {
+    "status_http": 200,
+    "content_type": "application/json",
+    "entrada": {
+      "catalog_source": "supabase",
+      "catalog_table": "passeios",
+      "catalog_tables": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "mensagem": "Quero assistir ao espetáculo do cartaz. Posso sair às 18:00.",
+      "origem": "Taguatinga",
+      "data": "2026-12-05",
+      "participantes": 2,
+      "periodos_ocupados": [],
+      "orcamento_centavos": 8000,
+      "meio_transporte": "onibus",
+      "criancas": null,
+      "alimentacao_prevista": false,
+      "gastos_adicionais": [],
+      "cartaz_sha256": "2657c3bc67e93ede2ff0041a8b6a4767ae097297532ecc7e99debc1f010d3b66"
+    },
+    "resposta": {
+      "session_id": "9a321199da1940249631e2216ca05582",
+      "sugestoes": [],
+      "clima": null,
+      "agentes": [],
+      "avisos": [
+        "Arquivo inválido ou imagem corrompida. Envie uma imagem válida em formato PNG, JPG ou WEBP."
+      ],
+      "llm": "deterministico",
+      "execution_id": "805de0f9f5c74473b86689868761bd9a",
+      "avaliacoes_financeiras": [],
+      "revisoes_realizadas": 0,
+      "analises_eventos": [],
+      "orientacoes_financeiras": [],
+      "modelo_planejador": null,
+      "observability": {
+        "planejador_elapsed_ms": null,
+        "eventos_elapsed_ms": null,
+        "financeiro_elapsed_ms": null,
+        "request_id": "b1f1238a0aba400e9d72daaffd1f06c4",
+        "total_elapsed_ms": 60.24
+      },
+      "cartaz": null,
+      "analise_cartaz": null,
+      "conciliacao_cartaz": null,
+      "extracao_cartaz": {
+        "status": "arquivo_invalido",
+        "nome_evento": null,
+        "data_evento": null,
+        "local_nome": null,
+        "endereco": null,
+        "regiao_administrativa": null,
+        "horarios_sessoes": [],
+        "preco_ingresso_reais": null,
+        "preco_ingresso_centavos": null,
+        "gratuito": null,
+        "campos_legiveis": [],
+        "campos_ausentes": [
+          "nome_evento",
+          "data_evento",
+          "local_nome",
+          "horarios_sessoes",
+          "preco_ingresso"
+        ],
+        "confianca_media": null,
+        "motor_ocr": "validacao_imagem",
+        "texto_bruto_ocr": "",
+        "avisos": [
+          "Arquivo inválido ou imagem corrompida. Envie uma imagem válida em formato PNG, JPG ou WEBP."
+        ],
+        "fonte": "cartaz_ocr"
+      }
+    },
+    "status_na_tela": "0 opção(ões) aprovadas financeiramente.",
+    "resultado_na_tela": "Opções com avaliação financeira\n\nNenhuma opção confirmada para os critérios do pedido.\n\nAvisos deste planejamento\nArquivo inválido ou imagem corrompida. Envie uma imagem válida em formato PNG, JPG ou WEBP.\nResposta total:\n60,24 ms\nResposta do A-Planejador:\nNão acionado\nResposta do A-Eventos:\nNão acionado\nResposta do A-Financeiro:\nNão acionado"
+  },
+  "preco_cortado": {
+    "status_http": 200,
+    "content_type": "application/json",
+    "entrada": {
+      "catalog_source": "supabase",
+      "catalog_table": "passeios",
+      "catalog_tables": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "mensagem": "Quero assistir ao espetáculo do cartaz. Posso sair às 18:00.",
+      "origem": "Taguatinga",
+      "data": "2026-12-05",
+      "participantes": 2,
+      "periodos_ocupados": [],
+      "orcamento_centavos": 13000,
+      "meio_transporte": "onibus",
+      "criancas": null,
+      "alimentacao_prevista": false,
+      "gastos_adicionais": [],
+      "cartaz_sha256": "2527210cc5e76f39c016553cfacdec18c8fae81c01b429224debc1c46488e5f0"
+    },
+    "resposta": {
+      "session_id": "c191b73e4ff54418a835d5d0e2494d02",
+      "sugestoes": [],
+      "clima": null,
+      "agentes": [
+        {
+          "agente": "eventos",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 5126,
+          "detalhe": "Conciliação multimodal: preco_desconhecido"
+        }
+      ],
+      "avisos": [
+        "O preço do ingresso está cortado, ilegível ou ausente no cartaz. Envie uma imagem mais nítida ou informe o valor do ingresso antes de calcularmos o orçamento.",
+        "O evento 'Festival Secreto de Jazz do Lago Norte' não foi encontrado no catálogo oficial e o preço do ingresso está cortado ou ilegível no cartaz. Por favor, envie uma imagem mais nítida ou informe o valor do ingresso.",
+        "Preço do ingresso indisponível ou ilegível no cartaz e não localizado no catálogo. Por favor, confirme o valor do ingresso ou envie uma imagem mais legível antes de apresentar o total."
+      ],
+      "llm": "deterministico",
+      "execution_id": "68f994e944d94ecca81510b204f7cf0c",
+      "avaliacoes_financeiras": [],
+      "revisoes_realizadas": 0,
+      "analises_eventos": [],
+      "orientacoes_financeiras": [],
+      "modelo_planejador": null,
+      "observability": {
+        "planejador_elapsed_ms": null,
+        "eventos_elapsed_ms": null,
+        "financeiro_elapsed_ms": null,
+        "request_id": "9974249d19f34bd38bf4ba3ed8d64c7c",
+        "total_elapsed_ms": 5365.54
+      },
+      "cartaz": null,
+      "analise_cartaz": null,
+      "conciliacao_cartaz": {
+        "status": "preco_desconhecido",
+        "evento_cartaz": {
+          "nome_evento": "Festival Secreto de Jazz do Lago Norte",
+          "data": "2026-12-05",
+          "local": "Espaco Inexistente QL 99, Lago Norte",
+          "sessoes": [
+            "21:00"
+          ],
+          "preco_ingresso": null,
+          "preco_cortado": true,
+          "texto_bruto_ocr": "Festival Secreto de Jazz do Lago\nNorte\nLocal: Espaco Inexistente QL 99, Lago Norte\nData:05/12/2026\nSessao: 21:00\nIngresso: R$ [CORTADO]"
+        },
+        "evento_catalogo": null,
+        "preco_estimado": null,
+        "origem_preco": "desconhecido",
+        "sessoes_disponiveis": [
+          "21:00:00"
+        ],
+        "origem_horario": "cartaz",
+        "divergencias": [],
+        "mensagem_status": "O evento 'Festival Secreto de Jazz do Lago Norte' não foi encontrado no catálogo oficial e o preço do ingresso está cortado ou ilegível no cartaz. Por favor, envie uma imagem mais nítida ou informe o valor do ingresso.",
+        "precisa_confirmacao": true,
+        "campos_para_confirmar": [
+          "preco"
+        ]
+      },
+      "extracao_cartaz": {
+        "status": "incompleta",
+        "nome_evento": "Festival Secreto de Jazz do Lago Norte",
+        "data_evento": "2026-12-05",
+        "local_nome": "Espaco Inexistente QL 99, Lago Norte",
+        "endereco": null,
+        "regiao_administrativa": "Lago Norte",
+        "horarios_sessoes": [
+          "21:00"
+        ],
+        "preco_ingresso_reais": null,
+        "preco_ingresso_centavos": null,
+        "gratuito": null,
+        "campos_legiveis": [
+          "nome_evento",
+          "data_evento",
+          "local_nome",
+          "regiao_administrativa",
+          "horarios_sessoes"
+        ],
+        "campos_ausentes": [
+          "preco_ingresso"
+        ],
+        "confianca_media": 0.8723,
+        "motor_ocr": "rapidocr",
+        "texto_bruto_ocr": "Festival Secreto de Jazz do Lago\nNorte\nLocal: Espaco Inexistente QL 99, Lago Norte\nData:05/12/2026\nSessao: 21:00\nIngresso: R$ [CORTADO]",
+        "avisos": [
+          "O preço do ingresso está cortado, ilegível ou ausente no cartaz. Envie uma imagem mais nítida ou informe o valor do ingresso antes de calcularmos o orçamento."
+        ],
+        "fonte": "cartaz_ocr"
+      }
+    },
+    "status_na_tela": "0 opção(ões) aprovadas financeiramente.",
+    "resultado_na_tela": "Opções com avaliação financeira\n\nNenhuma opção confirmada para os critérios do pedido.\n\nAvisos deste planejamento\nO preço do ingresso está cortado, ilegível ou ausente no cartaz. Envie uma imagem mais nítida ou informe o valor do ingresso antes de calcularmos o orçamento.\nO evento 'Festival Secreto de Jazz do Lago Norte' não foi encontrado no catálogo oficial e o preço do ingresso está cortado ou ilegível no cartaz. Por favor, envie uma imagem mais nítida ou informe o valor do ingresso.\nPreço do ingresso indisponível ou ilegível no cartaz e não localizado no catálogo. Por favor, confirme o valor do ingresso ou envie uma imagem mais legível antes de apresentar o total.\nResposta total:\n5,37 s\nResposta do A-Planejador:\nNão acionado\nResposta do A-Eventos:\nNão acionado\nResposta do A-Financeiro:\nNão acionado"
+  },
+  "preco_restaurado": {
+    "status_http": 200,
+    "content_type": "application/json",
+    "entrada": {
+      "catalog_source": "supabase",
+      "catalog_table": "passeios",
+      "catalog_tables": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "mensagem": "Quero assistir ao espetáculo do cartaz. Posso sair às 18:00.",
+      "origem": "Taguatinga",
+      "data": "2026-12-05",
+      "participantes": 2,
+      "periodos_ocupados": [],
+      "orcamento_centavos": 13000,
+      "meio_transporte": "onibus",
+      "criancas": null,
+      "alimentacao_prevista": false,
+      "gastos_adicionais": [],
+      "cartaz_sha256": "46768a8efcd60802fa78a70af8e0bef04259f7470cae56d10ed7ba3af744d23e"
+    },
+    "resposta": {
+      "session_id": "9d04fb16a5df4fc1a525e9e044b28992",
+      "sugestoes": [
+        {
+          "opcao": 1,
+          "codigo": "cartaz-2bbb1aae",
+          "nome": "Festival Secreto de Jazz do Lago Norte",
+          "motivo": "Selecionada a sessão das 21:00. O total estimado é de R$ 114.00 e sobram R$ 16.00 do seu orçamento de R$ 130.00. Saindo às 18h, a chegada estimada é 18h29.",
+          "regiao_administrativa": "Lago Norte",
+          "ambiente": "coberto",
+          "preco_entrada_centavos": 4500,
+          "transporte": {
+            "meio": "onibus",
+            "distancia_km": 28.37,
+            "tempo_estimado_min": 29,
+            "custo_trecho_centavos": null,
+            "trechos": [
+              {
+                "sentido": "ida_e_volta",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "custo_total_centavos": 11400,
+          "status_financeiro": "aprovado",
+          "fonte_url": "cartaz:enviado",
+          "sessao_data": "2026-12-05",
+          "sessao_horario": "21:00:00",
+          "versao_proposta": "de15b63eacdf591521411eb51e232e8e813fec6e1cc20bff4b4e171105d4b95c",
+          "custos": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Festival Secreto de Jazz do Lago Norte",
+                "categoria": "entradas",
+                "valor_centavos": 4500,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "estimado",
+                "fonte": "Cartaz enviado.",
+                "observacao": "Valor anunciado no cartaz, sujeito a confirmação.",
+                "quantidade": 2,
+                "subtotal_centavos": 9000
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 2400
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 9000,
+              "transporte": 2400,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 11400,
+            "total_centavos": 11400,
+            "saldo_restante_centavos": 1600,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 13000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 13000 centavos.",
+                "Manter os 2 participantes informados."
+              ]
+            }
+          },
+          "origem_preco": "cartaz",
+          "origem_horario": "cartaz"
+        }
+      ],
+      "clima": null,
+      "agentes": [
+        {
+          "agente": "eventos",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 4641,
+          "detalhe": "Conciliação multimodal: ausente"
+        },
+        {
+          "agente": "transporte",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 6147,
+          "detalhe": null
+        },
+        {
+          "agente": "financeiro",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 0,
+          "detalhe": null
+        }
+      ],
+      "avisos": [
+        "Evento 'Festival Secreto de Jazz do Lago Norte' não consta no catálogo oficial do BSBora. Avaliação preliminar realizada com base exclusiva nos dados do cartaz. A programação e os valores aguardam confirmação oficial.",
+        "cartaz-2bbb1aae: o cálculo inclui estimativas identificadas nos itens de custo."
+      ],
+      "llm": "deterministico",
+      "execution_id": "38981a126de945c7901e54d306e3d17c",
+      "avaliacoes_financeiras": [
+        {
+          "execution_id": "38981a126de945c7901e54d306e3d17c",
+          "codigo": "cartaz-2bbb1aae",
+          "versao_proposta": "de15b63eacdf591521411eb51e232e8e813fec6e1cc20bff4b4e171105d4b95c",
+          "tentativa": 0,
+          "proposta": {
+            "participantes": 2,
+            "orcamento_disponivel_centavos": 13000,
+            "custos": [
+              {
+                "descricao": "Entrada: Festival Secreto de Jazz do Lago Norte",
+                "categoria": "entradas",
+                "valor_centavos": 4500,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "estimado",
+                "fonte": "Cartaz enviado.",
+                "observacao": "Valor anunciado no cartaz, sujeito a confirmação."
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "resultado": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Festival Secreto de Jazz do Lago Norte",
+                "categoria": "entradas",
+                "valor_centavos": 4500,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "estimado",
+                "fonte": "Cartaz enviado.",
+                "observacao": "Valor anunciado no cartaz, sujeito a confirmação.",
+                "quantidade": 2,
+                "subtotal_centavos": 9000
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 2400
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 9000,
+              "transporte": 2400,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 11400,
+            "total_centavos": 11400,
+            "saldo_restante_centavos": 1600,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 13000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 13000 centavos.",
+                "Manter os 2 participantes informados."
+              ]
+            }
+          }
+        }
+      ],
+      "revisoes_realizadas": 0,
+      "analises_eventos": [],
+      "orientacoes_financeiras": [],
+      "modelo_planejador": null,
+      "observability": {
+        "planejador_elapsed_ms": null,
+        "eventos_elapsed_ms": null,
+        "financeiro_elapsed_ms": 0.43,
+        "request_id": "5eec2c13b39c4e01a7b25e209b63e2ef",
+        "total_elapsed_ms": 11024.52
+      },
+      "cartaz": null,
+      "analise_cartaz": null,
+      "conciliacao_cartaz": {
+        "status": "ausente",
+        "evento_cartaz": {
+          "nome_evento": "Festival Secreto de Jazz do Lago Norte",
+          "data": "2026-12-05",
+          "local": "Espaco Inexistente QL 99, Lago Norte",
+          "sessoes": [
+            "21:00"
+          ],
+          "preco_ingresso": "45.00",
+          "preco_cortado": false,
+          "texto_bruto_ocr": "Festival Secreto de Jazz do Lago\nNorte\nLocal: Espaco Inexistente QL 99, Lago Norte\nData:05/12/2026\nSessao: 21:00\nIngresso: R$ 45,00"
+        },
+        "evento_catalogo": null,
+        "preco_estimado": "45.00",
+        "origem_preco": "cartaz",
+        "sessoes_disponiveis": [
+          "21:00:00"
+        ],
+        "origem_horario": "cartaz",
+        "divergencias": [],
+        "mensagem_status": "Evento 'Festival Secreto de Jazz do Lago Norte' não consta no catálogo oficial do BSBora. Avaliação preliminar realizada com base exclusiva nos dados do cartaz. A programação e os valores aguardam confirmação oficial.",
+        "precisa_confirmacao": true,
+        "campos_para_confirmar": [
+          "evento_nao_catalogado"
+        ]
+      },
+      "extracao_cartaz": {
+        "status": "completa",
+        "nome_evento": "Festival Secreto de Jazz do Lago Norte",
+        "data_evento": "2026-12-05",
+        "local_nome": "Espaco Inexistente QL 99, Lago Norte",
+        "endereco": null,
+        "regiao_administrativa": "Lago Norte",
+        "horarios_sessoes": [
+          "21:00"
+        ],
+        "preco_ingresso_reais": "45.00",
+        "preco_ingresso_centavos": 4500,
+        "gratuito": false,
+        "campos_legiveis": [
+          "nome_evento",
+          "data_evento",
+          "local_nome",
+          "regiao_administrativa",
+          "horarios_sessoes",
+          "preco_ingresso"
+        ],
+        "campos_ausentes": [],
+        "confianca_media": 0.8769,
+        "motor_ocr": "rapidocr",
+        "texto_bruto_ocr": "Festival Secreto de Jazz do Lago\nNorte\nLocal: Espaco Inexistente QL 99, Lago Norte\nData:05/12/2026\nSessao: 21:00\nIngresso: R$ 45,00",
+        "avisos": [],
+        "fonte": "cartaz_ocr"
+      }
+    },
+    "status_na_tela": "1 opção(ões) aprovadas financeiramente.",
+    "resultado_na_tela": "Opções com avaliação financeira\nFestival Secreto de Jazz do Lago Norte\n\nSelecionada a sessão das 21:00. O total estimado é de R$ 114.00 e sobram R$ 16.00 do seu orçamento de R$ 130.00. Saindo às 18h, a chegada estimada é 18h29.\n\nSessão às 21:00\n\nFonte do preço · Cartaz\n\nFonte do horário · Cartaz\n\nAprovado financeiramente\n\nTotal previsto do grupo\nR$ 114,00\nSaldo após o passeio\nR$ 16,00\nEntrada: Festival Secreto de Jazz do Lago Norte\nEntrada · Por pessoa · 2 participante(s)\nValor unitário: R$ 45,00 · Subtotal: R$ 90,00\nEstimativa\n\nValor anunciado no cartaz, sujeito a confirmação.\n\nFonte: Cartaz enviado.\n\nTransporte (ida e volta)\nTransporte · Uma cobrança para o grupo\nValor unitário: R$ 24,00 · Subtotal: R$ 24,00\nEstimativa\n\nTempo estimado baseado em rotas de carro.\n\nFonte: Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.\n\nUsar dados do cartaz e adicionar a Meu mês\nAvisos deste planejamento\nEvento 'Festival Secreto de Jazz do Lago Norte' não consta no catálogo oficial do BSBora. Avaliação preliminar realizada com base exclusiva nos dados do cartaz. A programação e os valores aguardam confirmação oficial.\ncartaz-2bbb1aae: o cálculo inclui estimativas identificadas nos itens de custo.\nResposta total:\n11,02 s\nResposta do A-Planejador:\nNão acionado\nResposta do A-Eventos:\nNão acionado\nResposta do A-Financeiro:\n0,43 ms"
+  },
+  "origem_ausente": {
+    "status_http": 200,
+    "content_type": "application/json",
+    "entrada": {
+      "catalog_source": "supabase",
+      "catalog_table": "passeios",
+      "catalog_tables": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "mensagem": "Quero assistir ao espetáculo do cartaz. Posso sair às 18:00.",
+      "origem": "",
+      "data": "2026-12-05",
+      "participantes": 2,
+      "periodos_ocupados": [],
+      "orcamento_centavos": 8000,
+      "meio_transporte": "onibus",
+      "criancas": null,
+      "alimentacao_prevista": false,
+      "gastos_adicionais": [],
+      "cartaz_sha256": "e2d2f5a627ddb798d511f76614cf3eb0b2ac6286129eb3370913985ca30367f3"
+    },
+    "resposta": {
+      "session_id": "ae4f649922484f9992e11d862be8b8f6",
+      "sugestoes": [
+        {
+          "opcao": 1,
+          "codigo": "cartaz-EVT-CUL-teatro-sesc-garagem-913-sul",
+          "nome": "Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+          "motivo": "Evento do cartaz analisado com ingresso de R$ 20.00. Informe sua origem para estimar o transporte.",
+          "regiao_administrativa": "Plano Piloto",
+          "ambiente": "coberto",
+          "preco_entrada_centavos": 2000,
+          "transporte": null,
+          "custo_total_centavos": null,
+          "status_financeiro": "dados_insuficientes",
+          "fonte_url": "https://www.df.gov.br/",
+          "sessao_data": "2026-12-05",
+          "sessao_horario": "20:00:00",
+          "versao_proposta": "v1-sem-transporte",
+          "custos": {
+            "status": "dados_insuficientes",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+                "categoria": "entradas",
+                "valor_centavos": 2000,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.df.gov.br/",
+                "observacao": "Tarifa confirmada por Eventos para o perfil e as condições deste pedido.",
+                "quantidade": 2,
+                "subtotal_centavos": 4000
+              },
+              {
+                "descricao": "Transporte (ida)",
+                "categoria": "transporte",
+                "valor_centavos": null,
+                "incidencia": "grupo",
+                "tipo_valor": null,
+                "fonte": null,
+                "observacao": null,
+                "quantidade": 1,
+                "subtotal_centavos": null
+              },
+              {
+                "descricao": "Transporte (volta, estimada igual à ida)",
+                "categoria": "transporte",
+                "valor_centavos": null,
+                "incidencia": "grupo",
+                "tipo_valor": null,
+                "fonte": null,
+                "observacao": null,
+                "quantidade": 1,
+                "subtotal_centavos": null
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 4000,
+              "transporte": null,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 4000,
+            "total_centavos": null,
+            "saldo_restante_centavos": null,
+            "excedente_orcamento_centavos": null,
+            "dados_faltantes": [
+              "custos[1].valor_centavos",
+              "custos[2].valor_centavos"
+            ],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 8000,
+              "reducao_minima_centavos": null,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+                "Manter os 2 participantes informados.",
+                "Completar os dados faltantes antes de aprovar a proposta.",
+                "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+              ]
+            }
+          },
+          "origem_preco": "catalogo",
+          "origem_horario": "catalogo"
+        }
+      ],
+      "clima": null,
+      "agentes": [
+        {
+          "agente": "eventos",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 4864,
+          "detalhe": "Conciliação multimodal: confirmado"
+        },
+        {
+          "agente": "financeiro",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 0,
+          "detalhe": null
+        }
+      ],
+      "avisos": [
+        "Evento 'Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)' confirmado no catálogo oficial do BSBora. Programação, horários e valores validados.",
+        "Origem do deslocamento não informada. Saldo após o ingresso (R$ 20.00): R$ 40.00. Informe a origem para calcular o transporte e o custo total."
+      ],
+      "llm": "deterministico",
+      "execution_id": "60b30a9a190949dcb869fae1e7072033",
+      "avaliacoes_financeiras": [
+        {
+          "execution_id": "60b30a9a190949dcb869fae1e7072033",
+          "codigo": "cartaz-EVT-CUL-teatro-sesc-garagem-913-sul",
+          "versao_proposta": "v1-sem-transporte",
+          "tentativa": 0,
+          "proposta": {
+            "participantes": 2,
+            "orcamento_disponivel_centavos": 8000,
+            "custos": [
+              {
+                "descricao": "Entrada: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+                "categoria": "entradas",
+                "valor_centavos": 2000,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.df.gov.br/",
+                "observacao": "Tarifa confirmada por Eventos para o perfil e as condições deste pedido."
+              },
+              {
+                "descricao": "Transporte (ida)",
+                "categoria": "transporte",
+                "valor_centavos": null,
+                "incidencia": "grupo",
+                "tipo_valor": null,
+                "fonte": null,
+                "observacao": null
+              },
+              {
+                "descricao": "Transporte (volta, estimada igual à ida)",
+                "categoria": "transporte",
+                "valor_centavos": null,
+                "incidencia": "grupo",
+                "tipo_valor": null,
+                "fonte": null,
+                "observacao": null
+              }
+            ]
+          },
+          "resultado": {
+            "status": "dados_insuficientes",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+                "categoria": "entradas",
+                "valor_centavos": 2000,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.df.gov.br/",
+                "observacao": "Tarifa confirmada por Eventos para o perfil e as condições deste pedido.",
+                "quantidade": 2,
+                "subtotal_centavos": 4000
+              },
+              {
+                "descricao": "Transporte (ida)",
+                "categoria": "transporte",
+                "valor_centavos": null,
+                "incidencia": "grupo",
+                "tipo_valor": null,
+                "fonte": null,
+                "observacao": null,
+                "quantidade": 1,
+                "subtotal_centavos": null
+              },
+              {
+                "descricao": "Transporte (volta, estimada igual à ida)",
+                "categoria": "transporte",
+                "valor_centavos": null,
+                "incidencia": "grupo",
+                "tipo_valor": null,
+                "fonte": null,
+                "observacao": null,
+                "quantidade": 1,
+                "subtotal_centavos": null
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 4000,
+              "transporte": null,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 4000,
+            "total_centavos": null,
+            "saldo_restante_centavos": null,
+            "excedente_orcamento_centavos": null,
+            "dados_faltantes": [
+              "custos[1].valor_centavos",
+              "custos[2].valor_centavos"
+            ],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 8000,
+              "reducao_minima_centavos": null,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+                "Manter os 2 participantes informados.",
+                "Completar os dados faltantes antes de aprovar a proposta.",
+                "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+              ]
+            }
+          }
+        }
+      ],
+      "revisoes_realizadas": 0,
+      "analises_eventos": [],
+      "orientacoes_financeiras": [],
+      "modelo_planejador": null,
+      "observability": {
+        "planejador_elapsed_ms": null,
+        "eventos_elapsed_ms": null,
+        "financeiro_elapsed_ms": 0.15,
+        "request_id": "c3f05da087cb4013ab5971ae3767375f",
+        "total_elapsed_ms": 5108.15
+      },
+      "cartaz": null,
+      "analise_cartaz": null,
+      "conciliacao_cartaz": {
+        "status": "confirmado",
+        "evento_cartaz": {
+          "nome_evento": "Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+          "data": "2026-12-05",
+          "local": "Teatro Sesc Garagem (913 Sul)",
+          "sessoes": [
+            "20:00"
+          ],
+          "preco_ingresso": "20.00",
+          "preco_cortado": false,
+          "texto_bruto_ocr": "Espetaculos Contemporaneos e Musica no Teatro Sesc (\nData:05/12/2026\nHorario:20:00\nLocal: Teatro Sesc Garagem (913 Sul)\nIngresso: R$ 20,00"
+        },
+        "evento_catalogo": {
+          "codigo": "EVT-CUL-teatro-sesc-garagem-913-sul",
+          "nome": "Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+          "descricao": "Teatro Sesc Garagem — 913 Sul · Asa Sul · Organização: Sesc-DF · Fonte: espacos_culturais",
+          "categoria": "Teatro e Artes Cênicas",
+          "regiao_administrativa": "Plano Piloto",
+          "endereco": "SEPS 713/913, Lote E, Asa Sul, Brasília - DF",
+          "ambiente": "coberto",
+          "adequado_criancas": null,
+          "acessibilidade": null,
+          "horarios": "01/12/2026 às 20:00",
+          "preco_minimo": "20.0",
+          "preco_maximo": null,
+          "regras_preco": "A partir de R$ 20.00 (conferir taxa e lotes na fonte oficial).",
+          "duracao_estimada_minutos": null,
+          "fonte_url": "https://www.df.gov.br/",
+          "verificado_em": "2026-12-01",
+          "publicado": true,
+          "origem_tabela": "eventos_brasilia",
+          "fonte": "espacos_culturais",
+          "data_inicio": "2026-12-01",
+          "hora_inicio": "20:00:00",
+          "data_fim": "2026-12-28",
+          "hora_fim": "22:00:00",
+          "dia_semana": "terça-feira",
+          "local_nome": "Teatro Sesc Garagem — 913 Sul",
+          "organizador": "Sesc-DF",
+          "gratuito": false,
+          "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
+          "url_evento": "https://www.df.gov.br/"
+        },
+        "preco_estimado": "20.00",
+        "origem_preco": "catalogo",
+        "sessoes_disponiveis": [
+          "20:00:00"
+        ],
+        "origem_horario": "catalogo",
+        "divergencias": [],
+        "mensagem_status": "Evento 'Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)' confirmado no catálogo oficial do BSBora. Programação, horários e valores validados.",
+        "precisa_confirmacao": false,
+        "campos_para_confirmar": []
+      },
+      "extracao_cartaz": {
+        "status": "completa",
+        "nome_evento": "Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+        "data_evento": "2026-12-05",
+        "local_nome": "Teatro Sesc Garagem (913 Sul)",
+        "endereco": null,
+        "regiao_administrativa": null,
+        "horarios_sessoes": [
+          "20:00"
+        ],
+        "preco_ingresso_reais": "20.00",
+        "preco_ingresso_centavos": 2000,
+        "gratuito": false,
+        "campos_legiveis": [
+          "nome_evento",
+          "data_evento",
+          "local_nome",
+          "horarios_sessoes",
+          "preco_ingresso"
+        ],
+        "campos_ausentes": [],
+        "confianca_media": 0.8886,
+        "motor_ocr": "rapidocr",
+        "texto_bruto_ocr": "Espetaculos Contemporaneos e Musica no Teatro Sesc (\nData:05/12/2026\nHorario:20:00\nLocal: Teatro Sesc Garagem (913 Sul)\nIngresso: R$ 20,00",
+        "avisos": [],
+        "fonte": "cartaz_ocr"
+      }
+    },
+    "status_na_tela": "0 opção(ões) aprovadas financeiramente.",
+    "resultado_na_tela": "Opções com avaliação financeira\nEspetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)\n\nEvento do cartaz analisado com ingresso de R$ 20.00. Informe sua origem para estimar o transporte.\n\nSessão às 20:00\n\nFonte do preço · Catálogo\n\nFonte do horário · Catálogo\n\nConsultar fonte do passeio\n\nCustos pendentes\n\nSubtotal conhecido do grupo\nR$ 40,00\n\nHá custos ou dados a confirmar. Este subtotal não é o custo final e não permite confirmar a opção.\n\nEntrada: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)\nEntrada · Por pessoa · 2 participante(s)\nValor unitário: R$ 20,00 · Subtotal: R$ 40,00\nConfirmado\n\nTarifa confirmada por Eventos para o perfil e as condições deste pedido.\n\nFonte: https://www.df.gov.br/\n\nTransporte (ida)\nTransporte · Uma cobrança para o grupo\nValor a confirmar · Subtotal: a confirmar\nTransporte (volta, estimada igual à ida)\nTransporte · Uma cobrança para o grupo\nValor a confirmar · Subtotal: a confirmar\nTransporte (ida): informe o valor.\nTransporte (volta, estimada igual à ida): informe o valor.\nAvisos deste planejamento\nEvento 'Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)' confirmado no catálogo oficial do BSBora. Programação, horários e valores validados.\nOrigem do deslocamento não informada. Saldo após o ingresso (R$ 20.00): R$ 40.00. Informe a origem para calcular o transporte e o custo total.\nResposta total:\n5,11 s\nResposta do A-Planejador:\nNão acionado\nResposta do A-Eventos:\nNão acionado\nResposta do A-Financeiro:\n0,15 ms"
+  },
+  "apos_remover_cartaz": {
+    "status_http": 200,
+    "content_type": "application/json",
+    "entrada": {
+      "catalog_source": "supabase",
+      "catalog_table": "passeios",
+      "catalog_tables": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "mensagem": "Quero um passeio cultural no Plano Piloto, saindo às 18:00.",
+      "origem": "Taguatinga",
+      "data": "2026-12-05",
+      "participantes": 2,
+      "periodos_ocupados": [],
+      "orcamento_centavos": 8000,
+      "meio_transporte": "onibus",
+      "criancas": null,
+      "alimentacao_prevista": false,
+      "gastos_adicionais": []
+    },
+    "resposta": {
+      "session_id": "97961ddd62c2490c86acce21d73bf270",
+      "sugestoes": [
+        {
+          "opcao": 1,
+          "codigo": "PSS-045",
+          "nome": "Espaço Lucio Costa",
+          "motivo": "O Espaço Lucio Costa é um ótimo destino para passeios culturais no Plano Piloto, com entrada franca e exposições subterrâneas. Aproveitando o clima previsto, que não deve ser prejudicado pela tempestade de chuva, este passeio oferece uma experiência cultural semelhante a um museu ou galeria, mas em um ambiente mais interativo e dinâmico.",
+          "regiao_administrativa": "Plano Piloto",
+          "ambiente": "coberto",
+          "preco_entrada_centavos": 0,
+          "transporte": {
+            "meio": "onibus",
+            "distancia_km": 14.7,
+            "tempo_estimado_min": 18,
+            "custo_trecho_centavos": null,
+            "trechos": [
+              {
+                "sentido": "ida_e_volta",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "custo_total_centavos": 2400,
+          "status_financeiro": "aprovado",
+          "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+          "sessao_data": null,
+          "sessao_horario": null,
+          "versao_proposta": "0cda0d48d63a3e5595ac65710fd98c411340455cc16cee1d63fca7689b6fe53a",
+          "custos": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Espaço Lucio Costa",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+                "observacao": "Preço único cadastrado. Condições: Entrada franca à maquete subterrânea.",
+                "quantidade": 2,
+                "subtotal_centavos": 0
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 2400
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 0,
+              "transporte": 2400,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 2400,
+            "total_centavos": 2400,
+            "saldo_restante_centavos": 5600,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 8000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+                "Manter os 2 participantes informados."
+              ]
+            }
+          },
+          "origem_preco": null,
+          "origem_horario": null
+        },
+        {
+          "opcao": 2,
+          "codigo": "PSS-051",
+          "nome": "Planetário de Brasília",
+          "motivo": "O Planetário de Brasília é outra opção excelente para passeios culturais no Plano Piloto. Embora o horário possa ser alterado devido ao clima, a experiência de projeções em cúpula sobre planetas e galáxias oferece uma visão única da astronomia. Aproveitando o clima previsto, que não deve ser prejudicado pela tempestade de chuva, este passeio é um ótimo meio para explorar conhecimentos científicos.",
+          "regiao_administrativa": "Plano Piloto",
+          "ambiente": "coberto",
+          "preco_entrada_centavos": 0,
+          "transporte": {
+            "meio": "onibus",
+            "distancia_km": 14.7,
+            "tempo_estimado_min": 18,
+            "custo_trecho_centavos": null,
+            "trechos": [
+              {
+                "sentido": "ida_e_volta",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "custo_total_centavos": 2400,
+          "status_financeiro": "aprovado",
+          "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf",
+          "sessao_data": null,
+          "sessao_horario": null,
+          "versao_proposta": "a33fef801d09e0f60851cab3c8a2c54cf2a794bedcfbfef32b3065999618daa2",
+          "custos": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Planetário de Brasília",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf",
+                "observacao": "Preço único cadastrado. Condições: Sessões de cúpula e exposições gratuitas (sugere-se doação voluntária de 1 kg de alimento não perecível).",
+                "quantidade": 2,
+                "subtotal_centavos": 0
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 2400
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 0,
+              "transporte": 2400,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 2400,
+            "total_centavos": 2400,
+            "saldo_restante_centavos": 5600,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 8000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+                "Manter os 2 participantes informados."
+              ]
+            }
+          },
+          "origem_preco": null,
+          "origem_horario": null
+        },
+        {
+          "opcao": 3,
+          "codigo": "PSS-013",
+          "nome": "Centro Cultural Banco do Brasil Brasília",
+          "motivo": "O Centro Cultural Banco do Brasil Brasília oferece uma variedade de atividades culturais em um ambiente coberto. Embora o horário possa ser alterado devido ao clima, a experiência geral é muito completa e abrangente, incluindo exposições, teatro e cinema. Aproveitando o clima previsto, que não deve ser prejudicado pela tempestade de chuva, este passeio oferece uma variedade de opções para os participantes.",
+          "regiao_administrativa": "Plano Piloto",
+          "ambiente": "coberto",
+          "preco_entrada_centavos": 0,
+          "transporte": {
+            "meio": "onibus",
+            "distancia_km": 14.7,
+            "tempo_estimado_min": 18,
+            "custo_trecho_centavos": null,
+            "trechos": [
+              {
+                "sentido": "ida_e_volta",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "custo_total_centavos": 2400,
+          "status_financeiro": "aprovado",
+          "fonte_url": "https://ccbb.com.br/brasilia/",
+          "sessao_data": null,
+          "sessao_horario": null,
+          "versao_proposta": "f9479edc1dcaae022d4b6424aec3fe4127809b6a1801ccad59c1d4bd7095b451",
+          "custos": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Centro Cultural Banco do Brasil Brasília",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://ccbb.com.br/brasilia/",
+                "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+                "quantidade": 2,
+                "subtotal_centavos": 0
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 2400
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 0,
+              "transporte": 2400,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 2400,
+            "total_centavos": 2400,
+            "saldo_restante_centavos": 5600,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 8000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+                "Manter os 2 participantes informados."
+              ]
+            }
+          },
+          "origem_preco": null,
+          "origem_horario": null
+        }
+      ],
+      "clima": {
+        "regiao": "Plano Piloto",
+        "data": "2026-12-05",
+        "status": "disponivel",
+        "temperatura_maxima": 29.4,
+        "temperatura_minima": 19.1,
+        "probabilidade_chuva": 84,
+        "precipitacao_mm": 13.9,
+        "codigo_clima": 95,
+        "descricao_clima": "Tempestade com trovoadas",
+        "chove": true,
+        "recomendacao_ambiente": "coberto",
+        "aviso": "Atenção ao clima em Plano Piloto: tempestade com trovoadas prevista para 05/12/2026 com 84% de chance de chuva. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Guará (corredor da rota).",
+        "regiao_normalizada": "plano piloto",
+        "latitude": -15.7975,
+        "longitude": -47.8919,
+        "localizacao_aproximada": false,
+        "fonte": "Open-Meteo",
+        "estimativa_sazonal_inmet": false,
+        "chove_preventivo": true,
+        "estacao_sazonal_df": null,
+        "regiao_origem": "Taguatinga",
+        "regiao_rota_intermediaria": "Guará",
+        "chove_no_trajeto": true,
+        "alerta_trajeto": "Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Guará (corredor da rota).",
+        "turno_avaliado": "dia_inteiro",
+        "previsao_turnos": {
+          "manha": {
+            "turno": "manha",
+            "temperatura_maxima": 27.4,
+            "temperatura_minima": 20.0,
+            "probabilidade_chuva": 35,
+            "precipitacao_mm": 0.0,
+            "codigo_clima": 3,
+            "descricao_clima": "Nublado",
+            "chove": false
+          },
+          "tarde": {
+            "turno": "tarde",
+            "temperatura_maxima": 29.3,
+            "temperatura_minima": 23.8,
+            "probabilidade_chuva": 83,
+            "precipitacao_mm": 1.2,
+            "codigo_clima": 53,
+            "descricao_clima": "Garoa moderada",
+            "chove": true
+          },
+          "noite": {
+            "turno": "noite",
+            "temperatura_maxima": 22.0,
+            "temperatura_minima": 19.8,
+            "probabilidade_chuva": 84,
+            "precipitacao_mm": 1.9,
+            "codigo_clima": 53,
+            "descricao_clima": "Garoa moderada",
+            "chove": true
+          }
+        }
+      },
+      "agentes": [
+        {
+          "agente": "rag",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 4025,
+          "detalhe": null
+        },
+        {
+          "agente": "eventos",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 1831,
+          "detalhe": null
+        },
+        {
+          "agente": "clima",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 1014,
+          "detalhe": null
+        },
+        {
+          "agente": "transporte",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 6054,
+          "detalhe": null
+        },
+        {
+          "agente": "transporte",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 3134,
+          "detalhe": null
+        },
+        {
+          "agente": "transporte",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 3206,
+          "detalhe": null
+        },
+        {
+          "agente": "transporte",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 3276,
+          "detalhe": null
+        },
+        {
+          "agente": "transporte",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 3117,
+          "detalhe": null
+        },
+        {
+          "agente": "transporte",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 3228,
+          "detalhe": null
+        },
+        {
+          "agente": "financeiro",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 0,
+          "detalhe": null
+        },
+        {
+          "agente": "financeiro",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 0,
+          "detalhe": null
+        },
+        {
+          "agente": "financeiro",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 0,
+          "detalhe": null
+        },
+        {
+          "agente": "financeiro",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 0,
+          "detalhe": null
+        },
+        {
+          "agente": "financeiro",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 0,
+          "detalhe": null
+        },
+        {
+          "agente": "financeiro",
+          "situacao": "ok",
+          "fonte": "real",
+          "duracao_ms": 0,
+          "detalhe": null
+        }
+      ],
+      "avisos": [
+        "Atenção ao clima em Plano Piloto: tempestade com trovoadas prevista para 05/12/2026 com 84% de chance de chuva. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Guará (corredor da rota).",
+        "Eventos devolveu código repetido ou seleção sem evidência no catálogo. Eventos selecionou candidatos por regra fixa.",
+        "PSS-045: o cálculo inclui estimativas identificadas nos itens de custo.",
+        "PSS-051: o cálculo inclui estimativas identificadas nos itens de custo.",
+        "PSS-013: o cálculo inclui estimativas identificadas nos itens de custo.",
+        "PSS-015: o cálculo inclui estimativas identificadas nos itens de custo.",
+        "PSS-054: o cálculo inclui estimativas identificadas nos itens de custo.",
+        "PSS-011: o cálculo inclui estimativas identificadas nos itens de custo."
+      ],
+      "llm": "ollama",
+      "execution_id": "00310a85c6f34f40b15ddbdde3241655",
+      "avaliacoes_financeiras": [
+        {
+          "execution_id": "00310a85c6f34f40b15ddbdde3241655",
+          "codigo": "PSS-045",
+          "versao_proposta": "0cda0d48d63a3e5595ac65710fd98c411340455cc16cee1d63fca7689b6fe53a",
+          "tentativa": 0,
+          "proposta": {
+            "participantes": 2,
+            "orcamento_disponivel_centavos": 8000,
+            "custos": [
+              {
+                "descricao": "Entrada: Espaço Lucio Costa",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+                "observacao": "Preço único cadastrado. Condições: Entrada franca à maquete subterrânea."
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "resultado": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Espaço Lucio Costa",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+                "observacao": "Preço único cadastrado. Condições: Entrada franca à maquete subterrânea.",
+                "quantidade": 2,
+                "subtotal_centavos": 0
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 2400
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 0,
+              "transporte": 2400,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 2400,
+            "total_centavos": 2400,
+            "saldo_restante_centavos": 5600,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 8000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+                "Manter os 2 participantes informados."
+              ]
+            }
+          }
+        },
+        {
+          "execution_id": "00310a85c6f34f40b15ddbdde3241655",
+          "codigo": "PSS-051",
+          "versao_proposta": "a33fef801d09e0f60851cab3c8a2c54cf2a794bedcfbfef32b3065999618daa2",
+          "tentativa": 0,
+          "proposta": {
+            "participantes": 2,
+            "orcamento_disponivel_centavos": 8000,
+            "custos": [
+              {
+                "descricao": "Entrada: Planetário de Brasília",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf",
+                "observacao": "Preço único cadastrado. Condições: Sessões de cúpula e exposições gratuitas (sugere-se doação voluntária de 1 kg de alimento não perecível)."
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "resultado": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Planetário de Brasília",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf",
+                "observacao": "Preço único cadastrado. Condições: Sessões de cúpula e exposições gratuitas (sugere-se doação voluntária de 1 kg de alimento não perecível).",
+                "quantidade": 2,
+                "subtotal_centavos": 0
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 2400
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 0,
+              "transporte": 2400,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 2400,
+            "total_centavos": 2400,
+            "saldo_restante_centavos": 5600,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 8000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+                "Manter os 2 participantes informados."
+              ]
+            }
+          }
+        },
+        {
+          "execution_id": "00310a85c6f34f40b15ddbdde3241655",
+          "codigo": "PSS-013",
+          "versao_proposta": "f9479edc1dcaae022d4b6424aec3fe4127809b6a1801ccad59c1d4bd7095b451",
+          "tentativa": 0,
+          "proposta": {
+            "participantes": 2,
+            "orcamento_disponivel_centavos": 8000,
+            "custos": [
+              {
+                "descricao": "Entrada: Centro Cultural Banco do Brasil Brasília",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://ccbb.com.br/brasilia/",
+                "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos."
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "resultado": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Centro Cultural Banco do Brasil Brasília",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://ccbb.com.br/brasilia/",
+                "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+                "quantidade": 2,
+                "subtotal_centavos": 0
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 2400
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 0,
+              "transporte": 2400,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 2400,
+            "total_centavos": 2400,
+            "saldo_restante_centavos": 5600,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 8000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+                "Manter os 2 participantes informados."
+              ]
+            }
+          }
+        },
+        {
+          "execution_id": "00310a85c6f34f40b15ddbdde3241655",
+          "codigo": "PSS-015",
+          "versao_proposta": "c9573dfaa7ddfb683f090f3a37ec75f152a36098a9d4a63dd14a111282a9efc5",
+          "tentativa": 0,
+          "proposta": {
+            "participantes": 2,
+            "orcamento_disponivel_centavos": 8000,
+            "custos": [
+              {
+                "descricao": "Entrada: Espaço Cultural Renato Russo",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo",
+                "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos."
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "resultado": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Espaço Cultural Renato Russo",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo",
+                "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+                "quantidade": 2,
+                "subtotal_centavos": 0
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 2400
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 0,
+              "transporte": 2400,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 2400,
+            "total_centavos": 2400,
+            "saldo_restante_centavos": 5600,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 8000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+                "Manter os 2 participantes informados."
+              ]
+            }
+          }
+        },
+        {
+          "execution_id": "00310a85c6f34f40b15ddbdde3241655",
+          "codigo": "PSS-054",
+          "versao_proposta": "4cff93169dae991482feb92cd294f38585db07a5f9e8630e70a0e303df259b38",
+          "tentativa": 0,
+          "proposta": {
+            "participantes": 2,
+            "orcamento_disponivel_centavos": 8000,
+            "custos": [
+              {
+                "descricao": "Entrada: Centro Cultural da Caixa (Caixa Cultural Brasília)",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf",
+                "observacao": "Preço único cadastrado. Condições: Entrada franca para todas as galerias e exposições; teatro com preços populares e meia-entrada."
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "resultado": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Centro Cultural da Caixa (Caixa Cultural Brasília)",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf",
+                "observacao": "Preço único cadastrado. Condições: Entrada franca para todas as galerias e exposições; teatro com preços populares e meia-entrada.",
+                "quantidade": 2,
+                "subtotal_centavos": 0
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 2400
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 0,
+              "transporte": 2400,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 2400,
+            "total_centavos": 2400,
+            "saldo_restante_centavos": 5600,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 8000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+                "Manter os 2 participantes informados."
+              ]
+            }
+          }
+        },
+        {
+          "execution_id": "00310a85c6f34f40b15ddbdde3241655",
+          "codigo": "PSS-011",
+          "versao_proposta": "111913f4498dc567872ce4cea8b0c99616b0874edb7020e48f35405b5975fb6b",
+          "tentativa": 0,
+          "proposta": {
+            "participantes": 2,
+            "orcamento_disponivel_centavos": 8000,
+            "custos": [
+              {
+                "descricao": "Entrada: Museu Nacional da República",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica",
+                "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos."
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro."
+              }
+            ]
+          },
+          "resultado": {
+            "status": "aprovado",
+            "custos_discriminados": [
+              {
+                "descricao": "Entrada: Museu Nacional da República",
+                "categoria": "entradas",
+                "valor_centavos": 0,
+                "incidencia": "por_pessoa",
+                "tipo_valor": "confirmado",
+                "fonte": "https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica",
+                "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+                "quantidade": 2,
+                "subtotal_centavos": 0
+              },
+              {
+                "descricao": "Transporte (ida e volta)",
+                "categoria": "transporte",
+                "valor_centavos": 2400,
+                "incidencia": "grupo",
+                "tipo_valor": "estimado",
+                "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                "observacao": "Tempo estimado baseado em rotas de carro.",
+                "quantidade": 1,
+                "subtotal_centavos": 2400
+              }
+            ],
+            "totais_por_categoria_centavos": {
+              "entradas": 0,
+              "transporte": 2400,
+              "alimentacao": 0,
+              "outros": 0
+            },
+            "total_conhecido_centavos": 2400,
+            "total_centavos": 2400,
+            "saldo_restante_centavos": 5600,
+            "excedente_orcamento_centavos": 0,
+            "dados_faltantes": [],
+            "restricoes_nova_proposta": {
+              "custo_maximo_total_centavos": 8000,
+              "reducao_minima_centavos": 0,
+              "participantes_a_manter": 2,
+              "orientacoes": [
+                "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+                "Manter os 2 participantes informados."
+              ]
+            }
+          }
+        }
+      ],
+      "revisoes_realizadas": 0,
+      "analises_eventos": [],
+      "orientacoes_financeiras": [
+        {
+          "codigo": "PSS-045",
+          "prioridade": "priorizar_aprovada",
+          "tentativa": 0,
+          "modelo": "qwen2.5:3b"
+        }
+      ],
+      "modelo_planejador": "qwen2.5:3b",
+      "observability": {
+        "planejador_elapsed_ms": 22790.42,
+        "eventos_elapsed_ms": 22190.15,
+        "financeiro_elapsed_ms": 2828.07,
+        "request_id": "5d23df8263394f9094e382cbb380da24",
+        "total_elapsed_ms": 74883.13
+      },
+      "cartaz": null,
+      "analise_cartaz": null,
+      "conciliacao_cartaz": null,
+      "extracao_cartaz": null
+    },
+    "status_na_tela": "3 opção(ões) aprovadas financeiramente.",
+    "resultado_na_tela": "Opções com avaliação financeira\nEspaço Lucio Costa\n\nO Espaço Lucio Costa é um ótimo destino para passeios culturais no Plano Piloto, com entrada franca e exposições subterrâneas. Aproveitando o clima previsto, que não deve ser prejudicado pela tempestade de chuva, este passeio oferece uma experiência cultural semelhante a um museu ou galeria, mas em um ambiente mais interativo e dinâmico.\n\nConsultar fonte do passeio\n\nAprovado financeiramente\n\nTotal previsto do grupo\nR$ 24,00\nSaldo após o passeio\nR$ 56,00\nEntrada: Espaço Lucio Costa\nEntrada · Por pessoa · 2 participante(s)\nValor unitário: R$ 0,00 · Subtotal: R$ 0,00\nConfirmado\n\nPreço único cadastrado. Condições: Entrada franca à maquete subterrânea.\n\nFonte: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf\n\nTransporte (ida e volta)\nTransporte · Uma cobrança para o grupo\nValor unitário: R$ 24,00 · Subtotal: R$ 24,00\nEstimativa\n\nTempo estimado baseado em rotas de carro.\n\nFonte: Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.\n\nEscolher e ver roteiro\nPlanetário de Brasília\n\nO Planetário de Brasília é outra opção excelente para passeios culturais no Plano Piloto. Embora o horário possa ser alterado devido ao clima, a experiência de projeções em cúpula sobre planetas e galáxias oferece uma visão única da astronomia. Aproveitando o clima previsto, que não deve ser prejudicado pela tempestade de chuva, este passeio é um ótimo meio para explorar conhecimentos científicos.\n\nConsultar fonte do passeio\n\nAprovado financeiramente\n\nTotal previsto do grupo\nR$ 24,00\nSaldo após o passeio\nR$ 56,00\nEntrada: Planetário de Brasília\nEntrada · Por pessoa · 2 participante(s)\nValor unitário: R$ 0,00 · Subtotal: R$ 0,00\nConfirmado\n\nPreço único cadastrado. Condições: Sessões de cúpula e exposições gratuitas (sugere-se doação voluntária de 1 kg de alimento não perecível).\n\nFonte: https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf\n\nTransporte (ida e volta)\nTransporte · Uma cobrança para o grupo\nValor unitário: R$ 24,00 · Subtotal: R$ 24,00\nEstimativa\n\nTempo estimado baseado em rotas de carro.\n\nFonte: Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.\n\nEscolher e ver roteiro\nCentro Cultural Banco do Brasil Brasília\n\nO Centro Cultural Banco do Brasil Brasília oferece uma variedade de atividades culturais em um ambiente coberto. Embora o horário possa ser alterado devido ao clima, a experiência geral é muito completa e abrangente, incluindo exposições, teatro e cinema. Aproveitando o clima previsto, que não deve ser prejudicado pela tempestade de chuva, este passeio oferece uma variedade de opções para os participantes.\n\nConsultar fonte do passeio\n\nAprovado financeiramente\n\nTotal previsto do grupo\nR$ 24,00\nSaldo após o passeio\nR$ 56,00\nEntrada: Centro Cultural Banco do Brasil Brasília\nEntrada · Por pessoa · 2 participante(s)\nValor unitário: R$ 0,00 · Subtotal: R$ 0,00\nConfirmado\n\nPreço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\n\nFonte: https://ccbb.com.br/brasilia/\n\nTransporte (ida e volta)\nTransporte · Uma cobrança para o grupo\nValor unitário: R$ 24,00 · Subtotal: R$ 24,00\nEstimativa\n\nTempo estimado baseado em rotas de carro.\n\nFonte: Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.\n\nEscolher e ver roteiro\nOutras avaliações e pendências (3)\nAvisos deste planejamento\nResposta total:\n74,88 s\nResposta do A-Planejador:\n22,79 s\nResposta do A-Eventos:\n22,19 s\nResposta do A-Financeiro:\n2,83 s"
+  }
+}
