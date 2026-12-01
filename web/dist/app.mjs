@@ -16,6 +16,7 @@ import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocat
 const ICONS = {
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/>',
+  book: '<path d="M12 6a4 4 0 0 0-4-2H3v15h5a4 4 0 0 1 4 2 4 4 0 0 1 4-2h5V4h-5a4 4 0 0 0-4 2v15"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18M8 15h1m6 0h1m-8 3h1"/>',
   heart: '<path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.9-8.5a5.5 5.5 0 0 0-.1-7.8Z"/>',
   sliders: '<path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10M10 3v6m5 0v6M6 15v6"/>',
@@ -151,15 +152,12 @@ function emptyState(title, description, action = 'clear-filters', label = 'Limpa
 async function start() {
   if (usesLocalAssistant) {
     $('#assistant-description').textContent = 'Converse com a IA local sobre o catálogo e peça um roteiro para seus dias livres. Confira as fontes antes de sair.';
-    $('#help-storage').textContent = 'O chat usa uma IA executada localmente. Preferências, agenda e histórico de conversas ficam salvos neste navegador quando o armazenamento está disponível. O catálogo pode vir do Supabase. Transporte e distâncias continuam simulados.';
   }
   $('#cards').setAttribute('aria-busy', 'true');
   $('#cards').innerHTML = '<p role="status">Carregando passeios…</p>';
   if (!isDemo) {
     $('.catalog-note').innerHTML = `${icon('info')} Catálogo publicado pela equipe. Fotos ilustrativas; transporte e distâncias continuam sendo simulações. Confira a fonte e a data de verificação nos detalhes.`;
     if (!usesLocalAssistant) $('#assistant-description').textContent = 'Sugestões por regras do catálogo publicado.';
-    $('#help-catalog').textContent = 'O catálogo carrega os passeios publicados pela equipe no Supabase. Fotos ilustrativas; transporte e distâncias são simulações. Confira as fontes e datas nos detalhes de cada passeio.';
-    if (!usesLocalAssistant) $('#help-storage').textContent = 'As escolhas são guardadas somente neste navegador, quando o armazenamento está disponível. O catálogo vem do Supabase; login e sincronização da agenda ainda não foram implementados. Rotas reais e previsão do tempo serão próximas etapas.';
   }
   try {
     const catalog = await loadCatalog(config);
@@ -211,6 +209,7 @@ async function start() {
   $('#profile-form select[name=origin]').innerHTML = [...REGIONS].sort((a,b) => a.localeCompare(b, 'pt-BR')).map(region => `<option>${esc(region)}</option>`).join('');
   $('#interest-options').innerHTML = Object.entries(CATEGORIES).map(([key, label]) => `<label class="interest-option"><input type="checkbox" name="interests" value="${key}">${label}</label>`).join('');
   bindEvents();
+  $('#guide-preferences').disabled = false;
   route();
   renderAll();
   if (!storageAvailable) toast('O armazenamento não está disponível. Suas escolhas ficarão apenas nesta sessão.');
@@ -246,7 +245,7 @@ function renderPagination(result) {
     + button(result.page + 1, 'Próxima página', icon('chevron-right'), result.page === result.pageCount);
 }
 async function renderCards(focusPage = false) {
-  if (!state || view === 'chat' || view === 'financeiro' || view === 'meu-mes') return;
+  if (!state || (view !== 'explorar' && view !== 'favoritos')) return;
   const requestId = ++catalogRequest, query = catalogQuery(), key = JSON.stringify(query);
   $('#cards').setAttribute('aria-busy', 'true');
   $('#cards').removeAttribute('role');
@@ -356,10 +355,12 @@ function renderPlan() {
   $('[data-action=export]').disabled = visible.length === 0;
 }
 
-function route() {
+function route({ moveFocus = false } = {}) {
   const previousView = view;
   const hash = location.hash.slice(1);
-  view = ['explorar', 'meu-mes', 'favoritos', 'chat', 'financeiro'].includes(hash) ? hash : 'explorar';
+  const target = document.getElementById(hash);
+  const guideTopic = target?.matches('.guide-topic > h2') ? target : null;
+  view = guideTopic ? 'guia' : ['explorar', 'meu-mes', 'favoritos', 'chat', 'financeiro', 'guia'].includes(hash) ? hash : 'explorar';
   if (view !== previousView) { catalogPage = 1; catalogRequest++; }
   document.querySelectorAll('[data-nav]').forEach(link => {
     link.classList.toggle('active', link.dataset.nav === view);
@@ -369,18 +370,24 @@ function route() {
   $('#main').dataset.view = view;
   $('#chat-screen').hidden = view !== 'chat';
   $('#financial-screen').hidden = view !== 'financeiro';
+  $('#guide-screen').hidden = view !== 'guia';
   if (view === 'financeiro') financialPlanner.open();
   else if (previousView === 'financeiro') financialPlanner.close();
-  $('.content-layout').hidden = view === 'chat' || view === 'financeiro';
+  $('.content-layout').hidden = view === 'chat' || view === 'financeiro' || view === 'guia';
   $('#catalog-section').hidden = view === 'meu-mes';
   $('#month-section').hidden = view !== 'meu-mes';
-  $('#page-title').textContent = { explorar: 'Bora fazer algo diferente?', favoritos: 'A vontade de ir fica guardada.', 'meu-mes': 'Seu tempo livre merece um plano.', chat: 'Chat BSBora', financeiro: 'Seu passeio, com todos os custos.' }[view];
-  $('#page-description').textContent = { explorar:'Seu próximo rolê pode estar mais perto do que você imagina.', favoritos:'Seus lugares favoritos, prontos para virar boas histórias.', 'meu-mes':'Dias livres, boas escolhas e o orçamento sob controle.', chat:'Seu próximo rolê começa com uma conversa.', financeiro: 'Veja o que está confirmado, estimado ou ainda precisa de informação.' }[view];
+  $('#page-title').textContent = { explorar: 'Bora fazer algo diferente?', favoritos: 'A vontade de ir fica guardada.', 'meu-mes': 'Seu tempo livre merece um plano.', chat: 'Chat BSBora', financeiro: 'Seu passeio, com todos os custos.', guia: 'Guia de uso' }[view];
+  $('#page-description').textContent = { explorar:'Seu próximo rolê pode estar mais perto do que você imagina.', favoritos:'Seus lugares favoritos, prontos para virar boas histórias.', 'meu-mes':'Dias livres, boas escolhas e o orçamento sob controle.', chat:'Seu próximo rolê começa com uma conversa.', financeiro: 'Veja o que está confirmado, estimado ou ainda precisa de informação.', guia: 'Encontre passeios no DF, compare custos e organize seus dias livres no BsBora.' }[view];
   $('#section-title').textContent = view === 'favoritos' ? 'Seus próximos “bora?”' : 'Principais Passeios';
   if (view === 'chat') {
     initializeConversation();
     $('#chat-messages').scrollTop = $('#chat-messages').scrollHeight;
     if (!document.querySelector('dialog[open]') && !(compactChat.matches && !$('#chat-history').hidden)) $('#chat-input').focus({ preventScroll: true });
+  } else if (moveFocus && (view === 'guia' || previousView === 'guia')) {
+    const heading = guideTopic ?? $('#page-title');
+    heading.focus({ preventScroll: true });
+    if (guideTopic) guideTopic.scrollIntoView();
+    else window.scrollTo(0, 0);
   }
   if (catalogStatus === 'ready' && state) { renderCards(); renderPlan(); }
 }
@@ -659,7 +666,11 @@ function exportPlan() {
 }
 
 function bindChatEvents() {
-  window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', () => route({ moveFocus: true }));
+  $('.skip-link').addEventListener('click', event => {
+    event.preventDefault();
+    $('#main').focus();
+  });
   setChatHistoryOpen(!compactChat.matches);
   compactChat.addEventListener('change', () => setChatHistoryOpen(!compactChat.matches));
   $('#chat-history-toggle').addEventListener('click', () => setChatHistoryOpen($('#chat-history').hidden, true));
@@ -805,7 +816,6 @@ function bindEvents() {
     if (action) {
       switch(action.dataset.action) {
         case 'profile': openProfile(); break;
-        case 'help': openDialog('#help-dialog'); break;
         case 'close': closeDialog(); break;
         case 'reload': location.reload(); break;
         case 'catalog-page': {
@@ -843,6 +853,6 @@ function bindEvents() {
   });
 }
 bindChatEvents();
-route();
+route({ moveFocus: true });
 openLinkedTrip();
 start();
