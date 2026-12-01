@@ -1,7 +1,7 @@
 # Evidência — Issue #72 (Semana 6)
 
 ## 1. Reprodução da instalação
-- **Revisão do Git:** `4776335` (`main`)
+- **Revisão do Git:** `b50ce3f` (`main`)
 - **Endereço local:** `http://127.0.0.1:8000`
 - **Comando de execução:**
   ```sh
@@ -9,7 +9,8 @@
   ```
 - **Configuração utilizada:**
   - `CATALOG_SOURCE=supabase`
-  - `SUPABASE_CATALOG_TABLES=passeios,sessoes_cinema` (alinhado com `web/dist/config.mjs`)
+  - `SUPABASE_CATALOG_TABLES=passeios,sessoes_cinema,eventos_brasilia` (alinhado com `web/dist/config.mjs`)
+  - `EVENT_RANKING=hybrid`
   - Ollama ativo com `embeddinggemma:300m`
 
 ## 2. Conciliação entre cartaz e catálogo (3 casos)
