@@ -674,3 +674,7 @@ main[data-view="guia"] .page-heading > div > p:last-child {
 #plan-removal-dialog button { min-height: 44px; }
 #plan-removal-submit:not(:disabled) { color: var(--danger); border-color: var(--danger-border); }
 #plan-removal-submit:hover:not(:disabled) { background: var(--danger-soft); }
+
+.event-schedule { color: var(--muted); font-size: 12px; line-height: 1.5; margin-bottom: 6px; }
+.catalog-sample { color: var(--muted); font-size: 11px; line-height: 1.5; margin-top: 4px; }
+#main[data-view="favoritos"] .catalog-sample { display: none; }

@@ -12,6 +12,7 @@ export default {
   catalogSource: 'supabase', // 'demo' carrega apenas os exemplos fictícios locais.
   catalogTable: 'passeios', // Fonte principal; preserva compatibilidade com o chat.
   catalogTables: ['passeios', 'sessoes_cinema'], // Passeios e programação de cinema publicados no Supabase.
+  catalogEventTable: 'eventos_brasilia', // Fonte do filtro Eventos em Principais Passeios.
   assistantMode: 'local', // 'rules' mantém o assistente anterior por filtros.
   assistantEndpoint: '/api/chat', // Em localhost:4173, o chat usa a API local na porta 8000.
   plannerEndpoint: '/api/agents/planner', // Planejar com custos: sugestões, seleção e roteiro.
