@@ -83,7 +83,10 @@ def create_app(settings: Settings | None = None, transport=None):
                 "model": settings.ollama_model, "provider": "ollama",
                 "retrieval": ("demo_text" if settings.catalog_source == "demo" else
                               "hybrid" if len(settings.enabled_tables) > 1 else
-                              "catalog_text" if settings.enabled_tables == ("sessoes_cinema",) else "semantic"),
+                              "semantic" if settings.vector_tables else
+                              "hybrid" if settings.event_ranking == "hybrid" and settings.enabled_tables != ("sessoes_cinema",)
+                              else "catalog_text"),
+                "event_ranking": settings.event_ranking,
                 "embedding_model": settings.ollama_embedding_model}
 
     @app.post("/api/retrieve", response_model=SearchResult)

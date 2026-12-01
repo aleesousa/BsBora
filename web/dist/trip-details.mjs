@@ -1,5 +1,6 @@
-import config from './config.mjs?v=20261120-planner-catalog';
-import { loadTripDetails } from './catalog.mjs?v=20261124-passeio';
+import config from './config.mjs?v=20261201-eventos';
+import { loadTripDetails } from './catalog.mjs?v=20261201-eventos';
+import { EVENT_CATEGORY } from './events.mjs';
 import { CATEGORIES, formatDate, money } from './model.mjs';
 import { photoFor, remotePhoto, photoCredit } from './trip-photo.mjs';
 
@@ -7,7 +8,7 @@ const byId = id => document.getElementById('detail-' + id);
 const environments = { ao_ar_livre: 'Ao ar livre', coberto: 'Coberto', misto: 'Misto' };
 const price = value => money(Math.round(value * 100));
 
-function entryPrice(trip) {
+export function entryPrice(trip) {
   const { preco_minimo: min, preco_maximo: max } = trip;
   if (min === 0 && max === 0) return 'Gratuita';
   if (min != null && max != null) return min === max ? price(min) : `${price(min)} a ${price(max)}`;
@@ -48,16 +49,19 @@ const dialog = byId('dialog');
 const originalTitle = document.title;
 
 export function showTripDetails(trip) {
+  const event = trip.categoria === EVENT_CATEGORY;
   byId('facts').replaceChildren();
   byId('source').replaceChildren();
   document.title = `${trip.nome} · BSBora`;
   byId('name').textContent = trip.nome;
-  byId('category').textContent = CATEGORIES[trip.categoria] || 'Passeio';
+  byId('category').textContent = event ? 'Evento' : CATEGORIES[trip.categoria] || 'Passeio';
   byId('location').textContent = trip.cinema_nome || trip.regiao_administrativa;
   byId('description').textContent = trip.descricao;
   renderPhoto(trip);
 
-  const facts = [
+  const facts = event ? [
+    ['Local', trip.local_nome], ['Endereço', trip.endereco], ['Data e horário', trip.horarios], ['Entrada', entryPrice(trip)],
+  ] : [
     ['Endereço', trip.endereco], ['Horários', trip.horarios],
     ['Entrada por pessoa', entryPrice(trip)], ['Condições de entrada', trip.regras_preco],
     ['Duração estimada', trip.duracao_estimada_minutos && `${trip.duracao_estimada_minutos} min`],
@@ -81,12 +85,12 @@ export function showTripDetails(trip) {
     if (/^https?:\/\/[^\s]+$/.test(trip.fonte_url || '')) {
       const link = document.createElement('a');
       link.href = trip.fonte_url;
-      link.textContent = 'Consultar fonte do passeio';
+      link.textContent = event ? 'Consultar programação e ingressos' : 'Consultar fonte do passeio';
       source.append(link);
     }
     if (trip.verificado_em) {
       const date = formatDate(trip.verificado_em, { day: 'numeric', month: 'long', year: 'numeric' });
-      source.append(`${source.hasChildNodes() ? ' · ' : ''}Verificado em ${date}`);
+      source.append(`${source.hasChildNodes() ? ' · ' : ''}${event ? 'Coletado' : 'Verificado'} em ${date}`);
     }
   }
   byId('feedback').hidden = true;

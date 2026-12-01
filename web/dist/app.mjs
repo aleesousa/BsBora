@@ -1,13 +1,14 @@
-import { showTripDetails, openLinkedTrip } from './trip-details.mjs?v=20261124-overlay';
+import { showTripDetails, openLinkedTrip, entryPrice } from './trip-details.mjs?v=20261201-eventos';
 import { photoFor, remotePhoto, photoCredit } from './trip-photo.mjs';
 import { CATEGORIES, REGIONS, TRANSPORTS, DEFAULT_PROFILE, money, dateKey, formatDate, estimateTrip, summarize, stageFinancialPlan, validatePlanItem, normalizeState, planningDates } from './model.mjs';
-import config, { catalogSelection } from './config.mjs?v=20261120-planner-catalog';
-import { loadCatalog, loadPlannedTrips } from './catalog.mjs?v=20261124-passeio';
+import config, { catalogSelection } from './config.mjs?v=20261201-eventos';
+import { loadCatalog, loadPlannedTrips } from './catalog.mjs?v=20261201-eventos';
 import { sessionStatus, sessionMinutesDiff, nextSessionForFilm } from './cinema.mjs';
+import { eventCatalogEnabled, EVENT_CATEGORY } from './events.mjs';
 import { renderCinemaReferences } from './cinema-references.mjs';
 import { renderPlaceReferences } from './place-references.mjs';
 import { renderResponseTimings } from './observability.mjs?v=20261120-chat-agents';
-import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261120-chat-agents';
+import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261201-eventos';
 import { stageAssistantPlan } from './chat-planning.mjs';
 import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261120-chat-agents';
 import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261201-date-picker';
@@ -58,7 +59,7 @@ const ICONS = {
 const icon = name => `<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] ?? ICONS.compass}</svg>`;
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-const categoryIcons = { natureza: 'leaf', cultura: 'palette', gastronomia: 'fork', entretenimento: 'film' };
+const categoryIcons = { natureza: 'leaf', cultura: 'palette', gastronomia: 'fork', entretenimento: 'film', [EVENT_CATEGORY]: 'calendar' };
 const periods = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite', a_confirmar: 'Horário a confirmar' };
 let storageKey = 'bsbora.web.prototype.v1', isDemo = config.catalogSource !== 'supabase';
 const photoAttrs = trip => {
@@ -207,7 +208,12 @@ async function start() {
     $('.catalog-note').innerHTML = `${icon('info')} Dados de programação obtidos via Ingresso.com. Confira datas, horários e condições nos detalhes. Transporte e distâncias são simulados.`;
   }
   $('#year').textContent = new Date().getFullYear();
-  $('#category-tabs').innerHTML = [['', 'Todos', 'grid'], ...Object.entries(CATEGORIES).filter(([key]) => !cinemaOnly || key === 'entretenimento').map(([key, label]) => [key, label, categoryIcons[key]])].map(([key, label, symbol]) => `<button data-category="${key}" aria-pressed="${key === ''}" class="${key === '' ? 'active' : ''}">${icon(symbol)}${label}</button>`).join('');
+  const tabs = Object.entries(CATEGORIES).filter(([key]) => !cinemaOnly || key === 'entretenimento');
+  if (eventCatalogEnabled(config)) {
+    const others = tabs.findIndex(([key]) => key === 'outros');
+    tabs.splice(others === -1 ? tabs.length : others, 0, [EVENT_CATEGORY, 'Eventos']);
+  }
+  $('#category-tabs').innerHTML = [['', 'Todos', 'grid'], ...tabs.map(([key, label]) => [key, label, categoryIcons[key]])].map(([key, label, symbol]) => `<button type="button" data-category="${key}" aria-pressed="${key === ''}" class="${key === '' ? 'active' : ''}">${icon(symbol)}${label}</button>`).join('');
   $('#region-options').innerHTML = [...new Set([...(cinemaOnly ? [] : REGIONS), ...trips.map(locationFor)])].sort((a,b) => a.localeCompare(b, 'pt-BR')).map(region => `<option value="${esc(region)}"></option>`).join('');
   if (cinemaOnly) {
     $('#region-filter').closest('label').querySelector('.sr-only').textContent = 'Filtrar por cinema';
@@ -242,7 +248,7 @@ function catalogQuery() {
 }
 function renderPagination(result) {
   const nav = $('#catalog-pagination');
-  nav.hidden = Boolean(category) || result.pageCount <= 1;
+  nav.hidden = result.pageCount <= 1;
   if (nav.hidden) { nav.innerHTML = ''; return; }
   const pages = [...new Set([1, result.page - 1, result.page, result.page + 1, result.page + 2, result.page + 3, result.pageCount])]
     .filter(page => page >= 1 && page <= result.pageCount).sort((a,b) => a-b);
@@ -254,12 +260,13 @@ function renderPagination(result) {
 async function renderCards(focusPage = false) {
   if (!state || (view !== 'explorar' && view !== 'favoritos')) return;
   const requestId = ++catalogRequest, query = catalogQuery(), key = JSON.stringify(query);
+  const eventsSelected = query.category === EVENT_CATEGORY;
   $('#cards').setAttribute('aria-busy', 'true');
   $('#cards').removeAttribute('role');
   try {
     if (catalogQueryKey !== key) {
       $('#catalog-pagination').hidden = true;
-      $('#cards').innerHTML = '<p role="status">Carregando passeios…</p>';
+      $('#cards').innerHTML = `<p role="status">${eventsSelected ? 'Carregando eventos…' : 'Carregando passeios…'}</p>`;
       const result = await loadCatalog(config, fetch, query);
       if (requestId !== catalogRequest) return;
       catalogResult = result; catalogQueryKey = key;
@@ -267,22 +274,36 @@ async function renderCards(focusPage = false) {
       trips = [...new Map([...retained, ...result.trips].map(trip => [trip.codigo, trip])).values()];
     }
     const result = catalogResult, list = result.trips;
-    if (!category && result.pageCount > 0 && result.page > result.pageCount) {
+    if (result.pageCount > 0 && result.page > result.pageCount) {
       catalogPage = result.pageCount; renderCards(focusPage); return;
     }
-    $('#results-count').textContent = category
+    const first = (result.page - 1) * result.pageSize;
+    $('#results-count').textContent = query.category && !eventsSelected
       ? `${list.length} ${list.length === 1 ? 'possibilidade' : 'possibilidades'}`
-      : result.total ? `${(result.page - 1) * 6 + 1}–${(result.page - 1) * 6 + list.length} de ${result.total}` : '0 possibilidades';
+      : result.total ? `${first + 1}–${first + list.length} de ${result.total}` : '0 possibilidades';
     renderPagination(result);
     if (!list.length) {
       const noFavorites = view === 'favoritos' && !state.favorites.length;
       $('#cards').innerHTML = noFavorites
         ? emptyState('Guarde os rolês que dão vontade.', 'Toque no coração de um passeio para encontrar suas ideias favoritas aqui.', 'explore', 'Encontrar meu próximo rolê', 'heart')
-        : emptyState('Ainda não achamos essa combinação.', 'Experimente outro local ou categoria. Seu próximo rolê pode estar logo ali.');
+        : eventsSelected ? emptyState('Nenhum evento encontrado.', query.childrenOnly || query.environment
+          ? 'Para ver eventos, limpe os filtros de ambiente e adequação infantil.' : 'Experimente outro termo de busca ou outra região.')
+          : emptyState('Ainda não achamos essa combinação.', 'Experimente outro local ou categoria. Seu próximo rolê pode estar logo ali.');
       return;
     }
     $('#cards').innerHTML = list.map(trip => {
-      const cost = estimateTrip(trip, state.profile), favorite = state.favorites.includes(trip.codigo);
+      const favorite = state.favorites.includes(trip.codigo);
+      const photo = `<div class="card-photo"><img ${photoAttrs(trip)} alt="" loading="lazy" width="400" height="260"><span class="card-badge">${icon(categoryIcons[trip.categoria])}${trip.categoria === EVENT_CATEGORY ? 'Eventos' : CATEGORIES[trip.categoria]}</span><button class="favorite-button" data-favorite="${esc(trip.codigo)}" aria-pressed="${favorite}" aria-label="${favorite ? 'Remover' : 'Salvar'} ${esc(trip.nome)} ${favorite ? 'dos' : 'nos'} favoritos">${icon('heart')}</button>${photoLabel(trip)}</div>`;
+      const heading = `<div class="card-location">${icon('pin')}${esc(locationFor(trip))}</div><h3><button type="button" class="trip-card-link" data-details="${esc(trip.codigo)}" aria-haspopup="dialog">${esc(trip.nome)}</button></h3>`;
+      if (trip.categoria === EVENT_CATEGORY) {
+        const description = [trip.local_nome, trip.descricao].filter(Boolean).join(' · ');
+        return `<article class="trip-card">${photo}<div class="card-body">${heading}
+          <p class="event-schedule">${esc(trip.horarios || 'Data a confirmar')}</p>
+          ${description ? `<p class="card-description">${esc(description)}</p>` : ''}
+          <div class="card-cost"><div><strong>${entryPrice(trip)}</strong><small>Entrada</small></div></div>
+        </div></article>`;
+      }
+      const cost = estimateTrip(trip, state.profile);
       const env = { ao_ar_livre: ['sun', 'Ao ar livre'], coberto: ['cloud', 'Coberto'], misto: ['sun', 'Misto'] }[trip.ambiente];
       const planned = state.plan.some(item => item.code === trip.codigo);
       const started = Boolean(trip.sessao_data) && sessionStatus(trip, new Date(), state.profile.origin) === 'started';
@@ -291,7 +312,7 @@ async function renderCards(focusPage = false) {
         const next = nextSessionForFilm(trip, list, new Date());
         return `<div class="session-warning">${icon('alert')} Sessão iniciada há ${mins} min${next ? ` · Próxima: ${esc(next.sessao_horario)}` : ''}</div>`;
       })() : '';
-      return `<article class="trip-card${started ? ' session-started-card' : ''}"><div class="card-photo"><img ${photoAttrs(trip)} alt="" loading="lazy" width="400" height="260"><span class="card-badge">${icon(categoryIcons[trip.categoria])}${CATEGORIES[trip.categoria]}</span><button class="favorite-button" data-favorite="${esc(trip.codigo)}" aria-pressed="${favorite}" aria-label="${favorite ? 'Remover' : 'Salvar'} ${esc(trip.nome)} ${favorite ? 'dos' : 'nos'} favoritos">${icon('heart')}</button>${photoLabel(trip)}</div><div class="card-body"><div class="card-location">${icon('pin')}${esc(locationFor(trip))}</div><h3><button type="button" class="trip-card-link" data-details="${esc(trip.codigo)}" aria-haspopup="dialog">${esc(trip.nome)}</button></h3>${trip.sessao_data ? `<p class="card-entry">${esc(trip.horarios)} · Ingresso.com</p>${warningHtml}` : ''}<p class="card-description">${esc(trip.descricao)}</p><div class="card-tags">${env ? `<span>${icon(env[0])}${env[1]}</span>` : ''}${trip.duracao_estimada_minutos ? `<span>${icon('clock')}${trip.duracao_estimada_minutos} min</span>` : ''}${trip.adequado_criancas === true ? `<span>${icon('users')}Pra família</span>` : ''}</div><div class="card-cost"><div><strong>${cost ? money(cost.total) : 'A confirmar'}</strong><small>${cost ? `estimativa · ${state.profile.participants === 1 ? '1 pessoa' : `grupo de ${state.profile.participants}`}` : 'preço ainda indisponível'}</small></div><button class="card-add" data-trip="${esc(trip.codigo)}" aria-label="Ver detalhes e planejar ${esc(trip.nome)}">${icon(planned ? 'check' : 'plus')}</button></div><p class="card-entry">${trip.preco_minimo === 0 && trip.preco_maximo === 0 ? 'Entrada gratuita' : trip.preco_maximo !== null ? `Entrada até ${money(Math.round(trip.preco_maximo * 100))}/pessoa` : 'Entrada não confirmada'}${cost ? ' · transporte incluído' : ''}</p></div></article>`;
+      return `<article class="trip-card${started ? ' session-started-card' : ''}">${photo}<div class="card-body">${heading}${trip.sessao_data ? `<p class="card-entry">${esc(trip.horarios)} · Ingresso.com</p>${warningHtml}` : ''}<p class="card-description">${esc(trip.descricao)}</p><div class="card-tags">${env ? `<span>${icon(env[0])}${env[1]}</span>` : ''}${trip.duracao_estimada_minutos ? `<span>${icon('clock')}${trip.duracao_estimada_minutos} min</span>` : ''}${trip.adequado_criancas === true ? `<span>${icon('users')}Pra família</span>` : ''}</div><div class="card-cost"><div><strong>${cost ? money(cost.total) : 'A confirmar'}</strong><small>${cost ? `estimativa · ${state.profile.participants === 1 ? '1 pessoa' : `grupo de ${state.profile.participants}`}` : 'preço ainda indisponível'}</small></div><button class="card-add" data-trip="${esc(trip.codigo)}" aria-label="Ver detalhes e planejar ${esc(trip.nome)}">${icon(planned ? 'check' : 'plus')}</button></div><p class="card-entry">${trip.preco_minimo === 0 && trip.preco_maximo === 0 ? 'Entrada gratuita' : trip.preco_maximo !== null ? `Entrada até ${money(Math.round(trip.preco_maximo * 100))}/pessoa` : 'Entrada não confirmada'}${cost ? ' · transporte incluído' : ''}</p></div></article>`;
     }).join('');
     if (focusPage) {
       $('#catalog-pagination [aria-current="page"]')?.focus({ preventScroll: true });

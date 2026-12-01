@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import siteConfig, { catalogSelection } from '../dist/config.mjs';
 import { loadCatalog, loadPlannedTrips, loadTripDetails } from '../dist/catalog.mjs';
 
 const config = {
@@ -44,6 +45,100 @@ test('link de detalhes recupera sessão publicada após o horário, preservando 
     return Response.json([row]);
   }, { category: 'entretenimento' });
   assert.deepEqual(catalog.trips, []);
+});
+
+test('Eventos pagina apenas registros publicados de eventos_brasilia com busca e gratuidade', async () => {
+  const eventConfig = { ...config, catalogEventTable: 'eventos_brasilia' };
+  const row = {
+    id_evento: 'EV-01', nome_evento: 'Festival de música', local_nome: 'Teatro', regiao_administrativa: 'Guará',
+    publicado: true, gratuito: true, data_inicio: '2099-06-04', hora_inicio: '10:00:00',
+    data_fim: '2099-06-04', hora_fim: '14:30:00',
+  };
+  const result = await loadCatalog(eventConfig, async url => {
+    const { pathname, searchParams } = new URL(url);
+    assert.equal(pathname, '/rest/v1/eventos_brasilia');
+    assert.equal(searchParams.get('publicado'), 'eq.true');
+    assert.equal(searchParams.get('gratuito'), 'eq.true');
+    assert.match(searchParams.get('and'), /data_fim\.gte\.\d{4}-\d{2}-\d{2}/);
+    assert.match(searchParams.get('or'), /nome_evento\.imatch/);
+    assert.match(searchParams.get('or'), /local_nome\.imatch/);
+    assert.match(searchParams.get('regiao_administrativa'), /g\[uúùûü\]/);
+    assert.equal(searchParams.get('order'), 'data_inicio.asc.nullslast,hora_inicio.asc.nullslast,id_evento.asc');
+    assert.equal(searchParams.get('limit'), '6');
+    assert.equal(searchParams.get('offset'), '6');
+    return Response.json([row], { headers: { 'Content-Range': '6-6/14' } });
+  }, { category: 'eventos', page: 2, freeOnly: true, search: 'Música', region: 'Guará' });
+  assert.equal(result.page, 2);
+  assert.equal(result.pageCount, 3);
+  assert.equal(result.trips[0].codigo, 'EVT-EV-01');
+  assert.equal(result.trips[0].horarios, '04/06/2099 às 10:00 até 14:30');
+  assert.equal(result.trips[0].preco_maximo, 0);
+});
+
+test('Todos inclui até dez eventos publicados na paginação dos passeios', async () => {
+  const eventConfig = { ...config, catalogEventTable: 'eventos_brasilia' };
+  const fetcher = async (url, { method }) => {
+    const { pathname, searchParams } = new URL(url);
+    const events = pathname === '/rest/v1/eventos_brasilia';
+    const category = searchParams.get('categoria');
+    const total = events ? 581 : ['eq.natureza', 'eq.outros'].includes(category) ? 1 : 0;
+    if (method === 'HEAD') return new Response(null, { headers: { 'Content-Range': `*/${total}` } });
+    if (!events) return Response.json([{ ...published, codigo: category, categoria: category.slice(3) }]);
+    assert.equal(searchParams.get('publicado'), 'eq.true');
+    assert.match(searchParams.get('or'), /nome_evento\.imatch/);
+    const limit = Number(searchParams.get('limit')), offset = Number(searchParams.get('offset'));
+    assert.ok(offset + limit <= 10);
+    return Response.json(Array.from({ length: limit }, (_, index) => ({
+      id_evento: `EV-${offset + index}`, nome_evento: 'Festival', publicado: true,
+    })));
+  };
+  const first = await loadCatalog(eventConfig, fetcher, { search: 'Festival' });
+  const second = await loadCatalog(eventConfig, fetcher, { search: 'Festival', page: 2 });
+  assert.equal(first.total, 12);
+  assert.equal(first.pageCount, 2);
+  assert.deepEqual(first.trips.map(trip => trip.codigo), ['eq.natureza', 'EVT-EV-0', 'EVT-EV-1', 'EVT-EV-2', 'EVT-EV-3', 'EVT-EV-4']);
+  assert.deepEqual(second.trips.map(trip => trip.codigo), ['EVT-EV-5', 'EVT-EV-6', 'EVT-EV-7', 'EVT-EV-8', 'EVT-EV-9', 'eq.outros']);
+});
+
+test('Eventos limita a consulta e a paginação aos primeiros 60 registros', async () => {
+  const eventConfig = { ...config, catalogEventTable: 'eventos_brasilia' };
+  const result = await loadCatalog(eventConfig, async url => {
+    const { pathname, searchParams } = new URL(url);
+    assert.equal(pathname, '/rest/v1/eventos_brasilia');
+    assert.equal(searchParams.get('offset'), '54');
+    assert.equal(searchParams.get('limit'), '6');
+    const rows = Array.from({ length: 6 }, (_, index) => ({
+      id_evento: `EV-${55 + index}`, nome_evento: `Evento ${55 + index}`, publicado: true,
+    }));
+    return Response.json(rows, { headers: { 'Content-Range': '54-59/581' } });
+  }, { category: 'eventos', page: 11 });
+  assert.equal(result.page, 10);
+  assert.equal(result.pageCount, 10);
+  assert.equal(result.total, 60);
+  assert.equal(result.trips.length, 6);
+});
+
+test('detalhes e favoritos recuperam eventos pelo código e preservam o menor preço anunciado', async () => {
+  const eventConfig = { ...config, catalogEventTable: 'eventos_brasilia' };
+  const row = { id_evento: 'EV-02', nome_evento: 'Show', publicado: true, preco_minimo: '25.00' };
+  const fetchEvent = (past, available = true) => async url => {
+    const { pathname, searchParams } = new URL(url);
+    assert.equal(pathname, '/rest/v1/eventos_brasilia');
+    assert.equal(searchParams.get('id_evento'), 'in.("EV-02")');
+    assert.equal(searchParams.has('and'), !past);
+    return Response.json([{ ...row, publicado: available }]);
+  };
+  const trip = await loadTripDetails(eventConfig, 'EVT-EV-02', fetchEvent(true));
+  assert.equal(trip.preco_minimo, 25);
+  assert.equal(trip.preco_maximo, null);
+  assert.equal(await loadTripDetails(eventConfig, trip.codigo, fetchEvent(true, false)), null);
+  const favorites = await loadCatalog(eventConfig, fetchEvent(false), { codes: [trip.codigo] });
+  assert.deepEqual(favorites.trips, [trip]);
+  const ordinary = await loadCatalog(eventConfig, async url => {
+    assert.equal(new URL(url).pathname, '/rest/v1/passeios');
+    return Response.json([published]);
+  }, { category: 'outros' });
+  assert.equal(ordinary.storageKey, favorites.storageKey);
 });
 
 test('consulta somente publicados com chave pública no cabeçalho e preserva preços desconhecidos', async () => {
@@ -272,4 +367,9 @@ test('o limite de dez da vibe é compartilhado entre fontes, inclusive nas pági
   const culture = await loadCatalog(mixed, fetcher, { category: 'cultura' });
   assert.equal(culture.total, 10);
   assert.deepEqual([...first.trips.slice(1), ...second.trips], culture.trips);
+});
+
+test('usa a fonte de eventos habilitada em Explorar no catálogo do chat', () => {
+  assert.deepEqual(catalogSelection(siteConfig).catalog_tables, ['passeios', 'sessoes_cinema', 'eventos_brasilia']);
+  assert.deepEqual(catalogSelection({ ...siteConfig, catalogSource: 'demo' }).catalog_tables, siteConfig.catalogTables);
 });

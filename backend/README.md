@@ -49,9 +49,9 @@ python -m pip install -r backend/requirements-dev.txt
 cp backend/.env.example backend/.env
 ```
 
-Editar `backend/.env`: preencher `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` com os valores públicos de `web/dist/config.mjs`. A configuração atual combina `passeios` e `sessoes_cinema`, mantendo as opções ao ar livre e as demais categorias junto da programação de cinema. `SUPABASE_CATALOG_TABLES=passeios,sessoes_cinema` corresponde a `catalogTables: ['passeios', 'sessoes_cinema']` no site. A lista prevalece sobre a configuração individual `SUPABASE_CATALOG_TABLE` / `catalogTable`, que continua aceita para compatibilidade.
+Em `backend/.env`, preencha `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` com os valores públicos de `web/dist/config.mjs`. Use `SUPABASE_CATALOG_TABLES=passeios,sessoes_cinema,eventos_brasilia` para reunir as fontes `catalogTables` e `catalogEventTable` do site no chat. A lista prevalece sobre a configuração individual `SUPABASE_CATALOG_TABLE` / `catalogTable`.
 
-Para habilitar outras fontes já disponíveis, configurar, por exemplo, `SUPABASE_CATALOG_TABLES=passeios,sessoes_cinema` e `catalogTables: ['passeios', 'sessoes_cinema']`. A lista aceita também `passeios_catalogo`. Todas as fontes habilitadas precisam existir e permitir leitura pública; uma fonte ausente gera erro explícito. O chat recusa listas divergentes. Códigos de passeios devem ser únicos entre fontes; sessões recebem o prefixo `CIN-` seguido do UUID remoto.
+A lista também aceita `passeios_catalogo`. Configure as mesmas fontes no site e no backend e garanta leitura pública das tabelas habilitadas. Códigos de passeios devem ser únicos entre fontes. Sessões recebem o prefixo `CIN-` seguido do UUID remoto.
 
 ### Sessões de cinema
 
@@ -340,13 +340,34 @@ Consulte o
 
 ## Eventos na recuperação e no fluxo financeiro
 
-As fontes `eventos_sympla` e `eventos_brasilia` podem ser habilitadas em
-`SUPABASE_CATALOG_TABLES`, por exemplo `passeios,eventos_sympla`. A recuperação
-consulta essas fontes pelo adaptador de eventos e faz a seleção textual por
-assunto e datas; elas não são enviadas à RPC vetorial `buscar_passeios`.
-Quando ambas estão habilitadas, os eventos são reunidos sem repetir `id_evento`,
-preservando a tabela de origem. O adaptador mantém o fallback para snapshots
-locais quando não obtém eventos remotos utilizáveis.
+O chat consulta `eventos_brasilia` pelo adaptador de eventos. O backend também aceita
+`eventos_sympla` e reúne as duas fontes pelo `id_evento` quando ambas estão ativas.
+O adaptador pode consultar os snapshots locais se a API de eventos estiver indisponível.
+
+As duas buscas aplicam os mesmos filtros de data, início do evento, região administrativa
+e preço antes de ordenar candidatos. A gratuidade depende de `gratuito=true`. Para
+um limite em reais, a consulta informativa seleciona eventos com preço inicial
+anunciado dentro do limite. O valor final depende das condições na fonte.
+
+`EVENT_RANKING=hybrid` é o padrão e combina cobertura lexical (25%) e similaridade
+por cosseno (75%) no chat. `EVENT_RANKING=text` seleciona a busca por palavras.
+Candidatos sem palavras em comum
+precisam atingir `RETRIEVAL_MIN_SIMILARITY`. O Ollama gera vetores locais com cache
+em memória. Em caso de falha do Ollama, a busca usa palavras e registra
+`event_ranking=text_fallback` em `/api/retrieve`.
+
+Para repetir a comparação das três primeiras sugestões no catálogo de eventos:
+
+```sh
+python -m backend.experiments.compare_event_retrieval
+```
+
+Em 1º de dezembro de 2026, 14 consultas avaliadas sobre os mesmos 581 eventos retornaram
+14 opções relevantes no modo textual e 16 no híbrido. O primeiro resultado foi relevante
+em 8 e 11 consultas, respectivamente. Das sugestões retornadas, 5 textuais e 8 híbridas
+ficaram fora do tema segundo a avaliação. Os dois modos respeitaram todos os filtros e
+retornaram zero sugestões nos três casos sem opção compatível. A geração inicial de vetores
+e a primeira ordenação levaram 8,1 s. Após a primeira consulta, a mediana híbrida foi de 103 ms,+medida após carregar o catálogo. [Resultados por consulta](../output/event-retrieval-comparison-2026-12-01.json)
 
 Um preço de evento anunciado como "a partir de" permanece somente como mínimo:
 o máximo fica desconhecido. O Financeiro retorna `dados_insuficientes` até haver

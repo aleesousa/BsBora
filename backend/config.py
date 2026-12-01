@@ -29,6 +29,7 @@ class Settings:
     ollama_embedding_timeout_seconds: int = 120
     retrieval_match_count: int = 3
     retrieval_min_similarity: float = 0.3
+    event_ranking: str = "hybrid"
     auto_index_enabled: bool = True
     auto_index_interval_seconds: int = 30
 
@@ -53,6 +54,7 @@ class Settings:
             ollama_embedding_timeout_seconds=int(os.getenv("OLLAMA_EMBEDDING_TIMEOUT_SECONDS", "120")),
             retrieval_match_count=int(os.getenv("RETRIEVAL_MATCH_COUNT", "3")),
             retrieval_min_similarity=float(os.getenv("RETRIEVAL_MIN_SIMILARITY", "0.3")),
+            event_ranking=os.getenv("EVENT_RANKING", cls.event_ranking).strip().lower(),
             auto_index_enabled=auto_index == "true",
             auto_index_interval_seconds=int(os.getenv("AUTO_INDEX_INTERVAL_SECONDS", "30")),
         )
@@ -64,7 +66,7 @@ class Settings:
             raise ValueError("CATALOG_SOURCE deve ser demo ou supabase.")
         if (self.catalog_table not in CATALOG_TABLES or not set(self.enabled_tables) <= CATALOG_TABLES
                 or len(set(self.enabled_tables)) != len(self.enabled_tables)):
-            raise ValueError("Configure tabelas únicas: passeios, passeios_catalogo ou sessoes_cinema.")
+            raise ValueError(f"Configure tabelas únicas entre: {', '.join(sorted(CATALOG_TABLES))}.")
         # Esta primeira integração é local: evita encaminhar conversas à nuvem.
         url = urlparse(self.ollama_url)
         if (url.scheme != "http" or url.hostname not in {"127.0.0.1", "localhost", "::1"}
@@ -84,6 +86,8 @@ class Settings:
             raise ValueError("RETRIEVAL_MATCH_COUNT deve estar entre 1 e 10.")
         if not math.isfinite(self.retrieval_min_similarity) or not -1 <= self.retrieval_min_similarity <= 1:
             raise ValueError("RETRIEVAL_MIN_SIMILARITY deve estar entre -1 e 1.")
+        if self.event_ranking not in {"text", "hybrid"}:
+            raise ValueError("EVENT_RANKING deve ser text ou hybrid.")
         if not 1 <= self.auto_index_interval_seconds <= 3600:
             raise ValueError("AUTO_INDEX_INTERVAL_SECONDS deve estar entre 1 e 3600.")
 
@@ -106,7 +110,7 @@ class Settings:
             raise AssistantError(409,
                 "O site e a API estão usando catálogos diferentes. "
                 f"Tabelas do site: {', '.join(tables)}. Tabelas da API: {', '.join(self.enabled_tables)}. "
-                "Alinhe catalogTables em web/dist/config.mjs com SUPABASE_CATALOG_TABLES em backend/.env, "
+                "Alinhe catalogTables e catalogEventTable em web/dist/config.mjs com SUPABASE_CATALOG_TABLES em backend/.env, "
                 "reinicie a API e recarregue o site. O git pull não atualiza o backend/.env local.")
 
     @property

@@ -1,4 +1,5 @@
 import { upcomingSession } from './cinema.mjs';
+import { EVENT_TABLE } from './events.mjs';
 
 export const CATEGORIES = { natureza: 'Natureza', cultura: 'Cultura', gastronomia: 'Gastronomia', esporte: 'Esporte', entretenimento: 'Entretenimento', outros: 'Outros' };
 export const REGIONS = ['Plano Piloto', 'Águas Claras', 'Arniqueira', 'Brazlândia', 'Candangolândia', 'Ceilândia', 'Cruzeiro', 'Fercal', 'Gama', 'Guará', 'Itapoã', 'Jardim Botânico', 'Lago Norte', 'Lago Sul', 'Núcleo Bandeirante', 'Paranoá', 'Park Way', 'Planaltina', 'Recanto das Emas', 'Riacho Fundo', 'Riacho Fundo II', 'Samambaia', 'Santa Maria', 'São Sebastião', 'SCIA/Estrutural', 'SIA', 'Sobradinho', 'Sobradinho II', 'Sol Nascente/Pôr do Sol', 'Sudoeste/Octogonal', 'Taguatinga', 'Varjão', 'Vicente Pires', 'Arapoanga', 'Água Quente', '26 de Setembro', 'Ponte Alta'];
@@ -73,6 +74,7 @@ export function isSundayOrHoliday(dateStr) {
 }
 
 export function estimateTrip(trip, profile, date = null) {
+  if (trip.origem_tabela === EVENT_TABLE) return null;
   if (!Number.isFinite(trip.preco_minimo) || !Number.isFinite(trip.preco_maximo)) return null;
   const entry = Math.round(trip.preco_maximo * 100) * profile.participants;
   const distance = demoDistance(trip, profile.origin);

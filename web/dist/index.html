@@ -9,9 +9,9 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script src="theme.js"></script>
   <script src="sidebar.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20261201-acoes-do-mes">
+  <link rel="stylesheet" href="styles.css?v=20261201-amostra">
   <link rel="stylesheet" href="financial-planner.css?v=20261126-controles">
-  <script type="module" src="app.mjs?v=20261201-limpar-passeios"></script>
+  <script type="module" src="app.mjs?v=20261201-eventos"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Ir para o conteúdo</a>
@@ -256,7 +256,14 @@
       <div class="content-layout">
         <section class="discovery" aria-labelledby="section-title">
           <div id="catalog-section">
-            <div class="section-heading"><div><p class="eyebrow">PEQUENAS PAUSAS, BOAS HISTÓRIAS</p><h2 id="section-title">Principais Passeios</h2></div><span class="results-count" id="results-count"></span></div>
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">PEQUENAS PAUSAS, BOAS HISTÓRIAS</p>
+                <h2 id="section-title">Principais Passeios</h2>
+                <p class="catalog-sample">Esta demonstração apresenta apenas uma amostra dos passeios e eventos do Distrito Federal.</p>
+              </div>
+              <span class="results-count" id="results-count"></span>
+            </div>
             <div class="category-tabs" id="category-tabs" role="group" aria-label="Filtrar por categoria"></div>
             <div class="search-row"><label class="search-field"><span class="sr-only">Buscar passeio</span><span data-icon="search"></span><input id="search" type="search" placeholder="Busque um lugar ou uma experiência" autocomplete="off"></label><label class="region-field"><span class="sr-only">Filtrar por região</span><span data-icon="pin"></span><input id="region-filter" type="search" list="region-options" placeholder="Todas as regiões" autocomplete="off"><datalist id="region-options"></datalist></label><button class="filter-toggle icon-button" data-action="more-filters" aria-label="Mais filtros" aria-expanded="false"><span data-icon="filter"></span></button></div>
             <div class="extra-filters" id="extra-filters" hidden><label><input type="checkbox" id="free-only"> Entrada gratuita</label><label><input type="checkbox" id="children-only"> Adequado para crianças</label><label><span>Ambiente</span><select id="environment-filter"><option value="">Todos</option><option value="ao_ar_livre">Ao ar livre</option><option value="coberto">Coberto</option><option value="misto">Misto</option></select></label><button class="text-button" data-action="clear-filters">Limpar filtros</button></div>
