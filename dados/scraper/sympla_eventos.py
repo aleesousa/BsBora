@@ -1179,7 +1179,17 @@ def coletar_eventos_sympla_com_metricas(
                 logger.warning(msg)
                 if p == 1 and not registros and permitir_fallback:
                     logger.info("Ativando snapshot de contingência (RNF05) para ambiente offline/sandbox.")
-                    raw_events = _FALLBACK_SYMPLA_EVENTS
+                    from dados.scraper._common import calcular_proximo_dia_semana
+
+                    prox_sab = calcular_proximo_dia_semana(5, 0).strftime("%Y-%m-%d")
+                    hoje_ref = agora[:10]
+                    raw_events = []
+                    for fb in _FALLBACK_SYMPLA_EVENTS:
+                        copia = dict(fb)
+                        if str(copia.get("start_date", ""))[:10] < hoje_ref:
+                            copia["start_date"] = f"{prox_sab}T{str(copia.get('start_date', ''))[11:19] or '19:00:00'}-03:00"
+                            copia["end_date"] = f"{prox_sab}T{str(copia.get('end_date', ''))[11:19] or '23:00:00'}-03:00"
+                        raw_events.append(copia)
                     metricas.usou_fallback = True
                     metricas.sucesso_rede = False
                     metricas.origem_tipo = "snapshot"
