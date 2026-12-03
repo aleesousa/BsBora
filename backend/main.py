@@ -122,8 +122,6 @@ def create_app(settings: Settings | None = None, transport=None):
             termo=body.termo,
             regiao_administrativa=body.regiao_administrativa,
             data_hora=body.data_hora,
-            categoria_grupo=body.categoria_grupo,
-            subcategoria=body.subcategoria,
         )
 
     @app.post("/api/agents/poster/read", response_model=PosterExtraction)

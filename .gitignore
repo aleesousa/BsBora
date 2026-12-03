@@ -29,8 +29,3 @@ __pycache__/
 
 scripts/saida_imagens/
 passeios_export.csv
-
-# Saídas locais volumosas da divisão por categorias do OpenStreetMap
-/dados/scraper/osm_categorias/
-/dados/scraper/osm_por_categoria.json
-/dados/scraper/eventos_osm_brasilia_metricas.json
