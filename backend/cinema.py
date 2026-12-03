@@ -14,29 +14,37 @@ from .contracts import CinemaTour, today_local
 from .errors import AssistantError
 
 
+import re
+import unicodedata
+
+
+def _normalizar_texto_cinema(texto: str) -> str:
+    norm = unicodedata.normalize("NFKD", texto.casefold().strip())
+    return "".join(c for c in norm if not unicodedata.combining(c))
+
+
 def _inferir_ra_cinema(cinema_nome: str, cinema_endereco: str | None) -> str:
     """Infere a Região Administrativa do DF a partir do nome ou endereço do cinema."""
-    texto = f"{cinema_nome} {cinema_endereco or ''}".lower()
+    texto = _normalizar_texto_cinema(f"{cinema_nome} {cinema_endereco or ''}")
     regras = (
-        (("lago sul", "cine araujo lago sul", "cine araújo lago sul", "gilberto salomão", "gilberto salomao"), "Lago Sul"),
-        (("lago norte", "iguatemi"), "Lago Norte"),
-        (("águas claras", "aguas claras", "df plaza", "felicitta"), "Águas Claras"),
-        (("taguatinga", "alameda", "jk shopping"), "Taguatinga"),
-        (("parkshopping", "park shopping", "guará", "guara"), "Guará"),
-        (("ceilândia", "ceilandia"), "Ceilândia"),
-        (("samambaia",), "Samambaia"),
-        (("gama",), "Gama"),
-        (("sobradinho",), "Sobradinho"),
-        (("planaltina",), "Planaltina"),
-        (("sudoeste", "terraço", "terraco"), "Sudoeste/Octogonal"),
-        (("asa sul", "asa norte", "pier 21", "conjunto nacional", "pátio brasil", "patio brasil",
-          "venâncio", "venancio", "liberty mall", "boulevard", "casa park", "casapark",
-          "cine brasília", "cine brasilia", "drive-in", "drive in", "eixo monumental"), "Plano Piloto"),
+        (("gilberto salomao", "cine araujo lago sul"), "Lago Sul"),
+        (("iguatemi",), "Lago Norte"),
+        (("df plaza", "felicitta"), "Águas Claras"),
+        (("alameda shopping", "jk shopping"), "Taguatinga"),
+        (("parkshopping", "park shopping", "casapark", "casa park", "sgcv"), "Guará"),
+        (("terraco shopping",), "Sudoeste/Octogonal"),
+        (("pier 21", "conjunto nacional", "patio brasil", "venancio", "liberty mall",
+          "boulevard shopping", "cine brasilia", "drive-in", "drive in", "eixo monumental",
+          "asa sul", "asa norte"), "Plano Piloto"),
     )
     for termos, ra in regras:
-        if any(t in texto for t in termos):
+        if any(re.search(rf"\b{re.escape(t)}\b", texto) for t in termos):
             return ra
-    return "Não informada"
+
+    from .agents.events import extract_mentioned_ra
+
+    ra_extraida = extract_mentioned_ra(f"{cinema_nome} {cinema_endereco or ''}")
+    return ra_extraida or "Não informada"
 
 
 class CinemaSession(BaseModel):

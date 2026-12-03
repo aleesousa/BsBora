@@ -52,11 +52,14 @@ jobs:
           if met_path.is_file() and summary_path:
               m = json.loads(met_path.read_text(encoding="utf-8"))
               grupos = ", ".join(f"{k}: {v}" for k, v in (m.get("distribuicao_grupo") or {}).items())
+              falhas_sub = ", ".join(m.get("subconsultas_falhas") or []) or "nenhuma"
               lines = [
                   "### 📍 Relatório de Coleta OSM (`locais_osm`) — BSBora",
                   "",
                   f"- **Locais válidos:** {m.get('eventos_validos', 0)} (coletados: {m.get('total_coletados', 0)})",
                   f"- **Origem:** `{m.get('origem_tipo', 'desconhecida')}` (fallback: `{m.get('usou_fallback', False)}`)",
+                  f"- **Subconsultas com falha:** {falhas_sub}",
+                  f"- **Ausências / Despublicados:** {m.get('ausencias_incrementadas', 0)} / {m.get('despublicados_ausencia', 0)}",
                   f"- **Grupos:** {grupos or 'N/A'}",
               ]
               with open(summary_path, "a", encoding="utf-8") as f:

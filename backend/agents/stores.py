@@ -40,6 +40,7 @@ WEEKDAYS_MAP = {
     "dom": 6, "domingo": 6, "su": 6,
 }
 
+DIAS_AVISO_COLETA_ANTIGA = 14
 _CATALOG_CACHE: list[dict[str, Any]] | None = None
 _CATALOG_CACHE_AT: float = 0.0
 _CATALOG_CACHE_TTL_SECONDS: float = 300.0
@@ -626,11 +627,11 @@ def formatar_resposta_chat(
                 ref = data_ref or datetime.now(TZ_BRASILIA)
                 if ref.tzinfo is None:
                     ref = ref.replace(tzinfo=TZ_BRASILIA)
-                if (ref - dt_coleta).days > 14:
+                if (ref - dt_coleta).days > DIAS_AVISO_COLETA_ANTIGA:
                     linhas.append(
                         f"* ⚠️ *Dados coletados em {dt_coleta.strftime('%d/%m/%Y')} — confirme o horário no link do Google Maps antes de sair.*"
                     )
-            except Exception:
+            except ValueError:
                 pass
 
         linhas.append("\n🗺️ **Ações Rápidas no Google Maps:**")
