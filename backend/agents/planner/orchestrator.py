@@ -9,7 +9,7 @@ com horários, custos, transporte e um plano B coberto para chuva.
 """
 
 import asyncio
-from datetime import datetime, time
+from datetime import date, datetime, time
 import time as time_module
 from typing import Literal
 import uuid
@@ -27,32 +27,44 @@ from ..events import EventsAgent, clima_do_candidato, ordenar_candidatos
 from ..poster_reader import read_poster
 from ..weather import normalize_ra_name, resolve_ra
 from .agents import (
-    MARGEM_CHEGADA_MIN, AgentGateway, aceita_coberto_com_chuva, avaliar_sessoes, extrair_disponibilidade, filtros_eventos,
-    orcamento_efetivo, periodo_pedido, regiao_destino,
+    MARGEM_CHEGADA_MIN, AgentGateway, DestinoTransporte, aceita_coberto_com_chuva, avaliar_sessoes,
+    extrair_disponibilidade, filtros_eventos, orcamento_efetivo, periodo_pedido, regiao_destino,
 )
 from .config import PlannerSettings
-from .eventos_llm import AnaliseEventos, EventosLLM, selecao_deterministica
+from .eventos_llm import AnaliseEventos, EventosLLM, resumo_evento, selecao_deterministica
 from .financial_proposals import (
     preco_entrada, proposta_financeira, roteiro_inclui_gasto_novo, versao_proposta,
 )
 from .financeiro_llm import FinanceiroLLM, OrientacaoFinanceira
 from .llm import LLMError, MARCOS_ROTEIRO, PlannerLLM, ProximoPassoLLM, RoteiroLLM, SugestoesLLM
 from .mocks import CANDIDATOS_MOCK
-from .observability import medir
+from .observability import medir, registrar
 from .roteiros import (
     BRASILIA, agenda_passeio, horario_plano_chuva, inicio_sessao, roteiro_deterministico, roteiro_sessao,
     validar_roteiro_passeio,
 )
 from .schemas import (
-    AgentStatus, DetailRequest, FinancialAssessment, Itinerary, ItineraryStep, PlanRequest, PlanResponse,
-    RainPlan, SessionState, Suggestion, TransportEstimate,
+    AgentStatus, DetailRequest, FinancialAssessment, Itinerary, ItineraryStep, JustificationRequest,
+    JustificationResponse, PlanRequest, PlanResponse, RainPlan, SessionState, Suggestion, TransportEstimate,
 )
 from .sessions import SessionStore, store
 
 NOMES = {"rag": "RAG", "eventos": "Eventos", "clima": "Clima", "transporte": "Transporte", "financeiro": "Financeiro"}
+MOTIVO_DETERMINISTICO = "Atende aos filtros e cabe no orçamento."
+ChaveTransporte = tuple[str | None, DestinoTransporte, date, str, int]
+
+
+FONTES_DEGRADADAS = frozenset({"falhou", "arquivo_local_apos_falha"})
+AVISO_CATALOGO_INDISPONIVEL = ("Não consegui consultar o catálogo agora; a análise usa só os dados do cartaz. "
+                               "Confira preço e horário na fonte do evento.")
+AVISO_CATALOGO_PARCIAL = ("Parte do catálogo não respondeu; a conferência do cartaz pode estar incompleta. "
+                          "Confira preço e horário na fonte do evento.")
 
 
 class Planner:
+    # Origem do catálogo usado na última conciliação: completo, parcial, indisponivel ou exemplos.
+    catalogo_origem: str | None = None
+
     def __init__(self, gateway: AgentGateway, llm: PlannerLLM, sessions: SessionStore):
         self.gateway = gateway
         self.llm = llm
@@ -70,7 +82,7 @@ class Planner:
 
     # ================================================================ Fase 1
 
-    async def planejar(self, pedido: PlanRequest) -> PlanResponse:
+    async def planejar(self, pedido: PlanRequest, *, resposta_rapida: bool = False) -> PlanResponse:
         reject_injection(pedido.model_dump(mode="json", exclude={"imagem_cartaz_base64"}), source="request")
         if pedido.catalog_source is not None:
             self.gateway.settings.check_catalog(pedido.catalog_source, pedido.catalog_tables or [pedido.catalog_table])
@@ -115,7 +127,7 @@ class Planner:
 
         candidatos = await self._selecionar_eventos(
             pedido, list(unicos.values()), ranking, clima, analises_eventos, avisos,
-            tentativa=0, clima_por_regiao=clima_por_regiao,
+            tentativa=0, clima_por_regiao=clima_por_regiao, usar_ollama=not resposta_rapida,
         )
         if not candidatos:
             if analises_eventos:
@@ -128,16 +140,23 @@ class Planner:
         dados = {}
         avaliacoes = []
         revisoes = 0
+        cache_transporte: dict[ChaveTransporte, TransportEstimate] | None = {} if resposta_rapida else None
         while candidatos:
-            novos_dados, r, novas_avaliacoes = await self._avaliar(pedido, candidatos, execution_id, revisoes)
+            novos_dados, r, novas_avaliacoes = await self._avaliar(
+                pedido, candidatos, execution_id, revisoes, cache_transporte=cache_transporte,
+            )
             dados.update(novos_dados)
             registros += r
             avaliacoes += novas_avaliacoes
 
             reprovados = {codigo: f for codigo, (_, _, f) in dados.items() if f and f.status == "revisao_necessaria"}
             total_aprovados = sum(f is not None and f.status == "aprovado" for _, _, f in dados.values())
-            buscar_alternativa = bool(reprovados) and total_aprovados < 3 and revisoes < self.gateway.planner.max_revision_rounds
-            orientacao = await self._orientar_financeiro(pedido, avaliacoes, revisoes, buscar_alternativa, avisos)
+            meta_da_busca = 1 if resposta_rapida else 3
+            buscar_alternativa = bool(reprovados) and total_aprovados < meta_da_busca and revisoes < self.gateway.planner.max_revision_rounds
+            registrar("planner_rodada", tentativa=revisoes, candidatos=len(candidatos), aprovados_acumulados=total_aprovados)
+            orientacao = None
+            if not resposta_rapida:
+                orientacao = await self._orientar_financeiro(pedido, avaliacoes, revisoes, buscar_alternativa, avisos)
             if orientacao is not None:
                 orientacoes_financeiras.append(orientacao)
             if not buscar_alternativa:
@@ -164,18 +183,23 @@ class Planner:
                 pedido, list(novos.values()), ranking, clima, analises_eventos, avisos, tentativa=revisoes,
                 revisao={"codigo_reprovado": referencia, "restricoes": restricoes.model_dump(mode="json"),
                          "prioridade": orientacao.prioridade if orientacao else "menor_custo_total"},
-                clima_por_regiao=clima_por_regiao,
+                clima_por_regiao=clima_por_regiao, usar_ollama=not resposta_rapida,
             )
             if not candidatos:
                 avisos.append("A busca de revisão não encontrou novos candidatos.")
 
         aprovados = {codigo: item for codigo, item in dados.items() if item[2] and item[2].status == "aprovado"}
-        if aprovados:
+        if aprovados and resposta_rapida:
+            escolhidos = [(codigo, MOTIVO_DETERMINISTICO) for codigo in list(aprovados)[:3]]
+            origem_llm = "deterministico"
+        elif aprovados:
             escolhidos, origem_llm = await self._escolher(
                 pedido, aprovados, clima, analises_eventos, orientacoes_financeiras)
         else:
             escolhidos = []
-            orientacao, origem_llm = await self._orientar_sem_sugestoes(pedido, avaliacoes, registros)
+            orientacao, origem_llm = await self._orientar_sem_sugestoes(
+                pedido, avaliacoes, registros, usar_ollama=not resposta_rapida,
+            )
             avisos.insert(0, orientacao)
         if ambiente == "coberto":
             escolhidos = [(codigo, dados[codigo][0].descricao or motivo) for codigo, motivo in escolhidos[:1]]
@@ -193,9 +217,11 @@ class Planner:
                 f and f.status == "revisao_necessaria" for _, _, f in dados.values()):
             avisos.append(f"Busca de alternativas encerrada no limite de {revisoes} revisão(ões).")
         avisos += self.llm.avisos + avisos_financeiros(avaliacoes)
-        return self._resposta_fase1(session_id, execution_id, pedido, sugestoes, dados, avaliacoes,
-                                    clima, registros, avisos, origem_llm, revisoes, analises_eventos,
-                                    orientacoes_financeiras, clima_por_regiao=clima_por_regiao)
+        plano = self._resposta_fase1(session_id, execution_id, pedido, sugestoes, dados, avaliacoes,
+                                      clima, registros, avisos, origem_llm, revisoes, analises_eventos,
+                                      orientacoes_financeiras, clima_por_regiao=clima_por_regiao)
+        plano.justificativas_pendentes = bool(sugestoes and resposta_rapida and self.gateway.planner.llm_mode != "fake")
+        return plano
 
     async def _atualizar_clima_destinos(
         self,
@@ -251,7 +277,7 @@ class Planner:
         return next(iter(clima_por_regiao.values()), None)
 
     async def _selecionar_eventos(self, pedido, candidatos, ranking, clima, analises, avisos, *,
-                                  tentativa, revisao=None, clima_por_regiao=None):
+                                  tentativa, revisao=None, clima_por_regiao=None, usar_ollama=True):
         ordenados = ordenar_candidatos(
             candidatos, ranking, clima, pedido.mensagem, clima_por_regiao=clima_por_regiao
         )
@@ -260,7 +286,7 @@ class Planner:
         )
         limite = self.gateway.planner.max_candidates
         por_codigo = {c.codigo: c for c in ordenados}
-        usa_llm = self.gateway.planner.llm_mode != "fake" and bool(ordenados)
+        usa_llm = usar_ollama and self.gateway.planner.llm_mode != "fake" and bool(ordenados)
         if usa_llm:
             reject_injection([c.model_dump(mode="json") for c in ordenados], source="catalog")
             try:
@@ -288,12 +314,33 @@ class Planner:
                 avisos.append(f"{exc} Financeiro manteve os cálculos e a orientação por regra fixa.")
         return None
 
-    async def _avaliar(self, pedido, candidatos, execution_id, tentativa, *, transportes=None, ingresso_do_cartaz=False):
+    async def _estimar_transportes(self, pedido, candidatos, cache: dict[ChaveTransporte, TransportEstimate]):
+        por_chave = {}
+        chaves = []
+        for candidato in candidatos:
+            chave = (pedido.origem, self.gateway.destino_transporte(candidato), pedido.data,
+                     pedido.meio_transporte, pedido.participantes)
+            chaves.append(chave)
+            if chave not in cache:
+                por_chave.setdefault(chave, candidato)
+        resultados, registros = await self.gateway.em_paralelo(
+            [self.gateway.transporte(pedido, c) for c in por_chave.values()]
+        )
+        cache.update((chave, valor) for chave, valor in zip(por_chave, resultados) if valor is not None)
+        registrar("planner_transporte_reuso", candidatos=len(chaves), consultas=len(por_chave),
+                  reutilizadas=len(chaves) - len(por_chave))
+        return [cache.get(chave) for chave in chaves], registros
+
+    async def _avaliar(self, pedido, candidatos, execution_id, tentativa, *, transportes=None,
+                       ingresso_do_cartaz=False, cache_transporte=None):
         """Avalia a proposta completa, reutilizando o transporte quando já estimado."""
         r = []
         if transportes is None:
-            transportes, r = await self.gateway.em_paralelo(
-                [self.gateway.transporte(pedido, c) for c in candidatos])
+            if cache_transporte is not None:
+                transportes, r = await self._estimar_transportes(pedido, candidatos, cache_transporte)
+            else:
+                transportes, r = await self.gateway.em_paralelo(
+                    [self.gateway.transporte(pedido, c) for c in candidatos])
         propostas = [proposta_financeira(pedido, c, t, ingresso_do_cartaz=ingresso_do_cartaz)
                      for c, t in zip(candidatos, transportes)]
         financeiros, rf = await self.gateway.em_paralelo([self.gateway.financeiro(p) for p in propostas])
@@ -305,7 +352,7 @@ class Planner:
         return dados, r + rf, avaliacoes
 
     async def _orientar_sem_sugestoes(self, pedido: PlanRequest, avaliacoes: list[FinancialAssessment],
-                                      registros: list[AgentStatus]) -> tuple[str, str]:
+                                      registros: list[AgentStatus], *, usar_ollama: bool = True) -> tuple[str, str]:
         acoes = {}
         if any(r.situacao != "ok" and r.agente in ("eventos", "transporte", "financeiro") for r in registros):
             acoes["tentar_novamente"] = "Tente a busca novamente para atualizar os dados indisponíveis."
@@ -318,6 +365,8 @@ class Planner:
             acoes["buscar_menor_custo"] = "Peça um passeio de menor custo para manter o orçamento do grupo."
         if not acoes:
             acoes["tentar_novamente"] = "Repita a consulta para obter a avaliação financeira."
+        if not usar_ollama:
+            return next(iter(acoes.values())), "deterministico"
         try:
             resposta, origem = await self.llm.gerar("orientar_sem_sugestoes", {
                 "pedido": pedido.mensagem, "acoes_disponiveis": acoes,
@@ -365,6 +414,32 @@ class Planner:
                 escolhidos.append((codigo, "Escolhido por regra: combina com os filtros e com o orçamento."))
         return escolhidos[:3], origem
 
+    async def justificar(self, pedido: JustificationRequest) -> JustificationResponse:
+        estado = self.sessions.get(pedido.session_id)
+        if estado is None or estado.execution_id != pedido.execution_id:
+            raise AssistantError(404, "Planejamento não encontrado ou expirado.")
+        resposta = JustificationResponse(execution_id=pedido.execution_id, motivos={})
+        codigos = {s.codigo for s in estado.sugestoes if s.status_financeiro == "aprovado"}
+        if not codigos or self.gateway.planner.llm_mode == "fake" or estado.pedido.cartaz is not None:
+            return resposta
+        candidatos = [resumo_evento(c) for c in estado.candidatos if c.codigo in codigos]
+        try:
+            with medir("planner_geracao", agente="planejador", tarefa="justificar"):
+                textos = await self.llm.ollama.consultar(
+                    "Explique em português, em uma frase por passeio, por que combina com o pedido. "
+                    "Use os códigos e as informações do catálogo fornecidos. Omita preços e horários.",
+                    {"pedido": estado.pedido.mensagem, "candidatos": candidatos}, SugestoesLLM,
+                    agente="planejador", tarefa="justificar", num_predict=360,
+                )
+                if injection_rule(textos.model_dump(mode="json")):
+                    raise LLMError("Justificativas bloqueadas pela verificação de segurança.")
+        except LLMError:
+            return resposta
+        for item in textos.sugestoes:
+            if item.codigo in codigos and item.motivo.strip():
+                resposta.motivos.setdefault(item.codigo, item.motivo.strip())
+        return resposta
+
     def _resposta_fase1(self, session_id, execution_id, pedido, sugestoes, dados, avaliacoes, clima,
                         registros, avisos, origem_llm, revisoes, analises_eventos, orientacoes_financeiras, *,
                         clima_por_regiao: dict[str, WeatherForecast] | None = None,
@@ -395,11 +470,18 @@ class Planner:
 
         Compartilhado pelas rotas /planejar (JSON) e /planejar-com-cartaz (multipart).
         Falhas de carga não interrompem o planejamento: sem catálogo, o cartaz é avaliado sozinho.
+        A origem fica em `self.catalogo_origem` e no evento `planner_catalogo` do log, junto
+        com a fonte de cada parte (eventos, cinema e passeios) informada pelos carregadores.
         """
+        falhas: list[str] = []
+        # Preenchido pelos carregadores: supabase, arquivo_local, arquivo_local_apos_falha, falhou...
+        fontes: dict[str, str] = {}
         eventos_base: list[EventTour] = []
         try:
-            eventos_base = await load_events(self.gateway.settings, client=self.gateway.client)
-        except Exception:
+            eventos_base = await load_events(self.gateway.settings, client=self.gateway.client, fontes=fontes)
+        except Exception as erro:
+            # Só o tipo do erro: a mensagem pode conter a URL ou a chave do Supabase.
+            falhas.append(f"eventos:{type(erro).__name__}")
             eventos_base = []
 
         try:
@@ -407,12 +489,20 @@ class Planner:
                 self.gateway.settings,
                 client=self.gateway.client,
                 events=eventos_base,
+                fontes=fontes,
             )
-        except Exception:
+        except Exception as erro:
+            falhas.append(f"catalogo:{type(erro).__name__}")
             catalogo = list(eventos_base)
 
-        # Se catálogo vazio ou mock, garantir candidatos mock para ambiente de teste
-        if not catalogo and CANDIDATOS_MOCK:
+        # Os carregadores têm fallback próprio para arquivos locais: uma parte que caiu no
+        # arquivo depois de uma falha do Supabase também conta como catálogo degradado.
+        degradado = bool(falhas) or any(f in FONTES_DEGRADADAS for f in fontes.values())
+        origem = ("parcial" if catalogo else "indisponivel") if degradado else "completo"
+        # Lugares fictícios só no modo de teste: no modo real, um cartaz nunca é
+        # conciliado com eventos inventados.
+        if not catalogo and self.gateway.fonte("eventos") == "mock" and CANDIDATOS_MOCK:
+            origem = "exemplos"
             catalogo = [
                 EventTour(
                     codigo=c.codigo,
@@ -432,7 +522,29 @@ class Planner:
                 )
                 for c in CANDIDATOS_MOCK
             ]
+        self.catalogo_origem = origem
+        registrar("planner_catalogo", origem=origem, itens=len(catalogo), fontes=fontes, falhas=falhas)
         return catalogo
+
+    def avisos_do_catalogo(self) -> list[str]:
+        """Aviso para a pessoa quando a conciliação não pôde usar o catálogo completo."""
+        if self.catalogo_origem == "indisponivel":
+            return [AVISO_CATALOGO_INDISPONIVEL]
+        if self.catalogo_origem == "parcial":
+            return [AVISO_CATALOGO_PARCIAL]
+        return []
+
+    def registro_conciliacao(self, conciliacao, inicio: float) -> AgentStatus:
+        """Registra a conciliação na resposta (agentes) e no log (planner_agente)."""
+        duracao_ms = (time_module.perf_counter() - inicio) * 1000
+        fonte = self.gateway.fonte("eventos")
+        detalhe = f"Conciliação multimodal: {conciliacao.status.value}"
+        if self.catalogo_origem in ("indisponivel", "parcial", "exemplos"):
+            detalhe += f" (catálogo: {self.catalogo_origem})"
+        registrar("planner_agente", agente="eventos", tarefa="conciliacao", fonte=fonte, situacao="ok",
+                  duracao_ms=round(duracao_ms, 2), resultado=conciliacao.status.value,
+                  catalogo=self.catalogo_origem)
+        return AgentStatus(agente="eventos", situacao="ok", fonte=fonte, duracao_ms=int(duracao_ms), detalhe=detalhe)
 
     async def _planejar_cartaz(self, pedido: PlanRequest, session_id: str, execution_id: str) -> PlanResponse:
         """Planeja com apoio de imagem/print (OCR) cruzado com catálogo (Semana 5)."""
@@ -445,7 +557,12 @@ class Planner:
 
         # 0. Se a imagem do cartaz foi enviada em Base64, acionar o leitor OCR automaticamente
         if pedido.imagem_cartaz_base64 is not None:
-            extracao_ocr = await asyncio.to_thread(read_poster, pedido.imagem_cartaz_base64)
+            with medir("planner_cartaz", rota="base64") as info:
+                extracao_ocr = await asyncio.to_thread(read_poster, pedido.imagem_cartaz_base64)
+                # Só o resultado da leitura e os NOMES dos campos legíveis; nunca o texto lido.
+                info.update(fonte="ocr", ocr_status=extracao_ocr.status,
+                            campos_legiveis=sorted(extracao_ocr.campos_legiveis),
+                            confianca_media=extracao_ocr.confianca_media)
             avisos.extend(extracao_ocr.avisos)
             if extracao_ocr.status in ("arquivo_invalido", "ilegivel"):
                 return PlanResponse(
@@ -469,14 +586,8 @@ class Planner:
 
         # 2. Executar conciliação do cartaz com o catálogo
         resultado_cartaz = conciliar_evento_cartaz(pedido.cartaz, catalogo=catalogo)
-        duracao_conciliacao_ms = int((time_module.perf_counter() - inicio_conciliacao) * 1000)
-        registros.append(AgentStatus(
-            agente="eventos",
-            situacao="ok",
-            fonte=self.gateway.fonte("eventos"),
-            duracao_ms=duracao_conciliacao_ms,
-            detalhe=f"Conciliação multimodal: {resultado_cartaz.status.value}"
-        ))
+        registros.append(self.registro_conciliacao(resultado_cartaz, inicio_conciliacao))
+        avisos.extend(self.avisos_do_catalogo())
 
         if resultado_cartaz.mensagem_status:
             avisos.append(resultado_cartaz.mensagem_status)

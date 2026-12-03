@@ -13,7 +13,6 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import date, datetime, time as time_of_day, timedelta
 from decimal import Decimal
-import logging
 import re
 import time
 from typing import Any, Literal
@@ -34,7 +33,7 @@ from .leitura_cartaz import SessaoAvaliada
 from .observability import registrar
 from .schemas import AgentStatus, PlanRequest, TransportEstimate, TransportLeg
 
-logger = logging.getLogger("uvicorn.error")
+DestinoTransporte = tuple[str | None, tuple[float, float] | None]
 
 NOMES_REGIOES = "|".join(re.escape(regiao) for regiao in sorted(REGIOES, key=len, reverse=True))
 REGIAO_DESTINO = re.compile(rf"\b(?:em|no|na|nos|nas|para|perto de) ({NOMES_REGIOES})\b")
@@ -276,8 +275,8 @@ class AgentGateway:
                                        duracao_ms=ms, detalhe=detalhe)
                 resultados.append(None)
             elif isinstance(bruto, BaseException):
-                # A mensagem vai para o log; a resposta recebe só o tipo do erro.
-                logger.warning("Agente %s falhou: %r", chamada.agente, bruto)
+                # Só o tipo do erro vai para a resposta e para o log: a mensagem pode trazer
+                # texto da entrada (por exemplo, o endereço lido do cartaz) ou dados internos.
                 registro = AgentStatus(agente=chamada.agente, situacao="falhou", fonte=fonte,
                                        duracao_ms=ms, detalhe=type(bruto).__name__)
                 resultados.append(None)
@@ -285,8 +284,9 @@ class AgentGateway:
                 registro = AgentStatus(agente=chamada.agente, situacao="ok", fonte=fonte, duracao_ms=ms)
                 resultados.append(bruto)
             registros.append(registro)
+            extras = {"erro_tipo": registro.detalhe} if registro.situacao == "falhou" else {}
             registrar("planner_agente", agente=registro.agente, fonte=registro.fonte, situacao=registro.situacao,
-                      duracao_ms=round(duracao[i] * 1000, 2), fila_ms=round(espera[i] * 1000, 2))
+                      duracao_ms=round(duracao[i] * 1000, 2), fila_ms=round(espera[i] * 1000, 2), **extras)
         return resultados, registros
 
     def _escolher(self, agente: str, real: Callable, mock: Callable) -> Callable:
@@ -319,6 +319,16 @@ class AgentGateway:
         fila = None if self.fonte("transporte") == "mock" else self._transport_lock
         return Chamada("transporte", lambda: self._escolher(
             "transporte", self._transporte_real, mocks.transporte)(pedido, candidato), fila)
+
+    @staticmethod
+    def destino_transporte(candidato: EventCandidate) -> DestinoTransporte:
+        # Sem coordenadas, a RA é mais fácil de localizar no Nominatim que o endereço do catálogo.
+        regiao = candidato.regiao_administrativa
+        destino = regiao if regiao and regiao != "Não informada" else (candidato.endereco or regiao)
+        coordenadas = None
+        if candidato.latitude is not None and candidato.longitude is not None:
+            coordenadas = (candidato.latitude, candidato.longitude)
+        return destino, coordenadas
 
     def financeiro(self, proposta: FinancialRequest) -> Chamada:
         return Chamada("financeiro", lambda: self._escolher(
@@ -361,13 +371,14 @@ class AgentGateway:
         # Import tardio mantém a avaliação financeira independente de requests.
         from ..transport import calcular_transporte
 
-        # O Nominatim costuma não encontrar os endereços completos do catálogo
-        # (ex.: "SDS Bloco C, Edifício..."), mas encontra a Região Administrativa.
-        # Por isso a RA é o destino; a distância fica aproximada ao centro da RA.
-        regiao = candidato.regiao_administrativa
-        destino = regiao if regiao and regiao != "Não informada" else (candidato.endereco or regiao)
-        resposta = await asyncio.to_thread(calcular_transporte, pedido.meio_transporte,
-                                           pedido.participantes, pedido.origem, destino, pedido.data.isoformat())
+        destino, coordenadas = self.destino_transporte(candidato)
+        argumentos = {"coord_destino": coordenadas} if coordenadas is not None else {}
+        if pedido.coordenadas_origem is not None:
+            argumentos["coord_origem"] = pedido.coordenadas_origem
+        resposta = await asyncio.to_thread(
+            calcular_transporte, pedido.meio_transporte, pedido.participantes,
+            pedido.origem, destino, pedido.data.isoformat(), **argumentos,
+        )
         if "erro" in resposta:
             raise RuntimeError(resposta["erro"])
         ida_e_volta = TransportLeg(

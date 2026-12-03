@@ -89,6 +89,38 @@ test('a interface rejeita sugestões reprovadas ou com total inconsistente', asy
   }
 });
 
+test('publica custos antes das justificativas e atualiza somente os motivos da execução atual', async () => {
+  let resolve, signal;
+  const updates = [];
+  const inicial = { ...plan, execution_id: 'execucao', justificativas_pendentes: true };
+  const session = createPlannerSession({ onJustifications: options => updates.push(options),
+    request: async (_, phase, body, options) => {
+      if (phase === 'planejar') {
+        assert.equal(options.respostaRapida, true);
+        return inicial;
+      }
+      assert.equal(phase, 'justificar');
+      assert.deepEqual(body, { session_id: 'sessao', execution_id: 'execucao' });
+      signal = options.signal;
+      return new Promise(done => { resolve = done; });
+    } });
+  await session.plan({});
+  assert.equal(session.state.pending, null);
+  assert.equal(session.state.plan.sugestoes[0].motivo, suggestion.motivo);
+  resolve({ execution_id: 'execucao', motivos: { parque: 'Trilha no parque', inventado: 'Outro passeio' } });
+  await new Promise(done => setImmediate(done));
+  assert.deepEqual(updates, [[{ ...suggestion, motivo: 'Trilha no parque' }]]);
+  assert.equal(session.state.plan.sugestoes[0].custos, approved);
+
+  await session.plan({});
+  session.invalidate();
+  assert.equal(signal.aborted, true);
+  resolve({ execution_id: 'execucao', motivos: { parque: 'Resultado antigo' } });
+  await new Promise(done => setImmediate(done));
+  assert.equal(updates.length, 1);
+  assert.equal(session.state.plan, null);
+});
+
 test('alterar o pedido ou cancelar impede resposta antiga, mesmo com fetch que ignora cancelamento', async () => {
   for (const invalidate of [session => session.invalidate(), session => session.cancel()]) {
     let resolve, signal;
@@ -217,6 +249,31 @@ test('mostra subtotal conhecido, pendências, incidência e estimativa sem total
   assert.match(text, /Uma cobrança para o grupo/);
   assert.match(text, /Almoço: informe o valor/);
   assert.doesNotMatch(text, /Total previsto do grupo|null|undefined/);
+});
+
+test('exibe a fonte do ingresso como link nos cartões de avaliação financeira', () => {
+  const root = container();
+  const eventUrl = 'https://example.org/evento?data=2026-12-03';
+  const otherUrl = 'https://example.org/outro-evento';
+  const entry = { ...cost, descricao: 'Ingresso', categoria: 'entradas', fonte: eventUrl };
+  const costs = { ...approved, custos_discriminados: [entry, cost] };
+  const otherEntry = { ...entry, fonte: otherUrl };
+  const other = { codigo: 'outro', proposta: { custos: [otherEntry] }, resultado: {
+    ...incomplete, custos_discriminados: [otherEntry, { ...cost, fonte: 'javascript:alert(1)' },
+      { ...cost, fonte: null }],
+  } };
+  renderPlannerResults(root, { plan: { ...plan,
+    sugestoes: [{ ...suggestion, fonte_url: eventUrl, custos: costs }],
+    avaliacoes_financeiras: [...plan.avaliacoes_financeiras, other],
+  } });
+
+  const links = descendants(root).filter(node => node.tag === 'a');
+  assert.deepEqual(links.map(link => [link.textContent, link.href, link.target, link.rel]), [
+    ['Consultar fonte do passeio', eventUrl, '_blank', 'noopener noreferrer'],
+    [eventUrl, eventUrl, '_blank', 'noopener noreferrer'],
+    [otherUrl, otherUrl, '_blank', 'noopener noreferrer'],
+  ]);
+  assert.match(textOf(root), /Fonte: Estimativa de rota/);
 });
 
 test('usa texto seguro e não cria botão de confirmação para propostas incompletas', () => {

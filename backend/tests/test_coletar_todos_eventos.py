@@ -4,6 +4,10 @@ import csv
 import json
 from pathlib import Path
 from unittest.mock import patch
+import urllib.request
+
+import httpx
+import pytest
 
 from dados.scraper.coletar_todos_eventos import (
     COLUNAS_EVENTOS,
@@ -13,6 +17,20 @@ from dados.scraper.coletar_todos_eventos import (
     salvar_json_consolidado,
     salvar_metricas_consolidadas,
 )
+
+
+@pytest.fixture(autouse=True)
+def _desabilitar_rede_externa_em_unitarios(monkeypatch):
+    """Evita que os testes do orquestrador travem esperando sites externos (ex.: CCBB/Geek/Overpass)."""
+
+    def _erro_rede(*args, **kwargs):
+        raise httpx.ConnectError("Rede externa bloqueada nos testes unitários do orquestrador")
+
+    monkeypatch.setattr(httpx.Client, "get", _erro_rede)
+    monkeypatch.setattr(httpx.Client, "post", _erro_rede)
+    monkeypatch.setattr(httpx, "get", _erro_rede)
+    monkeypatch.setattr(httpx, "post", _erro_rede)
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **kw: (_ for _ in ()).throw(OSError("offline")))
 
 
 def test_consolidar_eventos_todas_as_fontes():
@@ -30,7 +48,7 @@ def test_consolidar_eventos_todas_as_fontes():
         incluir_infantil_familia=True,
         incluir_ecoturismo=True,
         incluir_bares=True,
-        incluir_osm=True,
+        incluir_osm=False,
         incluir_agenda_df=True,
         incluir_grandes_shows=True,
         permitir_fallback=True,
@@ -51,10 +69,10 @@ def test_consolidar_eventos_todas_as_fontes():
         "infantil_familia",
         "ecoturismo_natureza",
         "bares_vida_noturna",
-        "osm_overpass",
         "agenda_cultural_df",
         "grandes_shows_df",
     }
+    assert all(ev.get("fonte") != "osm_overpass" for ev in eventos)
 
     # Verifica se os prefixos ou fontes esperadas aparecem
     fontes = {ev["fonte"] for ev in eventos}
@@ -98,14 +116,30 @@ def test_consolidar_eventos_apenas_culturais_e_ccbb():
 
 
 def test_consolidar_eventos_apenas_geek_e_ccbb():
-    eventos, metricas = consolidar_eventos(
-        incluir_sympla=False,
-        incluir_geek=True,
-        incluir_ccbb=True,
-        permitir_fallback=True,
-    )
+    from types import SimpleNamespace
 
-    assert len(eventos) >= 10
+    geek_evs = [
+        {"id_evento": f"GEEK-{i}", "fonte": "geek_torneios", "nome_evento": f"Torneio Geek {i}", "data_inicio": "2099-12-10", "local_nome": "Asa Sul"}
+        for i in range(6)
+    ]
+    ccbb_evs = [
+        {"id_evento": f"CCB-{i}", "fonte": "ccbb_brasilia", "nome_evento": f"Exposição CCBB {i}", "data_inicio": "2099-12-10", "local_nome": "CCBB Brasília"}
+        for i in range(5)
+    ]
+    met_fake = SimpleNamespace(to_dict=lambda: {"eventos_validos": 5, "usou_fallback": False})
+
+    with (
+        patch("dados.scraper.coletar_todos_eventos.coletar_eventos_geek_com_metricas", return_value=(geek_evs, met_fake)),
+        patch("dados.scraper.coletar_todos_eventos.coletar_eventos_ccbb_com_metricas", return_value=(ccbb_evs, met_fake)),
+    ):
+        eventos, metricas = consolidar_eventos(
+            incluir_sympla=False,
+            incluir_geek=True,
+            incluir_ccbb=True,
+            permitir_fallback=True,
+        )
+
+    assert len(eventos) >= 11
     assert "sympla" not in metricas.fontes_executadas
     assert "geek_torneios" in metricas.fontes_executadas
     assert "ccbb_brasilia" in metricas.fontes_executadas

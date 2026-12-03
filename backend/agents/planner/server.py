@@ -8,11 +8,10 @@ Documentação interativa em http://127.0.0.1:8001/docs
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse
 import httpx
 
-from ...errors import AssistantError
 from .config import PlannerSettings
+from .observability import registrar_tratadores_de_erro
 from .router import router
 
 
@@ -26,10 +25,8 @@ def create_app(planner_settings: PlannerSettings | None = None, transport=None) 
 
     app = FastAPI(title="BSBora — Agente Planejador", lifespan=lifespan)
 
-    @app.exception_handler(AssistantError)
-    async def assistant_error(request, exc: AssistantError):
-        return JSONResponse(status_code=exc.status, content={"detail": exc.message})
-
+    # Erros com o request_id do log (X-Request-ID e campo request_id no corpo).
+    registrar_tratadores_de_erro(app)
     app.include_router(router)
     return app
 

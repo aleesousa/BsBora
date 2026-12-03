@@ -14,6 +14,7 @@ from backend.agents.planner.schemas import DetailRequest, PlanRequest
 from backend.contracts import today_local
 
 SETTINGS = PlannerSettings(agents_mode="real", mock_agents=frozenset({"rag", "eventos", "clima"}), llm_mode="fake")
+BUSCAR_ROTA_REAL = transport.buscar_rota_api
 
 
 def pedido(meio="carro", participantes=2, data="2026-11-19", teto=10000):
@@ -28,6 +29,60 @@ def mapas_simulados(monkeypatch):
         return 10.0, 20
 
     monkeypatch.setattr(transport, "buscar_rota_api", rota)
+
+
+@pytest.mark.anyio
+async def test_reuso_de_transporte_distingue_coordenadas_na_mesma_regiao(monkeypatch):
+    primeira = (-15.8, -47.9)
+    segunda = (-15.81, -47.91)
+    distancias = {primeira: 10.0, segunda: 15.0, None: 20.0}
+    consultas = []
+
+    def rota(origem, destino, coord_destino=None):
+        consultas.append(coord_destino)
+        return distancias[coord_destino], 20
+
+    monkeypatch.setattr(transport, "buscar_rota_api", rota)
+    base = CANDIDATOS_MOCK[0]
+    candidatos = [base.model_copy(update={"codigo": f"coord-{i}", "latitude": lat, "longitude": lon})
+                  for i, (lat, lon) in enumerate([primeira, primeira, segunda, (primeira[0], None)])]
+    planner = Planner(AgentGateway(SETTINGS), PlannerLLM(SETTINGS), SessionStore())
+    resultados, _ = await planner._estimar_transportes(pedido(), candidatos, {})
+
+    assert consultas == [primeira, segunda, None]
+    assert [resultado.distancia_km for resultado in resultados] == [10.0, 10.0, 15.0, 20.0]
+
+
+@pytest.mark.anyio
+async def test_localizacao_do_navegador_e_usada_diretamente_na_rota(monkeypatch):
+    coordenadas = [-15.813146, -47.929254]
+    p = PlanRequest.model_validate({
+        **pedido().model_dump(), "origem": "Minha localização atual", "coordenadas_origem": coordenadas,
+    })
+    assert "coordenadas_origem" not in p.model_dump()
+    candidato = CANDIDATOS_MOCK[0].model_copy(update={"latitude": None, "longitude": None})
+
+    def geocodificar(endereco):
+        assert endereco == candidato.regiao_administrativa
+        return "-47.9,-15.8"
+
+    class RespostaOSRM:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"code": "Ok", "routes": [{"distance": 10000, "duration": 1200}]}
+
+    def obter_rota(url, timeout):
+        assert "-47.929254,-15.813146;-47.9,-15.8?" in url
+        return RespostaOSRM()
+
+    monkeypatch.setattr(transport, "buscar_rota_api", BUSCAR_ROTA_REAL)
+    monkeypatch.setattr(transport, "obter_coordenadas", geocodificar)
+    monkeypatch.setattr(transport.requests, "get", obter_rota)
+    estimativa = await AgentGateway(SETTINGS)._transporte_real(p, candidato)
+    assert estimativa.distancia_km == 10.0
+    assert estimativa.tempo_estimado_min == 20
 
 
 @pytest.mark.anyio

@@ -6,7 +6,7 @@
 .financial-form .location-field{gap:8px;font-size:13px}
 .financial-form input,.financial-form select,.financial-form textarea{width:100%;min-width:0;border:1px solid var(--control-border);border-radius:9px;background:var(--bg);color:var(--ink);padding:11px;font:inherit;min-height:44px}
 .financial-form .location-controls { --location-control-size: 48px; }
-.financial-form > label > input, .financial-form .location-controls input, .financial-form .form-select > select { min-height: 48px; }
+.financial-form > label > input, .financial-form .form-select > select { min-height: 48px; }
 .financial-form .form-select > select { padding-inline-end: 32px; }
 .financial-form input[type=date] { padding-block: 10px; }
 .financial-form > label > :is([name=participantes], [name=orcamento]) { margin-top: auto; }
@@ -38,6 +38,7 @@
 .financial-costs li{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding:14px 0;font-size:13px}
 .financial-costs p{margin:0}
 .financial-note{font-size:12px;color:var(--muted)}
+.financial-source-link{color:var(--primary);text-decoration:underline}
 .financial-value-type{font-size:12px;font-weight:700}
 .financial-missing{padding-left:20px;font-size:13px}
 .financial-simulation{padding:12px 16px;border:1px dashed var(--control-border);border-radius:9px;font-weight:600}

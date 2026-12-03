@@ -45,31 +45,29 @@ export function canUseGeolocation() {
 }
 
 // 5. Pede a localização ao navegador
-export function requestRegion({ timeout = 10000 } = {}) {
+export function requestCoordinates({ timeout = 10000, enableHighAccuracy = true, maximumAge = 0 } = {}) {
   return new Promise((resolve, reject) => {
     if (!canUseGeolocation()) {
       return reject('unavailable');
     }
 
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const lat = position.coords.latitude;
-        const lng = position.coords.longitude;
-        const result = nearestRegion(lat, lng);
-        
-        if (result) {
-          resolve(result.region);
-        } else {
-          reject('outside'); // Fora do DF
-        }
-      },
+      ({ coords: { latitude, longitude } }) => resolve([latitude, longitude]),
       (error) => {
-        if (error.code === error.PERMISSION_DENIED) reject('denied');
+        if (error.code === 1) reject('denied');
+        else if (error.code === 3) reject('timeout');
         else reject('unavailable');
       },
-      { enableHighAccuracy: false, timeout, maximumAge: 300000 }
+      { enableHighAccuracy, timeout, maximumAge }
     );
   });
+}
+
+export async function requestRegion({ timeout = 10000 } = {}) {
+  const coordinates = await requestCoordinates({ timeout, enableHighAccuracy: false, maximumAge: 300000 });
+  const result = nearestRegion(...coordinates);
+  if (!result) throw 'outside';
+  return result.region;
 }
 
 // 6. Mensagens de erro amigáveis

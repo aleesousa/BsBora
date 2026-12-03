@@ -11,7 +11,7 @@ import { renderResponseTimings } from './observability.mjs?v=20261120-chat-agent
 import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261201-eventos';
 import { stageAssistantPlan } from './chat-planning.mjs';
 import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261120-chat-agents';
-import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261201-date-picker';
+import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261203-gastos-previstos';
 import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
 
 const ICONS = {
@@ -219,7 +219,9 @@ async function start() {
     $('#region-filter').closest('label').querySelector('.sr-only').textContent = 'Filtrar por cinema';
     $('#region-filter').placeholder = 'Todos os cinemas';
   }
-  $('#profile-form select[name=origin]').innerHTML = [...REGIONS].sort((a,b) => a.localeCompare(b, 'pt-BR')).map(region => `<option>${esc(region)}</option>`).join('');
+  const originOptions = [...REGIONS].sort((a, b) => a.localeCompare(b, 'pt-BR')).map(region => `<option>${esc(region)}</option>`).join('');
+  $('#profile-origin').innerHTML = originOptions;
+  $('#financial-origin [data-current-location]').insertAdjacentHTML('beforebegin', originOptions);
   $('#interest-options').innerHTML = Object.entries(CATEGORIES).map(([key, label]) => `<label class="interest-option"><input type="checkbox" name="interests" value="${key}">${label}</label>`).join('');
   bindEvents();
   $('#guide-preferences').disabled = false;

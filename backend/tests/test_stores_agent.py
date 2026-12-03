@@ -17,6 +17,7 @@ from backend.agents.stores import (
 from backend.main import create_app
 
 TZ = ZoneInfo("America/Sao_Paulo")
+TZ_BRASILIA = TZ
 
 
 def test_normalize_text():
@@ -146,3 +147,355 @@ def test_fallback_catalogo_csv_quando_sem_vetores_json(tmp_path: Path):
     assert resp_feira.no_catalogo is True
     assert resp_feira.codigo_local == "PSS-027"
     assert resp_feira.regiao_administrativa == "Guará"
+
+
+def test_verificar_funcionamento_osm_opening_hours():
+    # Terça a domingo, 18h-24h, segunda fechado ("Mo off")
+    horarios_bar = "Tu-Su 18:00-24:00; Mo off"
+    segunda_20h = datetime(2026, 11, 16, 20, 0, tzinfo=TZ_BRASILIA)
+    sexta_20h = datetime(2026, 11, 20, 20, 0, tzinfo=TZ_BRASILIA)
+    assert verificar_funcionamento(horarios_bar, segunda_20h)["aberto_agora"] is False
+    assert verificar_funcionamento(horarios_bar, sexta_20h)["aberto_agora"] is True
+
+    # Faixa que cruza a meia-noite (18:00-01:00)
+    horarios_pub = "Mo-Su 18:00-01:00"
+    sabado_00h30 = datetime(2026, 11, 21, 0, 30, tzinfo=TZ_BRASILIA)
+    assert verificar_funcionamento(horarios_pub, sabado_00h30)["aberto_agora"] is True
+
+    # Fr 18:00-02:00 -> fechado na sexta à 01h e aberto no sábado à 01h
+    sexta_01h = datetime(2026, 11, 20, 1, 0, tzinfo=TZ_BRASILIA)
+    sabado_01h = datetime(2026, 11, 21, 1, 0, tzinfo=TZ_BRASILIA)
+    assert verificar_funcionamento("Fr 18:00-02:00", sexta_01h)["aberto_agora"] is False
+    assert verificar_funcionamento("Fr 18:00-02:00", sabado_01h)["aberto_agora"] is True
+
+    # 24/7
+    assert verificar_funcionamento("24/7", sexta_20h)["aberto_agora"] is True
+
+
+def test_consultar_lojas_osm_por_nome_subcategoria_e_grounding(monkeypatch):
+    catalogo_osm = [
+        {
+            "title": "Baco Pizzaria",
+            "metadata": {
+                "codigo": "OSM-node-2419423774",
+                "nome": "Baco Pizzaria",
+                "regiao_administrativa": "Plano Piloto",
+                "endereco": "Brasília - DF",
+                "horarios": "",
+                "categoria_grupo": "gastronomia",
+                "subcategoria": "pizzaria",
+            },
+        },
+        {
+            "title": "Giraffas",
+            "metadata": {
+                "codigo": "OSM-node-959852116",
+                "nome": "Giraffas",
+                "regiao_administrativa": "Ceilândia",
+                "endereco": "EQNN 7/9, Ceilândia, Brasília - DF",
+                "horarios": "Mo-Su 11:00-23:00",
+                "categoria_grupo": "gastronomia",
+                "subcategoria": "fast_food",
+            },
+        },
+    ]
+
+    # 1. Local OSM sem opening_hours mantém grounding (status desconhecido, não inventa horário)
+    res_baco = consultar_lojas_comercio("Baco Pizzaria", catalogo=catalogo_osm)
+    assert res_baco.no_catalogo is True
+    assert res_baco.status == "desconhecido"
+    assert res_baco.aberto_agora is None
+
+    # 2. Busca por subcategoria + RA encontra o estabelecimento e avalia o horário OSM
+    sexta_14h = datetime(2026, 11, 20, 14, 0, tzinfo=TZ_BRASILIA)
+    res_fast = consultar_lojas_comercio(
+        "fast food",
+        regiao_administrativa="Ceilândia",
+        data_hora=sexta_14h,
+        catalogo=catalogo_osm,
+        categoria_grupo="gastronomia",
+        subcategoria="fast_food",
+    )
+    assert res_fast.no_catalogo is True
+    assert res_fast.nome_local == "Giraffas"
+    assert res_fast.aberto_agora is True
+
+    # 3. Endpoint HTTP aceita categoria_grupo e subcategoria no payload
+    from backend.agents import stores as stores_mod
+
+    monkeypatch.setattr(stores_mod, "carregar_catalogo_passeios", lambda *a, **kw: catalogo_osm)
+    app = create_app()
+    with TestClient(app) as client:
+        resp = client.post(
+            "/api/agents/stores/check",
+            json={
+                "termo": "pizzaria",
+                "regiao_administrativa": "Plano Piloto",
+                "categoria_grupo": "gastronomia",
+                "subcategoria": "pizzaria",
+            },
+        )
+        assert resp.status_code == 200
+        dados = resp.json()
+        assert dados["no_catalogo"] is True
+        assert dados["nome_local"] == "Baco Pizzaria"
+
+
+def test_buscar_entorno_por_coordenada():
+    from backend.agents.stores import buscar_entorno_por_coordenada
+
+    catalogo_geo = [
+        {
+            "title": "Café Perto",
+            "metadata": {
+                "codigo": "OSM-1", "nome": "Café Perto",
+                "categoria_grupo": "gastronomia", "subcategoria": "cafeteria",
+                "regiao_administrativa": "Plano Piloto", "endereco": "Asa Sul",
+                "horarios": "Mo-Su 08:00-22:00", "latitude": -15.7980, "longitude": -47.8920,
+            },
+        },
+        {
+            "title": "Pizzaria Longe",
+            "metadata": {
+                "codigo": "OSM-2", "nome": "Pizzaria Longe",
+                "categoria_grupo": "gastronomia", "subcategoria": "pizzaria",
+                "regiao_administrativa": "Gama", "endereco": "Gama",
+                "horarios": "Mo-Su 18:00-23:00", "latitude": -16.0178, "longitude": -48.0647,
+            },
+        },
+    ]
+    sexta_14h = datetime(2026, 11, 20, 14, 0, tzinfo=TZ_BRASILIA)
+    proximos = buscar_entorno_por_coordenada(
+        -15.7975, -47.8919,
+        subcategorias=("cafeteria", "pizzaria"),
+        data_hora=sexta_14h,
+        raio_km=2.0,
+        catalogo=catalogo_geo,
+    )
+    assert len(proximos) == 1
+    assert proximos[0]["nome"] == "Café Perto"
+    assert proximos[0]["aberto_agora"] is True
+
+
+def test_indice_parcial_complementa_com_csv_funcao_e_api(tmp_path: Path, monkeypatch):
+    """Garante que um vetores.json parcial (10 registros) ainda encontre PSS-001 via função e API."""
+    import json
+    from backend.agents import stores as stores_mod
+
+    vetores_parcial = tmp_path / "vetores_parcial.json"
+    docs = [
+        {
+            "id": f"PSS-9{i:02d}",
+            "text": f"Local Teste {i}",
+            "metadata": {"codigo": f"PSS-9{i:02d}", "nome": f"Local Teste {i}", "regiao_administrativa": "Plano Piloto"},
+        }
+        for i in range(10)
+    ]
+    vetores_parcial.write_text(json.dumps({"documents": docs}), encoding="utf-8")
+
+    catalogo_mesclado = carregar_catalogo_passeios(caminho_vetores=vetores_parcial, usar_cache=False)
+    dt = datetime(2026, 11, 17, 14, 30, tzinfo=TZ)
+
+    resp_func = consultar_lojas_comercio("Feira da Torre de TV", data_hora=dt, catalogo=catalogo_mesclado)
+    assert resp_func.no_catalogo is True
+    assert resp_func.codigo_local == "PSS-001"
+
+    monkeypatch.setattr(stores_mod, "carregar_catalogo_passeios", lambda *a, **kw: catalogo_mesclado)
+    client = TestClient(create_app())
+    res_api = client.post("/api/agents/stores/check", json={"termo": "Feira da Torre de TV"})
+    assert res_api.status_code == 200
+    data = res_api.json()
+    assert data["no_catalogo"] is True
+    assert data["codigo_local"] == "PSS-001"
+
+
+def test_filtros_nao_fazem_fallback_para_catalogo_ou_primeiro_item():
+    """Busca com nome inexistente ou RA sem resultado não deve devolver outro item."""
+    catalogo_osm = [
+        {
+            "title": "Baco Pizzaria",
+            "metadata": {
+                "codigo": "OSM-node-2419423774",
+                "nome": "Baco Pizzaria",
+                "regiao_administrativa": "Plano Piloto",
+                "categoria_grupo": "gastronomia",
+                "subcategoria": "pizzaria",
+            },
+        }
+    ]
+    res_inexistente = consultar_lojas_comercio(
+        "Pizzaria Inexistente", subcategoria="pizzaria", catalogo=catalogo_osm
+    )
+    assert res_inexistente.no_catalogo is False
+    assert res_inexistente.nome_local is None
+
+    res_ra_vazia = consultar_lojas_comercio(
+        "pizzaria", regiao_administrativa="Sobradinho", subcategoria="pizzaria", catalogo=catalogo_osm
+    )
+    assert res_ra_vazia.no_catalogo is False
+    assert res_ra_vazia.nome_local is None
+
+
+def test_api_stores_check_consulta_locais_osm_supabase(monkeypatch):
+    """Confirma que um local vindo de `locais_osm` no Supabase aparece na resposta da API."""
+    from backend.agents import stores as stores_mod
+
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
+    monkeypatch.setattr(
+        stores_mod,
+        "_carregar_catalogo_osm_supabase",
+        lambda: [
+            {
+                "id_evento": "OSM-node-88888",
+                "nome_evento": "Café Coletado Supabase",
+                "categoria": "Cafeterias",
+                "categoria_grupo": "gastronomia",
+                "subcategoria": "cafeteria",
+                "regiao_administrativa": "Plano Piloto",
+                "endereco": "CLN 205, Asa Norte, Brasília - DF",
+                "horario_funcionamento": "Mo-Su 08:00-20:00",
+            }
+        ],
+    )
+    client = TestClient(create_app())
+    resp = client.post("/api/agents/stores/check", json={"termo": "Café Coletado Supabase"})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["no_catalogo"] is True
+    assert data["codigo_local"] == "OSM-node-88888"
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
+
+
+def test_cache_tenta_novamente_apos_503_e_pagina_alem_de_1000(monkeypatch):
+    """Após HTTP 503 o fallback não trava o cache, e a consulta pagina além dos primeiros 1.000 locais."""
+    from backend.agents import stores as stores_mod
+
+    monkeypatch.setenv("SUPABASE_URL", "https://exemplo.supabase.co")
+    monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_teste")
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE_AT", 0.0)
+
+    class FakeResp:
+        def __init__(self, status_code: int, payload: list[dict]):
+            self.status_code = status_code
+            self._payload = payload
+
+        def json(self):
+            return self._payload
+
+    chamadas = {"n": 0}
+    pagina_1 = [
+        {
+            "id_evento": f"OSM-node-{i}",
+            "nome_evento": f"Local {i}",
+            "categoria_grupo": "gastronomia",
+            "subcategoria": "bar",
+            "regiao_administrativa": "Plano Piloto",
+        }
+        for i in range(1000)
+    ]
+    pagina_2 = [
+        {
+            "id_evento": "OSM-node-1001",
+            "nome_evento": "Bistrô Página Dois",
+            "categoria_grupo": "gastronomia",
+            "subcategoria": "restaurante",
+            "regiao_administrativa": "Águas Claras",
+            "horario_funcionamento": "Mo-Su 11:00-22:00",
+        }
+    ]
+
+    def fake_get(url, params=None, headers=None, timeout=None):
+        chamadas["n"] += 1
+        if chamadas["n"] == 1:
+            return FakeResp(503, [])
+        offset = int((params or {}).get("offset", 0))
+        return FakeResp(200, pagina_1 if offset == 0 else pagina_2)
+
+    monkeypatch.setattr(stores_mod.httpx, "get", fake_get)
+
+    client = TestClient(create_app())
+    # 1a chamada: Supabase retorna 503 -> usa fallback local e NÃO trava o cache
+    r1 = client.post("/api/agents/stores/check", json={"termo": "Bistrô Página Dois"})
+    assert r1.status_code == 200
+    assert r1.json()["no_catalogo"] is False
+    assert stores_mod._CATALOG_CACHE is None
+
+    # 2a chamada: Supabase volta (200) e pagina além dos 1.000 registros -> encontra item 1001
+    r2 = client.post("/api/agents/stores/check", json={"termo": "Bistrô Página Dois"})
+    assert r2.status_code == 200
+    d2 = r2.json()
+    assert d2["no_catalogo"] is True
+    assert d2["codigo_local"] == "OSM-node-1001"
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE_AT", 0.0)
+
+
+def test_aviso_horario_antigo_coletado_em():
+    """Exibe aviso discreto apenas quando a coleta OSM tem mais de 14 dias."""
+    catalogo = [
+        {
+            "title": "Bar Antigo",
+            "metadata": {
+                "codigo": "OSM-node-777",
+                "nome": "Bar Antigo",
+                "regiao_administrativa": "Plano Piloto",
+                "horarios": "Mo-Su 18:00-23:00",
+                "coletado_em": "2026-11-01T10:00:00-03:00",
+            },
+        },
+        {
+            "title": "Bar Recente",
+            "metadata": {
+                "codigo": "OSM-node-778",
+                "nome": "Bar Recente",
+                "regiao_administrativa": "Plano Piloto",
+                "horarios": "Mo-Su 18:00-23:00",
+                "coletado_em": "2026-12-01T10:00:00-03:00",
+            },
+        },
+    ]
+    ref = datetime(2026, 12, 3, 20, 0, tzinfo=TZ)
+    res_antigo = consultar_lojas_comercio("Bar Antigo", data_hora=ref, catalogo=catalogo)
+    assert res_antigo.coletado_em == "2026-11-01T10:00:00-03:00"
+    assert "01/11/2026" in res_antigo.resposta_formatada_chat
+    assert "confirme o horário no link do Google Maps" in res_antigo.resposta_formatada_chat
+
+    res_recente = consultar_lojas_comercio("Bar Recente", data_hora=ref, catalogo=catalogo)
+    assert res_recente.coletado_em == "2026-12-01T10:00:00-03:00"
+    assert "confirme o horário no link do Google Maps" not in res_recente.resposta_formatada_chat
+
+
+def test_endpoint_catalog_freshness_demo_200_e_erro():
+    """Valida GET /api/catalog/freshness em modo demo, sucesso (200) e falha de rede."""
+    import httpx
+    from backend.config import Settings
+
+    # 1. Modo demo
+    app_demo = create_app(Settings(catalog_source="demo"))
+    with TestClient(app_demo) as c_demo:
+        r_demo = c_demo.get("/api/catalog/freshness")
+        assert r_demo.status_code == 200
+        assert r_demo.json() == {"catalog_source": "demo", "tabelas": {}}
+
+    # 2. Sucesso (200) + erro (500 / exceção) com MockTransport
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "locais_osm" in str(request.url):
+            raise httpx.ConnectTimeout("timeout")
+        if "sessoes_cinema" in str(request.url):
+            return httpx.Response(500, json={"error": "fail"})
+        return httpx.Response(200, json=[{"coletado_em": "2026-12-03T10:00:00-03:00"}])
+
+    settings_supa = Settings(
+        catalog_source="supabase",
+        supabase_url="https://exemplo.supabase.co",
+        supabase_publishable_key="sb_publishable_teste",
+    )
+    app_supa = create_app(settings_supa, transport=httpx.MockTransport(handler))
+    with TestClient(app_supa) as c_supa:
+        r_supa = c_supa.get("/api/catalog/freshness")
+        assert r_supa.status_code == 200
+        dados = r_supa.json()["tabelas"]
+        assert dados["eventos_brasilia"] == {"status": "ok", "ultima_coleta": "2026-12-03T10:00:00-03:00"}
+        assert dados["sessoes_cinema"]["status"] == "http_500"
+        assert dados["locais_osm"]["status"] == "offline"
