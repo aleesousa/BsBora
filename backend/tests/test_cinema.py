@@ -83,6 +83,18 @@ def test_inferir_ra_cinema():
     assert _inferir_ra_cinema("Cinema Independente", "Rua Sem Região Conhecida") == "Não informada"
 
 
+def test_cinema_coordenadas_df_e_desconhecido():
+    tour_pier = CinemaSession.model_validate(ROW).as_tour()
+    assert tour_pier.latitude is not None and tour_pier.longitude is not None
+    assert -16.5 <= tour_pier.latitude <= -15.3
+    assert -48.5 <= tour_pier.longitude <= -47.1
+
+    tour_desc = CinemaSession.model_validate(
+        {**ROW, "cinema_nome": "Cinema Desconhecido", "cinema_endereco": "Sem endereço"}
+    ).as_tour()
+    assert tour_desc.latitude is None and tour_desc.longitude is None
+
+
 def test_ocultos_passados_e_respostas_invalidas_nao_entram_no_catalogo():
     rows = [ROW, {**ROW, "id": str(UUID(int=2)), "publicado": False},
             {**ROW, "id": str(UUID(int=3)), "data": (today_local() - timedelta(days=1)).isoformat()}]
