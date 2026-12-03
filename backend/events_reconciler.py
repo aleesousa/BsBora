@@ -698,3 +698,32 @@ def conciliar_evento_cartaz(
         campos_para_confirmar=["evento_nao_catalogado", *campos_para_confirmar],
     )
 
+
+def locais_osm_para_catalog_items(docs: list[dict[str, Any]]) -> list[CatalogItem]:
+    """Converte registros de `locais_osm` (ou `stores.py`) em `CatalogItem` para conciliação de cartazes."""
+    itens: list[CatalogItem] = []
+    for doc in docs:
+        meta = doc.get("metadata") if isinstance(doc.get("metadata"), dict) else doc
+        codigo = str(meta.get("codigo") or meta.get("id_evento") or "").strip()
+        nome = str(meta.get("nome") or meta.get("nome_evento") or doc.get("title") or "").strip()
+        if not codigo or not nome:
+            continue
+        itens.append(
+            CatalogItem(
+                codigo=codigo,
+                nome=nome,
+                descricao=str(meta.get("categoria") or meta.get("subcategoria") or "Local OSM").strip(),
+                categoria=str(meta.get("categoria") or "Lazer e Gastronomia").strip(),
+                regiao_administrativa=str(meta.get("regiao_administrativa") or "Plano Piloto").strip(),
+                endereco=meta.get("endereco") or None,
+                horarios=str(meta.get("horarios") or meta.get("horario_funcionamento") or "Horário sob consulta").strip(),
+                preco_minimo=None,
+                fonte_url=str(meta.get("url_evento") or f"https://www.openstreetmap.org/").strip(),
+                origem_tabela="locais_osm",
+                fonte="osm_overpass",
+                local_nome=nome,
+                gratuito=bool(meta.get("gratuito", False)),
+            )
+        )
+    return itens
+

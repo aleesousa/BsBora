@@ -89,6 +89,37 @@ def create_app(settings: Settings | None = None, transport=None):
                 "event_ranking": settings.event_ranking,
                 "embedding_model": settings.ollama_embedding_model}
 
+    @app.get("/api/catalog/freshness")
+    async def catalog_freshness():
+        """Retorna a data da coleta mais recente das tabelas públicas no Supabase."""
+        if settings.catalog_source == "demo" or not settings.catalog_configured:
+            return {"catalog_source": settings.catalog_source, "tabelas": {}}
+        consultas = {
+            "eventos_brasilia": ("coletado_em", "coletado_em.desc"),
+            "sessoes_cinema": ("coletado_em", "coletado_em.desc"),
+            "locais_osm": ("coletado_em", "coletado_em.desc"),
+        }
+        headers = {
+            "apikey": settings.supabase_publishable_key,
+            "Authorization": f"Bearer {settings.supabase_publishable_key}",
+        }
+        tabelas: dict[str, Any] = {}
+        for tabela, (campo, ordem) in consultas.items():
+            try:
+                r = await app.state.client.get(
+                    f"{settings.supabase_url}/rest/v1/{tabela}",
+                    params={"select": campo, "publicado": "eq.true", "order": ordem, "limit": "1"},
+                    headers=headers,
+                    timeout=5.0,
+                )
+                if r.status_code == 200 and isinstance(r.json(), list) and r.json():
+                    tabelas[tabela] = {"status": "ok", "ultima_coleta": r.json()[0].get(campo)}
+                else:
+                    tabelas[tabela] = {"status": f"http_{r.status_code}", "ultima_coleta": None}
+            except Exception:
+                tabelas[tabela] = {"status": "offline", "ultima_coleta": None}
+        return {"catalog_source": settings.catalog_source, "tabelas": tabelas}
+
     @app.post("/api/retrieve", response_model=SearchResult)
     async def retrieve(body: SearchRequest):
         return await search(body, settings, app.state.client)

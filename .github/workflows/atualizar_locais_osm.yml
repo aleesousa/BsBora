@@ -39,3 +39,26 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python -m dados.scraper.osm_overpass_locais --salvar-metricas
+
+      - name: Publicar resumo no Job Summary
+        if: always()
+        run: |
+          python - << 'EOF'
+          import json, os
+          from pathlib import Path
+
+          met_path = Path("dados/scraper/eventos_osm_brasilia_metricas.json")
+          summary_path = os.getenv("GITHUB_STEP_SUMMARY")
+          if met_path.is_file() and summary_path:
+              m = json.loads(met_path.read_text(encoding="utf-8"))
+              grupos = ", ".join(f"{k}: {v}" for k, v in (m.get("distribuicao_grupo") or {}).items())
+              lines = [
+                  "### 📍 Relatório de Coleta OSM (`locais_osm`) — BSBora",
+                  "",
+                  f"- **Locais válidos:** {m.get('eventos_validos', 0)} (coletados: {m.get('total_coletados', 0)})",
+                  f"- **Origem:** `{m.get('origem_tipo', 'desconhecida')}` (fallback: `{m.get('usou_fallback', False)}`)",
+                  f"- **Grupos:** {grupos or 'N/A'}",
+              ]
+              with open(summary_path, "a", encoding="utf-8") as f:
+                  f.write("\n".join(lines) + "\n")
+          EOF

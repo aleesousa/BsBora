@@ -307,7 +307,7 @@ def _carregar_catalogo_osm_supabase() -> list[dict[str, Any]] | None:
             resp = httpx.get(
                 f"{supabase_url}/rest/v1/locais_osm",
                 params={
-                    "select": "id_evento,nome_evento,categoria,categoria_grupo,subcategoria,cuisine,horario_funcionamento,regiao_administrativa,endereco,latitude,longitude",
+                    "select": "id_evento,nome_evento,categoria,categoria_grupo,subcategoria,cuisine,horario_funcionamento,regiao_administrativa,endereco,latitude,longitude,coletado_em",
                     "publicado": "eq.true",
                     "order": "id_evento.asc",
                     "limit": str(page_size),
@@ -395,6 +395,7 @@ def _carregar_catalogo_osm(raiz: Path, *, status_out: dict[str, bool] | None = N
                     "cuisine": str(ev.get("cuisine") or "").strip(),
                     "latitude": ev.get("latitude"),
                     "longitude": ev.get("longitude"),
+                    "coletado_em": str(ev.get("coletado_em") or "").strip(),
                 },
             }
         )
@@ -591,6 +592,8 @@ def formatar_resposta_chat(
     regiao: str | None,
     endereco: str | None,
     maps_links: dict[str, str],
+    coletado_em: str | None = None,
+    data_ref: datetime | None = None,
 ) -> str:
     """Monta a resposta em Markdown formatada com emojis e links para o chat."""
     linhas = []
@@ -615,6 +618,20 @@ def formatar_resposta_chat(
             linhas.append(f"* **Região Administrativa:** {regiao}")
         if endereco:
             linhas.append(f"* **Endereço:** {endereco}")
+        if coletado_em:
+            try:
+                dt_coleta = datetime.fromisoformat(str(coletado_em).replace("Z", "+00:00"))
+                if dt_coleta.tzinfo is None:
+                    dt_coleta = dt_coleta.replace(tzinfo=TZ_BRASILIA)
+                ref = data_ref or datetime.now(TZ_BRASILIA)
+                if ref.tzinfo is None:
+                    ref = ref.replace(tzinfo=TZ_BRASILIA)
+                if (ref - dt_coleta).days > 14:
+                    linhas.append(
+                        f"* ⚠️ *Dados coletados em {dt_coleta.strftime('%d/%m/%Y')} — confirme o horário no link do Google Maps antes de sair.*"
+                    )
+            except Exception:
+                pass
 
         linhas.append("\n🗺️ **Ações Rápidas no Google Maps:**")
         linhas.append(f"* 📍 [Ver local no Google Maps]({maps_links['maps_local']})")
@@ -658,6 +675,7 @@ def consultar_lojas_comercio(
         codigo_local = meta.get("codigo")
         ra = meta.get("regiao_administrativa") or regiao_administrativa or "Brasília"
         endereco = meta.get("endereco")
+        coletado_em = meta.get("coletado_em") or None
         horarios = meta.get("horarios")
 
         avaliacao = verificar_funcionamento(horarios, data_hora=data_hora)
@@ -673,6 +691,8 @@ def consultar_lojas_comercio(
             regiao=ra,
             endereco=endereco,
             maps_links=maps_links,
+            coletado_em=coletado_em,
+            data_ref=data_hora,
         )
 
         return StoreCheckResponse(
@@ -686,6 +706,7 @@ def consultar_lojas_comercio(
             regiao_administrativa=ra,
             endereco=endereco,
             horario_cadastrado=horarios,
+            coletado_em=coletado_em,
             maps_local=maps_links["maps_local"],
             maps_lojas_entorno=maps_links["maps_lojas_entorno"],
             maps_como_chegar=maps_links["maps_como_chegar"],

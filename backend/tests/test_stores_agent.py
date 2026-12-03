@@ -377,6 +377,27 @@ def test_cache_tenta_novamente_apos_503_e_pagina_alem_de_1000(monkeypatch):
     monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
     monkeypatch.setattr(stores_mod, "_CATALOG_CACHE_AT", 0.0)
 
+
+def test_aviso_horario_antigo_coletado_em():
+    """Exibe aviso discreto quando a coleta OSM tem mais de 14 dias."""
+    catalogo = [
+        {
+            "title": "Bar Antigo",
+            "metadata": {
+                "codigo": "OSM-node-777",
+                "nome": "Bar Antigo",
+                "regiao_administrativa": "Plano Piloto",
+                "horarios": "Mo-Su 18:00-23:00",
+                "coletado_em": "2026-11-01T10:00:00-03:00",
+            },
+        }
+    ]
+    ref = datetime(2026, 12, 3, 20, 0, tzinfo=TZ_BRASILIA)
+    res = consultar_lojas_comercio("Bar Antigo", data_hora=ref, catalogo=catalogo)
+    assert res.coletado_em == "2026-11-01T10:00:00-03:00"
+    assert "01/11/2026" in res.resposta_formatada_chat
+    assert "Google Maps" in res.resposta_formatada_chat
+
     class FakeResp:
         def __init__(self, status_code: int, payload: list[dict]):
             self.status_code = status_code
@@ -431,3 +452,24 @@ def test_cache_tenta_novamente_apos_503_e_pagina_alem_de_1000(monkeypatch):
     assert d2["codigo_local"] == "OSM-node-1001"
     monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
     monkeypatch.setattr(stores_mod, "_CATALOG_CACHE_AT", 0.0)
+
+
+def test_aviso_horario_antigo_coletado_em():
+    """Exibe aviso discreto quando a coleta OSM tem mais de 14 dias."""
+    catalogo = [
+        {
+            "title": "Bar Antigo",
+            "metadata": {
+                "codigo": "OSM-node-777",
+                "nome": "Bar Antigo",
+                "regiao_administrativa": "Plano Piloto",
+                "horarios": "Mo-Su 18:00-23:00",
+                "coletado_em": "2026-11-01T10:00:00-03:00",
+            },
+        }
+    ]
+    ref = datetime(2026, 12, 3, 20, 0, tzinfo=TZ_BRASILIA)
+    res = consultar_lojas_comercio("Bar Antigo", data_hora=ref, catalogo=catalogo)
+    assert res.coletado_em == "2026-11-01T10:00:00-03:00"
+    assert "01/11/2026" in res.resposta_formatada_chat
+    assert "Google Maps" in res.resposta_formatada_chat

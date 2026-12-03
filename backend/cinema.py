@@ -14,6 +14,31 @@ from .contracts import CinemaTour, today_local
 from .errors import AssistantError
 
 
+def _inferir_ra_cinema(cinema_nome: str, cinema_endereco: str | None) -> str:
+    """Infere a Região Administrativa do DF a partir do nome ou endereço do cinema."""
+    texto = f"{cinema_nome} {cinema_endereco or ''}".lower()
+    regras = (
+        (("lago sul", "cine araujo lago sul", "cine araújo lago sul", "gilberto salomão", "gilberto salomao"), "Lago Sul"),
+        (("lago norte", "iguatemi"), "Lago Norte"),
+        (("águas claras", "aguas claras", "df plaza", "felicitta"), "Águas Claras"),
+        (("taguatinga", "alameda", "jk shopping"), "Taguatinga"),
+        (("parkshopping", "park shopping", "guará", "guara"), "Guará"),
+        (("ceilândia", "ceilandia"), "Ceilândia"),
+        (("samambaia",), "Samambaia"),
+        (("gama",), "Gama"),
+        (("sobradinho",), "Sobradinho"),
+        (("planaltina",), "Planaltina"),
+        (("sudoeste", "terraço", "terraco"), "Sudoeste/Octogonal"),
+        (("asa sul", "asa norte", "pier 21", "conjunto nacional", "pátio brasil", "patio brasil",
+          "venâncio", "venancio", "liberty mall", "boulevard", "casa park", "casapark",
+          "cine brasília", "cine brasilia", "drive-in", "drive in", "eixo monumental"), "Plano Piloto"),
+    )
+    for termos, ra in regras:
+        if any(t in texto for t in termos):
+            return ra
+    return "Não informada"
+
+
 class CinemaSession(BaseModel):
     id: UUID
     cinema_nome: Annotated[str, Field(min_length=1, max_length=300)]
@@ -44,7 +69,7 @@ class CinemaSession(BaseModel):
         return CinemaTour(
             codigo=f"CIN-{self.id}", nome=f"{self.filme} — {self.cinema_nome}",
             descricao=" · ".join(d for d in details if d), categoria="entretenimento",
-            regiao_administrativa="Não informada", endereco=self.cinema_endereco,
+            regiao_administrativa=_inferir_ra_cinema(self.cinema_nome, self.cinema_endereco), endereco=self.cinema_endereco,
             cinema_nome=self.cinema_nome,
             ambiente="coberto", adequado_criancas=None,
             horarios=f"{self.data.strftime('%d/%m/%Y')} às {self.horario.strftime('%H:%M')}",

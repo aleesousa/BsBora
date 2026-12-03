@@ -459,25 +459,80 @@ def normalizar_elemento_osm(
     return registro
 
 
+OVERPASS_SUBQUERIES: tuple[tuple[str, str], ...] = (
+    (
+        "gastronomia",
+        """
+[out:json][timeout:30];
+(
+  nwr["amenity"~"^(bar|pub|nightclub|biergarten|cafe|fast_food|food_court|restaurant|ice_cream)$"](-16.1,-48.3,-15.45,-47.3);
+  nwr["shop"~"^(bakery|pastry|confectionery|chocolate|coffee|deli)$"](-16.1,-48.3,-15.45,-47.3);
+);
+out center tags;
+""".strip(),
+    ),
+    (
+        "lojas",
+        """
+[out:json][timeout:30];
+(
+  nwr["shop"~"^(mall|department_store|books|stationery|music|clothes|shoes|boutique|jewelry|watches|bag|optician|cosmetics|perfumery|gift|art|craft|florist|toys|games|electronics|computer|mobile_phone|sports|bicycle|supermarket|convenience|beverages|wine|pet|butcher|greengrocer)$"](-16.1,-48.3,-15.45,-47.3);
+);
+out center tags;
+""".strip(),
+    ),
+    (
+        "cultura_lazer",
+        """
+[out:json][timeout:30];
+(
+  nwr["amenity"~"^(cinema|theatre|arts_centre|library)$"](-16.1,-48.3,-15.45,-47.3);
+  nwr["tourism"~"^(museum|gallery|attraction|viewpoint|zoo|theme_park)$"](-16.1,-48.3,-15.45,-47.3);
+  nwr["leisure"~"^(park|garden|nature_reserve|sports_centre|bowling_alley|escape_game|amusement_arcade)$"](-16.1,-48.3,-15.45,-47.3);
+);
+out center tags;
+""".strip(),
+    ),
+)
+
+
 def consultar_overpass_df(timeout: float = 45.0) -> list[dict[str, Any]]:
-    """Executa a query Overpass QL na API pública do OpenStreetMap com mirrors de redundância."""
+    """Executa subconsultas Overpass QL por grupo na API pública do OpenStreetMap com mirrors de redundância."""
     if httpx is None:
         raise RuntimeError("httpx não instalado para consultar Overpass API.")
     headers = {"User-Agent": "BSBora-DataPipeline/1.0 (https://github.com/aleesousa/BsBora)"}
+    elementos_por_chave: dict[tuple[str, Any], dict[str, Any]] = {}
+    subconsultas_ok = 0
     ultimo_erro: Exception | None = None
+
     with httpx.Client(timeout=timeout) as client:
-        for endpoint in OVERPASS_ENDPOINTS:
-            try:
-                resp = client.post(endpoint, data={"data": OVERPASS_QUERY_DF}, headers=headers)
-                resp.raise_for_status()
-                payload = resp.json()
-                elementos = payload.get("elements", [])
-                return elementos if isinstance(elementos, list) else []
-            except Exception as exc:
-                ultimo_erro = exc
-                logger.debug("Mirror Overpass falhou (%s): %s", endpoint, exc)
-                continue
-    raise RuntimeError(f"Todos os endpoints Overpass falharam: {ultimo_erro}")
+        for idx, (grupo, query) in enumerate(OVERPASS_SUBQUERIES):
+            if idx > 0:
+                time.sleep(1.2)
+            sucesso_grupo = False
+            for endpoint in OVERPASS_ENDPOINTS:
+                try:
+                    resp = client.post(endpoint, data={"data": query}, headers=headers)
+                    resp.raise_for_status()
+                    payload = resp.json()
+                    elementos = payload.get("elements", [])
+                    if isinstance(elementos, list):
+                        for el in elementos:
+                            if isinstance(el, dict):
+                                elementos_por_chave[(str(el.get("type") or "node"), el.get("id"))] = el
+                    sucesso_grupo = True
+                    subconsultas_ok += 1
+                    break
+                except Exception as exc:
+                    ultimo_erro = exc
+                    logger.debug("Mirror Overpass falhou (%s, grupo=%s): %s", endpoint, grupo, exc)
+                    continue
+            if not sucesso_grupo:
+                logger.warning("Subconsulta Overpass '%s' falhou em todos os mirrors.", grupo)
+
+    if subconsultas_ok == 0:
+        raise RuntimeError(f"Todos os endpoints Overpass falharam: {ultimo_erro}")
+    return list(elementos_por_chave.values())
 
 
 def _selecionar_balanceado(registros: list[dict[str, Any]], limite: int) -> list[dict[str, Any]]:
@@ -758,6 +813,60 @@ def sincronizar_supabase_osm(
             else:
                 raise RuntimeError(f"Erro Supabase locais_osm ({resp.status_code}): {resp.text[:200]}")
     return total
+
+
+def despublicar_osm_ausentes_supabase(
+    ids_ativos: set[str],
+    *,
+    usou_fallback: bool,
+    min_ativos: int = 1000,
+) -> dict[str, int]:
+    """Incrementa ausências consecutivas e despublica locais OSM após 3 coletas ao vivo sem retorno."""
+    if usou_fallback or len(ids_ativos) < min_ativos or httpx is None:
+        return {"incrementados": 0, "despublicados": 0}
+    supabase_url = os.environ.get("SUPABASE_URL") or os.environ.get("VITE_SUPABASE_URL")
+    supabase_key = (
+        os.environ.get("SUPABASE_SERVICE_KEY")
+        or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+    )
+    if not supabase_url or not supabase_key:
+        return {"incrementados": 0, "despublicados": 0}
+
+    base = supabase_url.rstrip("/")
+    headers = {
+        "apikey": supabase_key,
+        "Authorization": f"Bearer {supabase_key}",
+        "Content-Type": "application/json",
+    }
+    incrementados = 0
+    despublicados = 0
+    with httpx.Client(timeout=20.0) as client:
+        resp = client.get(
+            f"{base}/rest/v1/locais_osm",
+            params={"select": "id_evento,falhas_ausencia_consecutivas", "publicado": "eq.true", "limit": "10000"},
+            headers=headers,
+        )
+        if resp.status_code != 200:
+            return {"incrementados": 0, "despublicados": 0}
+        for row in resp.json():
+            id_ev = row.get("id_evento")
+            if not id_ev or id_ev in ids_ativos:
+                continue
+            faltas = int(row.get("falhas_ausencia_consecutivas") or 0) + 1
+            patch = {"falhas_ausencia_consecutivas": faltas}
+            if faltas >= 3:
+                patch["publicado"] = False
+            r_patch = client.patch(
+                f"{base}/rest/v1/locais_osm",
+                params={"id_evento": f"eq.{id_ev}"},
+                json=patch,
+                headers=headers,
+            )
+            if r_patch.status_code in (200, 204):
+                incrementados += 1
+                if faltas >= 3:
+                    despublicados += 1
+    return {"incrementados": incrementados, "despublicados": despublicados}
 
 
 def main() -> int:

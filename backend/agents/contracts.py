@@ -207,6 +207,7 @@ class StoreCheckResponse(AgentContract):
     regiao_administrativa: str | None = None
     endereco: str | None = None
     horario_cadastrado: str | None = None
+    coletado_em: str | None = None
     maps_local: str
     maps_lojas_entorno: str
     maps_como_chegar: str
