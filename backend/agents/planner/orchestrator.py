@@ -52,6 +52,7 @@ from .sessions import SessionStore, store
 NOMES = {"rag": "RAG", "eventos": "Eventos", "clima": "Clima", "transporte": "Transporte", "financeiro": "Financeiro"}
 
 
+FONTES_DEGRADADAS = frozenset({"falhou", "arquivo_local_apos_falha"})
 AVISO_CATALOGO_INDISPONIVEL = ("Não consegui consultar o catálogo agora; a análise usa só os dados do cartaz. "
                                "Confira preço e horário na fonte do evento.")
 AVISO_CATALOGO_PARCIAL = ("Parte do catálogo não respondeu; a conferência do cartaz pode estar incompleta. "
@@ -59,7 +60,7 @@ AVISO_CATALOGO_PARCIAL = ("Parte do catálogo não respondeu; a conferência do 
 
 
 class Planner:
-    # Origem do catálogo usado na última conciliação: supabase, parcial, indisponivel ou exemplos.
+    # Origem do catálogo usado na última conciliação: completo, parcial, indisponivel ou exemplos.
     catalogo_origem: str | None = None
 
     def __init__(self, gateway: AgentGateway, llm: PlannerLLM, sessions: SessionStore):
@@ -404,12 +405,15 @@ class Planner:
 
         Compartilhado pelas rotas /planejar (JSON) e /planejar-com-cartaz (multipart).
         Falhas de carga não interrompem o planejamento: sem catálogo, o cartaz é avaliado sozinho.
-        A origem fica em `self.catalogo_origem` e no evento `planner_catalogo` do log.
+        A origem fica em `self.catalogo_origem` e no evento `planner_catalogo` do log, junto
+        com a fonte de cada parte (eventos, cinema e passeios) informada pelos carregadores.
         """
         falhas: list[str] = []
+        # Preenchido pelos carregadores: supabase, arquivo_local, arquivo_local_apos_falha, falhou...
+        fontes: dict[str, str] = {}
         eventos_base: list[EventTour] = []
         try:
-            eventos_base = await load_events(self.gateway.settings, client=self.gateway.client)
+            eventos_base = await load_events(self.gateway.settings, client=self.gateway.client, fontes=fontes)
         except Exception as erro:
             # Só o tipo do erro: a mensagem pode conter a URL ou a chave do Supabase.
             falhas.append(f"eventos:{type(erro).__name__}")
@@ -420,12 +424,16 @@ class Planner:
                 self.gateway.settings,
                 client=self.gateway.client,
                 events=eventos_base,
+                fontes=fontes,
             )
         except Exception as erro:
             falhas.append(f"catalogo:{type(erro).__name__}")
             catalogo = list(eventos_base)
 
-        origem = ("parcial" if catalogo else "indisponivel") if falhas else "supabase"
+        # Os carregadores têm fallback próprio para arquivos locais: uma parte que caiu no
+        # arquivo depois de uma falha do Supabase também conta como catálogo degradado.
+        degradado = bool(falhas) or any(f in FONTES_DEGRADADAS for f in fontes.values())
+        origem = ("parcial" if catalogo else "indisponivel") if degradado else "completo"
         # Lugares fictícios só no modo de teste: no modo real, um cartaz nunca é
         # conciliado com eventos inventados.
         if not catalogo and self.gateway.fonte("eventos") == "mock" and CANDIDATOS_MOCK:
@@ -450,7 +458,7 @@ class Planner:
                 for c in CANDIDATOS_MOCK
             ]
         self.catalogo_origem = origem
-        registrar("planner_catalogo", origem=origem, itens=len(catalogo), falhas=falhas)
+        registrar("planner_catalogo", origem=origem, itens=len(catalogo), fontes=fontes, falhas=falhas)
         return catalogo
 
     def avisos_do_catalogo(self) -> list[str]:

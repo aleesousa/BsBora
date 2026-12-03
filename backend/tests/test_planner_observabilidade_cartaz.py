@@ -178,7 +178,7 @@ def test_supabase_ok_registra_origem_sem_aviso(monkeypatch, caplog):
     assert orchestrator.AVISO_CATALOGO_INDISPONIVEL not in corpo["avisos"]
     assert orchestrator.AVISO_CATALOGO_PARCIAL not in corpo["avisos"]
     catalogo = um(logs, "planner_catalogo")
-    assert catalogo["origem"] == "supabase" and catalogo["falhas"] == []
+    assert catalogo["origem"] == "completo" and catalogo["falhas"] == []
 
 
 def test_modo_mock_continua_usando_os_lugares_ficticios(monkeypatch, caplog):
@@ -196,7 +196,7 @@ def test_conciliacao_fica_no_log_com_resultado_duracao_e_request_id(monkeypatch,
     registro = conciliacao[0]
     assert registro["agente"] == "eventos" and registro["situacao"] == "ok" and registro["fonte"] == "real"
     assert registro["resultado"] == corpo["conciliacao_cartaz"]["status"]
-    assert registro["catalogo"] == "supabase" and registro["duracao_ms"] >= 0
+    assert registro["catalogo"] == "completo" and registro["duracao_ms"] >= 0
     assert registro["request_id"] == corpo["observability"]["request_id"]
     # A duração da conciliação passa a entrar no tempo de Eventos devolvido na resposta.
     assert corpo["observability"]["eventos_elapsed_ms"] is not None
