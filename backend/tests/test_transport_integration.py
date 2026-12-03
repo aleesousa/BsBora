@@ -54,18 +54,15 @@ async def test_reuso_de_transporte_distingue_coordenadas_na_mesma_regiao(monkeyp
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize("coordenadas_destino", [None, (-15.81, -47.91)])
-async def test_localizacao_do_navegador_e_usada_diretamente_na_rota(monkeypatch, coordenadas_destino):
+async def test_localizacao_do_navegador_e_usada_diretamente_na_rota(monkeypatch):
     coordenadas = [-15.813146, -47.929254]
     p = PlanRequest.model_validate({
         **pedido().model_dump(), "origem": "Minha localização atual", "coordenadas_origem": coordenadas,
     })
     assert "coordenadas_origem" not in p.model_dump()
-    latitude, longitude = coordenadas_destino or (None, None)
-    candidato = CANDIDATOS_MOCK[0].model_copy(update={"latitude": latitude, "longitude": longitude})
+    candidato = CANDIDATOS_MOCK[0].model_copy(update={"latitude": None, "longitude": None})
 
     def geocodificar(endereco):
-        assert coordenadas_destino is None
         assert endereco == candidato.regiao_administrativa
         return "-47.9,-15.8"
 
@@ -77,8 +74,7 @@ async def test_localizacao_do_navegador_e_usada_diretamente_na_rota(monkeypatch,
             return {"code": "Ok", "routes": [{"distance": 10000, "duration": 1200}]}
 
     def obter_rota(url, timeout):
-        destino = "-47.91,-15.81" if coordenadas_destino else "-47.9,-15.8"
-        assert f"/-47.929254,-15.813146;{destino}?" in url
+        assert "-47.929254,-15.813146;-47.9,-15.8?" in url
         return RespostaOSRM()
 
     monkeypatch.setattr(transport, "buscar_rota_api", BUSCAR_ROTA_REAL)

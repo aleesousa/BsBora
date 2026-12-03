@@ -122,10 +122,7 @@ def verificar_gratuidade(data_str):
     return False
 
 def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viagem, coord_destino=None, *, coord_origem=None):
-    """Estima o custo de ida e volta em centavos para o grupo.
-
-    A distância e o tempo estimado correspondem à ida.
-    """
+    """Estima o custo de ida e volta em centavos para o grupo."""
     if not origem or str(origem).strip() == "":
         return {"erro": "Origem não informada. Por favor, diga de onde você está saindo."}
 
