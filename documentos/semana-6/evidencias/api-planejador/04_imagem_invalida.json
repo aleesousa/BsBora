@@ -11,10 +11,10 @@
   },
   "cartaz": "bytes de PDF enviados como PNG",
   "status_code": 415,
-  "x_request_id": "4d179f431a5d44439c1c57a8b76f2fbd",
+  "x_request_id": "8a9b59d020014c08845982ee020f8447",
   "tempo_cliente_s": 0.01,
   "resposta": {
     "detail": "Formato não suportado. Envie o cartaz como imagem PNG, JPEG ou WebP.",
-    "request_id": "4d179f431a5d44439c1c57a8b76f2fbd"
+    "request_id": "8a9b59d020014c08845982ee020f8447"
   }
 }

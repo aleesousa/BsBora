@@ -11,10 +11,10 @@
   },
   "cartaz": "documentos/semana-6/cartazes/cartaz_dezembro_preco_cortado.png",
   "status_code": 200,
-  "x_request_id": "dc18d75ba0e6402ea7312671e80e0c1f",
-  "tempo_cliente_s": 6.54,
+  "x_request_id": "635e71c7171d4e63a975eb04788834b2",
+  "tempo_cliente_s": 8.33,
   "resposta": {
-    "session_id": "19e28efc8b6b4575ad50f615b86e26f2",
+    "session_id": "816da2d69432463686eed7bd85f4252c",
     "sugestoes": [
       {
         "opcao": 1,
@@ -30,7 +30,7 @@
         "fonte_url": "cartaz:sha256:f0cc29e33f997a820bf94268ed0ef47f8a178187b2e5002335f444f74a3c637e",
         "sessao_data": "2026-12-05",
         "sessao_horario": "20:00:00",
-        "versao_proposta": "e75fa511e37803f6d60ba4d20e9438f2e9647d128fab0537d7d15a37296a5ee3",
+        "versao_proposta": "cba83bb638067a18b647ea5eac088d0554ef941689518023cc7866a4ac7ff0fc",
         "custos": {
           "status": "dados_insuficientes",
           "custos_discriminados": [
@@ -105,14 +105,14 @@
         "agente": "eventos",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 3349,
+        "duracao_ms": 5452,
         "detalhe": "Conciliação multimodal: preco_desconhecido"
       },
       {
         "agente": "transporte",
         "situacao": "falhou",
         "fonte": "real",
-        "duracao_ms": 2980,
+        "duracao_ms": 2677,
         "detalhe": "RuntimeError"
       },
       {
@@ -128,12 +128,12 @@
       "Agente Transporte indisponível: o Planejador seguiu sem parte dos dados dele."
     ],
     "llm": "deterministico",
-    "execution_id": "df42b748461a4eea98c99f202966516f",
+    "execution_id": "bb5d0ea03bed4f6eb6c59fe2442ef4e3",
     "avaliacoes_financeiras": [
       {
-        "execution_id": "df42b748461a4eea98c99f202966516f",
+        "execution_id": "bb5d0ea03bed4f6eb6c59fe2442ef4e3",
         "codigo": "cartaz-f0cc29e33f99",
-        "versao_proposta": "e75fa511e37803f6d60ba4d20e9438f2e9647d128fab0537d7d15a37296a5ee3",
+        "versao_proposta": "cba83bb638067a18b647ea5eac088d0554ef941689518023cc7866a4ac7ff0fc",
         "tentativa": 0,
         "proposta": {
           "participantes": 1,
@@ -240,10 +240,10 @@
     "modelo_planejador": null,
     "observability": {
       "planejador_elapsed_ms": null,
-      "eventos_elapsed_ms": 3349.32,
+      "eventos_elapsed_ms": 5452.13,
       "financeiro_elapsed_ms": 0.28,
-      "request_id": "dc18d75ba0e6402ea7312671e80e0c1f",
-      "total_elapsed_ms": 6527.45
+      "request_id": "635e71c7171d4e63a975eb04788834b2",
+      "total_elapsed_ms": 8324.14
     },
     "cartaz": {
       "imagem": {

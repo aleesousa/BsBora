@@ -11,10 +11,10 @@
   },
   "cartaz": null,
   "status_code": 200,
-  "x_request_id": "5093c19df25a4938a994e36f6d83d8de",
-  "tempo_cliente_s": 23.6,
+  "x_request_id": "056ae826c73e4aa5a51e5df1b25223b8",
+  "tempo_cliente_s": 26.79,
   "resposta": {
-    "session_id": "253ea7f10cfa4305a3a075f37f4b7595",
+    "session_id": "68621df4e9bb498f9aff91446f8cf79a",
     "sugestoes": [
       {
         "opcao": 1,
@@ -261,15 +261,15 @@
       "regiao": "Plano Piloto",
       "data": "2026-12-05",
       "status": "disponivel",
-      "temperatura_maxima": 25.8,
-      "temperatura_minima": 21.7,
-      "probabilidade_chuva": 84,
-      "precipitacao_mm": 1.7,
+      "temperatura_maxima": 26.6,
+      "temperatura_minima": 23.0,
+      "probabilidade_chuva": 78,
+      "precipitacao_mm": 0.4,
       "codigo_clima": 51,
       "descricao_clima": "Garoa leve",
       "chove": true,
       "recomendacao_ambiente": "coberto",
-      "aviso": "Atenção ao clima em Plano Piloto: garoa leve prevista para 05/12/2026 com 84% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Guará (corredor da rota).",
+      "aviso": "Atenção ao clima em Plano Piloto: garoa leve prevista para 05/12/2026 com 78% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Guará (corredor da rota).",
       "regiao_normalizada": "plano piloto",
       "latitude": -15.7975,
       "longitude": -47.8919,
@@ -286,30 +286,30 @@
       "previsao_turnos": {
         "manha": {
           "turno": "manha",
-          "temperatura_maxima": 28.2,
-          "temperatura_minima": 20.0,
-          "probabilidade_chuva": 35,
-          "precipitacao_mm": 0.1,
+          "temperatura_maxima": 27.0,
+          "temperatura_minima": 19.1,
+          "probabilidade_chuva": 22,
+          "precipitacao_mm": 0.2,
           "codigo_clima": 51,
           "descricao_clima": "Garoa leve",
           "chove": true
         },
         "tarde": {
           "turno": "tarde",
-          "temperatura_maxima": 29.7,
-          "temperatura_minima": 27.0,
-          "probabilidade_chuva": 83,
-          "precipitacao_mm": 1.1,
+          "temperatura_maxima": 29.5,
+          "temperatura_minima": 27.4,
+          "probabilidade_chuva": 73,
+          "precipitacao_mm": 0.5,
           "codigo_clima": 51,
           "descricao_clima": "Garoa leve",
           "chove": true
         },
         "noite": {
           "turno": "noite",
-          "temperatura_maxima": 25.8,
-          "temperatura_minima": 21.7,
-          "probabilidade_chuva": 84,
-          "precipitacao_mm": 1.7,
+          "temperatura_maxima": 26.6,
+          "temperatura_minima": 23.0,
+          "probabilidade_chuva": 78,
+          "precipitacao_mm": 0.4,
           "codigo_clima": 51,
           "descricao_clima": "Garoa leve",
           "chove": true
@@ -328,183 +328,183 @@
         "agente": "eventos",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 1130,
+        "duracao_ms": 1878,
         "detalhe": null
       },
       {
         "agente": "clima",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 896,
+        "duracao_ms": 1230,
         "detalhe": null
       },
       {
         "agente": "clima",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 591,
+        "duracao_ms": 835,
         "detalhe": null
       },
       {
         "agente": "clima",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 962,
+        "duracao_ms": 1348,
         "detalhe": null
       },
       {
         "agente": "clima",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 431,
+        "duracao_ms": 630,
         "detalhe": null
       },
       {
         "agente": "clima",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 943,
+        "duracao_ms": 904,
         "detalhe": null
       },
       {
         "agente": "clima",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 679,
+        "duracao_ms": 1346,
         "detalhe": null
       },
       {
         "agente": "clima",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 922,
+        "duracao_ms": 1322,
         "detalhe": null
       },
       {
         "agente": "clima",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 579,
+        "duracao_ms": 876,
         "detalhe": null
       },
       {
         "agente": "clima",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 940,
+        "duracao_ms": 872,
         "detalhe": null
       },
       {
         "agente": "clima",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 589,
+        "duracao_ms": 1259,
         "detalhe": null
       },
       {
         "agente": "clima",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 942,
+        "duracao_ms": 1257,
         "detalhe": null
       },
       {
         "agente": "transporte",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 6061,
+        "duracao_ms": 6399,
         "detalhe": null
       },
       {
         "agente": "transporte",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 3031,
+        "duracao_ms": 3371,
         "detalhe": null
       },
       {
         "agente": "transporte",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 3119,
+        "duracao_ms": 3285,
         "detalhe": null
       },
       {
         "agente": "transporte",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 3140,
+        "duracao_ms": 3593,
         "detalhe": null
       },
       {
         "agente": "transporte",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 3058,
+        "duracao_ms": 3473,
         "detalhe": null
       },
       {
         "agente": "transporte",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 3028,
+        "duracao_ms": 3376,
         "detalhe": null
       },
       {
         "agente": "financeiro",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 1,
+        "duracao_ms": 0,
         "detalhe": null
       },
       {
         "agente": "financeiro",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 1,
+        "duracao_ms": 0,
         "detalhe": null
       },
       {
         "agente": "financeiro",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 1,
+        "duracao_ms": 0,
         "detalhe": null
       },
       {
         "agente": "financeiro",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 1,
+        "duracao_ms": 0,
         "detalhe": null
       },
       {
         "agente": "financeiro",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 1,
+        "duracao_ms": 0,
         "detalhe": null
       },
       {
         "agente": "financeiro",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 1,
+        "duracao_ms": 0,
         "detalhe": null
       }
     ],
     "avisos": [
-      "Atenção ao clima em Plano Piloto: garoa leve prevista para 05/12/2026 com 84% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Guará (corredor da rota).",
-      "Atenção ao clima em Samambaia: garoa moderada prevista para 05/12/2026 com 84% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída).",
-      "Atenção ao clima em Sobradinho: garoa moderada prevista para 05/12/2026 com 84% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Cruzeiro (corredor da rota).",
-      "Atenção ao clima em Não confirmada: garoa leve prevista para 05/12/2026 com 84% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Região 'Não confirmada' não identificada entre as 37 RAs; previsão consultada para a referência central de Brasília (Plano Piloto).",
-      "Atenção ao clima em Planaltina: garoa moderada prevista para 05/12/2026 com 73% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Sobradinho (corredor da rota).",
-      "Atenção ao clima em Núcleo Bandeirante: garoa leve prevista para 05/12/2026 com 84% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Águas Claras (corredor da rota).",
-      "Atenção ao clima em Lago Sul: garoa leve prevista para 05/12/2026 com 84% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Candangolândia (corredor da rota).",
-      "Atenção ao clima em Ceilândia: garoa moderada prevista para 05/12/2026 com 84% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída).",
-      "Atenção ao clima em Sobradinho II: garoa moderada prevista para 05/12/2026 com 84% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Sobradinho (corredor da rota).",
-      "Atenção ao clima em Lago Norte: garoa moderada prevista para 05/12/2026 com 84% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Guará (corredor da rota).",
-      "Atenção ao clima em Jardim Botânico: garoa leve prevista para 05/12/2026 com 82% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Candangolândia (corredor da rota).",
+      "Atenção ao clima em Plano Piloto: garoa leve prevista para 05/12/2026 com 78% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Guará (corredor da rota).",
+      "Atenção ao clima em Samambaia: nublado prevista para 05/12/2026 com 78% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída).",
+      "Atenção ao clima em Sobradinho: garoa leve prevista para 05/12/2026 com 63% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Cruzeiro (corredor da rota).",
+      "Atenção ao clima em Não confirmada: garoa leve prevista para 05/12/2026 com 78% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Região 'Não confirmada' não identificada entre as 37 RAs; previsão consultada para a referência central de Brasília (Plano Piloto).",
+      "Atenção ao clima em Planaltina: garoa leve prevista para 05/12/2026 com 57% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Sobradinho (corredor da rota).",
+      "Atenção ao clima em Núcleo Bandeirante: garoa moderada prevista para 05/12/2026 com 78% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Águas Claras (corredor da rota).",
+      "Atenção ao clima em Lago Sul: garoa moderada prevista para 05/12/2026 com 63% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Candangolândia (corredor da rota).",
+      "Atenção ao clima em Ceilândia: nublado prevista para 05/12/2026 com 78% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída).",
+      "Atenção ao clima em Sobradinho II: garoa leve prevista para 05/12/2026 com 63% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Sobradinho (corredor da rota).",
+      "Atenção ao clima em Lago Norte: garoa leve prevista para 05/12/2026 com 63% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Guará (corredor da rota).",
+      "Atenção ao clima em Jardim Botânico: garoa moderada prevista para 05/12/2026 com 71% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Candangolândia (corredor da rota).",
       "Falha ao consultar o Ollama (ConnectError). Eventos selecionou candidatos por regra fixa.",
       "Falha ao consultar o Ollama (ConnectError). Financeiro manteve os cálculos e a orientação por regra fixa.",
       "O Ollama não respondeu; o Planejador usou respostas fixas (modo fake).",
@@ -517,10 +517,10 @@
       "Agente RAG indisponível: o Planejador seguiu sem parte dos dados dele."
     ],
     "llm": "fake",
-    "execution_id": "40a08be4d06f461d81c1362d3e573b40",
+    "execution_id": "5d9106d001474db4b4ee0f9d91dbeba4",
     "avaliacoes_financeiras": [
       {
-        "execution_id": "40a08be4d06f461d81c1362d3e573b40",
+        "execution_id": "5d9106d001474db4b4ee0f9d91dbeba4",
         "codigo": "PSS-013",
         "versao_proposta": "cc9b10d457c2d00aca335d63a6973cd4eee939d4daaa519eae18b0649e472ff6",
         "tentativa": 0,
@@ -597,7 +597,7 @@
         }
       },
       {
-        "execution_id": "40a08be4d06f461d81c1362d3e573b40",
+        "execution_id": "5d9106d001474db4b4ee0f9d91dbeba4",
         "codigo": "PSS-015",
         "versao_proposta": "f4bec2d67434cf5285b670a63fa68debb6d173a908d4eec21ac34eb786a768f2",
         "tentativa": 0,
@@ -674,7 +674,7 @@
         }
       },
       {
-        "execution_id": "40a08be4d06f461d81c1362d3e573b40",
+        "execution_id": "5d9106d001474db4b4ee0f9d91dbeba4",
         "codigo": "PSS-054",
         "versao_proposta": "a8f91d63b99d038778fbe043698af06b7f6f0e14fcbea931bb8ef4646ec4a30b",
         "tentativa": 0,
@@ -751,7 +751,7 @@
         }
       },
       {
-        "execution_id": "40a08be4d06f461d81c1362d3e573b40",
+        "execution_id": "5d9106d001474db4b4ee0f9d91dbeba4",
         "codigo": "PSS-011",
         "versao_proposta": "c59c54259b717b567160a29fddfa58a47e545f891c1653335d27e12a24543158",
         "tentativa": 0,
@@ -828,7 +828,7 @@
         }
       },
       {
-        "execution_id": "40a08be4d06f461d81c1362d3e573b40",
+        "execution_id": "5d9106d001474db4b4ee0f9d91dbeba4",
         "codigo": "PSS-012",
         "versao_proposta": "c7c251a19e10b943eef93616cb065479d6019116884475ac3896bd8cda0a7fa3",
         "tentativa": 0,
@@ -905,7 +905,7 @@
         }
       },
       {
-        "execution_id": "40a08be4d06f461d81c1362d3e573b40",
+        "execution_id": "5d9106d001474db4b4ee0f9d91dbeba4",
         "codigo": "PSS-135",
         "versao_proposta": "9aacc45858017df0452f93a6388021245495a91de773e4bd498893ef62f89e50",
         "tentativa": 0,
@@ -987,11 +987,11 @@
     "orientacoes_financeiras": [],
     "modelo_planejador": null,
     "observability": {
-      "planejador_elapsed_ms": 2.46,
-      "eventos_elapsed_ms": 1132.86,
-      "financeiro_elapsed_ms": 13.03,
-      "request_id": "5093c19df25a4938a994e36f6d83d8de",
-      "total_elapsed_ms": 23570.54
+      "planejador_elapsed_ms": 1.65,
+      "eventos_elapsed_ms": 1881.09,
+      "financeiro_elapsed_ms": 7.62,
+      "request_id": "056ae826c73e4aa5a51e5df1b25223b8",
+      "total_elapsed_ms": 26763.16
     },
     "cartaz": null,
     "analise_cartaz": null,

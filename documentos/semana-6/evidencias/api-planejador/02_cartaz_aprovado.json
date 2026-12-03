@@ -11,10 +11,10 @@
   },
   "cartaz": "documentos/semana-6/cartazes/cartaz_dezembro_completo.png",
   "status_code": 200,
-  "x_request_id": "be9f019a37ea4b21b4be9747d7c1ea06",
-  "tempo_cliente_s": 10.95,
+  "x_request_id": "f29950c8da3548bd9891416a2077e952",
+  "tempo_cliente_s": 13.14,
   "resposta": {
-    "session_id": "63a60b4d0fd84f8ea3598827b21a7140",
+    "session_id": "0d9eb1adec31452498b4890be3b663a6",
     "sugestoes": [
       {
         "opcao": 1,
@@ -45,7 +45,7 @@
         "fonte_url": "https://www.df.gov.br/",
         "sessao_data": "2026-12-05",
         "sessao_horario": "20:00:00",
-        "versao_proposta": "6f3cd0f246a70002e741686c6b38461afa4bab21031564de7388e65512b0fe28",
+        "versao_proposta": "2d15c433ff378d825d604b1c824273dff2cbab3bb8afe5136fecc3e5b9a2bfcf",
         "custos": {
           "status": "aprovado",
           "custos_discriminados": [
@@ -103,14 +103,14 @@
         "agente": "eventos",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 4077,
+        "duracao_ms": 6388,
         "detalhe": "Conciliação multimodal: confirmado"
       },
       {
         "agente": "transporte",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 6261,
+        "duracao_ms": 6332,
         "detalhe": null
       },
       {
@@ -125,12 +125,12 @@
       "Evento 'Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)' confirmado no catálogo oficial do BSBora. Programação, horários e valores validados."
     ],
     "llm": "deterministico",
-    "execution_id": "c19031baa6bd445f9b134cc973b05d1e",
+    "execution_id": "0280855f27ab48c9a09c5c990da5bb5a",
     "avaliacoes_financeiras": [
       {
-        "execution_id": "c19031baa6bd445f9b134cc973b05d1e",
+        "execution_id": "0280855f27ab48c9a09c5c990da5bb5a",
         "codigo": "cartaz-e2d2f5a627dd",
-        "versao_proposta": "6f3cd0f246a70002e741686c6b38461afa4bab21031564de7388e65512b0fe28",
+        "versao_proposta": "2d15c433ff378d825d604b1c824273dff2cbab3bb8afe5136fecc3e5b9a2bfcf",
         "tentativa": 0,
         "proposta": {
           "participantes": 1,
@@ -211,10 +211,10 @@
     "modelo_planejador": null,
     "observability": {
       "planejador_elapsed_ms": null,
-      "eventos_elapsed_ms": 4077.48,
-      "financeiro_elapsed_ms": 0.3,
-      "request_id": "be9f019a37ea4b21b4be9747d7c1ea06",
-      "total_elapsed_ms": 10940.68
+      "eventos_elapsed_ms": 6388.57,
+      "financeiro_elapsed_ms": 0.34,
+      "request_id": "f29950c8da3548bd9891416a2077e952",
+      "total_elapsed_ms": 13127.54
     },
     "cartaz": {
       "imagem": {
@@ -293,21 +293,21 @@
         "ambiente": "coberto",
         "adequado_criancas": null,
         "acessibilidade": null,
-        "horarios": "01/12/2026 às 20:00",
+        "horarios": "03/12/2026 às 20:00",
         "preco_minimo": "20.0",
         "preco_maximo": null,
         "regras_preco": "A partir de R$ 20.00 (conferir taxa e lotes na fonte oficial).",
         "duracao_estimada_minutos": null,
         "fonte_url": "https://www.df.gov.br/",
-        "verificado_em": "2026-12-01",
+        "verificado_em": "2026-12-03",
         "publicado": true,
-        "origem_tabela": "eventos_sympla",
+        "origem_tabela": "eventos_brasilia",
         "fonte": "espacos_culturais",
-        "data_inicio": "2026-12-01",
+        "data_inicio": "2026-12-03",
         "hora_inicio": "20:00:00",
         "data_fim": "2026-12-28",
         "hora_fim": "22:00:00",
-        "dia_semana": "terça-feira",
+        "dia_semana": "quinta-feira",
         "local_nome": "Teatro Sesc Garagem — 913 Sul",
         "organizador": "Sesc-DF",
         "gratuito": false,

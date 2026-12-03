@@ -11,10 +11,10 @@
   },
   "cartaz": "documentos/semana-6/cartazes/cartaz_dezembro_completo.png",
   "status_code": 200,
-  "x_request_id": "78316ac485a2485c94af5c2efd513ced",
-  "tempo_cliente_s": 6.6,
+  "x_request_id": "60059fbd80804cf89920697cc91e3cd8",
+  "tempo_cliente_s": 8.94,
   "resposta": {
-    "session_id": "d914c900bb594131904266f31e1b7265",
+    "session_id": "c66fda1631ed4502aa6ca6880bb592c6",
     "sugestoes": [
       {
         "opcao": 1,
@@ -45,7 +45,7 @@
         "fonte_url": "https://www.df.gov.br/",
         "sessao_data": "2026-12-05",
         "sessao_horario": "20:00:00",
-        "versao_proposta": "6f3cd0f246a70002e741686c6b38461afa4bab21031564de7388e65512b0fe28",
+        "versao_proposta": "2d15c433ff378d825d604b1c824273dff2cbab3bb8afe5136fecc3e5b9a2bfcf",
         "custos": {
           "status": "aprovado",
           "custos_discriminados": [
@@ -103,14 +103,14 @@
         "agente": "eventos",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 71,
-        "detalhe": "Conciliação multimodal: confirmado"
+        "duracao_ms": 87,
+        "detalhe": "Conciliação multimodal: confirmado (catálogo: parcial)"
       },
       {
         "agente": "transporte",
         "situacao": "ok",
         "fonte": "real",
-        "duracao_ms": 6082,
+        "duracao_ms": 8479,
         "detalhe": null
       },
       {
@@ -122,15 +122,16 @@
       }
     ],
     "avisos": [
+      "Parte do catálogo não respondeu; a conferência do cartaz pode estar incompleta. Confira preço e horário na fonte do evento.",
       "Evento 'Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)' confirmado no catálogo oficial do BSBora. Programação, horários e valores validados."
     ],
     "llm": "deterministico",
-    "execution_id": "fa0d50a2ef534bb4a735bba09e847743",
+    "execution_id": "ac9d09ba537641d68bf24f331442e3e6",
     "avaliacoes_financeiras": [
       {
-        "execution_id": "fa0d50a2ef534bb4a735bba09e847743",
+        "execution_id": "ac9d09ba537641d68bf24f331442e3e6",
         "codigo": "cartaz-e2d2f5a627dd",
-        "versao_proposta": "6f3cd0f246a70002e741686c6b38461afa4bab21031564de7388e65512b0fe28",
+        "versao_proposta": "2d15c433ff378d825d604b1c824273dff2cbab3bb8afe5136fecc3e5b9a2bfcf",
         "tentativa": 0,
         "proposta": {
           "participantes": 1,
@@ -211,10 +212,10 @@
     "modelo_planejador": null,
     "observability": {
       "planejador_elapsed_ms": null,
-      "eventos_elapsed_ms": 71.29,
-      "financeiro_elapsed_ms": 0.33,
-      "request_id": "78316ac485a2485c94af5c2efd513ced",
-      "total_elapsed_ms": 6569.46
+      "eventos_elapsed_ms": 87.24,
+      "financeiro_elapsed_ms": 0.24,
+      "request_id": "60059fbd80804cf89920697cc91e3cd8",
+      "total_elapsed_ms": 8919.57
     },
     "cartaz": {
       "imagem": {
@@ -301,7 +302,7 @@
         "fonte_url": "https://www.df.gov.br/",
         "verificado_em": "2026-12-01",
         "publicado": true,
-        "origem_tabela": "eventos_sympla",
+        "origem_tabela": "eventos_brasilia",
         "fonte": "espacos_culturais",
         "data_inicio": "2026-12-01",
         "hora_inicio": "20:00:00",
