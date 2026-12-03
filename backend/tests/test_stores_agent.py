@@ -1,9 +1,6 @@
 """Testes unitários para o módulo de Lojas e Funcionamento Comercial (StoresTool)."""
 
 from datetime import datetime
-from zoneinfo import ZoneInfo
-
-TZ_BRASILIA = ZoneInfo("America/Sao_Paulo")
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from fastapi.testclient import TestClient
@@ -20,6 +17,7 @@ from backend.agents.stores import (
 from backend.main import create_app
 
 TZ = ZoneInfo("America/Sao_Paulo")
+TZ_BRASILIA = TZ
 
 
 def test_normalize_text():
@@ -431,3 +429,73 @@ def test_cache_tenta_novamente_apos_503_e_pagina_alem_de_1000(monkeypatch):
     assert d2["codigo_local"] == "OSM-node-1001"
     monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
     monkeypatch.setattr(stores_mod, "_CATALOG_CACHE_AT", 0.0)
+
+
+def test_aviso_horario_antigo_coletado_em():
+    """Exibe aviso discreto apenas quando a coleta OSM tem mais de 14 dias."""
+    catalogo = [
+        {
+            "title": "Bar Antigo",
+            "metadata": {
+                "codigo": "OSM-node-777",
+                "nome": "Bar Antigo",
+                "regiao_administrativa": "Plano Piloto",
+                "horarios": "Mo-Su 18:00-23:00",
+                "coletado_em": "2026-11-01T10:00:00-03:00",
+            },
+        },
+        {
+            "title": "Bar Recente",
+            "metadata": {
+                "codigo": "OSM-node-778",
+                "nome": "Bar Recente",
+                "regiao_administrativa": "Plano Piloto",
+                "horarios": "Mo-Su 18:00-23:00",
+                "coletado_em": "2026-12-01T10:00:00-03:00",
+            },
+        },
+    ]
+    ref = datetime(2026, 12, 3, 20, 0, tzinfo=TZ)
+    res_antigo = consultar_lojas_comercio("Bar Antigo", data_hora=ref, catalogo=catalogo)
+    assert res_antigo.coletado_em == "2026-11-01T10:00:00-03:00"
+    assert "01/11/2026" in res_antigo.resposta_formatada_chat
+    assert "confirme o horário no link do Google Maps" in res_antigo.resposta_formatada_chat
+
+    res_recente = consultar_lojas_comercio("Bar Recente", data_hora=ref, catalogo=catalogo)
+    assert res_recente.coletado_em == "2026-12-01T10:00:00-03:00"
+    assert "confirme o horário no link do Google Maps" not in res_recente.resposta_formatada_chat
+
+
+def test_endpoint_catalog_freshness_demo_200_e_erro():
+    """Valida GET /api/catalog/freshness em modo demo, sucesso (200) e falha de rede."""
+    import httpx
+    from backend.config import Settings
+
+    # 1. Modo demo
+    app_demo = create_app(Settings(catalog_source="demo"))
+    with TestClient(app_demo) as c_demo:
+        r_demo = c_demo.get("/api/catalog/freshness")
+        assert r_demo.status_code == 200
+        assert r_demo.json() == {"catalog_source": "demo", "tabelas": {}}
+
+    # 2. Sucesso (200) + erro (500 / exceção) com MockTransport
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "locais_osm" in str(request.url):
+            raise httpx.ConnectTimeout("timeout")
+        if "sessoes_cinema" in str(request.url):
+            return httpx.Response(500, json={"error": "fail"})
+        return httpx.Response(200, json=[{"coletado_em": "2026-12-03T10:00:00-03:00"}])
+
+    settings_supa = Settings(
+        catalog_source="supabase",
+        supabase_url="https://exemplo.supabase.co",
+        supabase_publishable_key="sb_publishable_teste",
+    )
+    app_supa = create_app(settings_supa, transport=httpx.MockTransport(handler))
+    with TestClient(app_supa) as c_supa:
+        r_supa = c_supa.get("/api/catalog/freshness")
+        assert r_supa.status_code == 200
+        dados = r_supa.json()["tabelas"]
+        assert dados["eventos_brasilia"] == {"status": "ok", "ultima_coleta": "2026-12-03T10:00:00-03:00"}
+        assert dados["sessoes_cinema"]["status"] == "http_500"
+        assert dados["locais_osm"]["status"] == "offline"

@@ -116,14 +116,30 @@ def test_consolidar_eventos_apenas_culturais_e_ccbb():
 
 
 def test_consolidar_eventos_apenas_geek_e_ccbb():
-    eventos, metricas = consolidar_eventos(
-        incluir_sympla=False,
-        incluir_geek=True,
-        incluir_ccbb=True,
-        permitir_fallback=True,
-    )
+    from types import SimpleNamespace
 
-    assert len(eventos) >= 10
+    geek_evs = [
+        {"id_evento": f"GEEK-{i}", "fonte": "geek_torneios", "nome_evento": f"Torneio Geek {i}", "data_inicio": "2099-12-10", "local_nome": "Asa Sul"}
+        for i in range(6)
+    ]
+    ccbb_evs = [
+        {"id_evento": f"CCB-{i}", "fonte": "ccbb_brasilia", "nome_evento": f"Exposição CCBB {i}", "data_inicio": "2099-12-10", "local_nome": "CCBB Brasília"}
+        for i in range(5)
+    ]
+    met_fake = SimpleNamespace(to_dict=lambda: {"eventos_validos": 5, "usou_fallback": False})
+
+    with (
+        patch("dados.scraper.coletar_todos_eventos.coletar_eventos_geek_com_metricas", return_value=(geek_evs, met_fake)),
+        patch("dados.scraper.coletar_todos_eventos.coletar_eventos_ccbb_com_metricas", return_value=(ccbb_evs, met_fake)),
+    ):
+        eventos, metricas = consolidar_eventos(
+            incluir_sympla=False,
+            incluir_geek=True,
+            incluir_ccbb=True,
+            permitir_fallback=True,
+        )
+
+    assert len(eventos) >= 11
     assert "sympla" not in metricas.fontes_executadas
     assert "geek_torneios" in metricas.fontes_executadas
     assert "ccbb_brasilia" in metricas.fontes_executadas

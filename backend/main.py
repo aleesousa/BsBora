@@ -2,6 +2,7 @@ import asyncio
 from contextlib import asynccontextmanager, suppress
 from dataclasses import replace
 import os
+from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -88,6 +89,42 @@ def create_app(settings: Settings | None = None, transport=None):
                               else "catalog_text"),
                 "event_ranking": settings.event_ranking,
                 "embedding_model": settings.ollama_embedding_model}
+
+    @app.get("/api/catalog/freshness")
+    async def catalog_freshness():
+        """Retorna a data da coleta mais recente das tabelas públicas no Supabase."""
+        if settings.catalog_source == "demo" or not settings.catalog_configured:
+            return {"catalog_source": settings.catalog_source, "tabelas": {}}
+        consultas = (
+            ("eventos_brasilia", "coletado_em", "coletado_em.desc"),
+            ("sessoes_cinema", "coletado_em", "coletado_em.desc"),
+            ("locais_osm", "coletado_em", "coletado_em.desc"),
+        )
+        headers = {
+            "apikey": settings.supabase_publishable_key,
+            "Authorization": f"Bearer {settings.supabase_publishable_key}",
+        }
+
+        async def _consultar_tabela(tabela: str, campo: str, ordem: str) -> tuple[str, dict[str, Any]]:
+            try:
+                r = await app.state.client.get(
+                    f"{settings.supabase_url}/rest/v1/{tabela}",
+                    params={"select": campo, "publicado": "eq.true", "order": ordem, "limit": "1"},
+                    headers=headers,
+                    timeout=5.0,
+                )
+                if r.status_code == 200:
+                    payload = r.json()
+                    if isinstance(payload, list) and payload:
+                        return tabela, {"status": "ok", "ultima_coleta": payload[0].get(campo)}
+                    return tabela, {"status": "ok", "ultima_coleta": None}
+                return tabela, {"status": f"http_{r.status_code}", "ultima_coleta": None}
+            except Exception as exc:
+                logger.warning("Falha ao consultar frescor da tabela %s: %s", tabela, exc)
+                return tabela, {"status": "offline", "ultima_coleta": None}
+
+        resultados = await asyncio.gather(*(_consultar_tabela(t, c, o) for t, c, o in consultas))
+        return {"catalog_source": settings.catalog_source, "tabelas": dict(resultados)}
 
     @app.post("/api/retrieve", response_model=SearchResult)
     async def retrieve(body: SearchRequest):
