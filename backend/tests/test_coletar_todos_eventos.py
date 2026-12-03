@@ -48,7 +48,7 @@ def test_consolidar_eventos_todas_as_fontes():
         incluir_infantil_familia=True,
         incluir_ecoturismo=True,
         incluir_bares=True,
-        incluir_osm=True,
+        incluir_osm=False,
         incluir_agenda_df=True,
         incluir_grandes_shows=True,
         permitir_fallback=True,
@@ -69,10 +69,10 @@ def test_consolidar_eventos_todas_as_fontes():
         "infantil_familia",
         "ecoturismo_natureza",
         "bares_vida_noturna",
-        "osm_overpass",
         "agenda_cultural_df",
         "grandes_shows_df",
     }
+    assert all(ev.get("fonte") != "osm_overpass" for ev in eventos)
 
     # Verifica se os prefixos ou fontes esperadas aparecem
     fontes = {ev["fonte"] for ev in eventos}

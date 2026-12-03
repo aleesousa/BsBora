@@ -154,3 +154,61 @@ def test_normaliza_meia_noite_24h_e_preco_desconhecido():
     assert ev_parque["preco_minimo"] == 0.0
 
 
+def test_preserva_filiais_mesmo_nome_e_enderecos_diferentes(monkeypatch):
+    elementos = [
+        {
+            "type": "node",
+            "id": 1001,
+            "lat": -15.8390,
+            "lon": -48.0230,
+            "tags": {"name": "Coco Bambu", "amenity": "restaurant", "addr:street": "Av. das Castanheiras", "addr:suburb": "Águas Claras"},
+        },
+        {
+            "type": "node",
+            "id": 1002,
+            "lat": -15.8250,
+            "lon": -47.8750,
+            "tags": {"name": "Coco Bambu", "amenity": "restaurant", "addr:street": "SCES Trecho 2", "addr:suburb": "Asa Sul"},
+        },
+        {
+            "type": "node",
+            "id": 1003,
+            "lat": -15.8251,
+            "lon": -47.8751,
+            "tags": {"name": "Coco Bambu", "amenity": "restaurant", "addr:street": "SCES Trecho 2", "addr:suburb": "Asa Sul"},
+        },
+    ]
+    monkeypatch.setattr(osm_overpass_locais, "consultar_overpass_df", lambda: elementos)
+    evs, met = osm_overpass_locais.coletar_eventos_osm_com_metricas(permitir_fallback=False)
+    assert len(evs) == 2
+    assert {e["id_evento"] for e in evs} == {"OSM-node-1001", "OSM-node-1002"}
+    assert met.total_duplicatas == 1
+
+
+def test_snapshot_preenche_grupo_subcategoria_e_main_falha_sem_sync(monkeypatch, tmp_path: Path):
+    snap = tmp_path / "dados" / "scraper" / "eventos_osm_brasilia.json"
+    snap.parent.mkdir(parents=True)
+    snap.write_text(
+        json.dumps([{"id_evento": "OSM-node-555", "nome_evento": "Pizzaria Snapshot", "osm_tag": "amenity=restaurant", "cuisine": "pizza"}]),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(osm_overpass_locais, "ROOT", tmp_path)
+    monkeypatch.setattr(
+        osm_overpass_locais,
+        "consultar_overpass_df",
+        lambda: (_ for _ in ()).throw(RuntimeError("Timeout Overpass")),
+    )
+    evs, _ = osm_overpass_locais.coletar_eventos_osm_com_metricas(permitir_fallback=True)
+    assert len(evs) == 1
+    assert evs[0]["categoria_grupo"] == "gastronomia"
+    assert evs[0]["subcategoria"] == "pizzaria"
+
+    # main() deve retornar código != 0 quando a sincronização com Supabase falhar
+    monkeypatch.setattr(osm_overpass_locais, "sincronizar_supabase_osm", lambda evs: (_ for _ in ()).throw(RuntimeError("Falha Supabase")))
+    monkeypatch.setattr(osm_overpass_locais, "salvar_csv_osm", lambda evs: tmp_path / "out.csv")
+    monkeypatch.setattr(osm_overpass_locais, "salvar_json_osm", lambda evs: tmp_path / "out.json")
+    monkeypatch.setattr(osm_overpass_locais, "salvar_osm_por_categorias", lambda evs: {"pasta_categorias": tmp_path, "resumo": {}})
+    monkeypatch.setattr("sys.argv", ["osm_overpass_locais"])
+    assert osm_overpass_locais.main() == 1
+
+

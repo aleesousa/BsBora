@@ -493,6 +493,20 @@ def coletar_eventos_osm_com_metricas(
                 if isinstance(dados_snap, list) and dados_snap:
                     fatia = dados_snap[:limite] if limite else dados_snap
                     for ev in fatia:
+                        if not ev.get("categoria_grupo") or not ev.get("subcategoria"):
+                            tags_snap: dict[str, Any] = {}
+                            osm_tag = str(ev.get("osm_tag") or "").strip()
+                            if "=" in osm_tag:
+                                k_tag, v_tag = osm_tag.split("=", 1)
+                                tags_snap[k_tag.strip()] = v_tag.strip()
+                            if ev.get("cuisine"):
+                                tags_snap["cuisine"] = ev["cuisine"]
+                            cat, grp, sub, _, _ = _classificar_local_osm(tags_snap, str(ev.get("nome_evento") or ""))
+                            ev.setdefault("categoria", cat)
+                            if not ev.get("categoria_grupo"):
+                                ev["categoria_grupo"] = grp
+                            if not ev.get("subcategoria"):
+                                ev["subcategoria"] = sub
                         ev["data_inicio"] = data_iso
                         ev["data_fim"] = data_iso
                         ev["dia_semana"] = dia_semana
@@ -513,7 +527,8 @@ def coletar_eventos_osm_com_metricas(
 
     metricas.total_coletados = len(elementos)
     validos_todos: list[dict[str, Any]] = []
-    vistos_nome: set[str] = set()
+    vistos_id: set[str] = set()
+    vistos_nome_endereco: set[tuple[str, str]] = set()
 
     for el in elementos:
         ev = normalizar_elemento_osm(
@@ -526,12 +541,15 @@ def coletar_eventos_osm_com_metricas(
         if not ev:
             metricas.quantidade_descartados += 1
             continue
+        id_ev = str(ev["id_evento"]).strip()
         chave_nome = ev["nome_evento"].lower().strip()
-        if chave_nome in vistos_nome:
+        chave_end = str(ev.get("endereco") or "").lower().strip()
+        if id_ev in vistos_id or (chave_nome, chave_end) in vistos_nome_endereco:
             metricas.total_duplicatas += 1
             metricas.quantidade_descartados += 1
             continue
-        vistos_nome.add(chave_nome)
+        vistos_id.add(id_ev)
+        vistos_nome_endereco.add((chave_nome, chave_end))
         validos_todos.append(ev)
 
     validos = _selecionar_balanceado(validos_todos, limite)
@@ -668,8 +686,10 @@ def sincronizar_supabase_osm(
             fontes_escopo=("osm_overpass",),
             log=logger,
         )
-    if not eventos or httpx is None:
+    if not eventos:
         return 0
+    if httpx is None:
+        raise RuntimeError("httpx não disponível para sincronizar locais_osm no Supabase.")
     supabase_url = os.environ.get("SUPABASE_URL") or os.environ.get("VITE_SUPABASE_URL")
     supabase_key = (
         os.environ.get("SUPABASE_SERVICE_KEY")
@@ -678,7 +698,7 @@ def sincronizar_supabase_osm(
         or os.environ.get("SUPABASE_PUBLISHABLE_KEY")
     )
     if not supabase_url or not supabase_key:
-        return 0
+        raise RuntimeError("Credenciais do Supabase (SUPABASE_URL / SUPABASE_SERVICE_KEY) não configuradas.")
 
     endpoint = f"{supabase_url.rstrip('/')}/rest/v1/locais_osm?on_conflict=id_evento"
     headers = {
@@ -692,15 +712,11 @@ def sincronizar_supabase_osm(
     with httpx.Client(timeout=20.0) as client:
         for i in range(0, len(preparados), lote_tamanho):
             lote = preparados[i : i + lote_tamanho]
-            try:
-                resp = client.post(endpoint, json=lote, headers=headers)
-                if resp.status_code in (200, 201):
-                    total += len(lote)
-                else:
-                    logger.warning("Erro Supabase locais_osm (%s): %s", resp.status_code, resp.text[:200])
-            except Exception as exc:
-                logger.warning("Exceção Supabase locais_osm: %s", exc)
-                break
+            resp = client.post(endpoint, json=lote, headers=headers)
+            if resp.status_code in (200, 201):
+                total += len(lote)
+            else:
+                raise RuntimeError(f"Erro Supabase locais_osm ({resp.status_code}): {resp.text[:200]}")
     return total
 
 
@@ -725,7 +741,14 @@ def main() -> int:
         salvar_metricas_osm(metricas)
 
     if not args.sem_supabase:
-        qtd = sincronizar_supabase_osm(eventos)
+        try:
+            qtd = sincronizar_supabase_osm(eventos)
+        except Exception as exc:
+            logger.error("Falha ao sincronizar locais OSM no Supabase: %s", exc)
+            return 1
+        if eventos and qtd == 0:
+            logger.error("Sincronização com Supabase gravou 0 de %d locais OSM.", len(eventos))
+            return 1
         logger.info("Sincronizados %d locais OSM no Supabase.", qtd)
 
     return 0

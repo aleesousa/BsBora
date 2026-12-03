@@ -164,11 +164,17 @@ def test_verificar_funcionamento_osm_opening_hours():
     sabado_00h30 = datetime(2026, 11, 21, 0, 30, tzinfo=TZ_BRASILIA)
     assert verificar_funcionamento(horarios_pub, sabado_00h30)["aberto_agora"] is True
 
+    # Fr 18:00-02:00 -> fechado na sexta à 01h e aberto no sábado à 01h
+    sexta_01h = datetime(2026, 11, 20, 1, 0, tzinfo=TZ_BRASILIA)
+    sabado_01h = datetime(2026, 11, 21, 1, 0, tzinfo=TZ_BRASILIA)
+    assert verificar_funcionamento("Fr 18:00-02:00", sexta_01h)["aberto_agora"] is False
+    assert verificar_funcionamento("Fr 18:00-02:00", sabado_01h)["aberto_agora"] is True
+
     # 24/7
     assert verificar_funcionamento("24/7", sexta_20h)["aberto_agora"] is True
 
 
-def test_consultar_lojas_osm_por_nome_subcategoria_e_grounding():
+def test_consultar_lojas_osm_por_nome_subcategoria_e_grounding(monkeypatch):
     catalogo_osm = [
         {
             "title": "Baco Pizzaria",
@@ -217,6 +223,9 @@ def test_consultar_lojas_osm_por_nome_subcategoria_e_grounding():
     assert res_fast.aberto_agora is True
 
     # 3. Endpoint HTTP aceita categoria_grupo e subcategoria no payload
+    from backend.agents import stores as stores_mod
+
+    monkeypatch.setattr(stores_mod, "carregar_catalogo_passeios", lambda *a, **kw: catalogo_osm)
     app = create_app()
     with TestClient(app) as client:
         resp = client.post(
@@ -231,7 +240,7 @@ def test_consultar_lojas_osm_por_nome_subcategoria_e_grounding():
         assert resp.status_code == 200
         dados = resp.json()
         assert dados["no_catalogo"] is True
-        assert dados["nome_local"] is not None
+        assert dados["nome_local"] == "Baco Pizzaria"
 
 
 def test_buscar_entorno_por_coordenada():
@@ -300,3 +309,60 @@ def test_indice_parcial_complementa_com_csv_funcao_e_api(tmp_path: Path, monkeyp
     data = res_api.json()
     assert data["no_catalogo"] is True
     assert data["codigo_local"] == "PSS-001"
+
+
+def test_filtros_nao_fazem_fallback_para_catalogo_ou_primeiro_item():
+    """Busca com nome inexistente ou RA sem resultado não deve devolver outro item."""
+    catalogo_osm = [
+        {
+            "title": "Baco Pizzaria",
+            "metadata": {
+                "codigo": "OSM-node-2419423774",
+                "nome": "Baco Pizzaria",
+                "regiao_administrativa": "Plano Piloto",
+                "categoria_grupo": "gastronomia",
+                "subcategoria": "pizzaria",
+            },
+        }
+    ]
+    res_inexistente = consultar_lojas_comercio(
+        "Pizzaria Inexistente", subcategoria="pizzaria", catalogo=catalogo_osm
+    )
+    assert res_inexistente.no_catalogo is False
+    assert res_inexistente.nome_local is None
+
+    res_ra_vazia = consultar_lojas_comercio(
+        "pizzaria", regiao_administrativa="Sobradinho", subcategoria="pizzaria", catalogo=catalogo_osm
+    )
+    assert res_ra_vazia.no_catalogo is False
+    assert res_ra_vazia.nome_local is None
+
+
+def test_api_stores_check_consulta_locais_osm_supabase(monkeypatch):
+    """Confirma que um local vindo de `locais_osm` no Supabase aparece na resposta da API."""
+    from backend.agents import stores as stores_mod
+
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
+    monkeypatch.setattr(
+        stores_mod,
+        "_carregar_catalogo_osm_supabase",
+        lambda: [
+            {
+                "id_evento": "OSM-node-88888",
+                "nome_evento": "Café Coletado Supabase",
+                "categoria": "Cafeterias",
+                "categoria_grupo": "gastronomia",
+                "subcategoria": "cafeteria",
+                "regiao_administrativa": "Plano Piloto",
+                "endereco": "CLN 205, Asa Norte, Brasília - DF",
+                "horario_funcionamento": "Mo-Su 08:00-20:00",
+            }
+        ],
+    )
+    client = TestClient(create_app())
+    resp = client.post("/api/agents/stores/check", json={"termo": "Café Coletado Supabase"})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["no_catalogo"] is True
+    assert data["codigo_local"] == "OSM-node-88888"
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from pathlib import Path
 import re
 import unicodedata
@@ -19,8 +20,11 @@ from datetime import datetime, time
 from typing import Any
 from zoneinfo import ZoneInfo
 
+import httpx
+
 from backend.agents.contracts import StoreCheckRequest, StoreCheckResponse
 from backend.agents.weather import normalize_ra_name
+from backend.config import Settings
 
 TZ_BRASILIA = ZoneInfo("America/Sao_Paulo")
 
@@ -57,6 +61,47 @@ def parse_time_str(time_str: str) -> time | None:
     if 0 <= hour <= 23 and 0 <= minute <= 59:
         return time(hour, minute)
     return None
+
+
+def _extrair_clausula_horario(clause: str) -> tuple[set[int], bool, list[time]]:
+    """Extrai conjunto de dias, flag de fechado e lista de horários de uma cláusula."""
+    cl_norm = normalize_text(clause)
+    dias: set[int] = set()
+
+    if "diariamente" in cl_norm or "todos os dias" in cl_norm or "abre diariamente" in cl_norm:
+        dias = set(range(7))
+    elif "fim de semana" in cl_norm or "fins de semana" in cl_norm:
+        dias = {5, 6}
+    else:
+        m_range = re.search(
+            r"\b(seg(?:unda)?|ter(?:ca)?|qua(?:rta)?|qui(?:nta)?|sex(?:ta)?|sab(?:ado)?|dom(?:ingo)?|mo|tu|we|th|fr|sa|su)\b"
+            r"(?:\s+a\s+|\s*-\s*)"
+            r"\b(seg(?:unda)?|ter(?:ca)?|qua(?:rta)?|qui(?:nta)?|sex(?:ta)?|sab(?:ado)?|dom(?:ingo)?|mo|tu|we|th|fr|sa|su)\b",
+            cl_norm,
+        )
+        if m_range:
+            d_ini = WEEKDAYS_MAP[m_range.group(1)[:3] if len(m_range.group(1)) > 2 else m_range.group(1)]
+            d_fim = WEEKDAYS_MAP[m_range.group(2)[:3] if len(m_range.group(2)) > 2 else m_range.group(2)]
+            if d_ini <= d_fim:
+                dias = set(range(d_ini, d_fim + 1))
+            else:
+                dias = set(range(d_ini, 7)) | set(range(0, d_fim + 1))
+        else:
+            for k, v in WEEKDAYS_MAP.items():
+                if re.search(r"\b" + k + r"\b", cl_norm):
+                    dias.add(v)
+
+    is_off = bool(re.search(r"\b(off|closed|fechado)\b", cl_norm))
+    matches = [m.group(1) for m in re.finditer(r"(\d{1,2}(?:h\d{2}|:\d{2}|h))", cl_norm)]
+    times: list[time] = []
+    for m in matches:
+        if m == "24:00":
+            times.append(time(23, 59))
+        else:
+            pt = parse_time_str(m)
+            if pt is not None:
+                times.append(pt)
+    return dias, is_off, times
 
 
 def verificar_funcionamento(
@@ -102,42 +147,28 @@ def verificar_funcionamento(
         }
 
     dia_semana = data_hora.weekday()  # 0 = segunda, 6 = domingo
+    dia_anterior = (dia_semana - 1) % 7
     hora_atual = data_hora.time()
 
-    # Divide em cláusulas (separadas por ponto-e-vírgula ou quebra de linha)
-    clausulas = [c.strip() for c in re.split(r"[;\n]", texto) if c.strip()]
+    clausulas_raw = [c.strip() for c in re.split(r"[;\n]", texto) if c.strip()]
+    clausulas = [_extrair_clausula_horario(c) for c in clausulas_raw]
 
-    for clause in clausulas:
-        cl_norm = normalize_text(clause)
-        dias: set[int] = set()
+    # 3. Turno estendido do dia anterior que cruza a meia-noite (ex.: Fr 18:00-02:00 no sábado à 01h)
+    for dias, is_off, times in clausulas:
+        if dia_anterior in dias and not is_off and len(times) >= 2:
+            t_ini, t_fim = times[0], times[1]
+            if t_ini > t_fim and hora_atual <= t_fim:
+                return {
+                    "status": "aberto",
+                    "aberto_agora": True,
+                    "mensagem": f"Aberto agora! Funciona hoje até às {t_fim.strftime('%H:%M')}.",
+                    "horario_cadastrado": texto,
+                }
 
-        if "diariamente" in cl_norm or "todos os dias" in cl_norm or "abre diariamente" in cl_norm:
-            dias = set(range(7))
-        elif "fim de semana" in cl_norm or "fins de semana" in cl_norm:
-            dias = {5, 6}
-        else:
-            # Intervalo entre dias: "terca a domingo", "segunda a sexta", "mo-fr", "tu-su", etc.
-            m_range = re.search(
-                r"\b(seg(?:unda)?|ter(?:ca)?|qua(?:rta)?|qui(?:nta)?|sex(?:ta)?|sab(?:ado)?|dom(?:ingo)?|mo|tu|we|th|fr|sa|su)\b"
-                r"(?:\s+a\s+|\s*-\s*)"
-                r"\b(seg(?:unda)?|ter(?:ca)?|qua(?:rta)?|qui(?:nta)?|sex(?:ta)?|sab(?:ado)?|dom(?:ingo)?|mo|tu|we|th|fr|sa|su)\b",
-                cl_norm,
-            )
-            if m_range:
-                d_ini = WEEKDAYS_MAP[m_range.group(1)[:3] if len(m_range.group(1)) > 2 else m_range.group(1)]
-                d_fim = WEEKDAYS_MAP[m_range.group(2)[:3] if len(m_range.group(2)) > 2 else m_range.group(2)]
-                if d_ini <= d_fim:
-                    dias = set(range(d_ini, d_fim + 1))
-                else:
-                    dias = set(range(d_ini, 7)) | set(range(0, d_fim + 1))
-            else:
-                # Dias pontuais
-                for k, v in WEEKDAYS_MAP.items():
-                    if re.search(r"\b" + k + r"\b", cl_norm):
-                        dias.add(v)
-
+    # 4. Cláusulas do dia atual
+    for dias, is_off, times in clausulas:
         if dia_semana in dias:
-            if re.search(r"\b(off|closed|fechado)\b", cl_norm):
+            if is_off:
                 dia_nome = WEEKDAYS_PT[dia_semana]
                 return {
                     "status": "fechado",
@@ -145,21 +176,11 @@ def verificar_funcionamento(
                     "mensagem": f"Fechado às {dia_nome}s. Horário habitual: {texto}.",
                     "horario_cadastrado": texto,
                 }
-            # Extrai horários de abertura e fechamento (normaliza 24:00 -> 23:59)
-            matches = [m.group(1) for m in re.finditer(r"(\d{1,2}(?:h\d{2}|:\d{2}|h))", cl_norm)]
-            times = []
-            for m in matches:
-                if m == "24:00":
-                    times.append(time(23, 59))
-                else:
-                    pt = parse_time_str(m)
-                    if pt is not None:
-                        times.append(pt)
 
             if len(times) >= 2:
                 t_ini, t_fim = times[0], times[1]
-                # Suporta faixas que cruzam a meia-noite (ex.: 18:00-01:00)
-                aberto = (t_ini <= hora_atual <= t_fim) if t_ini <= t_fim else (hora_atual >= t_ini or hora_atual <= t_fim)
+                # Para faixas que cruzam a meia-noite (ex.: 18:00-02:00), no dia de abertura só abre a partir de t_ini.
+                aberto = (t_ini <= hora_atual <= t_fim) if t_ini <= t_fim else (hora_atual >= t_ini)
                 if aberto:
                     return {
                         "status": "aberto",
@@ -256,13 +277,53 @@ def _carregar_catalogo_de_csv(caminho_csv: Path) -> list[dict[str, Any]]:
     return documentos
 
 
+def _carregar_catalogo_osm_supabase() -> list[dict[str, Any]]:
+    """Consulta locais permanentes publicados na tabela `locais_osm` do Supabase."""
+    supabase_url = os.environ.get("SUPABASE_URL", "").rstrip("/")
+    supabase_key = (
+        os.environ.get("SUPABASE_PUBLISHABLE_KEY")
+        or os.environ.get("SUPABASE_ANON_KEY")
+        or os.environ.get("SUPABASE_SERVICE_KEY")
+        or ""
+    )
+    if not supabase_url or not supabase_key:
+        try:
+            settings = Settings.from_env()
+            supabase_url = settings.supabase_url
+            supabase_key = settings.supabase_publishable_key
+        except Exception:
+            return []
+    if not supabase_url or not supabase_key:
+        return []
+
+    try:
+        resp = httpx.get(
+            f"{supabase_url}/rest/v1/locais_osm",
+            params={
+                "select": "id_evento,nome_evento,categoria,categoria_grupo,subcategoria,cuisine,horario_funcionamento,regiao_administrativa,endereco,latitude,longitude",
+                "publicado": "eq.true",
+                "order": "nome_evento.asc",
+                "limit": "1000",
+            },
+            headers={"apikey": supabase_key, "Authorization": f"Bearer {supabase_key}"},
+            timeout=6.0,
+        )
+        if resp.status_code == 200:
+            dados = resp.json()
+            if isinstance(dados, list):
+                return [ev for ev in dados if isinstance(ev, dict)]
+    except Exception:
+        return []
+    return []
+
+
 def _carregar_catalogo_osm(raiz: Path) -> list[dict[str, Any]]:
-    """Carrega estabelecimentos reais do OpenStreetMap (gastronomia, lojas, cultura, lazer)."""
+    """Carrega estabelecimentos do OpenStreetMap priorizando `locais_osm` no Supabase com fallback local."""
+    itens: list[dict[str, Any]] = _carregar_catalogo_osm_supabase()
     agrupado = raiz / "dados" / "scraper" / "osm_por_categoria.json"
     plano = raiz / "dados" / "scraper" / "eventos_osm_brasilia.json"
-    itens: list[dict[str, Any]] = []
 
-    if agrupado.is_file():
+    if not itens and agrupado.is_file():
         try:
             dados = json.loads(agrupado.read_text(encoding="utf-8"))
             categorias = dados.get("categorias") if isinstance(dados, dict) else None
@@ -405,8 +466,9 @@ def buscar_local_catalogo(
             if sub_norm and normalize_text(meta.get("subcategoria", "")) != sub_norm:
                 continue
             filtrados.append(doc)
-        if filtrados:
-            candidatos = filtrados
+        if not filtrados:
+            return None
+        candidatos = filtrados
 
     # 1. Correspondência exata de código ou nome
     for doc in candidatos:
@@ -463,14 +525,18 @@ def buscar_local_catalogo(
         if melhor_doc and melhor_score >= 2:
             return melhor_doc
 
-    # 5. Busca por subcategoria ou categoria_grupo quando o termo indica um tipo de estabelecimento
+    # 5. Busca genérica por subcategoria/grupo apenas quando o termo não especifica outro nome
     if sub_norm or grupo_norm:
-        return candidatos[0] if candidatos else None
+        termos_filtro = {
+            t for t in (sub_norm, sub_norm.replace("_", " "), grupo_norm, grupo_norm.replace("_", " ")) if t
+        }
+        if termo_norm in termos_filtro:
+            return candidatos[0] if candidatos else None
     for doc in candidatos:
         meta = doc.get("metadata", {})
         sub = normalize_text(meta.get("subcategoria", ""))
         grp = normalize_text(meta.get("categoria_grupo", ""))
-        if (sub and sub == termo_norm) or (grp and grp == termo_norm):
+        if (sub and sub.replace("_", " ") == termo_norm) or (grp and grp.replace("_", " ") == termo_norm):
             return doc
 
     return None
