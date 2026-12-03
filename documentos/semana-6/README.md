@@ -16,7 +16,7 @@ O [checklist da Semana 5](../semana-5/checklist_entrega.md) já registra o envio
 | **Larissa** | Transporte e arquitetura | Validar tempo e custo estimados de ida e volta, a compatibilidade do deslocamento com o horário da sessão e o caso de origem ausente. Atualizar o diagrama e a stack da revisão testada. | Resultado do agente de Transporte para o cenário da demonstração e documentação técnica atualizada. [Guia técnico](arquitetura-e-execucao.md) |
 | **Breno** | Eventos, implantação e demonstração | Validar a conciliação do cartaz com o catálogo para evento encontrado, ausente ou divergente. Reproduzir a instalação seguindo o guia, executar o roteiro com a equipe e reunir as evidências para o Teams. | Resultados da conciliação com as fontes disponíveis, revisão do Git, instrução de acesso ou endereço da instalação e gravação da jornada. [Roteiro de demonstração](demonstracao.md) |
 
-Na terça, combinem um passeio para o chat e um cenário com cartaz que funcione para conciliação, transporte e orçamento. Na quinta, cruzem os resultados das cinco frentes usando os mesmos dados e a mesma versão da aplicação.
+Na terça, combinem um passeio para o chat e um cenário com cartaz que funcione para conciliação, transporte e orçamento. Na sexta, cruzem os resultados das cinco frentes usando os mesmos dados e a mesma versão da aplicação.
 
 ## Cronograma sugerido
 
@@ -25,9 +25,7 @@ Quarta-feira, 2/12, fica livre de atividades da equipe.
 | Data | Trabalho | Resultado esperado |
 | --- | --- | --- |
 | Terça, 1/12 | Alinhar as cinco frentes, preparar o ambiente comum e ensaiar o chat e o anexo com a configuração atual. | Lista de falhas de integração, com responsável e ordem de correção. |
-| Quinta, 3/12 | Corrigir falhas dos fluxos principais, validar Supabase e Ollama e completar os logs, incluindo os do fluxo com cartaz. | Jornada completa no navegador e pelo menos um caso de falha recuperável. |
-| Sexta, 4/12 | Repetir o roteiro com a revisão de entrega, reproduzir a instalação, gravar a demonstração e reunir os arquivos. | Pacote revisado e pronto para envio. |
-| Segunda, 7/12, até 8h | Confirmar que os arquivos estão na pasta da equipe no Teams e que podem ser abertos. | Entrega confirmada no canal **4_Second Challenge**. |
+| Sexta, 4/12 | Preparar o ambiente, corrigir falhas dos fluxos principais, implantar na Azure, validar o endereço publicado e enviar as evidências e a gravação ao Teams. [Planejamento do deploy na Azure](planejamento-deploy-azure.md) | Endereço validado ou contingência acionada, com o pacote disponível no canal **4_Second Challenge**. |
 
 ## Checklist de entrega
 
