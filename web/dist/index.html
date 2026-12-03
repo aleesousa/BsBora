@@ -10,8 +10,8 @@
   <script src="theme.js"></script>
   <script src="sidebar.js"></script>
   <link rel="stylesheet" href="styles.css?v=20261201-amostra">
-  <link rel="stylesheet" href="financial-planner.css?v=20261126-controles">
-  <script type="module" src="app.mjs?v=20261203-custos"></script>
+  <link rel="stylesheet" href="financial-planner.css?v=20261203-origem">
+  <script type="module" src="app.mjs?v=20261203-alimentacao"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Ir para o conteúdo</a>
@@ -122,9 +122,13 @@
           <div class="location-field">
             <label for="financial-origin"><span>De onde vocês saem? <span data-origin-optional hidden>(opcional)</span></span></label>
             <div class="location-controls">
-              <input id="financial-origin" name="origem" maxlength="200" placeholder="Endereço ou região de partida" required>
+              <span class="form-select"><select id="financial-origin" name="origem" required>
+                <option value="">Selecione a região de partida</option>
+                <option value="endereco">Digitar outro endereço</option>
+              </select></span>
               <button type="button" class="icon-button" data-action="use-location" aria-label="Usar minha localização" title="Usar minha localização" hidden><span data-icon="pin"></span></button>
             </div>
+            <label data-custom-origin hidden>Endereço de partida<input name="origem_personalizada" maxlength="200" required disabled></label>
             <p class="form-note" data-location-status role="status" aria-live="polite"></p>
           </div>
           <label>Data do passeio<input name="data" type="date" required></label>
@@ -133,6 +137,8 @@
           <label>Como vocês vão?<span class="form-select"><select name="meio_transporte"><option value="onibus">Ônibus</option><option value="carro">Carro</option><option value="moto">Moto</option><option value="uber">Aplicativo</option></select></span></label>
           <div class="financial-checkboxes"><label><input type="checkbox" name="criancas"> Vamos com crianças</label><label><input type="checkbox" name="alimentacao_prevista"> Incluir alimentação</label></div>
           <fieldset class="financial-full"><legend>Alimentação e outros gastos previstos</legend><p>Inclua todos os gastos. Deixe o valor vazio quando ainda precisar confirmá-lo. Informe zero somente para um gasto gratuito confirmado.</p>
+            <p data-financial-food-required hidden><strong>Informe o valor previsto de pelo menos um gasto na categoria Alimentação.</strong></p>
+            <div class="form-error" data-financial-food-error role="alert" hidden></div>
             <div data-financial-extra-costs></div>
             <button type="button" class="outline-button" data-financial-add-cost>Adicionar gasto</button>
           </fieldset>

@@ -14,6 +14,17 @@ function element(doc, tag, text, className) {
   return node;
 }
 
+function sourceLink(doc, source, label = source) {
+  let url;
+  try { url = new URL(source); } catch { return null; }
+  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return null;
+  const link = element(doc, 'a', label, 'financial-source-link');
+  link.href = url.href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
+
 export function renderFinancialCosts(container, result) {
   const doc = container.ownerDocument;
   container.append(element(doc, 'p', FINANCIAL_STATUS[result.status], `financial-status financial-${result.status}`));
@@ -42,7 +53,12 @@ export function renderFinancialCosts(container, result) {
     row.append(element(doc, 'span', `${price} · Subtotal: ${cost.subtotal_centavos === null ? 'a confirmar' : money(cost.subtotal_centavos)}`));
     if (cost.valor_centavos !== null) row.append(element(doc, 'span', VALUE_TYPES[cost.tipo_valor] ?? 'Valor informado', 'financial-value-type'));
     if (cost.observacao) row.append(element(doc, 'p', cost.observacao, 'financial-note'));
-    if (cost.fonte) row.append(element(doc, 'p', `Fonte: ${cost.fonte}`, 'financial-note'));
+    if (cost.fonte) {
+      const link = sourceLink(doc, cost.fonte);
+      const source = element(doc, 'p', link ? 'Fonte: ' : `Fonte: ${cost.fonte}`, 'financial-note');
+      if (link) source.append(link);
+      row.append(source);
+    }
     list.append(row);
   }
   container.append(list);
@@ -77,14 +93,8 @@ function renderSource(container, passeio) {
   const price = POSTER_SOURCES[passeio.origem_preco], time = POSTER_SOURCES[passeio.origem_horario];
   if (price) container.append(element(doc, 'p', `Fonte do preço · ${price}`, 'financial-note'));
   if (time) container.append(element(doc, 'p', `Fonte do horário · ${time}`, 'financial-note'));
-  let url;
-  try { url = new URL(passeio.fonte_url); } catch { return; }
-  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return;
-  const link = element(doc, 'a', 'Consultar fonte do passeio');
-  link.href = url.href;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  container.append(link);
+  const link = sourceLink(doc, passeio.fonte_url, 'Consultar fonte do passeio');
+  if (link) container.append(link);
 }
 
 export function renderPlannerResults(container, state) {
@@ -229,6 +239,11 @@ export function mountFinancialPlanner(root, {
   const status = root.querySelector('[data-financial-status]'), error = root.querySelector('[data-financial-error]');
   const cancel = root.querySelector('[data-financial-cancel]'), retry = root.querySelector('[data-financial-retry]');
   const submit = form.querySelector('[type=submit]');
+  const includeFood = form.elements.alimentacao_prevista;
+  const foodRequirement = form.querySelector('[data-financial-food-required]');
+  const foodError = form.querySelector('[data-financial-food-error]');
+  const extraCosts = form.querySelector('[data-financial-extra-costs]');
+  const addCost = form.querySelector('[data-financial-add-cost]');
   let initialized = false, wasPending = false;
   const session = createPlannerSession({ endpoint, request, onApproved, onJustifications(suggestions) {
     for (const suggestion of suggestions) {
@@ -255,17 +270,25 @@ export function mountFinancialPlanner(root, {
   const cartazInput = form.elements.cartaz;
   const dateInput = form.elements.data;
   dateInput.addEventListener('click', () => dateInput.showPicker?.());
-  const originInput = form.elements.origem;
+  const originSelect = form.elements.origem;
+  const customOrigin = form.querySelector('[data-custom-origin]');
+  const addressInput = form.elements.origem_personalizada;
   const originOptional = form.querySelector('[data-origin-optional]');
   const cartazPreviewContainer = root.querySelector('#cartaz-preview-container');
   const cartazPreviewImg = root.querySelector('#cartaz-preview-img');
   const cartazRemoveBtn = root.querySelector('#cartaz-remove-btn');
 
   const selectedPoster = () => cartazInput.files[0] ?? null;
+  function updateCustomOrigin() {
+    const hasCustomOrigin = originSelect.value === 'endereco';
+    customOrigin.hidden = !hasCustomOrigin;
+    addressInput.disabled = !hasCustomOrigin;
+  }
+
   let previewUrl;
   function updatePoster() {
     const file = selectedPoster();
-    originInput.required = !file;
+    originSelect.required = !file;
     originOptional.hidden = !file;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = file ? URL.createObjectURL(file) : null;
@@ -293,9 +316,9 @@ export function mountFinancialPlanner(root, {
       
       try {
         const region = await requestRegion();
-        originInput.value = region;
+        originSelect.value = region;
+        originSelect.dispatchEvent(new Event('change', { bubbles: true }));
         locationStatus.textContent = `Localização aproximada: ${region}. Você pode alterar.`;
-        originInput.dispatchEvent(new Event('input', { bubbles: true }));
       } catch (errorCode) {
         locationStatus.textContent = geolocationMessage(errorCode);
       } finally {
@@ -305,10 +328,19 @@ export function mountFinancialPlanner(root, {
   }
 
   form.addEventListener('input', event => {
+    if (extraCosts.contains(event.target)) foodError.hidden = true;
     if (event.target !== cartazInput) invalidate();
   });
   form.addEventListener('change', event => {
     if (event.target === cartazInput) updatePoster();
+    if (event.target === originSelect) {
+      updateCustomOrigin();
+      locationStatus.textContent = '';
+    }
+    if (event.target === includeFood) {
+      foodRequirement.hidden = !includeFood.checked;
+      foodError.hidden = true;
+    }
     invalidate();
   });
   
@@ -316,14 +348,16 @@ export function mountFinancialPlanner(root, {
     event.preventDefault();
     try {
       const fields = new FormData(form);
+      const costRows = [...extraCosts.querySelectorAll('[data-financial-cost-row]')];
       const body = {
         ...catalog,
-        mensagem: String(fields.get('mensagem')).trim(), origem: String(fields.get('origem')).trim(),
+        mensagem: String(fields.get('mensagem')).trim(),
+        origem: String(fields.get('origem_personalizada') ?? fields.get('origem')).trim(),
         data: fields.get('data'), participantes: Number(fields.get('participantes')),
         periodos_ocupados: getOccupiedPeriods(fields.get('data')),
         orcamento_centavos: centavosFromInput(fields.get('orcamento')), meio_transporte: fields.get('meio_transporte'),
         criancas: fields.has('criancas') ? true : null, alimentacao_prevista: fields.has('alimentacao_prevista'),
-        gastos_adicionais: [...form.querySelectorAll('[data-financial-cost-row]')].map(row => {
+        gastos_adicionais: costRows.map(row => {
           const value = row.querySelector('[name=valor]').value.trim();
           return { descricao: row.querySelector('[name=descricao]').value.trim(),
             categoria: row.querySelector('[name=categoria]').value, valor_centavos: value ? centavosFromInput(value) : null,
@@ -332,6 +366,19 @@ export function mountFinancialPlanner(root, {
             fonte: 'Informado pelo usuário neste planejamento.' };
         }),
       };
+      if (body.alimentacao_prevista && !body.gastos_adicionais.some(cost =>
+        cost.categoria === 'alimentacao' && cost.descricao && cost.valor_centavos !== null)) {
+        const foodIndex = body.gastos_adicionais.findIndex(cost => cost.categoria === 'alimentacao');
+        const foodCost = body.gastos_adicionais[foodIndex];
+        foodError.hidden = false;
+        foodError.textContent = foodCost
+          ? 'Preencha a descrição e o valor previsto do gasto de alimentação.'
+          : 'Adicione um gasto na categoria Alimentação e informe o valor previsto.';
+        const missingField = foodCost?.descricao ? 'valor' : 'descricao';
+        (costRows[foodIndex]?.querySelector(`[name=${missingField}]`) ?? addCost).focus();
+        return;
+      }
+      foodError.hidden = true;
       session.plan(body, { cartaz: selectedPoster() });
     } catch (err) { error.textContent = err.message; error.hidden = false; error.focus(); }
   });
@@ -339,8 +386,8 @@ export function mountFinancialPlanner(root, {
   cancel.addEventListener('click', () => { session.cancel(); status.textContent = 'Consulta cancelada. Você pode buscar novamente.'; submit.focus(); });
   retry.addEventListener('click', () => form.requestSubmit());
   
-  root.querySelector('[data-financial-add-cost]').addEventListener('click', () => {
-    if (form.querySelectorAll('[data-financial-cost-row]').length >= 180) return;
+  addCost.addEventListener('click', () => {
+    if (extraCosts.children.length >= 180) return;
     const row = root.ownerDocument.createElement('div');
     row.dataset.financialCostRow = ''; row.className = 'financial-cost-row';
     row.innerHTML = `<label>Gasto<input name="descricao" maxlength="300" placeholder="Ex.: almoço, estacionamento" required></label>
@@ -350,9 +397,9 @@ export function mountFinancialPlanner(root, {
       <label>Natureza do valor<select name="tipo_valor"><option value="estimado">Estimativa</option><option value="confirmado">Confirmado</option></select></label>
       <button type="button" class="text-button" data-financial-remove-cost>Remover gasto</button>`;
     row.querySelector('[data-financial-remove-cost]').addEventListener('click', () => {
-      row.remove(); invalidate(); root.querySelector('[data-financial-add-cost]').focus();
+      row.remove(); foodError.hidden = true; invalidate(); addCost.focus();
     });
-    root.querySelector('[data-financial-extra-costs]').append(row); invalidate(); row.querySelector('input').focus();
+    extraCosts.append(row); foodError.hidden = true; invalidate(); row.querySelector('input').focus();
   });
   
   results.addEventListener('click', event => {
@@ -365,7 +412,13 @@ export function mountFinancialPlanner(root, {
       if (initialized) return;
       initialized = true;
       const defaults = getDefaults();
-      originInput.value = defaults.origem ?? '';
+      originSelect.value = defaults.origem ?? '';
+      if (defaults.origem && !originSelect.value) {
+        originSelect.value = 'endereco';
+        addressInput.value = defaults.origem;
+      }
+      updateCustomOrigin();
+      foodRequirement.hidden = !includeFood.checked;
       form.elements.participantes.value = defaults.participantes ?? 1;
       form.elements.orcamento.value = ((defaults.orcamento_centavos ?? 0) / 100).toFixed(2);
       form.elements.meio_transporte.value = defaults.meio_transporte ?? 'onibus';
