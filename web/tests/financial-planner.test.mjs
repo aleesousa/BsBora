@@ -89,6 +89,38 @@ test('a interface rejeita sugestões reprovadas ou com total inconsistente', asy
   }
 });
 
+test('publica custos antes das justificativas e atualiza somente os motivos da execução atual', async () => {
+  let resolve, signal;
+  const updates = [];
+  const inicial = { ...plan, execution_id: 'execucao', justificativas_pendentes: true };
+  const session = createPlannerSession({ onJustifications: options => updates.push(options),
+    request: async (_, phase, body, options) => {
+      if (phase === 'planejar') {
+        assert.equal(options.respostaRapida, true);
+        return inicial;
+      }
+      assert.equal(phase, 'justificar');
+      assert.deepEqual(body, { session_id: 'sessao', execution_id: 'execucao' });
+      signal = options.signal;
+      return new Promise(done => { resolve = done; });
+    } });
+  await session.plan({});
+  assert.equal(session.state.pending, null);
+  assert.equal(session.state.plan.sugestoes[0].motivo, suggestion.motivo);
+  resolve({ execution_id: 'execucao', motivos: { parque: 'Trilha no parque', inventado: 'Outro passeio' } });
+  await new Promise(done => setImmediate(done));
+  assert.deepEqual(updates, [[{ ...suggestion, motivo: 'Trilha no parque' }]]);
+  assert.equal(session.state.plan.sugestoes[0].custos, approved);
+
+  await session.plan({});
+  session.invalidate();
+  assert.equal(signal.aborted, true);
+  resolve({ execution_id: 'execucao', motivos: { parque: 'Resultado antigo' } });
+  await new Promise(done => setImmediate(done));
+  assert.equal(updates.length, 1);
+  assert.equal(session.state.plan, null);
+});
+
 test('alterar o pedido ou cancelar impede resposta antiga, mesmo com fetch que ignora cancelamento', async () => {
   for (const invalidate of [session => session.invalidate(), session => session.cancel()]) {
     let resolve, signal;
