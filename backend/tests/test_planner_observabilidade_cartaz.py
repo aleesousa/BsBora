@@ -259,3 +259,35 @@ def test_rotas_fora_do_planejador_mantem_o_formato_de_erro():
         "/api/agents/financial/evaluate", content=b"{nao e json", headers={"Content-Type": "application/json"})
     assert resposta.status_code == 422
     assert "request_id" not in resposta.json() and "X-Request-ID" not in resposta.headers
+
+
+# ---------------------------------------------------------------- Falha de agente sem vazar a mensagem
+
+ENDERECO_DO_CARTAZ = "Teatro dos Bancarios (EQS 314/315 Sul)"
+
+
+@pytest.mark.anyio
+async def test_falha_de_agente_registra_so_o_tipo_do_erro_com_request_id(caplog):
+    from backend.agents.planner.observability import medir_fase
+    from backend.tests.test_planner_agent import planner as planner_base
+    from backend.tests.test_planner_cartaz import cartaz, pedido_cartaz
+
+    async def transporte_quebrado(pedido, candidato):
+        raise RuntimeError(f"Endereço não encontrado: {ENDERECO_DO_CARTAZ}")
+
+    planner = planner_base({"transporte": transporte_quebrado})
+    with caplog.at_level(logging.DEBUG):
+        with medir_fase("planejar_com_cartaz", request_id="req-teste") as (_, medicao):
+            resposta = await planner.planejar_com_cartaz(
+                pedido_cartaz("Só posso sair depois das 18h e tenho R$ 50"), cartaz())
+
+    # A pessoa recebe o aviso e o tipo do erro, nunca a mensagem.
+    transporte = [a for a in resposta.agentes if a.agente == "transporte"]
+    assert transporte and transporte[0].situacao == "falhou" and transporte[0].detalhe == "RuntimeError"
+
+    registro, = [e for e in eventos(caplog) if e["event"] == "planner_agente" and e["agente"] == "transporte"]
+    assert registro["situacao"] == "falhou" and registro["erro_tipo"] == "RuntimeError"
+    assert registro["request_id"] == "req-teste"
+    # Em nenhum nível de log, nem em DEBUG, aparece o texto lido do cartaz.
+    tudo = "\n".join(r.getMessage() for r in caplog.records)
+    assert ENDERECO_DO_CARTAZ not in tudo and "Endereço não encontrado" not in tudo
