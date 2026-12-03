@@ -239,9 +239,9 @@ export function mountFinancialPlanner(root, {
   const status = root.querySelector('[data-financial-status]'), error = root.querySelector('[data-financial-error]');
   const cancel = root.querySelector('[data-financial-cancel]'), retry = root.querySelector('[data-financial-retry]');
   const submit = form.querySelector('[type=submit]');
-  const includeFood = form.elements.alimentacao_prevista;
-  const foodCosts = form.querySelector('#financial-food-costs');
-  const foodError = form.querySelector('[data-financial-food-error]');
+  const includeCosts = form.elements.incluir_gastos;
+  const costFields = form.querySelector('#financial-cost-fields');
+  const costError = form.querySelector('[data-financial-cost-error]');
   const extraCosts = form.querySelector('[data-financial-extra-costs]');
   const addCost = form.querySelector('[data-financial-add-cost]');
   let initialized = false, wasPending = false;
@@ -267,10 +267,10 @@ export function mountFinancialPlanner(root, {
   
   function invalidate() { session.invalidate(); }
 
-  function updateFoodCosts() {
-    foodCosts.hidden = !includeFood.checked;
-    foodCosts.disabled = !includeFood.checked;
-    foodError.hidden = true;
+  function updateCostFields() {
+    costFields.hidden = !includeCosts.checked;
+    costFields.disabled = !includeCosts.checked;
+    costError.hidden = true;
   }
   
   const cartazInput = form.elements.cartaz;
@@ -333,7 +333,7 @@ export function mountFinancialPlanner(root, {
   }
 
   form.addEventListener('input', event => {
-    if (extraCosts.contains(event.target)) foodError.hidden = true;
+    if (extraCosts.contains(event.target)) costError.hidden = true;
     if (event.target !== cartazInput) invalidate();
   });
   form.addEventListener('change', event => {
@@ -344,7 +344,7 @@ export function mountFinancialPlanner(root, {
       currentLocation.disabled = currentLocation.hidden = true;
       locationStatus.textContent = '';
     }
-    if (event.target === includeFood) updateFoodCosts();
+    if (event.target === includeCosts) updateCostFields();
     invalidate();
   });
   
@@ -352,8 +352,24 @@ export function mountFinancialPlanner(root, {
     event.preventDefault();
     try {
       const fields = new FormData(form);
-      const foodIncluded = fields.has('alimentacao_prevista');
-      const costRows = foodIncluded ? [...extraCosts.querySelectorAll('[data-financial-cost-row]')] : [];
+      const costsIncluded = fields.has('incluir_gastos');
+      const costRows = costsIncluded ? [...extraCosts.querySelectorAll('[data-financial-cost-row]')] : [];
+      const costs = costRows.map(row => {
+        const value = row.querySelector('[name=valor]').value.trim();
+        return { descricao: row.querySelector('[name=descricao]').value.trim(),
+          categoria: row.querySelector('[name=categoria]').value, valor_centavos: value ? centavosFromInput(value) : null,
+          incidencia: row.querySelector('[name=incidencia]').value,
+          tipo_valor: value ? row.querySelector('[name=tipo_valor]').value : null,
+          fonte: 'Informado pelo usuário neste planejamento.' };
+      });
+      if (costsIncluded && !costs.some(cost => cost.descricao && cost.valor_centavos !== null)) {
+        costError.textContent = 'Informe a descrição e o valor previsto de pelo menos um gasto.';
+        costError.hidden = false;
+        const missingField = costs[0]?.descricao ? 'valor' : 'descricao';
+        (costRows[0]?.querySelector(`[name=${missingField}]`) ?? addCost).focus();
+        return;
+      }
+      costError.hidden = true;
       const body = {
         ...catalog,
         mensagem: String(fields.get('mensagem')).trim(),
@@ -362,29 +378,10 @@ export function mountFinancialPlanner(root, {
         data: fields.get('data'), participantes: Number(fields.get('participantes')),
         periodos_ocupados: getOccupiedPeriods(fields.get('data')),
         orcamento_centavos: centavosFromInput(fields.get('orcamento')), meio_transporte: fields.get('meio_transporte'),
-        criancas: fields.has('criancas') ? true : null, alimentacao_prevista: foodIncluded,
-        gastos_adicionais: costRows.map(row => {
-          const value = row.querySelector('[name=valor]').value.trim();
-          return { descricao: row.querySelector('[name=descricao]').value.trim(),
-            categoria: row.querySelector('[name=categoria]').value, valor_centavos: value ? centavosFromInput(value) : null,
-            incidencia: row.querySelector('[name=incidencia]').value,
-            tipo_valor: value ? row.querySelector('[name=tipo_valor]').value : null,
-            fonte: 'Informado pelo usuário neste planejamento.' };
-        }),
+        criancas: fields.has('criancas') ? true : null,
+        alimentacao_prevista: costs.some(cost => cost.categoria === 'alimentacao'),
+        gastos_adicionais: costs,
       };
-      if (body.alimentacao_prevista && !body.gastos_adicionais.some(cost =>
-        cost.categoria === 'alimentacao' && cost.descricao && cost.valor_centavos !== null)) {
-        const foodIndex = body.gastos_adicionais.findIndex(cost => cost.categoria === 'alimentacao');
-        const foodCost = body.gastos_adicionais[foodIndex];
-        foodError.hidden = false;
-        foodError.textContent = foodCost
-          ? 'Preencha a descrição e o valor previsto do gasto de alimentação.'
-          : 'Adicione um gasto na categoria Alimentação e informe o valor previsto.';
-        const missingField = foodCost?.descricao ? 'valor' : 'descricao';
-        (costRows[foodIndex]?.querySelector(`[name=${missingField}]`) ?? addCost).focus();
-        return;
-      }
-      foodError.hidden = true;
       session.plan(body, { cartaz: selectedPoster() });
     } catch (err) { error.textContent = err.message; error.hidden = false; error.focus(); }
   });
@@ -403,9 +400,9 @@ export function mountFinancialPlanner(root, {
       <label>Natureza do valor<select name="tipo_valor"><option value="estimado">Estimativa</option><option value="confirmado">Confirmado</option></select></label>
       <button type="button" class="text-button" data-financial-remove-cost>Remover gasto</button>`;
     row.querySelector('[data-financial-remove-cost]').addEventListener('click', () => {
-      row.remove(); foodError.hidden = true; invalidate(); addCost.focus();
+      row.remove(); costError.hidden = true; invalidate(); addCost.focus();
     });
-    extraCosts.append(row); foodError.hidden = true; invalidate(); row.querySelector('input').focus();
+    extraCosts.append(row); costError.hidden = true; invalidate(); row.querySelector('input').focus();
   });
   
   results.addEventListener('click', event => {
@@ -420,7 +417,7 @@ export function mountFinancialPlanner(root, {
       const defaults = getDefaults();
       originSelect.value = defaults.origem ?? '';
       if (originSelect.selectedIndex === -1) originSelect.value = '';
-      updateFoodCosts();
+      updateCostFields();
       form.elements.participantes.value = defaults.participantes ?? 1;
       form.elements.orcamento.value = ((defaults.orcamento_centavos ?? 0) / 100).toFixed(2);
       form.elements.meio_transporte.value = defaults.meio_transporte ?? 'onibus';
