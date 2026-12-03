@@ -61,6 +61,18 @@ AVISO_CATALOGO_PARCIAL = ("Parte do catálogo não respondeu; a conferência do 
                           "Confira preço e horário na fonte do evento.")
 
 
+def _tem_previsao_de_chuva(candidato: EventCandidate, dia: date,
+                          clima_por_regiao: dict[str, WeatherForecast]) -> bool:
+    previsao = clima_do_candidato(candidato, None, clima_por_regiao)
+    if previsao is None or not previsao.chove or previsao.status != "disponivel" or previsao.data != dia:
+        return False
+    regiao, _, _, destino_aproximado = resolve_ra(candidato.regiao_administrativa)
+    regiao_prevista, _, _, previsao_aproximada = resolve_ra(previsao.regiao)
+    return regiao == regiao_prevista and not (
+        destino_aproximado or previsao_aproximada or previsao.localizacao_aproximada
+    )
+
+
 class Planner:
     # Origem do catálogo usado na última conciliação: completo, parcial, indisponivel ou exemplos.
     catalogo_origem: str | None = None
@@ -109,21 +121,12 @@ class Planner:
         orientacoes_financeiras: list[OrientacaoFinanceira] = []
         clima_por_regiao: dict[str, WeatherForecast] = {}
         regioes_consultadas: set[str] = set()
-        clima: WeatherForecast | None = None
         ambiente = None
 
         (ranking,), r = await self.gateway.em_paralelo([self.gateway.rag(pedido)])
         registros += r
-        if aceita_coberto_com_chuva(pedido):
-            clima = await self._atualizar_clima_destinos(
-                pedido, [], clima_por_regiao, regioes_consultadas, registros, avisos
-            )
-            if clima is not None and (clima.chove or clima.chove_preventivo):
-                ambiente = "coberto"
-                if self.exibir_avisos_clima:
-                    avisos.append("Com chuva prevista, buscamos os locais cobertos que você aceitou como alternativa.")
         (eventos,), r = await self.gateway.em_paralelo([
-            self.gateway.eventos(pedido, execution_id=execution_id, ranking=ranking, clima=clima, ambiente=ambiente)])
+            self.gateway.eventos(pedido, execution_id=execution_id, ranking=ranking)])
         registros += r
         if eventos is not None:
             avisos += self._avisos_eventos(eventos)
@@ -131,8 +134,24 @@ class Planner:
         unicos = {c.codigo: c for c in eventos.candidatos} if eventos else {}
         clima = await self._atualizar_clima_destinos(
             pedido, list(unicos.values()), clima_por_regiao, regioes_consultadas, registros, avisos,
-            clima_atual=clima,
         )
+
+        if unicos and aceita_coberto_com_chuva(pedido) and all(
+            _tem_previsao_de_chuva(c, pedido.data, clima_por_regiao) for c in unicos.values()
+        ):
+            ambiente = "coberto"
+            if self.exibir_avisos_clima:
+                avisos.append("Com chuva prevista nos destinos, buscamos os locais cobertos que você aceitou como alternativa.")
+            (eventos,), r = await self.gateway.em_paralelo([
+                self.gateway.eventos(pedido, execution_id=execution_id, ranking=ranking, ambiente=ambiente)])
+            registros += r
+            if eventos is not None:
+                avisos += self._avisos_eventos(eventos)
+            unicos = {c.codigo: c for c in eventos.candidatos} if eventos else {}
+            clima = await self._atualizar_clima_destinos(
+                pedido, list(unicos.values()), clima_por_regiao, regioes_consultadas, registros, avisos,
+                clima_atual=clima,
+            )
 
         candidatos = await self._selecionar_eventos(
             pedido, list(unicos.values()), ranking, clima, analises_eventos, avisos,

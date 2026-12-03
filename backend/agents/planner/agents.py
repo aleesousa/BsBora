@@ -21,7 +21,7 @@ import httpx
 
 from ...config import Settings
 from ...contracts import Period, SearchRequest
-from ...intent import REGIOES, extrair_criterios, pede_parque_com_previsao
+from ...intent import PEDIDO_COBERTO_COM_CHUVA, REGIOES, extrair_criterios, pede_parque_com_previsao
 from ...planning import normalized
 from ..contracts import (
     EventCandidate, EventsFilter, EventsResponse, FinancialRequest, FinancialResponse,
@@ -39,12 +39,6 @@ NOMES_REGIOES = "|".join(re.escape(regiao) for regiao in sorted(REGIOES, key=len
 REGIAO_DESTINO = re.compile(rf"\b(?:em|no|na|nos|nas|para|perto de) ({NOMES_REGIOES})\b")
 ORIGEM_EXPLICITA = re.compile(
     rf"\b(?:saindo|partindo|saida) (?:de|do|da|dos|das) (?:{NOMES_REGIOES})\b"
-)
-PEDIDO_COBERTO_COM_CHUVA = re.compile(
-    r"\b(?:se chover|se houver (?:previsao de )?chuva|em caso de chuva)\s*,?\s*"
-    r"(?:aceito|(?:pode )?(?:sugerir|recomendar)|sugira|recomende)\s+"
-    r"(?:(?:um|uma) )?(?:(?:local|lugar|passeio|opcao|alternativa) )?"
-    r"(?:cobert[oa]|fechad[oa])\b"
 )
 
 

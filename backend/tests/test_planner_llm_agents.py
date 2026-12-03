@@ -12,7 +12,7 @@ from backend.agents.planner import mocks
 from backend.agents.planner import orchestrator
 from backend.agents.planner.config import PlannerSettings
 from backend.agents.planner.server import create_app
-from backend.agents.weather import get_ra_coordinates, get_route_weather_forecast
+from backend.agents.weather import clear_weather_cache, get_ra_coordinates, get_route_weather_forecast
 from backend.config import Settings
 from backend.contracts import today_local
 from backend.main import create_app as create_site_app
@@ -266,6 +266,56 @@ def test_chat_verifica_chuva_apenas_no_parque_sugerido(monkeypatch, tem_parque, 
     else:
         assert "Nenhuma opção confirmada" in corpo["message"] and not corpo["planner_itinerary"]
         assert regioes_consultadas == [get_ra_coordinates("Taguatinga")[0]]
+
+
+@pytest.mark.parametrize("chance_origem,chance_destino,condicao", [
+    pytest.param(95, 0, "Verifique a possibilidade de chuva. Se chover, aceito um local coberto.", id="tempo-firme"),
+    pytest.param(0, 80, "Aceito um local coberto apenas se chover.", id="chuva"),
+    pytest.param(95, None, "Se chover, aceito um local coberto.", id="indisponivel"),
+])
+def test_chat_so_troca_parque_por_local_coberto_com_chuva_no_destino(
+    monkeypatch, request, chance_origem, chance_destino, condicao,
+):
+    monkeypatch.setenv("PLANNER_AGENTS_MODE", "real")
+    monkeypatch.setenv("PLANNER_MOCK_AGENTS", "rag,eventos,transporte")
+    monkeypatch.setenv("PLANNER_LLM_MODE", "fake")
+    parque, museu = mocks.CANDIDATOS_MOCK[:2]
+    monkeypatch.setattr(mocks, "CANDIDATOS_MOCK", [parque, museu])
+    clear_weather_cache()
+    request.addfinalizer(clear_weather_cache)
+    dia = today_local() + timedelta(days=2)
+    latitude_destino = get_ra_coordinates(parque.regiao_administrativa)[0]
+
+    def clima(request):
+        assert request.url.host == "api.open-meteo.com"
+        latitude = float(request.url.params["latitude"])
+        chance = chance_destino if latitude == latitude_destino else chance_origem
+        if chance is None:
+            return httpx.Response(503)
+        return httpx.Response(200, json={"daily": {
+            "time": [dia.isoformat()], "weather_code": [81 if chance else 0],
+            "temperature_2m_max": [27], "temperature_2m_min": [19],
+            "precipitation_probability_max": [chance], "precipitation_sum": [6 if chance else 0],
+        }})
+
+    pedido = {
+        "message": f"Quero ir a um parque no dia {dia:%d/%m/%Y}. {condicao}",
+        "catalog_source": "demo", "agent_planning": True, "transport": "carro",
+        "context": {"month": dia.strftime("%Y-%m"), "participants": 2,
+                    "available_centavos": 15000, "origin": "Taguatinga"},
+    }
+    with TestClient(create_site_app(Settings(catalog_source="demo"), httpx.MockTransport(clima))) as client:
+        resposta = client.post("/api/chat", json=pedido)
+
+    assert resposta.status_code == 200, resposta.text
+    mensagem = resposta.json()["message"]
+    sugestao = museu if chance_destino == 80 else parque
+    assert mensagem.splitlines()[1] == f"{sugestao.nome} · Plano Piloto"
+    if chance_destino is None:
+        assert "previsão indisponível" in mensagem
+    else:
+        assert f"probabilidade máxima de chuva de {chance_destino}%" in mensagem
+    assert "95%" not in mensagem
 
 
 @pytest.mark.parametrize("distancia_museu, total_museu", [

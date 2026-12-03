@@ -55,6 +55,14 @@ LATENCIA_LLM_MEDIANA_MS = 3660
 CINEMA = r"\b(cinema|cinemas|cine|filme|filmes|sessao|sessoes|cartaz)\b"
 PEDIDO_PARQUE = (r"\b(?:ir (?:a|ao|para|pra)|passear (?:em|no|num)|visitar|conhecer|"
                  r"quero|queria|indique|sugira|recomende) (?:um |o |algum )?parques?\b")
+CONDICAO_CHUVA = r"(?:se chover|se houver (?:previsao de )?chuva|em caso de chuva)"
+OPCAO_COBERTA = (r"(?:aceito|(?:pode )?(?:sugerir|recomendar)|sugira|recomende)\s+"
+                r"(?:(?:um|uma) )?(?:(?:local|lugar|passeio|opcao|alternativa) )?"
+                r"(?:cobert[oa]|fechad[oa])")
+PEDIDO_COBERTO_COM_CHUVA = re.compile(
+    rf"\b(?:{CONDICAO_CHUVA}\s*,?\s*{OPCAO_COBERTA}|"
+    rf"{OPCAO_COBERTA}\s+(?:(?:so|apenas|somente) )?{CONDICAO_CHUVA})\b"
+)
 CONSULTA_PREVISAO = (r"\b(?:(?:previsao|chance|possibilidade|probabilidade|risco) de chuva|"
                     r"previsao do tempo|vai chover|(?:verifiqu\w*|chec\w*|consult\w*|veja) "
                     r"(?:(?:o )?clima|(?:o )?tempo|se chove(?:r)?))\b")
@@ -358,7 +366,8 @@ def _duracao_maxima(texto: str) -> int | None:
 
 
 def pede_previsao(texto: str) -> bool:
-    return bool(re.search(CONSULTA_PREVISAO, normalized(texto)))
+    texto = normalized(texto)
+    return bool(re.search(CONSULTA_PREVISAO, texto) or PEDIDO_COBERTO_COM_CHUVA.search(texto))
 
 
 def pede_parque_com_previsao(texto: str) -> bool:
