@@ -32,12 +32,12 @@ def obter_coordenadas(endereco):
             print(f"   [Aviso] Nominatim demorou. Tentando novamente ({tentativa + 1}/{max_tentativas})...")
             time.sleep(2)
 
-def buscar_rota_api(origem, destino, coord_destino=None):
+def buscar_rota_api(origem, destino, coord_destino=None, *, coord_origem=None):
     """Busca distância e tempo reais usando a API OSRM (gratuita)."""
     print(f"   [OSRM] Calculando rota de '{origem}' para '{destino}'...")
 
     try:
-        coord_origem = obter_coordenadas(origem)
+        coord_orig_str = obter_coordenadas(origem) if coord_origem is None else f"{coord_origem[1]},{coord_origem[0]}"
         if (
             isinstance(coord_destino, (tuple, list))
             and len(coord_destino) == 2
@@ -52,7 +52,7 @@ def buscar_rota_api(origem, destino, coord_destino=None):
     except Exception as e:
         raise Exception(str(e))
 
-    url = f"https://router.project-osrm.org/route/v1/driving/{coord_origem};{coord_dest_str}?overview=false"
+    url = f"https://router.project-osrm.org/route/v1/driving/{coord_orig_str};{coord_dest_str}?overview=false"
     
     max_tentativas = 3
     for tentativa in range(max_tentativas):
@@ -122,8 +122,11 @@ def verificar_gratuidade(data_str):
         
     return False
 
-def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viagem, coord_destino=None):
-    """Estima o custo de ida e volta em centavos para o grupo."""
+def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viagem, coord_destino=None, *, coord_origem=None):
+    """Estima o custo de ida e volta em centavos para o grupo.
+
+    A distância e o tempo estimado correspondem à ida.
+    """
     if not origem or str(origem).strip() == "":
         return {"erro": "Origem não informada. Por favor, diga de onde você está saindo."}
 
@@ -131,10 +134,12 @@ def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viage
         return {"erro": "Destino não encontrado. Não foi possível localizar o endereço no cartaz ou no catálogo."}
 
     try:
+        coordenadas = {}
         if coord_destino is not None:
-            distancia_ida_km, tempo_min = buscar_rota_api(origem, destino, coord_destino=coord_destino)
-        else:
-            distancia_ida_km, tempo_min = buscar_rota_api(origem, destino)
+            coordenadas["coord_destino"] = coord_destino
+        if coord_origem is not None:
+            coordenadas["coord_origem"] = coord_origem
+        distancia_ida_km, tempo_min = buscar_rota_api(origem, destino, **coordenadas)
     except Exception as e:
         return {"erro": str(e)}
 

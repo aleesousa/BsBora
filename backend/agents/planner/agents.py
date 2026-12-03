@@ -21,7 +21,7 @@ import httpx
 
 from ...config import Settings
 from ...contracts import Period, SearchRequest
-from ...intent import REGIOES, extrair_criterios
+from ...intent import REGIOES, extrair_criterios, pede_parque_com_previsao
 from ...planning import normalized
 from ..contracts import (
     EventCandidate, EventsFilter, EventsResponse, FinancialRequest, FinancialResponse,
@@ -173,7 +173,9 @@ def filtros_eventos(pedido: PlanRequest, *, execution_id: str | None = None,
             teto = min(teto, restricoes.custo_maximo_total_centavos)
     texto = ORIGEM_EXPLICITA.sub("", normalized(pedido.mensagem))
     criterios = extrair_criterios(re.sub(r"\b(?:ao )?ar livre\b", "", texto))
-    ambiente_inferido = "aberto" if re.search(r"\b(?:ao )?ar livre\b", texto) else criterios.ambiente
+    parque_com_previsao = pede_parque_com_previsao(texto)
+    alternativa_coberta = parque_com_previsao and PEDIDO_COBERTO_COM_CHUVA.search(texto)
+    ambiente_inferido = "aberto" if alternativa_coberta or re.search(r"\b(?:ao )?ar livre\b", texto) else criterios.ambiente
     cinema = bool(re.search(r"\b(?:cinemas?|cine|filmes?)\b", texto))
     horario = re.search(r"\b(?:as|das) ([01]?\d|2[0-3])(?:h([0-5]\d)?|:([0-5]\d))\b", texto)
     duracao = re.search(r"\b(?:duracao de|dure|no maximo|ate) (\d+\s*(?:h|horas?|min|minutos?)\b|meia hora\b)", texto)
@@ -185,7 +187,10 @@ def filtros_eventos(pedido: PlanRequest, *, execution_id: str | None = None,
         acessibilidade = "rampa"
     if "pessoas_com_deficiencia" in criterios.publico and acessibilidade is None:
         acessibilidade = "acessibilidade"
+    somente_parques = parque_com_previsao and not (ambiente == "coberto" and alternativa_coberta)
     categorias = pedido.categorias or (["entretenimento"] if cinema else criterios.tipos)
+    if parque_com_previsao and not pedido.categorias:
+        categorias = []
     return EventsFilter(
         execution_id=execution_id, exclude_codigos=exclude_codigos or [],
         query=pedido.mensagem[:500], regiao=regiao_destino(pedido), categorias=categorias,
@@ -193,6 +198,7 @@ def filtros_eventos(pedido: PlanRequest, *, execution_id: str | None = None,
         acessibilidade=pedido.acessibilidade or acessibilidade,
         ambiente=ambiente or pedido.ambiente or ambiente_inferido,
         entrada_gratuita=bool(criterios.gratuito), somente_cinema=cinema,
+        somente_parques=somente_parques,
         periodo=periodo_pedido(texto),
         periodos_ocupados=pedido.periodos_ocupados,
         sessao_horario=f"{int(horario[1]):02d}:{horario[2] or horario[3] or '00'}" if cinema and horario else None,
@@ -373,6 +379,8 @@ class AgentGateway:
 
         destino, coordenadas = self.destino_transporte(candidato)
         argumentos = {"coord_destino": coordenadas} if coordenadas is not None else {}
+        if pedido.coordenadas_origem is not None:
+            argumentos["coord_origem"] = pedido.coordenadas_origem
         resposta = await asyncio.to_thread(
             calcular_transporte, pedido.meio_transporte, pedido.participantes,
             pedido.origem, destino, pedido.data.isoformat(), **argumentos,

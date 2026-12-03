@@ -53,6 +53,11 @@ LATENCIA_LLM_MEDIANA_MS = 3660
 
 # Mesmo vocabulário de cinema usado em retrieval.search_cinema (retrieval.py:204).
 CINEMA = r"\b(cinema|cinemas|cine|filme|filmes|sessao|sessoes|cartaz)\b"
+PEDIDO_PARQUE = (r"\b(?:ir (?:a|ao|para|pra)|passear (?:em|no|num)|visitar|conhecer|"
+                 r"quero|queria|indique|sugira|recomende) (?:um |o |algum )?parques?\b")
+CONSULTA_PREVISAO = (r"\b(?:(?:previsao|chance|possibilidade|probabilidade|risco) de chuva|"
+                    r"previsao do tempo|vai chover|(?:verifiqu\w*|chec\w*|consult\w*|veja) "
+                    r"(?:(?:o )?clima|(?:o )?tempo|se chove(?:r)?))\b")
 EVENTO_FORTE = (r"\b(shows?|festivais|festival|festas?|eventos?|programacao|espetaculos?|concertos?|"
                 r"em cartaz|filmes?|estreias?|palestras?|oficinas?|workshops?|lancamentos?|"
                 r"apresentac(?:ao|oes)|pecas? de teatro|stand ?up|baladas?|ingressos? a venda|"
@@ -352,6 +357,15 @@ def _duracao_maxima(texto: str) -> int | None:
     return None
 
 
+def pede_previsao(texto: str) -> bool:
+    return bool(re.search(CONSULTA_PREVISAO, normalized(texto)))
+
+
+def pede_parque_com_previsao(texto: str) -> bool:
+    texto = normalized(texto)
+    return bool(re.search(PEDIDO_PARQUE, texto) and pede_previsao(texto) and not re.search(CINEMA, texto))
+
+
 def extrair_criterios(mensagem: str, tours: Sequence[Tour] = ()) -> CriteriosPasseio:
     """Extrai critérios da pergunta. `tours` são os passeios recuperados pelo RAG."""
     texto = normalized(mensagem)
@@ -366,7 +380,9 @@ def extrair_criterios(mensagem: str, tours: Sequence[Tour] = ()) -> CriteriosPas
         if mencoes:
             local, status = max(mencoes, key=len)[:120], "mencionado_nao_recuperado"
     gratuito = True if re.search(r"\b(gratuit\w*|gratis|de graca|sem custo|entrada franca)\b", texto) else None
-    ambiente = ("coberto" if re.search(r"\b(coberto|coberta|chuva|chovendo|chover|fechado)\b", texto) else
+    coberto = re.search(r"\b(?:cobert[oa]|fechad[oa])\b", texto)
+    chuva_implicita = not pede_previsao(texto) and re.search(r"\b(?:chuva|chovendo|chover)\b", texto)
+    ambiente = ("coberto" if coberto or chuva_implicita else
                 "aberto" if re.search(r"\bar livre\b|\bao ar\b|\bdescoberto\b", texto) else None)
     return CriteriosPasseio(
         local=local, local_codigos=codigos, local_status=status,

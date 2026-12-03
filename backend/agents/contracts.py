@@ -83,6 +83,7 @@ class EventsFilter(AgentContract):
     preco_maximo: Annotated[Decimal, Field(ge=0, allow_inf_nan=False)] | None = None
     entrada_gratuita: bool = False
     somente_cinema: bool = False
+    somente_parques: bool = False
     periodo: Period | None = None
     periodos_ocupados: list[Period] = Field(default_factory=list, max_length=3)
     sessao_horario: time | None = None
@@ -180,6 +181,7 @@ class EventsResponse(AgentContract):
     previsao_clima: WeatherForecast | None = None
     filtros_aplicados: EventsFilter
     mensagens_aviso: list[str] = Field(default_factory=list)
+    avisos_clima: list[str] = Field(default_factory=list, exclude=True)
 
 
 class StoreCheckRequest(AgentContract):

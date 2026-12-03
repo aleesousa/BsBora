@@ -251,6 +251,31 @@ test('mostra subtotal conhecido, pendências, incidência e estimativa sem total
   assert.doesNotMatch(text, /Total previsto do grupo|null|undefined/);
 });
 
+test('exibe a fonte do ingresso como link nos cartões de avaliação financeira', () => {
+  const root = container();
+  const eventUrl = 'https://example.org/evento?data=2026-12-03';
+  const otherUrl = 'https://example.org/outro-evento';
+  const entry = { ...cost, descricao: 'Ingresso', categoria: 'entradas', fonte: eventUrl };
+  const costs = { ...approved, custos_discriminados: [entry, cost] };
+  const otherEntry = { ...entry, fonte: otherUrl };
+  const other = { codigo: 'outro', proposta: { custos: [otherEntry] }, resultado: {
+    ...incomplete, custos_discriminados: [otherEntry, { ...cost, fonte: 'javascript:alert(1)' },
+      { ...cost, fonte: null }],
+  } };
+  renderPlannerResults(root, { plan: { ...plan,
+    sugestoes: [{ ...suggestion, fonte_url: eventUrl, custos: costs }],
+    avaliacoes_financeiras: [...plan.avaliacoes_financeiras, other],
+  } });
+
+  const links = descendants(root).filter(node => node.tag === 'a');
+  assert.deepEqual(links.map(link => [link.textContent, link.href, link.target, link.rel]), [
+    ['Consultar fonte do passeio', eventUrl, '_blank', 'noopener noreferrer'],
+    [eventUrl, eventUrl, '_blank', 'noopener noreferrer'],
+    [otherUrl, otherUrl, '_blank', 'noopener noreferrer'],
+  ]);
+  assert.match(textOf(root), /Fonte: Estimativa de rota/);
+});
+
 test('usa texto seguro e não cria botão de confirmação para propostas incompletas', () => {
   const root = container();
   renderPlannerResults(root, { plan: { ...plan, sugestoes: [], agentes: [{ fonte: 'mock' }],

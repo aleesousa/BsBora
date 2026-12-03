@@ -12,6 +12,7 @@ from backend.agents.planner import mocks
 from backend.agents.planner import orchestrator
 from backend.agents.planner.config import PlannerSettings
 from backend.agents.planner.server import create_app
+from backend.agents.weather import get_ra_coordinates, get_route_weather_forecast
 from backend.config import Settings
 from backend.contracts import today_local
 from backend.main import create_app as create_site_app
@@ -191,6 +192,80 @@ def test_chat_avisa_quando_o_horario_do_passeio_nao_pode_ser_confirmado(monkeypa
     assert "Passeio avaliado" in corpo["message"] and "19:00" not in corpo["message"]
     assert any("Não foi possível confirmar" in aviso for aviso in corpo["warnings"])
     assert not corpo["planner_itinerary"]
+
+
+@pytest.mark.parametrize("tem_parque,falha_previsao", [(True, False), (True, True), (False, False)])
+def test_chat_verifica_chuva_apenas_no_parque_sugerido(monkeypatch, tem_parque, falha_previsao):
+    monkeypatch.setenv("PLANNER_AGENTS_MODE", "real")
+    monkeypatch.setenv("PLANNER_MOCK_AGENTS", "rag,eventos,transporte")
+    monkeypatch.setenv("PLANNER_LLM_MODE", "fake")
+    hoje = today_local()
+    sabado = hoje + timedelta(days=(5 - hoje.weekday()) % 7 or 7)
+    monkeypatch.setattr("backend.assistant.today_local", lambda: sabado - timedelta(days=2))
+    parque = mocks.CANDIDATOS_MOCK[0]
+    cinema = parque.model_copy(update={
+        "codigo": "cinema", "nome": "Sessão de Cinema no Parque", "tipo": "cinema", "ambiente": "coberto",
+        "sessao_data": sabado, "sessao_horario": time(15),
+    })
+    catalogo = [cinema, *mocks.CANDIDATOS_MOCK[1:]]
+    if tem_parque:
+        catalogo.append(parque)
+        catalogo.append(parque.model_copy(update={
+            "codigo": "parque-sobradinho", "nome": "Parque Fictício de Sobradinho",
+            "regiao_administrativa": "Sobradinho", "preco_minimo_centavos": 9000, "preco_maximo_centavos": 9000,
+        }))
+    monkeypatch.setattr(mocks, "CANDIDATOS_MOCK", catalogo)
+
+    regioes_consultadas = []
+
+    if falha_previsao:
+        async def consultar_clima(*, destino, **kwargs):
+            if destino == "Plano Piloto":
+                raise TimeoutError("Sem previsão para a região do parque")
+            return await get_route_weather_forecast(destino=destino, **kwargs)
+
+        monkeypatch.setattr("backend.agents.weather.get_route_weather_forecast", consultar_clima)
+
+    def clima(request):
+        assert request.url.host == "api.open-meteo.com"
+        latitude = float(request.url.params["latitude"])
+        regioes_consultadas.append(latitude)
+        chance = 80 if latitude == get_ra_coordinates("Plano Piloto")[0] else 95
+        return httpx.Response(200, json={"daily": {
+            "time": [sabado.isoformat()], "weather_code": [81],
+            "temperature_2m_max": [27], "temperature_2m_min": [19],
+            "precipitation_probability_max": [chance], "precipitation_sum": [6],
+        }})
+
+    pedido = {"message": "quero ir a um parque no sabado, verifique a possibilidade de chuva",
+              "catalog_source": "demo", "agent_planning": True, "transport": "carro", "context": {
+                  "month": sabado.strftime("%Y-%m"), "participants": 2, "available_centavos": 15000,
+                  "origin": "Taguatinga",
+              }}
+    with TestClient(create_site_app(Settings(catalog_source="demo"), httpx.MockTransport(clima))) as client:
+        resposta = client.post("/api/chat", json=pedido)
+
+    assert resposta.status_code == 200, resposta.text
+    corpo = resposta.json()
+    assert "Sessão de Cinema" not in corpo["message"] and not corpo["cinema_references"]
+    assert "Cachoeira" not in corpo["message"]
+    assert sabado.strftime("%d/%m/%Y") in corpo["message"]
+    texto_exibido = "\n".join([corpo["message"], *corpo["warnings"]])
+    assert texto_exibido.count("Open-Meteo") == int(tem_parque and not falha_previsao)
+    assert "Atenção ao clima" not in texto_exibido
+    assert "previsão de chuva no trajeto" not in texto_exibido
+    assert "95%" not in texto_exibido
+    if tem_parque:
+        assert parque.nome in corpo["message"]
+        assert get_ra_coordinates("Sobradinho")[0] in regioes_consultadas
+        if falha_previsao:
+            assert "previsão indisponível para o local do passeio" in corpo["message"]
+        else:
+            assert "Previsão de chuva em Plano Piloto" in corpo["message"]
+            assert "probabilidade máxima de chuva de 80%" in corpo["message"]
+    else:
+        assert "Nenhuma opção confirmada" in corpo["message"] and not corpo["planner_itinerary"]
+        assert regioes_consultadas == [get_ra_coordinates("Taguatinga")[0]]
 
 
 @pytest.mark.parametrize("distancia_museu, total_museu", [

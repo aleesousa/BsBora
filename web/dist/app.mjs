@@ -8,10 +8,11 @@ import { eventCatalogEnabled, EVENT_CATEGORY } from './events.mjs';
 import { renderCinemaReferences } from './cinema-references.mjs';
 import { renderPlaceReferences } from './place-references.mjs';
 import { renderResponseTimings } from './observability.mjs?v=20261120-chat-agents';
+import { renderChatResponse } from './chat-response.mjs';
 import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261201-eventos';
 import { stageAssistantPlan } from './chat-planning.mjs';
 import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261120-chat-agents';
-import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261203-custos';
+import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261203-gastos-previstos';
 import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
 
 const ICONS = {
@@ -219,7 +220,9 @@ async function start() {
     $('#region-filter').closest('label').querySelector('.sr-only').textContent = 'Filtrar por cinema';
     $('#region-filter').placeholder = 'Todos os cinemas';
   }
-  $('#profile-form select[name=origin]').innerHTML = [...REGIONS].sort((a,b) => a.localeCompare(b, 'pt-BR')).map(region => `<option>${esc(region)}</option>`).join('');
+  const originOptions = [...REGIONS].sort((a, b) => a.localeCompare(b, 'pt-BR')).map(region => `<option>${esc(region)}</option>`).join('');
+  $('#profile-origin').innerHTML = originOptions;
+  $('#financial-origin [data-current-location]').insertAdjacentHTML('beforebegin', originOptions);
   $('#interest-options').innerHTML = Object.entries(CATEGORIES).map(([key, label]) => `<label class="interest-option"><input type="checkbox" name="interests" value="${key}">${label}</label>`).join('');
   bindEvents();
   $('#guide-preferences').disabled = false;
@@ -569,7 +572,8 @@ function autoPlan() {
 }
 function messageElement(text, user = false, references = [], observability = null, placeReferences = []) {
   const element = document.createElement('div'); element.className = `chat-message${user ? ' user' : ''}`;
-  element.textContent = text;
+  if (user) element.textContent = text;
+  else renderChatResponse(element, text);
   if (placeReferences.length) renderPlaceReferences(element, placeReferences);
   else renderCinemaReferences(element, references);
   if (!user) renderResponseTimings(element, observability);
@@ -617,15 +621,19 @@ function appendMessage(text, user = false) {
   if (view === 'chat') $('#chat-messages').scrollTop = $('#chat-messages').scrollHeight;
   return element;
 }
-function initializeConversation() {
+function initializeConversation(showLatestReply = false) {
   const conversation = conversationStore.active;
   const messages = conversation.messages.length ? conversation.messages : [{ content: usesLocalAssistant
     ? 'Oi! Me conte que passeio você quer fazer no DF. Para marcar, diga o passeio e a data aqui no chat: eu preparo o roteiro e adiciono à sua agenda, se os horários e o orçamento permitirem. O transporte usa estimativas simuladas.'
     : 'Oi! Bora aproveitar o DF? Me diga se você quer natureza, cultura, gastronomia ou um passeio que custe pouco. Vou buscar opções no catálogo, usando seu grupo e seu saldo. O transporte é simulado.' }];
-  $('#chat-messages').replaceChildren(...messages.map(message => messageElement(message.content, message.role === 'user', message.references, message.observability, message.placeReferences)));
-  if (pendingReplies.has(conversation.id)) $('#chat-messages').append(messageElement('Consultando o catálogo e preparando a resposta no modelo local…'));
+  const thread = $('#chat-messages');
+  thread.replaceChildren(...messages.map(message => messageElement(message.content, message.role === 'user', message.references, message.observability, message.placeReferences)));
+  if (pendingReplies.has(conversation.id)) thread.append(messageElement('Consultando o catálogo e preparando a resposta no modelo local…'));
   renderConversationHistory(); updateChatControls();
-  $('#chat-messages').scrollTop = $('#chat-messages').scrollHeight;
+  const latest = thread.lastElementChild;
+  thread.scrollTop = showLatestReply && latest && latest.offsetHeight > thread.clientHeight
+    ? thread.scrollTop + latest.getBoundingClientRect().top - thread.getBoundingClientRect().top - parseFloat(getComputedStyle(thread).paddingTop)
+    : thread.scrollHeight;
 }
 function openAssistant(message = '') {
   if (compactChat.matches) setChatHistoryOpen(false);
@@ -684,7 +692,7 @@ async function assistantReply(message) {
       pendingReplies.delete(conversation.id);
       renderConversationHistory();
       if (conversationStore.active.id === conversation.id) {
-        initializeConversation();
+        initializeConversation(true);
         if (view === 'chat' && !document.querySelector('dialog[open]') && !$('#chat-history').contains(document.activeElement)) {
           $('#chat-input').focus({ preventScroll: true });
         }
