@@ -8,6 +8,8 @@ Usei o Chrome 158 em modo headless a 1280 px, a API local e os agentes reais, co
 
 O navegador mediu do clique em **Buscar opções e avaliar custos** até aparecerem as avaliações com total calculado. O tempo inclui a rede local e a atualização da tela. Mediana e faixa usam as rodadas com custo integral. A proporção até 5 s usa todas as tentativas, incluindo falhas do serviço. O `request_id` liga cada resposta aos tempos dos agentes. O `execution_id` liga o planejamento à requisição posterior das justificativas. As séries usam os mesmos parâmetros e a mesma configuração por cenário, em rodadas feitas em horários diferentes. Houve variação nos serviços externos e no aquecimento dos modelos.
 
+Essas medições antecedem a integração do PR #89. O Planejador passou a usar as coordenadas do catálogo na rota e só reaproveita uma estimativa entre destinos com os mesmos dados de transporte.
+
 ## Antes e depois com serviços reais
 
 | Pedido sem cartaz | Versão | Custo integral | Mediana | Faixa | Até 5 s | Diferença para 5 s |

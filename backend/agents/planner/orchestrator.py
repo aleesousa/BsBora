@@ -27,8 +27,8 @@ from ..events import EventsAgent, clima_do_candidato, ordenar_candidatos
 from ..poster_reader import read_poster
 from ..weather import normalize_ra_name, resolve_ra
 from .agents import (
-    MARGEM_CHEGADA_MIN, AgentGateway, aceita_coberto_com_chuva, avaliar_sessoes, extrair_disponibilidade, filtros_eventos,
-    orcamento_efetivo, periodo_pedido, regiao_destino,
+    MARGEM_CHEGADA_MIN, AgentGateway, DestinoTransporte, aceita_coberto_com_chuva, avaliar_sessoes,
+    extrair_disponibilidade, filtros_eventos, orcamento_efetivo, periodo_pedido, regiao_destino,
 )
 from .config import PlannerSettings
 from .eventos_llm import AnaliseEventos, EventosLLM, resumo_evento, selecao_deterministica
@@ -51,7 +51,7 @@ from .sessions import SessionStore, store
 
 NOMES = {"rag": "RAG", "eventos": "Eventos", "clima": "Clima", "transporte": "Transporte", "financeiro": "Financeiro"}
 MOTIVO_DETERMINISTICO = "Atende aos filtros e cabe no orçamento."
-ChaveTransporte = tuple[str | None, str | None, date, str, int]
+ChaveTransporte = tuple[str | None, DestinoTransporte, date, str, int]
 
 
 class Planner:

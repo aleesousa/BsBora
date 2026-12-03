@@ -32,17 +32,27 @@ def obter_coordenadas(endereco):
             print(f"   [Aviso] Nominatim demorou. Tentando novamente ({tentativa + 1}/{max_tentativas})...")
             time.sleep(2)
 
-def buscar_rota_api(origem, destino):
+def buscar_rota_api(origem, destino, coord_destino=None):
     """Busca distância e tempo reais usando a API OSRM (gratuita)."""
     print(f"   [OSRM] Calculando rota de '{origem}' para '{destino}'...")
-    
+
     try:
         coord_origem = obter_coordenadas(origem)
-        coord_destino = obter_coordenadas(destino)
+        if (
+            isinstance(coord_destino, (tuple, list))
+            and len(coord_destino) == 2
+            and coord_destino[0] is not None
+            and coord_destino[1] is not None
+            and -16.5 <= float(coord_destino[0]) <= -15.3
+            and -48.5 <= float(coord_destino[1]) <= -47.1
+        ):
+            coord_dest_str = f"{float(coord_destino[1])},{float(coord_destino[0])}"
+        else:
+            coord_dest_str = obter_coordenadas(destino)
     except Exception as e:
         raise Exception(str(e))
-    
-    url = f"https://router.project-osrm.org/route/v1/driving/{coord_origem};{coord_destino}?overview=false"
+
+    url = f"https://router.project-osrm.org/route/v1/driving/{coord_origem};{coord_dest_str}?overview=false"
     
     max_tentativas = 3
     for tentativa in range(max_tentativas):
@@ -75,48 +85,16 @@ def calcular_onibus(pessoas, is_gratis):
         return 0
     return 1200 * pessoas # R$ 12,00 por pessoa (ida + volta)
 
-def calcular_carro(
-    distancia_ida_km,
-    pessoas,
-    categoria_veiculo="hatch_compacto",
-    combustivel="gasolina",
-    preco_litro_centavos=None,
-):
+def calcular_carro(distancia_ida_km, pessoas):
     qtd_carros = math.ceil(pessoas / 5)
-    try:
-        from dados.scraper.combustivel_pbev_df import estimar_custo_combustivel_centavos
-
-        custo_por_carro, _, _ = estimar_custo_combustivel_centavos(
-            distancia_ida_km,
-            categoria_veiculo=categoria_veiculo,
-            combustivel=combustivel,
-            preco_litro_centavos=preco_litro_centavos,
-        )
-    except Exception:
-        distancia_total = distancia_ida_km * 2  # Ida e Volta
-        custo_por_carro = round((distancia_total / 10) * 650)
+    distancia_total = distancia_ida_km * 2  # Ida e Volta
+    custo_por_carro = round((distancia_total / 10) * 650) # 650 = R$ 6,50
     return custo_por_carro * qtd_carros
 
-
-def calcular_moto(
-    distancia_ida_km,
-    pessoas,
-    combustivel="gasolina",
-    preco_litro_centavos=None,
-):
+def calcular_moto(distancia_ida_km, pessoas):
     qtd_motos = math.ceil(pessoas / 2)
-    try:
-        from dados.scraper.combustivel_pbev_df import estimar_custo_combustivel_centavos
-
-        custo_por_moto, _, _ = estimar_custo_combustivel_centavos(
-            distancia_ida_km,
-            categoria_veiculo="moto",
-            combustivel=combustivel,
-            preco_litro_centavos=preco_litro_centavos,
-        )
-    except Exception:
-        distancia_total = distancia_ida_km * 2
-        custo_por_moto = round((distancia_total / 30) * 650)
+    distancia_total = distancia_ida_km * 2
+    custo_por_moto = round((distancia_total / 30) * 650)
     return custo_por_moto * qtd_motos
 
 def calcular_uber(distancia_ida_km, pessoas):
@@ -144,19 +122,19 @@ def verificar_gratuidade(data_str):
         
     return False
 
-def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viagem):
-    """Estima o custo de ida e volta em centavos para o grupo.
-
-    A distância e o tempo estimado correspondem à ida.
-    """
+def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viagem, coord_destino=None):
+    """Estima o custo de ida e volta em centavos para o grupo."""
     if not origem or str(origem).strip() == "":
         return {"erro": "Origem não informada. Por favor, diga de onde você está saindo."}
-        
-    if not destino or str(destino).strip() == "":
+
+    if (not destino or str(destino).strip() == "") and coord_destino is None:
         return {"erro": "Destino não encontrado. Não foi possível localizar o endereço no cartaz ou no catálogo."}
 
     try:
-        distancia_ida_km, tempo_min = buscar_rota_api(origem, destino)
+        if coord_destino is not None:
+            distancia_ida_km, tempo_min = buscar_rota_api(origem, destino, coord_destino=coord_destino)
+        else:
+            distancia_ida_km, tempo_min = buscar_rota_api(origem, destino)
     except Exception as e:
         return {"erro": str(e)}
 

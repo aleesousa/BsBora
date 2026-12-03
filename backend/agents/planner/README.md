@@ -49,8 +49,8 @@ Para pedidos sem cartaz, a interface envia `POST /api/agents/planner/planejar?re
 O Planejador usa as regras do catálogo e o cálculo financeiro para responder na
 primeira rodada que encontra opções aprovadas. Se houver reprovações e nenhuma
 aprovação, mantém a busca de alternativas com o mesmo grupo e orçamento. Dentro
-do pedido, candidatos com a mesma origem, destino de transporte, data, meio e
-número de participantes compartilham a estimativa. O limite por rodada é
+do pedido, candidatos com a mesma origem, destino de transporte (incluindo
+coordenadas disponíveis), data, meio e grupo compartilham a estimativa. O limite por rodada é
 `PLANNER_MAX_CANDIDATES`.
 
 Quando `justificativas_pendentes` vem como `true`, a interface já exibe os custos

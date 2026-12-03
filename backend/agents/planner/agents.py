@@ -35,6 +35,7 @@ from .observability import registrar
 from .schemas import AgentStatus, PlanRequest, TransportEstimate, TransportLeg
 
 logger = logging.getLogger("uvicorn.error")
+DestinoTransporte = tuple[str | None, tuple[float, float] | None]
 
 NOMES_REGIOES = "|".join(re.escape(regiao) for regiao in sorted(REGIOES, key=len, reverse=True))
 REGIAO_DESTINO = re.compile(rf"\b(?:em|no|na|nos|nas|para|perto de) ({NOMES_REGIOES})\b")
@@ -321,10 +322,14 @@ class AgentGateway:
             "transporte", self._transporte_real, mocks.transporte)(pedido, candidato), fila)
 
     @staticmethod
-    def destino_transporte(candidato: EventCandidate) -> str | None:
-        # A estimativa usa o centro da RA, pois o Nominatim nem sempre encontra o endereço do catálogo.
+    def destino_transporte(candidato: EventCandidate) -> DestinoTransporte:
+        # Sem coordenadas, a RA é mais fácil de localizar no Nominatim que o endereço do catálogo.
         regiao = candidato.regiao_administrativa
-        return regiao if regiao and regiao != "Não informada" else (candidato.endereco or regiao)
+        destino = regiao if regiao and regiao != "Não informada" else (candidato.endereco or regiao)
+        coordenadas = None
+        if candidato.latitude is not None and candidato.longitude is not None:
+            coordenadas = (candidato.latitude, candidato.longitude)
+        return destino, coordenadas
 
     def financeiro(self, proposta: FinancialRequest) -> Chamada:
         return Chamada("financeiro", lambda: self._escolher(
@@ -367,9 +372,12 @@ class AgentGateway:
         # Import tardio mantém a avaliação financeira independente de requests.
         from ..transport import calcular_transporte
 
-        resposta = await asyncio.to_thread(calcular_transporte, pedido.meio_transporte,
-                                           pedido.participantes, pedido.origem, self.destino_transporte(candidato),
-                                           pedido.data.isoformat())
+        destino, coordenadas = self.destino_transporte(candidato)
+        argumentos = {"coord_destino": coordenadas} if coordenadas is not None else {}
+        resposta = await asyncio.to_thread(
+            calcular_transporte, pedido.meio_transporte, pedido.participantes,
+            pedido.origem, destino, pedido.data.isoformat(), **argumentos,
+        )
         if "erro" in resposta:
             raise RuntimeError(resposta["erro"])
         ida_e_volta = TransportLeg(
