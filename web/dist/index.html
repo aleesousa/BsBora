@@ -11,7 +11,7 @@
   <script src="sidebar.js"></script>
   <link rel="stylesheet" href="styles.css?v=20261201-amostra">
   <link rel="stylesheet" href="financial-planner.css?v=20261203-origem">
-  <script type="module" src="app.mjs?v=20261203-localizacao"></script>
+  <script type="module" src="app.mjs?v=20261203-gastos-alimentacao"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Ir para o conteúdo</a>
@@ -134,9 +134,8 @@
           <label>Participantes<input name="participantes" type="number" min="1" max="50" step="1" required></label>
           <label>Orçamento do grupo para este passeio (R$)<input name="orcamento" type="number" min="0" step="0.01" required></label>
           <label>Como vocês vão?<span class="form-select"><select name="meio_transporte"><option value="onibus">Ônibus</option><option value="carro">Carro</option><option value="moto">Moto</option><option value="uber">Aplicativo</option></select></span></label>
-          <div class="financial-checkboxes"><label><input type="checkbox" name="criancas"> Vamos com crianças</label><label><input type="checkbox" name="alimentacao_prevista"> Incluir alimentação</label></div>
-          <fieldset class="financial-full"><legend>Alimentação e outros gastos previstos</legend><p>Inclua todos os gastos. Deixe o valor vazio quando ainda precisar confirmá-lo. Informe zero somente para um gasto gratuito confirmado.</p>
-            <p data-financial-food-required hidden><strong>Informe o valor previsto de pelo menos um gasto na categoria Alimentação.</strong></p>
+          <div class="financial-checkboxes"><label><input type="checkbox" name="criancas"> Vamos com crianças</label><label><input type="checkbox" name="alimentacao_prevista" aria-controls="financial-food-costs"> Incluir alimentação</label></div>
+          <fieldset id="financial-food-costs" class="financial-full" hidden disabled><legend>Alimentação e outros gastos previstos</legend><p><strong>Informe o valor previsto de pelo menos um gasto na categoria Alimentação.</strong> Para os demais gastos, deixe em branco os valores a confirmar. Informe zero somente para um gasto gratuito confirmado.</p>
             <div class="form-error" data-financial-food-error role="alert" hidden></div>
             <div data-financial-extra-costs></div>
             <button type="button" class="outline-button" data-financial-add-cost>Adicionar gasto</button>

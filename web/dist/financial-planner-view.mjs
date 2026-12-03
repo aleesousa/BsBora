@@ -240,7 +240,7 @@ export function mountFinancialPlanner(root, {
   const cancel = root.querySelector('[data-financial-cancel]'), retry = root.querySelector('[data-financial-retry]');
   const submit = form.querySelector('[type=submit]');
   const includeFood = form.elements.alimentacao_prevista;
-  const foodRequirement = form.querySelector('[data-financial-food-required]');
+  const foodCosts = form.querySelector('#financial-food-costs');
   const foodError = form.querySelector('[data-financial-food-error]');
   const extraCosts = form.querySelector('[data-financial-extra-costs]');
   const addCost = form.querySelector('[data-financial-add-cost]');
@@ -266,6 +266,12 @@ export function mountFinancialPlanner(root, {
   } });
   
   function invalidate() { session.invalidate(); }
+
+  function updateFoodCosts() {
+    foodCosts.hidden = !includeFood.checked;
+    foodCosts.disabled = !includeFood.checked;
+    foodError.hidden = true;
+  }
   
   const cartazInput = form.elements.cartaz;
   const dateInput = form.elements.data;
@@ -338,10 +344,7 @@ export function mountFinancialPlanner(root, {
       currentLocation.disabled = currentLocation.hidden = true;
       locationStatus.textContent = '';
     }
-    if (event.target === includeFood) {
-      foodRequirement.hidden = !includeFood.checked;
-      foodError.hidden = true;
-    }
+    if (event.target === includeFood) updateFoodCosts();
     invalidate();
   });
   
@@ -349,7 +352,8 @@ export function mountFinancialPlanner(root, {
     event.preventDefault();
     try {
       const fields = new FormData(form);
-      const costRows = [...extraCosts.querySelectorAll('[data-financial-cost-row]')];
+      const foodIncluded = fields.has('alimentacao_prevista');
+      const costRows = foodIncluded ? [...extraCosts.querySelectorAll('[data-financial-cost-row]')] : [];
       const body = {
         ...catalog,
         mensagem: String(fields.get('mensagem')).trim(),
@@ -358,7 +362,7 @@ export function mountFinancialPlanner(root, {
         data: fields.get('data'), participantes: Number(fields.get('participantes')),
         periodos_ocupados: getOccupiedPeriods(fields.get('data')),
         orcamento_centavos: centavosFromInput(fields.get('orcamento')), meio_transporte: fields.get('meio_transporte'),
-        criancas: fields.has('criancas') ? true : null, alimentacao_prevista: fields.has('alimentacao_prevista'),
+        criancas: fields.has('criancas') ? true : null, alimentacao_prevista: foodIncluded,
         gastos_adicionais: costRows.map(row => {
           const value = row.querySelector('[name=valor]').value.trim();
           return { descricao: row.querySelector('[name=descricao]').value.trim(),
@@ -416,7 +420,7 @@ export function mountFinancialPlanner(root, {
       const defaults = getDefaults();
       originSelect.value = defaults.origem ?? '';
       if (originSelect.selectedIndex === -1) originSelect.value = '';
-      foodRequirement.hidden = !includeFood.checked;
+      updateFoodCosts();
       form.elements.participantes.value = defaults.participantes ?? 1;
       form.elements.orcamento.value = ((defaults.orcamento_centavos ?? 0) / 100).toFixed(2);
       form.elements.meio_transporte.value = defaults.meio_transporte ?? 'onibus';
