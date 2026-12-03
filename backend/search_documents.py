@@ -80,7 +80,7 @@ def build_document(tour: Tour, settings: Settings) -> SearchDocument:
     content = "\n".join(lines)
     table = getattr(tour, "origem_tabela", settings.catalog_table) if settings.catalog_source == "supabase" else "catalogo-demo"
     document_id = f"{settings.catalog_source}:{table}:{tour.codigo}"
-    metadata = tour.model_dump(mode="json")
+    metadata = tour.model_dump(mode="json", exclude={"latitude", "longitude"} if type(tour) is Tour else None)
     # Inclui proveniência e versão: uma alteração na fonte/data também invalida o documento.
     fingerprint = json.dumps({
         "document_id": document_id, "processing_version": PROCESSING_VERSION,

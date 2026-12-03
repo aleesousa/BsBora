@@ -84,6 +84,8 @@ Uma resposta vazia é esperada enquanto nenhum passeio estiver publicado. Filtro
 
 ## Verificação do banco
 
+A [migração de coordenadas](migrations/20261203000200_adicionar_coordenadas_passeios.sql) adiciona latitude e longitude a `public.passeios` e preenche os registros existentes pelo código do [CSV de locais fixos](../dados/catalogo/locais-fixos/catalogo_locais_fixos.csv). Aplicar o arquivo completo no SQL Editor do projeto do catálogo. Códigos sem um par válido no CSV continuam com as duas coordenadas nulas. A atualização das coordenadas preserva os vetores já armazenados.
+
 Depois de aplicar a migração em um ambiente de desenvolvimento, executar [verificar_catalogo.sql](tests/verificar_catalogo.sql) no SQL Editor. O script cria exemplos temporários, verifica restrições e acesso com os papéis `anon` e `authenticated`, e termina com `rollback` para não manter os exemplos.
 
 Uma execução bem-sucedida termina sem erros. Se ocorrer erro, executar `rollback;` na mesma sessão antes de tentar novamente.

@@ -199,7 +199,7 @@ def model_catalog(tours: list[Tour]):
     limits = {"descricao": 500, "endereco": 200, "horarios": 200,
               "acessibilidade": 200, "regras_preco": 250, "fonte_url": 200}
     for tour in tours:
-        row = tour.model_dump(mode="json")
+        row = tour.model_dump(mode="json", exclude={"latitude", "longitude"} if type(tour) is Tour else None)
         for field, limit in limits.items():
             if isinstance(row[field], str) and len(row[field]) > limit:
                 row[field] = row[field][:limit] + " [texto abreviado]"

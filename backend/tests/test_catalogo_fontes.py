@@ -16,9 +16,11 @@ from backend.agents.planner.agents import AgentGateway
 from backend.agents.planner.llm import PlannerLLM
 from backend.agents.planner.orchestrator import AVISO_CATALOGO_PARCIAL, Planner
 from backend.agents.planner.sessions import SessionStore
+from backend.catalog import load_catalog
 from backend.events_adapter import load_events, load_reconciliation_catalog
 from backend.tests.test_events_integration import EVENT, SETTINGS
 from backend.tests.test_planner_observabilidade_cartaz import EVENTOS_REAL, eventos, um
+from backend.tests.test_search_documents import ROW as PASSEIO
 
 TABELAS = ("passeios", "sessoes_cinema", "eventos_brasilia")
 
@@ -81,6 +83,58 @@ async def test_sem_o_parametro_o_carregador_funciona_como_antes(snapshot_de_even
     settings = replace(SETTINGS, catalog_table="eventos_brasilia")
     async with httpx.AsyncClient(transport=httpx.MockTransport(recusa)) as c:
         assert await load_events(settings, c)
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(("coordenadas", "esperado"), [
+    ({"latitude": -15.7905, "longitude": -47.893}, (-15.7905, -47.893)),
+    ({"latitude": "-15.7905", "longitude": "-47.893"}, (-15.7905, -47.893)),
+    ({}, (None, None)),
+    ({"latitude": -15.7905, "longitude": None}, (None, None)),
+    ({"latitude": None, "longitude": -47.893}, (None, None)),
+    ({"latitude": -23.55, "longitude": -47.893}, (None, None)),
+    ({"latitude": -15.7905, "longitude": -43.17}, (None, None)),
+    ({"latitude": -16.1, "longitude": -47.893}, (None, None)),
+    ({"latitude": -15.7905, "longitude": -47.3}, (None, None)),
+    ({"latitude": "inválida", "longitude": -47.893}, (None, None)),
+    ({"latitude": -15.7905, "longitude": "NaN"}, (None, None)),
+])
+async def test_catalogo_de_passeios_mantem_apenas_pares_validos(coordenadas, esperado):
+    def responder(request):
+        assert request.url.path == "/rest/v1/passeios"
+        assert request.url.params["select"] == "*"
+        assert request.url.params["publicado"] == "eq.true"
+        return httpx.Response(200, json=[
+            {**PASSEIO, **coordenadas},
+            {**PASSEIO, "codigo": "BSB-002", "publicado": False},
+        ])
+
+    settings = replace(SETTINGS, catalog_table="passeios")
+    async with httpx.AsyncClient(transport=httpx.MockTransport(responder)) as client:
+        passeio, = await load_catalog(settings, client)
+
+    assert passeio.codigo == PASSEIO["codigo"]
+    assert (passeio.latitude, passeio.longitude) == esperado
+
+
+@pytest.mark.anyio
+async def test_passeio_publicado_chega_com_coordenadas_ao_catalogo_do_planejador(monkeypatch, tmp_path):
+    monkeypatch.setattr("backend.events_adapter.ROOT", tmp_path)
+
+    def responder(request):
+        assert request.url.path == "/rest/v1/passeios"
+        if request.url.params["offset"] == "0":
+            return httpx.Response(200, json=[{**PASSEIO, "latitude": -15.7905, "longitude": -47.893}])
+        assert request.url.params["offset"] == "1"
+        return httpx.Response(200, json=[])
+
+    settings = replace(SETTINGS, catalog_table="passeios")
+    async with httpx.AsyncClient(transport=httpx.MockTransport(responder)) as client:
+        planner = Planner(AgentGateway(EVENTOS_REAL, client, settings), PlannerLLM(EVENTOS_REAL), SessionStore())
+        passeio, = await planner._catalogo_conciliacao(EVENT["data_inicio"])
+
+    assert passeio.codigo == PASSEIO["codigo"]
+    assert (passeio.latitude, passeio.longitude) == (-15.7905, -47.893)
 
 
 @pytest.mark.anyio
