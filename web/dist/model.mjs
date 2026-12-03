@@ -2,6 +2,25 @@ import { upcomingSession } from './cinema.mjs';
 import { EVENT_TABLE } from './events.mjs';
 
 export const CATEGORIES = { natureza: 'Natureza', cultura: 'Cultura', gastronomia: 'Gastronomia', esporte: 'Esporte', entretenimento: 'Entretenimento', outros: 'Outros' };
+export const SUBCATEGORIES = {
+  gastronomia: {
+    restaurante: 'Restaurantes',
+    pizzaria: 'Pizzarias',
+    fast_food: 'Fast Food',
+    cafeteria: 'Cafeterias',
+    bar: 'Bares',
+    padaria: 'Padarias',
+    sorveteria: 'Sorveterias',
+  },
+  lojas: {
+    shopping: 'Shoppings',
+    moda_beleza: 'Moda e Beleza',
+    livraria_papelaria: 'Livrarias e Papelarias',
+    arte_presentes: 'Arte e Presentes',
+    tecnologia_esporte: 'Tecnologia e Esporte',
+    mercado_conveniencia: 'Mercados e Conveniência',
+  },
+};
 export const REGIONS = ['Plano Piloto', 'Águas Claras', 'Arniqueira', 'Brazlândia', 'Candangolândia', 'Ceilândia', 'Cruzeiro', 'Fercal', 'Gama', 'Guará', 'Itapoã', 'Jardim Botânico', 'Lago Norte', 'Lago Sul', 'Núcleo Bandeirante', 'Paranoá', 'Park Way', 'Planaltina', 'Recanto das Emas', 'Riacho Fundo', 'Riacho Fundo II', 'Samambaia', 'Santa Maria', 'São Sebastião', 'SCIA/Estrutural', 'SIA', 'Sobradinho', 'Sobradinho II', 'Sol Nascente/Pôr do Sol', 'Sudoeste/Octogonal', 'Taguatinga', 'Varjão', 'Vicente Pires', 'Arapoanga', 'Água Quente', '26 de Setembro', 'Ponte Alta'];
 export const DEFAULT_PROFILE = { name: '', origin: 'Plano Piloto', participants: 2, budget: 35000, reserve: 3000, transport: 'onibus', interests: ['natureza', 'cultura'], children: false };
 export const TRANSPORTS = { onibus: 'Ônibus', carro: 'Carro', aplicativo: 'Aplicativo' };

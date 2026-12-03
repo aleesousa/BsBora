@@ -419,7 +419,7 @@ def consolidar_eventos(
     incluir_infantil_familia: bool = True,
     incluir_ecoturismo: bool = True,
     incluir_bares: bool = True,
-    incluir_osm: bool = True,
+    incluir_osm: bool = False,
     incluir_agenda_df: bool = True,
     incluir_grandes_shows: bool = True,
     permitir_fallback: bool = True,
@@ -762,7 +762,7 @@ def main() -> None:
     inc_infantil_familia = args.somente_infantil if tem_filtro else True
     inc_ecoturismo = args.somente_ecoturismo if tem_filtro else True
     inc_bares = args.somente_bares if tem_filtro else True
-    inc_osm = args.somente_osm if tem_filtro else True
+    inc_osm = args.somente_osm
     inc_agenda_df = args.somente_agenda_df if tem_filtro else True
     inc_grandes_shows = args.somente_grandes_shows if tem_filtro else True
 
