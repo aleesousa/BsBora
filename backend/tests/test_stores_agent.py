@@ -366,3 +366,68 @@ def test_api_stores_check_consulta_locais_osm_supabase(monkeypatch):
     assert data["no_catalogo"] is True
     assert data["codigo_local"] == "OSM-node-88888"
     monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
+
+
+def test_cache_tenta_novamente_apos_503_e_pagina_alem_de_1000(monkeypatch):
+    """Após HTTP 503 o fallback não trava o cache, e a consulta pagina além dos primeiros 1.000 locais."""
+    from backend.agents import stores as stores_mod
+
+    monkeypatch.setenv("SUPABASE_URL", "https://exemplo.supabase.co")
+    monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_teste")
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE_AT", 0.0)
+
+    class FakeResp:
+        def __init__(self, status_code: int, payload: list[dict]):
+            self.status_code = status_code
+            self._payload = payload
+
+        def json(self):
+            return self._payload
+
+    chamadas = {"n": 0}
+    pagina_1 = [
+        {
+            "id_evento": f"OSM-node-{i}",
+            "nome_evento": f"Local {i}",
+            "categoria_grupo": "gastronomia",
+            "subcategoria": "bar",
+            "regiao_administrativa": "Plano Piloto",
+        }
+        for i in range(1000)
+    ]
+    pagina_2 = [
+        {
+            "id_evento": "OSM-node-1001",
+            "nome_evento": "Bistrô Página Dois",
+            "categoria_grupo": "gastronomia",
+            "subcategoria": "restaurante",
+            "regiao_administrativa": "Águas Claras",
+            "horario_funcionamento": "Mo-Su 11:00-22:00",
+        }
+    ]
+
+    def fake_get(url, params=None, headers=None, timeout=None):
+        chamadas["n"] += 1
+        if chamadas["n"] == 1:
+            return FakeResp(503, [])
+        offset = int((params or {}).get("offset", 0))
+        return FakeResp(200, pagina_1 if offset == 0 else pagina_2)
+
+    monkeypatch.setattr(stores_mod.httpx, "get", fake_get)
+
+    client = TestClient(create_app())
+    # 1a chamada: Supabase retorna 503 -> usa fallback local e NÃO trava o cache
+    r1 = client.post("/api/agents/stores/check", json={"termo": "Bistrô Página Dois"})
+    assert r1.status_code == 200
+    assert r1.json()["no_catalogo"] is False
+    assert stores_mod._CATALOG_CACHE is None
+
+    # 2a chamada: Supabase volta (200) e pagina além dos 1.000 registros -> encontra item 1001
+    r2 = client.post("/api/agents/stores/check", json={"termo": "Bistrô Página Dois"})
+    assert r2.status_code == 200
+    d2 = r2.json()
+    assert d2["no_catalogo"] is True
+    assert d2["codigo_local"] == "OSM-node-1001"
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE_AT", 0.0)

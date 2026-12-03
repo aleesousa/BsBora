@@ -17,6 +17,7 @@ import re
 import unicodedata
 import urllib.parse
 from datetime import datetime, time
+from time import monotonic
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -40,6 +41,8 @@ WEEKDAYS_MAP = {
 }
 
 _CATALOG_CACHE: list[dict[str, Any]] | None = None
+_CATALOG_CACHE_AT: float = 0.0
+_CATALOG_CACHE_TTL_SECONDS: float = 300.0
 
 
 def normalize_text(text: str | None) -> str:
@@ -277,8 +280,8 @@ def _carregar_catalogo_de_csv(caminho_csv: Path) -> list[dict[str, Any]]:
     return documentos
 
 
-def _carregar_catalogo_osm_supabase() -> list[dict[str, Any]]:
-    """Consulta locais permanentes publicados na tabela `locais_osm` do Supabase."""
+def _carregar_catalogo_osm_supabase() -> list[dict[str, Any]] | None:
+    """Consulta locais permanentes publicados na tabela `locais_osm` do Supabase com paginação."""
     supabase_url = os.environ.get("SUPABASE_URL", "").rstrip("/")
     supabase_key = (
         os.environ.get("SUPABASE_PUBLISHABLE_KEY")
@@ -292,34 +295,49 @@ def _carregar_catalogo_osm_supabase() -> list[dict[str, Any]]:
             supabase_url = settings.supabase_url
             supabase_key = settings.supabase_publishable_key
         except Exception:
-            return []
+            return None
     if not supabase_url or not supabase_key:
-        return []
+        return None
 
+    todos: list[dict[str, Any]] = []
+    page_size = 1000
+    offset = 0
     try:
-        resp = httpx.get(
-            f"{supabase_url}/rest/v1/locais_osm",
-            params={
-                "select": "id_evento,nome_evento,categoria,categoria_grupo,subcategoria,cuisine,horario_funcionamento,regiao_administrativa,endereco,latitude,longitude",
-                "publicado": "eq.true",
-                "order": "nome_evento.asc",
-                "limit": "1000",
-            },
-            headers={"apikey": supabase_key, "Authorization": f"Bearer {supabase_key}"},
-            timeout=6.0,
-        )
-        if resp.status_code == 200:
+        while offset < 20000:
+            resp = httpx.get(
+                f"{supabase_url}/rest/v1/locais_osm",
+                params={
+                    "select": "id_evento,nome_evento,categoria,categoria_grupo,subcategoria,cuisine,horario_funcionamento,regiao_administrativa,endereco,latitude,longitude",
+                    "publicado": "eq.true",
+                    "order": "id_evento.asc",
+                    "limit": str(page_size),
+                    "offset": str(offset),
+                },
+                headers={"apikey": supabase_key, "Authorization": f"Bearer {supabase_key}"},
+                timeout=6.0,
+            )
+            if resp.status_code != 200:
+                return None
             dados = resp.json()
-            if isinstance(dados, list):
-                return [ev for ev in dados if isinstance(ev, dict)]
+            if not isinstance(dados, list):
+                return None
+            pagina = [ev for ev in dados if isinstance(ev, dict)]
+            todos.extend(pagina)
+            if len(dados) < page_size:
+                break
+            offset += len(dados)
+        return todos
     except Exception:
-        return []
-    return []
+        return None
 
 
-def _carregar_catalogo_osm(raiz: Path) -> list[dict[str, Any]]:
+def _carregar_catalogo_osm(raiz: Path, *, status_out: dict[str, bool] | None = None) -> list[dict[str, Any]]:
     """Carrega estabelecimentos do OpenStreetMap priorizando `locais_osm` no Supabase com fallback local."""
-    itens: list[dict[str, Any]] = _carregar_catalogo_osm_supabase()
+    itens_supa = _carregar_catalogo_osm_supabase()
+    supabase_ok = isinstance(itens_supa, list) and len(itens_supa) > 0
+    if status_out is not None:
+        status_out["supabase_ok"] = supabase_ok
+    itens: list[dict[str, Any]] = list(itens_supa) if supabase_ok else []
     agrupado = raiz / "dados" / "scraper" / "osm_por_categoria.json"
     plano = raiz / "dados" / "scraper" / "eventos_osm_brasilia.json"
 
@@ -381,8 +399,15 @@ def carregar_catalogo_passeios(
     usar_cache: bool = True,
 ) -> list[dict[str, Any]]:
     """Carrega o catálogo de passeios a partir de dados/busca/vetores.json com fallback para CSV e locais OSM."""
-    global _CATALOG_CACHE
-    if usar_cache and caminho_vetores is None and caminho_csv is None and _CATALOG_CACHE is not None:
+    global _CATALOG_CACHE, _CATALOG_CACHE_AT
+    agora = monotonic()
+    if (
+        usar_cache
+        and caminho_vetores is None
+        and caminho_csv is None
+        and _CATALOG_CACHE is not None
+        and (agora - _CATALOG_CACHE_AT) < _CATALOG_CACHE_TTL_SECONDS
+    ):
         return _CATALOG_CACHE
 
     raiz = Path(__file__).resolve().parents[2]
@@ -416,8 +441,9 @@ def carregar_catalogo_passeios(
                 documentos.append(doc)
                 codigos_existentes.add(cod)
 
+    osm_status: dict[str, bool] = {"supabase_ok": False}
     if caminho_vetores is None and caminho_csv is None:
-        osm_docs = _carregar_catalogo_osm(raiz)
+        osm_docs = _carregar_catalogo_osm(raiz, status_out=osm_status)
         if osm_docs:
             codigos_existentes = {
                 str(doc.get("metadata", {}).get("codigo") or doc.get("id") or "").strip().upper()
@@ -430,7 +456,12 @@ def carregar_catalogo_passeios(
                     codigos_existentes.add(cod)
 
     if usar_cache and caminho_vetores is None and caminho_csv is None:
-        _CATALOG_CACHE = documentos
+        if osm_status["supabase_ok"]:
+            _CATALOG_CACHE = documentos
+            _CATALOG_CACHE_AT = monotonic()
+        else:
+            _CATALOG_CACHE = None
+            _CATALOG_CACHE_AT = 0.0
 
     return documentos
 

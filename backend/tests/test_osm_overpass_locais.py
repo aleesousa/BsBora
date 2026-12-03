@@ -212,3 +212,20 @@ def test_snapshot_preenche_grupo_subcategoria_e_main_falha_sem_sync(monkeypatch,
     assert osm_overpass_locais.main() == 1
 
 
+def test_fallback_snapshot_real_preserva_categorias(monkeypatch):
+    """Simula falha do Overpass usando o snapshot real do repositório e valida categorias preservadas."""
+    monkeypatch.setattr(
+        osm_overpass_locais,
+        "consultar_overpass_df",
+        lambda: (_ for _ in ()).throw(RuntimeError("Timeout Overpass")),
+    )
+    evs, met = osm_overpass_locais.coletar_eventos_osm_com_metricas(permitir_fallback=True)
+    assert met.usou_fallback is True
+    assert len(evs) == 120
+    assert all(e.get("categoria_grupo") and e.get("subcategoria") for e in evs)
+    bares = [e for e in evs if e.get("subcategoria") == "bar"]
+    assert len(bares) >= 100
+    assert any(e.get("subcategoria") == "cinema" for e in evs)
+    assert any(e.get("subcategoria") == "teatro" for e in evs)
+
+

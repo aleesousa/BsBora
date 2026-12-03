@@ -292,6 +292,54 @@ def _classificar_local_osm(tags: dict[str, Any], nome: str = "") -> tuple[str, s
     return "Eventos Culturais", "cultura", "outros_culturais", "10:00", "20:00"
 
 
+def _classificar_snapshot_legado(ev: dict[str, Any]) -> tuple[str, str]:
+    """Infere `(categoria_grupo, subcategoria)` para snapshots antigos usando tags, categoria original e nome."""
+    tags_snap: dict[str, Any] = {}
+    osm_tag = str(ev.get("osm_tag") or "").strip()
+    if "=" in osm_tag:
+        k_tag, v_tag = osm_tag.split("=", 1)
+        tags_snap[k_tag.strip()] = v_tag.strip()
+    if ev.get("cuisine"):
+        tags_snap["cuisine"] = ev["cuisine"]
+
+    nome = str(ev.get("nome_evento") or "")
+    if tags_snap:
+        _, grp, sub, _, _ = _classificar_local_osm(tags_snap, nome)
+        return grp, sub
+
+    cat_orig = str(ev.get("categoria") or "").strip()
+    nome_l = nome.lower()
+    if cat_orig == "Bares, Pubs e Vida Noturna":
+        return "gastronomia", ("vida_noturna" if any(k in nome_l for k in ("boate", "nightclub", "club")) else "bar")
+    if cat_orig == "Cinema e Audiovisual":
+        return "cultura", "cinema"
+    if cat_orig == "Teatro e Artes Cênicas":
+        return "cultura", "teatro"
+    if cat_orig == "Cultura, Museus e Teatros":
+        return "cultura", "museu_galeria"
+    if cat_orig == "Ecoturismo & Natureza Ativa":
+        return "lazer", "parque_natureza"
+    if cat_orig == "Lazer, Esporte e Turismo":
+        return "lazer", "turismo_atracoes"
+    if cat_orig == "Lojas e Comércio":
+        return "lojas", "outras_lojas"
+    if cat_orig in ("Gastronomia, Lazer e Feiras", "Gastronomia"):
+        if "pizza" in nome_l:
+            return "gastronomia", "pizzaria"
+        if any(k in nome_l for k in ("café", "cafe", "coffee", "cafeteria")):
+            return "gastronomia", "cafeteria"
+        if any(k in nome_l for k in ("sorvet", "gelato", "açaí", "acai")):
+            return "gastronomia", "sorveteria"
+        if any(k in nome_l for k in ("padaria", "panificadora", "confeitaria")):
+            return "gastronomia", "padaria"
+        if any(k in nome_l for k in ("burger", "hamburgu", "lanch")):
+            return "gastronomia", "fast_food"
+        return "gastronomia", "restaurante"
+
+    _, grp, sub, _, _ = _classificar_local_osm({}, nome)
+    return grp, sub
+
+
 def _mapear_categoria_osm(tags: dict[str, Any]) -> tuple[str, str, str]:
     """Retorna (categoria, hora_inicio_padrao, hora_fim_padrao) mantendo compatibilidade."""
     categoria, _, _, h_ini, h_fim = _classificar_local_osm(tags)
@@ -494,15 +542,7 @@ def coletar_eventos_osm_com_metricas(
                     fatia = dados_snap[:limite] if limite else dados_snap
                     for ev in fatia:
                         if not ev.get("categoria_grupo") or not ev.get("subcategoria"):
-                            tags_snap: dict[str, Any] = {}
-                            osm_tag = str(ev.get("osm_tag") or "").strip()
-                            if "=" in osm_tag:
-                                k_tag, v_tag = osm_tag.split("=", 1)
-                                tags_snap[k_tag.strip()] = v_tag.strip()
-                            if ev.get("cuisine"):
-                                tags_snap["cuisine"] = ev["cuisine"]
-                            cat, grp, sub, _, _ = _classificar_local_osm(tags_snap, str(ev.get("nome_evento") or ""))
-                            ev.setdefault("categoria", cat)
+                            grp, sub = _classificar_snapshot_legado(ev)
                             if not ev.get("categoria_grupo"):
                                 ev["categoria_grupo"] = grp
                             if not ev.get("subcategoria"):
