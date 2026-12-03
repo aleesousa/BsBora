@@ -1,5 +1,5 @@
 import { dateKey, money } from './model.mjs';
-import { centavosFromInput, createPlannerSession, FINANCIAL_STATUS, podeDetalharSugestao } from './financial-planner.mjs?v=20261127-conciliacao';
+import { centavosFromInput, createPlannerSession, FINANCIAL_STATUS, podeDetalharSugestao } from './financial-planner.mjs?v=20261203-custos';
 import { renderResponseTimings } from './observability.mjs?v=20261120-agent-timings';
 import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
 
@@ -180,7 +180,9 @@ export function renderPlannerResults(container, state) {
   const options = element(doc, 'div', undefined, 'financial-options');
   for (const suggestion of plan.sugestoes) {
     const card = element(doc, 'article', undefined, 'financial-option');
-    card.append(element(doc, 'h3', suggestion.nome), element(doc, 'p', suggestion.motivo));
+    const motive = element(doc, 'p', suggestion.motivo);
+    motive.dataset.financialMotive = String(suggestion.opcao);
+    card.append(element(doc, 'h3', suggestion.nome), motive);
     if (suggestion.sessao_horario) {
       card.append(element(doc, 'p', `Sessão às ${suggestion.sessao_horario.slice(0, 5)}`));
     }
@@ -228,12 +230,17 @@ export function mountFinancialPlanner(root, {
   const cancel = root.querySelector('[data-financial-cancel]'), retry = root.querySelector('[data-financial-retry]');
   const submit = form.querySelector('[type=submit]');
   let initialized = false, wasPending = false;
-  const session = createPlannerSession({ endpoint, request, onApproved, onChange(state) {
+  const session = createPlannerSession({ endpoint, request, onApproved, onJustifications(suggestions) {
+    for (const suggestion of suggestions) {
+      const motive = results.querySelector(`[data-financial-motive="${suggestion.opcao}"]`);
+      if (motive && motive.textContent !== suggestion.motivo) motive.textContent = suggestion.motivo;
+    }
+  }, onChange(state) {
     root.setAttribute('aria-busy', String(!!state.pending));
     submit.disabled = !!state.pending; cancel.hidden = !state.pending;
     error.hidden = !state.error; error.textContent = state.error || ''; retry.hidden = !state.error;
     const approvedCount = state.plan?.sugestoes.filter(s => s.status_financeiro === 'aprovado').length;
-    status.textContent = state.pending === 'planejar' ? 'Consultando opções, transporte e custos. Isso pode levar alguns minutos…'
+    status.textContent = state.pending === 'planejar' ? 'Consultando opções, transporte e custos…'
       : state.pending === 'detalhar' ? 'Reavaliando os custos do passeio e da alternativa de chuva…'
         : state.plan ? `${approvedCount} opção(ões) aprovadas financeiramente.` : '';
     renderPlannerResults(results, state);

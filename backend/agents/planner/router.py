@@ -16,7 +16,9 @@ from .leitura_cartaz import (
 )
 from .observability import medir, medir_fase, novo_request_id
 from .orchestrator import Planner
-from .schemas import DetailRequest, Itinerary, PedidoComCartaz, PlanRequest, PlanResponse
+from .schemas import (
+    DetailRequest, Itinerary, JustificationRequest, JustificationResponse, PedidoComCartaz, PlanRequest, PlanResponse,
+)
 
 # Toda rota recebe um request_id antes de validar o corpo: ele aparece no log, na resposta
 # (inclusive de erro) e no cabeçalho X-Request-ID.
@@ -37,10 +39,10 @@ def obter_leitor(request: Request) -> LeitorCartaz:
 
 
 @router.post("/planejar", response_model=PlanResponse)
-async def planejar(body: PlanRequest, request: Request):
+async def planejar(body: PlanRequest, request: Request, resposta_rapida: bool = False):
     with medir_fase("planejar", request_id=request.state.request_id) as (campos, medicao):
-        plano = await criar_planner(request).planejar(body)
-        campos.update(execution_id=plano.execution_id, llm=plano.llm)
+        plano = await criar_planner(request).planejar(body, resposta_rapida=resposta_rapida)
+        campos.update(execution_id=plano.execution_id, llm=plano.llm, resposta_rapida=resposta_rapida)
     plano.observability = medicao.resposta()
     return plano
 
@@ -50,6 +52,7 @@ async def planejar_com_cartaz(
     request: Request,
     pedido: Annotated[str, Form(description="PlanRequest em JSON, com a pergunta da pessoa.")],
     cartaz: Annotated[UploadFile | None, File(description="Imagem do cartaz (PNG, JPEG ou WebP, até 5 MB).")] = None,
+    resposta_rapida: bool = False,
 ):
     """Pergunta + imagem opcional. Sem imagem, o resultado é o mesmo de /planejar."""
     # Lê um byte além do limite para recusar arquivos grandes sem carregá-los inteiros.
@@ -78,12 +81,23 @@ async def planejar_com_cartaz(
             raise RequestValidationError(erro.errors(include_url=False, include_context=False)) from erro
 
         planner = criar_planner(request)
-        plano = await (planner.planejar_com_cartaz(body, recebido) if recebido else planner.planejar(body))
+        plano = await (planner.planejar_com_cartaz(body, recebido) if recebido
+                       else planner.planejar(body, resposta_rapida=resposta_rapida))
         campos.update(execution_id=plano.execution_id, llm=plano.llm)
     plano.observability = medicao.resposta()
     if recebido is not None and recebido.leitura.fonte == "simulada":
         plano.avisos.append("A leitura do cartaz é simulada nesta versão; os campos não vieram da imagem enviada.")
     return plano
+
+
+@router.post("/justificar", response_model=JustificationResponse)
+async def justificar(body: JustificationRequest, request: Request):
+    with medir_fase("justificar", request_id=request.state.request_id) as (campos, medicao):
+        campos["execution_id"] = body.execution_id
+        resposta = await criar_planner(request).justificar(body)
+        campos["motivos_gerados"] = len(resposta.motivos)
+    resposta.observability = medicao.resposta()
+    return resposta
 
 
 @router.post("/detalhar", response_model=Itinerary)

@@ -43,6 +43,23 @@ por padrão. A orquestração em Python chama as ferramentas. Na resposta, `llm`
 
 As opções, avaliações por versão, candidatos e avisos ficam em memória por `session_id`.
 
+#### Resposta inicial de Planejar com custos
+
+Para pedidos sem cartaz, a interface envia `POST /api/agents/planner/planejar?resposta_rapida=true`.
+O Planejador usa as regras do catálogo e o cálculo financeiro para responder na
+primeira rodada que encontra opções aprovadas. Se houver reprovações e nenhuma
+aprovação, mantém a busca de alternativas com o mesmo grupo e orçamento. Dentro
+do pedido, candidatos com a mesma origem, destino de transporte (incluindo
+coordenadas disponíveis), data, meio e grupo compartilham a estimativa. O limite por rodada é
+`PLANNER_MAX_CANDIDATES`.
+
+Quando `justificativas_pendentes` vem como `true`, a interface já exibe os custos
+e envia `session_id` e `execution_id` em `POST /api/agents/planner/justificar`.
+A resposta traz `execution_id` e um mapa `motivos`, por código de opção
+aprovada. A consulta ao Ollama pode atualizar o texto, preservando a ordem, os
+custos e as decisões financeiras da resposta inicial. Em caso de falha, a
+justificativa inicial continua visível.
+
 ### Fase 2: `POST /api/agents/planner/detalhar`
 
 Recupera a opção escolhida da sessão e recalcula transporte e custos. Para uma
@@ -158,12 +175,14 @@ Filtre pelo campo `event` para consultar as medições.
 | --- | --- |
 | `planner_agente` | Cada chamada ao RAG, Eventos, Clima, Transporte ou Financeiro. `duracao_ms` mede a execução e `fila_ms` mede a espera pelo semáforo do Transporte. `fonte` distingue `real` de `mock` e `situacao` distingue `ok`, `falhou` e `timeout`. |
 | `planner_ollama` | Cada consulta de Eventos, Financeiro ou Planejador ao Ollama, identificada por `agente`, `tarefa` e `modelo`. Inclui a chamada HTTP e a validação do JSON no contrato de saída. As verificações de negócio do agente podem acionar um fallback depois da consulta. |
-| `planner_geracao` | Geração das sugestões, da orientação quando a busca termina sem sugestões ou do roteiro pelo Planejador. Inclui a consulta ao modelo ou a geração no modo `fake`. |
-| `planner_fase` | O processamento de `planejar` ou `detalhar` no handler da API, incluindo filas, revisões e fallbacks. Registra `status_code` e, nas respostas concluídas, o `execution_id` da resposta e a origem final em `llm`. |
+| `planner_geracao` | Geração das sugestões, justificativas, orientação ou roteiro pelo Planejador. |
+| `planner_rodada` | Quantidade de candidatos avaliados e de aprovações acumuladas após cada rodada. |
+| `planner_transporte_reuso` | Quantidade de candidatos, de consultas ao Transporte e de reutilizações na rodada. |
+| `planner_fase` | Processamento de `planejar`, `justificar` ou `detalhar` no handler da API, incluindo filas, revisões e fallbacks. Registra `status_code` e o `execution_id` disponível. Planejamento e justificativas têm `request_id` próprios ligados pelo mesmo `execution_id`. |
 
 Os eventos da mesma requisição HTTP têm o mesmo `request_id`. Em `/planejar`, a lista `agentes` da resposta também traz a duração de execução de cada chamada do gateway em milissegundos inteiros. Agentes que rodam em paralelo podem ocupar o mesmo intervalo. Use `planner_fase` para medir o tempo total de cada fase.
 
-As duas rotas enviam `observability` com esse mesmo `request_id`, o tempo total da fase e os tempos que aparecem no rodapé de **Planejar com custos**. O tempo de Eventos e o do Financeiro somam suas chamadas ao gateway e ao Ollama na fase atual, incluindo revisões. O tempo do Planejador vem de `planner_geracao`. Quando um agente fica fora da fase, a API devolve `null` e o rodapé mostra “Não acionado”.
+As rotas enviam `observability` com o `request_id` e o tempo total da fase. O rodapé de **Planejar com custos** usa os tempos de `planejar` ou `detalhar` conforme o resultado exibido. O tempo de Eventos e o do Financeiro somam suas chamadas ao gateway e ao Ollama na fase atual, incluindo revisões. O tempo do Planejador vem de `planner_geracao`. Quando um agente fica fora da fase, a API devolve `null` e o rodapé mostra “Não acionado”.
 
 Para testar, execute os comandos no PowerShell a partir da raiz do repositório.
 

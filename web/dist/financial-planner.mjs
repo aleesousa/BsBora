@@ -98,13 +98,16 @@ function posterBase64(file) {
   });
 }
 
-export async function requestPlanner(base, phase, body, { fetcher = globalThis.fetch, signal, cartaz = null } = {}) {
+export async function requestPlanner(base, phase, body, {
+  fetcher = globalThis.fetch, signal, cartaz = null, respostaRapida = false,
+} = {}) {
   let response;
   const payload = phase === 'planejar' && cartaz
     ? { ...body, imagem_cartaz_base64: await posterBase64(cartaz) } : body;
   signal?.throwIfAborted();
+  const endpoint = plannerEndpoint(base, phase);
   try {
-    response = await fetcher(plannerEndpoint(base, phase), { method: 'POST',
+    response = await fetcher(respostaRapida ? `${endpoint}?resposta_rapida=true` : endpoint, { method: 'POST',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
       signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(300000)]) : AbortSignal.timeout(300000) });
   } catch (error) {
@@ -136,12 +139,15 @@ function approvedPlanItem(result, planRequest) {
 }
 
 // A geração impede uma resposta antiga de reaparecer mesmo se o transporte ignorar AbortSignal.
-export function createPlannerSession({ request = requestPlanner, endpoint = '/api/agents/planner', onChange = () => {}, onApproved } = {}) {
-  let generation = 0, controller, planRequest;
+export function createPlannerSession({ request = requestPlanner, endpoint = '/api/agents/planner',
+  onChange = () => {}, onApproved, onJustifications = () => {},
+} = {}) {
+  let generation = 0, controller, justificationController, planRequest;
   const state = { plan: null, detail: null, pending: null, error: null };
   const notify = () => onChange({ ...state });
   function cancel({ clear = false } = {}) {
     generation++; controller?.abort(); controller = null;
+    justificationController?.abort();
     state.pending = null; state.error = null;
     if (clear) { state.plan = null; state.detail = null; }
     notify();
@@ -181,15 +187,38 @@ export function createPlannerSession({ request = requestPlanner, endpoint = '/ap
     if (!plan?.sugestoes.some(s => s.opcao === option && podeDetalharSugestao(plan, s)) || state.pending) return;
     return execute('detalhar', { session_id: plan.session_id, opcao: option }, result => validDetail(result, plan, option));
   }
+  async function justify(plan) {
+    const background = new AbortController();
+    justificationController = background;
+    try {
+      const result = await request(endpoint, 'justificar', {
+        session_id: plan.session_id, execution_id: plan.execution_id,
+      }, { signal: background.signal });
+      if (background.signal.aborted || state.plan !== plan || result?.execution_id !== plan.execution_id
+          || !result.motivos) return;
+      const suggestions = plan.sugestoes.map(suggestion => {
+        const reason = Object.hasOwn(result.motivos, suggestion.codigo) && result.motivos[suggestion.codigo];
+        return typeof reason === 'string' && reason.trim() ? { ...suggestion, motivo: reason.trim() } : suggestion;
+      });
+      state.plan = { ...plan, sugestoes: suggestions };
+      onJustifications(suggestions);
+    } catch {
+      // As justificativas iniciais continuam visíveis se a consulta ao Ollama falhar.
+    } finally {
+      if (justificationController === background) justificationController = null;
+    }
+  }
   return {
     get state() { return { ...state }; }, cancel,
     invalidate() { cancel({ clear: true }); },
     // `cartaz`: File/Blob opcional da imagem anexada em Planejar com custos.
     async plan(body, { cartaz = null } = {}) {
+      justificationController?.abort();
       planRequest = body;
-      const pending = execute('planejar', body, validPlan, cartaz ? { cartaz } : {});
+      const pending = execute('planejar', body, validPlan, cartaz ? { cartaz } : { respostaRapida: true });
       const current = generation;
       await pending;
+      if (current === generation && state.plan?.justificativas_pendentes) void justify(state.plan);
       if (onApproved && current === generation && state.plan?.sugestoes.length === 1
           && !state.plan.conciliacao_cartaz?.precisa_confirmacao) {
         await detail(state.plan.sugestoes[0].opcao);
