@@ -84,6 +84,11 @@ class DetailRequest(PlannerContract):
     opcao: Annotated[int, Field(ge=1, le=3, strict=True)]
 
 
+class JustificationRequest(PlannerContract):
+    session_id: Annotated[str, Field(min_length=1, max_length=100)]
+    execution_id: Annotated[str, Field(min_length=1, max_length=100)]
+
+
 # ---------------------------------------------------------------- Respostas dos agentes
 
 class TransportLeg(PlannerContract):
@@ -169,11 +174,18 @@ class PlanResponse(PlannerContract):
     orientacoes_financeiras: list[OrientacaoFinanceira] = Field(default_factory=list)
     modelo_planejador: str | None = None
     observability: PlannerObservability | None = None
+    justificativas_pendentes: bool = False
     # Presente só quando o pedido veio com a imagem de um cartaz.
     cartaz: CartazRecebido | None = None
     analise_cartaz: AnaliseCartaz | None = None
     conciliacao_cartaz: ResultadoConciliacao | None = None
     extracao_cartaz: PosterExtraction | None = None
+
+
+class JustificationResponse(PlannerContract):
+    execution_id: str
+    motivos: dict[str, str]
+    observability: PlannerObservability | None = None
 
 
 # ---------------------------------------------------------------- Fase 2

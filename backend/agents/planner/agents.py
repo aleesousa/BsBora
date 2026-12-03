@@ -320,6 +320,12 @@ class AgentGateway:
         return Chamada("transporte", lambda: self._escolher(
             "transporte", self._transporte_real, mocks.transporte)(pedido, candidato), fila)
 
+    @staticmethod
+    def destino_transporte(candidato: EventCandidate) -> str | None:
+        # A estimativa usa o centro da RA, pois o Nominatim nem sempre encontra o endereço do catálogo.
+        regiao = candidato.regiao_administrativa
+        return regiao if regiao and regiao != "Não informada" else (candidato.endereco or regiao)
+
     def financeiro(self, proposta: FinancialRequest) -> Chamada:
         return Chamada("financeiro", lambda: self._escolher(
             "financeiro", self._financeiro_real, mocks.financeiro)(proposta))
@@ -361,13 +367,9 @@ class AgentGateway:
         # Import tardio mantém a avaliação financeira independente de requests.
         from ..transport import calcular_transporte
 
-        # O Nominatim costuma não encontrar os endereços completos do catálogo
-        # (ex.: "SDS Bloco C, Edifício..."), mas encontra a Região Administrativa.
-        # Por isso a RA é o destino; a distância fica aproximada ao centro da RA.
-        regiao = candidato.regiao_administrativa
-        destino = regiao if regiao and regiao != "Não informada" else (candidato.endereco or regiao)
         resposta = await asyncio.to_thread(calcular_transporte, pedido.meio_transporte,
-                                           pedido.participantes, pedido.origem, destino, pedido.data.isoformat())
+                                           pedido.participantes, pedido.origem, self.destino_transporte(candidato),
+                                           pedido.data.isoformat())
         if "erro" in resposta:
             raise RuntimeError(resposta["erro"])
         ida_e_volta = TransportLeg(

@@ -14,7 +14,7 @@ from backend.agents.planner import AgentGateway, Planner, PlannerLLM, PlannerSet
 from backend.agents.planner.financial_proposals import proposta_financeira, versao_proposta
 from backend.agents.planner.llm import LLMError, SugestoesLLM
 from backend.agents.planner.mocks import CANDIDATOS_MOCK
-from backend.agents.planner.schemas import DetailRequest, PlanRequest, TransportEstimate
+from backend.agents.planner.schemas import DetailRequest, JustificationRequest, PlanRequest, TransportEstimate
 from backend.agents.planner.server import create_app
 from backend.contracts import today_local
 from backend.errors import AssistantError
@@ -220,6 +220,73 @@ async def test_revisao_busca_substituta_recalcula_transporte_e_preserva_teto_e_g
     assert avaliacoes["alternativa"].tentativa == 1
     assert len({a.execution_id for a in avaliacoes.values()}) == 1
     assert len({a.versao_proposta for a in avaliacoes.values()}) == 4
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("orcamento,status,saldo,justificativas", [
+    (5000, "aprovado", 800, {"alternativa": "Combina com a visita ao parque."}),
+    (3000, "revisao_necessaria", -1200, {}),
+])
+async def test_resposta_rapida_reusa_rota_preserva_os_custos_e_adia_o_ollama(
+        orcamento, status, saldo, justificativas, monkeypatch):
+    candidatos = [candidato(f"caro{i}", 3000, 3000) for i in range(3)] + [candidato("alternativa", 2000, 2000)]
+    p, consultas, viagens = controlado(candidatos, settings=replace(SETTINGS, llm_mode="ollama"))
+    chamadas = []
+
+    async def consultar(instrucoes, dados, formato, *, agente, tarefa, num_predict):
+        chamadas.append(tarefa)
+        assert [c["codigo"] for c in dados["candidatos"]] == ["alternativa"]
+        return formato.model_validate({"sugestoes": [
+            {"codigo": "caro0", "motivo": "Opção fora do orçamento."},
+            {"codigo": "alternativa", "motivo": "Combina com a visita ao parque."},
+        ]})
+
+    monkeypatch.setattr(p.llm.ollama, "consultar", consultar)
+    plano = await p.planejar(pedido(orcamento_centavos=orcamento), resposta_rapida=True)
+    assert plano.llm == "deterministico"
+    assert not chamadas
+    assert len(viagens) == 1
+    assert len(consultas) >= 2
+    assert plano.justificativas_pendentes == bool(justificativas)
+    assert [s.codigo for s in plano.sugestoes] == list(justificativas)
+    resultado = next(a.resultado for a in plano.avaliacoes_financeiras if a.codigo == "alternativa")
+    assert resultado.totais_por_categoria_centavos["entradas"] == 4000
+    assert resultado.totais_por_categoria_centavos["transporte"] == 200
+    assert resultado.total_centavos == 4200
+    assert resultado.saldo_restante_centavos == saldo
+    assert resultado.status == status
+    assert resultado.excedente_orcamento_centavos == max(0, -saldo)
+
+    ids = JustificationRequest(session_id=plano.session_id, execution_id=plano.execution_id)
+    assert (await p.justificar(ids)).motivos == justificativas
+    assert chamadas == (["justificar"] if justificativas else [])
+    with pytest.raises(AssistantError, match="expirado"):
+        await p.justificar(ids.model_copy(update={"execution_id": "outro"}))
+    await p.planejar(pedido(orcamento_centavos=orcamento), resposta_rapida=True)
+    assert len(viagens) == 2
+
+
+@pytest.mark.anyio
+async def test_reuso_separa_enderecos_sem_regiao_e_nao_persiste_falha():
+    c1 = candidato("c1", regiao_administrativa="Não informada", endereco="Endereço A")
+    c2 = candidato("c2", regiao_administrativa="Não informada", endereco="Endereço B")
+    falhas = 0
+
+    def estimar(pedido, c):
+        nonlocal falhas
+        if c == c1 and falhas == 0:
+            falhas += 1
+            raise RuntimeError("Falha transitória")
+        return TransportEstimate(meio=pedido.meio_transporte, custo_trecho_centavos=100)
+
+    p, _, viagens = controlado([c1, c2], transporte=estimar)
+    cache = {}
+    inicial, _ = await p._estimar_transportes(pedido(), [c1, c2, c1], cache)
+    assert inicial[0] is inicial[2] is None
+    assert inicial[1] is not None
+    reavaliado, _ = await p._estimar_transportes(pedido(), [c1, c2], cache)
+    assert all(t is not None for t in reavaliado)
+    assert [codigo for _, codigo in viagens] == ["c1", "c2", "c1"]
 
 
 @pytest.mark.anyio
