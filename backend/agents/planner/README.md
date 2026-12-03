@@ -173,14 +173,35 @@ Filtre pelo campo `event` para consultar as medições.
 
 | Evento | O que mede |
 | --- | --- |
-| `planner_agente` | Cada chamada ao RAG, Eventos, Clima, Transporte ou Financeiro. `duracao_ms` mede a execução e `fila_ms` mede a espera pelo semáforo do Transporte. `fonte` distingue `real` de `mock` e `situacao` distingue `ok`, `falhou` e `timeout`. |
+| `planner_cartaz` | Validação da imagem e leitura do cartaz (OCR), em `/planejar-com-cartaz` (`rota: multipart`) e em `/planejar` com `imagem_cartaz_base64` (`rota: base64`). Registra `situacao` e `duracao_ms`. Na rota multipart, inclui formato, tamanho e o status de cada campo (`lido` ou `desconhecido`); na rota base64, o resultado do OCR (`ocr_status`), os nomes dos campos legíveis e a confiança média. O valor lido nunca é registrado. Imagem recusada aparece com `situacao: falhou`. |
+| `planner_catalogo` | Carga do catálogo usado na conciliação do cartaz. `origem` vale `completo`, `parcial` (alguma parte falhou ou caiu no arquivo local depois de uma falha), `indisponivel` ou `exemplos` (modo `mock`). `fontes` informa a origem de eventos, cinema e passeios: `supabase`, `arquivo_local`, `arquivo_local_apos_falha`, `falhou` ou `vazio`. |
+| `planner_agente` | Cada chamada ao RAG, Eventos, Clima, Transporte ou Financeiro. `duracao_ms` mede a execução e `fila_ms` mede a espera pelo semáforo do Transporte. `fonte` distingue `real` de `mock` e `situacao` distingue `ok`, `falhou` e `timeout`. Na falha, `erro_tipo` traz só o tipo do erro. A conciliação do cartaz aparece como agente `eventos`, `tarefa: conciliacao`, com o `resultado` (`confirmado`, `divergencia`, `ausente` ou `preco_desconhecido`). |
 | `planner_ollama` | Cada consulta de Eventos, Financeiro ou Planejador ao Ollama, identificada por `agente`, `tarefa` e `modelo`. Inclui a chamada HTTP e a validação do JSON no contrato de saída. As verificações de negócio do agente podem acionar um fallback depois da consulta. |
 | `planner_geracao` | Geração das sugestões, justificativas, orientação ou roteiro pelo Planejador. |
 | `planner_rodada` | Quantidade de candidatos avaliados e de aprovações acumuladas após cada rodada. |
 | `planner_transporte_reuso` | Quantidade de candidatos, de consultas ao Transporte e de reutilizações na rodada. |
-| `planner_fase` | Processamento de `planejar`, `justificar` ou `detalhar` no handler da API, incluindo filas, revisões e fallbacks. Registra `status_code` e o `execution_id` disponível. Planejamento e justificativas têm `request_id` próprios ligados pelo mesmo `execution_id`. |
+| `planner_fase` | Processamento de `planejar`, `planejar_com_cartaz`, `justificar` ou `detalhar` no handler da API, incluindo validação da imagem, OCR, filas, revisões e fallbacks. Registra `status_code` (também 413, 415, 422 e 500) e o `execution_id` disponível. Planejamento e justificativas têm `request_id` próprios ligados pelo mesmo `execution_id`. |
 
 Os eventos da mesma requisição HTTP têm o mesmo `request_id`. Em `/planejar`, a lista `agentes` da resposta também traz a duração de execução de cada chamada do gateway em milissegundos inteiros. Agentes que rodam em paralelo podem ocupar o mesmo intervalo. Use `planner_fase` para medir o tempo total de cada fase.
+
+### Correlação, erros e privacidade
+
+Cada rota do Planejador cria o `request_id` antes de validar o pedido. O mesmo valor aparece nos eventos do log, no campo `observability.request_id` e no cabeçalho `X-Request-ID` da resposta. Nas respostas de erro do Planejador, o corpo traz `detail` e `request_id`. O erro interno responde 500 com uma mensagem genérica, e a mensagem técnica não é devolvida. As demais rotas da API mantêm o formato `{"detail": ...}`.
+
+Os logs não guardam a pergunta, o texto lido do cartaz, o nome do arquivo, mensagens de erro nem credenciais. De cada erro fica só o tipo, por exemplo `ConnectError` ou `RuntimeError`.
+
+Quando o catálogo não responde por inteiro, a resposta inclui um aviso para a pessoa, e `planner_catalogo` registra a parte afetada. No modo real, a conciliação nunca usa os lugares fictícios de `mocks.py`.
+
+Para localizar uma requisição, salve a saída da API em um arquivo e filtre pelo `X-Request-ID` da resposta. Em **Planejar com custos**, o mesmo valor aparece ao passar o mouse sobre o rodapé de tempos.
+
+```sh
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --log-level info 2>&1 | tee api.log
+grep "<request_id>" api.log
+```
+
+A [evidência da Semana 6](../../../documentos/semana-6/evidencias/api-planejador/README.md) traz os recortes de sucesso e de falha (imagem inválida, preço cortado, Supabase e Ollama indisponíveis).
+
+### Tempos na resposta
 
 As rotas enviam `observability` com o `request_id` e o tempo total da fase. O rodapé de **Planejar com custos** usa os tempos de `planejar` ou `detalhar` conforme o resultado exibido. O tempo de Eventos e o do Financeiro somam suas chamadas ao gateway e ao Ollama na fase atual, incluindo revisões. O tempo do Planejador vem de `planner_geracao`. Quando um agente fica fora da fase, a API devolve `null` e o rodapé mostra “Não acionado”.
 
