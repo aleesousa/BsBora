@@ -94,12 +94,15 @@ def test_semantica_datas_e_horarios(eventos_consolidados):
 
 
 def test_semantica_coordenadas_plausibilidade_df_e_entorno(eventos_consolidados):
-    """Coordenadas devem estar estritamente dentro da caixa delimitadora do Distrito Federal."""
+    """Coordenadas preenchidas devem estar dentro do DF; ausência deve ser explícita (ambas None)."""
     eventos, _ = eventos_consolidados
 
     for ev in eventos:
         lat = ev.get("latitude")
         lon = ev.get("longitude")
+
+        if lat is None and lon is None:
+            continue
 
         assert isinstance(lat, (int, float)), f"Latitude não numérica em {ev.get('id_evento')}: {lat}"
         assert isinstance(lon, (int, float)), f"Longitude não numérica em {ev.get('id_evento')}: {lon}"

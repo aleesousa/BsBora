@@ -75,48 +75,16 @@ def calcular_onibus(pessoas, is_gratis):
         return 0
     return 1200 * pessoas # R$ 12,00 por pessoa (ida + volta)
 
-def calcular_carro(
-    distancia_ida_km,
-    pessoas,
-    categoria_veiculo="hatch_compacto",
-    combustivel="gasolina",
-    preco_litro_centavos=None,
-):
+def calcular_carro(distancia_ida_km, pessoas):
     qtd_carros = math.ceil(pessoas / 5)
-    try:
-        from dados.scraper.combustivel_pbev_df import estimar_custo_combustivel_centavos
-
-        custo_por_carro, _, _ = estimar_custo_combustivel_centavos(
-            distancia_ida_km,
-            categoria_veiculo=categoria_veiculo,
-            combustivel=combustivel,
-            preco_litro_centavos=preco_litro_centavos,
-        )
-    except Exception:
-        distancia_total = distancia_ida_km * 2  # Ida e Volta
-        custo_por_carro = round((distancia_total / 10) * 650)
+    distancia_total = distancia_ida_km * 2  # Ida e Volta
+    custo_por_carro = round((distancia_total / 10) * 650) # 650 = R$ 6,50
     return custo_por_carro * qtd_carros
 
-
-def calcular_moto(
-    distancia_ida_km,
-    pessoas,
-    combustivel="gasolina",
-    preco_litro_centavos=None,
-):
+def calcular_moto(distancia_ida_km, pessoas):
     qtd_motos = math.ceil(pessoas / 2)
-    try:
-        from dados.scraper.combustivel_pbev_df import estimar_custo_combustivel_centavos
-
-        custo_por_moto, _, _ = estimar_custo_combustivel_centavos(
-            distancia_ida_km,
-            categoria_veiculo="moto",
-            combustivel=combustivel,
-            preco_litro_centavos=preco_litro_centavos,
-        )
-    except Exception:
-        distancia_total = distancia_ida_km * 2
-        custo_por_moto = round((distancia_total / 30) * 650)
+    distancia_total = distancia_ida_km * 2
+    custo_por_moto = round((distancia_total / 30) * 650)
     return custo_por_moto * qtd_motos
 
 def calcular_uber(distancia_ida_km, pessoas):
@@ -145,10 +113,7 @@ def verificar_gratuidade(data_str):
     return False
 
 def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viagem):
-    """Estima o custo de ida e volta em centavos para o grupo.
-
-    A distância e o tempo estimado correspondem à ida.
-    """
+    """Estima o custo de ida e volta em centavos para o grupo."""
     if not origem or str(origem).strip() == "":
         return {"erro": "Origem não informada. Por favor, diga de onde você está saindo."}
         
