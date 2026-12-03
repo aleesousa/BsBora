@@ -41,6 +41,10 @@ class PlanRequest(PlannerContract):
         default="",
         description="Endereço ou Região Administrativa de partida (ex.: 'Taguatinga')."
     )
+    coordenadas_origem: tuple[Annotated[float, Field(ge=-90, le=90, strict=True)],
+                              Annotated[float, Field(ge=-180, le=180, strict=True)]] | None = Field(
+        default=None, exclude=True, description="Latitude e longitude da origem, usadas para calcular o transporte."
+    )
     data: date
     participantes: Annotated[int, Field(ge=1, le=50, strict=True)] = 1
     orcamento_centavos: Centavos

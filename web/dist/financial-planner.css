@@ -6,7 +6,7 @@
 .financial-form .location-field{gap:8px;font-size:13px}
 .financial-form input,.financial-form select,.financial-form textarea{width:100%;min-width:0;border:1px solid var(--control-border);border-radius:9px;background:var(--bg);color:var(--ink);padding:11px;font:inherit;min-height:44px}
 .financial-form .location-controls { --location-control-size: 48px; }
-.financial-form > label > input, .financial-form .location-field input, .financial-form .form-select > select { min-height: 48px; }
+.financial-form > label > input, .financial-form .form-select > select { min-height: 48px; }
 .financial-form .form-select > select { padding-inline-end: 32px; }
 .financial-form input[type=date] { padding-block: 10px; }
 .financial-form > label > :is([name=participantes], [name=orcamento]) { margin-top: auto; }

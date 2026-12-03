@@ -1,7 +1,7 @@
 import { dateKey, money } from './model.mjs';
 import { centavosFromInput, createPlannerSession, FINANCIAL_STATUS, podeDetalharSugestao } from './financial-planner.mjs?v=20261203-custos';
 import { renderResponseTimings } from './observability.mjs?v=20261120-agent-timings';
-import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
+import { canUseGeolocation, requestCoordinates, geolocationMessage } from './geolocation.mjs?v=20261203-localizacao';
 
 const VALUE_TYPES = { confirmado: 'Confirmado', estimado: 'Estimativa', limite_conservador: 'Limite conservador' };
 const CATEGORIES = { entradas: 'Entrada', transporte: 'Transporte', alimentacao: 'Alimentação', outros: 'Outros gastos' };
@@ -271,20 +271,15 @@ export function mountFinancialPlanner(root, {
   const dateInput = form.elements.data;
   dateInput.addEventListener('click', () => dateInput.showPicker?.());
   const originSelect = form.elements.origem;
-  const customOrigin = form.querySelector('[data-custom-origin]');
-  const addressInput = form.elements.origem_personalizada;
+  const currentLocation = originSelect.querySelector('[data-current-location]');
   const originOptional = form.querySelector('[data-origin-optional]');
   const cartazPreviewContainer = root.querySelector('#cartaz-preview-container');
   const cartazPreviewImg = root.querySelector('#cartaz-preview-img');
   const cartazRemoveBtn = root.querySelector('#cartaz-remove-btn');
 
   const selectedPoster = () => cartazInput.files[0] ?? null;
-  function updateCustomOrigin() {
-    const hasCustomOrigin = originSelect.value === 'endereco';
-    customOrigin.hidden = !hasCustomOrigin;
-    addressInput.disabled = !hasCustomOrigin;
-  }
-
+  let originCoordinates;
+  let locationRequest = 0;
   let previewUrl;
   function updatePoster() {
     const file = selectedPoster();
@@ -311,16 +306,20 @@ export function mountFinancialPlanner(root, {
   if (locationBtn && canUseGeolocation()) {
     locationBtn.hidden = false;
     locationBtn.addEventListener('click', async () => {
+      const requestId = ++locationRequest;
       locationBtn.disabled = true;
       locationStatus.textContent = "Localizando…";
       
       try {
-        const region = await requestRegion();
-        originSelect.value = region;
-        originSelect.dispatchEvent(new Event('change', { bubbles: true }));
-        locationStatus.textContent = `Localização aproximada: ${region}. Você pode alterar.`;
+        const coordinates = await requestCoordinates();
+        if (requestId !== locationRequest) return;
+        originCoordinates = coordinates;
+        currentLocation.disabled = currentLocation.hidden = false;
+        originSelect.value = currentLocation.value;
+        locationStatus.textContent = 'Localização atual selecionada para calcular o trajeto.';
+        invalidate();
       } catch (errorCode) {
-        locationStatus.textContent = geolocationMessage(errorCode);
+        if (requestId === locationRequest) locationStatus.textContent = geolocationMessage(errorCode);
       } finally {
         locationBtn.disabled = false;
       }
@@ -333,8 +332,10 @@ export function mountFinancialPlanner(root, {
   });
   form.addEventListener('change', event => {
     if (event.target === cartazInput) updatePoster();
-    if (event.target === originSelect) {
-      updateCustomOrigin();
+    if (event.target === originSelect && originSelect.value !== currentLocation.value) {
+      locationRequest++;
+      originCoordinates = undefined;
+      currentLocation.disabled = currentLocation.hidden = true;
       locationStatus.textContent = '';
     }
     if (event.target === includeFood) {
@@ -352,7 +353,8 @@ export function mountFinancialPlanner(root, {
       const body = {
         ...catalog,
         mensagem: String(fields.get('mensagem')).trim(),
-        origem: String(fields.get('origem_personalizada') ?? fields.get('origem')).trim(),
+        origem: String(fields.get('origem')).trim(),
+        ...(originCoordinates ? { coordenadas_origem: originCoordinates } : {}),
         data: fields.get('data'), participantes: Number(fields.get('participantes')),
         periodos_ocupados: getOccupiedPeriods(fields.get('data')),
         orcamento_centavos: centavosFromInput(fields.get('orcamento')), meio_transporte: fields.get('meio_transporte'),
@@ -413,11 +415,7 @@ export function mountFinancialPlanner(root, {
       initialized = true;
       const defaults = getDefaults();
       originSelect.value = defaults.origem ?? '';
-      if (defaults.origem && !originSelect.value) {
-        originSelect.value = 'endereco';
-        addressInput.value = defaults.origem;
-      }
-      updateCustomOrigin();
+      if (originSelect.selectedIndex === -1) originSelect.value = '';
       foodRequirement.hidden = !includeFood.checked;
       form.elements.participantes.value = defaults.participantes ?? 1;
       form.elements.orcamento.value = ((defaults.orcamento_centavos ?? 0) / 100).toFixed(2);
