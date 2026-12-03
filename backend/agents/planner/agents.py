@@ -373,6 +373,8 @@ class AgentGateway:
 
         destino, coordenadas = self.destino_transporte(candidato)
         argumentos = {"coord_destino": coordenadas} if coordenadas is not None else {}
+        if pedido.coordenadas_origem is not None:
+            argumentos["coord_origem"] = pedido.coordenadas_origem
         resposta = await asyncio.to_thread(
             calcular_transporte, pedido.meio_transporte, pedido.participantes,
             pedido.origem, destino, pedido.data.isoformat(), **argumentos,
