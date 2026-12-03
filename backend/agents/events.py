@@ -351,6 +351,8 @@ class EventsAgent:
 
         norm_filter_region = normalize_text(filters.regiao)
         norm_filter_categories = [normalize_text(c) for c in filters.categorias if c]
+        norm_filter_grupo = normalize_text(filters.categoria_grupo)
+        norm_filter_sub = normalize_text(filters.subcategoria)
         norm_access = normalize_text(filters.acessibilidade)
         excluded_codes = set(filters.exclude_codigos)
         ocupados = set(filters.periodos_ocupados)
@@ -379,6 +381,16 @@ class EventsAgent:
                 not item.duracao_estimada_minutos or item.duracao_estimada_minutos > filters.duracao_maxima_minutos
             ):
                 continue
+
+            # Filtro por Grupo / Subcategoria OSM (ex.: gastronomia -> pizzaria, cafeteria, bar, fast_food)
+            if norm_filter_grupo:
+                grupo_item = normalize_text(item.categoria_grupo)
+                if grupo_item != norm_filter_grupo and norm_filter_grupo not in normalize_text(item.categoria):
+                    continue
+            if norm_filter_sub:
+                sub_item = normalize_text(item.subcategoria)
+                if sub_item != norm_filter_sub and norm_filter_sub not in normalize_text(f"{item.nome} {item.descricao} {item.categoria}"):
+                    continue
 
             # Filtro por Região Administrativa (suporta aliases e códigos RA-01 a RA-37 sem colisão)
             if norm_filter_region:

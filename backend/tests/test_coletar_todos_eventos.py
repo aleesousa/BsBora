@@ -4,6 +4,10 @@ import csv
 import json
 from pathlib import Path
 from unittest.mock import patch
+import urllib.request
+
+import httpx
+import pytest
 
 from dados.scraper.coletar_todos_eventos import (
     COLUNAS_EVENTOS,
@@ -13,6 +17,20 @@ from dados.scraper.coletar_todos_eventos import (
     salvar_json_consolidado,
     salvar_metricas_consolidadas,
 )
+
+
+@pytest.fixture(autouse=True)
+def _desabilitar_rede_externa_em_unitarios(monkeypatch):
+    """Evita que os testes do orquestrador travem esperando sites externos (ex.: CCBB/Geek/Overpass)."""
+
+    def _erro_rede(*args, **kwargs):
+        raise httpx.ConnectError("Rede externa bloqueada nos testes unitários do orquestrador")
+
+    monkeypatch.setattr(httpx.Client, "get", _erro_rede)
+    monkeypatch.setattr(httpx.Client, "post", _erro_rede)
+    monkeypatch.setattr(httpx, "get", _erro_rede)
+    monkeypatch.setattr(httpx, "post", _erro_rede)
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **kw: (_ for _ in ()).throw(OSError("offline")))
 
 
 def test_consolidar_eventos_todas_as_fontes():

@@ -66,3 +66,91 @@ def test_coletar_eventos_osm_live_mockado_e_fallback(monkeypatch, tmp_path: Path
     assert p_json.is_file()
     assert len(json.loads(p_json.read_text(encoding="utf-8"))) == 2
 
+
+def test_classificacao_gastronomia_lojas_e_divisao_por_categorias(tmp_path: Path):
+    elementos = [
+        {"type": "node", "id": 10, "lat": -15.79, "lon": -47.88, "tags": {"name": "Bar do Cerrado", "amenity": "bar"}},
+        {"type": "node", "id": 11, "lat": -15.79, "lon": -47.89, "tags": {"name": "Café da Quadra", "amenity": "cafe", "opening_hours": "Mo-Sa 08:00-19:30"}},
+        {"type": "node", "id": 12, "lat": -15.80, "lon": -47.90, "tags": {"name": "Dom Bosco", "amenity": "restaurant", "cuisine": "pizza"}},
+        {"type": "node", "id": 13, "lat": -15.81, "lon": -47.91, "tags": {"name": "Burger BSB", "amenity": "fast_food", "cuisine": "burger"}},
+        {"type": "node", "id": 14, "lat": -15.82, "lon": -47.92, "tags": {"name": "Restaurante Mangai", "amenity": "restaurant", "cuisine": "regional"}},
+        {"type": "node", "id": 15, "lat": -15.83, "lon": -47.93, "tags": {"name": "ParkShopping", "shop": "mall"}},
+        {"type": "node", "id": 16, "lat": -15.78, "lon": -47.88, "tags": {"name": "Livraria Leitura", "shop": "books"}},
+        {"type": "node", "id": 17, "lat": -15.79, "lon": -47.87, "tags": {"name": "Museu Nacional", "tourism": "museum"}},
+    ]
+    normalizados = [
+        osm_overpass_locais.normalizar_elemento_osm(
+            el, data_iso="2026-11-28", dia_semana="sábado", coletado_em="2026-11-27T19:00:00-03:00"
+        )
+        for el in elementos
+    ]
+    assert all(ev is not None for ev in normalizados)
+
+    por_nome = {ev["nome_evento"]: ev for ev in normalizados if ev}
+    assert por_nome["Bar do Cerrado"]["categoria_grupo"] == "gastronomia"
+    assert por_nome["Bar do Cerrado"]["subcategoria"] == "bar"
+    assert por_nome["Café da Quadra"]["subcategoria"] == "cafeteria"
+    assert por_nome["Café da Quadra"]["hora_inicio"] == "08:00"
+    assert por_nome["Café da Quadra"]["hora_fim"] == "19:30"
+    assert por_nome["Dom Bosco"]["subcategoria"] == "pizzaria"
+    assert por_nome["Burger BSB"]["subcategoria"] == "fast_food"
+    assert por_nome["Restaurante Mangai"]["subcategoria"] == "restaurante"
+    assert por_nome["ParkShopping"]["categoria_grupo"] == "lojas"
+    assert por_nome["ParkShopping"]["subcategoria"] == "shopping"
+    assert por_nome["Livraria Leitura"]["subcategoria"] == "livraria_papelaria"
+    assert por_nome["Museu Nacional"]["categoria_grupo"] == "cultura"
+    assert por_nome["Museu Nacional"]["subcategoria"] == "museu_galeria"
+
+    pasta = tmp_path / "osm_categorias"
+    agrupado = tmp_path / "osm_por_categoria.json"
+    resumo = osm_overpass_locais.salvar_osm_por_categorias(normalizados, pasta_saida=pasta, arquivo_agrupado=agrupado)
+
+    assert agrupado.is_file()
+    dados_agrupados = json.loads(agrupado.read_text(encoding="utf-8"))
+    assert set(dados_agrupados["categorias"]["gastronomia"].keys()) == {"bar", "cafeteria", "pizzaria", "fast_food", "restaurante"}
+    assert set(dados_agrupados["categorias"]["lojas"].keys()) == {"shopping", "livraria_papelaria"}
+    assert resumo["resumo"]["gastronomia"]["pizzaria"] == 1
+
+    # Garante CSV dividido sem linhas em branco extras no Windows
+    pizzaria_csv = pasta / "gastronomia" / "pizzaria.csv"
+    assert pizzaria_csv.is_file()
+    linhas = pizzaria_csv.read_text(encoding="utf-8-sig").splitlines()
+    assert len(linhas) == 2
+
+
+def test_normaliza_meia_noite_24h_e_preco_desconhecido():
+    bar_24h = {
+        "type": "node",
+        "id": 991,
+        "lat": -15.79,
+        "lon": -47.88,
+        "tags": {
+            "name": "Bar Meia Noite",
+            "amenity": "bar",
+            "opening_hours": "Tu-Su 18:00-24:00",
+        },
+    }
+    parque = {
+        "type": "way",
+        "id": 992,
+        "center": {"lat": -15.80, "lon": -47.90},
+        "tags": {
+            "name": "Parque Gratuito DF",
+            "leisure": "park",
+        },
+    }
+    ev_bar = osm_overpass_locais.normalizar_elemento_osm(
+        bar_24h, data_iso="2026-12-05", dia_semana="sábado", coletado_em="2026-12-02T21:00:00-03:00"
+    )
+    ev_parque = osm_overpass_locais.normalizar_elemento_osm(
+        parque, data_iso="2026-12-05", dia_semana="sábado", coletado_em="2026-12-02T21:00:00-03:00"
+    )
+    assert ev_bar is not None and ev_parque is not None
+    assert ev_bar["hora_inicio"] == "18:00"
+    assert ev_bar["hora_fim"] == "23:59"
+    assert ev_bar["gratuito"] is False
+    assert ev_bar["preco_minimo"] is None
+    assert ev_parque["gratuito"] is True
+    assert ev_parque["preco_minimo"] == 0.0
+
+
