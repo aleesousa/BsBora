@@ -20,7 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .cinema import CinemaSession, load_cinema
 from .config import ROOT, Settings
-from .contracts import CinemaTour, EventTour, Tour, today_local
+from .contracts import CinemaTour, EventTour, Tour, today_local, validar_coordenadas_df
 from .errors import AssistantError
 from .events_reconciler import (
     CatalogItem,
@@ -171,6 +171,7 @@ class EventRecord(BaseModel):
             adequado_criancas = None
 
         verificado = self.coletado_em.date() if self.coletado_em else today_local()
+        lat, lon = validar_coordenadas_df(self.latitude, self.longitude)
 
         return EventTour(
             codigo=f"EVT-{self.id_evento}",
@@ -201,6 +202,8 @@ class EventRecord(BaseModel):
             gratuito=self.gratuito,
             imagem_url=self.imagem_url,
             url_evento=self.url_evento,
+            latitude=lat,
+            longitude=lon,
         )
 
 

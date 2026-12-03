@@ -10,7 +10,7 @@ import httpx
 from pydantic import BaseModel, Field, StrictBool, ValidationError
 
 from .config import Settings
-from .contracts import CinemaTour, today_local
+from .contracts import CinemaTour, today_local, validar_coordenadas_df
 from .errors import AssistantError
 
 
@@ -47,6 +47,34 @@ def _inferir_ra_cinema(cinema_nome: str, cinema_endereco: str | None) -> str:
     return ra_extraida or "Não informada"
 
 
+CINEMA_COORDINATES: dict[str, tuple[float, float]] = {
+    "cine araujo lago sul": (-15.8697, -47.9172),
+    "cine brasilia": (-15.8147, -47.9022),
+    "cine cultura liberty mall": (-15.7885, -47.8878),
+    "cine drive-in de brasilia": (-15.7836, -47.9001),
+    "cineflix jk shopping": (-15.8396, -48.0962),
+    "cinemark iguatemi brasilia": (-15.7196, -47.8842),
+    "cinemark pier 21": (-15.8195, -47.8758),
+    "cinemark taguatinga": (-15.8442, -48.0442),
+    "cinesystem caixa brasilia": (-15.8342, -47.9554),
+    "kinoplex boulevard": (-15.7347, -47.8982),
+    "kinoplex parkshopping": (-15.8336, -47.9551),
+    "kinoplex patio brasil": (-15.7960, -47.8919),
+}
+
+
+def _inferir_coordenadas_cinema(
+    cinema_nome: str,
+    cinema_endereco: str | None = None,
+) -> tuple[float | None, float | None]:
+    """Resolve coordenadas verificadas para os principais cinemas do DF."""
+    texto = _normalizar_texto_cinema(f"{cinema_nome} {cinema_endereco or ''}")
+    for chave, (lat, lon) in CINEMA_COORDINATES.items():
+        if chave in texto:
+            return validar_coordenadas_df(lat, lon)
+    return None, None
+
+
 class CinemaSession(BaseModel):
     id: UUID
     cinema_nome: Annotated[str, Field(min_length=1, max_length=300)]
@@ -74,6 +102,7 @@ class CinemaSession(BaseModel):
         collected = self.coletado_em
         if collected.tzinfo:
             collected = collected.astimezone(ZoneInfo("America/Sao_Paulo"))
+        lat, lon = _inferir_coordenadas_cinema(self.cinema_nome, self.cinema_endereco)
         return CinemaTour(
             codigo=f"CIN-{self.id}", nome=f"{self.filme} — {self.cinema_nome}",
             descricao=" · ".join(d for d in details if d), categoria="entretenimento",
@@ -85,6 +114,7 @@ class CinemaSession(BaseModel):
             regras_preco=rules, duracao_estimada_minutos=self.duracao_min or None,
             fonte_url="https://www.ingresso.com/cinemas", verificado_em=collected.date(),
             publicado=self.publicado, sessao_data=self.data, sessao_horario=self.horario,
+            latitude=lat, longitude=lon,
         )
 
 

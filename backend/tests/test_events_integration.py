@@ -201,3 +201,85 @@ async def test_eventos_offline_preservam_fonte_configurada_e_preco_incerto(monke
         result = await search(SearchRequest(message="Torneio de Tabuleiro"), settings, client)
     assert result.matches[0].catalog_table == "eventos_brasilia"
     assert result.matches[0].metadata["preco_maximo"] is None
+
+
+@pytest.mark.anyio
+async def test_load_events_preserva_coordenadas_df_e_descarta_invalidas(monkeypatch, tmp_path):
+    from backend.events_adapter import load_reconciliation_catalog
+
+    evs = [
+        {**EVENT, "id_evento": "CUL-teatro-sesc-garagem-913-sul", "latitude": -15.8211, "longitude": -47.9212},
+        {**EVENT, "id_evento": "FORA-DF", "latitude": -23.5505, "longitude": -46.6333},
+        {**EVENT, "id_evento": "INCOMPLETO", "latitude": -15.79, "longitude": None},
+    ]
+
+    # 1. Via Supabase mockado
+    settings = replace(SETTINGS, catalog_table="eventos_brasilia")
+    def handle(_request):
+        return httpx.Response(200, json=evs)
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+        tours_supa = await load_events(settings, client)
+    por_cod = {t.codigo: t for t in tours_supa}
+    assert por_cod["EVT-CUL-teatro-sesc-garagem-913-sul"].latitude == -15.8211
+    assert por_cod["EVT-CUL-teatro-sesc-garagem-913-sul"].longitude == -47.9212
+    assert por_cod["EVT-FORA-DF"].latitude is None and por_cod["EVT-FORA-DF"].longitude is None
+    assert por_cod["EVT-INCOMPLETO"].latitude is None and por_cod["EVT-INCOMPLETO"].longitude is None
+
+    # 2. Via arquivo local + load_reconciliation_catalog
+    monkeypatch.setattr("backend.events_adapter.ROOT", tmp_path)
+    snapshot = tmp_path / "dados/scraper/eventos_consolidados_brasilia.json"
+    snapshot.parent.mkdir(parents=True)
+    snapshot.write_text(json.dumps(evs))
+    cat = await load_reconciliation_catalog(settings, client=None, include_cinema=False, include_catalog=False)
+    garagem = next(c for c in cat if c.codigo == "EVT-CUL-teatro-sesc-garagem-913-sul")
+    assert garagem.latitude == -15.8211 and garagem.longitude == -47.9212
+
+
+@pytest.mark.anyio
+async def test_load_cinema_reconciliation_preserva_coordenadas_df(monkeypatch, tmp_path):
+    from datetime import date
+    from backend.events_adapter import load_cinema_reconciliation
+
+    hoje = date.today().isoformat()
+    sessoes = [
+        {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "cinema_nome": "Cinemark Pier 21",
+            "cinema_endereco": "Setor de Clubes Esportivos Sul, Trecho 2",
+            "filme": "Filme DF",
+            "data": hoje,
+            "horario": "20:00:00",
+            "preco_inteira": 40.0,
+            "publicado": True,
+            "coletado_em": f"{hoje}T10:00:00-03:00",
+        },
+        {
+            "id": "00000000-0000-0000-0000-000000000002",
+            "cinema_nome": "Cinema Desconhecido",
+            "cinema_endereco": "Sem endereço",
+            "filme": "Filme Sem Coord",
+            "data": hoje,
+            "horario": "21:00:00",
+            "preco_inteira": 30.0,
+            "publicado": True,
+            "coletado_em": f"{hoje}T10:00:00-03:00",
+        },
+    ]
+
+    # 1. Via Supabase mockado
+    settings = replace(SETTINGS, catalog_table="sessoes_cinema")
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda r: httpx.Response(200, json=sessoes if "offset=0" in str(r.url) else []))
+    ) as client:
+        supa_tours = await load_cinema_reconciliation(settings, client)
+    assert supa_tours[0].latitude is not None and supa_tours[0].longitude is not None
+    assert supa_tours[1].latitude is None and supa_tours[1].longitude is None
+
+    # 2. Via snapshot local sessoes_brasilia.json
+    monkeypatch.setattr("backend.events_adapter.ROOT", tmp_path)
+    snap = tmp_path / "dados/scraper/sessoes_brasilia.json"
+    snap.parent.mkdir(parents=True)
+    snap.write_text(json.dumps(sessoes))
+    local_tours = await load_cinema_reconciliation(settings, client=None)
+    assert local_tours[0].latitude is not None and local_tours[0].longitude is not None
+    assert local_tours[1].latitude is None and local_tours[1].longitude is None

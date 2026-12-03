@@ -1,5 +1,6 @@
 from datetime import date, datetime, time
 from decimal import Decimal
+import math
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
@@ -16,6 +17,29 @@ def today_local():
 
 def period_for_hour(hour: int) -> Period:
     return "manha" if hour < 12 else "tarde" if hour < 18 else "noite"
+
+
+DF_LAT_MIN, DF_LAT_MAX = -16.5, -15.3
+DF_LON_MIN, DF_LON_MAX = -48.5, -47.1
+
+
+def validar_coordenadas_df(
+    latitude: float | None,
+    longitude: float | None,
+) -> tuple[float | None, float | None]:
+    """Valida se o par (latitude, longitude) é finito e pertence à caixa do DF."""
+    if latitude is None or longitude is None:
+        return None, None
+    try:
+        lat = float(latitude)
+        lon = float(longitude)
+    except (TypeError, ValueError):
+        return None, None
+    if not (math.isfinite(lat) and math.isfinite(lon)):
+        return None, None
+    if not (DF_LAT_MIN <= lat <= DF_LAT_MAX and DF_LON_MIN <= lon <= DF_LON_MAX):
+        return None, None
+    return lat, lon
 
 
 class Contract(BaseModel):
@@ -95,6 +119,8 @@ class CinemaTour(Tour):
     cinema_nome: str
     sessao_data: date
     sessao_horario: time
+    latitude: float | None = None
+    longitude: float | None = None
 
     @property
     def sessao_periodo(self):
@@ -118,6 +144,8 @@ class EventTour(Tour):
     gratuito: bool = False
     imagem_url: str | None = None
     url_evento: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
 
     @property
     def upcoming(self) -> bool:
