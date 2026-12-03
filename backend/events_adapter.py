@@ -204,11 +204,26 @@ class EventRecord(BaseModel):
         )
 
 
-async def load_events(settings: Settings, client: httpx.AsyncClient | None = None) -> list[EventTour]:
-    """Carrega eventos publicados com resiliência: Supabase ou fallback offline (RNF05)."""
+def _anotar_fonte(fontes: dict[str, str] | None, parte: str, origem: str) -> None:
+    """Informa de onde veio cada parte do catálogo, quando quem chamou pediu (parâmetro `fontes`).
+
+    Origens: supabase, arquivo_local (Supabase não configurado para a parte),
+    arquivo_local_apos_falha (Supabase falhou e o snapshot local foi usado), falhou, vazio, demo.
+    """
+    if fontes is not None:
+        fontes[parte] = origem
+
+
+async def load_events(settings: Settings, client: httpx.AsyncClient | None = None, *,
+                      fontes: dict[str, str] | None = None) -> list[EventTour]:
+    """Carrega eventos publicados com resiliência: Supabase ou fallback offline (RNF05).
+
+    Com `fontes`, registra em fontes["eventos"] de onde os eventos vieram.
+    """
     tours: list[EventTour] = []
     seen: set[str] = set()
     hoje = today_local()
+    supabase_falhou = False
 
     # 1. Tentativa de carregamento via Supabase REST API (se configurado)
     if settings.catalog_source == "supabase" and settings.catalog_configured and client is not None:
@@ -249,10 +264,13 @@ async def load_events(settings: Settings, client: httpx.AsyncClient | None = Non
                         if len(page) < 500:
                             break
                     else:
+                        supabase_falhou = True
                         break
             except Exception as exc:
+                supabase_falhou = True
                 logger.debug("Tentativa Supabase na tabela %s falhou: %s", tabela, exc)
         if tours:
+            _anotar_fonte(fontes, "eventos", "supabase")
             return tours
 
     # 2. Fallback offline local em JSON (RNF05)
@@ -279,21 +297,29 @@ async def load_events(settings: Settings, client: httpx.AsyncClient | None = Non
                         except ValidationError:
                             continue
                     if tours:
+                        _anotar_fonte(fontes, "eventos", "arquivo_local_apos_falha" if supabase_falhou else "arquivo_local")
                         return tours
             except Exception:
                 continue
 
+    _anotar_fonte(fontes, "eventos", "falhou" if supabase_falhou else "vazio")
     return tours
 
 
 async def load_cinema_reconciliation(
     settings: Settings,
     client: httpx.AsyncClient | None = None,
+    *,
+    fontes: dict[str, str] | None = None,
 ) -> list[CinemaTour]:
-    """Carrega sessões de cinema do Supabase ou snapshot local (RNF05) enriquecendo a RA do cinema."""
+    """Carrega sessões de cinema do Supabase ou snapshot local (RNF05) enriquecendo a RA do cinema.
+
+    Com `fontes`, registra em fontes["cinema"] de onde as sessões vieram.
+    """
     cinema_tours: list[CinemaTour] = []
     seen_codigos: set[str] = set()
     hoje = today_local()
+    supabase_falhou = False
 
     def _enrich_cinema(tour: CinemaTour) -> CinemaTour:
         if tour.regiao_administrativa == "Não informada":
@@ -314,8 +340,10 @@ async def load_cinema_reconciliation(
                     seen_codigos.add(tour.codigo)
                     cinema_tours.append(_enrich_cinema(tour))
             if cinema_tours:
+                _anotar_fonte(fontes, "cinema", "supabase")
                 return cinema_tours
         except Exception as exc:
+            supabase_falhou = True
             logger.debug("Consulta Supabase sessoes_cinema falhou na conciliação: %s", exc)
 
     caminho_cinema = ROOT / "dados" / "scraper" / "sessoes_brasilia.json"
@@ -348,6 +376,10 @@ async def load_cinema_reconciliation(
         except Exception as exc:
             logger.debug("Falha ao ler snapshot local de cinemas: %s", exc)
 
+    if cinema_tours:
+        _anotar_fonte(fontes, "cinema", "arquivo_local_apos_falha" if supabase_falhou else "arquivo_local")
+    else:
+        _anotar_fonte(fontes, "cinema", "falhou" if supabase_falhou else "vazio")
     return cinema_tours
 
 
@@ -358,19 +390,24 @@ async def load_reconciliation_catalog(
     events: list[EventTour] | None = None,
     include_cinema: bool = True,
     include_catalog: bool = True,
+    fontes: dict[str, str] | None = None,
 ) -> list[CatalogItem]:
-    """Reúne eventos, sessões de cinema e passeios permanentes para conciliação multimodal."""
+    """Reúne eventos, sessões de cinema e passeios permanentes para conciliação multimodal.
+
+    Com `fontes`, registra a origem de cada parte (eventos, cinema e passeios); sem ele,
+    o comportamento é o mesmo de antes.
+    """
     catalogo: list[CatalogItem] = []
     seen_codigos: set[str] = set()
 
-    eventos = list(events) if events is not None else await load_events(settings, client=client)
+    eventos = list(events) if events is not None else await load_events(settings, client=client, fontes=fontes)
     for ev in eventos:
         if ev.codigo not in seen_codigos:
             seen_codigos.add(ev.codigo)
             catalogo.append(ev)
 
     if include_cinema:
-        for cin in await load_cinema_reconciliation(settings, client=client):
+        for cin in await load_cinema_reconciliation(settings, client=client, fontes=fontes):
             if cin.codigo not in seen_codigos:
                 seen_codigos.add(cin.codigo)
                 catalogo.append(cin)
@@ -379,6 +416,7 @@ async def load_reconciliation_catalog(
         if settings.catalog_source == "supabase" and settings.catalog_configured and client is not None:
             from .catalog import load_catalog
 
+            _anotar_fonte(fontes, "passeios", "nao_configurado")
             for tabela in settings.enabled_tables:
                 if tabela in ("passeios", "passeios_catalogo"):
                     try:
@@ -387,9 +425,12 @@ async def load_reconciliation_catalog(
                             if tour.codigo not in seen_codigos:
                                 seen_codigos.add(tour.codigo)
                                 catalogo.append(tour)
+                        _anotar_fonte(fontes, "passeios", "supabase")
                     except Exception as exc:
+                        _anotar_fonte(fontes, "passeios", "falhou")
                         logger.debug("Falha ao carregar %s para conciliação: %s", tabela, exc)
         elif settings.catalog_source == "demo":
+            _anotar_fonte(fontes, "passeios", "demo")
             demo_path = ROOT / "web" / "dist" / "catalogo-demo.json"
             if demo_path.is_file():
                 try:

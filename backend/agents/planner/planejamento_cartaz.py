@@ -123,7 +123,7 @@ def subtotal(financeiro: FinancialResponse | None, categoria: str) -> int | None
     return sum(itens) if itens and None not in itens else None
 
 
-def resumo(analise: AnaliseCartaz, orcamento: int) -> str:
+def resumo(analise: AnaliseCartaz, orcamento: int, *, tem_origem: bool = False) -> str:
     if analise.sessao_selecionada is None:
         return "Nenhuma sessão do cartaz pôde ser escolhida. Veja as pendências e a avaliação de cada sessão."
     sessao = f"Sessão das {hhmm(analise.sessao_selecionada)}"
@@ -132,8 +132,11 @@ def resumo(analise: AnaliseCartaz, orcamento: int) -> str:
     if analise.total_estimado_centavos is None:
         saldo = orcamento - analise.ingresso_centavos
         situacao = f"restam {reais(saldo)}" if saldo >= 0 else f"faltam {reais(-saldo)}"
+        # Sem origem, falta um dado da pessoa; com origem, foi o Transporte que não respondeu.
+        proximo_passo = ("Não consegui estimar o transporte agora. Tente de novo em instantes." if tem_origem
+                         else "Informe a origem para estimar o transporte.")
         return (f"{sessao}: considerando só o ingresso ({reais(analise.ingresso_centavos)}), {situacao} "
-                f"do orçamento de {reais(orcamento)}. Informe a origem para estimar o transporte.")
+                f"do orçamento de {reais(orcamento)}. {proximo_passo}")
     partes = f"ingresso {reais(analise.ingresso_centavos)}"
     if analise.transporte_centavos is not None:
         partes += f" + transporte estimado {reais(analise.transporte_centavos)}"
@@ -175,11 +178,8 @@ async def planejar_com_cartaz(planner: Planner, pedido: PedidoComCartaz, cartaz:
     dados_cartaz = dados_para_conciliar(leitura)
     inicio = time_module.perf_counter()
     conciliacao = conciliar_evento_cartaz(dados_cartaz, catalogo=await planner._catalogo_conciliacao(dia))
-    registros.append(AgentStatus(
-        agente="eventos", situacao="ok", fonte=planner.gateway.fonte("eventos"),
-        duracao_ms=int((time_module.perf_counter() - inicio) * 1000),
-        detalhe=f"Conciliação multimodal: {conciliacao.status.value}",
-    ))
+    registros.append(planner.registro_conciliacao(conciliacao, inicio))
+    avisos.extend(planner.avisos_do_catalogo())
     if conciliacao.mensagem_status:
         avisos.append(conciliacao.mensagem_status)
     # Cada divergência fica visível com os dois valores; o bloqueio em /detalhar e na
@@ -236,7 +236,7 @@ async def planejar_com_cartaz(planner: Planner, pedido: PedidoComCartaz, cartaz:
         total_estimado_centavos=total, saldo_centavos=orcamento - total if total is not None else None,
         origem_dados=origem_dados, pendencias=pendencias, resumo="",
     )
-    analise.resumo = resumo(analise, orcamento)
+    analise.resumo = resumo(analise, orcamento, tem_origem=pedido.origem is not None)
 
     sugestoes = []
     dados = {}

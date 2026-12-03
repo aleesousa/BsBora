@@ -13,7 +13,6 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import date, datetime, time as time_of_day, timedelta
 from decimal import Decimal
-import logging
 import re
 import time
 from typing import Any, Literal
@@ -34,7 +33,6 @@ from .leitura_cartaz import SessaoAvaliada
 from .observability import registrar
 from .schemas import AgentStatus, PlanRequest, TransportEstimate, TransportLeg
 
-logger = logging.getLogger("uvicorn.error")
 DestinoTransporte = tuple[str | None, tuple[float, float] | None]
 
 NOMES_REGIOES = "|".join(re.escape(regiao) for regiao in sorted(REGIOES, key=len, reverse=True))
@@ -277,8 +275,8 @@ class AgentGateway:
                                        duracao_ms=ms, detalhe=detalhe)
                 resultados.append(None)
             elif isinstance(bruto, BaseException):
-                # A mensagem vai para o log; a resposta recebe só o tipo do erro.
-                logger.warning("Agente %s falhou: %r", chamada.agente, bruto)
+                # Só o tipo do erro vai para a resposta e para o log: a mensagem pode trazer
+                # texto da entrada (por exemplo, o endereço lido do cartaz) ou dados internos.
                 registro = AgentStatus(agente=chamada.agente, situacao="falhou", fonte=fonte,
                                        duracao_ms=ms, detalhe=type(bruto).__name__)
                 resultados.append(None)
@@ -286,8 +284,9 @@ class AgentGateway:
                 registro = AgentStatus(agente=chamada.agente, situacao="ok", fonte=fonte, duracao_ms=ms)
                 resultados.append(bruto)
             registros.append(registro)
+            extras = {"erro_tipo": registro.detalhe} if registro.situacao == "falhou" else {}
             registrar("planner_agente", agente=registro.agente, fonte=registro.fonte, situacao=registro.situacao,
-                      duracao_ms=round(duracao[i] * 1000, 2), fila_ms=round(espera[i] * 1000, 2))
+                      duracao_ms=round(duracao[i] * 1000, 2), fila_ms=round(espera[i] * 1000, 2), **extras)
         return resultados, registros
 
     def _escolher(self, agente: str, real: Callable, mock: Callable) -> Callable:

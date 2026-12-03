@@ -1,5 +1,6 @@
 """Semana 5: rota do Planejador que recebe a pergunta e a imagem de um cartaz."""
 
+import asyncio
 from datetime import date, time, timedelta
 from decimal import Decimal
 from io import BytesIO
@@ -276,6 +277,21 @@ async def test_origem_ausente_mostra_saldo_so_com_ingresso_e_pede_a_origem():
     assert analise.origem_dados["transporte"] == "indisponivel"
     assert any("Informe a origem" in p for p in analise.pendencias)
     assert "restam R$ 20,00" in analise.resumo
+
+
+@pytest.mark.anyio
+async def test_transporte_sem_resposta_com_origem_nao_pede_a_origem():
+    # Semana 6 (#70): com a origem informada, o problema é o Transporte, não um dado da pessoa.
+    async def transporte_lento(pedido, candidato):
+        await asyncio.sleep(1)  # acima do agent_timeout_seconds de 0,5 s do modo de teste
+        return TRANSPORTE_DEMO
+    plano = await planejar(PERGUNTA_50, transporte=transporte_lento)
+    analise = plano.analise_cartaz
+    assert [a.situacao for a in plano.agentes if a.agente == "transporte"] == ["timeout"]
+    assert analise.total_estimado_centavos is None and "restam R$ 20,00" in analise.resumo
+    assert "Não consegui estimar o transporte agora" in analise.resumo
+    assert "Informe a origem" not in analise.resumo
+    assert not any("Informe a origem" in p for p in analise.pendencias)
 
 
 @pytest.mark.anyio

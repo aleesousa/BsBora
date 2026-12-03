@@ -5,12 +5,10 @@ import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 import httpx
 
 from .assistant import reply
-from .errors import AssistantError
 from .config import ROOT, Settings
 from .contracts import ChatRequest, ChatResponse, SearchRequest
 from .retrieval import SearchResult, search
@@ -24,6 +22,7 @@ from .agents import (
     consultar_lojas_comercio, reconcile_multimodal_event,
 )
 from .agents.planner.leitura_cartaz import ler_cartaz_ocr
+from .agents.planner.observability import registrar_tratadores_de_erro
 from .agents.planner.router import router as planner_router
 
 
@@ -68,11 +67,12 @@ def create_app(settings: Settings | None = None, transport=None):
 
     app = FastAPI(title="BSBora — Assistente local", lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:4173", "http://127.0.0.1:4173"],
-                       allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+                       allow_methods=["GET", "POST"], allow_headers=["Content-Type"],
+                       expose_headers=["X-Request-ID"])
 
-    @app.exception_handler(AssistantError)
-    async def assistant_error(request, exc):
-        return JSONResponse(status_code=exc.status, content={"detail": exc.message})
+    # AssistantError, pedido inválido e erro interno; nas rotas do Planejador a resposta
+    # leva o request_id do log. As demais rotas mantêm o formato {"detail": ...}.
+    registrar_tratadores_de_erro(app)
 
     @app.get("/api/health")
     async def health():
