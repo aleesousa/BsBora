@@ -34,7 +34,9 @@ def obter_coordenadas(endereco):
 
 def buscar_rota_api(origem, destino, coord_destino=None, *, coord_origem=None):
     """Busca distância e tempo reais usando a API OSRM (gratuita)."""
-
+    # CORREÇÃO DE PRIVACIDADE: Removido os nomes de origem/destino do print
+    print("   [OSRM] Calculando rota...")
+    
     try:
         coord_origem = obter_coordenadas(origem) if coord_origem is None else f"{coord_origem[1]},{coord_origem[0]}"
         if (
