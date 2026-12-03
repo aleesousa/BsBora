@@ -146,3 +146,35 @@ def test_fallback_catalogo_csv_quando_sem_vetores_json(tmp_path: Path):
     assert resp_feira.no_catalogo is True
     assert resp_feira.codigo_local == "PSS-027"
     assert resp_feira.regiao_administrativa == "Guará"
+
+
+def test_indice_parcial_complementa_com_csv_funcao_e_api(tmp_path: Path, monkeypatch):
+    """Garante que um vetores.json parcial (10 registros) ainda encontre PSS-001 via função e API."""
+    import json
+    from backend.agents import stores as stores_mod
+
+    vetores_parcial = tmp_path / "vetores_parcial.json"
+    docs = [
+        {
+            "id": f"PSS-9{i:02d}",
+            "text": f"Local Teste {i}",
+            "metadata": {"codigo": f"PSS-9{i:02d}", "nome": f"Local Teste {i}", "regiao_administrativa": "Plano Piloto"},
+        }
+        for i in range(10)
+    ]
+    vetores_parcial.write_text(json.dumps({"documents": docs}), encoding="utf-8")
+
+    catalogo_mesclado = carregar_catalogo_passeios(caminho_vetores=vetores_parcial, usar_cache=False)
+    dt = datetime(2026, 11, 17, 14, 30, tzinfo=TZ)
+
+    resp_func = consultar_lojas_comercio("Feira da Torre de TV", data_hora=dt, catalogo=catalogo_mesclado)
+    assert resp_func.no_catalogo is True
+    assert resp_func.codigo_local == "PSS-001"
+
+    monkeypatch.setattr(stores_mod, "carregar_catalogo_passeios", lambda *a, **kw: catalogo_mesclado)
+    client = TestClient(create_app())
+    res_api = client.post("/api/agents/stores/check", json={"termo": "Feira da Torre de TV"})
+    assert res_api.status_code == 200
+    data = res_api.json()
+    assert data["no_catalogo"] is True
+    assert data["codigo_local"] == "PSS-001"
