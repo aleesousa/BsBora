@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from pathlib import Path
 import re
 import unicodedata
@@ -19,20 +20,23 @@ from datetime import datetime, time
 from typing import Any
 from zoneinfo import ZoneInfo
 
+import httpx
+
 from backend.agents.contracts import StoreCheckRequest, StoreCheckResponse
 from backend.agents.weather import normalize_ra_name
+from backend.config import Settings
 
 TZ_BRASILIA = ZoneInfo("America/Sao_Paulo")
 
 WEEKDAYS_PT = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"]
 WEEKDAYS_MAP = {
-    "seg": 0, "segunda": 0, "segunda-feira": 0,
-    "ter": 1, "terca": 1, "terça": 1, "terça-feira": 1,
-    "qua": 2, "quarta": 2, "quarta-feira": 2,
-    "qui": 3, "quinta": 3, "quinta-feira": 3,
-    "sex": 4, "sexta": 4, "sexta-feira": 4,
-    "sab": 5, "sabado": 5, "sábado": 5,
-    "dom": 6, "domingo": 6,
+    "seg": 0, "segunda": 0, "segunda-feira": 0, "mo": 0,
+    "ter": 1, "terca": 1, "terça": 1, "terça-feira": 1, "tu": 1,
+    "qua": 2, "quarta": 2, "quarta-feira": 2, "we": 2,
+    "qui": 3, "quinta": 3, "quinta-feira": 3, "th": 3,
+    "sex": 4, "sexta": 4, "sexta-feira": 4, "fr": 4,
+    "sab": 5, "sabado": 5, "sábado": 5, "sa": 5,
+    "dom": 6, "domingo": 6, "su": 6,
 }
 
 _CATALOG_CACHE: list[dict[str, Any]] | None = None
@@ -57,6 +61,47 @@ def parse_time_str(time_str: str) -> time | None:
     if 0 <= hour <= 23 and 0 <= minute <= 59:
         return time(hour, minute)
     return None
+
+
+def _extrair_clausula_horario(clause: str) -> tuple[set[int], bool, list[time]]:
+    """Extrai conjunto de dias, flag de fechado e lista de horários de uma cláusula."""
+    cl_norm = normalize_text(clause)
+    dias: set[int] = set()
+
+    if "diariamente" in cl_norm or "todos os dias" in cl_norm or "abre diariamente" in cl_norm:
+        dias = set(range(7))
+    elif "fim de semana" in cl_norm or "fins de semana" in cl_norm:
+        dias = {5, 6}
+    else:
+        m_range = re.search(
+            r"\b(seg(?:unda)?|ter(?:ca)?|qua(?:rta)?|qui(?:nta)?|sex(?:ta)?|sab(?:ado)?|dom(?:ingo)?|mo|tu|we|th|fr|sa|su)\b"
+            r"(?:\s+a\s+|\s*-\s*)"
+            r"\b(seg(?:unda)?|ter(?:ca)?|qua(?:rta)?|qui(?:nta)?|sex(?:ta)?|sab(?:ado)?|dom(?:ingo)?|mo|tu|we|th|fr|sa|su)\b",
+            cl_norm,
+        )
+        if m_range:
+            d_ini = WEEKDAYS_MAP[m_range.group(1)[:3] if len(m_range.group(1)) > 2 else m_range.group(1)]
+            d_fim = WEEKDAYS_MAP[m_range.group(2)[:3] if len(m_range.group(2)) > 2 else m_range.group(2)]
+            if d_ini <= d_fim:
+                dias = set(range(d_ini, d_fim + 1))
+            else:
+                dias = set(range(d_ini, 7)) | set(range(0, d_fim + 1))
+        else:
+            for k, v in WEEKDAYS_MAP.items():
+                if re.search(r"\b" + k + r"\b", cl_norm):
+                    dias.add(v)
+
+    is_off = bool(re.search(r"\b(off|closed|fechado)\b", cl_norm))
+    matches = [m.group(1) for m in re.finditer(r"(\d{1,2}(?:h\d{2}|:\d{2}|h))", cl_norm)]
+    times: list[time] = []
+    for m in matches:
+        if m == "24:00":
+            times.append(time(23, 59))
+        else:
+            pt = parse_time_str(m)
+            if pt is not None:
+                times.append(pt)
+    return dias, is_off, times
 
 
 def verificar_funcionamento(
@@ -84,7 +129,7 @@ def verificar_funcionamento(
     texto_l = normalize_text(texto)
 
     # 1. Caso 24 horas
-    if "24h" in texto_l or "24 horas" in texto_l:
+    if "24h" in texto_l or "24 horas" in texto_l or "24/7" in texto_l:
         return {
             "status": "aberto",
             "aberto_agora": True,
@@ -102,46 +147,41 @@ def verificar_funcionamento(
         }
 
     dia_semana = data_hora.weekday()  # 0 = segunda, 6 = domingo
+    dia_anterior = (dia_semana - 1) % 7
     hora_atual = data_hora.time()
 
-    # Divide em cláusulas (separadas por ponto-e-vírgula ou quebra de linha)
-    clausulas = [c.strip() for c in re.split(r"[;\n]", texto) if c.strip()]
+    clausulas_raw = [c.strip() for c in re.split(r"[;\n]", texto) if c.strip()]
+    clausulas = [_extrair_clausula_horario(c) for c in clausulas_raw]
 
-    for clause in clausulas:
-        cl_norm = normalize_text(clause)
-        dias: set[int] = set()
+    # 3. Turno estendido do dia anterior que cruza a meia-noite (ex.: Fr 18:00-02:00 no sábado à 01h)
+    for dias, is_off, times in clausulas:
+        if dia_anterior in dias and not is_off and len(times) >= 2:
+            t_ini, t_fim = times[0], times[1]
+            if t_ini > t_fim and hora_atual <= t_fim:
+                return {
+                    "status": "aberto",
+                    "aberto_agora": True,
+                    "mensagem": f"Aberto agora! Funciona hoje até às {t_fim.strftime('%H:%M')}.",
+                    "horario_cadastrado": texto,
+                }
 
-        if "diariamente" in cl_norm or "todos os dias" in cl_norm or "abre diariamente" in cl_norm:
-            dias = set(range(7))
-        elif "fim de semana" in cl_norm or "fins de semana" in cl_norm:
-            dias = {5, 6}
-        else:
-            # Intervalo entre dias: "terca a domingo", "segunda a sexta", etc.
-            m_range = re.search(
-                r"(seg(?:unda)?|ter(?:ca)?|qua(?:rta)?|qui(?:nta)?|sex(?:ta)?|sab(?:ado)?|dom(?:ingo)?)\s+a\s+(seg(?:unda)?|ter(?:ca)?|qua(?:rta)?|qui(?:nta)?|sex(?:ta)?|sab(?:ado)?|dom(?:ingo)?)",
-                cl_norm,
-            )
-            if m_range:
-                d_ini = WEEKDAYS_MAP[m_range.group(1)[:3]]
-                d_fim = WEEKDAYS_MAP[m_range.group(2)[:3]]
-                if d_ini <= d_fim:
-                    dias = set(range(d_ini, d_fim + 1))
-                else:
-                    dias = set(range(d_ini, 7)) | set(range(0, d_fim + 1))
-            else:
-                # Dias pontuais
-                for k, v in WEEKDAYS_MAP.items():
-                    if re.search(r"\b" + k + r"\b", cl_norm):
-                        dias.add(v)
-
+    # 4. Cláusulas do dia atual
+    for dias, is_off, times in clausulas:
         if dia_semana in dias:
-            # Extrai horários de abertura e fechamento
-            matches = [m.group(1) for m in re.finditer(r"(\d{1,2}(?:h\d{2}|:\d{2}|h))", cl_norm)]
-            times = [parse_time_str(m) for m in matches if parse_time_str(m) is not None]
+            if is_off:
+                dia_nome = WEEKDAYS_PT[dia_semana]
+                return {
+                    "status": "fechado",
+                    "aberto_agora": False,
+                    "mensagem": f"Fechado às {dia_nome}s. Horário habitual: {texto}.",
+                    "horario_cadastrado": texto,
+                }
 
             if len(times) >= 2:
                 t_ini, t_fim = times[0], times[1]
-                if t_ini <= hora_atual <= t_fim:
+                # Para faixas que cruzam a meia-noite (ex.: 18:00-02:00), no dia de abertura só abre a partir de t_ini.
+                aberto = (t_ini <= hora_atual <= t_fim) if t_ini <= t_fim else (hora_atual >= t_ini)
+                if aberto:
                     return {
                         "status": "aberto",
                         "aberto_agora": True,
@@ -237,12 +277,110 @@ def _carregar_catalogo_de_csv(caminho_csv: Path) -> list[dict[str, Any]]:
     return documentos
 
 
+def _carregar_catalogo_osm_supabase() -> list[dict[str, Any]]:
+    """Consulta locais permanentes publicados na tabela `locais_osm` do Supabase."""
+    supabase_url = os.environ.get("SUPABASE_URL", "").rstrip("/")
+    supabase_key = (
+        os.environ.get("SUPABASE_PUBLISHABLE_KEY")
+        or os.environ.get("SUPABASE_ANON_KEY")
+        or os.environ.get("SUPABASE_SERVICE_KEY")
+        or ""
+    )
+    if not supabase_url or not supabase_key:
+        try:
+            settings = Settings.from_env()
+            supabase_url = settings.supabase_url
+            supabase_key = settings.supabase_publishable_key
+        except Exception:
+            return []
+    if not supabase_url or not supabase_key:
+        return []
+
+    try:
+        resp = httpx.get(
+            f"{supabase_url}/rest/v1/locais_osm",
+            params={
+                "select": "id_evento,nome_evento,categoria,categoria_grupo,subcategoria,cuisine,horario_funcionamento,regiao_administrativa,endereco,latitude,longitude",
+                "publicado": "eq.true",
+                "order": "nome_evento.asc",
+                "limit": "1000",
+            },
+            headers={"apikey": supabase_key, "Authorization": f"Bearer {supabase_key}"},
+            timeout=6.0,
+        )
+        if resp.status_code == 200:
+            dados = resp.json()
+            if isinstance(dados, list):
+                return [ev for ev in dados if isinstance(ev, dict)]
+    except Exception:
+        return []
+    return []
+
+
+def _carregar_catalogo_osm(raiz: Path) -> list[dict[str, Any]]:
+    """Carrega estabelecimentos do OpenStreetMap priorizando `locais_osm` no Supabase com fallback local."""
+    itens: list[dict[str, Any]] = _carregar_catalogo_osm_supabase()
+    agrupado = raiz / "dados" / "scraper" / "osm_por_categoria.json"
+    plano = raiz / "dados" / "scraper" / "eventos_osm_brasilia.json"
+
+    if not itens and agrupado.is_file():
+        try:
+            dados = json.loads(agrupado.read_text(encoding="utf-8"))
+            categorias = dados.get("categorias") if isinstance(dados, dict) else None
+            if isinstance(categorias, dict):
+                for grupo, subs in categorias.items():
+                    if not isinstance(subs, dict):
+                        continue
+                    for sub, lista in subs.items():
+                        if isinstance(lista, list):
+                            for ev in lista:
+                                if isinstance(ev, dict):
+                                    ev.setdefault("categoria_grupo", grupo)
+                                    ev.setdefault("subcategoria", sub)
+                                    itens.append(ev)
+        except Exception:
+            itens = []
+
+    if not itens and plano.is_file():
+        try:
+            dados = json.loads(plano.read_text(encoding="utf-8"))
+            if isinstance(dados, list):
+                itens = [ev for ev in dados if isinstance(ev, dict)]
+        except Exception:
+            itens = []
+
+    documentos: list[dict[str, Any]] = []
+    for ev in itens:
+        nome = str(ev.get("nome_evento") or ev.get("local_nome") or "").strip()
+        if not nome:
+            continue
+        documentos.append(
+            {
+                "title": nome,
+                "metadata": {
+                    "codigo": str(ev.get("id_evento") or "").strip(),
+                    "nome": nome,
+                    "regiao_administrativa": str(ev.get("regiao_administrativa") or "").strip(),
+                    "endereco": str(ev.get("endereco") or "").strip(),
+                    "horarios": str(ev.get("horario_funcionamento") or "").strip(),
+                    "categoria": str(ev.get("categoria") or "").strip(),
+                    "categoria_grupo": str(ev.get("categoria_grupo") or "").strip(),
+                    "subcategoria": str(ev.get("subcategoria") or "").strip(),
+                    "cuisine": str(ev.get("cuisine") or "").strip(),
+                    "latitude": ev.get("latitude"),
+                    "longitude": ev.get("longitude"),
+                },
+            }
+        )
+    return documentos
+
+
 def carregar_catalogo_passeios(
     caminho_vetores: Path | None = None,
     caminho_csv: Path | None = None,
     usar_cache: bool = True,
 ) -> list[dict[str, Any]]:
-    """Carrega o catálogo de passeios a partir de dados/busca/vetores.json com fallback para o CSV versionado."""
+    """Carrega o catálogo de passeios a partir de dados/busca/vetores.json com fallback para CSV e locais OSM."""
     global _CATALOG_CACHE
     if usar_cache and caminho_vetores is None and caminho_csv is None and _CATALOG_CACHE is not None:
         return _CATALOG_CACHE
@@ -278,6 +416,19 @@ def carregar_catalogo_passeios(
                 documentos.append(doc)
                 codigos_existentes.add(cod)
 
+    if caminho_vetores is None and caminho_csv is None:
+        osm_docs = _carregar_catalogo_osm(raiz)
+        if osm_docs:
+            codigos_existentes = {
+                str(doc.get("metadata", {}).get("codigo") or doc.get("id") or "").strip().upper()
+                for doc in documentos
+            }
+            for doc in osm_docs:
+                cod = str(doc.get("metadata", {}).get("codigo") or "").strip().upper()
+                if cod and cod not in codigos_existentes:
+                    documentos.append(doc)
+                    codigos_existentes.add(cod)
+
     if usar_cache and caminho_vetores is None and caminho_csv is None:
         _CATALOG_CACHE = documentos
 
@@ -287,8 +438,11 @@ def carregar_catalogo_passeios(
 def buscar_local_catalogo(
     termo: str,
     catalogo: list[dict[str, Any]] | None = None,
+    regiao_administrativa: str | None = None,
+    categoria_grupo: str | None = None,
+    subcategoria: str | None = None,
 ) -> dict[str, Any] | None:
-    """Busca um local no catálogo por nome, código ou termos-chave normalizados."""
+    """Busca um local no catálogo por nome, código, subcategoria/grupo ou termos-chave normalizados."""
     if catalogo is None:
         catalogo = carregar_catalogo_passeios()
 
@@ -296,16 +450,46 @@ def buscar_local_catalogo(
     if not termo_norm:
         return None
 
+    ra_norm = normalize_text(regiao_administrativa)
+    grupo_norm = normalize_text(categoria_grupo)
+    sub_norm = normalize_text(subcategoria)
+
+    candidatos = catalogo
+    if ra_norm or grupo_norm or sub_norm:
+        filtrados = []
+        for doc in catalogo:
+            meta = doc.get("metadata", {})
+            if ra_norm and ra_norm not in normalize_text(meta.get("regiao_administrativa", "")):
+                continue
+            if grupo_norm and normalize_text(meta.get("categoria_grupo", "")) != grupo_norm:
+                continue
+            if sub_norm and normalize_text(meta.get("subcategoria", "")) != sub_norm:
+                continue
+            filtrados.append(doc)
+        if not filtrados:
+            return None
+        candidatos = filtrados
+
     # 1. Correspondência exata de código ou nome
-    for doc in catalogo:
+    for doc in candidatos:
         meta = doc.get("metadata", {})
         codigo = normalize_text(meta.get("codigo", ""))
         nome = normalize_text(meta.get("nome", ""))
         if termo_norm in (codigo, nome):
             return doc
 
+    # Se o termo for apenas o nome de uma Região Administrativa (ex.: "Sobradinho"),
+    # sem filtro de subcategoria/grupo, não faz match parcial com um estabelecimento qualquer da RA.
+    if not (sub_norm or grupo_norm) and normalize_text(normalize_ra_name(termo)) == termo_norm and termo_norm in {
+        "plano piloto", "aguas claras", "taguatinga", "guara", "ceilandia", "samambaia", "gama",
+        "sobradinho", "sobradinho ii", "planaltina", "lago sul", "lago norte", "sudoeste",
+        "nucleo bandeirante", "vicente pires", "brazlandia", "paranoa", "recanto das emas",
+        "riacho fundo", "santa maria", "sao sebastiao", "jardim botanico", "itapoa", "varjao",
+    }:
+        return None
+
     # 2. Correspondência direta de substring no título ou nome
-    for doc in catalogo:
+    for doc in candidatos:
         meta = doc.get("metadata", {})
         nome = normalize_text(meta.get("nome", ""))
         titulo = normalize_text(doc.get("title", ""))
@@ -313,20 +497,24 @@ def buscar_local_catalogo(
             return doc
 
     # 3. Correspondência se o nome do local estiver contido na busca (ex: "passeio na Torre de TV")
-    for doc in catalogo:
+    for doc in candidatos:
         meta = doc.get("metadata", {})
+        if str(meta.get("codigo", "")).startswith("OSM-"):
+            continue
         nome = normalize_text(meta.get("nome", ""))
         if len(nome) >= 4 and nome in termo_norm:
             return doc
 
-    # 4. Correspondência por sobreposição de termos-chave (ex: "Feira da Torre de TV" -> "Torre de TV de Brasília")
+    # 4. Correspondência por sobreposição de termos-chave (apenas catálogo curado; evita falso positivo em termos genéricos)
     stopwords = {"de", "da", "do", "das", "dos", "em", "no", "na", "nos", "nas", "o", "a", "os", "as", "e", "para", "com"}
     palavras_busca = {p for p in termo_norm.split() if p not in stopwords and len(p) >= 2}
     if palavras_busca:
         melhor_doc = None
         melhor_score = 0
-        for doc in catalogo:
+        for doc in candidatos:
             meta = doc.get("metadata", {})
+            if str(meta.get("codigo", "")).startswith("OSM-"):
+                continue
             nome = normalize_text(meta.get("nome", ""))
             titulo = normalize_text(doc.get("title", ""))
             doc_words = set(nome.split()) | set(titulo.split())
@@ -336,6 +524,20 @@ def buscar_local_catalogo(
                 melhor_doc = doc
         if melhor_doc and melhor_score >= 2:
             return melhor_doc
+
+    # 5. Busca genérica por subcategoria/grupo apenas quando o termo não especifica outro nome
+    if sub_norm or grupo_norm:
+        termos_filtro = {
+            t for t in (sub_norm, sub_norm.replace("_", " "), grupo_norm, grupo_norm.replace("_", " ")) if t
+        }
+        if termo_norm in termos_filtro:
+            return candidatos[0] if candidatos else None
+    for doc in candidatos:
+        meta = doc.get("metadata", {})
+        sub = normalize_text(meta.get("subcategoria", ""))
+        grp = normalize_text(meta.get("categoria_grupo", ""))
+        if (sub and sub.replace("_", " ") == termo_norm) or (grp and grp.replace("_", " ") == termo_norm):
+            return doc
 
     return None
 
@@ -394,6 +596,8 @@ def consultar_lojas_comercio(
     regiao_administrativa: str | None = None,
     data_hora: datetime | None = None,
     catalogo: list[dict[str, Any]] | None = None,
+    categoria_grupo: str | None = None,
+    subcategoria: str | None = None,
 ) -> StoreCheckResponse:
     """
     Ponto de entrada principal:
@@ -401,7 +605,13 @@ def consultar_lojas_comercio(
     - Se não estiver no catálogo: preserva grounding e constrói link inteligente para busca em tempo real.
     """
     termo_limpo = termo.strip()
-    doc = buscar_local_catalogo(termo_limpo, catalogo=catalogo)
+    doc = buscar_local_catalogo(
+        termo_limpo,
+        catalogo=catalogo,
+        regiao_administrativa=regiao_administrativa,
+        categoria_grupo=categoria_grupo,
+        subcategoria=subcategoria,
+    )
 
     if doc:
         meta = doc.get("metadata", {})
@@ -501,3 +711,62 @@ class StoresTool:
             regiao_administrativa=regiao_administrativa,
             data_hora=data_hora,
         )
+
+
+def _distancia_haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    import math
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def buscar_entorno_por_coordenada(
+    lat: float,
+    lon: float,
+    *,
+    subcategorias: tuple[str, ...] | list[str] | None = None,
+    categoria_grupo: str | None = None,
+    data_hora: datetime | None = None,
+    raio_km: float = 2.0,
+    limite: int = 5,
+    catalogo: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """Retorna estabelecimentos próximos a `(lat, lon)` ordenados por distância."""
+    docs = catalogo if catalogo is not None else carregar_catalogo_passeios()
+    subs_norm = {normalize_text(s) for s in (subcategorias or []) if s}
+    grupo_norm = normalize_text(categoria_grupo)
+    resultados: list[dict[str, Any]] = []
+
+    for doc in docs:
+        meta = doc.get("metadata", {})
+        d_lat, d_lon = meta.get("latitude"), meta.get("longitude")
+        if d_lat is None or d_lon is None:
+            continue
+        if grupo_norm and normalize_text(meta.get("categoria_grupo", "")) != grupo_norm:
+            continue
+        if subs_norm and normalize_text(meta.get("subcategoria", "")) not in subs_norm:
+            continue
+        dist = _distancia_haversine_km(float(lat), float(lon), float(d_lat), float(d_lon))
+        if dist > raio_km:
+            continue
+        horarios = meta.get("horarios")
+        func = verificar_funcionamento(horarios, data_hora=data_hora) if horarios else {"status": "desconhecido", "aberto_agora": None}
+        if data_hora is not None and func.get("aberto_agora") is False:
+            continue
+        resultados.append({
+            "codigo": meta.get("codigo"),
+            "nome": meta.get("nome") or doc.get("title"),
+            "subcategoria": meta.get("subcategoria"),
+            "categoria_grupo": meta.get("categoria_grupo"),
+            "regiao_administrativa": meta.get("regiao_administrativa"),
+            "endereco": meta.get("endereco"),
+            "distancia_km": round(dist, 2),
+            "status": func.get("status"),
+            "aberto_agora": func.get("aberto_agora"),
+        })
+
+    resultados.sort(key=lambda item: (item["distancia_km"], str(item["nome"] or "")))
+    return resultados[:limite]
