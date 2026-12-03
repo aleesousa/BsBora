@@ -59,7 +59,7 @@ def test_cinema_preserva_identidade_data_preco_inteira_e_incertezas():
     assert float(tour.preco_maximo) == 40.5
     assert "estimada" in tour.regras_preco and "inteira" in tour.regras_preco
     assert tour.adequado_criancas is None  # Classificação Livre não confirma adequação.
-    assert tour.regiao_administrativa == "Não informada"
+    assert tour.regiao_administrativa == "Plano Piloto"
     assert tour.cinema_nome == ROW["cinema_nome"]
     assert tour.fonte_url == "https://www.ingresso.com/cinemas"
     unknown = CinemaSession.model_validate({**ROW, "preco_inteira": None}).as_tour()
@@ -73,6 +73,14 @@ def test_paginacao_le_mais_de_mil_sessoes_mesmo_com_paginas_reduzidas():
     tours = run(pages(rows, calls), lambda client: load_cinema(SETTINGS, client))
     assert len(tours) == 1105
     assert calls == [*range(0, 1101, 100), 1105]
+
+
+def test_inferir_ra_cinema():
+    from backend.cinema import _inferir_ra_cinema
+
+    assert _inferir_ra_cinema("Cinesystem Casa Park", "SGCV Sul, Brasília - DF") == "Guará"
+    assert _inferir_ra_cinema("Cineflix JK Shopping", "Taguatinga Norte, DF") == "Taguatinga"
+    assert _inferir_ra_cinema("Cinema Independente", "Rua Sem Região Conhecida") == "Não informada"
 
 
 def test_ocultos_passados_e_respostas_invalidas_nao_entram_no_catalogo():

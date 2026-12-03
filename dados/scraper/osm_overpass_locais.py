@@ -80,21 +80,6 @@ OVERPASS_ENDPOINTS = (
 )
 DF_BBOX = (-16.08, -48.29, -15.50, -47.30)  # (south, west, north, east)
 
-OVERPASS_QUERY_DF = f"""
-[out:json][timeout:45];
-(
-  node["amenity"~"^(restaurant|cafe|fast_food|food_court|bar|pub|nightclub|biergarten|ice_cream|theatre|cinema|arts_centre|library)$"]["name"]{DF_BBOX};
-  way["amenity"~"^(restaurant|cafe|fast_food|food_court|bar|pub|nightclub|biergarten|ice_cream|theatre|cinema|arts_centre|library)$"]["name"]{DF_BBOX};
-  node["shop"]["shop"!~"^(car_repair|car_parts|tyres|car_wash|funeral_directors)$"]["name"]{DF_BBOX};
-  way["shop"]["shop"!~"^(car_repair|car_parts|tyres|car_wash|funeral_directors)$"]["name"]{DF_BBOX};
-  node["tourism"~"^(museum|gallery|attraction|viewpoint|zoo|theme_park)$"]["name"]{DF_BBOX};
-  way["tourism"~"^(museum|gallery|attraction|viewpoint|zoo|theme_park)$"]["name"]{DF_BBOX};
-  node["leisure"~"^(park|garden|nature_reserve|sports_centre|bowling_alley|escape_game|amusement_arcade)$"]["name"]{DF_BBOX};
-  way["leisure"~"^(park|garden|nature_reserve|sports_centre|bowling_alley|escape_game|amusement_arcade)$"]["name"]{DF_BBOX};
-);
-out center tags;
-""".strip()
-
 _IMAGEM_POR_CATEGORIA: dict[str, str] = {
     "Bares, Pubs e Vida Noturna": "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=800&q=80",
     "Gastronomia, Lazer e Feiras": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80",
@@ -209,6 +194,9 @@ class MetricasOSM:
     distribuicao_categoria: dict[str, int] = field(default_factory=dict)
     distribuicao_grupo: dict[str, int] = field(default_factory=dict)
     distribuicao_subcategoria: dict[str, int] = field(default_factory=dict)
+    subconsultas_falhas: list[str] = field(default_factory=list)
+    ausencias_incrementadas: int = 0
+    despublicados_ausencia: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -459,25 +447,86 @@ def normalizar_elemento_osm(
     return registro
 
 
-def consultar_overpass_df(timeout: float = 45.0) -> list[dict[str, Any]]:
-    """Executa a query Overpass QL na API pública do OpenStreetMap com mirrors de redundância."""
+OVERPASS_SUBQUERIES: tuple[tuple[str, str], ...] = (
+    (
+        "gastronomia",
+        f"""
+[out:json][timeout:30];
+(
+  nwr["amenity"~"^(bar|pub|nightclub|biergarten|cafe|fast_food|food_court|restaurant|ice_cream)$"]["name"]{DF_BBOX};
+  nwr["shop"~"^(bakery|pastry|confectionery|chocolate|coffee|deli)$"]["name"]{DF_BBOX};
+);
+out center tags;
+""".strip(),
+    ),
+    (
+        "lojas",
+        f"""
+[out:json][timeout:30];
+(
+  nwr["shop"]["shop"!~"^(car_repair|car_parts|tyres|car_wash|funeral_directors|bakery|pastry|confectionery|chocolate|coffee|deli)$"]["name"]{DF_BBOX};
+);
+out center tags;
+""".strip(),
+    ),
+    (
+        "cultura_lazer",
+        f"""
+[out:json][timeout:30];
+(
+  nwr["amenity"~"^(cinema|theatre|arts_centre|library)$"]["name"]{DF_BBOX};
+  nwr["tourism"~"^(museum|gallery|attraction|viewpoint|zoo|theme_park)$"]["name"]{DF_BBOX};
+  nwr["leisure"~"^(park|garden|nature_reserve|sports_centre|bowling_alley|escape_game|amusement_arcade)$"]["name"]{DF_BBOX};
+);
+out center tags;
+""".strip(),
+    ),
+)
+
+
+def consultar_overpass_df(
+    timeout: float = 45.0,
+    *,
+    falhas_out: list[str] | None = None,
+) -> list[dict[str, Any]]:
+    """Executa subconsultas Overpass QL por grupo na API pública do OpenStreetMap com mirrors de redundância."""
     if httpx is None:
         raise RuntimeError("httpx não instalado para consultar Overpass API.")
     headers = {"User-Agent": "BSBora-DataPipeline/1.0 (https://github.com/aleesousa/BsBora)"}
+    elementos_por_chave: dict[tuple[str, Any], dict[str, Any]] = {}
+    subconsultas_ok = 0
     ultimo_erro: Exception | None = None
+
     with httpx.Client(timeout=timeout) as client:
-        for endpoint in OVERPASS_ENDPOINTS:
-            try:
-                resp = client.post(endpoint, data={"data": OVERPASS_QUERY_DF}, headers=headers)
-                resp.raise_for_status()
-                payload = resp.json()
-                elementos = payload.get("elements", [])
-                return elementos if isinstance(elementos, list) else []
-            except Exception as exc:
-                ultimo_erro = exc
-                logger.debug("Mirror Overpass falhou (%s): %s", endpoint, exc)
-                continue
-    raise RuntimeError(f"Todos os endpoints Overpass falharam: {ultimo_erro}")
+        for idx, (grupo, query) in enumerate(OVERPASS_SUBQUERIES):
+            if idx > 0:
+                time.sleep(1.2)
+            sucesso_grupo = False
+            for endpoint in OVERPASS_ENDPOINTS:
+                try:
+                    resp = client.post(endpoint, data={"data": query}, headers=headers)
+                    resp.raise_for_status()
+                    payload = resp.json()
+                    elementos = payload.get("elements", [])
+                    if isinstance(elementos, list):
+                        for el in elementos:
+                            if isinstance(el, dict):
+                                elementos_por_chave[(str(el.get("type") or "node"), el.get("id"))] = el
+                    sucesso_grupo = True
+                    subconsultas_ok += 1
+                    break
+                except Exception as exc:
+                    ultimo_erro = exc
+                    logger.debug("Mirror Overpass falhou (%s, grupo=%s): %s", endpoint, grupo, exc)
+                    continue
+            if not sucesso_grupo:
+                logger.warning("Subconsulta Overpass '%s' falhou em todos os mirrors.", grupo)
+                if falhas_out is not None:
+                    falhas_out.append(grupo)
+
+    if subconsultas_ok == 0:
+        raise RuntimeError(f"Todos os endpoints Overpass falharam: {ultimo_erro}")
+    return list(elementos_por_chave.values())
 
 
 def _selecionar_balanceado(registros: list[dict[str, Any]], limite: int) -> list[dict[str, Any]]:
@@ -520,11 +569,18 @@ def coletar_eventos_osm_com_metricas(
     elementos: list[dict[str, Any]] = []
     origem_tipo = "live"
 
+    falhas_subconsultas: list[str] = []
     try:
-        elementos = consultar_overpass_df()
+        import inspect
+
+        if "falhas_out" in inspect.signature(consultar_overpass_df).parameters:
+            elementos = consultar_overpass_df(falhas_out=falhas_subconsultas)
+        else:
+            elementos = consultar_overpass_df()
         metricas.sucesso_rede = True
         metricas.usou_fallback = False
         metricas.origem_tipo = "live"
+        metricas.subconsultas_falhas = falhas_subconsultas
     except Exception as exc:
         logger.warning("Falha ao consultar Overpass API (%s); ativando fallback RNF05.", exc)
         if not permitir_fallback:
@@ -708,6 +764,7 @@ COLUNAS_LOCAIS_OSM_SUPABASE: set[str] = {
     "cuisine", "horario_funcionamento", "osm_tag", "telefone", "regiao_administrativa",
     "endereco", "bairro", "latitude", "longitude", "gratuito", "preco_minimo",
     "imagem_url", "url_evento", "publicado", "hash_conteudo", "coletado_em",
+    "falhas_ausencia_consecutivas",
 }
 
 
@@ -747,7 +804,10 @@ def sincronizar_supabase_osm(
         "Content-Type": "application/json",
         "Prefer": "resolution=merge-duplicates",
     }
-    preparados = [{k: v for k, v in ev.items() if k in COLUNAS_LOCAIS_OSM_SUPABASE} for ev in eventos]
+    preparados = [
+        {**{k: v for k, v in ev.items() if k in COLUNAS_LOCAIS_OSM_SUPABASE}, "falhas_ausencia_consecutivas": 0}
+        for ev in eventos
+    ]
     total = 0
     with httpx.Client(timeout=20.0) as client:
         for i in range(0, len(preparados), lote_tamanho):
@@ -758,6 +818,84 @@ def sincronizar_supabase_osm(
             else:
                 raise RuntimeError(f"Erro Supabase locais_osm ({resp.status_code}): {resp.text[:200]}")
     return total
+
+
+def despublicar_osm_ausentes_supabase(
+    ids_ativos: set[str],
+    *,
+    usou_fallback: bool,
+    min_ativos: int = 1000,
+) -> dict[str, int]:
+    """Incrementa ausências consecutivas (com paginação e PATCH em lote) e despublica após 3 ausências."""
+    if usou_fallback or len(ids_ativos) < min_ativos or httpx is None:
+        return {"incrementados": 0, "despublicados": 0}
+    supabase_url = os.environ.get("SUPABASE_URL") or os.environ.get("VITE_SUPABASE_URL")
+    supabase_key = (
+        os.environ.get("SUPABASE_SERVICE_KEY")
+        or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+    )
+    if not supabase_url or not supabase_key:
+        return {"incrementados": 0, "despublicados": 0}
+
+    base = supabase_url.rstrip("/")
+    headers = {
+        "apikey": supabase_key,
+        "Authorization": f"Bearer {supabase_key}",
+        "Content-Type": "application/json",
+    }
+    por_faltas: dict[int, list[str]] = defaultdict(list)
+    page_size = 1000
+    offset = 0
+
+    with httpx.Client(timeout=20.0) as client:
+        while offset < 20000:
+            resp = client.get(
+                f"{base}/rest/v1/locais_osm",
+                params={
+                    "select": "id_evento,falhas_ausencia_consecutivas",
+                    "publicado": "eq.true",
+                    "order": "id_evento.asc",
+                    "limit": str(page_size),
+                    "offset": str(offset),
+                },
+                headers=headers,
+            )
+            if resp.status_code != 200:
+                return {"incrementados": 0, "despublicados": 0}
+            rows = resp.json()
+            if not isinstance(rows, list) or not rows:
+                break
+            for row in rows:
+                id_ev = row.get("id_evento")
+                if not id_ev or id_ev in ids_ativos:
+                    continue
+                faltas = int(row.get("falhas_ausencia_consecutivas") or 0) + 1
+                por_faltas[faltas].append(id_ev)
+            if len(rows) < page_size:
+                break
+            offset += len(rows)
+
+        incrementados = 0
+        despublicados = 0
+        for faltas, ids_lote in por_faltas.items():
+            patch: dict[str, Any] = {"falhas_ausencia_consecutivas": faltas}
+            if faltas >= 3:
+                patch["publicado"] = False
+            for i in range(0, len(ids_lote), 100):
+                fatia = ids_lote[i : i + 100]
+                filtro_in = ",".join(fatia)
+                r_patch = client.patch(
+                    f"{base}/rest/v1/locais_osm",
+                    params={"id_evento": f"in.({filtro_in})"},
+                    json=patch,
+                    headers=headers,
+                )
+                if r_patch.status_code in (200, 204):
+                    incrementados += len(fatia)
+                    if faltas >= 3:
+                        despublicados += len(fatia)
+
+    return {"incrementados": incrementados, "despublicados": despublicados}
 
 
 def main() -> int:
@@ -777,19 +915,30 @@ def main() -> int:
     logger.info("OSM Overpass salvou %d locais em %s e %s", len(eventos), p_csv, p_json)
     logger.info("Divisão por categorias salva em %s (%s)", div["pasta_categorias"], div["resumo"])
 
-    if args.salvar_metricas:
-        salvar_metricas_osm(metricas)
-
     if not args.sem_supabase:
         try:
             qtd = sincronizar_supabase_osm(eventos)
         except Exception as exc:
             logger.error("Falha ao sincronizar locais OSM no Supabase: %s", exc)
+            if args.salvar_metricas:
+                salvar_metricas_osm(metricas)
             return 1
         if eventos and qtd == 0:
             logger.error("Sincronização com Supabase gravou 0 de %d locais OSM.", len(eventos))
+            if args.salvar_metricas:
+                salvar_metricas_osm(metricas)
             return 1
         logger.info("Sincronizados %d locais OSM no Supabase.", qtd)
+
+        res_aus = despublicar_osm_ausentes_supabase(
+            {e["id_evento"] for e in eventos},
+            usou_fallback=metricas.usou_fallback or bool(metricas.subconsultas_falhas),
+        )
+        metricas.ausencias_incrementadas = res_aus["incrementados"]
+        metricas.despublicados_ausencia = res_aus["despublicados"]
+
+    if args.salvar_metricas:
+        salvar_metricas_osm(metricas)
 
     return 0
 

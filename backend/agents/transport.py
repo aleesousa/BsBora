@@ -34,10 +34,9 @@ def obter_coordenadas(endereco):
 
 def buscar_rota_api(origem, destino, coord_destino=None, *, coord_origem=None):
     """Busca distância e tempo reais usando a API OSRM (gratuita)."""
-    print(f"   [OSRM] Calculando rota de '{origem}' para '{destino}'...")
 
     try:
-        coord_orig_str = obter_coordenadas(origem) if coord_origem is None else f"{coord_origem[1]},{coord_origem[0]}"
+        coord_origem = obter_coordenadas(origem) if coord_origem is None else f"{coord_origem[1]},{coord_origem[0]}"
         if (
             isinstance(coord_destino, (tuple, list))
             and len(coord_destino) == 2
@@ -52,7 +51,7 @@ def buscar_rota_api(origem, destino, coord_destino=None, *, coord_origem=None):
     except Exception as e:
         raise Exception(str(e))
 
-    url = f"https://router.project-osrm.org/route/v1/driving/{coord_orig_str};{coord_dest_str}?overview=false"
+    url = f"https://router.project-osrm.org/route/v1/driving/{coord_origem};{coord_dest_str}?overview=false"
     
     max_tentativas = 3
     for tentativa in range(max_tentativas):
@@ -134,11 +133,9 @@ def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viage
         return {"erro": "Destino não encontrado. Não foi possível localizar o endereço no cartaz ou no catálogo."}
 
     try:
-        coordenadas = {}
-        if coord_destino is not None:
-            coordenadas["coord_destino"] = coord_destino
-        if coord_origem is not None:
-            coordenadas["coord_origem"] = coord_origem
+        coordenadas = {nome: valor for nome, valor in (
+            ("coord_origem", coord_origem), ("coord_destino", coord_destino),
+        ) if valor is not None}
         distancia_ida_km, tempo_min = buscar_rota_api(origem, destino, **coordenadas)
     except Exception as e:
         return {"erro": str(e)}

@@ -229,3 +229,73 @@ def test_fallback_snapshot_real_preserva_categorias(monkeypatch):
     assert any(e.get("subcategoria") == "teatro" for e in evs)
 
 
+def test_despublicar_osm_ausentes_incrementa_despublica_reseta_e_ignora_fallback(monkeypatch):
+    """Cobre paginação, incremento em lote, despublicação no 3o ciclo, reset e bloqueio em fallback/parcial."""
+    monkeypatch.setenv("SUPABASE_URL", "https://exemplo.supabase.co")
+    monkeypatch.setenv("SUPABASE_SERVICE_KEY", "sb_secret_teste")
+
+    patches_enviados: list[tuple[dict, dict]] = []
+    upserts_enviados: list[list[dict]] = []
+
+    class FakeResp:
+        def __init__(self, status_code: int, payload=None, text: str = ""):
+            self.status_code = status_code
+            self._payload = payload if payload is not None else []
+            self.text = text
+
+        def json(self):
+            return self._payload
+
+    pagina_1 = [{"id_evento": f"OSM-node-{i}", "falhas_ausencia_consecutivas": 0} for i in range(1000)]
+    pagina_2 = [
+        {"id_evento": "OSM-AUS-1", "falhas_ausencia_consecutivas": 0},
+        {"id_evento": "OSM-AUS-3", "falhas_ausencia_consecutivas": 2},
+    ]
+
+    class FakeClient:
+        def __init__(self, *a, **kw):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def get(self, url, params=None, headers=None):
+            offset = int((params or {}).get("offset", 0))
+            return FakeResp(200, pagina_1 if offset == 0 else pagina_2)
+
+        def patch(self, url, params=None, json=None, headers=None):
+            patches_enviados.append((params or {}, json or {}))
+            return FakeResp(204)
+
+        def post(self, url, json=None, headers=None):
+            upserts_enviados.append(json or [])
+            return FakeResp(201)
+
+    monkeypatch.setattr(osm_overpass_locais.httpx, "Client", FakeClient)
+
+    ids_ativos = {f"OSM-node-{i}" for i in range(1000)}
+    # 1. Bloqueado quando usou_fallback=True
+    assert osm_overpass_locais.despublicar_osm_ausentes_supabase(ids_ativos, usou_fallback=True) == {
+        "incrementados": 0,
+        "despublicados": 0,
+    }
+    assert patches_enviados == []
+
+    # 2. Execução ao vivo completa: pagina além de 1000, incrementa OSM-AUS-1 para 1 e despublica OSM-AUS-3 (3a falta)
+    res = osm_overpass_locais.despublicar_osm_ausentes_supabase(ids_ativos, usou_fallback=False, min_ativos=1000)
+    assert res == {"incrementados": 2, "despublicados": 1}
+    assert any(p["id_evento"] == "in.(OSM-AUS-1)" and j == {"falhas_ausencia_consecutivas": 1} for p, j in patches_enviados)
+    assert any(
+        p["id_evento"] == "in.(OSM-AUS-3)" and j == {"falhas_ausencia_consecutivas": 3, "publicado": False}
+        for p, j in patches_enviados
+    )
+
+    # 3. Reset: quando local reaparece no upsert, envia falhas_ausencia_consecutivas=0
+    qtd = osm_overpass_locais.sincronizar_supabase_osm([{"id_evento": "OSM-AUS-3", "nome_evento": "Voltou"}])
+    assert qtd == 1
+    assert upserts_enviados[0][0]["falhas_ausencia_consecutivas"] == 0
+
+
