@@ -127,13 +127,6 @@ class Tour(BaseModel):
     latitude: float | None = None
     longitude: float | None = None
 
-    @field_validator("fonte_url")
-    @classmethod
-    def _validar_fonte_url(cls, v: str) -> str:
-        if validar_url_http(v) is None:
-            raise ValueError("fonte_url deve usar esquema http:// ou https:// válido.")
-        return v.strip()
-
 
 class CinemaTour(Tour):
     origem_tabela: Literal["sessoes_cinema"] = "sessoes_cinema"

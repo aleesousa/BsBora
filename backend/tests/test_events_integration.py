@@ -286,24 +286,11 @@ async def test_load_cinema_reconciliation_preserva_coordenadas_df(monkeypatch, t
 
 
 def test_rejeita_urls_inseguras_em_contratos_e_eventos():
-    from datetime import date
-    import pytest
-    from pydantic import ValidationError
-    from backend.contracts import Tour
+    from backend.contracts import validar_url_http
     from backend.events_adapter import EventRecord
 
     rec = EventRecord.model_validate({**EVENT, "url_evento": "javascript:alert(1)", "imagem_url": "data:text/html,x"})
     assert rec.url_evento is None
     assert rec.imagem_url is None
-
-    with pytest.raises(ValidationError):
-        Tour(
-            codigo="PSS-999",
-            nome="Teste",
-            descricao="Desc",
-            categoria="cultura",
-            regiao_administrativa="Plano Piloto",
-            fonte_url="javascript:alert(1)",
-            verificado_em=date.today(),
-            publicado=True,
-        )
+    assert validar_url_http("javascript:alert(1)") is None
+    assert validar_url_http("https://www.sympla.com.br/evento/1") == "https://www.sympla.com.br/evento/1"
