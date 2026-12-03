@@ -341,8 +341,19 @@ def carregar_catalogo_passeios(
         except Exception:
             documentos = []
 
+    csv_docs = _carregar_catalogo_de_csv(csv_path)
     if not documentos:
-        documentos = _carregar_catalogo_de_csv(csv_path)
+        documentos = csv_docs
+    elif csv_docs:
+        codigos_existentes = {
+            str(doc.get("metadata", {}).get("codigo") or doc.get("id") or "").strip().upper()
+            for doc in documentos
+        }
+        for doc in csv_docs:
+            cod = str(doc.get("metadata", {}).get("codigo") or doc.get("id") or "").strip().upper()
+            if cod and cod not in codigos_existentes:
+                documentos.append(doc)
+                codigos_existentes.add(cod)
 
     if caminho_vetores is None and caminho_csv is None:
         osm_docs = _carregar_catalogo_osm(raiz)
