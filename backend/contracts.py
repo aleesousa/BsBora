@@ -2,9 +2,10 @@ from datetime import date, datetime, time
 from decimal import Decimal
 import math
 from typing import Annotated, Literal
+from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Text = Annotated[str, Field(min_length=1, max_length=1000, strict=True)]
 Period = Literal["manha", "tarde", "noite"]
@@ -40,6 +41,17 @@ def validar_coordenadas_df(
     if not (DF_LAT_MIN <= lat <= DF_LAT_MAX and DF_LON_MIN <= lon <= DF_LON_MAX):
         return None, None
     return lat, lon
+
+
+def validar_url_http(url: str | None) -> str | None:
+    """Aceita apenas URLs http:// ou https:// com host válido; retorna None caso contrário."""
+    if not url or not isinstance(url, str):
+        return None
+    limpa = url.strip()
+    parsed = urlparse(limpa)
+    if parsed.scheme.lower() in {"http", "https"} and parsed.netloc:
+        return limpa
+    return None
 
 
 class Contract(BaseModel):
@@ -114,6 +126,13 @@ class Tour(BaseModel):
     publicado: bool
     latitude: float | None = None
     longitude: float | None = None
+
+    @field_validator("fonte_url")
+    @classmethod
+    def _validar_fonte_url(cls, v: str) -> str:
+        if validar_url_http(v) is None:
+            raise ValueError("fonte_url deve usar esquema http:// ou https:// válido.")
+        return v.strip()
 
 
 class CinemaTour(Tour):

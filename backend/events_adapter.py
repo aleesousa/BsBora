@@ -16,11 +16,11 @@ import uuid
 from zoneinfo import ZoneInfo
 
 import httpx
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from .cinema import CinemaSession, load_cinema
 from .config import ROOT, Settings
-from .contracts import CinemaTour, EventTour, Tour, today_local, validar_coordenadas_df
+from .contracts import CinemaTour, EventTour, Tour, today_local, validar_coordenadas_df, validar_url_http
 from .errors import AssistantError
 from .events_reconciler import (
     CatalogItem,
@@ -113,6 +113,11 @@ class EventRecord(BaseModel):
     url_evento: str | None = None
     publicado: bool = True
     coletado_em: datetime | None = None
+
+    @field_validator("url_evento", "imagem_url", mode="before")
+    @classmethod
+    def _sanitizar_urls(cls, v: Any) -> str | None:
+        return validar_url_http(v)
 
     def as_tour(self, origem_tabela: str = "eventos_sympla") -> EventTour:
         partes_desc = []
