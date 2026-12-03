@@ -33,7 +33,7 @@ def validar_coordenadas_df(
     try:
         lat = float(latitude)
         lon = float(longitude)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None, None
     if not (math.isfinite(lat) and math.isfinite(lon)):
         return None, None
@@ -112,6 +112,8 @@ class Tour(BaseModel):
     fonte_url: str
     verificado_em: date
     publicado: bool
+    latitude: float | None = None
+    longitude: float | None = None
 
 
 class CinemaTour(Tour):
@@ -119,8 +121,6 @@ class CinemaTour(Tour):
     cinema_nome: str
     sessao_data: date
     sessao_horario: time
-    latitude: float | None = None
-    longitude: float | None = None
 
     @property
     def sessao_periodo(self):
@@ -144,8 +144,6 @@ class EventTour(Tour):
     gratuito: bool = False
     imagem_url: str | None = None
     url_evento: str | None = None
-    latitude: float | None = None
-    longitude: float | None = None
 
     @property
     def upcoming(self) -> bool:

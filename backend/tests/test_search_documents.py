@@ -7,9 +7,9 @@ import json
 import httpx
 import pytest
 
-from backend.assistant import AssistantError, load_catalog
+from backend.assistant import AssistantError, load_catalog, model_catalog
 from backend.config import Settings
-from backend.contracts import Tour
+from backend.contracts import Tour, parse_tour
 from backend.search_documents import (
     PROCESSING_VERSION, build_document, build_documents, export_documents, main,
 )
@@ -56,6 +56,29 @@ def test_documento_preserva_condicoes_e_proveniencia_do_passeio():
     assert document.metadata["verificado_em"] == "2026-11-05"
     assert document.metadata["preco_minimo"] == "10.50"
     assert SETTINGS.supabase_publishable_key not in document.model_dump_json()
+
+
+def test_coordenadas_nao_alteram_documento_vetorial_ou_contexto_do_chat():
+    com_coordenadas = tour(latitude=-15.7905, longitude=-47.893)
+    sem_coordenadas = tour()
+    documento = build_document(com_coordenadas, SETTINGS)
+
+    assert documento == build_document(sem_coordenadas, SETTINGS)
+    assert documento.metadata == ROW
+    assert model_catalog([com_coordenadas]) == model_catalog([sem_coordenadas])
+    assert model_catalog([com_coordenadas])[0] == documento.metadata
+
+
+@pytest.mark.parametrize("campos", [
+    {"origem_tabela": "eventos_brasilia"},
+    {"origem_tabela": "sessoes_cinema", "cinema_nome": "Cine Brasília",
+     "sessao_data": "2026-12-04", "sessao_horario": "19:00"},
+])
+def test_coordenadas_de_eventos_e_sessoes_continuam_nos_metadados_e_no_chat(campos):
+    registro = parse_tour({**ROW, **campos, "latitude": -16.2, "longitude": -47.893})
+    metadados = build_document(registro, SETTINGS).metadata
+    assert (metadados["latitude"], metadados["longitude"]) == (-16.2, -47.893)
+    assert model_catalog([registro])[0] == metadados
 
 
 def test_informacoes_ausentes_nao_viram_gratuidade_ou_confirmacao_infantil():

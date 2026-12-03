@@ -4,12 +4,20 @@ import httpx
 from pydantic import ValidationError
 
 from .config import ROOT, Settings
-from .contracts import Tour
+from .contracts import Tour, validar_coordenadas_df
 from .errors import AssistantError
 from .cinema import load_cinema
 from .events_adapter import load_events
 
-CATALOG_FIELDS = ",".join(Tour.model_fields)
+
+def _carregar_passeio(row: object) -> Tour:
+    if isinstance(row, dict):
+        latitude, longitude = validar_coordenadas_df(row.get("latitude"), row.get("longitude"))
+        # Usa a mesma caixa delimitadora do catálogo de locais fixos e da migração.
+        if latitude is None or longitude is None or not (-16.1 < latitude < -15.45 and -48.3 < longitude < -47.3):
+            latitude = longitude = None
+        row = {**row, "latitude": latitude, "longitude": longitude}
+    return Tour.model_validate(row)
 
 
 async def load_catalog(settings: Settings, client: httpx.AsyncClient, *, all_records: bool = False) -> list[Tour]:
@@ -26,7 +34,8 @@ async def load_catalog(settings: Settings, client: httpx.AsyncClient, *, all_rec
             data = []
             seen_page_ends = set()
             while True:
-                params = {"select": CATALOG_FIELDS, "publicado": "eq.true",
+                # As colunas geográficas podem faltar em versões anteriores da tabela.
+                params = {"select": "*", "publicado": "eq.true",
                           "order": "codigo.asc" if all_records else "nome.asc", "limit": 201}
                 if all_records:
                     # Avança pelo total recebido, inclusive se o servidor reduzir a página.
@@ -53,7 +62,7 @@ async def load_catalog(settings: Settings, client: httpx.AsyncClient, *, all_rec
     try:
         if not isinstance(data, list) or (not all_records and len(data) > 200):
             raise ValueError("Catálogo fora do limite desta versão.")
-        tours = [Tour.model_validate(row) for row in data]
+        tours = [_carregar_passeio(row) for row in data]
         if len({tour.codigo for tour in tours}) != len(tours):
             raise ValueError("Códigos duplicados.")
     except (ValidationError, ValueError) as exc:
