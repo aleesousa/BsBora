@@ -366,17 +366,8 @@ class AgentGateway:
         # Por isso a RA é o destino; a distância fica aproximada ao centro da RA.
         regiao = candidato.regiao_administrativa
         destino = regiao if regiao and regiao != "Não informada" else (candidato.endereco or regiao)
-        if candidato.latitude is not None and candidato.longitude is not None:
-            resposta = await asyncio.to_thread(
-                calcular_transporte, pedido.meio_transporte, pedido.participantes,
-                pedido.origem, destino, pedido.data.isoformat(),
-                coord_destino=(candidato.latitude, candidato.longitude),
-            )
-        else:
-            resposta = await asyncio.to_thread(
-                calcular_transporte, pedido.meio_transporte, pedido.participantes,
-                pedido.origem, destino, pedido.data.isoformat(),
-            )
+        resposta = await asyncio.to_thread(calcular_transporte, pedido.meio_transporte,
+                                           pedido.participantes, pedido.origem, destino, pedido.data.isoformat())
         if "erro" in resposta:
             raise RuntimeError(resposta["erro"])
         ida_e_volta = TransportLeg(

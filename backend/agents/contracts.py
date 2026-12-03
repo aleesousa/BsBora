@@ -74,8 +74,6 @@ class EventsFilter(AgentContract):
     query: Annotated[str, Field(max_length=500)] | None = None
     regiao: Annotated[str, Field(max_length=100)] | None = None
     categorias: list[Annotated[str, Field(max_length=40)]] = Field(default_factory=list, max_length=10)
-    categoria_grupo: Annotated[str, Field(max_length=40)] | None = None
-    subcategoria: Annotated[str, Field(max_length=40)] | None = None
     publico_alvo: Annotated[str, Field(max_length=50)] | None = None
     criancas: bool | None = None
     acessibilidade: Annotated[str, Field(max_length=100)] | None = None
@@ -160,10 +158,6 @@ class EventCandidate(BaseModel):
     data_inicio: date | None = None
     data_fim: date | None = None
     fonte: str | None = None
-    categoria_grupo: str | None = None
-    subcategoria: str | None = None
-    latitude: float | None = None
-    longitude: float | None = None
 
 
 class EventsResponse(AgentContract):
@@ -188,10 +182,6 @@ class StoreCheckRequest(AgentContract):
     termo: Annotated[str, Field(min_length=1, max_length=200)]
     regiao_administrativa: str | None = None
     data_hora: datetime | None = None
-    categoria_grupo: str | None = None
-    subcategoria: str | None = None
-    latitude: float | None = None
-    longitude: float | None = None
 
 
 class StoreCheckResponse(AgentContract):
