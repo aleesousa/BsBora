@@ -118,6 +118,8 @@ SYSTEM_PROMPT = """Você é o assistente BSBora. Converse em português brasilei
 Responda apenas JSON no esquema fornecido em esquema_resposta, sem texto fora do JSON.
 message contém uma conversa breve ou pergunta; itinerary contém as etapas ou [];
 calendar_dates contém as datas consultadas ou [].
+Quando message precisar de mais detalhes, use parágrafos curtos, listas e negrito
+para destacar o essencial. Separe os parágrafos com uma linha em branco.
 
 6. Exemplos de conversa
 Os exemplos abaixo são fictícios e independentes. Ilustram o comportamento e o formato;
@@ -417,7 +419,7 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
         if isinstance(pedido, PlanRequest):
             with medir_fase("chat", request_id=request_id) as (_, medicao):
                 try:
-                    planner = Planner.from_settings(client, settings, sessions=SessionStore())
+                    planner = Planner.from_settings(client, settings, sessions=SessionStore(), exibir_avisos_clima=False)
                     return await montar_roteiro(planner, pedido, request)
                 finally:
                     if trace is not None:

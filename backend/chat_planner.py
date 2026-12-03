@@ -3,12 +3,14 @@
 from datetime import date
 import re
 
+from .agents.contracts import WeatherForecast
 from .agents.planner.orchestrator import Planner
 from .agents.planner.schemas import DetailRequest, PlanRequest
+from .agents.weather import resolve_ra
 from .calendar_queries import is_calendar_only
 from .contracts import ChatRequest, ChatResponse
 from .errors import AssistantError
-from .intent import extrair_criterios
+from .intent import extrair_criterios, pede_parque_com_previsao, pede_previsao
 from .planning import normalized
 
 
@@ -18,6 +20,8 @@ def pede_roteiro(mensagem: str) -> bool:
         return False
     if re.search(r"\bnao\s+(?:quero|preciso|monte|planeje)\b|\b(?:quero|gostaria de)\s+(?:saber|consultar|entender)\b", texto):
         return False
+    if pede_parque_com_previsao(texto):
+        return True
     return bool(re.search(
         r"\b(?:planej(?:e|ar|a)|organiz(?:e|ar)|mont(?:e|ar)|cri(?:e|ar)|prepar(?:e|ar)|"
         r"fac[ao]|faz(?:er)?|quer[oi]|queria|gostaria|preciso|sugir[ae]|sugerir)\b[^.!?]*\b(?:roteiro|passeio|role)\b",
@@ -71,6 +75,33 @@ def valor(centavos: int | None) -> str:
     return f"R$ {reais:,}".replace(",", ".") + f",{fracao:02d}"
 
 
+def resumo_previsao(clima: WeatherForecast | None, regiao: str, dia: date, *, simulada: bool,
+                    solicitada: bool) -> str | None:
+    chave_destino, nome_destino, _, destino_aproximado = resolve_ra(regiao)
+    if clima is not None:
+        chave_previsao, _, _, previsao_aproximada = resolve_ra(clima.regiao)
+        if (destino_aproximado or previsao_aproximada or clima.localizacao_aproximada
+                or chave_previsao != chave_destino or clima.data != dia):
+            clima = None
+    if not solicitada and (clima is None or not clima.chove):
+        return None
+    titulo = "Previsão simulada de chuva" if simulada else "Previsão de chuva"
+    if clima is None:
+        return f"**{titulo}:** previsão indisponível para o local do passeio."
+    turno = {"manha": " de manhã", "tarde": " à tarde", "noite": " à noite"}.get(clima.turno_avaliado, "")
+    cabecalho = f"**{titulo} em {nome_destino} para {dia:%d/%m/%Y}{turno}:**"
+    if clima.status != "disponivel":
+        return f"{cabecalho} previsão indisponível para a data."
+    if clima.probabilidade_chuva is not None:
+        resumo = f"probabilidade máxima de chuva de {clima.probabilidade_chuva}%"
+    elif clima.chove:
+        resumo = "há indicação de chuva, com probabilidade não informada"
+    else:
+        resumo = "probabilidade de chuva não informada"
+    fonte = "" if simulada else f" · Fonte: {clima.fonte}"
+    return f"{cabecalho} {resumo}{fonte}."
+
+
 async def montar_roteiro(planner: Planner, pedido: PlanRequest, request: ChatRequest) -> ChatResponse:
     plano = await planner.planejar(pedido)
     avisos = list(plano.avisos)
@@ -78,15 +109,19 @@ async def montar_roteiro(planner: Planner, pedido: PlanRequest, request: ChatReq
                  or plano.llm == "fake")
     partes = []
     detalhado = False
-    if plano.sugestoes:
+    clima = plano.clima
+    clima_simulado = any(agente.agente == "clima" and agente.fonte == "mock" for agente in plano.agentes)
+    sugestao = next(iter(plano.sugestoes), None)
+    if sugestao is not None:
         try:
-            roteiro = await planner.detalhar(DetailRequest(session_id=plano.session_id, opcao=plano.sugestoes[0].opcao))
+            roteiro = await planner.detalhar(DetailRequest(session_id=plano.session_id, opcao=sugestao.opcao))
         except AssistantError as erro:
             if erro.status != 409:
                 raise
             partes.append(erro.message)
         else:
             detalhado = bool(roteiro.etapas)
+            clima = roteiro.clima or clima
             simulacao = simulacao or roteiro.llm == "fake"
             avisos.extend(roteiro.avisos)
             titulo = "Seu roteiro sugerido" if detalhado else "Passeio avaliado"
@@ -107,6 +142,11 @@ async def montar_roteiro(planner: Planner, pedido: PlanRequest, request: ChatReq
                       "Você pode ajustar a data ou o orçamento do passeio.")
     else:
         partes.append(f"Nenhuma opção confirmada para os critérios do pedido em {pedido.data:%d/%m/%Y}.")
+    if sugestao is not None:
+        previsao = resumo_previsao(clima, sugestao.regiao_administrativa, pedido.data, simulada=clima_simulado,
+                                   solicitada=pede_previsao(pedido.mensagem))
+        if previsao:
+            partes.insert(1, previsao)
     if simulacao:
         avisos.insert(0, "Demonstração: este planejamento contém dados ou respostas simuladas.")
     return ChatResponse(message="\n\n".join(partes), warnings=list(dict.fromkeys(avisos)),

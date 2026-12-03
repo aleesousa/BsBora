@@ -180,8 +180,9 @@ class EventsAgent:
                 all_tours = await load_catalog(self.settings, client)
             else:
                 tabelas_eventos = {"eventos_sympla", "eventos_brasilia"}
-                tem_cinema = not filters.categorias or any(
-                    normalize_text(c) == "entretenimento" for c in filters.categorias)
+                tem_cinema = not filters.somente_parques and (
+                    not filters.categorias or any(normalize_text(c) == "entretenimento" for c in filters.categorias)
+                )
                 for tabela in self.settings.enabled_tables:
                     fonte = replace(self.settings, catalog_table=tabela, catalog_tables=())
                     if tabela == "sessoes_cinema":
@@ -189,7 +190,8 @@ class EventsAgent:
                             all_tours.extend(await load_cinema(fonte, client))
                     elif tabela not in tabelas_eventos and not filters.somente_cinema:
                         all_tours.extend(await load_catalog(fonte, client, all_records=True))
-                if not filters.somente_cinema and tabelas_eventos.intersection(self.settings.enabled_tables):
+                if (not filters.somente_cinema and not filters.somente_parques
+                        and tabelas_eventos.intersection(self.settings.enabled_tables)):
                     all_tours.extend(await load_events(self.settings, client))
         except Exception as exc:
             return EventsResponse(
@@ -313,16 +315,16 @@ class EventsAgent:
             if filtered:
                 weather_info = clima_do_candidato(filtered[0], weather_info, clima_por_regiao) or weather_info
 
-        avisos_clima_vistos: set[str] = set()
+        avisos_clima: list[str] = []
         for prev in ([weather_info] if weather_info else []) + list(clima_por_regiao.values()):
-            if prev and prev.aviso and prev.aviso not in avisos_clima_vistos:
-                warnings.append(prev.aviso)
-                avisos_clima_vistos.add(prev.aviso)
+            if prev and prev.aviso and prev.aviso not in avisos_clima:
+                avisos_clima.append(prev.aviso)
         if weather_info and weather_info.chove and filters.ambiente == "aberto":
-            warnings.append(
+            avisos_clima.append(
                 f"Alerta de Clima Desfavorável: há previsão de chuva em {weather_info.regiao} "
                 f"em {weather_info.data:%d/%m/%Y}, para quando você solicitou um passeio ao ar livre."
             )
+        warnings.extend(avisos_clima)
 
         status = "ok" if filtered else "no_match"
         situacao = "ok" if filtered else "dados_insuficientes"
@@ -338,6 +340,7 @@ class EventsAgent:
             previsao_clima=weather_info,
             filtros_aplicados=filters,
             mensagens_aviso=warnings,
+            avisos_clima=avisos_clima,
         )
 
     @staticmethod
@@ -362,6 +365,10 @@ class EventsAgent:
             if item.codigo in excluded_codes:
                 continue
             if filters.somente_cinema and item.tipo != "cinema":
+                continue
+            if filters.somente_parques and (
+                item.tipo != "passeio" or not re.search(r"\bparques?\b", normalize_text(item.nome))
+            ):
                 continue
             if len(ocupados) == 3 or filters.periodo in ocupados:
                 continue

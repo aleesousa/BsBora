@@ -22,7 +22,7 @@ from ...errors import AssistantError
 from ...events_adapter import load_events, load_reconciliation_catalog
 from ...events_reconciler import DadosCartaz, StatusConciliacao, conciliar_evento_cartaz
 from ...security import injection_rule, reject_injection
-from ..contracts import EventCandidate, FinancialResponse, PosterExtraction, WeatherForecast
+from ..contracts import EventCandidate, EventsResponse, FinancialResponse, PosterExtraction, WeatherForecast
 from ..events import EventsAgent, clima_do_candidato, ordenar_candidatos
 from ..poster_reader import read_poster
 from ..weather import normalize_ra_name, resolve_ra
@@ -61,24 +61,44 @@ AVISO_CATALOGO_PARCIAL = ("Parte do catálogo não respondeu; a conferência do 
                           "Confira preço e horário na fonte do evento.")
 
 
+def _tem_previsao_de_chuva(candidato: EventCandidate, dia: date,
+                          clima_por_regiao: dict[str, WeatherForecast]) -> bool:
+    previsao = clima_do_candidato(candidato, None, clima_por_regiao)
+    if previsao is None or not previsao.chove or previsao.status != "disponivel" or previsao.data != dia:
+        return False
+    regiao, _, _, destino_aproximado = resolve_ra(candidato.regiao_administrativa)
+    regiao_prevista, _, _, previsao_aproximada = resolve_ra(previsao.regiao)
+    return regiao == regiao_prevista and not (
+        destino_aproximado or previsao_aproximada or previsao.localizacao_aproximada
+    )
+
+
 class Planner:
     # Origem do catálogo usado na última conciliação: completo, parcial, indisponivel ou exemplos.
     catalogo_origem: str | None = None
 
-    def __init__(self, gateway: AgentGateway, llm: PlannerLLM, sessions: SessionStore):
+    def __init__(self, gateway: AgentGateway, llm: PlannerLLM, sessions: SessionStore, *,
+                 exibir_avisos_clima: bool = True):
         self.gateway = gateway
         self.llm = llm
         self.sessions = sessions
+        self.exibir_avisos_clima = exibir_avisos_clima
         self.eventos_llm = EventosLLM(llm.ollama, gateway.planner.events_model)
         self.financeiro_llm = FinanceiroLLM(llm.ollama, gateway.planner.financial_model)
 
     @classmethod
     def from_settings(cls, client: httpx.AsyncClient | None, settings: Settings | None,
-                      planner_settings: PlannerSettings | None = None, *, sessions: SessionStore = store) -> "Planner":
+                      planner_settings: PlannerSettings | None = None, *, sessions: SessionStore = store,
+                      exibir_avisos_clima: bool = True) -> "Planner":
         planner_settings = planner_settings or PlannerSettings.from_env(
             default_agents_mode="real" if settings is not None else "mock")
         return cls(AgentGateway(planner_settings, client, settings),
-                   PlannerLLM(planner_settings, client, settings), sessions)
+                   PlannerLLM(planner_settings, client, settings), sessions, exibir_avisos_clima=exibir_avisos_clima)
+
+    def _avisos_eventos(self, eventos: EventsResponse) -> list[str]:
+        if self.exibir_avisos_clima:
+            return eventos.mensagens_aviso
+        return [aviso for aviso in eventos.mensagens_aviso if aviso not in eventos.avisos_clima]
 
     # ================================================================ Fase 1
 
@@ -101,29 +121,37 @@ class Planner:
         orientacoes_financeiras: list[OrientacaoFinanceira] = []
         clima_por_regiao: dict[str, WeatherForecast] = {}
         regioes_consultadas: set[str] = set()
-        clima: WeatherForecast | None = None
         ambiente = None
 
         (ranking,), r = await self.gateway.em_paralelo([self.gateway.rag(pedido)])
         registros += r
-        if aceita_coberto_com_chuva(pedido):
-            clima = await self._atualizar_clima_destinos(
-                pedido, [], clima_por_regiao, regioes_consultadas, registros, avisos
-            )
-            if clima is not None and (clima.chove or clima.chove_preventivo):
-                ambiente = "coberto"
-                avisos.append("Com chuva prevista, buscamos os locais cobertos que você aceitou como alternativa.")
         (eventos,), r = await self.gateway.em_paralelo([
-            self.gateway.eventos(pedido, execution_id=execution_id, ranking=ranking, clima=clima, ambiente=ambiente)])
+            self.gateway.eventos(pedido, execution_id=execution_id, ranking=ranking)])
         registros += r
         if eventos is not None:
-            avisos += eventos.mensagens_aviso
+            avisos += self._avisos_eventos(eventos)
 
         unicos = {c.codigo: c for c in eventos.candidatos} if eventos else {}
         clima = await self._atualizar_clima_destinos(
             pedido, list(unicos.values()), clima_por_regiao, regioes_consultadas, registros, avisos,
-            clima_atual=clima,
         )
+
+        if unicos and aceita_coberto_com_chuva(pedido) and all(
+            _tem_previsao_de_chuva(c, pedido.data, clima_por_regiao) for c in unicos.values()
+        ):
+            ambiente = "coberto"
+            if self.exibir_avisos_clima:
+                avisos.append("Com chuva prevista nos destinos, buscamos os locais cobertos que você aceitou como alternativa.")
+            (eventos,), r = await self.gateway.em_paralelo([
+                self.gateway.eventos(pedido, execution_id=execution_id, ranking=ranking, ambiente=ambiente)])
+            registros += r
+            if eventos is not None:
+                avisos += self._avisos_eventos(eventos)
+            unicos = {c.codigo: c for c in eventos.candidatos} if eventos else {}
+            clima = await self._atualizar_clima_destinos(
+                pedido, list(unicos.values()), clima_por_regiao, regioes_consultadas, registros, avisos,
+                clima_atual=clima,
+            )
 
         candidatos = await self._selecionar_eventos(
             pedido, list(unicos.values()), ranking, clima, analises_eventos, avisos,
@@ -173,7 +201,7 @@ class Planner:
             registros += r
             if alternativas is None:
                 break
-            avisos += alternativas.mensagens_aviso
+            avisos += self._avisos_eventos(alternativas)
             novos = {c.codigo: c for c in alternativas.candidatos if c.codigo not in dados}
             clima = await self._atualizar_clima_destinos(
                 pedido, list(novos.values()), clima_por_regiao, regioes_consultadas, registros, avisos,
@@ -264,7 +292,7 @@ class Planner:
                     chave_prev, _, _, fb_prev = resolve_ra(prev.regiao)
                     if not fb_prev:
                         clima_por_regiao[chave_prev] = prev
-                    if prev.aviso:
+                    if self.exibir_avisos_clima and prev.aviso:
                         avisos.append(prev.aviso)
 
         if candidatos:
@@ -948,7 +976,7 @@ class Planner:
             )
             avisos += pendencias
 
-        if clima_roteiro is not None and clima_roteiro.aviso:
+        if self.exibir_avisos_clima and clima_roteiro is not None and clima_roteiro.aviso:
             avisos.append(clima_roteiro.aviso)
         return Itinerary(
             session_id=pedido.session_id, opcao=pedido.opcao, passeio=sugestao, data=estado.pedido.data,
@@ -962,7 +990,7 @@ class Planner:
                               *, clima_roteiro: WeatherForecast | None = None
                               ) -> tuple[list[ItineraryStep], list[str], str]:
         pedido = estado.pedido
-        clima_efetivo = clima_roteiro or estado.clima
+        clima_efetivo = (clima_roteiro or estado.clima) if self.exibir_avisos_clima else None
         agenda, avisos = agenda_passeio(candidato, transporte, pedido, datetime.now(BRASILIA))
         if agenda is None or pedido.periodos_ocupados or periodo_pedido(pedido.mensagem):
             with medir("planner_geracao", agente="planejador", tarefa="roteiro"):
