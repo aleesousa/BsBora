@@ -33,6 +33,10 @@ if str(ROOT) not in sys.path:
 
 from dados.scraper._common import (  # noqa: E402
     COLUNAS_EVENTOS,
+    DF_LAT_MAX,
+    DF_LAT_MIN,
+    DF_LON_MAX,
+    DF_LON_MIN,
     DIAS_SEMANA_PT,
     TZ_BRASILIA,
     calcular_proximo_dia_semana as _calcular_proximo_dia_semana,
@@ -45,6 +49,7 @@ from dados.scraper._common import (  # noqa: E402
     salvar_json_eventos,
     salvar_metricas_json,
     sincronizar_supabase_eventos,
+    validar_lote_antes_upsert,
 )
 
 try:
@@ -390,7 +395,7 @@ def normalizar_elemento_osm(
         return None
 
     lat_f, lon_f = float(lat), float(lon)
-    if not (-16.2 <= lat_f <= -15.4 and -48.5 <= lon_f <= -47.2):
+    if not (DF_LAT_MIN <= lat_f <= DF_LAT_MAX and DF_LON_MIN <= lon_f <= DF_LON_MAX):
         return None
 
     categoria, categoria_grupo, subcategoria, padrao_ini, padrao_fim = _classificar_local_osm(tags, nome)
@@ -460,11 +465,22 @@ out center tags;
 """.strip(),
     ),
     (
-        "lojas",
+        "lojas_nodes",
         f"""
 [out:json][timeout:30];
 (
-  nwr["shop"]["shop"!~"^(car_repair|car_parts|tyres|car_wash|funeral_directors|bakery|pastry|confectionery|chocolate|coffee|deli)$"]["name"]{DF_BBOX};
+  node["shop"]["shop"!~"^(car_repair|car_parts|tyres|car_wash|funeral_directors|bakery|pastry|confectionery|chocolate|coffee|deli)$"]["name"]{DF_BBOX};
+);
+out tags;
+""".strip(),
+    ),
+    (
+        "lojas_ways",
+        f"""
+[out:json][timeout:30];
+(
+  way["shop"]["shop"!~"^(car_repair|car_parts|tyres|car_wash|funeral_directors|bakery|pastry|confectionery|chocolate|coffee|deli)$"]["name"]{DF_BBOX};
+  relation["shop"]["shop"!~"^(car_repair|car_parts|tyres|car_wash|funeral_directors|bakery|pastry|confectionery|chocolate|coffee|deli)$"]["name"]{DF_BBOX};
 );
 out center tags;
 """.strip(),
@@ -484,12 +500,28 @@ out center tags;
 )
 
 
+def _caminho_cache_grupo_osm(grupo: str) -> Path:
+    return ROOT / "dados" / "scraper" / f"osm_cache_{grupo}.json"
+
+
+def _carregar_cache_grupo_osm(grupo: str) -> list[dict[str, Any]]:
+    cache_path = _caminho_cache_grupo_osm(grupo)
+    if cache_path.is_file():
+        try:
+            dados = json.loads(cache_path.read_text(encoding="utf-8"))
+            if isinstance(dados, list):
+                return [el for el in dados if isinstance(el, dict)]
+        except Exception:
+            return []
+    return []
+
+
 def consultar_overpass_df(
     timeout: float = 45.0,
     *,
     falhas_out: list[str] | None = None,
 ) -> list[dict[str, Any]]:
-    """Executa subconsultas Overpass QL por grupo na API pública do OpenStreetMap com mirrors de redundância."""
+    """Executa subconsultas Overpass QL por grupo na API pública do OpenStreetMap com mirrors e cache por grupo."""
     if httpx is None:
         raise RuntimeError("httpx não instalado para consultar Overpass API.")
     headers = {"User-Agent": "BSBora-DataPipeline/1.0 (https://github.com/aleesousa/BsBora)"}
@@ -509,9 +541,16 @@ def consultar_overpass_df(
                     payload = resp.json()
                     elementos = payload.get("elements", [])
                     if isinstance(elementos, list):
-                        for el in elementos:
-                            if isinstance(el, dict):
-                                elementos_por_chave[(str(el.get("type") or "node"), el.get("id"))] = el
+                        validos_grupo = [el for el in elementos if isinstance(el, dict)]
+                        for el in validos_grupo:
+                            elementos_por_chave[(str(el.get("type") or "node"), el.get("id"))] = el
+                        try:
+                            _escrever_arquivo_atomico(
+                                _caminho_cache_grupo_osm(grupo),
+                                json.dumps(validos_grupo, ensure_ascii=False),
+                            )
+                        except Exception:
+                            pass
                     sucesso_grupo = True
                     subconsultas_ok += 1
                     break
@@ -523,6 +562,8 @@ def consultar_overpass_df(
                 logger.warning("Subconsulta Overpass '%s' falhou em todos os mirrors.", grupo)
                 if falhas_out is not None:
                     falhas_out.append(grupo)
+                for el in _carregar_cache_grupo_osm(grupo):
+                    elementos_por_chave[(str(el.get("type") or "node"), el.get("id"))] = el
 
     if subconsultas_ok == 0:
         raise RuntimeError(f"Todos os endpoints Overpass falharam: {ultimo_erro}")
@@ -640,12 +681,16 @@ def coletar_eventos_osm_com_metricas(
         id_ev = str(ev["id_evento"]).strip()
         chave_nome = ev["nome_evento"].lower().strip()
         chave_end = str(ev.get("endereco") or "").lower().strip()
-        if id_ev in vistos_id or (chave_nome, chave_end) in vistos_nome_endereco:
+        if chave_end in ("", "brasília - df", "brasilia - df"):
+            chave_loc = f"{round(float(ev['latitude']), 3)},{round(float(ev['longitude']), 3)}"
+        else:
+            chave_loc = chave_end
+        if id_ev in vistos_id or (chave_nome, chave_loc) in vistos_nome_endereco:
             metricas.total_duplicatas += 1
             metricas.quantidade_descartados += 1
             continue
         vistos_id.add(id_ev)
-        vistos_nome_endereco.add((chave_nome, chave_end))
+        vistos_nome_endereco.add((chave_nome, chave_loc))
         validos_todos.append(ev)
 
     validos = _selecionar_balanceado(validos_todos, limite)
@@ -789,7 +834,8 @@ def sincronizar_supabase_osm(
         raise RuntimeError("httpx não disponível para sincronizar locais_osm no Supabase.")
     supabase_url = os.environ.get("SUPABASE_URL") or os.environ.get("VITE_SUPABASE_URL")
     supabase_key = (
-        os.environ.get("SUPABASE_SERVICE_KEY")
+        os.environ.get("SUPABASE_SECRET_KEY")
+        or os.environ.get("SUPABASE_SERVICE_KEY")
         or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
         or os.environ.get("SUPABASE_ANON_KEY")
         or os.environ.get("SUPABASE_PUBLISHABLE_KEY")
@@ -804,9 +850,12 @@ def sincronizar_supabase_osm(
         "Content-Type": "application/json",
         "Prefer": "resolution=merge-duplicates",
     }
+    eventos_validos, _ = validar_lote_antes_upsert(eventos, modo="osm")
+    if not eventos_validos:
+        return 0
     preparados = [
         {**{k: v for k, v in ev.items() if k in COLUNAS_LOCAIS_OSM_SUPABASE}, "falhas_ausencia_consecutivas": 0}
-        for ev in eventos
+        for ev in eventos_validos
     ]
     total = 0
     with httpx.Client(timeout=20.0) as client:
@@ -831,7 +880,8 @@ def despublicar_osm_ausentes_supabase(
         return {"incrementados": 0, "despublicados": 0}
     supabase_url = os.environ.get("SUPABASE_URL") or os.environ.get("VITE_SUPABASE_URL")
     supabase_key = (
-        os.environ.get("SUPABASE_SERVICE_KEY")
+        os.environ.get("SUPABASE_SECRET_KEY")
+        or os.environ.get("SUPABASE_SERVICE_KEY")
         or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
     )
     if not supabase_url or not supabase_key:

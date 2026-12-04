@@ -1,59 +1,5 @@
 [
   {
-    "id_evento": "bilheteria-estradar-joana-duah-convida-lula-galv-o-2026-12-03",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "ESTRADAR – JOANA DUAH CONVIDA LULA GALVÃO",
-    "categoria": "Show & Cultura",
-    "data_inicio": "2026-12-03",
-    "hora_inicio": "20:30",
-    "data_fim": "2026-12-03",
-    "hora_fim": "",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Clube do Choro de Brasília",
-    "endereco": "SDC Bloco G, Eixo Monumental",
-    "bairro": "Eixo Monumental",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7915,
-    "longitude": -47.8978,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71715a.jpg?1795456628000",
-    "url_evento": "https://www.bilheteriadigital.com/estradar-joana-duah-convida-lula-galvao-03-de-dezembro",
-    "publicado": true,
-    "hash_conteudo": "2683e18d15512068f4ea29e54c738523b10c34814721498666f3c004336325c2",
-    "coletado_em": "2026-12-03T12:53:14.201598",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
-  },
-  {
-    "id_evento": "bilheteria-mod-o-do-man-quinta-2026-12-03",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "MODÃO DO MANÉ | QUINTA",
-    "categoria": "Show & Música",
-    "data_inicio": "2026-12-03",
-    "hora_inicio": "",
-    "data_fim": "2026-12-03",
-    "hora_fim": "",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Mané Mercado Águas Claras",
-    "endereco": "Av. Pau Brasil, Águas Claras",
-    "bairro": "Águas Claras Sul",
-    "regiao_administrativa": "Águas Claras",
-    "latitude": -15.8398,
-    "longitude": -48.0253,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71847a.jpg?1796161976000",
-    "url_evento": "https://www.bilheteriadigital.com/modao-do-mane-03-de-dezembro",
-    "publicado": true,
-    "hash_conteudo": "c82dc811a327451a36ef8198f909c9f7b8cef7b2ddd2bc86f45212ca8e23e1e3",
-    "coletado_em": "2026-12-03T12:53:14.201598",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
-  },
-  {
     "id_evento": "bilheteria-a-pequena-sereia-2026-12-04",
     "fonte": "bilheteria_digital",
     "nome_evento": "A PEQUENA SEREIA",
@@ -71,14 +17,14 @@
     "longitude": -47.8804,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/70998a.jpg?1789727772000",
     "url_evento": "https://www.bilheteriadigital.com/a-pequena-sereia-04-de-dezembro",
     "publicado": true,
     "hash_conteudo": "85e9bceae8c6556b3d3d5aee306d493f3d4f691b872aeb4c1efc3a1d21ebff77",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-kiko-peres-convida-seu-preto-e-renato-pi-2026-12-04",
@@ -98,14 +44,14 @@
     "longitude": -47.8978,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71126a.jpg?1793128800000",
     "url_evento": "https://www.bilheteriadigital.com/kiko-peres-convida-seu-preto-e-renato-piau-04-de-dezembro",
     "publicado": true,
     "hash_conteudo": "a0c2fcd274bd3f7240b49fbda037befc5e025bd31be6e69cff65ceb9a9924bf7",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-rock-do-man-2026-12-04",
@@ -125,41 +71,41 @@
     "longitude": -48.0253,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71850a.jpg?1794927040000",
     "url_evento": "https://www.bilheteriadigital.com/rock-do-mane-04-de-dezembro",
     "publicado": true,
     "hash_conteudo": "b2ad0c35df1823d5ebd0ac7349651d3fe5ccac435e09662ad94da01d426636a2",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
-    "id_evento": "bilheteria-alucina-o-50-anos-do-lbum-e-lan-amento-d-2026-12-05",
+    "id_evento": "bilheteria-violada-do-quadradin-na-mesa-de-bar-2026-12-04",
     "fonte": "bilheteria_digital",
-    "nome_evento": "ALUCINAÇÃO – 50 ANOS DO ÁLBUM E LANÇAMENTO DO LIVRO",
+    "nome_evento": "VIOLADA DO QUADRADIN - NA MESA DE BAR",
     "categoria": "Show & Cultura",
-    "data_inicio": "2026-12-05",
-    "hora_inicio": "20:30",
-    "data_fim": "2026-12-05",
+    "data_inicio": "2026-12-04",
+    "hora_inicio": "",
+    "data_fim": "2026-12-04",
     "hora_fim": "",
-    "dia_semana": "sábado",
-    "local_nome": "Clube do Choro de Brasília",
-    "endereco": "SDC Bloco G, Eixo Monumental",
-    "bairro": "Eixo Monumental",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Temporâneo Espaço de Eventos",
+    "endereco": "CLN 207 Bloco C",
+    "bairro": "Asa Norte",
     "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7915,
-    "longitude": -47.8978,
+    "latitude": -15.753,
+    "longitude": -47.885,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71535a.jpg?1793967957000",
-    "url_evento": "https://www.bilheteriadigital.com/alucinacao-50-anos-do-album-e-lancamento-do-livro-05-de-dezembro",
+    "preco_minimo": null,
+    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71900a.jpg?1796114989000",
+    "url_evento": "https://www.bilheteriadigital.com/violada-do-quadradin-na-mesa-de-bar-04-de-dezembro",
     "publicado": true,
-    "hash_conteudo": "6cfed87214fb5d59e536956fb7dd33eddddcbc6cfdfe8382c1a146e06f010aaf",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "hash_conteudo": "14fc8443efa217aaa556bfc50894feb3aeefc62c69be7a2f5dc125af9adab5ae",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-a-pequena-sereia-2026-12-05",
@@ -179,14 +125,41 @@
     "longitude": -47.8804,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71000a.jpg?1789737013000",
     "url_evento": "https://www.bilheteriadigital.com/a-pequena-sereia-05-de-dezembro",
     "publicado": true,
     "hash_conteudo": "1bb7fbd2c5cf457bf6db2825a9f1679107cb576ffdf74bc78cc28187d4ad7d48",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
+  },
+  {
+    "id_evento": "bilheteria-alucina-o-50-anos-do-lbum-e-lan-amento-d-2026-12-05",
+    "fonte": "bilheteria_digital",
+    "nome_evento": "ALUCINAÇÃO – 50 ANOS DO ÁLBUM E LANÇAMENTO DO LIVRO",
+    "categoria": "Show & Cultura",
+    "data_inicio": "2026-12-05",
+    "hora_inicio": "",
+    "data_fim": "2026-12-05",
+    "hora_fim": "",
+    "dia_semana": "sábado",
+    "local_nome": "Clube do Choro de Brasília",
+    "endereco": "SDC Bloco G, Eixo Monumental",
+    "bairro": "Eixo Monumental",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7915,
+    "longitude": -47.8978,
+    "organizador": "Bilheteria Digital DF",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71535a.jpg?1793967957000",
+    "url_evento": "https://www.bilheteriadigital.com/alucinacao-50-anos-do-album-e-lancamento-do-livro-05-de-dezembro",
+    "publicado": true,
+    "hash_conteudo": "5cdef903689f2d371d3532a8d45649fa9510431d3538a18c9eff87d20dbbe151",
+    "coletado_em": "2026-12-04T19:27:48.270742",
+    "origem_tipo": "live",
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-anivers-rio-33-anos-mancha-bras-lia-2026-12-05",
@@ -206,14 +179,14 @@
     "longitude": -47.95,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71917a.jpg?1795208255000",
     "url_evento": "https://www.bilheteriadigital.com/aniversario-33-anos-mancha-brasilia-05-de-dezembro",
     "publicado": true,
     "hash_conteudo": "65d7e02af9117cbe0fb23eb2e99b44b2a445e543fc2079b651421cf833090f4c",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-o-cors-rio-grupo-a-sess-o-01-16h-2026-12-05",
@@ -233,14 +206,14 @@
     "longitude": -48.0382,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/67904a.jpg?1774478626000",
     "url_evento": "https://www.bilheteriadigital.com/o-corsario-grupo-a-sessao-01-16h-05-de-dezembro",
     "publicado": true,
     "hash_conteudo": "a22c0e29fb90a2ffdb4533127a79315957808183d98ce5e827edc5e0ecd981f2",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-o-cors-rio-grupo-a-sess-o-02-2026-12-05",
@@ -260,41 +233,14 @@
     "longitude": -48.0382,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/67905a.jpg?1774479106000",
     "url_evento": "https://www.bilheteriadigital.com/o-corsario-grupo-a-sessao-02-05-de-dezembro",
     "publicado": true,
     "hash_conteudo": "4a8e36bee38d51d82be713c23f232a4ffb3fb8cc5ba079238e2f83d6fbca78a1",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
-  },
-  {
-    "id_evento": "bilheteria-final-copa-do-brasil-gremio-x-palmeiras-2026-12-06",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "FINAL COPA DO BRASIL | GREMIO X PALMEIRAS",
-    "categoria": "Show & Cultura",
-    "data_inicio": "2026-12-06",
-    "hora_inicio": "13:00",
-    "data_fim": "2026-12-06",
-    "hora_fim": "",
-    "dia_semana": "domingo",
-    "local_nome": "Arena BRB Mané Garrincha",
-    "endereco": "SRPN Portão 1, Asa Norte, Eixo Monumental",
-    "bairro": "Eixo Monumental",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7836,
-    "longitude": -47.8992,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 378.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71753a.jpg?1794840102000",
-    "url_evento": "https://www.bilheteriadigital.com/final-copa-do-brasil-gremio-x-palmeiras-06-de-dezembro",
-    "publicado": true,
-    "hash_conteudo": "7c766171c97e97e08b8913a8d8d6302a8f96c621a6f7262e8836782a7ba41385",
-    "coletado_em": "2026-12-03T12:53:14.201598",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-caravana-est-dio-anivers-rio-33-anos-man-2026-12-06",
@@ -314,14 +260,14 @@
     "longitude": -47.95,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71941a.jpg?1795539234000",
     "url_evento": "https://www.bilheteriadigital.com/caravana-estadio-aniversario-33-anos-mancha-brasilia-06-de-dezembro",
     "publicado": true,
     "hash_conteudo": "406d4b048fc06e47a08476e522b1432f91d3f6b9b982605df131a0307f8095ca",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-confra-do-passo-largo-2026-12-06",
@@ -341,14 +287,41 @@
     "longitude": -47.8822,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71935a.jpg?1795511865000",
     "url_evento": "https://www.bilheteriadigital.com/confra-do-passo-largo-06-de-dezembro",
     "publicado": true,
     "hash_conteudo": "af3c474c0137b625444df637c73749605c62f87f73dac76b27b324c309461184",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
+  },
+  {
+    "id_evento": "bilheteria-final-copa-do-brasil-gremio-x-palmeiras-2026-12-06",
+    "fonte": "bilheteria_digital",
+    "nome_evento": "FINAL COPA DO BRASIL | GREMIO X PALMEIRAS",
+    "categoria": "Show & Cultura",
+    "data_inicio": "2026-12-06",
+    "hora_inicio": "",
+    "data_fim": "2026-12-06",
+    "hora_fim": "",
+    "dia_semana": "domingo",
+    "local_nome": "Arena BRB Mané Garrincha",
+    "endereco": "SRPN Portão 1, Asa Norte, Eixo Monumental",
+    "bairro": "Eixo Monumental",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7836,
+    "longitude": -47.8992,
+    "organizador": "Bilheteria Digital DF",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71753a.jpg?1794840102000",
+    "url_evento": "https://www.bilheteriadigital.com/final-copa-do-brasil-gremio-x-palmeiras-06-de-dezembro",
+    "publicado": true,
+    "hash_conteudo": "b82a6716e3d6788560877cdf967a032afce8ab40aa0186f720b2e513fdf44903",
+    "coletado_em": "2026-12-04T19:27:48.270742",
+    "origem_tipo": "live",
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-jon-secada-amp-marina-elali-brasila-2026-12-06",
@@ -368,14 +341,14 @@
     "longitude": -47.8995,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71566a.jpg?1793704802000",
     "url_evento": "https://www.bilheteriadigital.com/jon-secada-amp-marina-elali-brasila-06-de-dezembro",
     "publicado": true,
     "hash_conteudo": "3bd8338828c990c992fa45be268ec4fda184e9bc288528af331db98a9ee64eec",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-o-cors-rio-grupo-b-sess-o-01-16h-2026-12-06",
@@ -395,14 +368,14 @@
     "longitude": -48.0382,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/67906a.jpg?1774479739000",
     "url_evento": "https://www.bilheteriadigital.com/o-corsario-grupo-b-sessao-01-16h-06-de-dezembro",
     "publicado": true,
     "hash_conteudo": "d1a2329848e77c04624718cc65a650c48ee4d16e82cf2cc6606fc14275735242",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-o-cors-rio-grupo-b-sess-o-02-2026-12-06",
@@ -422,14 +395,14 @@
     "longitude": -48.0382,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/67907a.jpg?1774479850000",
     "url_evento": "https://www.bilheteriadigital.com/o-corsario-grupo-b-sessao-02-06-de-dezembro",
     "publicado": true,
     "hash_conteudo": "36c42fb007bdcef06ffc3154f70b0d6300f2c483051f1eea56a21591268a0713",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-pagode-do-mane-2026-12-06",
@@ -449,14 +422,14 @@
     "longitude": -48.0253,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71854a.jpg?1796209428000",
     "url_evento": "https://www.bilheteriadigital.com/pagode-do-mane-06-de-dezembro",
     "publicado": true,
     "hash_conteudo": "b2dc2f0aea6424f9592c493c245bd6082f971644a6fc0b4f59d1a3bb06d52cbd",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-apresenta-o-dos-alunos-da-escola-brasile-2026-12-07",
@@ -476,14 +449,14 @@
     "longitude": -47.8978,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71530a.jpg?1793199583000",
     "url_evento": "https://www.bilheteriadigital.com/apresentacao-dos-alunos-da-escola-brasileira-de-choro-07-de-dezembro",
     "publicado": true,
     "hash_conteudo": "dd285082e226db06ba56d1e9f5dbf73f7fcfcefcdbe98852ad66c2a4efeabf95",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-apresenta-o-dos-alunos-da-escola-brasile-2026-12-08",
@@ -503,14 +476,14 @@
     "longitude": -47.8978,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71531a.jpg?1793200222000",
     "url_evento": "https://www.bilheteriadigital.com/apresentacao-dos-alunos-da-escola-brasileira-de-choro-08-de-dezembro",
     "publicado": true,
     "hash_conteudo": "dff7220701c3ddc73dbeaa0fa41c96ca0868a1a95bb95589e1112769f3b99f89",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-apresenta-o-dos-alunos-da-escola-brasile-2026-12-09",
@@ -530,14 +503,14 @@
     "longitude": -47.8978,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71532a.jpg?1793200408000",
     "url_evento": "https://www.bilheteriadigital.com/apresentacao-dos-alunos-da-escola-brasileira-de-choro-09-de-dezembro",
     "publicado": true,
     "hash_conteudo": "15a6766a7e13f84878cfbdb3f898703525e8acfb6a2350bb6af41a253ef0188a",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-forr-do-man-2026-12-09",
@@ -557,14 +530,14 @@
     "longitude": -48.0253,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71909a.jpg?1796132356000",
     "url_evento": "https://www.bilheteriadigital.com/forro-do-mane-09-de-dezembro",
     "publicado": true,
     "hash_conteudo": "00fdd18b95473e2dad0c7e3e2d151112edb5955e56c02b3ece529b4e946d881a",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-apresenta-o-dos-alunos-da-escola-brasile-2026-12-10",
@@ -584,14 +557,14 @@
     "longitude": -47.8978,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71534a.jpg?1793200803000",
     "url_evento": "https://www.bilheteriadigital.com/apresentacao-dos-alunos-da-escola-brasileira-de-choro-18h00-10-de-dezembro",
     "publicado": true,
     "hash_conteudo": "5a8ff37398d744be280221aa4545ab9b6b08972d876558a87386b6b739a01a3e",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-mod-o-do-man-quinta-2026-12-10",
@@ -611,14 +584,14 @@
     "longitude": -48.0253,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71848a.jpg?1794925506000",
     "url_evento": "https://www.bilheteriadigital.com/modao-do-mane-10-de-dezembro",
     "publicado": true,
     "hash_conteudo": "dac103f9a163ce6b2967b1a73c5533072e23fbb9298f1d5fc4c7dbab28608820",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-apresenta-o-dos-alunos-da-escola-brasile-2026-12-11",
@@ -638,14 +611,14 @@
     "longitude": -47.8978,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71533a.jpg?1793201172000",
     "url_evento": "https://www.bilheteriadigital.com/apresentacao-dos-alunos-da-escola-brasileira-de-choro-18h00-11-de-dezembro",
     "publicado": true,
     "hash_conteudo": "1b8c182879e0dfeb9fb9ddd9f3d51976102e132933802cc57ac840f0ef28e575",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-rock-do-man-2026-12-11",
@@ -665,14 +638,14 @@
     "longitude": -48.0253,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71852a.jpg?1794926979000",
     "url_evento": "https://www.bilheteriadigital.com/rock-do-mane-11-de-dezembro",
     "publicado": true,
     "hash_conteudo": "3901f0d957fbe835f87888f9bfb63771ae0efedfa67bd7a606db80bfc77116dd",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-festa-circuito-2026-12-12",
@@ -692,14 +665,14 @@
     "longitude": -47.8822,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/69960a.jpg?1783524973000",
     "url_evento": "https://www.bilheteriadigital.com/festa-circuito-12-de-dezembro",
     "publicado": true,
     "hash_conteudo": "fd4661430c3f7dcefb4e3af76b4c238a97bf19765a58d74ae73eaec7fa4e8905",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-forr-cobog-convida-forr-legal-e-moinho-d-2026-12-12",
@@ -719,14 +692,14 @@
     "longitude": -47.8978,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71714a.jpg?1794245444000",
     "url_evento": "https://www.bilheteriadigital.com/forro-cobogo-convida-forro-legal-e-moinho-d-agua-12-de-dezembro",
     "publicado": true,
     "hash_conteudo": "266aa63aec7974187949b1b82ee08d9ce6269786a946240e892bd7b1034abd0f",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-pagode-do-mane-2026-12-13",
@@ -746,14 +719,14 @@
     "longitude": -48.0253,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71855a.jpg?1796209499000",
     "url_evento": "https://www.bilheteriadigital.com/pagode-do-mane-13-de-dezembro",
     "publicado": true,
     "hash_conteudo": "c8f9f609d57ce066a313e876cf5a4ef60468fd88c645416e09ca58ef6e09fd08",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-uniondelic-2026-12-13",
@@ -773,14 +746,14 @@
     "longitude": -47.8822,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71333a.jpg?1791974747000",
     "url_evento": "https://www.bilheteriadigital.com/uniondelic-13-de-dezembro",
     "publicado": true,
     "hash_conteudo": "2daf9804a3b0c8f01b8f1758657ddb4050697d037aef26cce2f626646c100305",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-jambeiro-solid-rio-com-renata-jambeiro-2026-12-15",
@@ -800,41 +773,14 @@
     "longitude": -47.8978,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71125a.jpg?1792786832000",
     "url_evento": "https://www.bilheteriadigital.com/jambeiro-solidario-com-renata-jambeiro-15-de-dezembro",
     "publicado": true,
     "hash_conteudo": "7569d1bbab04defb7c45f562bbc5985fe83811f6ba62c9dfa394f886566a0d8b",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
-  },
-  {
-    "id_evento": "bilheteria-o-avesso-da-voz-uma-homenagem-c-ssia-ell-2026-12-16",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "O AVESSO DA VOZ – UMA HOMENAGEM À CÁSSIA ELLER",
-    "categoria": "Show & Cultura",
-    "data_inicio": "2026-12-16",
-    "hora_inicio": "20:30",
-    "data_fim": "2026-12-16",
-    "hora_fim": "",
-    "dia_semana": "quarta-feira",
-    "local_nome": "Clube do Choro de Brasília",
-    "endereco": "SDC Bloco G, Eixo Monumental",
-    "bairro": "Eixo Monumental",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7915,
-    "longitude": -47.8978,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71716a.jpg?1795454432000",
-    "url_evento": "https://www.bilheteriadigital.com/o-avesso-da-voz-uma-homenagem-a-cassia-eller-16-de-dezembro",
-    "publicado": true,
-    "hash_conteudo": "26ecf6d614486f4004d832566d18b51f83ae056840b96b6f7eba971ffa04e6b5",
-    "coletado_em": "2026-12-03T12:53:14.201598",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-forr-do-man-2026-12-16",
@@ -854,14 +800,41 @@
     "longitude": -48.0253,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71910a.jpg?1796132435000",
     "url_evento": "https://www.bilheteriadigital.com/forro-do-mane-16-de-dezembro",
     "publicado": true,
     "hash_conteudo": "a4abb3180d2e055c7ddd70b6152ef3bcbbf728312a6ee473969046a4a92a8969",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
+  },
+  {
+    "id_evento": "bilheteria-o-avesso-da-voz-uma-homenagem-c-ssia-ell-2026-12-16",
+    "fonte": "bilheteria_digital",
+    "nome_evento": "O AVESSO DA VOZ – UMA HOMENAGEM À CÁSSIA ELLER",
+    "categoria": "Show & Cultura",
+    "data_inicio": "2026-12-16",
+    "hora_inicio": "",
+    "data_fim": "2026-12-16",
+    "hora_fim": "",
+    "dia_semana": "quarta-feira",
+    "local_nome": "Clube do Choro de Brasília",
+    "endereco": "SDC Bloco G, Eixo Monumental",
+    "bairro": "Eixo Monumental",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7915,
+    "longitude": -47.8978,
+    "organizador": "Bilheteria Digital DF",
+    "gratuito": false,
+    "preco_minimo": null,
+    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71716a.jpg?1795454432000",
+    "url_evento": "https://www.bilheteriadigital.com/o-avesso-da-voz-uma-homenagem-a-cassia-eller-16-de-dezembro",
+    "publicado": true,
+    "hash_conteudo": "5218b26d44f1932890af741bbb88d87834df8685b0523db4e602c93edb009856",
+    "coletado_em": "2026-12-04T19:27:48.270742",
+    "origem_tipo": "live",
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-beto-dourah-canta-beto-guedes-2026-12-17",
@@ -881,14 +854,14 @@
     "longitude": -47.8978,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71124a.jpg?1794332524000",
     "url_evento": "https://www.bilheteriadigital.com/beto-dourah-canta-beto-guedes-17-de-dezembro",
     "publicado": true,
     "hash_conteudo": "f86cfec84b8cafeaad986fffab8335a9b0a684b2b8f562cec108eaccf6b8d32d",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-mod-o-do-man-quinta-2026-12-17",
@@ -908,14 +881,14 @@
     "longitude": -48.0253,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71849a.jpg?1794925580000",
     "url_evento": "https://www.bilheteriadigital.com/modao-do-mane-17-de-dezembro",
     "publicado": true,
     "hash_conteudo": "dce197cd46ccbcb0e1e2962a3087d40803f9e0a0b8ee88287b715a6d4e50b401",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-balada-s-a-2026-12-18",
@@ -935,14 +908,14 @@
     "longitude": -47.8978,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71120a.jpg?1792005333000",
     "url_evento": "https://www.bilheteriadigital.com/balada-s-a-18-de-dezembro",
     "publicado": true,
     "hash_conteudo": "243e31fd6554e58b79eefdc9685f50ca6e4262c945870836ffa77bb9e68939d5",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-rock-do-man-2026-12-18",
@@ -962,14 +935,14 @@
     "longitude": -48.0253,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71853a.jpg?1794926939000",
     "url_evento": "https://www.bilheteriadigital.com/rock-do-mane-18-de-dezembro",
     "publicado": true,
     "hash_conteudo": "502719fbd6683b34af8b59c5b0010dced5b23fa49d7eb46cccd42817582508bb",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-rodrigo-teaser-tributo-ao-rei-do-pop-2026-12-18",
@@ -989,14 +962,14 @@
     "longitude": -47.8995,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/69579a.jpg?1780775702000",
     "url_evento": "https://www.bilheteriadigital.com/rodrigo-teaser-tributo-ao-rei-do-pop-18-de-dezembro",
     "publicado": true,
     "hash_conteudo": "daf3f65f4710e5e521008530fd59dee5a116ae406615eb64ca5cd888de178951",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-milton-guedes-pra-dan-ar-2026-12-19",
@@ -1016,14 +989,14 @@
     "longitude": -47.8978,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71123a.jpg?1792429167000",
     "url_evento": "https://www.bilheteriadigital.com/milton-guedes-pra-dancar-19-de-dezembro",
     "publicado": true,
     "hash_conteudo": "6102ef80bbc4fa75a30098a864edcebf299e82f121c0788b84edcfee45ded131",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-uma-noite-em-hogwarts-sess-o-19h-2026-12-19",
@@ -1043,14 +1016,14 @@
     "longitude": -47.8835,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71686a.png?1794401659000",
     "url_evento": "https://www.bilheteriadigital.com/uma-noite-em-hogwarts-sessao-19h-19-de-dezembro",
     "publicado": true,
     "hash_conteudo": "2a6582843a49637dd3d1f7d56f6be5aab0c84e500e8d27a900e82f6b963e2984",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-paggodin-2026-12-20",
@@ -1075,9 +1048,9 @@
     "url_evento": "https://www.bilheteriadigital.com/paggodin-20-de-dezembro",
     "publicado": true,
     "hash_conteudo": "d1c059459745341630b2473d5cbcc6f137b803cc8a699d0c2399a5591561efe8",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-pagode-do-mane-2026-12-20",
@@ -1102,9 +1075,9 @@
     "url_evento": "https://www.bilheteriadigital.com/pagode-do-mane-20-de-dezembro",
     "publicado": true,
     "hash_conteudo": "bd1118542ceac69e5e3ac724f4452e079cc746faa16fac5b8fd8501e8c213096",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-uma-noite-em-hogwarts-sess-o-18h30-2026-12-20",
@@ -1124,14 +1097,14 @@
     "longitude": -47.8835,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71704a.png?1794401730000",
     "url_evento": "https://www.bilheteriadigital.com/uma-noite-em-hogwarts-sessao-18h30-20-de-dezembro",
     "publicado": true,
     "hash_conteudo": "a080dfaa85098b82fe1db8f704e81fe7670d695949f3aa18ec04518257aaae0c",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-entre-ra-zes-e-asas-mineiras-part-pedro--2026-12-22",
@@ -1156,9 +1129,9 @@
     "url_evento": "https://www.bilheteriadigital.com/entre-raizes-e-asas-mineiras-part-pedro-martins-e-passo-largo-22-de-dezembro",
     "publicado": true,
     "hash_conteudo": "717cfc35b85ea52b956ae49fabebdf115372ce9e7cfebc3c24cc0e451d419b27",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-forr-do-man-2026-12-23",
@@ -1178,14 +1151,14 @@
     "longitude": -48.0253,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71911a.jpg?1796132491000",
     "url_evento": "https://www.bilheteriadigital.com/forro-do-mane-23-de-dezembro",
     "publicado": true,
     "hash_conteudo": "30d6d2f3083fc62905f02fb91bd8a41549f02176a4654c2d820f395e959d7b20",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-simbiose-com-daniel-santiago-e-pedro-mar-2026-12-23",
@@ -1205,14 +1178,14 @@
     "longitude": -47.8978,
     "organizador": "Bilheteria Digital DF",
     "gratuito": false,
-    "preco_minimo": 2.0,
+    "preco_minimo": null,
     "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71719a.jpg?1795456342000",
     "url_evento": "https://www.bilheteriadigital.com/simbiose-com-daniel-santiago-e-pedro-martins-23-de-dezembro",
     "publicado": true,
     "hash_conteudo": "99a0885eb858d07ceb707a17fe6cd1df64af137e95bad0fdb09b29955a93424a",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-r-veillon-tempor-neo-2027-2026-12-31",
@@ -1237,9 +1210,9 @@
     "url_evento": "https://www.bilheteriadigital.com/reveillon-temporaneo-2027-31-de-dezembro",
     "publicado": true,
     "hash_conteudo": "72e44f3ce13e2c133cf17fc7d1d01a6f323a4da40fb7b1151c7cc47bd22971d5",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-tribe-pulse-primeira-ed-2027-02-20",
@@ -1264,9 +1237,9 @@
     "url_evento": "https://www.bilheteriadigital.com/tribe-pulse-primeira-ed-20-e-21-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "79b4f018fd082f73be48e05a9d2d19150401c128d8f857f8034f19950c066ff0",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-placebo-brasilia-2027-02-23",
@@ -1291,9 +1264,9 @@
     "url_evento": "https://www.bilheteriadigital.com/placebo-brasilia-23-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "233e8e3d56b361cab1986d27ebe7d139388292f8a9b40cdcdede6e61ba14ac13",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-ambiente-de-testes-bd-2027-04-30",
@@ -1318,9 +1291,9 @@
     "url_evento": "https://www.bilheteriadigital.com/harllen-pagseguro-antecipado-novo-checkout-30-de-abril",
     "publicado": true,
     "hash_conteudo": "8e5c8482bfd36efeccd0a2c49f53e40ace852fae77fac6ebd60053f6c57f30bd",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-festival-micare-2027-2027-05-21",
@@ -1345,9 +1318,9 @@
     "url_evento": "https://www.bilheteriadigital.com/festival-micare-2027",
     "publicado": true,
     "hash_conteudo": "fabbbe3621b1c27f4423f2cc9f4b2d5343ace3d66682d427ac55e728549622e8",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   },
   {
     "id_evento": "bilheteria-escafandristas-cantam-buarque-2027-07-09",
@@ -1372,8 +1345,8 @@
     "url_evento": "https://www.bilheteriadigital.com/escafandristas-cantam-buarque",
     "publicado": true,
     "hash_conteudo": "297823d66de77a6c3f458658bb872d1a06b86baee9d9c6979e036948d49aa85f",
-    "coletado_em": "2026-12-03T12:53:14.201598",
+    "coletado_em": "2026-12-04T19:27:48.270742",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-03T12:53:14.201598"
+    "verificado_em": "2026-12-04T19:27:48.270742"
   }
 ]

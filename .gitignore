@@ -34,3 +34,4 @@ passeios_export.csv
 /dados/scraper/osm_categorias/
 /dados/scraper/osm_por_categoria.json
 /dados/scraper/eventos_osm_brasilia_metricas.json
+/dados/scraper/osm_cache_*.json

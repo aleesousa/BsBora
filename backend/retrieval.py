@@ -308,7 +308,7 @@ async def search(request: SearchRequest, settings: Settings, client: httpx.Async
     if settings.catalog_source != "supabase" or not settings.catalog_configured:
         raise AssistantError(503, "Configure a conexão pública do Supabase para consultar o catálogo.")
     results = []
-    event_tables = tuple(t for t in settings.enabled_tables if t in ("eventos_sympla", "eventos_brasilia"))
+    event_tables = tuple(t for t in settings.enabled_tables if t in ("eventos_sympla", "eventos_brasilia", "locais_osm"))
     topic = normalized(effective_query(request, include_hints=False))
     if event_tables and re.search(EVENTO_FORTE, topic) and not re.search(r"\b(?:cinemas?|cine|filmes?|sessoes?)\b", topic):
         return await search_events(request, replace(settings, catalog_table=event_tables[0], catalog_tables=event_tables), client)

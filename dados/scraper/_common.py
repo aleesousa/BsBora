@@ -12,10 +12,12 @@ import hashlib
 import io
 import json
 import logging
+import math
 import os
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Iterable
+from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 try:
@@ -103,6 +105,139 @@ CAMPOS_SUPABASE_NULLABLE: set[str] = {
     "organizador",
     "imagem_url",
 }
+
+DF_LAT_MIN, DF_LAT_MAX = -16.5, -15.3
+DF_LON_MIN, DF_LON_MAX = -48.5, -47.1
+
+
+def validar_coordenadas_df(lat: Any, lon: Any) -> tuple[float | None, float | None]:
+    """Valida coordenadas na caixa do DF; ausência dupla explícita retorna (None, None)."""
+    if lat is None or lon is None:
+        return None, None
+    try:
+        lat_f, lon_f = float(lat), float(lon)
+    except (TypeError, ValueError):
+        return None, None
+    if not (math.isfinite(lat_f) and math.isfinite(lon_f)):
+        return None, None
+    if not (DF_LAT_MIN <= lat_f <= DF_LAT_MAX and DF_LON_MIN <= lon_f <= DF_LON_MAX):
+        return None, None
+    return lat_f, lon_f
+
+
+def validar_url_http(url: Any) -> str | None:
+    """Aceita apenas URLs http:// ou https:// com host válido."""
+    if not url or not isinstance(url, str):
+        return None
+    limpa = url.strip()
+    parsed = urlparse(limpa)
+    if parsed.scheme.lower() in {"http", "https"} and parsed.netloc:
+        return limpa
+    return None
+
+
+def validar_lote_antes_upsert(
+    registros: list[dict[str, Any]],
+    *,
+    modo: str = "eventos",
+    hoje_iso: str | None = None,
+) -> tuple[list[dict[str, Any]], int]:
+    """Aplica Data Quality Gate antes do upsert no Supabase, retornando `(validos, descartados)`."""
+    hoje = hoje_iso or datetime.now(TZ_BRASILIA).date().isoformat()
+    validos: list[dict[str, Any]] = []
+    descartados = 0
+
+    for ev in registros:
+        if not isinstance(ev, dict):
+            descartados += 1
+            continue
+        id_ev = str(ev.get("id_evento") or "").strip()
+        nome = str(ev.get("nome_evento") or "").strip()
+        if not id_ev or not nome:
+            descartados += 1
+            continue
+
+        try:
+            from backend.security import reject_injection
+
+            textos_auditoria = {
+                k: str(ev[k])
+                for k in ("nome_evento", "descricao", "local_nome", "endereco", "organizador")
+                if ev.get(k)
+            }
+            if textos_auditoria:
+                reject_injection(textos_auditoria, source="catalog")
+        except Exception as exc:
+            if type(exc).__name__ == "AssistantError":
+                descartados += 1
+                continue
+
+        if modo == "eventos":
+            d_fim = str(ev.get("data_fim") or "")[:10]
+            d_ini = str(ev.get("data_inicio") or "")[:10]
+            ref_data = d_fim or d_ini
+            if ref_data and ref_data < hoje:
+                descartados += 1
+                continue
+
+        preco = ev.get("preco_minimo")
+        if preco is not None:
+            try:
+                preco_f = float(preco)
+            except (TypeError, ValueError):
+                descartados += 1
+                continue
+            if preco_f < 0 or (ev.get("gratuito") is True and preco_f > 0):
+                descartados += 1
+                continue
+
+        url_ev = ev.get("url_evento")
+        if url_ev and validar_url_http(url_ev) is None:
+            descartados += 1
+            continue
+
+        item = dict(ev)
+        if item.get("imagem_url") and validar_url_http(item.get("imagem_url")) is None:
+            item["imagem_url"] = None
+
+        lat, lon = item.get("latitude"), item.get("longitude")
+        if lat is not None or lon is not None:
+            lat_v, lon_v = validar_coordenadas_df(lat, lon)
+            if lat_v is None:
+                descartados += 1
+                continue
+            item["latitude"], item["longitude"] = lat_v, lon_v
+
+        validos.append(item)
+
+    return validos, descartados
+
+
+def fetch_com_retry(
+    url: str,
+    *,
+    headers: dict[str, str] | None = None,
+    timeout: float = 15.0,
+    tentativas: int = 3,
+    backoff: float = 1.0,
+) -> httpx.Response:
+    """Executa GET HTTP com retentativas e backoff exponencial simples para coletores."""
+    if httpx is None:
+        raise RuntimeError("httpx não disponível.")
+    import time
+
+    ultimo_erro: Exception | None = None
+    with httpx.Client(timeout=timeout, follow_redirects=True) as client:
+        for tentativa in range(max(1, tentativas)):
+            try:
+                resp = client.get(url, headers=headers)
+                resp.raise_for_status()
+                return resp
+            except Exception as exc:
+                ultimo_erro = exc
+                if tentativa + 1 < tentativas:
+                    time.sleep(backoff * (tentativa + 1))
+    raise RuntimeError(f"Falha ao acessar {url} após {tentativas} tentativa(s): {ultimo_erro}")
 
 
 def carregar_env(caminho_env: Path | None = None) -> None:
@@ -210,7 +345,8 @@ def salvar_metricas_json(metricas: Any, caminho: Path) -> Path:
 def _obter_credenciais_supabase() -> tuple[str | None, str | None]:
     supabase_url = os.environ.get("SUPABASE_URL") or os.environ.get("VITE_SUPABASE_URL")
     supabase_key = (
-        os.environ.get("SUPABASE_SERVICE_KEY")
+        os.environ.get("SUPABASE_SECRET_KEY")
+        or os.environ.get("SUPABASE_SERVICE_KEY")
         or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
         or os.environ.get("SUPABASE_ANON_KEY")
         or os.environ.get("SUPABASE_PUBLISHABLE_KEY")
@@ -337,15 +473,25 @@ def sincronizar_supabase_eventos(
         "Prefer": "resolution=merge-duplicates",
     }
 
+    preparados_validos, descartados_gate = validar_lote_antes_upsert(
+        eventos,
+        modo="eventos" if hoje_iso else "sync",
+        hoje_iso=hoje_iso,
+    )
+    active_logger = log or logging.getLogger(__name__)
+    if descartados_gate:
+        active_logger.info("Quality Gate descartou %d registro(s) antes do upsert.", descartados_gate)
+    if not preparados_validos:
+        return 0
+
     preparados = []
-    for ev in eventos:
+    for ev in preparados_validos:
         p = {k: v for k, v in ev.items() if k in COLUNAS_SUPABASE_VALIDAS}
         for campo in CAMPOS_SUPABASE_NULLABLE:
             if p.get(campo) == "":
                 p[campo] = None
         preparados.append(p)
 
-    active_logger = log or logging.getLogger(__name__)
     total_sincronizados = 0
     with httpx.Client(timeout=15.0) as client:
         for i in range(0, len(preparados), lote_tamanho):

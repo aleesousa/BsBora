@@ -33,6 +33,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from dados.scraper._common import (  # noqa: E402
+    DF_LAT_MAX as LAT_MAX_DF,
+    DF_LAT_MIN as LAT_MIN_DF,
+    DF_LON_MAX as LON_MAX_DF,
+    DF_LON_MIN as LON_MIN_DF,
     TZ_BRASILIA,
     _obter_credenciais_supabase,
     carregar_env,
@@ -43,9 +47,6 @@ from dados.scraper._common import (  # noqa: E402
 carregar_env()
 configurar_stdio_utf8()
 
-LAT_MIN_DF, LAT_MAX_DF = -16.2, -15.4
-LON_MIN_DF, LON_MAX_DF = -48.5, -47.2
-
 
 def _parse_data_iso(valor: Any) -> str | None:
     if not valor:
@@ -55,14 +56,19 @@ def _parse_data_iso(valor: Any) -> str | None:
 
 
 def _esta_fora_do_df(ev: dict[str, Any]) -> bool:
+    """Valida coordenadas segundo a regra #78: ausência dupla explícita (None, None) é permitida."""
     lat = ev.get("latitude")
     lon = ev.get("longitude")
+    if lat is None and lon is None:
+        return False
     if lat is None or lon is None:
         return True
     try:
         lat_f = float(lat)
         lon_f = float(lon)
     except (TypeError, ValueError):
+        return True
+    if not (-90.0 <= lat_f <= 90.0 and -180.0 <= lon_f <= 180.0):
         return True
     return not (LAT_MIN_DF <= lat_f <= LAT_MAX_DF and LON_MIN_DF <= lon_f <= LON_MAX_DF)
 
@@ -84,6 +90,7 @@ def classificar_registros_publicados(
         "vencidos": [],
         "sem_data": [],
         "fora_do_df": [],
+        "sem_coordenadas": [],
         "obsoletos": [],
         "ausentes_no_consolidado": [],
     }
@@ -99,7 +106,9 @@ def classificar_registros_publicados(
         elif data_inicio is None and data_fim is None:
             resultado["sem_data"].append(ev)
 
-        if _esta_fora_do_df(ev):
+        if ev.get("latitude") is None and ev.get("longitude") is None:
+            resultado["sem_coordenadas"].append(ev)
+        elif _esta_fora_do_df(ev):
             resultado["fora_do_df"].append(ev)
 
         coletado_em = str(ev.get("coletado_em") or "").strip()
@@ -244,6 +253,8 @@ def main() -> int:
         print(f"  - {cat}: {len(itens)}")
         for item in itens[:10]:
             print(f"      * {item.get('id_evento')} | {item.get('fonte')} | {item.get('nome_evento')} | coleta={item.get('coletado_em')}")
+        if cat == "sem_coordenadas":
+            continue
         for item in itens:
             id_ev = str(item.get("id_evento") or "").strip()
             if id_ev and id_ev not in vistos:
