@@ -17,7 +17,7 @@ Snapshot completo salvo em [`evidencias/issue-69/health.json`](evidencias/issue-
 
 ## 2. Cartazes com data futura e validação do OCR (`RapidOCR`)
 
-Para validar os cartazes com uma data posterior à entrega (`07/12/2026`), foram preparados três cartazes para **`12/12/2026`** (além da conferência dos 4 cartazes existentes em `documentos/semana-6/cartazes/`). Todas as extrações brutas e métricas constam em [`evidencias/issue-69/extracao_ocr.json`](evidencias/issue-69/extracao_ocr.json).
+Para validar os cartazes com uma data posterior à entrega (`07/12/2026`), foram preparados três cartazes para **`12/12/2026`** (além da conferência dos 4 cartazes existentes em [`documentos/semana-6/cartazes/`](cartazes/)). Todas as extrações brutas e métricas constam em [`evidencias/issue-69/extracao_ocr.json`](evidencias/issue-69/extracao_ocr.json).
 
 ### 2.1. Cartazes de `12/12/2026` preparados para a Issue #69
 
@@ -27,14 +27,14 @@ Para validar os cartazes com uma data posterior à entrega (`07/12/2026`), foram
 | `NOVO-02` | [cartaz_controle_legivel.png](evidencias/issue-69/cartaz_controle_legivel.png) | `completa` | `Mostra Cultural de Verao no Espaco Cerrado` · `ESPACO CULTURAL CERRADO (PLANO PILOTO)` · `Plano Piloto` | `2026-12-12` · `16:00`, `19:00` | `R$ 35,00` (`3500` centavos) | `0.8794` | `2943.42` | `5/5` · `false` |
 | `NOVO-03` | [cartaz_controle_preco_cortado.png](evidencias/issue-69/cartaz_controle_preco_cortado.png) | `incompleta` | `Mostra Cultural de Verao no Espaco Cerrado` · `ESPACO CULTURAL CERRADO (PLANO PILOTO)` · `Plano Piloto` | `2026-12-12` · `16:00`, `19:00` | `null` (`campos_ausentes: ["preco_ingresso"]`) | `0.8804` | `3720.13` | `5/5` · `false` |
 
-### 2.2. Conferência cruzada nos cartazes da equipe (`documentos/semana-6/cartazes/`)
+### 2.2. Conferência cruzada nos cartazes da equipe ([`documentos/semana-6/cartazes/`](cartazes/))
 
 | ID | Arquivo | Status OCR | Data / Sessões | Ingresso extraído | Confiança média | Tempo (ms) |
 | --- | --- | --- | --- | --- | --- | --- |
-| `EQUIPE-01` | `cartaz_dezembro_ausente.png` | `completa` | `2026-12-05` · `21:00` | `R$ 45,00` (`4500` centavos) | `0.854` | `2919.25` |
-| `EQUIPE-02` | `cartaz_dezembro_completo.png` | `completa` | `2026-12-05` · `20:00` | `R$ 20,00` (`2000` centavos) | `0.8886` | `3271.21` |
-| `EQUIPE-03` | `cartaz_dezembro_divergente.png` | `completa` | `2026-12-05` · `20:00` | `R$ 80,00` (`8000` centavos) | `0.8863` | `2728.35` |
-| `EQUIPE-04` | `cartaz_dezembro_preco_cortado.png` | `incompleta` | `2026-12-05` · `20:00` | `null` (`campos_ausentes: ["preco_ingresso"]`) | `0.8701` | `2618.99` |
+| `EQUIPE-01` | [cartaz_dezembro_ausente.png](cartazes/cartaz_dezembro_ausente.png) | `completa` | `2026-12-05` · `21:00` | `R$ 45,00` (`4500` centavos) | `0.854` | `2919.25` |
+| `EQUIPE-02` | [cartaz_dezembro_completo.png](cartazes/cartaz_dezembro_completo.png) | `completa` | `2026-12-05` · `20:00` | `R$ 20,00` (`2000` centavos) | `0.8886` | `3271.21` |
+| `EQUIPE-03` | [cartaz_dezembro_divergente.png](cartazes/cartaz_dezembro_divergente.png) | `completa` | `2026-12-05` · `20:00` | `R$ 80,00` (`8000` centavos) | `0.8863` | `2728.35` |
+| `EQUIPE-04` | [cartaz_dezembro_preco_cortado.png](cartazes/cartaz_dezembro_preco_cortado.png) | `incompleta` | `2026-12-05` · `20:00` | `null` (`campos_ausentes: ["preco_ingresso"]`) | `0.8701` | `2618.99` |
 
 Nos cartazes com preço cortado (`NOVO-03` e `EQUIPE-04`), o OCR marcou `status: "incompleta"`, incluiu `"preco_ingresso"` em `campos_ausentes` e manteve `preco_ingresso_centavos: null`, emitindo o aviso para envio de imagem mais nítida ou informação manual do valor sem inventar preço.
 
