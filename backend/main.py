@@ -1,11 +1,14 @@
 import asyncio
+from collections import defaultdict, deque
 from contextlib import asynccontextmanager, suppress
 from dataclasses import replace
 import os
+from time import monotonic
 from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 import httpx
 
@@ -67,9 +70,29 @@ def create_app(settings: Settings | None = None, transport=None):
                         await app.state.index_task
 
     app = FastAPI(title="BSBora — Assistente local", lifespan=lifespan)
-    app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:4173", "http://127.0.0.1:4173"],
+    app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_allowed_origins),
                        allow_methods=["GET", "POST"], allow_headers=["Content-Type"],
                        expose_headers=["X-Request-ID"])
+
+    rate_buckets: dict[str, deque[float]] = defaultdict(deque)
+
+    @app.middleware("http")
+    async def security_headers_and_rate_limit(request, call_next):
+        limite = settings.rate_limit_ai_per_minute
+        if limite > 0 and (request.url.path == "/api/chat" or request.url.path.startswith("/api/agents/planner")):
+            ip = request.client.host if request.client else "unknown"
+            agora = monotonic()
+            bucket = rate_buckets[ip]
+            while bucket and agora - bucket[0] > 60.0:
+                bucket.popleft()
+            if len(bucket) >= limite:
+                return JSONResponse(status_code=429, content={"detail": "Muitas requisições em pouco tempo. Aguarde um minuto."})
+            bucket.append(agora)
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        return response
 
     # AssistantError, pedido inválido e erro interno; nas rotas do Planejador a resposta
     # leva o request_id do log. As demais rotas mantêm o formato {"detail": ...}.
@@ -88,7 +111,8 @@ def create_app(settings: Settings | None = None, transport=None):
                               "hybrid" if settings.event_ranking == "hybrid" and settings.enabled_tables != ("sessoes_cinema",)
                               else "catalog_text"),
                 "event_ranking": settings.event_ranking,
-                "embedding_model": settings.ollama_embedding_model}
+                "embedding_model": settings.ollama_embedding_model,
+                "embedding_dimensions": settings.ollama_embedding_dimensions}
 
     @app.get("/api/catalog/freshness")
     async def catalog_freshness():
@@ -154,11 +178,23 @@ def create_app(settings: Settings | None = None, transport=None):
         return FinancialAgent().evaluate(body)
 
     @app.post("/api/agents/stores/check", response_model=StoreCheckResponse)
-    def check_stores(body: StoreCheckRequest):
+    async def check_stores(body: StoreCheckRequest):
+        from .agents import stores as stores_mod
+
+        client = getattr(app.state, "client", None)
+        catalogo = None
+        if (
+            client is not None
+            and stores_mod.carregar_catalogo_passeios is stores_mod._DEFAULT_CARREGAR_CATALOGO
+            and stores_mod._carregar_catalogo_osm_supabase is stores_mod._DEFAULT_CARREGAR_OSM_SUPABASE
+            and stores_mod.httpx.get is stores_mod._DEFAULT_HTTPX_GET
+        ):
+            catalogo = await stores_mod.carregar_catalogo_passeios_async(client)
         return consultar_lojas_comercio(
             termo=body.termo,
             regiao_administrativa=body.regiao_administrativa,
             data_hora=body.data_hora,
+            catalogo=catalogo,
             categoria_grupo=body.categoria_grupo,
             subcategoria=body.subcategoria,
         )
