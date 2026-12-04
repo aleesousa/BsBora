@@ -499,3 +499,22 @@ def test_endpoint_catalog_freshness_demo_200_e_erro():
         assert dados["eventos_brasilia"] == {"status": "ok", "ultima_coleta": "2026-12-03T10:00:00-03:00"}
         assert dados["sessoes_cinema"]["status"] == "http_500"
         assert dados["locais_osm"]["status"] == "offline"
+
+
+def test_security_headers_e_rate_limit_rotas_ia():
+    """Valida headers de segurança HTTP e rate limit 429 nas rotas de IA."""
+    from backend.config import Settings
+
+    app = create_app(Settings(catalog_source="demo", rate_limit_ai_per_minute=1))
+    with TestClient(app) as client:
+        r_health = client.get("/api/health")
+        assert r_health.status_code == 200
+        assert r_health.headers.get("x-content-type-options") == "nosniff"
+        assert r_health.headers.get("x-frame-options") == "DENY"
+
+        # 1a chamada ao /api/agents/planner/planejar consome a cota (pode dar 422 por payload vazio, mas já conta no rate limit)
+        r1 = client.post("/api/agents/planner/planejar", json={})
+        assert r1.status_code != 429
+        # 2a chamada no mesmo minuto excede rate_limit_ai_per_minute=1 -> 429
+        r2 = client.post("/api/agents/planner/planejar", json={})
+        assert r2.status_code == 429

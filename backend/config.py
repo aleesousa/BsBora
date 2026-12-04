@@ -32,6 +32,8 @@ class Settings:
     event_ranking: str = "hybrid"
     auto_index_enabled: bool = True
     auto_index_interval_seconds: int = 30
+    cors_allowed_origins: tuple[str, ...] = ("http://localhost:4173", "http://127.0.0.1:4173")
+    rate_limit_ai_per_minute: int = 60
 
     @classmethod
     def from_env(cls):
@@ -57,6 +59,10 @@ class Settings:
             event_ranking=os.getenv("EVENT_RANKING", cls.event_ranking).strip().lower(),
             auto_index_enabled=auto_index == "true",
             auto_index_interval_seconds=int(os.getenv("AUTO_INDEX_INTERVAL_SECONDS", "30")),
+            cors_allowed_origins=tuple(
+                o.strip() for o in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:4173,http://127.0.0.1:4173").split(",") if o.strip()
+            ),
+            rate_limit_ai_per_minute=int(os.getenv("RATE_LIMIT_AI_PER_MINUTE", "60")),
         )
         settings.validate()
         return settings

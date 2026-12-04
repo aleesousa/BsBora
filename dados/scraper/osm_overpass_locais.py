@@ -33,6 +33,10 @@ if str(ROOT) not in sys.path:
 
 from dados.scraper._common import (  # noqa: E402
     COLUNAS_EVENTOS,
+    DF_LAT_MAX,
+    DF_LAT_MIN,
+    DF_LON_MAX,
+    DF_LON_MIN,
     DIAS_SEMANA_PT,
     TZ_BRASILIA,
     calcular_proximo_dia_semana as _calcular_proximo_dia_semana,
@@ -45,6 +49,7 @@ from dados.scraper._common import (  # noqa: E402
     salvar_json_eventos,
     salvar_metricas_json,
     sincronizar_supabase_eventos,
+    validar_lote_antes_upsert,
 )
 
 try:
@@ -390,7 +395,7 @@ def normalizar_elemento_osm(
         return None
 
     lat_f, lon_f = float(lat), float(lon)
-    if not (-16.2 <= lat_f <= -15.4 and -48.5 <= lon_f <= -47.2):
+    if not (DF_LAT_MIN <= lat_f <= DF_LAT_MAX and DF_LON_MIN <= lon_f <= DF_LON_MAX):
         return None
 
     categoria, categoria_grupo, subcategoria, padrao_ini, padrao_fim = _classificar_local_osm(tags, nome)
@@ -484,12 +489,28 @@ out center tags;
 )
 
 
+def _caminho_cache_grupo_osm(grupo: str) -> Path:
+    return ROOT / "dados" / "scraper" / f"osm_cache_{grupo}.json"
+
+
+def _carregar_cache_grupo_osm(grupo: str) -> list[dict[str, Any]]:
+    cache_path = _caminho_cache_grupo_osm(grupo)
+    if cache_path.is_file():
+        try:
+            dados = json.loads(cache_path.read_text(encoding="utf-8"))
+            if isinstance(dados, list):
+                return [el for el in dados if isinstance(el, dict)]
+        except Exception:
+            return []
+    return []
+
+
 def consultar_overpass_df(
     timeout: float = 45.0,
     *,
     falhas_out: list[str] | None = None,
 ) -> list[dict[str, Any]]:
-    """Executa subconsultas Overpass QL por grupo na API pública do OpenStreetMap com mirrors de redundância."""
+    """Executa subconsultas Overpass QL por grupo na API pública do OpenStreetMap com mirrors e cache por grupo."""
     if httpx is None:
         raise RuntimeError("httpx não instalado para consultar Overpass API.")
     headers = {"User-Agent": "BSBora-DataPipeline/1.0 (https://github.com/aleesousa/BsBora)"}
@@ -509,9 +530,16 @@ def consultar_overpass_df(
                     payload = resp.json()
                     elementos = payload.get("elements", [])
                     if isinstance(elementos, list):
-                        for el in elementos:
-                            if isinstance(el, dict):
-                                elementos_por_chave[(str(el.get("type") or "node"), el.get("id"))] = el
+                        validos_grupo = [el for el in elementos if isinstance(el, dict)]
+                        for el in validos_grupo:
+                            elementos_por_chave[(str(el.get("type") or "node"), el.get("id"))] = el
+                        try:
+                            _escrever_arquivo_atomico(
+                                _caminho_cache_grupo_osm(grupo),
+                                json.dumps(validos_grupo, ensure_ascii=False),
+                            )
+                        except Exception:
+                            pass
                     sucesso_grupo = True
                     subconsultas_ok += 1
                     break
@@ -523,6 +551,8 @@ def consultar_overpass_df(
                 logger.warning("Subconsulta Overpass '%s' falhou em todos os mirrors.", grupo)
                 if falhas_out is not None:
                     falhas_out.append(grupo)
+                for el in _carregar_cache_grupo_osm(grupo):
+                    elementos_por_chave[(str(el.get("type") or "node"), el.get("id"))] = el
 
     if subconsultas_ok == 0:
         raise RuntimeError(f"Todos os endpoints Overpass falharam: {ultimo_erro}")
@@ -804,9 +834,12 @@ def sincronizar_supabase_osm(
         "Content-Type": "application/json",
         "Prefer": "resolution=merge-duplicates",
     }
+    eventos_validos, _ = validar_lote_antes_upsert(eventos, modo="osm")
+    if not eventos_validos:
+        return 0
     preparados = [
         {**{k: v for k, v in ev.items() if k in COLUNAS_LOCAIS_OSM_SUPABASE}, "falhas_ausencia_consecutivas": 0}
-        for ev in eventos
+        for ev in eventos_validos
     ]
     total = 0
     with httpx.Client(timeout=20.0) as client:
