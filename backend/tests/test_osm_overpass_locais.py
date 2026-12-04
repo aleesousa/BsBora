@@ -316,7 +316,7 @@ def test_auditar_supabase_respeita_regra_78_e_cache_granular_osm(monkeypatch, tm
 
     # 2. Cache granular por grupo restaura grupo que falhou quando outro responde ao vivo
     monkeypatch.setattr(osm_overpass_locais, "ROOT", tmp_path)
-    cache_lojas = tmp_path / "dados" / "scraper" / "osm_cache_lojas.json"
+    cache_lojas = tmp_path / "dados" / "scraper" / "osm_cache_lojas_nodes.json"
     cache_lojas.parent.mkdir(parents=True)
     cache_lojas.write_text(
         json.dumps([{"type": "node", "id": 77, "lat": -15.8, "lon": -47.9, "tags": {"name": "Livraria Cache", "shop": "books"}}]),
@@ -353,7 +353,7 @@ def test_auditar_supabase_respeita_regra_78_e_cache_granular_osm(monkeypatch, tm
     monkeypatch.setattr(osm_overpass_locais.time, "sleep", lambda *_: None)
     falhas: list[str] = []
     elementos = osm_overpass_locais.consultar_overpass_df(falhas_out=falhas)
-    assert falhas == ["lojas", "cultura_lazer"]
+    assert falhas == ["lojas_nodes", "lojas_ways", "cultura_lazer"]
     assert {el["id"] for el in elementos} == {11, 77}
 
 
@@ -371,5 +371,16 @@ def test_validar_lote_antes_upsert_filtra_invalidos():
     validos, descartados = validar_lote_antes_upsert(registros, modo="eventos", hoje_iso="2099-12-01")
     assert [r["id_evento"] for r in validos] == ["OK-1"]
     assert descartados == 5
+
+
+def test_preserva_filiais_sem_endereco_com_coordenadas_distintas(monkeypatch):
+    elementos = [
+        {"type": "node", "id": 2001, "lat": -15.790, "lon": -47.880, "tags": {"name": "Drogaria Brasil", "shop": "chemist"}},
+        {"type": "node", "id": 2002, "lat": -15.840, "lon": -48.020, "tags": {"name": "Drogaria Brasil", "shop": "chemist"}},
+    ]
+    monkeypatch.setattr(osm_overpass_locais, "consultar_overpass_df", lambda: elementos)
+    evs, _ = osm_overpass_locais.coletar_eventos_osm_com_metricas(permitir_fallback=False)
+    assert len(evs) == 2
+    assert {e["id_evento"] for e in evs} == {"OSM-node-2001", "OSM-node-2002"}
 
 

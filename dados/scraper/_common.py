@@ -318,7 +318,8 @@ def salvar_metricas_json(metricas: Any, caminho: Path) -> Path:
 def _obter_credenciais_supabase() -> tuple[str | None, str | None]:
     supabase_url = os.environ.get("SUPABASE_URL") or os.environ.get("VITE_SUPABASE_URL")
     supabase_key = (
-        os.environ.get("SUPABASE_SERVICE_KEY")
+        os.environ.get("SUPABASE_SECRET_KEY")
+        or os.environ.get("SUPABASE_SERVICE_KEY")
         or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
         or os.environ.get("SUPABASE_ANON_KEY")
         or os.environ.get("SUPABASE_PUBLISHABLE_KEY")

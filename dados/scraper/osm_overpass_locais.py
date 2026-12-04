@@ -465,11 +465,22 @@ out center tags;
 """.strip(),
     ),
     (
-        "lojas",
+        "lojas_nodes",
         f"""
 [out:json][timeout:30];
 (
-  nwr["shop"]["shop"!~"^(car_repair|car_parts|tyres|car_wash|funeral_directors|bakery|pastry|confectionery|chocolate|coffee|deli)$"]["name"]{DF_BBOX};
+  node["shop"]["shop"!~"^(car_repair|car_parts|tyres|car_wash|funeral_directors|bakery|pastry|confectionery|chocolate|coffee|deli)$"]["name"]{DF_BBOX};
+);
+out tags;
+""".strip(),
+    ),
+    (
+        "lojas_ways",
+        f"""
+[out:json][timeout:30];
+(
+  way["shop"]["shop"!~"^(car_repair|car_parts|tyres|car_wash|funeral_directors|bakery|pastry|confectionery|chocolate|coffee|deli)$"]["name"]{DF_BBOX};
+  relation["shop"]["shop"!~"^(car_repair|car_parts|tyres|car_wash|funeral_directors|bakery|pastry|confectionery|chocolate|coffee|deli)$"]["name"]{DF_BBOX};
 );
 out center tags;
 """.strip(),
@@ -670,12 +681,16 @@ def coletar_eventos_osm_com_metricas(
         id_ev = str(ev["id_evento"]).strip()
         chave_nome = ev["nome_evento"].lower().strip()
         chave_end = str(ev.get("endereco") or "").lower().strip()
-        if id_ev in vistos_id or (chave_nome, chave_end) in vistos_nome_endereco:
+        if chave_end in ("", "brasília - df", "brasilia - df"):
+            chave_loc = f"{round(float(ev['latitude']), 3)},{round(float(ev['longitude']), 3)}"
+        else:
+            chave_loc = chave_end
+        if id_ev in vistos_id or (chave_nome, chave_loc) in vistos_nome_endereco:
             metricas.total_duplicatas += 1
             metricas.quantidade_descartados += 1
             continue
         vistos_id.add(id_ev)
-        vistos_nome_endereco.add((chave_nome, chave_end))
+        vistos_nome_endereco.add((chave_nome, chave_loc))
         validos_todos.append(ev)
 
     validos = _selecionar_balanceado(validos_todos, limite)
@@ -819,7 +834,8 @@ def sincronizar_supabase_osm(
         raise RuntimeError("httpx não disponível para sincronizar locais_osm no Supabase.")
     supabase_url = os.environ.get("SUPABASE_URL") or os.environ.get("VITE_SUPABASE_URL")
     supabase_key = (
-        os.environ.get("SUPABASE_SERVICE_KEY")
+        os.environ.get("SUPABASE_SECRET_KEY")
+        or os.environ.get("SUPABASE_SERVICE_KEY")
         or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
         or os.environ.get("SUPABASE_ANON_KEY")
         or os.environ.get("SUPABASE_PUBLISHABLE_KEY")
@@ -864,7 +880,8 @@ def despublicar_osm_ausentes_supabase(
         return {"incrementados": 0, "despublicados": 0}
     supabase_url = os.environ.get("SUPABASE_URL") or os.environ.get("VITE_SUPABASE_URL")
     supabase_key = (
-        os.environ.get("SUPABASE_SERVICE_KEY")
+        os.environ.get("SUPABASE_SECRET_KEY")
+        or os.environ.get("SUPABASE_SERVICE_KEY")
         or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
     )
     if not supabase_url or not supabase_key:
