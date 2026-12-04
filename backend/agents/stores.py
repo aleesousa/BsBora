@@ -341,37 +341,30 @@ def _carregar_catalogo_osm_supabase() -> list[dict[str, Any]] | None:
 
 async def _carregar_catalogo_osm_supabase_async(client: httpx.AsyncClient) -> list[dict[str, Any]] | None:
     """Versão assíncrona usando `httpx.AsyncClient` compartilhado para rotas FastAPI."""
+    from ..errors import AssistantError
+    from ..supabase_client import paginar_tabela_supabase
+
     creds = _supabase_osm_credentials()
     if not creds:
         return None
     supabase_url, supabase_key = creds
-    todos: list[dict[str, Any]] = []
-    page_size = 1000
-    offset = 0
     try:
-        while offset < 20000:
-            resp = await client.get(
-                f"{supabase_url}/rest/v1/locais_osm",
-                params={
-                    "select": "id_evento,nome_evento,categoria,categoria_grupo,subcategoria,cuisine,horario_funcionamento,regiao_administrativa,endereco,latitude,longitude,coletado_em",
-                    "publicado": "eq.true",
-                    "order": "id_evento.asc",
-                    "limit": str(page_size),
-                    "offset": str(offset),
-                },
-                headers={"apikey": supabase_key, "Authorization": f"Bearer {supabase_key}"},
-                timeout=6.0,
-            )
-            if resp.status_code != 200:
-                return None
-            dados = resp.json()
-            if not isinstance(dados, list):
-                return None
-            todos.extend(ev for ev in dados if isinstance(ev, dict))
-            if len(dados) < page_size:
-                break
-            offset += len(dados)
-        return todos
+        return await paginar_tabela_supabase(
+            client,
+            supabase_url=supabase_url,
+            supabase_key=supabase_key,
+            tabela="locais_osm",
+            params={
+                "select": "id_evento,nome_evento,categoria,categoria_grupo,subcategoria,cuisine,horario_funcionamento,regiao_administrativa,endereco,latitude,longitude,coletado_em",
+                "publicado": "eq.true",
+                "order": "id_evento.asc",
+            },
+            page_size=1000,
+            timeout=6.0,
+            max_registros=20000,
+        )
+    except (AssistantError, httpx.HTTPError, ValueError):
+        return None
     except Exception:
         return None
 
@@ -926,6 +919,4 @@ def buscar_entorno_por_coordenada(
     return resultados[:limite]
 
 
-_DEFAULT_CARREGAR_CATALOGO = carregar_catalogo_passeios
-_DEFAULT_CARREGAR_OSM_SUPABASE = _carregar_catalogo_osm_supabase
-_DEFAULT_HTTPX_GET = httpx.get
+

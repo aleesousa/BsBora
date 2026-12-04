@@ -179,7 +179,7 @@ class EventRecord(BaseModel):
         lat, lon = validar_coordenadas_df(self.latitude, self.longitude)
 
         return EventTour(
-            codigo=f"EVT-{self.id_evento}",
+            codigo=self.id_evento if origem_tabela == "locais_osm" or self.id_evento.startswith("OSM-") else f"EVT-{self.id_evento}",
             nome=self.nome_evento,
             descricao=descricao,
             categoria=self.categoria or "Eventos",
