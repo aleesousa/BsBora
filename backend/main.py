@@ -111,7 +111,8 @@ def create_app(settings: Settings | None = None, transport=None):
                               "hybrid" if settings.event_ranking == "hybrid" and settings.enabled_tables != ("sessoes_cinema",)
                               else "catalog_text"),
                 "event_ranking": settings.event_ranking,
-                "embedding_model": settings.ollama_embedding_model}
+                "embedding_model": settings.ollama_embedding_model,
+                "embedding_dimensions": settings.ollama_embedding_dimensions}
 
     @app.get("/api/catalog/freshness")
     async def catalog_freshness():
