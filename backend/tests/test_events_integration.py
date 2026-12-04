@@ -234,6 +234,29 @@ async def test_search_locais_osm_no_chat_e_retrieve():
 
 
 @pytest.mark.anyio
+async def test_paginar_tabela_supabase_centralizado():
+    from backend.supabase_client import paginar_tabela_supabase
+
+    p1 = [{"id": 1}, {"id": 2}]
+    p2 = [{"id": 3}]
+
+    def handle(request):
+        offset = int(request.url.params.get("offset", "0"))
+        return httpx.Response(200, json=p1 if offset == 0 else p2)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+        rows = await paginar_tabela_supabase(
+            client,
+            supabase_url="https://exemplo.supabase.co",
+            supabase_key="sb_publishable_teste",
+            tabela="locais_osm",
+            params={"select": "id", "order": "id.asc"},
+            page_size=2,
+        )
+    assert [r["id"] for r in rows] == [1, 2, 3]
+
+
+@pytest.mark.anyio
 async def test_load_events_preserva_coordenadas_df_e_descarta_invalidas(monkeypatch, tmp_path):
     from backend.events_adapter import load_reconciliation_catalog
 

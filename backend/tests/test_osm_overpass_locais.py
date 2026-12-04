@@ -384,3 +384,37 @@ def test_preserva_filiais_sem_endereco_com_coordenadas_distintas(monkeypatch):
     assert {e["id_evento"] for e in evs} == {"OSM-node-2001", "OSM-node-2002"}
 
 
+def test_fetch_com_retry_recupera_apos_falha(monkeypatch):
+    from dados.scraper import _common
+
+    tentativas = {"n": 0}
+
+    class FakeResp:
+        status_code = 200
+        text = "ok"
+
+        def raise_for_status(self):
+            return None
+
+    class FakeClient:
+        def __init__(self, *a, **kw):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def get(self, url, headers=None):
+            tentativas["n"] += 1
+            if tentativas["n"] == 1:
+                raise RuntimeError("Timeout")
+            return FakeResp()
+
+    monkeypatch.setattr(_common.httpx, "Client", FakeClient)
+    resp = _common.fetch_com_retry("https://exemplo.com", tentativas=2, backoff=0.0)
+    assert resp.text == "ok"
+    assert tentativas["n"] == 2
+
+

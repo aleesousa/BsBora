@@ -213,6 +213,33 @@ def validar_lote_antes_upsert(
     return validos, descartados
 
 
+def fetch_com_retry(
+    url: str,
+    *,
+    headers: dict[str, str] | None = None,
+    timeout: float = 15.0,
+    tentativas: int = 3,
+    backoff: float = 1.0,
+) -> httpx.Response:
+    """Executa GET HTTP com retentativas e backoff exponencial simples para coletores."""
+    if httpx is None:
+        raise RuntimeError("httpx não disponível.")
+    import time
+
+    ultimo_erro: Exception | None = None
+    with httpx.Client(timeout=timeout, follow_redirects=True) as client:
+        for tentativa in range(max(1, tentativas)):
+            try:
+                resp = client.get(url, headers=headers)
+                resp.raise_for_status()
+                return resp
+            except Exception as exc:
+                ultimo_erro = exc
+                if tentativa + 1 < tentativas:
+                    time.sleep(backoff * (tentativa + 1))
+    raise RuntimeError(f"Falha ao acessar {url} após {tentativas} tentativa(s): {ultimo_erro}")
+
+
 def carregar_env(caminho_env: Path | None = None) -> None:
     """Carrega variáveis de ambiente de `backend/.env` sem sobrescrever o ambiente atual."""
     alvo = caminho_env or (ROOT / "backend" / ".env")
