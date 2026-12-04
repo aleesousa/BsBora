@@ -283,3 +283,14 @@ async def test_load_cinema_reconciliation_preserva_coordenadas_df(monkeypatch, t
     local_tours = await load_cinema_reconciliation(settings, client=None)
     assert local_tours[0].latitude is not None and local_tours[0].longitude is not None
     assert local_tours[1].latitude is None and local_tours[1].longitude is None
+
+
+def test_rejeita_urls_inseguras_em_contratos_e_eventos():
+    from backend.contracts import validar_url_http
+    from backend.events_adapter import EventRecord
+
+    rec = EventRecord.model_validate({**EVENT, "url_evento": "javascript:alert(1)", "imagem_url": "data:text/html,x"})
+    assert rec.url_evento is None
+    assert rec.imagem_url is None
+    assert validar_url_http("javascript:alert(1)") is None
+    assert validar_url_http("https://www.sympla.com.br/evento/1") == "https://www.sympla.com.br/evento/1"

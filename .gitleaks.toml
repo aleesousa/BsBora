@@ -1,0 +1,11 @@
+title = "BSBora Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Permite a chave pública do Supabase (sb_publishable_...) usada no frontend e nos testes de tela."
+regexes = [
+  '''sb_publishable_[A-Za-z0-9_-]+''',
+]
+
