@@ -230,7 +230,7 @@ async def load_events(settings: Settings, client: httpx.AsyncClient | None = Non
 
     # 1. Tentativa de carregamento via Supabase REST API (se configurado)
     if settings.catalog_source == "supabase" and settings.catalog_configured and client is not None:
-        tabelas_candidatas = [t for t in settings.enabled_tables if t in ("eventos_brasilia", "eventos_sympla")]
+        tabelas_candidatas = [t for t in settings.enabled_tables if t in ("eventos_brasilia", "eventos_sympla", "locais_osm")]
         for tabela in tabelas_candidatas:
             offset = 0
             try:

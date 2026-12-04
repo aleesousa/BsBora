@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 from .errors import AssistantError
 
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG_TABLES = {"passeios", "passeios_catalogo", "sessoes_cinema", "eventos_sympla", "eventos_brasilia"}
+CATALOG_TABLES = {"passeios", "passeios_catalogo", "sessoes_cinema", "eventos_sympla", "eventos_brasilia", "locais_osm"}
 
 
 @dataclass(frozen=True)

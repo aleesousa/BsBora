@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Text = Annotated[str, Field(min_length=1, max_length=1000, strict=True)]
 Period = Literal["manha", "tarde", "noite"]
-CatalogTable = Literal["passeios", "passeios_catalogo", "sessoes_cinema", "eventos_sympla", "eventos_brasilia"]
+CatalogTable = Literal["passeios", "passeios_catalogo", "sessoes_cinema", "eventos_sympla", "eventos_brasilia", "locais_osm"]
 
 
 def today_local():
@@ -132,7 +132,7 @@ class CinemaTour(Tour):
 
 
 class EventTour(Tour):
-    origem_tabela: Literal["eventos_sympla", "eventos_brasilia"] = "eventos_sympla"
+    origem_tabela: Literal["eventos_sympla", "eventos_brasilia", "locais_osm"] = "eventos_sympla"
     fonte: str = "sympla"
     data_inicio: date | None = None
     hora_inicio: time | None = None

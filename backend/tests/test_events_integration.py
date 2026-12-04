@@ -204,6 +204,36 @@ async def test_eventos_offline_preservam_fonte_configurada_e_preco_incerto(monke
 
 
 @pytest.mark.anyio
+async def test_search_locais_osm_no_chat_e_retrieve():
+    osm_row = {
+        "id_evento": "OSM-node-555",
+        "fonte": "osm_overpass",
+        "nome_evento": "Café Especial Asa Norte",
+        "categoria": "Gastronomia, Lazer e Feiras",
+        "regiao_administrativa": "Plano Piloto",
+        "endereco": "CLN 205, Asa Norte",
+        "latitude": -15.76,
+        "longitude": -47.88,
+        "gratuito": False,
+        "preco_minimo": None,
+        "url_evento": "https://www.openstreetmap.org/node/555",
+        "publicado": True,
+        "coletado_em": "2026-12-04T10:00:00-03:00",
+    }
+    settings = replace(SETTINGS, catalog_table="locais_osm")
+
+    def handle(request):
+        assert request.url.path == "/rest/v1/locais_osm"
+        return httpx.Response(200, json=[osm_row])
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+        result = await search(SearchRequest(message="Quero um café especial na Asa Norte"), settings, client)
+    assert result.matches
+    assert result.matches[0].catalog_table == "locais_osm"
+    assert result.matches[0].codigo == "EVT-OSM-node-555"
+
+
+@pytest.mark.anyio
 async def test_load_events_preserva_coordenadas_df_e_descarta_invalidas(monkeypatch, tmp_path):
     from backend.events_adapter import load_reconciliation_catalog
 
