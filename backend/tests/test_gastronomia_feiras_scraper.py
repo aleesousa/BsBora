@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timedelta
 from pathlib import Path
 
+import pytest
+
+from dados.scraper import gastronomia_feiras_eventos
 from dados.scraper.gastronomia_feiras_eventos import (
     COLUNAS_EVENTOS,
     coletar_eventos_gastronomia_com_metricas,
@@ -72,6 +76,37 @@ def test_gastronomia_gratuidade_e_regras_preco():
     assert rest_week is not None
     assert rest_week["gratuito"] is False
     assert rest_week["preco_minimo"] > 0.0
+
+
+@pytest.mark.parametrize(
+    ("data_coleta", "sexta", "sabado"),
+    [
+        ("2026-12-04", "2026-12-04", "2026-12-05"),
+        ("2026-12-05", "2026-12-11", "2026-12-05"),
+        ("2026-12-06", "2026-12-11", "2026-12-12"),
+    ],
+)
+def test_periodos_recorrentes_usam_o_domingo_da_data_de_inicio(monkeypatch, data_coleta, sexta, sabado):
+    class DataFixa(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.fromisoformat(data_coleta).replace(hour=12, tzinfo=tz)
+
+    monkeypatch.setattr(gastronomia_feiras_eventos, "datetime", DataFixa)
+    eventos, _ = coletar_eventos_gastronomia_com_metricas()
+    por_id = {evento["id_evento"]: evento for evento in eventos}
+    inicio_sexta = datetime.fromisoformat(sexta).date()
+    inicio_sabado = datetime.fromisoformat(sabado).date()
+    periodos = {
+        "FEIRA-mane-mercado-brasilia": (inicio_sexta, 2),
+        "FEIRA-quituart-lago-norte": (inicio_sexta, 2),
+        "FEIRA-torre-de-tv-gastronomia": (inicio_sabado, 1),
+        "FEST-restaurant-week-brasilia": (inicio_sabado + timedelta(weeks=1), 1),
+        "FEST-comida-di-buteco-df": (inicio_sexta, 9),
+    }
+    for id_evento, (inicio, duracao_dias) in periodos.items():
+        assert por_id[id_evento]["data_inicio"] == inicio.isoformat(), id_evento
+        assert por_id[id_evento]["data_fim"] == (inicio + timedelta(days=duracao_dias)).isoformat(), id_evento
 
 
 def test_salvar_csv_json_gastronomia_atomico(tmp_path: Path):

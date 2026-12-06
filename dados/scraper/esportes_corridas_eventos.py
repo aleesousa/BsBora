@@ -107,13 +107,14 @@ class MetricasEsportes:
         return asdict(self)
 
 
-def _obter_base_corridas_e_esportes_df() -> list[dict[str, Any]]:
+def _obter_base_corridas_e_esportes_df(referencia: datetime) -> list[dict[str, Any]]:
     """Gera a grade oficial de corridas de rua e lazer esportivo ao ar livre no DF."""
-    prox_domingo = _calcular_proximo_dia_semana(6, 0)
-    prox_sabado = _calcular_proximo_dia_semana(5, 0)
-    domingo_seguinte = _calcular_proximo_dia_semana(6, 1)
-    domingo_3 = _calcular_proximo_dia_semana(6, 2)
-    domingo_4 = _calcular_proximo_dia_semana(6, 3)
+    prox_domingo = _calcular_proximo_dia_semana(6, ref_date=referencia)
+    prox_sabado = _calcular_proximo_dia_semana(5, ref_date=referencia)
+    domingo_apos_sabado = _calcular_proximo_dia_semana(6, ref_date=prox_sabado)
+    domingo_seguinte = _calcular_proximo_dia_semana(6, 1, ref_date=referencia)
+    domingo_3 = _calcular_proximo_dia_semana(6, 2, ref_date=referencia)
+    domingo_4 = _calcular_proximo_dia_semana(6, 3, ref_date=referencia)
 
     return [
         # --- Corridas de Rua Oficiais do DF (Ticket Sports / Circuitos Tradicionais) ---
@@ -494,7 +495,7 @@ def _obter_base_corridas_e_esportes_df() -> list[dict[str, Any]]:
             "categoria": "Esporte e Bem-Estar",
             "data_inicio": prox_sabado.strftime("%Y-%m-%d"),
             "hora_inicio": "14:00",
-            "data_fim": prox_domingo.strftime("%Y-%m-%d"),
+            "data_fim": domingo_apos_sabado.strftime("%Y-%m-%d"),
             "hora_fim": "22:00",
             "dia_semana": "sábado",
             "local_nome": "Kartódromo Ayrton Senna — CAVE (Guará II)",
@@ -597,17 +598,17 @@ def coletar_eventos_esportes_com_metricas(
 ) -> tuple[list[dict[str, Any]], MetricasEsportes]:
     """Coleta e unifica a malha de corridas de rua e eventos esportivos de Brasília."""
     inicio_perf = time.perf_counter()
-    agora = datetime.now(TZ_BRASILIA).isoformat(timespec="seconds")
-    metricas = MetricasEsportes(executado_em=agora)
+    agora = datetime.now(TZ_BRASILIA)
+    metricas = MetricasEsportes(executado_em=agora.isoformat(timespec="seconds"))
     metricas.tentativa_rede = False
     metricas.sucesso_rede = False
     metricas.origem_tipo = "editorial"
     metricas.usou_fallback = False
 
     itens: list[dict[str, Any]] = []
-    base_raw = _obter_base_corridas_e_esportes_df()
+    base_raw = _obter_base_corridas_e_esportes_df(agora)
     metricas.total_coletados = len(base_raw)
-    hoje_iso = agora[:10]
+    hoje_iso = agora.date().isoformat()
 
     vistos: set[str] = set()
     for raw in base_raw:

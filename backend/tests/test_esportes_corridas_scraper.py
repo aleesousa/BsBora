@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 
+from dados.scraper import esportes_corridas_eventos
 from dados.scraper.esportes_corridas_eventos import (
     COLUNAS_EVENTOS,
     coletar_eventos_esportes_com_metricas,
@@ -66,6 +68,18 @@ def test_esportes_gratuidade_e_recorrentes():
     assert circuito_estacoes is not None
     assert circuito_estacoes["gratuito"] is False
     assert circuito_estacoes["preco_minimo"] > 0.0
+
+
+def test_kartodromo_usa_o_domingo_do_sabado_agendado(monkeypatch):
+    class DomingoFixo(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 6, 12, tzinfo=tz)
+
+    monkeypatch.setattr(esportes_corridas_eventos, "datetime", DomingoFixo)
+    eventos, _ = coletar_eventos_esportes_com_metricas()
+    kartodromo = next(ev for ev in eventos if ev["id_evento"] == "esportes_kartodromo_ayrton_senna_guara")
+    assert (kartodromo["data_inicio"], kartodromo["data_fim"]) == ("2026-12-12", "2026-12-13")
 
 
 def test_salvar_csv_json_esportes_atomico(tmp_path: Path):

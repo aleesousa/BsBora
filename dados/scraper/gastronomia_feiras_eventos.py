@@ -91,13 +91,15 @@ class MetricasGastronomia:
         return asdict(self)
 
 
-def _obter_base_gastronomia_e_feiras_df() -> list[dict[str, Any]]:
+def _obter_base_gastronomia_e_feiras_df(referencia: datetime) -> list[dict[str, Any]]:
     """Gera a grade oficial de feiras gastronômicas e circuitos de alimentação do DF."""
-    prox_sexta = _calcular_proximo_dia_semana(4, 0)
-    prox_sabado = _calcular_proximo_dia_semana(5, 0)
-    prox_domingo = _calcular_proximo_dia_semana(6, 0)
-    sabado_seguinte = _calcular_proximo_dia_semana(5, 1)
-    domingo_seguinte = _calcular_proximo_dia_semana(6, 1)
+    prox_sexta = _calcular_proximo_dia_semana(4, ref_date=referencia)
+    prox_sabado = _calcular_proximo_dia_semana(5, ref_date=referencia)
+    domingo_apos_sexta = _calcular_proximo_dia_semana(6, ref_date=prox_sexta)
+    domingo_apos_sabado = _calcular_proximo_dia_semana(6, ref_date=prox_sabado)
+    sabado_seguinte = _calcular_proximo_dia_semana(5, 1, ref_date=referencia)
+    domingo_seguinte = _calcular_proximo_dia_semana(6, ref_date=sabado_seguinte)
+    domingo_do_concurso = _calcular_proximo_dia_semana(6, 1, ref_date=prox_sexta)
 
     return [
         # --- Feiras Tradicionais de Rua e Polos Gastronômicos Permanentes ---
@@ -108,7 +110,7 @@ def _obter_base_gastronomia_e_feiras_df() -> list[dict[str, Any]]:
             "categoria": "Gastronomia, Lazer e Feiras",
             "data_inicio": prox_sabado.strftime("%Y-%m-%d"),
             "hora_inicio": "09:00",
-            "data_fim": prox_domingo.strftime("%Y-%m-%d"),
+            "data_fim": domingo_apos_sabado.strftime("%Y-%m-%d"),
             "hora_fim": "18:00",
             "dia_semana": "sábado",
             "local_nome": "Feira de Artesanato e Praça de Alimentação da Torre de TV",
@@ -132,7 +134,7 @@ def _obter_base_gastronomia_e_feiras_df() -> list[dict[str, Any]]:
             "categoria": "Gastronomia, Lazer e Feiras",
             "data_inicio": prox_sexta.strftime("%Y-%m-%d"),
             "hora_inicio": "19:00",
-            "data_fim": prox_domingo.strftime("%Y-%m-%d"),
+            "data_fim": domingo_apos_sexta.strftime("%Y-%m-%d"),
             "hora_fim": "17:00",
             "dia_semana": "sexta-feira",
             "local_nome": "Espaço Cultural e Gastronômico Quituart",
@@ -156,7 +158,7 @@ def _obter_base_gastronomia_e_feiras_df() -> list[dict[str, Any]]:
             "categoria": "Gastronomia, Lazer e Feiras",
             "data_inicio": prox_sabado.strftime("%Y-%m-%d"),
             "hora_inicio": "08:00",
-            "data_fim": prox_domingo.strftime("%Y-%m-%d"),
+            "data_fim": domingo_apos_sabado.strftime("%Y-%m-%d"),
             "hora_fim": "18:00",
             "dia_semana": "sábado",
             "local_nome": "Feira Tradicional do Guará (Polo Gastronômico)",
@@ -180,7 +182,7 @@ def _obter_base_gastronomia_e_feiras_df() -> list[dict[str, Any]]:
             "categoria": "Gastronomia, Lazer e Feiras",
             "data_inicio": prox_sabado.strftime("%Y-%m-%d"),
             "hora_inicio": "08:00",
-            "data_fim": prox_domingo.strftime("%Y-%m-%d"),
+            "data_fim": domingo_apos_sabado.strftime("%Y-%m-%d"),
             "hora_fim": "18:00",
             "dia_semana": "sábado",
             "local_nome": "Feira Central de Ceilândia",
@@ -252,7 +254,7 @@ def _obter_base_gastronomia_e_feiras_df() -> list[dict[str, Any]]:
             "categoria": "Gastronomia, Lazer e Feiras",
             "data_inicio": prox_sexta.strftime("%Y-%m-%d"),
             "hora_inicio": "12:00",
-            "data_fim": prox_domingo.strftime("%Y-%m-%d"),
+            "data_fim": domingo_apos_sexta.strftime("%Y-%m-%d"),
             "hora_fim": "23:00",
             "dia_semana": "sexta-feira",
             "local_nome": "Mané Mercado Vírgula (Arena BRB)",
@@ -276,7 +278,7 @@ def _obter_base_gastronomia_e_feiras_df() -> list[dict[str, Any]]:
             "categoria": "Gastronomia, Lazer e Feiras",
             "data_inicio": prox_sabado.strftime("%Y-%m-%d"),
             "hora_inicio": "11:00",
-            "data_fim": prox_domingo.strftime("%Y-%m-%d"),
+            "data_fim": domingo_apos_sabado.strftime("%Y-%m-%d"),
             "hora_fim": "23:00",
             "dia_semana": "sábado",
             "local_nome": "Pontão do Lago Sul",
@@ -300,7 +302,7 @@ def _obter_base_gastronomia_e_feiras_df() -> list[dict[str, Any]]:
             "categoria": "Gastronomia, Lazer e Feiras",
             "data_inicio": prox_sabado.strftime("%Y-%m-%d"),
             "hora_inicio": "08:00",
-            "data_fim": prox_domingo.strftime("%Y-%m-%d"),
+            "data_fim": domingo_apos_sabado.strftime("%Y-%m-%d"),
             "hora_fim": "17:00",
             "dia_semana": "sábado",
             "local_nome": "Feira Modelo (Permanente) de Sobradinho",
@@ -324,7 +326,7 @@ def _obter_base_gastronomia_e_feiras_df() -> list[dict[str, Any]]:
             "categoria": "Gastronomia, Lazer e Feiras",
             "data_inicio": prox_sabado.strftime("%Y-%m-%d"),
             "hora_inicio": "08:00",
-            "data_fim": prox_domingo.strftime("%Y-%m-%d"),
+            "data_fim": domingo_apos_sabado.strftime("%Y-%m-%d"),
             "hora_fim": "18:00",
             "dia_semana": "sábado",
             "local_nome": "Feira Permanente do Núcleo Bandeirante",
@@ -372,7 +374,7 @@ def _obter_base_gastronomia_e_feiras_df() -> list[dict[str, Any]]:
             "categoria": "Gastronomia, Lazer e Feiras",
             "data_inicio": prox_sabado.strftime("%Y-%m-%d"),
             "hora_inicio": "09:00",
-            "data_fim": prox_domingo.strftime("%Y-%m-%d"),
+            "data_fim": domingo_apos_sabado.strftime("%Y-%m-%d"),
             "hora_fim": "22:00",
             "dia_semana": "sábado",
             "local_nome": "Sebinho Livraria, Cafeteria e Bistrô",
@@ -396,7 +398,7 @@ def _obter_base_gastronomia_e_feiras_df() -> list[dict[str, Any]]:
             "categoria": "Gastronomia, Lazer e Feiras",
             "data_inicio": prox_sabado.strftime("%Y-%m-%d"),
             "hora_inicio": "07:00",
-            "data_fim": prox_domingo.strftime("%Y-%m-%d"),
+            "data_fim": domingo_apos_sabado.strftime("%Y-%m-%d"),
             "hora_fim": "17:00",
             "dia_semana": "sábado",
             "local_nome": "Feira do Produtor de Vicente Pires",
@@ -470,7 +472,7 @@ def _obter_base_gastronomia_e_feiras_df() -> list[dict[str, Any]]:
             "categoria": "Gastronomia, Lazer e Feiras",
             "data_inicio": prox_sexta.strftime("%Y-%m-%d"),
             "hora_inicio": "17:00",
-            "data_fim": domingo_seguinte.strftime("%Y-%m-%d"),
+            "data_fim": domingo_do_concurso.strftime("%Y-%m-%d"),
             "hora_fim": "23:59",
             "dia_semana": "sexta-feira",
             "local_nome": "Bares e Botecos Participantes do DF",
@@ -528,17 +530,17 @@ def coletar_eventos_gastronomia_com_metricas(
 ) -> tuple[list[dict[str, Any]], MetricasGastronomia]:
     """Coleta e unifica a malha de feiras gastronômicas e festivais de rua de Brasília."""
     inicio_perf = time.perf_counter()
-    agora = datetime.now(TZ_BRASILIA).isoformat(timespec="seconds")
-    metricas = MetricasGastronomia(executado_em=agora)
+    agora = datetime.now(TZ_BRASILIA)
+    metricas = MetricasGastronomia(executado_em=agora.isoformat(timespec="seconds"))
     metricas.tentativa_rede = False
     metricas.sucesso_rede = False
     metricas.origem_tipo = "recorrente"
     metricas.usou_fallback = False
 
     itens: list[dict[str, Any]] = []
-    base_raw = _obter_base_gastronomia_e_feiras_df()
+    base_raw = _obter_base_gastronomia_e_feiras_df(agora)
     metricas.total_coletados = len(base_raw)
-    hoje_iso = agora[:10]
+    hoje_iso = agora.date().isoformat()
 
     vistos: set[str] = set()
     for raw in base_raw:
