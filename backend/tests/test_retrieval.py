@@ -173,30 +173,43 @@ def test_ollama_indisponivel_nao_chega_ao_banco_ou_chat():
     assert requests[0].url.path == "/api/tags"
 
 
-def test_configuracao_e_aplicada_ao_vetor_e_a_rpc_sem_chave_secreta():
+@pytest.mark.parametrize("remote", [False, True])
+def test_configuracao_e_aplicada_ao_vetor_e_a_rpc_sem_chave_secreta(remote):
     captured = []
+    settings = replace(SETTINGS, retrieval_match_count=2, retrieval_min_similarity=0.6)
+    if remote:
+        settings = replace(settings, embeddings_url="https://embeddings.example.test/",
+                           embeddings_api_token="token-de-teste")
 
     def handle(request):
         captured.append(request)
-        assert "authorization" not in request.headers
-        if request.url.path == "/api/tags":
+        if request.url.path in {"/api/tags", "/api/embed"}:
+            if remote:
+                assert request.url.scheme == "https" and request.url.host == "embeddings.example.test"
+                assert request.headers["authorization"] == "Bearer token-de-teste"
+            else:
+                assert request.url.scheme == "http" and request.url.host == "127.0.0.1"
+                assert "authorization" not in request.headers
             assert "apikey" not in request.headers
+        if request.url.path == "/api/tags":
+            assert request.method == "GET"
             return httpx.Response(200, json={"models": [{"name": "embeddinggemma:300m", "digest": "a" * 64}]})
         if request.url.path == "/api/embed":
-            assert "apikey" not in request.headers
+            assert request.method == "POST"
             payload = json.loads(request.content)
             assert payload["input"] == ["task: search result | query: Museu de arte"]
             assert payload["truncate"] is False
             return httpx.Response(200, json={"embeddings": [[1] + [0] * 767]})
+        assert "authorization" not in request.headers
         assert request.headers["apikey"] == SETTINGS.supabase_publishable_key
         assert request.method == "POST" and request.url.path == "/rest/v1/rpc/buscar_passeios"
         payload = json.loads(request.content)
         assert payload["p_match_count"] == 2
         assert payload["p_min_similarity"] == 0.6
+        assert payload["p_model_digest"] == "a" * 64
         assert len(payload["p_query_embedding"]) == 768
         return httpx.Response(200, json=retrieval_payload([TOUR]))
 
-    settings = replace(SETTINGS, retrieval_match_count=2, retrieval_min_similarity=0.6)
     with TestClient(create_app(settings, httpx.MockTransport(handle))) as client:
         assert client.post("/api/retrieve", json={"message": "Museu de arte"}).status_code == 200
     assert len(captured) == 4

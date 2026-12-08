@@ -1,4 +1,4 @@
-"""Cliente de embeddings local e verificação isolada: python -m backend.embeddings."""
+"""Cliente de embeddings e verificação isolada: python -m backend.embeddings."""
 
 import asyncio
 import json
@@ -39,14 +39,20 @@ async def embed_texts(texts: list[str], settings: Settings, client: httpx.AsyncC
         raise ValueError("Informe uma lista não vazia de textos preenchidos para gerar embeddings.")
 
     try:
-        response = await client.post(f"{settings.ollama_url}/api/embed", json={
-            "model": settings.ollama_embedding_model,
-            "input": texts,
-            "truncate": False,
-        }, timeout=settings.ollama_embedding_timeout_seconds)
+        response = await client.post(
+            f"{settings.embeddings_base_url}/api/embed",
+            json={"model": settings.ollama_embedding_model, "input": texts, "truncate": False},
+            headers=settings.embeddings_headers,
+            timeout=settings.ollama_embedding_timeout_seconds,
+            follow_redirects=False,
+        )
     except httpx.TimeoutException as exc:
         raise EmbeddingError("O Ollama excedeu o tempo de geração de embeddings. Confira o modelo e o timeout.") from exc
-    except httpx.RequestError as exc:
+    except (httpx.RequestError, httpx.InvalidURL) as exc:
+        if settings.embeddings_url:
+            raise EmbeddingError(
+                "Não consegui acessar o serviço de embeddings na VPS. Confira EMBEDDINGS_URL e a conexão HTTPS."
+            ) from exc
         raise EmbeddingError("Não consegui acessar o Ollama local para gerar embeddings. Confira se está em execução.") from exc
 
     if response.status_code == 404:
