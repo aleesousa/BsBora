@@ -174,8 +174,33 @@ def create_app(settings: Settings | None = None, transport=None):
                 logger.warning("Falha ao consultar frescor da tabela %s: %s", tabela, exc)
                 return tabela, {"status": "offline", "ultima_coleta": None}
 
+        async def _contar_grupo_osm(grupo: str) -> tuple[str, int | None]:
+            try:
+                r = await app.state.client.get(
+                    f"{settings.supabase_url}/rest/v1/locais_osm",
+                    params={"select": "id_evento", "publicado": "eq.true", "categoria_grupo": f"eq.{grupo}", "limit": "1"},
+                    headers={**headers, "Prefer": "count=exact"},
+                    timeout=5.0,
+                )
+                content_range = r.headers.get("content-range", "")
+                if r.status_code in (200, 206) and "/" in content_range:
+                    total_str = content_range.rsplit("/", 1)[-1]
+                    if total_str.isdigit():
+                        return grupo, int(total_str)
+            except Exception:
+                pass
+            return grupo, None
+
         resultados = await asyncio.gather(*(_consultar_tabela(t, c, o) for t, c, o in consultas))
-        return {"catalog_source": settings.catalog_source, "tabelas": dict(resultados)}
+        grupos_res = await asyncio.gather(
+            *(_contar_grupo_osm(g) for g in ("gastronomia", "comercio", "cultura", "lazer"))
+        )
+        grupos_locais_osm = {g: n for g, n in grupos_res if n is not None}
+        return {
+            "catalog_source": settings.catalog_source,
+            "tabelas": dict(resultados),
+            "grupos_locais_osm": grupos_locais_osm,
+        }
 
     @app.post("/api/retrieve", response_model=SearchResult)
     async def retrieve(body: SearchRequest):

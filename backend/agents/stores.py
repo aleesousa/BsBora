@@ -615,13 +615,20 @@ def buscar_local_catalogo(
     }:
         return None
 
-    # 2. Correspondência direta de substring no título ou nome
-    for doc in candidatos:
-        meta = doc.get("metadata", {})
-        nome = normalize_text(meta.get("nome", ""))
-        titulo = normalize_text(doc.get("title", ""))
-        if termo_norm in nome or termo_norm in titulo:
-            return doc
+    # 2. Correspondência direta de substring no título ou nome (prioriza quem tem horário cadastrado)
+    matches_substr = [
+        doc for doc in candidatos
+        if termo_norm in normalize_text(doc.get("metadata", {}).get("nome", ""))
+        or termo_norm in normalize_text(doc.get("title", ""))
+    ]
+    if matches_substr:
+        return max(
+            matches_substr,
+            key=lambda d: (
+                bool(str(d.get("metadata", {}).get("horarios") or "").strip()),
+                bool(str(d.get("metadata", {}).get("coletado_em") or "").strip()),
+            ),
+        )
 
     # 3. Correspondência se o nome do local estiver contido na busca (ex: "passeio na Torre de TV")
     for doc in candidatos:
