@@ -53,6 +53,14 @@ jobs:
           SYMPLA_PAGINAS: ${{ inputs.paginas || '4' }}
         run: python -m dados.scraper.coletar_todos_eventos --paginas-sympla "$SYMPLA_PAGINAS" --salvar-metricas
 
+      - name: Despublicar eventos vencidos (contingência)
+        if: failure()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          python -c "from dados.scraper._common import carregar_env, despublicar_eventos_vencidos_supabase; carregar_env(); print('Despublicados:', despublicar_eventos_vencidos_supabase())"
+
       - name: Publicar resumo de telemetria no Job Summary
         if: always()
         run: |

@@ -1080,7 +1080,7 @@ def enriquecer_precos_sympla(
     client: Any | None = None,
     *,
     max_workers: int = 4,
-    limite_requisicoes: int = 100,
+    limite_requisicoes: int = 250,
 ) -> int:
     """Preenche `preco_minimo` e `gratuito` consultando a BFF de ingressos para eventos sem preço."""
     alvos = [
