@@ -1,0 +1,360 @@
+{
+  "cenario": "C3_rotas_indisponiveis_cartaz",
+  "porta": 8003,
+  "rota": "/api/agents/planner/planejar-com-cartaz",
+  "pedido": {
+    "origem": "Taguatinga",
+    "data": "2026-12-12",
+    "participantes": 1,
+    "mensagem": "Só posso sair depois das 18h e tenho R$ 80",
+    "orcamento_centavos": 8000
+  },
+  "cartaz": "cartaz_12dez_completo.png",
+  "status_code": 200,
+  "x_request_id": "388f4785e1374ba3a6c5625c847b0781",
+  "tempo_cliente_s": 11.9,
+  "resposta": {
+    "session_id": "4260d4c2b4614849a427b65fd2d02a7d",
+    "sugestoes": [
+      {
+        "opcao": 1,
+        "codigo": "cartaz-31e625cf7152",
+        "nome": "Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+        "motivo": "Evento do cartaz enviado, na sessão compatível com sua disponibilidade.",
+        "regiao_administrativa": "Plano Piloto",
+        "ambiente": null,
+        "preco_entrada_centavos": 2000,
+        "transporte": null,
+        "custo_total_centavos": null,
+        "status_financeiro": "dados_insuficientes",
+        "fonte_url": "https://www.df.gov.br/",
+        "sessao_data": "2026-12-12",
+        "sessao_horario": "20:00:00",
+        "versao_proposta": "5444172311a94cef097e187f9e8d74bd31c87a15f7843eb935506d8e4bb01d4c",
+        "custos": {
+          "status": "dados_insuficientes",
+          "custos_discriminados": [
+            {
+              "descricao": "Ingresso: Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+              "categoria": "entradas",
+              "valor_centavos": 2000,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "Catálogo do BsBora, conferido com o cartaz enviado.",
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": 2000
+            },
+            {
+              "descricao": "Transporte (ida)",
+              "categoria": "transporte",
+              "valor_centavos": null,
+              "incidencia": "grupo",
+              "tipo_valor": null,
+              "fonte": null,
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": null
+            },
+            {
+              "descricao": "Transporte (volta, estimada igual à ida)",
+              "categoria": "transporte",
+              "valor_centavos": null,
+              "incidencia": "grupo",
+              "tipo_valor": null,
+              "fonte": null,
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": null
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 2000,
+            "transporte": null,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 2000,
+          "total_centavos": null,
+          "saldo_restante_centavos": null,
+          "excedente_orcamento_centavos": null,
+          "dados_faltantes": [
+            "custos[1].valor_centavos",
+            "custos[2].valor_centavos"
+          ],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": null,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados.",
+              "Completar os dados faltantes antes de aprovar a proposta.",
+              "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+            ]
+          }
+        },
+        "origem_preco": "catalogo",
+        "origem_horario": "catalogo"
+      }
+    ],
+    "clima": null,
+    "agentes": [
+      {
+        "agente": "eventos",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 4103,
+        "detalhe": "Conciliação multimodal: confirmado"
+      },
+      {
+        "agente": "transporte",
+        "situacao": "falhou",
+        "fonte": "real",
+        "duracao_ms": 7366,
+        "detalhe": "RuntimeError"
+      },
+      {
+        "agente": "financeiro",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      }
+    ],
+    "avisos": [
+      "Evento 'Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)' confirmado no catálogo oficial do BSBora. Programação, horários e valores validados.",
+      "Agente Transporte indisponível: o Planejador seguiu sem parte dos dados dele."
+    ],
+    "llm": "deterministico",
+    "execution_id": "eb1e7142afaf4f8e867a785f7ae475be",
+    "avaliacoes_financeiras": [
+      {
+        "execution_id": "eb1e7142afaf4f8e867a785f7ae475be",
+        "codigo": "cartaz-31e625cf7152",
+        "versao_proposta": "5444172311a94cef097e187f9e8d74bd31c87a15f7843eb935506d8e4bb01d4c",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 1,
+          "orcamento_disponivel_centavos": 8000,
+          "custos": [
+            {
+              "descricao": "Ingresso: Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+              "categoria": "entradas",
+              "valor_centavos": 2000,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "Catálogo do BsBora, conferido com o cartaz enviado.",
+              "observacao": null
+            },
+            {
+              "descricao": "Transporte (ida)",
+              "categoria": "transporte",
+              "valor_centavos": null,
+              "incidencia": "grupo",
+              "tipo_valor": null,
+              "fonte": null,
+              "observacao": null
+            },
+            {
+              "descricao": "Transporte (volta, estimada igual à ida)",
+              "categoria": "transporte",
+              "valor_centavos": null,
+              "incidencia": "grupo",
+              "tipo_valor": null,
+              "fonte": null,
+              "observacao": null
+            }
+          ]
+        },
+        "resultado": {
+          "status": "dados_insuficientes",
+          "custos_discriminados": [
+            {
+              "descricao": "Ingresso: Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+              "categoria": "entradas",
+              "valor_centavos": 2000,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "Catálogo do BsBora, conferido com o cartaz enviado.",
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": 2000
+            },
+            {
+              "descricao": "Transporte (ida)",
+              "categoria": "transporte",
+              "valor_centavos": null,
+              "incidencia": "grupo",
+              "tipo_valor": null,
+              "fonte": null,
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": null
+            },
+            {
+              "descricao": "Transporte (volta, estimada igual à ida)",
+              "categoria": "transporte",
+              "valor_centavos": null,
+              "incidencia": "grupo",
+              "tipo_valor": null,
+              "fonte": null,
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": null
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 2000,
+            "transporte": null,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 2000,
+          "total_centavos": null,
+          "saldo_restante_centavos": null,
+          "excedente_orcamento_centavos": null,
+          "dados_faltantes": [
+            "custos[1].valor_centavos",
+            "custos[2].valor_centavos"
+          ],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": null,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados.",
+              "Completar os dados faltantes antes de aprovar a proposta.",
+              "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+            ]
+          }
+        }
+      }
+    ],
+    "revisoes_realizadas": 0,
+    "analises_eventos": [],
+    "orientacoes_financeiras": [],
+    "modelo_planejador": null,
+    "observability": {
+      "planejador_elapsed_ms": null,
+      "eventos_elapsed_ms": 4103.21,
+      "financeiro_elapsed_ms": 0.25,
+      "request_id": "388f4785e1374ba3a6c5625c847b0781",
+      "total_elapsed_ms": 11864.18
+    },
+    "justificativas_pendentes": false,
+    "cartaz": {
+      "imagem": {
+        "nome_arquivo": "cartaz_12dez_completo.png",
+        "mime": "image/png",
+        "tamanho_bytes": 28963,
+        "sha256": "31e625cf71526e537cd58e95e6083abc749db5433b1aed16ecb6a261c0cbd80b"
+      },
+      "leitura": {
+        "evento": "Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+        "evento_status": "lido",
+        "data": "2026-12-12",
+        "data_status": "lido",
+        "local": "Teatro Sesc Garagem (913 Sul)",
+        "local_status": "lido",
+        "sessoes": [
+          "20:00:00"
+        ],
+        "sessoes_status": "lido",
+        "preco_centavos": 2000,
+        "preco_status": "lido",
+        "texto_bruto": "Espetaculos Contemporaneos e Musica no Teatro Sesc (\nData:12/12/2026\nHorario:20:00\nLocal: Teatro Sesc Garagem (913 Sul)\nIngresso: R$ 20,00",
+        "fonte": "ocr",
+        "endereco": null,
+        "regiao_administrativa": null
+      }
+    },
+    "analise_cartaz": {
+      "sair_apos": "18:00:00",
+      "voltar_ate": null,
+      "tempo_deslocamento_min": null,
+      "orcamento_considerado_centavos": 8000,
+      "sessao_selecionada": "20:00:00",
+      "sessoes_avaliadas": [
+        {
+          "horario": "20:00:00",
+          "compativel": true,
+          "motivo": "Começa depois do horário de saída; o tempo de deslocamento não foi estimado."
+        }
+      ],
+      "ingresso_centavos": 2000,
+      "transporte_centavos": null,
+      "total_estimado_centavos": null,
+      "saldo_centavos": null,
+      "origem_dados": {
+        "evento": "cartaz",
+        "local": "cartaz",
+        "data": "cartaz",
+        "preco": "catalogo",
+        "sessoes": "catalogo",
+        "transporte": "indisponivel"
+      },
+      "pendencias": [],
+      "resumo": "Sessão das 20h: considerando só o ingresso (R$ 20,00), restam R$ 60,00 do orçamento de R$ 80,00. Não consegui estimar o transporte agora. Tente de novo em instantes."
+    },
+    "conciliacao_cartaz": {
+      "status": "confirmado",
+      "evento_cartaz": {
+        "nome_evento": "Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+        "data": "2026-12-12",
+        "local": "Teatro Sesc Garagem (913 Sul)",
+        "sessoes": [
+          "20:00:00"
+        ],
+        "preco_ingresso": "20",
+        "preco_cortado": false,
+        "texto_bruto_ocr": "Espetaculos Contemporaneos e Musica no Teatro Sesc (\nData:12/12/2026\nHorario:20:00\nLocal: Teatro Sesc Garagem (913 Sul)\nIngresso: R$ 20,00"
+      },
+      "evento_catalogo": {
+        "codigo": "EVT-CUL-teatro-sesc-garagem-913-sul",
+        "nome": "Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+        "descricao": "Teatro Sesc Garagem — 913 Sul · Asa Sul · Organização: Sesc-DF · Fonte: espacos_culturais",
+        "categoria": "Teatro e Artes Cênicas",
+        "regiao_administrativa": "Plano Piloto",
+        "endereco": "SEPS 713/913, Lote E, Asa Sul, Brasília - DF",
+        "ambiente": "coberto",
+        "adequado_criancas": null,
+        "acessibilidade": null,
+        "horarios": "08/12/2026 às 20:00",
+        "preco_minimo": "20.0",
+        "preco_maximo": null,
+        "regras_preco": "A partir de R$ 20.00 (conferir taxa e lotes na fonte oficial).",
+        "duracao_estimada_minutos": null,
+        "fonte_url": "https://www.df.gov.br/",
+        "verificado_em": "2026-12-08",
+        "publicado": true,
+        "latitude": -15.8211,
+        "longitude": -47.9178,
+        "origem_tabela": "eventos_brasilia",
+        "fonte": "espacos_culturais",
+        "data_inicio": "2026-12-08",
+        "hora_inicio": "20:00:00",
+        "data_fim": "2026-12-28",
+        "hora_fim": "22:00:00",
+        "dia_semana": "terça-feira",
+        "local_nome": "Teatro Sesc Garagem — 913 Sul",
+        "organizador": "Sesc-DF",
+        "gratuito": false,
+        "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
+        "url_evento": "https://www.df.gov.br/"
+      },
+      "preco_estimado": "20.00",
+      "origem_preco": "catalogo",
+      "sessoes_disponiveis": [
+        "20:00:00"
+      ],
+      "origem_horario": "catalogo",
+      "divergencias": [],
+      "mensagem_status": "Evento 'Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)' confirmado no catálogo oficial do BSBora. Programação, horários e valores validados.",
+      "precisa_confirmacao": false,
+      "campos_para_confirmar": []
+    },
+    "extracao_cartaz": null
+  }
+}

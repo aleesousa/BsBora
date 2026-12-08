@@ -1,0 +1,17 @@
+{
+  "cenario": "B7b_detalhar_divergente",
+  "porta": 8000,
+  "rota": "/api/agents/planner/detalhar",
+  "pedido": {
+    "session_id": "4d909e17f7944299a5db5e42c88b9a12",
+    "opcao": 1
+  },
+  "cartaz": null,
+  "status_code": 409,
+  "x_request_id": "4a4948c7bff14183b36c1b5f74849022",
+  "tempo_cliente_s": 0.0,
+  "resposta": {
+    "detail": "A conciliação do cartaz ainda tem pendências. Confira os dados na fonte e refaça a consulta com um cartaz atualizado.",
+    "request_id": "4a4948c7bff14183b36c1b5f74849022"
+  }
+}

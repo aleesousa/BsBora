@@ -1,0 +1,1048 @@
+{
+  "cenario": "A2_planejar_texto",
+  "porta": 8000,
+  "rota": "/api/agents/planner/planejar",
+  "pedido": {
+    "origem": "Taguatinga",
+    "data": "2026-12-12",
+    "participantes": 1,
+    "mensagem": "Quero um programa cultural à noite no sábado, saio depois das 18h e tenho R$ 80",
+    "orcamento_centavos": 8000
+  },
+  "cartaz": null,
+  "status_code": 200,
+  "x_request_id": "fc7b63c30962429c82421d77165ed46f",
+  "tempo_cliente_s": 79.9,
+  "resposta": {
+    "session_id": "9016760946654da8b090e50a42277f31",
+    "sugestoes": [
+      {
+        "opcao": 1,
+        "codigo": "PSS-013",
+        "nome": "Centro Cultural Banco do Brasil Brasília",
+        "motivo": "O Centro Cultural Banco do Brasil Brasília é o candidato mais próximo da prioridade financeira e está dentro do orçamento. Além disso, oferece uma variedade de atividades culturais como exposições, teatro e cinema.",
+        "regiao_administrativa": "Plano Piloto",
+        "ambiente": "coberto",
+        "preco_entrada_centavos": 0,
+        "transporte": {
+          "meio": "onibus",
+          "distancia_km": 29.64,
+          "tempo_estimado_min": 33,
+          "custo_trecho_centavos": null,
+          "trechos": [
+            {
+              "sentido": "ida_e_volta",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "custo_total_centavos": 1200,
+        "status_financeiro": "aprovado",
+        "fonte_url": "https://ccbb.com.br/brasilia/",
+        "sessao_data": null,
+        "sessao_horario": null,
+        "versao_proposta": "e006da2d9242b311f7c23ff5b931d2ce525eb48ac45ae35b2865b53885d5c60c",
+        "custos": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Centro Cultural Banco do Brasil Brasília",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://ccbb.com.br/brasilia/",
+              "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+              "quantidade": 1,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1200,
+          "total_centavos": 1200,
+          "saldo_restante_centavos": 6800,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados."
+            ]
+          }
+        },
+        "origem_preco": null,
+        "origem_horario": null
+      },
+      {
+        "opcao": 2,
+        "codigo": "PSS-054",
+        "nome": "Centro Cultural da Caixa (Caixa Cultural Brasília)",
+        "motivo": "O Centro Cultural da Caixa (Caixa Cultural Brasília) também está dentro do orçamento e é um bom candidato. Ele oferece galerias, teatro e uma variedade de atividades culturais.",
+        "regiao_administrativa": "Plano Piloto",
+        "ambiente": "coberto",
+        "preco_entrada_centavos": 0,
+        "transporte": {
+          "meio": "onibus",
+          "distancia_km": 22.19,
+          "tempo_estimado_min": 25,
+          "custo_trecho_centavos": null,
+          "trechos": [
+            {
+              "sentido": "ida_e_volta",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "custo_total_centavos": 1200,
+        "status_financeiro": "aprovado",
+        "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf",
+        "sessao_data": null,
+        "sessao_horario": null,
+        "versao_proposta": "82fadf78fadb55e03a3706bf98ebcc48ca9a29a07c51c01e0dd77d21b31b47e5",
+        "custos": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Centro Cultural da Caixa (Caixa Cultural Brasília)",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf",
+              "observacao": "Preço único cadastrado. Condições: Entrada franca para todas as galerias e exposições; teatro com preços populares e meia-entrada.",
+              "quantidade": 1,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1200,
+          "total_centavos": 1200,
+          "saldo_restante_centavos": 6800,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados."
+            ]
+          }
+        },
+        "origem_preco": null,
+        "origem_horario": null
+      },
+      {
+        "opcao": 3,
+        "codigo": "PSS-012",
+        "nome": "Biblioteca Nacional de Brasília",
+        "motivo": "A Biblioteca Nacional de Brasília está disponível dentro do orçamento e é uma opção cultural adequada para a noite. Ela oferece acesso gratuito à biblioteca, sem custos adicionais.",
+        "regiao_administrativa": "Plano Piloto",
+        "ambiente": "coberto",
+        "preco_entrada_centavos": 0,
+        "transporte": {
+          "meio": "onibus",
+          "distancia_km": 21.57,
+          "tempo_estimado_min": 25,
+          "custo_trecho_centavos": null,
+          "trechos": [
+            {
+              "sentido": "ida_e_volta",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "custo_total_centavos": 1200,
+        "status_financeiro": "aprovado",
+        "fonte_url": "https://www.google.com/search?q=Biblioteca+Nacional+de+Bras%C3%ADlia",
+        "sessao_data": null,
+        "sessao_horario": null,
+        "versao_proposta": "ee1ff78d6376fb0b88e182d918e80ea34fb3d2ec47228ab4fbc5fc7ec95e39bb",
+        "custos": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Biblioteca Nacional de Brasília",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.google.com/search?q=Biblioteca+Nacional+de+Bras%C3%ADlia",
+              "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+              "quantidade": 1,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1200,
+          "total_centavos": 1200,
+          "saldo_restante_centavos": 6800,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados."
+            ]
+          }
+        },
+        "origem_preco": null,
+        "origem_horario": null
+      }
+    ],
+    "clima": {
+      "regiao": "Plano Piloto",
+      "data": "2026-12-12",
+      "status": "disponivel",
+      "temperatura_maxima": 25.7,
+      "temperatura_minima": 23.0,
+      "probabilidade_chuva": 75,
+      "precipitacao_mm": 0.1,
+      "codigo_clima": 51,
+      "descricao_clima": "Garoa leve",
+      "chove": true,
+      "recomendacao_ambiente": "coberto",
+      "aviso": "Atenção ao clima em Plano Piloto: garoa leve prevista para 12/12/2026 com 75% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Guará (corredor da rota).",
+      "regiao_normalizada": "plano piloto",
+      "latitude": -15.7975,
+      "longitude": -47.8919,
+      "localizacao_aproximada": false,
+      "fonte": "Open-Meteo",
+      "estimativa_sazonal_inmet": false,
+      "chove_preventivo": true,
+      "estacao_sazonal_df": null,
+      "regiao_origem": "Taguatinga",
+      "regiao_rota_intermediaria": "Guará",
+      "chove_no_trajeto": true,
+      "alerta_trajeto": "Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Guará (corredor da rota).",
+      "turno_avaliado": "noite",
+      "previsao_turnos": {
+        "manha": {
+          "turno": "manha",
+          "temperatura_maxima": 29.7,
+          "temperatura_minima": 21.1,
+          "probabilidade_chuva": 22,
+          "precipitacao_mm": 0.2,
+          "codigo_clima": 51,
+          "descricao_clima": "Garoa leve",
+          "chove": true
+        },
+        "tarde": {
+          "turno": "tarde",
+          "temperatura_maxima": 30.2,
+          "temperatura_minima": 26.0,
+          "probabilidade_chuva": 76,
+          "precipitacao_mm": 0.9,
+          "codigo_clima": 51,
+          "descricao_clima": "Garoa leve",
+          "chove": true
+        },
+        "noite": {
+          "turno": "noite",
+          "temperatura_maxima": 25.7,
+          "temperatura_minima": 23.0,
+          "probabilidade_chuva": 75,
+          "precipitacao_mm": 0.1,
+          "codigo_clima": 51,
+          "descricao_clima": "Garoa leve",
+          "chove": true
+        }
+      }
+    },
+    "agentes": [
+      {
+        "agente": "rag",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 5538,
+        "detalhe": null
+      },
+      {
+        "agente": "eventos",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 1415,
+        "detalhe": null
+      },
+      {
+        "agente": "clima",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 765,
+        "detalhe": null
+      },
+      {
+        "agente": "clima",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 764,
+        "detalhe": null
+      },
+      {
+        "agente": "clima",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 606,
+        "detalhe": null
+      },
+      {
+        "agente": "clima",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 1255,
+        "detalhe": null
+      },
+      {
+        "agente": "clima",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 1235,
+        "detalhe": null
+      },
+      {
+        "agente": "clima",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 832,
+        "detalhe": null
+      },
+      {
+        "agente": "clima",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 1250,
+        "detalhe": null
+      },
+      {
+        "agente": "clima",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 747,
+        "detalhe": null
+      },
+      {
+        "agente": "clima",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 1332,
+        "detalhe": null
+      },
+      {
+        "agente": "clima",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 1239,
+        "detalhe": null
+      },
+      {
+        "agente": "clima",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 830,
+        "detalhe": null
+      },
+      {
+        "agente": "transporte",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 5015,
+        "detalhe": null
+      },
+      {
+        "agente": "transporte",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 1957,
+        "detalhe": null
+      },
+      {
+        "agente": "transporte",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 1874,
+        "detalhe": null
+      },
+      {
+        "agente": "transporte",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 1994,
+        "detalhe": null
+      },
+      {
+        "agente": "transporte",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 1871,
+        "detalhe": null
+      },
+      {
+        "agente": "transporte",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 1876,
+        "detalhe": null
+      },
+      {
+        "agente": "financeiro",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "financeiro",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "financeiro",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "financeiro",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "financeiro",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      },
+      {
+        "agente": "financeiro",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      }
+    ],
+    "avisos": [
+      "Atenção ao clima em Plano Piloto: garoa leve prevista para 12/12/2026 com 75% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Guará (corredor da rota).",
+      "Atenção ao clima em Samambaia: garoa leve prevista para 12/12/2026 com 75% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída).",
+      "Atenção ao clima em Não confirmada: garoa leve prevista para 12/12/2026 com 75% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Região 'Não confirmada' não identificada entre as 37 RAs; previsão consultada para a referência central de Brasília (Plano Piloto).",
+      "Atenção ao clima em Planaltina: garoa leve prevista para 12/12/2026 com 69% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Sobradinho (corredor da rota).",
+      "Atenção ao clima em Núcleo Bandeirante: garoa leve prevista para 12/12/2026 com 75% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Águas Claras (corredor da rota).",
+      "Atenção ao clima em Sobradinho: garoa moderada prevista para 12/12/2026 com 57% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Cruzeiro (corredor da rota).",
+      "Atenção ao clima em Lago Sul: nublado prevista para 12/12/2026 com 57% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Candangolândia (corredor da rota).",
+      "Atenção ao clima em Ceilândia: garoa leve prevista para 12/12/2026 com 75% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída).",
+      "Atenção ao clima em Sobradinho II: garoa moderada prevista para 12/12/2026 com 57% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Sobradinho (corredor da rota).",
+      "Atenção ao clima em Lago Norte: garoa leve prevista para 12/12/2026 com 57% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Guará (corredor da rota).",
+      "Atenção ao clima em Jardim Botânico: nublado prevista para 12/12/2026 com 57% de chance de chuva no turno da noite. Opções cobertas (cinemas, teatros e museus) são recomendadas. Também há previsão de chuva no trajeto passando por Taguatinga (saída) e Candangolândia (corredor da rota).",
+      "PSS-013: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "PSS-054: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "PSS-012: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "PSS-015: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "PSS-063: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "PSS-047: o cálculo inclui estimativas identificadas nos itens de custo."
+    ],
+    "llm": "ollama",
+    "execution_id": "1e599d822ed443dd9a32e0694aca5028",
+    "avaliacoes_financeiras": [
+      {
+        "execution_id": "1e599d822ed443dd9a32e0694aca5028",
+        "codigo": "PSS-013",
+        "versao_proposta": "e006da2d9242b311f7c23ff5b931d2ce525eb48ac45ae35b2865b53885d5c60c",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 1,
+          "orcamento_disponivel_centavos": 8000,
+          "custos": [
+            {
+              "descricao": "Entrada: Centro Cultural Banco do Brasil Brasília",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://ccbb.com.br/brasilia/",
+              "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "resultado": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Centro Cultural Banco do Brasil Brasília",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://ccbb.com.br/brasilia/",
+              "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+              "quantidade": 1,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1200,
+          "total_centavos": 1200,
+          "saldo_restante_centavos": 6800,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados."
+            ]
+          }
+        }
+      },
+      {
+        "execution_id": "1e599d822ed443dd9a32e0694aca5028",
+        "codigo": "PSS-054",
+        "versao_proposta": "82fadf78fadb55e03a3706bf98ebcc48ca9a29a07c51c01e0dd77d21b31b47e5",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 1,
+          "orcamento_disponivel_centavos": 8000,
+          "custos": [
+            {
+              "descricao": "Entrada: Centro Cultural da Caixa (Caixa Cultural Brasília)",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf",
+              "observacao": "Preço único cadastrado. Condições: Entrada franca para todas as galerias e exposições; teatro com preços populares e meia-entrada."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "resultado": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Centro Cultural da Caixa (Caixa Cultural Brasília)",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf",
+              "observacao": "Preço único cadastrado. Condições: Entrada franca para todas as galerias e exposições; teatro com preços populares e meia-entrada.",
+              "quantidade": 1,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1200,
+          "total_centavos": 1200,
+          "saldo_restante_centavos": 6800,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados."
+            ]
+          }
+        }
+      },
+      {
+        "execution_id": "1e599d822ed443dd9a32e0694aca5028",
+        "codigo": "PSS-012",
+        "versao_proposta": "ee1ff78d6376fb0b88e182d918e80ea34fb3d2ec47228ab4fbc5fc7ec95e39bb",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 1,
+          "orcamento_disponivel_centavos": 8000,
+          "custos": [
+            {
+              "descricao": "Entrada: Biblioteca Nacional de Brasília",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.google.com/search?q=Biblioteca+Nacional+de+Bras%C3%ADlia",
+              "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "resultado": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Biblioteca Nacional de Brasília",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.google.com/search?q=Biblioteca+Nacional+de+Bras%C3%ADlia",
+              "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+              "quantidade": 1,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1200,
+          "total_centavos": 1200,
+          "saldo_restante_centavos": 6800,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados."
+            ]
+          }
+        }
+      },
+      {
+        "execution_id": "1e599d822ed443dd9a32e0694aca5028",
+        "codigo": "PSS-015",
+        "versao_proposta": "d0e84cf5e93466fcf8204debf2de01500dd46817be1909208ad8b710bd01a8a0",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 1,
+          "orcamento_disponivel_centavos": 8000,
+          "custos": [
+            {
+              "descricao": "Entrada: Espaço Cultural Renato Russo",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo",
+              "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "resultado": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Espaço Cultural Renato Russo",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo",
+              "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+              "quantidade": 1,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1200,
+          "total_centavos": 1200,
+          "saldo_restante_centavos": 6800,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados."
+            ]
+          }
+        }
+      },
+      {
+        "execution_id": "1e599d822ed443dd9a32e0694aca5028",
+        "codigo": "PSS-063",
+        "versao_proposta": "b262af1cd2ccb496213478f0b905ea8f9fe6813c836120fb9cb776f2feef7ba1",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 1,
+          "orcamento_disponivel_centavos": 8000,
+          "custos": [
+            {
+              "descricao": "Entrada: Quartel General do Exército",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_civica_setur_atualizado-pdf",
+              "observacao": "Preço único cadastrado. Condições: Entrada franca ao saguão e ao Museu das Armas."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "resultado": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Quartel General do Exército",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_civica_setur_atualizado-pdf",
+              "observacao": "Preço único cadastrado. Condições: Entrada franca ao saguão e ao Museu das Armas.",
+              "quantidade": 1,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1200,
+          "total_centavos": 1200,
+          "saldo_restante_centavos": 6800,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados."
+            ]
+          }
+        }
+      },
+      {
+        "execution_id": "1e599d822ed443dd9a32e0694aca5028",
+        "codigo": "PSS-047",
+        "versao_proposta": "5e408b29b19ad2dda458d5a1070d3e795f5184da8e5e1bae8a2fac8fcf072541",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 1,
+          "orcamento_disponivel_centavos": 8000,
+          "custos": [
+            {
+              "descricao": "Entrada: Setor de Embaixadas (Norte e Sul)",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+              "observacao": "Preço único cadastrado. Condições: Acesso gratuito mediante agendamento direto com cada embaixada."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "resultado": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Setor de Embaixadas (Norte e Sul)",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+              "observacao": "Preço único cadastrado. Condições: Acesso gratuito mediante agendamento direto com cada embaixada.",
+              "quantidade": 1,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1200,
+          "total_centavos": 1200,
+          "saldo_restante_centavos": 6800,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados."
+            ]
+          }
+        }
+      }
+    ],
+    "revisoes_realizadas": 0,
+    "analises_eventos": [
+      {
+        "tentativa": 0,
+        "modelo": "qwen2.5:3b",
+        "selecao": [
+          {
+            "codigo": "PSS-013",
+            "campo_evidencia": "preco_maximo_centavos",
+            "evidencia": 0,
+            "fonte_url": "https://ccbb.com.br/brasilia/"
+          },
+          {
+            "codigo": "PSS-054",
+            "campo_evidencia": "preco_maximo_centavos",
+            "evidencia": 0,
+            "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cultural_setur-2026-1-pdf"
+          },
+          {
+            "codigo": "PSS-012",
+            "campo_evidencia": "preco_maximo_centavos",
+            "evidencia": 0,
+            "fonte_url": "https://www.google.com/search?q=Biblioteca+Nacional+de+Bras%C3%ADlia"
+          },
+          {
+            "codigo": "PSS-015",
+            "campo_evidencia": "preco_maximo_centavos",
+            "evidencia": 0,
+            "fonte_url": "https://www.google.com/search?q=Espa%C3%A7o+Cultural+Renato+Russo"
+          },
+          {
+            "codigo": "PSS-063",
+            "campo_evidencia": "preco_maximo_centavos",
+            "evidencia": 0,
+            "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_civica_setur_atualizado-pdf"
+          },
+          {
+            "codigo": "PSS-047",
+            "campo_evidencia": "preco_maximo_centavos",
+            "evidencia": 0,
+            "fonte_url": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf"
+          }
+        ]
+      }
+    ],
+    "orientacoes_financeiras": [
+      {
+        "codigo": "PSS-013",
+        "prioridade": "priorizar_aprovada",
+        "tentativa": 0,
+        "modelo": "qwen2.5:3b"
+      }
+    ],
+    "modelo_planejador": "qwen2.5:3b",
+    "observability": {
+      "planejador_elapsed_ms": 20412.32,
+      "eventos_elapsed_ms": 35048.88,
+      "financeiro_elapsed_ms": 2959.07,
+      "request_id": "fc7b63c30962429c82421d77165ed46f",
+      "total_elapsed_ms": 79902.69
+    },
+    "justificativas_pendentes": false,
+    "cartaz": null,
+    "analise_cartaz": null,
+    "conciliacao_cartaz": null,
+    "extracao_cartaz": null
+  }
+}

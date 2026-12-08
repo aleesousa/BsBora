@@ -1,0 +1,31 @@
+{"event": "planner_agente", "agente": "rag", "fonte": "real", "situacao": "ok", "duracao_ms": 5538.94, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "eventos", "fonte": "real", "situacao": "ok", "duracao_ms": 1415.73, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 765.53, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 764.95, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 606.1, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 1255.22, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 1235.39, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 832.25, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 1250.06, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 747.04, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 1332.89, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 1239.01, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 830.99, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_ollama", "situacao": "ok", "duracao_ms": 33633.15, "agente": "eventos", "tarefa": "selecionar", "modelo": "qwen2.5:3b", "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 5015.35, "fila_ms": 0.02, "destino_por_coordenadas": true, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 1957.56, "fila_ms": 4957.5, "destino_por_coordenadas": true, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 1874.89, "fila_ms": 6915.12, "destino_por_coordenadas": true, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 1994.69, "fila_ms": 8790.06, "destino_por_coordenadas": true, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 1871.33, "fila_ms": 10784.81, "destino_por_coordenadas": true, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 1876.86, "fila_ms": 12656.19, "destino_por_coordenadas": true, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.93, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.82, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.79, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.81, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.73, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.75, "fila_ms": 0.0, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_rodada", "tentativa": 0, "candidatos": 6, "aprovados_acumulados": 6, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_ollama", "situacao": "ok", "duracao_ms": 2954.24, "agente": "financeiro", "tarefa": "orientar", "modelo": "qwen2.5:3b", "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_ollama", "situacao": "ok", "duracao_ms": 20410.2, "agente": "planejador", "tarefa": "sugestoes", "modelo": "qwen2.5:3b", "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_geracao", "situacao": "ok", "duracao_ms": 20412.32, "agente": "planejador", "tarefa": "sugestoes", "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}
+{"event": "planner_fase", "situacao": "ok", "duracao_ms": 79902.69, "status_code": 200, "execution_id": "1e599d822ed443dd9a32e0694aca5028", "llm": "ollama", "resposta_rapida": false, "request_id": "fc7b63c30962429c82421d77165ed46f", "fase": "planejar"}

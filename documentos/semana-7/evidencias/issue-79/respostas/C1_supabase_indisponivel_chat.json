@@ -1,0 +1,38 @@
+{
+  "cenario": "C1_supabase_indisponivel_chat",
+  "porta": 8001,
+  "rota": "/api/chat",
+  "pedido": {
+    "message": "Quero uma sugestão de teatro ou música para sábado à noite, com a fonte.",
+    "history": [],
+    "agent_planning": false,
+    "transport": "onibus",
+    "catalog_source": "supabase",
+    "catalog_tables": [
+      "passeios",
+      "sessoes_cinema",
+      "eventos_brasilia"
+    ],
+    "context": {
+      "month": "2026-12",
+      "participants": 1,
+      "available_centavos": 8000,
+      "origin": "Taguatinga",
+      "interests": [
+        "cultura"
+      ],
+      "children": false,
+      "free_dates": [
+        "2026-12-12"
+      ],
+      "occupied_slots": []
+    }
+  },
+  "cartaz": null,
+  "status_code": 503,
+  "x_request_id": null,
+  "tempo_cliente_s": 0.1,
+  "resposta": {
+    "detail": "Não foi possível consultar a busca do catálogo. Tente novamente mais tarde."
+  }
+}

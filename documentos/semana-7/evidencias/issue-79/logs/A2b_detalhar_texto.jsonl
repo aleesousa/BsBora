@@ -1,0 +1,12 @@
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 1929.57, "fila_ms": 0.01, "destino_por_coordenadas": true, "request_id": "e0390243582d49ceb6f384edbe306a9c", "fase": "detalhar"}
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 1949.92, "fila_ms": 1929.55, "destino_por_coordenadas": true, "request_id": "e0390243582d49ceb6f384edbe306a9c", "fase": "detalhar"}
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 1958.57, "fila_ms": 3879.55, "destino_por_coordenadas": true, "request_id": "e0390243582d49ceb6f384edbe306a9c", "fase": "detalhar"}
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 1928.74, "fila_ms": 5838.17, "destino_por_coordenadas": true, "request_id": "e0390243582d49ceb6f384edbe306a9c", "fase": "detalhar"}
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 1959.99, "fila_ms": 7766.95, "destino_por_coordenadas": true, "request_id": "e0390243582d49ceb6f384edbe306a9c", "fase": "detalhar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.73, "fila_ms": 0.0, "request_id": "e0390243582d49ceb6f384edbe306a9c", "fase": "detalhar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.63, "fila_ms": 0.0, "request_id": "e0390243582d49ceb6f384edbe306a9c", "fase": "detalhar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.61, "fila_ms": 0.0, "request_id": "e0390243582d49ceb6f384edbe306a9c", "fase": "detalhar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.57, "fila_ms": 0.0, "request_id": "e0390243582d49ceb6f384edbe306a9c", "fase": "detalhar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.54, "fila_ms": 0.0, "request_id": "e0390243582d49ceb6f384edbe306a9c", "fase": "detalhar"}
+{"event": "planner_geracao", "situacao": "ok", "duracao_ms": 0.0, "agente": "planejador", "tarefa": "roteiro", "request_id": "e0390243582d49ceb6f384edbe306a9c", "fase": "detalhar"}
+{"event": "planner_fase", "situacao": "ok", "duracao_ms": 9733.07, "status_code": 200, "execution_id": "586df5a27f464a8499f562f5ac33529f", "llm": "deterministico", "request_id": "e0390243582d49ceb6f384edbe306a9c", "fase": "detalhar"}
