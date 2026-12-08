@@ -22,9 +22,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "81b5287111a0abd3",
-    "coletado_em": "2026-12-08T10:07:47-03:00",
+    "coletado_em": "2026-12-08T19:05:07-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-08T10:07:47-03:00"
+    "verificado_em": "2026-12-08T19:05:07-03:00"
   },
   {
     "id_evento": "SHOW-arena-brb-festival-grandes-shows",
@@ -49,9 +49,9 @@
     "url_evento": "https://www.ticketmaster.com.br/",
     "publicado": true,
     "hash_conteudo": "fabf5ad26542b569",
-    "coletado_em": "2026-12-08T10:07:47-03:00",
+    "coletado_em": "2026-12-08T19:05:07-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-08T10:07:47-03:00"
+    "verificado_em": "2026-12-08T19:05:07-03:00"
   },
   {
     "id_evento": "SHOW-opera-hall-shows-vila-planalto",
@@ -76,9 +76,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "9ca6abe00bb31682",
-    "coletado_em": "2026-12-08T10:07:47-03:00",
+    "coletado_em": "2026-12-08T19:05:07-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-08T10:07:47-03:00"
+    "verificado_em": "2026-12-08T19:05:07-03:00"
   },
   {
     "id_evento": "SHOW-complexo-fora-do-eixo-festas-saan",
@@ -103,9 +103,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "9dcb3916c2717148",
-    "coletado_em": "2026-12-08T10:07:47-03:00",
+    "coletado_em": "2026-12-08T19:05:07-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-08T10:07:47-03:00"
+    "verificado_em": "2026-12-08T19:05:07-03:00"
   },
   {
     "id_evento": "SHOW-worlld-brasilia-shows-sertanejo-sia",
@@ -130,8 +130,8 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "07ca022fd7b23535",
-    "coletado_em": "2026-12-08T10:07:47-03:00",
+    "coletado_em": "2026-12-08T19:05:07-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-08T10:07:47-03:00"
+    "verificado_em": "2026-12-08T19:05:07-03:00"
   }
 ]

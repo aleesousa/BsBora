@@ -1,7 +1,7 @@
 {
-  "executado_em": "2026-12-08T10:07:30-03:00",
-  "duracao_total_segundos": 19.134,
-  "total_eventos_consolidados": 432,
+  "executado_em": "2026-12-08T19:04:52-03:00",
+  "duracao_total_segundos": 17.334,
+  "total_eventos_consolidados": 425,
   "total_duplicatas_removidas": 0,
   "total_descartados_vencidos": 0,
   "fontes_executadas": [
@@ -22,92 +22,56 @@
   ],
   "detalhes_por_fonte": {
     "sympla": {
-      "executado_em": "2026-12-08T10:07:30-03:00",
+      "executado_em": "2026-12-08T19:04:52-03:00",
       "paginas_solicitadas": 4,
-      "paginas_sucesso": 4,
-      "paginas_falha": 0,
+      "paginas_sucesso": 0,
+      "paginas_falha": 1,
       "estrategias_usadas": [
-        "nextjs_rsc"
+        "fallback_offline"
       ],
-      "eventos_brutos": 245,
-      "eventos_validos": 196,
-      "eventos_descartados": 0,
-      "duplicatas_removidas": 49,
-      "tentativa_rede": true,
-      "sucesso_rede": true,
-      "usou_fallback": false,
-      "origem_tipo": "live",
-      "idade_snapshot_dias": 0,
-      "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 6.169,
-      "distribuicao_ra": {
-        "Plano Piloto": 100,
-        "Sudoeste/Octogonal": 13,
-        "Lago Sul": 12,
-        "Ceilândia": 11,
-        "Águas Claras": 11,
-        "Samambaia": 7,
-        "Núcleo Bandeirante": 7,
-        "Guará": 5,
-        "Lago Norte": 4,
-        "Cruzeiro": 3,
-        "Taguatinga": 3,
-        "SIA": 3,
-        "Sol Nascente/Pôr do Sol": 2,
-        "Vicente Pires": 2,
-        "Itapoã": 2,
-        "Planaltina": 2,
-        "Recanto das Emas": 2,
-        "26 de Setembro": 1,
-        "Gama": 1,
-        "Varjão": 1,
-        "São Sebastião": 1,
-        "Sobradinho": 1,
-        "Paranoá": 1,
-        "Candangolândia": 1
-      },
-      "distribuicao_categoria": {
-        "Eventos Culturais": 137,
-        "Música e Vida Noturna": 43,
-        "Teatro e Comédia": 6,
-        "Cursos e Palestras": 3,
-        "Cultura e Feiras": 3,
-        "Esporte e Bem-Estar": 2,
-        "Gastronomia": 2
-      },
-      "erros": []
-    },
-    "geek_torneios": {
-      "executado_em": "2026-12-08T10:07:36-03:00",
-      "fontes_consultadas": [
-        "fallback_oficial_brasilia"
-      ],
-      "eventos_brutos": 9,
-      "eventos_validos": 9,
-      "eventos_descartados": 0,
+      "eventos_brutos": 3,
+      "eventos_validos": 0,
+      "eventos_descartados": 3,
       "duplicatas_removidas": 0,
       "tentativa_rede": true,
       "sucesso_rede": false,
       "usou_fallback": true,
       "origem_tipo": "snapshot",
       "idade_snapshot_dias": 4,
+      "quantidade_descartados_vencidos": 3,
+      "duracao_segundos": 0.27,
+      "distribuicao_ra": {},
+      "distribuicao_categoria": {},
+      "erros": [
+        "Página 1: HTML retornado sem eventos estruturados."
+      ]
+    },
+    "geek_torneios": {
+      "executado_em": "2026-12-08T19:04:52-03:00",
+      "fontes_consultadas": [
+        "calendario_nerd_live"
+      ],
+      "eventos_brutos": 2,
+      "eventos_validos": 2,
+      "eventos_descartados": 0,
+      "duplicatas_removidas": 0,
+      "tentativa_rede": true,
+      "sucesso_rede": true,
+      "usou_fallback": false,
+      "origem_tipo": "live",
+      "idade_snapshot_dias": 0,
       "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 0.122,
+      "duracao_segundos": 0.748,
       "distribuicao_ra": {
-        "Plano Piloto": 7,
-        "Taguatinga": 1,
-        "Águas Claras": 1
+        "Plano Piloto": 2
       },
       "distribuicao_categoria": {
-        "Torneios e eSports": 3,
-        "Jogos de Tabuleiro e RPG": 2,
-        "Card Games (TCG)": 2,
-        "Cultura Pop e Anime": 2
+        "Eventos Geek e Cultura Pop": 2
       },
       "erros": []
     },
     "ccbb_brasilia": {
-      "executado_em": "2026-12-08T10:07:36-03:00",
+      "executado_em": "2026-12-08T19:04:53-03:00",
       "eventos_brutos": 6,
       "eventos_validos": 4,
       "eventos_descartados": 2,
@@ -117,7 +81,7 @@
       "origem_tipo": "snapshot",
       "idade_snapshot_dias": 4,
       "quantidade_descartados_vencidos": 2,
-      "duracao_segundos": 3.627,
+      "duracao_segundos": 3.606,
       "distribuicao_categoria": {
         "Exposições e Artes Visuais": 2,
         "Infantil e Oficinas": 1,
@@ -126,7 +90,7 @@
       "erros": []
     },
     "espacos_culturais": {
-      "executado_em": "2026-12-08T10:07:40-03:00",
+      "executado_em": "2026-12-08T19:04:57-03:00",
       "duracao_segundos": 0.001,
       "total_coletados": 19,
       "total_validos": 19,
@@ -167,12 +131,12 @@
       }
     },
     "tech_rpg_comunidades": {
-      "executado_em": "2026-12-08T10:07:40-03:00",
-      "duracao_segundos": 0.159,
-      "total_coletados": 11,
-      "total_validos": 11,
-      "eventos_validos": 11,
-      "total_gratuitos": 11,
+      "executado_em": "2026-12-08T19:04:57-03:00",
+      "duracao_segundos": 0.115,
+      "total_coletados": 10,
+      "total_validos": 10,
+      "eventos_validos": 10,
+      "total_gratuitos": 10,
       "total_pagos": 0,
       "tentativa_rede": true,
       "sucesso_rede": true,
@@ -182,20 +146,20 @@
       "quantidade_descartados": 0,
       "quantidade_descartados_vencidos": 0,
       "distribuicao_ra": {
-        "Plano Piloto": 11
+        "Plano Piloto": 10
       },
       "distribuicao_categoria": {
-        "Tecnologia e Inovação": 7,
+        "Tecnologia e Inovação": 6,
         "Geek e Tecnologia": 2,
         "Geek, RPG e Tabuleiros": 2
       },
       "detalhes_fontes": {
-        "luma": 6,
+        "luma": 5,
         "meetup": 5
       }
     },
     "esportes_corridas": {
-      "executado_em": "2026-12-08T10:07:40-03:00",
+      "executado_em": "2026-12-08T19:04:57-03:00",
       "eventos_validos": 19,
       "total_coletados": 19,
       "total_duplicatas": 0,
@@ -223,7 +187,7 @@
       }
     },
     "gastronomia_feiras": {
-      "executado_em": "2026-12-08T10:07:40-03:00",
+      "executado_em": "2026-12-08T19:04:57-03:00",
       "eventos_validos": 16,
       "total_coletados": 16,
       "total_duplicatas": 0,
@@ -255,12 +219,12 @@
       }
     },
     "bilheteria_digital": {
-      "executado_em": "2026-12-08T13:07:40",
-      "eventos_validos": 35,
-      "total_coletados": 35,
+      "executado_em": "2026-12-08T22:04:57",
+      "eventos_validos": 36,
+      "total_coletados": 36,
       "total_duplicatas": 0,
       "total_gratuitos": 0,
-      "total_shows_musica": 34,
+      "total_shows_musica": 35,
       "total_teatros_comedia": 1,
       "tentativa_rede": true,
       "sucesso_rede": true,
@@ -269,20 +233,20 @@
       "idade_snapshot_dias": 0,
       "quantidade_descartados": 0,
       "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 3.834,
+      "duracao_segundos": 7.582,
       "distribuicao_ra": {
-        "Plano Piloto": 26,
+        "Plano Piloto": 27,
         "Águas Claras": 9
       },
       "distribuicao_categoria": {
         "Show & Música": 15,
-        "Festivais & Festas": 4,
+        "Festivais & Festas": 5,
         "Show & Cultura": 15,
         "Teatro & Comédia": 1
       }
     },
     "turismo_civico": {
-      "executado_em": "2026-12-08T13:07:44",
+      "executado_em": "2026-12-08T22:05:04",
       "eventos_validos": 13,
       "total_coletados": 13,
       "total_duplicatas": 0,
@@ -309,7 +273,7 @@
       }
     },
     "infantil_familia": {
-      "executado_em": "2026-12-08T13:07:44",
+      "executado_em": "2026-12-08T22:05:04",
       "eventos_validos": 18,
       "total_coletados": 18,
       "total_duplicatas": 0,
@@ -343,7 +307,7 @@
       }
     },
     "ecoturismo_natureza": {
-      "executado_em": "2026-12-08T10:07:44-03:00",
+      "executado_em": "2026-12-08T19:05:04-03:00",
       "eventos_validos": 18,
       "total_coletados": 18,
       "total_duplicatas": 0,
@@ -378,7 +342,7 @@
       }
     },
     "bares_vida_noturna": {
-      "executado_em": "2026-12-08T10:07:44-03:00",
+      "executado_em": "2026-12-08T19:05:04-03:00",
       "eventos_validos": 65,
       "total_coletados": 65,
       "total_duplicatas": 0,
@@ -391,7 +355,7 @@
       "idade_snapshot_dias": 0,
       "quantidade_descartados": 0,
       "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 0.001,
+      "duracao_segundos": 0.0,
       "distribuicao_ra": {
         "Plano Piloto": 21,
         "Águas Claras": 5,
@@ -414,7 +378,7 @@
       }
     },
     "agenda_cultural_df": {
-      "executado_em": "2026-12-08T10:07:44-03:00",
+      "executado_em": "2026-12-08T19:05:04-03:00",
       "eventos_validos": 4,
       "total_coletados": 4,
       "total_duplicatas": 0,
@@ -425,7 +389,7 @@
       "idade_snapshot_dias": 0,
       "quantidade_descartados": 0,
       "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 3.04,
+      "duracao_segundos": 2.716,
       "distribuicao_ra": {
         "Ceilândia": 1,
         "Plano Piloto": 2,
@@ -439,7 +403,7 @@
       }
     },
     "grandes_shows_df": {
-      "executado_em": "2026-12-08T10:07:47-03:00",
+      "executado_em": "2026-12-08T19:05:07-03:00",
       "eventos_validos": 5,
       "total_coletados": 5,
       "total_duplicatas": 0,
@@ -452,7 +416,7 @@
       "idade_snapshot_dias": 0,
       "quantidade_descartados": 0,
       "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 2.171,
+      "duracao_segundos": 2.284,
       "distribuicao_ra": {
         "Plano Piloto": 4,
         "SIA": 1
@@ -465,11 +429,11 @@
     }
   },
   "distribuicao_ra": {
-    "Plano Piloto": 229,
-    "Águas Claras": 28,
+    "Plano Piloto": 224,
+    "Águas Claras": 27,
     "Lago Sul": 20,
     "Ceilândia": 19,
-    "Taguatinga": 18,
+    "Taguatinga": 17,
     "Sudoeste/Octogonal": 16,
     "Guará": 16,
     "Samambaia": 12,
@@ -506,49 +470,47 @@
     "Ecoturismo & Natureza Ativa": 14,
     "Turismo Cívico & Solenidades": 8,
     "Infantil, Família & Parques": 8,
-    "Tecnologia e Inovação": 7,
+    "Tecnologia e Inovação": 6,
     "Teatro e Artes Cênicas": 6,
     "Teatro e Comédia": 6,
     "História & Patrimônio Candango": 5,
+    "Festivais & Festas": 5,
     "Música e Shows": 4,
     "Cinema e Audiovisual": 4,
     "Shows e Vida Noturna": 4,
-    "Festivais & Festas": 4,
     "Exposições e Artes Visuais": 3,
     "Infantil, Família & Natureza": 3,
     "Cursos e Palestras": 3,
-    "Torneios e eSports": 3,
     "Infantil, Família & Teatro": 3,
     "Cultura e Feiras": 3,
     "Infantil e Oficinas": 2,
     "Geek, Quadrinhos e Feiras": 2,
     "Geek, RPG e Tabuleiros": 2,
     "Geek e Tecnologia": 2,
+    "Eventos Geek e Cultura Pop": 2,
     "Ecoturismo & Cachoeiras": 2,
     "Ecoturismo & Aventura": 2,
     "Infantil, Família & Ciência": 2,
-    "Jogos de Tabuleiro e RPG": 2,
-    "Card Games (TCG)": 2,
     "Gastronomia": 2,
-    "Cultura Pop e Anime": 2,
     "Infantil, Família & Vivência Rural": 1,
     "Infantil, Família & Educação": 1,
     "Teatro & Comédia": 1
   },
   "distribuicao_origem_tipo": {
     "live": 232,
-    "recorrente": 137,
-    "editorial": 50,
+    "recorrente": 134,
+    "editorial": 46,
     "snapshot": 13
   },
   "total_sincronizado_supabase": 0,
   "total_despublicados_supabase": 0,
   "alertas_operacionais": [
-    "[AVISO] Fonte 'geek_torneios' operou em fallback offline RNF05 (snapshot com 4 dias de idade)",
+    "[ALERTA] Fonte 'sympla' retornou 0 eventos válidos.",
+    "[AVISO] Fonte 'sympla' operou em fallback offline RNF05 (snapshot com 4 dias de idade)",
     "[AVISO] Fonte 'ccbb_brasilia' operou em fallback offline RNF05 (snapshot com 4 dias de idade)",
     "[AVISO] Fonte 'tech_rpg_comunidades' operou em fallback offline RNF05",
     "[AVISO] Fonte 'agenda_cultural_df' operou em fallback offline RNF05",
     "[AVISO] Fonte 'grandes_shows_df' operou em fallback offline RNF05",
-    "[INFO] Existem 197 eventos pagos sem valor de 'preco_minimo' definido (sob consulta)."
+    "[INFO] Existem 201 eventos pagos sem valor de 'preco_minimo' definido (sob consulta)."
   ]
 }
