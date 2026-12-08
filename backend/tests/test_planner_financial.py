@@ -241,7 +241,7 @@ async def test_resposta_rapida_reusa_rota_preserva_os_custos_e_adia_o_ollama(
             {"codigo": "alternativa", "motivo": "Combina com a visita ao parque."},
         ]})
 
-    monkeypatch.setattr(p.llm.ollama, "consultar", consultar)
+    monkeypatch.setattr(p.llm.provedor, "consultar", consultar)
     plano = await p.planejar(pedido(orcamento_centavos=orcamento), resposta_rapida=True)
     assert plano.llm == "deterministico"
     assert not chamadas

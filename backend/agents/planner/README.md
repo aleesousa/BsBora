@@ -36,10 +36,16 @@ e `asyncio.to_thread` para os agentes síncronos.
    Se uma chamada falhar ou devolver uma
    decisão incompatível, a API aplica as regras fixas e informa o fallback.
 
-Os três papéis têm instruções e contratos JSON próprios. Compartilham `OLLAMA_MODEL`
-por padrão. A orquestração em Python chama as ferramentas. Na resposta, `llm` e
-`modelo_planejador` indicam a origem da escolha final. `analises_eventos` e
-`orientacoes_financeiras` registram as decisões validadas do Ollama e a tentativa.
+Os três papéis têm instruções e contratos JSON próprios. Usam o provedor definido
+em `CHAT_PROVIDER`. Com `deepseek`, compartilham `DEEPSEEK_MODEL`. O Planejador
+executa o fluxo completo também quando o site solicita resposta rápida, para que
+Eventos e Financeiro possam consultar a DeepSeek. As consultas que acionam o modelo
+enviam os dados do pedido e as evidências necessárias. Use um perfil fictício nos
+testes e acompanhe os tokens em `planner_deepseek`.
+
+Na resposta, `llm` e `modelo_planejador` indicam a origem da escolha final.
+`analises_eventos` e `orientacoes_financeiras` registram as decisões validadas
+do modelo e a tentativa.
 
 As opções, avaliações por versão, candidatos e avisos ficam em memória por `session_id`.
 
@@ -147,8 +153,8 @@ Coloque as linhas desejadas em `backend/.env`. O modelo está em [.env.example](
 | `PLANNER_AGENTS_MODE` | `real` na API principal, `mock` no servidor isolado | `mock`: todos usam dados de teste. `real`: usa os agentes de `backend/agents/` |
 | `PLANNER_MOCK_AGENTS` | vazio | Com `real`, agentes que continuam em mock: `rag`, `eventos`, `clima`, `transporte`, `financeiro` |
 | `PLANNER_AGENT_TIMEOUT_SECONDS` | `10` | Tempo máximo de cada chamada a um agente |
-| `PLANNER_LLM_MODE` | `auto` | `ollama` ativa os três papéis. `fake` usa regras nos especialistas e JSON fixo no Planejador. `auto` tenta o Ollama e usa fallback em caso de falha. |
-| `PLANNER_EVENTS_MODEL`, `PLANNER_FINANCIAL_MODEL` | `OLLAMA_MODEL` | Modelos locais opcionais para Eventos e Financeiro |
+| `PLANNER_LLM_MODE` | `auto` | `auto` usa o provedor de `CHAT_PROVIDER` e permite respostas fixas se a geração do Planejador falhar. O valor legado `ollama` usa o provedor selecionado sem esse fallback. `fake` usa regras nos especialistas e JSON fixo no Planejador. |
+| `PLANNER_EVENTS_MODEL`, `PLANNER_FINANCIAL_MODEL` | `OLLAMA_MODEL` | Modelos opcionais para Eventos e Financeiro quando `CHAT_PROVIDER=ollama` |
 | `PLANNER_TRANSPORT_CONCURRENCY` | `1` | Chamadas simultâneas ao Transporte real (o Nominatim aceita 1 requisição por segundo) |
 | `PLANNER_MAX_CANDIDATES` | `6` | Quantos candidatos do Eventos seguem para Transporte e Financeiro |
 | `PLANNER_MAX_REVISION_ROUNDS` | `2` | Rodadas extras de revisão por orçamento (0 a 2) |

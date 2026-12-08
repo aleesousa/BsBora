@@ -18,6 +18,7 @@ from .agents.planner.schemas import PlanRequest
 from .agents.planner.sessions import SessionStore
 from .chat_planner import montar_roteiro, pede_roteiro, preparar_roteiro
 from .errors import AssistantError
+from .deepseek import deepseek_content
 from .config import Settings
 from .contracts import ChatObservability, ChatRequest, ChatResponse, CinemaReference, CinemaTour, Draft, DraftStep, EventTour, ItineraryStep, PlaceReference, PlannerTimings, SearchRequest, Tour, parse_tour, period_for_hour, today_local
 from .retrieval import SearchResult, normalized_text, search
@@ -343,38 +344,6 @@ class ReplyTrace:
     grounding: dict = field(default_factory=dict)
 
 
-async def _deepseek_content(client: httpx.AsyncClient, settings: Settings,
-                            messages: list[dict[str, str]], trace: ReplyTrace | None) -> str:
-    response = await client.post(
-        "https://api.deepseek.com/chat/completions",
-        headers={"Authorization": f"Bearer {settings.deepseek_api_key.strip()}"},
-        json={
-            "model": settings.deepseek_model, "messages": messages, "stream": False,
-            "thinking": {"type": "disabled"}, "response_format": {"type": "json_object"},
-            "max_tokens": 2048,
-        }, timeout=120,
-    )
-    if response.status_code == 402:
-        raise AssistantError(503, "A DeepSeek está sem saldo para responder. Confira o saldo da API.")
-    if response.status_code in {401, 403}:
-        raise AssistantError(503, "A DeepSeek recusou as credenciais. Confira a configuração da API.")
-    response.raise_for_status()
-    data = response.json()
-    if not isinstance(data, dict):
-        raise ValueError("Resposta inesperada da DeepSeek.")
-    usage = data.get("usage")
-    if trace is not None and isinstance(usage, dict):
-        trace.model_usage = {
-            key: usage[key]
-            for key in ("prompt_tokens", "prompt_cache_hit_tokens", "prompt_cache_miss_tokens", "completion_tokens")
-            if type(usage.get(key)) is int
-        }
-    choice = data["choices"][0]
-    if choice["finish_reason"] != "stop":
-        raise ValueError("Resposta incompleta da DeepSeek.")
-    return choice["message"]["content"]
-
-
 async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncClient,
                 *, trace: ReplyTrace | None = None) -> ChatResponse:
     trace = trace if trace is not None else ReplyTrace()
@@ -401,7 +370,7 @@ async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCli
         # JSON permite coletar latência e falhas sem registrar mensagens ou credenciais.
         logger.info(json.dumps({
             "event": "chat_response", **metrics.model_dump(), "status_code": status_code,
-            "provider": "ollama" if trace.planner_timings is not None else settings.chat_provider,
+            "provider": settings.chat_provider,
             "model": settings.chat_model if trace.model_called and trace.planner_timings is None else None,
             **({"usage": trace.model_usage} if trace.model_usage else {}),
             "catalog_source": request.catalog_source,
@@ -561,7 +530,8 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
     model_name = "O modelo da DeepSeek" if use_deepseek else "O modelo local"
     try:
         if use_deepseek:
-            content = await _deepseek_content(client, settings, messages, trace)
+            content = await deepseek_content(client, settings, messages, max_tokens=2048,
+                                             usage=trace.model_usage if trace is not None else {})
         else:
             response = await client.post(f"{settings.ollama_url}/api/chat", json={
                 "model": settings.ollama_model, "messages": messages, "format": schema,

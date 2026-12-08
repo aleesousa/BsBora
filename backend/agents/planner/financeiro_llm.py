@@ -4,7 +4,7 @@ import re
 from typing import TYPE_CHECKING, Literal
 
 from ..contracts import AgentContract, FinancialResponse
-from .llm import LLMError, OllamaLLM
+from .llm import LLMError, ClienteLLM
 
 if TYPE_CHECKING:
     from .schemas import FinancialAssessment, PlanRequest
@@ -37,7 +37,7 @@ class OrientacaoFinanceira(DecisaoFinanceira):
 
 
 class FinanceiroLLM:
-    def __init__(self, llm: OllamaLLM, modelo: str | None):
+    def __init__(self, llm: ClienteLLM, modelo: str | None):
         self.llm = llm
         self.modelo = modelo
 
@@ -54,7 +54,7 @@ class FinanceiroLLM:
         else:
             return None
 
-        modelo = self.modelo or self.llm.modelo
+        modelo = self.llm.selecionar_modelo(self.modelo)
         decisao = await self.llm.consultar(INSTRUCOES, {
             "participantes": pedido.participantes, "orcamento_centavos": pedido.orcamento_centavos,
             "avaliacoes": list(elegiveis.values()),

@@ -112,7 +112,7 @@ Reinicie a API em `127.0.0.1` e abra `/api/health`. O campo `provider` deve most
 
 O chat usa o modo JSON com raciocínio desativado e limite de 2.048 tokens de saída por chamada. O backend valida a resposta e o roteiro. Para o teste, use perfil e histórico fictícios. O pedido, o histórico recente, o contexto do perfil e os registros recuperados compõem a entrada enviada à DeepSeek. [Modo JSON](https://api-docs.deepseek.com/guides/json_mode/)
 
-O Ollama serve os embeddings e as chamadas do fluxo multiagente, inclusive quando um pedido no chat é encaminhado ao Planejador. Para comparar a mesma pergunta com o Qwen, use `CHAT_PROVIDER=ollama` e reinicie a API.
+Com `CHAT_PROVIDER=deepseek`, Planejador, Eventos e Financeiro também usam `DEEPSEEK_MODEL` nas tarefas que dependem de LLM. Para comparar o mesmo fluxo com o Qwen, use `CHAT_PROVIDER=ollama` e reinicie a API. O Ollama serve os embeddings nos dois casos.
 
 ### Modelo local no Ollama
 

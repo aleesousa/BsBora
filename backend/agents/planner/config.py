@@ -24,7 +24,7 @@ class PlannerSettings:
     # Lista de agentes que continuam em mock mesmo com agents_mode=real.
     mock_agents: frozenset[str] = field(default_factory=frozenset)
     agent_timeout_seconds: float = 10.0
-    # ollama: exige o Ollama; fake: JSON fixo; auto: tenta o Ollama e cai no fake se ele falhar.
+    # ollama: geração estrita no provedor configurado; fake: JSON fixo; auto: permite fallback.
     llm_mode: str = "auto"
     # Nominatim (usado pelo Agente de Transporte real) aceita no máximo 1 requisição por segundo.
     transport_concurrency: int = 1

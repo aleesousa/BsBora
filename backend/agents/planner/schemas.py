@@ -170,7 +170,7 @@ class PlanResponse(PlannerContract):
     clima: WeatherForecast | None = None
     agentes: list[AgentStatus]
     avisos: list[str] = Field(default_factory=list)
-    llm: Literal["ollama", "fake", "deterministico"]
+    llm: Literal["ollama", "deepseek", "fake", "deterministico"]
     execution_id: str | None = None
     avaliacoes_financeiras: list[FinancialAssessment] = Field(default_factory=list)
     revisoes_realizadas: int = 0
@@ -223,7 +223,7 @@ class Itinerary(PlannerContract):
     plano_b_chuva: RainPlan
     clima: WeatherForecast | None = None
     avisos: list[str] = Field(default_factory=list)
-    llm: Literal["ollama", "fake", "deterministico"]
+    llm: Literal["ollama", "deepseek", "fake", "deterministico"]
     execution_id: str | None = None
     avaliacoes_financeiras: list[FinancialAssessment] = Field(default_factory=list)
     observability: PlannerObservability | None = None
