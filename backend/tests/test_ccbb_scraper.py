@@ -2,16 +2,20 @@
 
 import csv
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import httpx
+import pytest
+
+from dados.scraper import ccbb_eventos
 from dados.scraper.ccbb_eventos import (
     CCBB_LAT,
     CCBB_LON,
     CCBB_RA,
     COLUNAS_EVENTOS,
     _FALLBACK_CCBB_EVENTS,
-    coletar_eventos_ccbb,
     coletar_eventos_ccbb_com_metricas,
     extrair_eventos_html_ccbb,
     inferir_categoria_ccbb,
@@ -21,6 +25,37 @@ from dados.scraper.ccbb_eventos import (
     salvar_metricas_ccbb,
     sincronizar_supabase_ccbb,
 )
+
+
+@pytest.fixture
+def ccbb_offline(monkeypatch):
+    class RelogioFixo(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            # 07/12 em UTC ainda é 06/12 em Brasília.
+            return cls(2026, 12, 7, 1, tzinfo=timezone.utc).astimezone(tz)
+
+    def rede_indisponivel(*args, **kwargs):
+        raise httpx.ConnectError("CCBB indisponível no teste")
+
+    monkeypatch.setattr(ccbb_eventos, "datetime", RelogioFixo)
+    monkeypatch.setattr(ccbb_eventos.httpx, "Client", rede_indisponivel)
+    monkeypatch.setattr(
+        ccbb_eventos,
+        "_FALLBACK_CCBB_EVENTS",
+        [
+            {
+                "id": slug,
+                "name": f"Exposição de teste: {slug}",
+                "category": "Exposições e Artes Visuais",
+                "start_date": "2026-12-01T09:00:00-03:00",
+                "end_date": f"2026-12-{dia}T21:00:00-03:00",
+                "is_free": True,
+                "url": f"https://ccbb.com.br/brasilia/programacao/{slug}/",
+            }
+            for slug, dia in (("vence-ontem", "05"), ("vence-hoje", "06"), ("vence-amanha", "07"))
+        ],
+    )
 
 
 def test_inferir_categoria_ccbb():
@@ -67,15 +102,28 @@ def test_extrair_eventos_html_ccbb():
     assert eventos[0]["is_free"] is True
 
 
-def test_coletar_eventos_ccbb_fallback_e_metricas():
+def test_coletar_eventos_ccbb_fallback_e_metricas(ccbb_offline):
     eventos, metricas = coletar_eventos_ccbb_com_metricas(permitir_fallback=True)
-    assert len(eventos) >= 5
-    assert metricas.eventos_validos == len(eventos)
+    assert {evento["id_evento"] for evento in eventos} == {"CCB-vence-hoje", "CCB-vence-amanha"}
+    assert all(evento["origem_tipo"] == "snapshot" for evento in eventos)
+    assert metricas.executado_em == "2026-12-06T22:00:00-03:00"
+    assert metricas.tentativa_rede is True
+    assert metricas.sucesso_rede is False
     assert metricas.usou_fallback is True
-    assert "Exposições e Artes Visuais" in metricas.distribuicao_categoria
+    assert metricas.eventos_brutos == 3
+    assert metricas.eventos_validos == 2
+    assert metricas.quantidade_descartados_vencidos == 1
+    assert metricas.distribuicao_categoria == {"Exposições e Artes Visuais": 2}
 
 
-def test_salvar_csv_json_ccbb_atomico(tmp_path: Path):
+def test_coletar_eventos_ccbb_sem_fallback(ccbb_offline):
+    eventos, metricas = coletar_eventos_ccbb_com_metricas(permitir_fallback=False)
+    assert eventos == []
+    assert metricas.usou_fallback is False
+    assert metricas.eventos_validos == 0
+
+
+def test_salvar_csv_json_ccbb_atomico(tmp_path: Path, ccbb_offline):
     eventos, metricas = coletar_eventos_ccbb_com_metricas(permitir_fallback=True)
     csv_file = tmp_path / "ccbb.csv"
     json_file = tmp_path / "ccbb.json"
@@ -95,7 +143,7 @@ def test_salvar_csv_json_ccbb_atomico(tmp_path: Path):
 
     with open(json_file, "r", encoding="utf-8") as f:
         data = json.load(f)
-        assert len(data) == len(eventos)
+        assert len(data) == len(eventos) == 2
 
 
 def test_sincronizar_supabase_ccbb(monkeypatch):
