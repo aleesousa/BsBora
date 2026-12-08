@@ -428,3 +428,17 @@ def test_pergunta_sobre_passeio_em_data_especifica_continua_consultando_catalogo
     assert response.status_code == 200
     assert len(capture) == 1
     assert response.json()["calendar_dates"] == ["2026-11-14"]
+
+
+def test_sem_dia_livre_mostra_locais_e_pede_para_marcar_em_vez_de_502():
+    # Achado da regressão da Semana 7 (#79): com o perfil sem dia livre no mês, o modelo inventava
+    # uma data, a validação recusava e o site mostrava "roteiro incompatível" (502).
+    body = copy.deepcopy(BODY)
+    body["context"]["free_dates"] = []
+    with client_for(draft={"message": "Sugestão de passeio.", "itinerary": [STEP]}) as client:
+        response = client.post("/api/chat", json=body)
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["itinerary"] == [] and data["total_entradas_centavos"] == 0
+    assert [ref["codigo"] for ref in data["place_references"]] == [TOUR["codigo"]]
+    assert any("Marque um dia livre em Meu mês" in aviso for aviso in data["warnings"])

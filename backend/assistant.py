@@ -240,7 +240,10 @@ def validate_itinerary(draft: Draft, tours: list[Tour], request: ChatRequest) ->
     seen = set()
     steps = []
     total = 0
-    for step in draft.itinerary:
+    # Sem dia livre no mês não há data válida para etapas: em vez de recusar a resposta (502),
+    # o chat mostra os locais consultados e pede para marcar um dia livre.
+    sem_dias_livres = not request.context.free_dates and bool(draft.itinerary)
+    for step in ([] if sem_dias_livres else draft.itinerary):
         tour = by_code.get(step.codigo)
         if (tour is None or step.codigo in seen or step.date not in request.context.free_dates
                 or step.date < today_local() or (step.date, step.period) in occupied
@@ -264,6 +267,9 @@ def validate_itinerary(draft: Draft, tours: list[Tour], request: ChatRequest) ->
         ))
     steps.sort(key=lambda step: (step.date, {"manha": 0, "tarde": 1, "noite": 2}[step.period]))
     warnings = list(WARNINGS) if steps else []
+    if sem_dias_livres:
+        warnings.append("Você ainda não marcou nenhum dia livre neste mês. Marque um dia livre em Meu mês "
+                        "para eu montar um roteiro com data; por enquanto, veja os locais consultados.")
     if request.context.children and not any(t.adequado_criancas is True for t in tours):
         warnings.append("A adequação infantil não está confirmada em nenhum dos passeios consultados. "
                         "Posso informar os dados disponíveis, mas não incluir essas opções em um roteiro com crianças.")
