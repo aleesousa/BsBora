@@ -112,3 +112,27 @@ def test_sincronizar_supabase_geek(monkeypatch):
     args, kwargs = mock_client.__enter__.return_value.post.call_args
     assert "on_conflict=id_evento" in args[0]
 
+
+
+def test_extrair_eventos_calendario_nerd_html():
+    from dados.scraper.geek_eventos import extrair_eventos_calendario_nerd_html
+
+    html_sample = """
+    <div class="card">
+      <h4>13º Feirão de Boardgames</h4>
+      <div class="cn-ev-meta"><i class="bi bi-calendar-week"></i> <span>12/12/2026</span></div>
+      <div class="cn-ev-meta"><i class="bi bi-geo-alt"></i> <span>BRASÍLIA/DF</span></div>
+      <a class="btn" href="https://calendarionerd.com.br/evento/13-feirao-de-boardgames/">Ver mais</a>
+    </div>
+    <div class="card">
+      <h4>Evento SP</h4>
+      <div class="cn-ev-meta"><i class="bi bi-calendar-week"></i> <span>13/12/2026</span></div>
+      <div class="cn-ev-meta"><i class="bi bi-geo-alt"></i> <span>SÃO PAULO/SP</span></div>
+      <a class="btn" href="https://calendarionerd.com.br/evento/evento-sp/">Ver mais</a>
+    </div>
+    """
+    eventos = extrair_eventos_calendario_nerd_html(html_sample)
+    assert len(eventos) == 1
+    assert eventos[0]["id"] == "cln-13-feirao-de-boardgames"
+    assert eventos[0]["source"] == "calendario_nerd"
+    assert eventos[0]["start_date"] == "2026-12-12"
