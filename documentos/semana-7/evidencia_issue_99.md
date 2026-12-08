@@ -15,6 +15,8 @@ O Planejador passa a repassar ao Transporte as coordenadas do evento conciliado 
 
 Regra do cartaz: as coordenadas só vêm do catálogo quando a conciliação **não** pediu para confirmar o local. Se o local do cartaz diverge do catálogo, ou se o evento não está no catálogo, o Transporte continua procurando o destino pelo texto, como antes.
 
+`destino_por_coordenadas` só é `true` quando o adaptador real do Transporte recebe as coordenadas. Com o Transporte simulado ou substituído em teste, ele é `false`.
+
 Ressalva: o Transporte ([`transport.py`](../../backend/agents/transport.py) `buscar_rota_api`) ignora coordenadas fora do DF e volta a geocodificar o texto. O catálogo já valida as coordenadas na carga (#102, #103).
 
 ## 2. Testes
@@ -30,9 +32,19 @@ Ressalva: o Transporte ([`transport.py`](../../backend/agents/transport.py) `bus
 
 Sem a correção, 5 desses 8 testes falham. Os outros 3 cobrem os casos em que nada deve mudar.
 
-Suítes na branch `feat/coordenadas-planejador-transporte` (base `f0e79e9`):
-- Backend: 1094 passam, 1 falha.
-  - A falha é `test_stores_agent.py::test_endpoint_api_stores_check`. Ela também acontece no `main` sem esta mudança e não tem relação com a #99.
+Ajustes da revisão do PR #123:
+
+| Teste | O que confere |
+| --- | --- |
+| `test_planner_multimodal.py::test_planejador_multimodal_coordenadas_bastam_sem_ra_nem_local_no_cartaz` | No cartaz em JSON, as coordenadas do evento conciliado bastam como destino, mesmo sem RA no catálogo e sem local no cartaz. Antes, o Planejador pulava o transporte e pedia um endereço. |
+| `test_transport_integration.py::test_log_do_transporte_simulado_nao_indica_coordenadas` | Com o Transporte simulado (`PLANNER_MOCK_AGENTS=transporte`), o log traz `destino_por_coordenadas: false`, porque o mock calcula pela RA. |
+
+Os dois falham sem os ajustes.
+
+Suítes na branch `feat/coordenadas-planejador-transporte`, depois dos ajustes da revisão (`2c39c30`):
+- Backend: no CI, todos passam. Localmente, 1104 passam e 1 falha.
+  - A falha local é `test_stores_agent.py::test_endpoint_api_stores_check`, que não tem relação com a #99.
+  - O teste não isola o Supabase: lê as credenciais do `backend/.env` e, com os locais OSM reais, encontra "Padaria em Samambaia Norte" no catálogo. Sem as credenciais (`SUPABASE_URL=` vazio), ele passa, como no CI.
 - Web: 107 passam.
 
 ## 3. Cenários 02 e 05 da Semana 6, refeitos

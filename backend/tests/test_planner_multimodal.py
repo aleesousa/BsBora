@@ -673,3 +673,41 @@ async def test_planejador_multimodal_cartaz_conciliado_leva_coordenadas_ao_trans
 
     assert resposta.conciliacao_cartaz.status == StatusConciliacao.CONFIRMADO
     assert candidatos and all((c.latitude, c.longitude) == (-15.8211, -47.9178) for c in candidatos)
+
+
+@pytest.mark.anyio
+async def test_planejador_multimodal_coordenadas_bastam_sem_ra_nem_local_no_cartaz():
+    """Revisão do PR #123 (P2): sem RA no catálogo e sem local no cartaz, as coordenadas do evento
+    conciliado bastam para calcular o transporte, sem pedir endereço."""
+    from unittest.mock import patch
+    from backend.contracts import EventTour
+
+    catalogo_mock = [EventTour(
+        id_evento="teatro-sem-ra", codigo="teatro-sem-ra", nome="Peça no Teatro Sesc Garagem",
+        descricao="Apresentação teatral", categoria="cultura", regiao_administrativa="Não informada",
+        preco_minimo=Decimal("20.00"), preco_maximo=Decimal("20.00"), hora_inicio=time(20, 0),
+        data_inicio=DATA_TESTE, data_fim=DATA_TESTE, fonte_url="https://exemplo.invalid/teatro",
+        verificado_em=HOJE, publicado=True, latitude=-15.8211, longitude=-47.9178,
+    )]
+    candidatos = []
+
+    async def transporte(pedido, candidato):
+        candidatos.append(candidato)
+        return TransportEstimate(meio="onibus", tempo_estimado_min=30, trechos=[TransportLeg(
+            sentido="ida_e_volta", valor_centavos=1200, incidencia="grupo", tipo_valor="estimado",
+            fonte="Teste.")])
+
+    pedido = PlanRequest(
+        mensagem="Consigo ir?", origem="Taguatinga", data=DATA_TESTE, participantes=1,
+        orcamento_centavos=8000, meio_transporte="onibus",
+        cartaz=DadosCartaz(nome_evento="Peça no Teatro Sesc Garagem", data=DATA_TESTE,
+                           sessoes=["20:00"], preco_ingresso="20.00"),
+    )
+    with patch("backend.agents.planner.orchestrator.load_events", return_value=catalogo_mock):
+        resposta = await make_planner({"transporte": transporte}).planejar(pedido)
+
+    assert resposta.conciliacao_cartaz.status == StatusConciliacao.CONFIRMADO
+    assert candidatos and (candidatos[0].latitude, candidatos[0].longitude) == (-15.8211, -47.9178)
+    assert candidatos[0].regiao_administrativa == "Não informada"
+    sugestao, = resposta.sugestoes
+    assert sugestao.transporte is not None and sugestao.status_financeiro == "aprovado"

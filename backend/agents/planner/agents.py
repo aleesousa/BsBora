@@ -329,11 +329,13 @@ class AgentGateway:
 
     def transporte(self, pedido: PlanRequest, candidato: EventCandidate) -> Chamada:
         fila = None if self.fonte("transporte") == "mock" else self._transport_lock
-        # O log diz se o destino foi por coordenadas, sem o endereço nem as coordenadas.
+        executar = self._escolher("transporte", self._transporte_real, mocks.transporte)
+        # O log diz se a rota foi calculada pelas coordenadas, sem o endereço nem as coordenadas.
+        # Só o adaptador real repassa coord_destino; o mock e os substitutos calculam pela RA.
         _, coordenadas = self.destino_transporte(candidato)
-        return Chamada("transporte", lambda: self._escolher(
-            "transporte", self._transporte_real, mocks.transporte)(pedido, candidato), fila,
-            log_extras={"destino_por_coordenadas": coordenadas is not None})
+        por_coordenadas = coordenadas is not None and executar == self._transporte_real
+        return Chamada("transporte", lambda: executar(pedido, candidato), fila,
+                       log_extras={"destino_por_coordenadas": por_coordenadas})
 
     @staticmethod
     def destino_transporte(candidato: EventCandidate) -> DestinoTransporte:

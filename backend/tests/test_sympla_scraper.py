@@ -1,10 +1,14 @@
 """Testes unitários para o Coletor Sênior de Eventos da Sympla (dados/scraper/sympla_eventos.py)."""
 
 import csv
+from datetime import datetime
 import json
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import pytest
+
+from dados.scraper import sympla_eventos
 from dados.scraper.sympla_eventos import (
     COLUNAS_EVENTOS,
     _FALLBACK_SYMPLA_EVENTS,
@@ -172,9 +176,23 @@ def test_buscar_html_com_retry_respeita_429():
     mock_sleep.assert_called_once()
 
 
-def test_coletar_eventos_sympla_fallback_e_metricas():
-    eventos, metricas = coletar_eventos_sympla_com_metricas(paginas=1, max_retries=1)
+@pytest.fixture
+def coleta_sympla_offline(monkeypatch):
+    class RelogioDaColeta(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 11, 17, 15, tzinfo=tz)
+
+    monkeypatch.setattr(sympla_eventos, "datetime", RelogioDaColeta)
+    monkeypatch.setattr(sympla_eventos, "buscar_html_com_retry", lambda *args, **kwargs: "<html></html>")
+    return coletar_eventos_sympla_com_metricas(paginas=1, max_retries=1)
+
+
+def test_coletar_eventos_sympla_fallback_e_metricas(coleta_sympla_offline):
+    eventos, metricas = coleta_sympla_offline
     assert len(eventos) > 0
+    assert metricas.usou_fallback
+    assert metricas.origem_tipo == "snapshot"
     assert metricas.eventos_validos == len(eventos)
     assert metricas.paginas_solicitadas == 1
     assert metricas.duracao_segundos >= 0.0
@@ -187,8 +205,8 @@ def test_coletar_eventos_sympla_fallback_e_metricas():
         assert col in primeiro
 
 
-def test_salvar_csv_json_e_metricas_atomico(tmp_path: Path):
-    eventos, metricas = coletar_eventos_sympla_com_metricas(paginas=1, max_retries=1)
+def test_salvar_csv_json_e_metricas_atomico(tmp_path: Path, coleta_sympla_offline):
+    eventos, metricas = coleta_sympla_offline
     csv_file = tmp_path / "teste_eventos.csv"
     json_file = tmp_path / "teste_eventos.json"
     met_file = tmp_path / "teste_metricas.json"

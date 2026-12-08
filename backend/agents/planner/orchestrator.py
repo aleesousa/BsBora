@@ -720,7 +720,9 @@ class Planner:
 
         # 6. Verificar a chegada antes de avaliar o custo total.
         origem_informada = bool(pedido.origem and pedido.origem.strip())
-        destino_informado = bool((ev_cat and regiao != "Não informada") or (pedido.cartaz.local and pedido.cartaz.local.strip()))
+        # As coordenadas do evento conciliado bastam como destino, mesmo sem RA nem local no cartaz.
+        destino_informado = bool((ev_cat and regiao != "Não informada") or (pedido.cartaz.local and pedido.cartaz.local.strip())
+                                 or AgentGateway.destino_transporte(candidato)[1] is not None)
         transporte = None
         if origem_informada and destino_informado:
             (transporte,), r = await self.gateway.em_paralelo([self.gateway.transporte(pedido, candidato)])

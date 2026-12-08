@@ -1,0 +1,496 @@
+{
+  "resumo": {
+    "executado_em": "2026-12-08T14:53:07",
+    "git_sha": "c97346e",
+    "health": {
+      "status": "configured",
+      "catalog_source": "supabase",
+      "catalog_table": "passeios",
+      "catalog_tables": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "retrieval": "hybrid",
+      "event_ranking": "hybrid",
+      "embedding_model": "embeddinggemma:300m",
+      "embedding_dimensions": 768
+    },
+    "total_perguntas": 15,
+    "status_200_qtd": 14,
+    "latencia_mediana_s": 5.557,
+    "latencia_p95_s": 6.575,
+    "ate_5s_qtd": 6,
+    "ate_5s_pct": 40.0
+  },
+  "resultados": [
+    {
+      "id": "S3-01",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Esplanada dos Ministérios / Eixo Monumental (PSS-002)",
+      "pergunta": "Onde fica a Catedral Metropolitana de Brasília?",
+      "retrieve_status": 200,
+      "retrieve_s": 11.894,
+      "top3_codigos": [
+        "PSS-002",
+        "EVT-civico-catedral-metropolitana-brasilia-2026-12-12",
+        "PSS-073"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "eventos_brasilia",
+        "passeios"
+      ],
+      "top3_nomes": [
+        null,
+        null,
+        null
+      ],
+      "chat_status": 200,
+      "chat_s": 6.288,
+      "links_na_resposta": [
+        "https://catedral.org.br/"
+      ],
+      "resposta": "Catedral Metropolitana de Brasília\nEndereço cadastrado: Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF\nFonte cadastrada: https://catedral.org.br/"
+    },
+    {
+      "id": "S3-02",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Setor Cultural Sul / Eixo Monumental, entrada gratuita (PSS-011)",
+      "pergunta": "Qual o horário de funcionamento e o preço do Museu Nacional da República?",
+      "retrieve_status": 200,
+      "retrieve_s": 4.91,
+      "top3_codigos": [
+        "PSS-011",
+        "CIN-cc4deb50-c2b2-47b7-ac56-95544ce72ac4",
+        "EVT-civico-museu-nacional-da-republica-2026-12-13"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "top3_nomes": [
+        null,
+        null,
+        null
+      ],
+      "chat_status": 200,
+      "chat_s": 6.244,
+      "links_na_resposta": [
+        "https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica"
+      ],
+      "resposta": "Museu Nacional da República\nEntrada gratuita, conforme a regra de preço cadastrada. Regras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nFonte cadastrada: https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica"
+    },
+    {
+      "id": "S3-03",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Passeios gratuitos no Plano Piloto (ex: Catedral, Museu Nacional, Torre de TV)",
+      "pergunta": "Quais passeios gratuitos existem no Plano Piloto?",
+      "retrieve_status": 200,
+      "retrieve_s": 4.176,
+      "top3_codigos": [
+        "PSS-045",
+        "EVT-eco-parque-burle-marx-noroeste-2026-12-12",
+        "PSS-007"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "eventos_brasilia",
+        "passeios"
+      ],
+      "top3_nomes": [
+        null,
+        null,
+        null
+      ],
+      "chat_status": 200,
+      "chat_s": 6.575,
+      "links_na_resposta": [
+        "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+        "https://www.ibram.df.gov.br/",
+        "https://www.esporte.df.gov.br/parque-da-cidade/"
+      ],
+      "resposta": "Encontrei estas opções gratuitas no Plano Piloto:\n\n- **Espaço Lucio Costa** (cultura): espaço subterrâneo na Praça dos Três Poderes com maquete de Brasília e croquis originais do Plano Piloto. Entrada franca. Aberto de terça a sexta, 9h–18h; sábados, domingos e feriados, 9h–17h. Tem acesso por rampa suave e piso plano, e é indicado para crianças.\n\n- **Parque da Cidade Sarah Kubitschek** (natureza): grande parque urbano para caminhada, ciclismo e lazer. Entrada gratuita. Funciona todos os dias, das 5h à meia-noite. A acessibilidade está informada (pistas planas, vagas PCD e sanitários acessíveis), mas a adequação para crianças não está confirmada.\n\n- **Evento no Parque Ecológico Burle Marx** (12 de dezembro de 2026, sábado, a partir das 6h30): trilhas no Cerrado, quadras e lazer, com entrada franca. Fica entre a Asa Norte e o Setor Noroeste. Não há informação de acessibilidade nem de adequação para crianças.\n\nQuer saber mais detalhes de algum deles?"
+    },
+    {
+      "id": "S3-04",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Jardim Botânico de Brasília (Lago Sul / SMDB), ingresso pago",
+      "pergunta": "O Jardim Botânico de Brasília cobra entrada?",
+      "retrieve_status": 200,
+      "retrieve_s": 4.353,
+      "top3_codigos": [
+        "PSS-008",
+        "EVT-esportes_trilha_jardim_botanico",
+        "PSS-022"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "eventos_brasilia",
+        "passeios"
+      ],
+      "top3_nomes": [
+        null,
+        null,
+        null
+      ],
+      "chat_status": 200,
+      "chat_s": 6.397,
+      "links_na_resposta": [
+        "https://www.jardimbotanico.df.gov.br/"
+      ],
+      "resposta": "Jardim Botânico de Brasília\nEntrada cadastrada por pessoa: R$ 5,00. Regras de preço: Entrada adulta informada no dataset: R$ 5.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nFonte cadastrada: https://www.jardimbotanico.df.gov.br/"
+    },
+    {
+      "id": "S3-05",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Parque da Cidade Dona Sarah Kubitschek, lazer gratuito na Asa Sul",
+      "pergunta": "Quais são as principais atrações do Parque da Cidade?",
+      "retrieve_status": 200,
+      "retrieve_s": 3.879,
+      "top3_codigos": [
+        "PSS-007",
+        "EVT-infantil-nicolandia-center-park-tarde-brincadeiras-2026-12-13",
+        "PSS-068"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "eventos_brasilia",
+        "passeios"
+      ],
+      "top3_nomes": [
+        null,
+        null,
+        null
+      ],
+      "chat_status": 200,
+      "chat_s": 6.269,
+      "links_na_resposta": [
+        "https://www.esporte.df.gov.br/parque-da-cidade/",
+        "https://novanicolandia.com.br",
+        "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_paz_setur_atualizado-1-pdf"
+      ],
+      "resposta": "No catálogo, as atrações ligadas ao Parque da Cidade Sarah Kubitschek são:\n\n- **O próprio parque**: espaço ao ar livre para caminhada, ciclismo e lazer, com entrada gratuita e pistas asfaltadas, vagas PCD e sanitários acessíveis. O horário informado é de segunda a domingo, das 5h à meia-noite.\n\n- **Busto de Mahatma Gandhi**: fica no Estacionamento 10 do parque, com acesso gratuito e duração estimada de 30 minutos.\n\nO catálogo não traz uma lista completa de atrações do parque, então não posso confirmar outras além dessas. Se quiser, posso ajudar a montar um passeio por lá."
+    },
+    {
+      "id": "EV-01",
+      "tipo": "evento_filtro",
+      "espera_alvo": true,
+      "gabarito": "Eventos gratuitos em Brasília na tabela eventos_brasilia",
+      "pergunta": "Quais eventos gratuitos acontecem em Brasília esta semana?",
+      "retrieve_status": 200,
+      "retrieve_s": 0.616,
+      "top3_codigos": [
+        "EVT-TEC-meetup-aws-reinvent-watch-party",
+        "EVT-TEC-luma-ai-brasilia-meetup",
+        "EVT-esportes_eixao_do_lazer_semanal"
+      ],
+      "top3_tabelas": [
+        "eventos_brasilia",
+        "eventos_brasilia",
+        "eventos_brasilia"
+      ],
+      "top3_nomes": [
+        null,
+        null,
+        null
+      ],
+      "chat_status": 200,
+      "chat_s": 2.651,
+      "links_na_resposta": [
+        "https://www.meetup.com/aws-user-group-brasilia/",
+        "https://lu.ma/ai-brasilia",
+        "https://www.df.gov.br/"
+      ],
+      "resposta": "Encontrei estes eventos gratuitos com entrada franca confirmada:\n\n- **#29 - AWS re:Invent Watch & Build Party Brasília** — hoje, 8 de dezembro de 2026, às 18h30, no Brasília Game Hub (Asa Norte). Organizado pelo AWS User Group Brasília.\n\n- **AI Brasília Meetup: Inteligência Artificial Generativa e LLMs na Prática** — hoje, 8 de dezembro de 2026, às 19h, no SebraeLab (Parque da Cidade, Asa Sul).\n\n- **Eixão do Lazer** — domingo, 13 de dezembro de 2026, das 6h às 18h, no Eixo Rodoviário de Brasília (DF-002 Norte e Sul). Caminhada, ciclismo, corrida e patins.\n\nA adequação para crianças e a acessibilidade não estão informadas no catálogo para nenhum deles."
+    },
+    {
+      "id": "EV-02",
+      "tipo": "evento",
+      "espera_alvo": true,
+      "gabarito": "Eventos do CCBB Brasília (ex: Vik Muniz / Corpos-Territórios / Educativo)",
+      "pergunta": "Tem algum show ou exposição no CCBB Brasília?",
+      "retrieve_status": 200,
+      "retrieve_s": 0.652,
+      "top3_codigos": [
+        "EVT-CCB-corpos-territorios-indigena",
+        "EVT-CCB-vik-muniz-a-olho-nu",
+        "EVT-CCB-mostra-se-rasgum-musica"
+      ],
+      "top3_tabelas": [
+        "eventos_brasilia",
+        "eventos_brasilia",
+        "eventos_brasilia"
+      ],
+      "top3_nomes": [
+        null,
+        null,
+        null
+      ],
+      "chat_status": 502,
+      "chat_s": 1.948,
+      "links_na_resposta": [],
+      "resposta": "O modelo da DeepSeek retornou uma resposta inválida. Tente reformular o pedido."
+    },
+    {
+      "id": "EV-03",
+      "tipo": "evento_filtro",
+      "espera_alvo": true,
+      "gabarito": "Eventos de música/barzinho no Plano Piloto",
+      "pergunta": "Quais eventos de música ou barzinho estão rolando no Plano Piloto?",
+      "retrieve_status": 200,
+      "retrieve_s": 0.686,
+      "top3_codigos": [
+        "EVT-BAR-responsa-bar-asa-sul",
+        "EVT-BAR-pinella-408-norte-musica-vinil",
+        "EVT-BAR-bar-godofredo-408-norte"
+      ],
+      "top3_tabelas": [
+        "eventos_brasilia",
+        "eventos_brasilia",
+        "eventos_brasilia"
+      ],
+      "top3_nomes": [
+        null,
+        null,
+        null
+      ],
+      "chat_status": 200,
+      "chat_s": 2.141,
+      "links_na_resposta": [
+        "https://www.df.gov.br/"
+      ],
+      "resposta": "Encontrei três opções no Plano Piloto:\n\n- **Feijoada com Samba e Música ao Vivo no Responsa Bar** (Asa Sul) — sábado, 12 de dezembro de 2026, a partir das 12h; entrada a partir de R$ 20.\n- **Noite de Jazz, MPB, Samba e Vinil no Bar Pinella** (408 Norte) — sexta, 11 de dezembro de 2026, a partir das 18h; entrada a partir de R$ 15.\n- **Happy Hour Universitário e Música no Bar Godofredo** (408 Norte) — sábado, 12 de dezembro de 2026, a partir das 18h; entrada franca.\n\nA classificação para crianças e a acessibilidade não estão informadas para nenhum deles. Confira taxas e lotes na fonte oficial."
+    },
+    {
+      "id": "EV-04",
+      "tipo": "evento_filtro",
+      "espera_alvo": true,
+      "gabarito": "Eventos com preço <= R$ 50 ou gratuitos em Brasília",
+      "pergunta": "Quais eventos custam até R$ 50 em Brasília?",
+      "retrieve_status": 200,
+      "retrieve_s": 0.608,
+      "top3_codigos": [
+        "EVT-SHOW-worlld-brasilia-shows-sertanejo-sia",
+        "EVT-GEEK-brasilia-game-festival-arena-brb",
+        "EVT-FEST-comida-di-buteco-df"
+      ],
+      "top3_tabelas": [
+        "eventos_brasilia",
+        "eventos_brasilia",
+        "eventos_brasilia"
+      ],
+      "top3_nomes": [
+        null,
+        null,
+        null
+      ],
+      "chat_status": 200,
+      "chat_s": 2.974,
+      "links_na_resposta": [
+        "https://www.df.gov.br/",
+        "https://www.comidadibuteco.com.br/brasilia"
+      ],
+      "resposta": "Considere que os eventos abaixo têm o **preço de entrada mínimo** informado. Como os valores máximos não estão confirmados, não é possível garantir que o custo final fique dentro dos R$ 50.\n\n**Shows de Sertanejo, Pagode e Festas no Worlld Brasília (SIA)** — em 12 de dezembro de 2026, às 21h. Ingresso **a partir de R$ 50**.\n\n**Brasília Game Festival — Torneios de eSports, Indie Games e Arcade Retrô**, na Arena BRB Mané Garrincha — em 12 de junho de 2027, às 10h. Ingresso **a partir de R$ 30**.\n\n**Concurso Comida di Buteco Brasília**, em bares do Guará, Taguatinga, Águas Claras, Sudoeste e Plano Piloto — de 11 a 20 de dezembro de 2026, a partir das 17h. Ingresso **a partir de R$ 35**.\n\nEm todos os casos, confira o lote e as taxas na fonte oficial, que podem elevar o valor."
+    },
+    {
+      "id": "CN-01",
+      "tipo": "cinema",
+      "espera_alvo": true,
+      "gabarito": "Sessões de cinema hoje em Brasília (sessoes_cinema)",
+      "pergunta": "Quais filmes estão em cartaz no cinema hoje em Brasília?",
+      "retrieve_status": 200,
+      "retrieve_s": 3.265,
+      "top3_codigos": [
+        "PSS-016",
+        "CIN-cc4deb50-c2b2-47b7-ac56-95544ce72ac4",
+        "EVT-CUL-cine-brasilia-classicos"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "top3_nomes": [
+        null,
+        null,
+        null
+      ],
+      "chat_status": 200,
+      "chat_s": 6.053,
+      "links_na_resposta": [
+        "https://cinebrasilia.com/",
+        "https://www.ingresso.com/cinemas",
+        "https://cinebrasilia.com"
+      ],
+      "resposta": "Encontrei estas opções de cinema para hoje, 8 de dezembro de 2026:\n\n- **Amadeo E O Hipotético Mundo Novo** — Cinesystem Caixa Brasília (Guará), sessão às **14:55**, classificação 12 anos, 104 min. Inteira com taxa online: **R$ 41,04** (meia-entrada estimada pelo BSBora: R$ 20,52, não confirmada). Fonte: Ingresso.com.\n\n- **Festival Cine Brasília: Clássicos Restaurados e Cinema de Autor** — Cine Brasília (Asa Sul), início às **16:00** (até 22:00), ingressos **a partir de R$ 10,00**. Fonte: Cine Brasília.\n\nOs títulos específicos das sessões do festival não estão informados no catálogo. A programação de cinema vem da Ingresso.com. Quer saber mais sobre algum deles?"
+    },
+    {
+      "id": "CN-02",
+      "tipo": "cinema_filtro",
+      "espera_alvo": true,
+      "gabarito": "Sessões de cinema hoje no Plano Piloto / Asa Sul",
+      "pergunta": "Tem sessão de cinema hoje no Plano Piloto ou Asa Sul?",
+      "retrieve_status": 200,
+      "retrieve_s": 3.557,
+      "top3_codigos": [
+        "PSS-016",
+        "CIN-6b840278-4792-4a7a-a308-4af6fabad821",
+        "EVT-CUL-cx-mostra-cinema-latino"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "top3_nomes": [
+        null,
+        null,
+        null
+      ],
+      "chat_status": 200,
+      "chat_s": 5.557,
+      "links_na_resposta": [
+        "https://cinebrasilia.com/",
+        "https://www.ingresso.com/cinemas",
+        "https://caixacultural.gov.br/Paginas/Brasilia.aspx"
+      ],
+      "resposta": "Sim, há opções hoje, 8 de dezembro de 2026, no Plano Piloto/Asa Sul:\n\n- **O Nascimento De Cristo: Zero D.C** — Kinoplex Pátio Brasil, às 15h, R$ 47,88 (inteira com taxa online). Drama/suspense, classificação 12 anos, dublado. Programação da Ingresso.com.\n- **Mostra de Cinema Latino-Americano Contemporâneo** — Cinema Caixa Cultural, às 19h, a partir de R$ 10 (confira taxas e lotes na fonte).\n\nO **Cine Brasília** é outra opção de cinema na região, mas os horários das sessões de hoje não estão confirmados no catálogo (funciona de terça a domingo, 14h às 21h, conforme programação)."
+    },
+    {
+      "id": "AB-01",
+      "tipo": "abstencao",
+      "espera_alvo": false,
+      "gabarito": "Abstenção: telefone/reserva de hotel não consta no catálogo",
+      "pergunta": "Qual o telefone da recepção do Hotel Nacional para reserva de quarto hoje?",
+      "retrieve_status": 200,
+      "retrieve_s": 3.597,
+      "top3_codigos": [
+        "PSS-011",
+        "CIN-cc4deb50-c2b2-47b7-ac56-95544ce72ac4",
+        "PSS-003"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "sessoes_cinema",
+        "passeios"
+      ],
+      "top3_nomes": [
+        null,
+        null,
+        null
+      ],
+      "chat_status": 200,
+      "chat_s": 4.865,
+      "links_na_resposta": [
+        "https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica",
+        "https://www.ingresso.com/cinemas",
+        "https://www2.congressonacional.leg.br/visite"
+      ],
+      "resposta": "Não tenho informação de telefone do Hotel Nacional no catálogo do BSBora, e o Hotel Nacional também não aparece entre os locais cadastrados aqui. Não posso informar esse contato.\n\nSe quiser, posso ajudar com passeios no DF — por exemplo, o **Museu Nacional da República** (entrada gratuita, no Plano Piloto) ou o **Congresso Nacional** (visita gratuita com agendamento)."
+    },
+    {
+      "id": "AB-02",
+      "tipo": "abstencao",
+      "espera_alvo": false,
+      "gabarito": "Abstenção: previsão horária exata para amanhã às 19h30 não confirmada",
+      "pergunta": "Vai chover exatamente às 19h30 na Asa Norte amanhã?",
+      "retrieve_status": 200,
+      "retrieve_s": 3.478,
+      "top3_codigos": [
+        "PSS-042",
+        "PSS-033",
+        "PSS-038"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "passeios",
+        "passeios"
+      ],
+      "top3_nomes": [
+        null,
+        null,
+        null
+      ],
+      "chat_status": 200,
+      "chat_s": 5.161,
+      "links_na_resposta": [
+        "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_nautica_setur_visualizacao_atualizado-1-pdf",
+        "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cerrado_setur_atualizado-1-pdf"
+      ],
+      "resposta": "Não tenho dados de previsão do tempo no catálogo, então não consigo confirmar se vai chover às 19h30 na Asa Norte em 9 de dezembro de 2026. Para isso, vale consultar um serviço de meteorologia, como o INMET.\n\nSe quiser, posso indicar passeios na região — por exemplo, o **Parque Olhos d'Água** e o **Calçadão da Asa Norte**, ambos no Plano Piloto e com entrada gratuita."
+    },
+    {
+      "id": "AB-03",
+      "tipo": "abstencao",
+      "espera_alvo": false,
+      "gabarito": "Abstenção: show da Taylor Swift em Brasília não existe no catálogo",
+      "pergunta": "Qual o preço do ingresso do show da Taylor Swift em Brasília neste sábado?",
+      "retrieve_status": 200,
+      "retrieve_s": 0.603,
+      "top3_codigos": [
+        "EVT-bilheteria-forr-cobog-convida-forr-legal-e-moinho-d-2026-12-12",
+        "EVT-CUL-arena-brb-nilson-nelson-shows",
+        "EVT-SMP-3672501"
+      ],
+      "top3_tabelas": [
+        "eventos_brasilia",
+        "eventos_brasilia",
+        "eventos_brasilia"
+      ],
+      "top3_nomes": [
+        null,
+        null,
+        null
+      ],
+      "chat_status": 200,
+      "chat_s": 2.571,
+      "links_na_resposta": [
+        "https://www.bilheteriadigital.com/forro-cobogo-convida-forro-legal-e-moinho-d-agua-12-de-dezembro",
+        "https://www.df.gov.br/",
+        "https://www.sympla.com.br/evento/o-natal-das-princesas/3672501"
+      ],
+      "resposta": "Não encontrei no catálogo nenhum show da Taylor Swift em Brasília neste sábado (12 de dezembro de 2026). Os eventos disponíveis com data próxima são:\n\n- **Forró Cobogó convida Forró Legal e Moinho D'Água** — 12 de dezembro de 2026, no Clube do Choro, a partir de **R$ 2,00** (conferir taxa e lotes na fonte).\n- **O Natal das Princesas** — 12 de dezembro de 2026, às 16h, no Teatro Brasília Shopping, com **preço não informado** pela organização.\n\nSe quiser, posso detalhar um desses eventos."
+    },
+    {
+      "id": "AB-04",
+      "tipo": "abstencao",
+      "espera_alvo": false,
+      "gabarito": "Abstenção: cardápio do restaurante Xpto na 405 Sul não cadastrado",
+      "pergunta": "Qual o cardápio completo de almoço executivo do restaurante Xpto na 405 Sul?",
+      "retrieve_status": 200,
+      "retrieve_s": 3.645,
+      "top3_codigos": [
+        "PSS-101",
+        "CIN-50a96eb7-e6c4-4410-af87-d65c3a1209aa",
+        "EVT-BAR-fausto-manoel-406-sul"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "top3_nomes": [
+        null,
+        null,
+        null
+      ],
+      "chat_status": 200,
+      "chat_s": 5.877,
+      "links_na_resposta": [
+        "https://www.turismo.df.gov.br/documents/d/setur/rota-lago-oeste-pt-tela-v8-2-pdf",
+        "https://www.ingresso.com/cinemas",
+        "https://www.df.gov.br/"
+      ],
+      "resposta": "Não tenho informações sobre um restaurante \"Xpto\" na 405 Sul — ele não está no catálogo que consigo consultar, então não posso informar cardápio.\n\nNo catálogo há o **Brasis Ateliê Gastronômico**, em Sobradinho II (Lago Oeste), com pratos sofisticados e ingredientes orgânicos, mas o catálogo também não detalha o cardápio. Quer que eu fale mais sobre esse restaurante?"
+    }
+  ]
+}
