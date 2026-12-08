@@ -238,3 +238,18 @@ async def test_log_do_transporte_diz_se_usou_coordenadas_sem_endereco(monkeypatc
     registro, = eventos_de_log(caplog, "planner_agente")
     assert registro["agente"] == "transporte" and registro["destino_por_coordenadas"] is esperado
     assert "SEPS" not in json.dumps(registro) and "-15.8211" not in json.dumps(registro)
+
+
+@pytest.mark.anyio
+async def test_log_do_transporte_simulado_nao_indica_coordenadas(caplog):
+    # Revisão do PR #123 (P3): o mock calcula pela RA, então o log não pode dizer que usou coordenadas.
+    import logging
+
+    gateway = AgentGateway(PlannerSettings(agents_mode="real", mock_agents=frozenset({"transporte"}), llm_mode="fake"))
+    candidato = CANDIDATOS_MOCK[0].model_copy(update={"latitude": -15.8211, "longitude": -47.9178})
+    with caplog.at_level(logging.INFO, logger="uvicorn.error"):
+        (_,), (status,) = await gateway.em_paralelo([gateway.transporte(pedido(), candidato)])
+
+    assert status.situacao == "ok" and status.fonte == "mock"
+    registro, = eventos_de_log(caplog, "planner_agente")
+    assert registro["destino_por_coordenadas"] is False
