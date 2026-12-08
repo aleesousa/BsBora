@@ -1,0 +1,334 @@
+{
+  "cenario": "05_preco_cortado",
+  "porta": 8000,
+  "rota": "/api/agents/planner/planejar-com-cartaz",
+  "pedido": {
+    "origem": "Taguatinga",
+    "data": "2026-12-12",
+    "participantes": 1,
+    "mensagem": "Só posso sair depois das 18h e tenho R$ 80",
+    "orcamento_centavos": 8000
+  },
+  "cartaz": "cartaz_12dez_preco_cortado.png",
+  "status_code": 200,
+  "x_request_id": "90e3336841704249a57552fb1f36a535",
+  "tempo_cliente_s": 8.7,
+  "resposta": {
+    "session_id": "8661455250894307bc3845f0762510de",
+    "sugestoes": [
+      {
+        "opcao": 1,
+        "codigo": "cartaz-849807da248e",
+        "nome": "Temporadadeteatroestand-Up",
+        "motivo": "Evento do cartaz enviado, na sessão compatível com sua disponibilidade.",
+        "regiao_administrativa": "Não informada",
+        "ambiente": null,
+        "preco_entrada_centavos": null,
+        "transporte": null,
+        "custo_total_centavos": null,
+        "status_financeiro": "dados_insuficientes",
+        "fonte_url": "cartaz:sha256:849807da248ecabbbdcaf8fa7dd441c7542c8f596c68e27a56ad1e8e8fcf66f2",
+        "sessao_data": "2026-12-12",
+        "sessao_horario": "20:00:00",
+        "versao_proposta": "32d392a606524ad2525ce7df649017de4118c5430b36b334a7048cf9cab57df4",
+        "custos": {
+          "status": "dados_insuficientes",
+          "custos_discriminados": [
+            {
+              "descricao": "Ingresso: Temporadadeteatroestand-Up",
+              "categoria": "entradas",
+              "valor_centavos": null,
+              "incidencia": "por_pessoa",
+              "tipo_valor": null,
+              "fonte": "Cartaz enviado (leitura do cartaz).",
+              "observacao": "Preço não lido no cartaz nem encontrado no catálogo.",
+              "quantidade": 1,
+              "subtotal_centavos": null
+            },
+            {
+              "descricao": "Transporte (ida)",
+              "categoria": "transporte",
+              "valor_centavos": null,
+              "incidencia": "grupo",
+              "tipo_valor": null,
+              "fonte": null,
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": null
+            },
+            {
+              "descricao": "Transporte (volta, estimada igual à ida)",
+              "categoria": "transporte",
+              "valor_centavos": null,
+              "incidencia": "grupo",
+              "tipo_valor": null,
+              "fonte": null,
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": null
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": null,
+            "transporte": null,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 0,
+          "total_centavos": null,
+          "saldo_restante_centavos": null,
+          "excedente_orcamento_centavos": null,
+          "dados_faltantes": [
+            "custos[0].valor_centavos",
+            "custos[1].valor_centavos",
+            "custos[2].valor_centavos"
+          ],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": null,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados.",
+              "Completar os dados faltantes antes de aprovar a proposta.",
+              "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+            ]
+          }
+        },
+        "origem_preco": "desconhecido",
+        "origem_horario": "cartaz"
+      }
+    ],
+    "clima": null,
+    "agentes": [
+      {
+        "agente": "eventos",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 5903,
+        "detalhe": "Conciliação multimodal: preco_desconhecido"
+      },
+      {
+        "agente": "transporte",
+        "situacao": "falhou",
+        "fonte": "real",
+        "duracao_ms": 2604,
+        "detalhe": "RuntimeError"
+      },
+      {
+        "agente": "financeiro",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      }
+    ],
+    "avisos": [
+      "O evento 'Temporadadeteatroestand-Up' não foi encontrado no catálogo oficial e o preço do ingresso está cortado ou ilegível no cartaz. Por favor, envie uma imagem mais nítida ou informe o valor do ingresso.",
+      "Agente Transporte indisponível: o Planejador seguiu sem parte dos dados dele."
+    ],
+    "llm": "deterministico",
+    "execution_id": "106e6e77f419463c9f736967fdd69cdc",
+    "avaliacoes_financeiras": [
+      {
+        "execution_id": "106e6e77f419463c9f736967fdd69cdc",
+        "codigo": "cartaz-849807da248e",
+        "versao_proposta": "32d392a606524ad2525ce7df649017de4118c5430b36b334a7048cf9cab57df4",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 1,
+          "orcamento_disponivel_centavos": 8000,
+          "custos": [
+            {
+              "descricao": "Ingresso: Temporadadeteatroestand-Up",
+              "categoria": "entradas",
+              "valor_centavos": null,
+              "incidencia": "por_pessoa",
+              "tipo_valor": null,
+              "fonte": "Cartaz enviado (leitura do cartaz).",
+              "observacao": "Preço não lido no cartaz nem encontrado no catálogo."
+            },
+            {
+              "descricao": "Transporte (ida)",
+              "categoria": "transporte",
+              "valor_centavos": null,
+              "incidencia": "grupo",
+              "tipo_valor": null,
+              "fonte": null,
+              "observacao": null
+            },
+            {
+              "descricao": "Transporte (volta, estimada igual à ida)",
+              "categoria": "transporte",
+              "valor_centavos": null,
+              "incidencia": "grupo",
+              "tipo_valor": null,
+              "fonte": null,
+              "observacao": null
+            }
+          ]
+        },
+        "resultado": {
+          "status": "dados_insuficientes",
+          "custos_discriminados": [
+            {
+              "descricao": "Ingresso: Temporadadeteatroestand-Up",
+              "categoria": "entradas",
+              "valor_centavos": null,
+              "incidencia": "por_pessoa",
+              "tipo_valor": null,
+              "fonte": "Cartaz enviado (leitura do cartaz).",
+              "observacao": "Preço não lido no cartaz nem encontrado no catálogo.",
+              "quantidade": 1,
+              "subtotal_centavos": null
+            },
+            {
+              "descricao": "Transporte (ida)",
+              "categoria": "transporte",
+              "valor_centavos": null,
+              "incidencia": "grupo",
+              "tipo_valor": null,
+              "fonte": null,
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": null
+            },
+            {
+              "descricao": "Transporte (volta, estimada igual à ida)",
+              "categoria": "transporte",
+              "valor_centavos": null,
+              "incidencia": "grupo",
+              "tipo_valor": null,
+              "fonte": null,
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": null
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": null,
+            "transporte": null,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 0,
+          "total_centavos": null,
+          "saldo_restante_centavos": null,
+          "excedente_orcamento_centavos": null,
+          "dados_faltantes": [
+            "custos[0].valor_centavos",
+            "custos[1].valor_centavos",
+            "custos[2].valor_centavos"
+          ],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": null,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados.",
+              "Completar os dados faltantes antes de aprovar a proposta.",
+              "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+            ]
+          }
+        }
+      }
+    ],
+    "revisoes_realizadas": 0,
+    "analises_eventos": [],
+    "orientacoes_financeiras": [],
+    "modelo_planejador": null,
+    "observability": {
+      "planejador_elapsed_ms": null,
+      "eventos_elapsed_ms": 5903.26,
+      "financeiro_elapsed_ms": 0.18,
+      "request_id": "90e3336841704249a57552fb1f36a535",
+      "total_elapsed_ms": 8686.46
+    },
+    "justificativas_pendentes": false,
+    "cartaz": {
+      "imagem": {
+        "nome_arquivo": "cartaz_12dez_preco_cortado.png",
+        "mime": "image/png",
+        "tamanho_bytes": 10559,
+        "sha256": "849807da248ecabbbdcaf8fa7dd441c7542c8f596c68e27a56ad1e8e8fcf66f2"
+      },
+      "leitura": {
+        "evento": "Temporadadeteatroestand-Up",
+        "evento_status": "lido",
+        "data": "2026-12-12",
+        "data_status": "lido",
+        "local": "Teatro dcs Bancarics (EQS314/315 Sul)",
+        "local_status": "lido",
+        "sessoes": [
+          "20:00:00"
+        ],
+        "sessoes_status": "lido",
+        "preco_centavos": null,
+        "preco_status": "desconhecido",
+        "texto_bruto": "TEMPORADADETEATROESTAND-UP\nLocal: Teatro dcs Bancarics (EQS314/315 Sul)\nData: 12/12/2026 (Sabado)\nSessao: 20 h00\nIngresso R$ [CORTADO]",
+        "fonte": "ocr",
+        "endereco": null,
+        "regiao_administrativa": null
+      }
+    },
+    "analise_cartaz": {
+      "sair_apos": "18:00:00",
+      "voltar_ate": null,
+      "tempo_deslocamento_min": null,
+      "orcamento_considerado_centavos": 8000,
+      "sessao_selecionada": "20:00:00",
+      "sessoes_avaliadas": [
+        {
+          "horario": "20:00:00",
+          "compativel": true,
+          "motivo": "Começa depois do horário de saída; o tempo de deslocamento não foi estimado."
+        }
+      ],
+      "ingresso_centavos": null,
+      "transporte_centavos": null,
+      "total_estimado_centavos": null,
+      "saldo_centavos": null,
+      "origem_dados": {
+        "evento": "cartaz",
+        "local": "cartaz",
+        "data": "cartaz",
+        "preco": "indisponivel",
+        "sessoes": "cartaz",
+        "transporte": "indisponivel"
+      },
+      "pendencias": [
+        "Não consegui ler o preço do ingresso no cartaz. Informe o valor ou envie uma imagem mais legível para calcular o total."
+      ],
+      "resumo": "Sessão das 20h: ainda não dá para calcular o total, porque falta o preço do ingresso."
+    },
+    "conciliacao_cartaz": {
+      "status": "preco_desconhecido",
+      "evento_cartaz": {
+        "nome_evento": "Temporadadeteatroestand-Up",
+        "data": "2026-12-12",
+        "local": "Teatro dcs Bancarics (EQS314/315 Sul)",
+        "sessoes": [
+          "20:00:00"
+        ],
+        "preco_ingresso": null,
+        "preco_cortado": true,
+        "texto_bruto_ocr": "TEMPORADADETEATROESTAND-UP\nLocal: Teatro dcs Bancarics (EQS314/315 Sul)\nData: 12/12/2026 (Sabado)\nSessao: 20 h00\nIngresso R$ [CORTADO]"
+      },
+      "evento_catalogo": null,
+      "preco_estimado": null,
+      "origem_preco": "desconhecido",
+      "sessoes_disponiveis": [
+        "20:00:00"
+      ],
+      "origem_horario": "cartaz",
+      "divergencias": [],
+      "mensagem_status": "O evento 'Temporadadeteatroestand-Up' não foi encontrado no catálogo oficial e o preço do ingresso está cortado ou ilegível no cartaz. Por favor, envie uma imagem mais nítida ou informe o valor do ingresso.",
+      "precisa_confirmacao": true,
+      "campos_para_confirmar": [
+        "preco"
+      ]
+    },
+    "extracao_cartaz": null
+  }
+}

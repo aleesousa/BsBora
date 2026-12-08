@@ -28,6 +28,7 @@ from ..poster_reader import read_poster
 from ..weather import normalize_ra_name, resolve_ra
 from .agents import (
     MARGEM_CHEGADA_MIN, AgentGateway, DestinoTransporte, aceita_coberto_com_chuva, avaliar_sessoes,
+    coordenadas_do_catalogo,
     extrair_disponibilidade, filtros_eventos, orcamento_efetivo, periodo_pedido, regiao_destino,
 )
 from .config import PlannerSettings
@@ -701,6 +702,7 @@ class Planner:
             categoria=getattr(ev_cat, "categoria", "cultura") if ev_cat else "cultura",
             regiao_administrativa=regiao,
             endereco=endereco,
+            **coordenadas_do_catalogo(local_catalogo),
             cinema_nome=ev_cat.cinema_nome if isinstance(ev_cat, CinemaTour) else None,
             preco_minimo=resultado_cartaz.preco_estimado,
             preco_maximo=resultado_cartaz.preco_estimado,
@@ -718,7 +720,9 @@ class Planner:
 
         # 6. Verificar a chegada antes de avaliar o custo total.
         origem_informada = bool(pedido.origem and pedido.origem.strip())
-        destino_informado = bool((ev_cat and regiao != "Não informada") or (pedido.cartaz.local and pedido.cartaz.local.strip()))
+        # As coordenadas do evento conciliado bastam como destino, mesmo sem RA nem local no cartaz.
+        destino_informado = bool((ev_cat and regiao != "Não informada") or (pedido.cartaz.local and pedido.cartaz.local.strip())
+                                 or AgentGateway.destino_transporte(candidato)[1] is not None)
         transporte = None
         if origem_informada and destino_informado:
             (transporte,), r = await self.gateway.em_paralelo([self.gateway.transporte(pedido, candidato)])

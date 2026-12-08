@@ -12,7 +12,7 @@ from PIL import Image
 import pytest
 
 from backend.agents.planner.agents import (
-    Disponibilidade, extrair_disponibilidade, orcamento_da_mensagem, orcamento_efetivo,
+    AgentGateway, Disponibilidade, extrair_disponibilidade, orcamento_da_mensagem, orcamento_efetivo,
 )
 from backend.agents.planner.leitura_cartaz import (
     LIMITE_BYTES, CartazRecebido, ImagemRecebida, LeituraCartaz, detectar_mime, leitura_do_ocr,
@@ -474,3 +474,43 @@ async def test_aceite_com_ocr_real_no_cartaz_com_preco_cortado(catalogo):
     analise = plano.analise_cartaz
     assert analise.total_estimado_centavos is None
     assert any("Informe o valor ou envie uma imagem mais legível" in p for p in analise.pendencias)
+
+
+# Issue #99: o evento conciliado leva as coordenadas do catálogo ao Transporte.
+COORDENADAS_TEATRO = {"latitude": -15.8211, "longitude": -47.9178}
+
+
+def transporte_que_captura(candidatos):
+    async def transporte(pedido, candidato):
+        candidatos.append(candidato)
+        return TRANSPORTE_DEMO
+    return transporte
+
+
+@pytest.mark.anyio
+async def test_evento_conciliado_repassa_as_coordenadas_do_catalogo_ao_transporte(catalogo):
+    catalogo.append(evento_catalogo("30", **COORDENADAS_TEATRO))
+    candidatos = []
+    plano = await planejar(PERGUNTA_50, transporte=transporte_que_captura(candidatos))
+    assert plano.conciliacao_cartaz.status == "confirmado"
+    assert candidatos and all((c.latitude, c.longitude) == (-15.8211, -47.9178) for c in candidatos)
+    assert AgentGateway.destino_transporte(candidatos[0])[1] == (-15.8211, -47.9178)
+
+
+@pytest.mark.anyio
+async def test_local_divergente_nao_usa_as_coordenadas_do_catalogo(catalogo):
+    catalogo.append(evento_catalogo("30", local_nome="Teatro Distante", endereco="QNM 1, Ceilândia - DF",
+                                    regiao_administrativa="Ceilândia", latitude=-15.82, longitude=-48.11))
+    candidatos = []
+    plano = await planejar(PERGUNTA_50, transporte=transporte_que_captura(candidatos))
+    assert "local" in plano.conciliacao_cartaz.campos_para_confirmar
+    assert candidatos and all(c.latitude is None and c.longitude is None for c in candidatos)
+
+
+@pytest.mark.anyio
+async def test_evento_ausente_do_catalogo_procura_o_destino_pelo_texto(catalogo):
+    candidatos = []
+    plano = await planejar(PERGUNTA_50, transporte=transporte_que_captura(candidatos))
+    assert plano.conciliacao_cartaz.status == "ausente"
+    destino, coordenadas = AgentGateway.destino_transporte(candidatos[0])
+    assert coordenadas is None and destino == "Espaço Cultural de Demonstração"

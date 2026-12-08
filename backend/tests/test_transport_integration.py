@@ -1,6 +1,7 @@
 """Contrato real Transporte -> Planejador -> Financeiro; somente mapas são simulados."""
 
 from datetime import timedelta
+import json
 
 import pytest
 
@@ -186,3 +187,69 @@ async def test_duas_fases_do_planejador_usam_transporte_e_financeiro_reais(meio,
     assert detalhe.plano_b_chuva.codigo == coberto.codigo
     assert detalhe.plano_b_chuva.custos.status == "aprovado"
     assert detalhe.plano_b_chuva.custos.total_centavos == teto
+
+
+def eventos_de_log(caplog, evento):
+    return [json.loads(r.message) for r in caplog.records
+            if r.name == "uvicorn.error" and r.message.startswith("{") and f'"{evento}"' in r.message]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("coordenadas,esperado", [((-15.8211, -47.9178), True), ((None, None), False)])
+async def test_log_do_transporte_diz_se_usou_coordenadas_sem_endereco(monkeypatch, caplog, coordenadas, esperado):
+    # Issue #99: com coordenadas, o OSRM recebe o ponto do evento e o Nominatim não é chamado.
+    import logging
+
+    geocodificados = []
+
+    def geocodificar(endereco):
+        geocodificados.append(endereco)
+        return "-47.9,-15.8"
+
+    class RespostaOSRM:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"code": "Ok", "routes": [{"distance": 12000, "duration": 1500}]}
+
+    urls = []
+
+    def obter_rota(url, timeout):
+        urls.append(url)
+        return RespostaOSRM()
+
+    monkeypatch.setattr(transport, "buscar_rota_api", BUSCAR_ROTA_REAL)
+    monkeypatch.setattr(transport, "obter_coordenadas", geocodificar)
+    monkeypatch.setattr(transport.requests, "get", obter_rota)
+    lat, lon = coordenadas
+    candidato = CANDIDATOS_MOCK[0].model_copy(update={
+        "latitude": lat, "longitude": lon, "endereco": "SEPS 713/913, Lote E, Asa Sul"})
+    gateway = AgentGateway(SETTINGS)
+    with caplog.at_level(logging.INFO, logger="uvicorn.error"):
+        (estimativa,), (status,) = await gateway.em_paralelo([gateway.transporte(pedido(), candidato)])
+
+    assert status.situacao == "ok" and estimativa.distancia_km == 12.0
+    if esperado:
+        # Só a origem (texto) passa pelo Nominatim; o destino vai direto ao OSRM.
+        assert geocodificados == ["Taguatinga"] and ";-47.9178,-15.8211?" in urls[-1]
+    else:
+        assert geocodificados == ["Taguatinga", candidato.regiao_administrativa]
+    registro, = eventos_de_log(caplog, "planner_agente")
+    assert registro["agente"] == "transporte" and registro["destino_por_coordenadas"] is esperado
+    assert "SEPS" not in json.dumps(registro) and "-15.8211" not in json.dumps(registro)
+
+
+@pytest.mark.anyio
+async def test_log_do_transporte_simulado_nao_indica_coordenadas(caplog):
+    # Revisão do PR #123 (P3): o mock calcula pela RA, então o log não pode dizer que usou coordenadas.
+    import logging
+
+    gateway = AgentGateway(PlannerSettings(agents_mode="real", mock_agents=frozenset({"transporte"}), llm_mode="fake"))
+    candidato = CANDIDATOS_MOCK[0].model_copy(update={"latitude": -15.8211, "longitude": -47.9178})
+    with caplog.at_level(logging.INFO, logger="uvicorn.error"):
+        (_,), (status,) = await gateway.em_paralelo([gateway.transporte(pedido(), candidato)])
+
+    assert status.situacao == "ok" and status.fonte == "mock"
+    registro, = eventos_de_log(caplog, "planner_agente")
+    assert registro["destino_por_coordenadas"] is False

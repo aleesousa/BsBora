@@ -1431,3 +1431,23 @@ async def test_planejador_troca_para_coberto_quando_pedido_aceita_e_ha_previsao_
         assert plano.sugestoes[0].motivo == coberto.descricao
     assert any("aceitou como alternativa" in aviso for aviso in plano.avisos) is (esperado == "coberto")
 
+
+
+@pytest.mark.anyio
+async def test_events_agent_repassa_coordenadas_do_catalogo_ao_candidato(monkeypatch):
+    """Issue #99: o candidato de /planejar leva latitude/longitude do catálogo ao Transporte."""
+    from backend.agents import events as events_module
+
+    carregar_original = events_module.load_catalog
+
+    async def catalogo_com_coordenadas(settings, client, **kwargs):
+        tours = await carregar_original(settings, client, **kwargs)
+        return [tours[0].model_copy(update={"latitude": -15.8211, "longitude": -47.9178}), *tours[1:]]
+
+    monkeypatch.setattr(events_module, "load_catalog", catalogo_com_coordenadas)
+    async with httpx.AsyncClient() as client:
+        response = await EventsAgent(DEMO_SETTINGS).discover(EventsFilter(), client)
+
+    com_coordenadas = [c for c in response.candidatos if c.latitude is not None]
+    assert [(c.latitude, c.longitude) for c in com_coordenadas] == [(-15.8211, -47.9178)]
+    assert all(c.longitude is None for c in response.candidatos if c.latitude is None)

@@ -239,6 +239,8 @@ class EventsAgent:
                 categoria=tour.categoria,
                 regiao_administrativa=regiao,
                 endereco=tour.endereco,
+                latitude=tour.latitude,
+                longitude=tour.longitude,
                 horarios=tour.horarios,
                 preco_minimo=tour.preco_minimo,
                 preco_maximo=tour.preco_maximo,
