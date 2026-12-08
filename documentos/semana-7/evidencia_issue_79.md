@@ -85,7 +85,7 @@ Cada falha e sua nova tentativa estão ligadas pelo `request_id`. O registro `pl
 | Backend, depois do merge com o `main` | `e3c9f4d` | 1102 passam, 1 falha |
 | Web (`node --test tests/*.test.mjs`) | `decdfcd` | 107 passam |
 
-Nas duas revisões a falha é a mesma: `test_stores_agent.py::test_endpoint_api_stores_check`, onde `no_catalogo` vem `True` para um termo fora do catálogo. Ela também acontece no `main` sem a #99. É uma regressão da consulta comercial (ver a #78) e está encaminhada abaixo.
+Nas duas revisões a falha é a mesma: `test_stores_agent.py::test_endpoint_api_stores_check`, onde `no_catalogo` vem `True` para "Padaria em Samambaia Norte". Não é regressão de código. O teste não isola o Supabase: lê as credenciais do `backend/.env` e, com os locais OSM reais, encontra esse termo no catálogo. Sem as credenciais (`SUPABASE_URL=` vazio), ele passa, e no CI, que não tem essas credenciais, a suíte do backend fica verde.
 
 ## 4. Privacidade
 
@@ -96,7 +96,7 @@ Os recortes de log foram conferidos contra a origem, os nomes de local, a pergun
 | # | Limitação | Impacto | Encaminhamento |
 | --- | --- | --- | --- |
 | 1 | Erros do chat (503) não devolvem o `request_id` no corpo nem no cabeçalho; ele só aparece no log `chat_response` | Quem usa o site não tem como citar o erro, e a correlação depende do horário | Relatório (#82) e melhoria futura: devolver `X-Request-ID` também no `/api/chat` |
-| 2 | `test_endpoint_api_stores_check` falha no `main` | A suíte do backend não fica verde | Avisar a frente da consulta comercial (#78) |
+| 2 | `test_endpoint_api_stores_check` depende do Supabase real quando há `backend/.env` | A suíte do backend fica vermelha em máquinas configuradas, embora passe no CI | Isolar o teste do Supabase (frente da consulta comercial, #78) |
 | 3 | O aviso de clima do planejamento por texto cita a região "Não confirmada" (A2, C2) | Mensagem confusa para quem lê | Relatório (#82) |
 | 4 | A Biblioteca Nacional e o Espaço Cultural Renato Russo aparecem com uma busca do Google como fonte | Fonte fraca na recomendação | Medição de qualidade das fontes (#81) |
 | 5 | O cartaz com preço cortado não é conciliado porque o OCR lê o nome errado ("Temporadadeteatroestand-Up"), então o Transporte também falha | Custo total em aberto mesmo com o evento no catálogo | Relatório (#82). Ver também a #99 |
