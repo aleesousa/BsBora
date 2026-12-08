@@ -733,6 +733,52 @@ def normalizar_evento_geek(raw: dict[str, Any], agora: str) -> dict[str, Any] | 
     return registro
 
 
+def extrair_eventos_calendario_nerd_html(html: str) -> list[dict[str, Any]]:
+    """Extrai eventos do DF a partir do HTML da página inicial do Calendário Nerd."""
+    if not html:
+        return []
+    import html as html_lib
+
+    blocos = re.findall(
+        r"<h4[^>]*>(.*?)</h4>.*?"
+        r"bi-calendar-week[^>]*></i>\s*<span>\s*(\d{2}/\d{2}/\d{4})\s*</span>.*?"
+        r"bi-geo-alt[^>]*></i>\s*<span>\s*([^<]+?)\s*</span>.*?"
+        r'href="(https://calendarionerd\.com\.br/evento/([^/"]+)/?)"',
+        html,
+        flags=re.S | re.I,
+    )
+    eventos: list[dict[str, Any]] = []
+    vistos: set[str] = set()
+    for titulo_raw, data_br, local_raw, url_ev, slug in blocos:
+        local_norm = normalizar_texto_chave(local_raw)
+        if "brasilia" not in local_norm and "/df" not in local_raw.lower() and "distrito federal" not in local_norm:
+            continue
+        if slug in vistos:
+            continue
+        vistos.add(slug)
+        titulo = html_lib.unescape(re.sub(r"<[^>]+>", "", titulo_raw)).strip()
+        if not titulo:
+            continue
+        dia, mes, ano = data_br.split("/")
+        data_iso = f"{ano}-{mes}-{dia}"
+        eventos.append(
+            {
+                "id": f"cln-{slug}",
+                "name": titulo,
+                "source": "calendario_nerd",
+                "category": "Eventos Geek e Cultura Pop",
+                "start_date": data_iso,
+                "end_date": data_iso,
+                "venue": local_raw.strip(),
+                "address": local_raw.strip(),
+                "neighborhood": "Plano Piloto",
+                "url": url_ev,
+                "is_free": False,
+            }
+        )
+    return eventos
+
+
 def coletar_eventos_geek_com_metricas(
     permitir_fallback: bool = True,
     timeout: float = 12.0,
@@ -825,6 +871,17 @@ def coletar_eventos_geek_com_metricas(
                         fontes_usadas.add("start.gg_live")
         except Exception as e:
             logger.debug("Tentativa live Start.gg em fallback controlado: %s", e)
+
+        try:
+            with httpx.Client(timeout=timeout, follow_redirects=True) as client:
+                resp_cn = client.get("https://calendarionerd.com.br/", headers={"User-Agent": "BSBora-Scraper/1.0"})
+                if resp_cn.status_code == 200:
+                    cn_evs = extrair_eventos_calendario_nerd_html(resp_cn.text)
+                    raw_list.extend(cn_evs)
+                    if cn_evs:
+                        fontes_usadas.add("calendario_nerd_live")
+        except Exception as e:
+            logger.debug("Falha ao consultar Calendário Nerd: %s", e)
 
     # 2. Se a rede externa estiver offline ou não retornar registros, aciona fallback da grade verificada
     if not raw_list and permitir_fallback:
