@@ -82,24 +82,25 @@ def create_app(settings: Settings | None = None, transport=None):
     app = FastAPI(title="BSBora — Assistente local", lifespan=lifespan)
 
     rate_buckets: dict[str, deque[float]] = defaultdict(deque)
+    data_rate_buckets: dict[str, deque[float]] = defaultdict(deque)
 
     @app.middleware("http")
     async def security_headers_and_rate_limit(request, call_next):
         limite = settings.rate_limit_ai_per_minute
-        if (
-            limite > 0
-            and request.method != "OPTIONS"
-            and (request.url.path == "/api/chat" or request.url.path.startswith("/api/agents/planner"))
-        ):
+        path = request.url.path
+        eh_rota_ia = path == "/api/chat" or path.startswith("/api/agents/planner")
+        eh_rota_dados = path.startswith("/api/agents/stores/") or path.startswith("/api/agents/events/")
+        if limite > 0 and request.method != "OPTIONS" and (eh_rota_ia or eh_rota_dados):
             ip = request.client.host if request.client else "unknown"
             agora = monotonic()
-            bucket = rate_buckets[ip]
+            bucket = rate_buckets[ip] if eh_rota_ia else data_rate_buckets[ip]
+            limite_efetivo = limite if eh_rota_ia else max(limite * 3, 120)
             while bucket and agora - bucket[0] > 60.0:
                 bucket.popleft()
-            if len(bucket) >= limite:
+            if len(bucket) >= limite_efetivo:
                 conteudo: dict[str, Any] = {"detail": "Muitas requisições em pouco tempo. Aguarde um minuto."}
                 headers_429: dict[str, str] = {}
-                if request.url.path.startswith("/api/agents/planner"):
+                if path.startswith("/api/agents/planner"):
                     from uuid import uuid4
 
                     request_id = uuid4().hex

@@ -28,7 +28,7 @@ jobs:
       - name: Instalar dependências do coletor
         run: |
           python -m pip install --upgrade pip
-          pip install -r dados/scraper/requirements.txt pytest
+          pip install -r dados/scraper/requirements.txt pydantic pytest
 
       - name: Executar testes do coletor OSM
         run: |
