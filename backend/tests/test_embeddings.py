@@ -6,6 +6,7 @@ import httpx
 import pytest
 
 from backend.config import Settings
+from backend.embedding_profile import model_digest
 from backend.embeddings import EmbeddingError, embed_texts, main
 
 
@@ -98,6 +99,62 @@ def test_configuracao_de_embeddings_independente_do_chat(monkeypatch):
     assert settings.ollama_embedding_model == "outro-modelo:tag"
     assert settings.ollama_embedding_dimensions == 512
     assert settings.ollama_embedding_timeout_seconds == 45
+
+
+def test_configuracao_da_vps_vem_do_ambiente_sem_expor_token(monkeypatch):
+    monkeypatch.setattr("backend.config.load_dotenv", lambda path: None)
+    monkeypatch.setenv("OLLAMA_URL", "http://localhost:11434")
+    monkeypatch.setenv("EMBEDDINGS_URL", "https://embeddings.example.test/")
+    monkeypatch.setenv("EMBEDDINGS_API_TOKEN", "token-de-teste")
+
+    settings = Settings.from_env()
+
+    assert settings.ollama_url == "http://localhost:11434"
+    assert settings.embeddings_base_url == "https://embeddings.example.test"
+    assert settings.embeddings_headers == {"Authorization": "Bearer token-de-teste"}
+    assert "token-de-teste" not in repr(settings)
+
+
+@pytest.mark.parametrize("url", [
+    "http://embeddings.example.test", "https:///", "https://user:pass@embeddings.example.test",
+    "https://embeddings.example.test/api", "https://embeddings.example.test?x=1",
+    "https://embeddings.example.test/#fragmento", "https://embeddings.example.test:65536",
+])
+def test_configuracao_recusa_origem_invalida_da_vps(url):
+    with pytest.raises(ValueError, match="EMBEDDINGS_URL"):
+        replace(SETTINGS, embeddings_url=url, embeddings_api_token="token-de-teste").validate()
+
+
+@pytest.mark.parametrize("token", ["", "Bearer token", "token\r\nX-Test: x"])
+def test_configuracao_recusa_token_ausente_ou_invalido_na_vps(token):
+    with pytest.raises(ValueError, match="EMBEDDINGS_API_TOKEN"):
+        replace(SETTINGS, embeddings_url="https://embeddings.example.test", embeddings_api_token=token).validate()
+
+
+def test_configuracao_recusa_token_sem_vps_e_ollama_remoto_no_chat():
+    with pytest.raises(ValueError, match="EMBEDDINGS_URL"):
+        replace(SETTINGS, embeddings_api_token="token-de-teste").validate()
+    with pytest.raises(ValueError, match="OLLAMA_URL"):
+        replace(SETTINGS, ollama_url="https://embeddings.example.test").validate()
+
+
+@pytest.mark.parametrize("route", ["/api/embed", "/api/tags"])
+def test_embeddings_remotos_nao_seguem_redirecionamento(route):
+    settings = replace(SETTINGS, embeddings_url="https://embeddings.example.test", embeddings_api_token="token-de-teste")
+
+    def handle(request):
+        assert request.url == f"https://embeddings.example.test{route}"
+        return httpx.Response(307, headers={"Location": "https://embeddings.example.test/outra-rota"})
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handle), follow_redirects=True) as client:
+            with pytest.raises(EmbeddingError, match="HTTP 307"):
+                if route == "/api/embed":
+                    await embed_texts(TEXTS, settings, client)
+                else:
+                    await model_digest(settings, client)
+
+    asyncio.run(run())
 
 
 def test_comando_falha_com_codigo_de_saida_e_mensagem_util(monkeypatch, capsys):

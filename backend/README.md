@@ -122,7 +122,7 @@ Alterar `OLLAMA_MODEL` no `backend/.env` para outro modelo instalado com suporte
 
 O [JSON Schema enviado em `format`](https://docs.ollama.com/capabilities/structured-outputs) orienta a estrutura. Limites extensos de strings são aplicados pelo Pydantic após a geração para evitar incompatibilidade de gramática no runtime local. Resposta incompleta, JSON inválido ou roteiro inconsistente geram erro explícito; não há resposta simulada automática para substituir o LLM.
 
-## Embeddings locais — primeiro passo
+## Embeddings — primeiro passo
 
 O projeto usa **`embeddinggemma:300m` como candidato inicial de embeddings**, separado de `OLLAMA_MODEL`, que continua sendo o modelo de conversa. A qualidade da recuperação em português ainda será avaliada com o catálogo. Segundo a [página do modelo no Ollama](https://ollama.com/library/embeddinggemma), o download ocupa aproximadamente 622 MB e exige Ollama 0.11.10 ou posterior.
 
@@ -141,7 +141,7 @@ OLLAMA_EMBEDDING_DIMENSIONS=768
 OLLAMA_EMBEDDING_TIMEOUT_SECONDS=120
 ```
 
-Esses são os padrões mesmo quando as variáveis não estão preenchidas. O modelo compartilha `OLLAMA_URL` com o chat. `OLLAMA_EMBEDDING_DIMENSIONS` valida o tamanho retornado; não solicita redução da dimensão ao Ollama. Ao trocar o modelo, conferir a dimensão nativa e ajustar esse valor.
+Esses são os padrões quando as variáveis não estão preenchidas. Com `EMBEDDINGS_URL` e `EMBEDDINGS_API_TOKEN` vazios, os embeddings usam `OLLAMA_URL`. `OLLAMA_EMBEDDING_DIMENSIONS` define a dimensão esperada na resposta do Ollama. Ao trocar o modelo, conferir a dimensão nativa.
 
 Na raiz, com o ambiente Python ativado, verificar a integração sem acessar o Supabase ou o Qwen:
 
@@ -153,9 +153,20 @@ O comando gera vetores para dois textos sintéticos em português e imprime `sta
 
 O cliente reutilizável em `backend/embeddings.py` usa a [API `/api/embed`](https://docs.ollama.com/api/embed), aceita lotes e preserva a ordem dos textos. Envia `truncate: false` para recusar entradas que excedam o contexto do modelo. Valida quantidade, dimensão e valores finitos, rejeita vetores nulos e informa erros de conexão, timeout, modelo ausente ou resposta inválida.
 
-Esta verificação confirma somente a geração local de vetores. A exportação, a indexação e a recuperação estão descritas abaixo. A avaliação sistemática da qualidade da busca continua pendente.
-
 Em 05/11/2026, o modelo foi instalado nesta máquina e o comando real retornou `status: "ok"`, dois vetores de 768 dimensões e normas 1,0. Os 56 testes do backend passaram, incluindo os casos de embeddings e os testes existentes do chat.
+
+### Usar uma VPS para embeddings
+
+Configure as duas variáveis no ambiente do backend ou no seu `backend/.env` local.
+
+```dotenv
+EMBEDDINGS_URL=https://embeddings.exemplo.com
+EMBEDDINGS_API_TOKEN=<token do proxy>
+```
+
+Use a origem HTTPS do proxy com certificado válido e o token sem o prefixo `Bearer`. O proxy deve exigir `Authorization: Bearer <token>` em `POST /api/embed` e `GET /api/tags`. Mantenha o Ollama da VPS no loopback, atrás do proxy. `OLLAMA_URL` é o endereço HTTP local usado quando `CHAT_PROVIDER=ollama`.
+
+Execute `python -m backend.embeddings` para confirmar que a VPS gera vetores de 768 dimensões. Com o catálogo Supabase configurado e indexado, execute `python -m backend.retrieval "Quero visitar a Catedral Metropolitana de Brasília"` para consultar uma tabela de passeios e conferir o `model_digest`. Para reaproveitar o índice, o modelo remoto `embeddinggemma:300m` deve ter o digest registrado no índice. Se o digest mudar, alinhe a versão do modelo ou reindexe com o modelo que atenderá às consultas.
 
 ## Documentos de busca — segundo passo
 
@@ -193,7 +204,7 @@ Em 05/11/2026, a exportação real de `supabase/passeios` gerou 10 documentos em
 
 ## Gerar e armazenar vetores — terceiro passo
 
-`backend/index_catalog.py` consulta novamente os passeios publicados, transforma os documentos e gera embeddings locais em lotes. Ele usa `embeddinggemma:300m`, 768 dimensões e o formato `title: <nome> | text: <documento>`, recomendado na [documentação do modelo](https://huggingface.co/google/embeddinggemma-300m#prompt-instructions). A versão `embeddinggemma-retrieval-v1` também define o prefixo de consulta `task: search result | query: <pergunta>`, disponível para a próxima etapa em `query_input`.
+`backend/index_catalog.py` consulta novamente os passeios publicados, transforma os documentos e gera embeddings em lotes. Ele usa `embeddinggemma:300m`, 768 dimensões e o formato `title: <nome> | text: <documento>`, recomendado na [documentação do modelo](https://huggingface.co/google/embeddinggemma-300m#prompt-instructions). A versão `embeddinggemma-retrieval-v1` também define o prefixo de consulta `task: search result | query: <pergunta>`, disponível para a próxima etapa em `query_input`.
 
 Antes da primeira gravação, aplicar **somente** a [migração do índice](../supabase/migrations/20261105000100_criar_indice_passeios.sql) no SQL Editor do mesmo projeto do catálogo. Ela cria `public.passeios_busca`, habilita `vector` e instala a função de sincronização. Não executar todas as migrações antigas sobre um projeto já configurado.
 
@@ -337,7 +348,7 @@ Um roteiro solicitado como sugestão permanece informativo. Um pedido explícito
 - Datas e saldo vêm das escolhas locais do site. Não há autenticação ou persistência da conversa, nem comprovação de dados de perfil no servidor.
 - O custo considera **somente entradas**, pelo maior valor cadastrado para cada participante. Não confirma descontos infantis, transporte, alimentação ou extras. Preço ausente não vira gratuidade; impede inclusão no roteiro.
 - Dias e períodos livres são conferidos; o funcionamento real e o deslocamento entre locais ainda exigem confirmação. O texto conversacional e as justificativas ainda podem conter erros e precisam ser avaliados; validar o JSON não comprova todos os fatos gerados.
-- `OLLAMA_URL` aceita apenas loopback HTTP. Com `CHAT_PROVIDER=deepseek`, o chat usa a API remota para geração. Em modo Supabase, a leitura do catálogo também acessa um serviço remoto.
+- `OLLAMA_URL` aceita apenas loopback HTTP. A opção `EMBEDDINGS_URL` usa um proxy HTTPS autenticado para embeddings. Com `CHAT_PROVIDER=deepseek`, o chat usa a API remota para geração. Em modo Supabase, a leitura do catálogo também acessa um serviço remoto.
 - Execução de desenvolvimento em `127.0.0.1`. Publicação exige definir hospedagem do modelo/backend, autenticação e limites de uso. Um site acessado em outro dispositivo não passa a alcançar o Ollama desta máquina automaticamente.
 
 ## Agente Financeiro

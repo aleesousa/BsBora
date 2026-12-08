@@ -147,7 +147,7 @@ async def search_semantic(request: SearchRequest, settings: Settings, client: ht
         if await model_digest(settings, client) != digest:
             raise EmbeddingError("Modelo alterado durante a consulta.")
     except EmbeddingError as exc:
-        raise AssistantError(503, "Não foi possível preparar a busca no modelo local. Tente novamente.") from exc
+        raise AssistantError(503, "Não foi possível preparar a busca no modelo de embeddings. Tente novamente.") from exc
     try:
         response = await client.post(f"{settings.supabase_url}/rest/v1/rpc/buscar_passeios", json={
             "p_catalog_table": settings.catalog_table, "p_query_embedding": vector,

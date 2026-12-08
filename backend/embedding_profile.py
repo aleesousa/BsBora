@@ -20,8 +20,14 @@ def query_input(query: str) -> str:
 
 
 async def model_digest(settings: Settings, client: httpx.AsyncClient) -> str:
+    settings.validate_embeddings_endpoint()
     try:
-        response = await client.get(f"{settings.ollama_url}/api/tags", timeout=12)
+        response = await client.get(
+            f"{settings.embeddings_base_url}/api/tags",
+            headers=settings.embeddings_headers,
+            timeout=12,
+            follow_redirects=False,
+        )
         response.raise_for_status()
         data = response.json()
         models = data.get("models", []) if isinstance(data, dict) else []
@@ -30,8 +36,10 @@ async def model_digest(settings: Settings, client: httpx.AsyncClient) -> str:
                 digest = model.get("digest", "")
                 if isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest):
                     return digest
-    except (httpx.HTTPError, ValueError, TypeError) as exc:
-        raise EmbeddingError("Não foi possível identificar a versão do modelo no Ollama local.") from exc
+    except httpx.HTTPStatusError as exc:
+        raise EmbeddingError(f"O Ollama falhou ao consultar /api/tags (HTTP {exc.response.status_code}).") from exc
+    except (httpx.HTTPError, httpx.InvalidURL, ValueError, TypeError) as exc:
+        raise EmbeddingError("Não foi possível identificar a versão do modelo de embeddings no Ollama.") from exc
     raise EmbeddingError("Modelo de embeddings não encontrado com digest válido. Confira ollama list.")
 
 

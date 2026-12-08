@@ -159,6 +159,7 @@ Coloque as linhas desejadas em `backend/.env`. O modelo está em [.env.example](
 | `PLANNER_MAX_CANDIDATES` | `6` | Quantos candidatos do Eventos seguem para Transporte e Financeiro |
 | `PLANNER_MAX_REVISION_ROUNDS` | `2` | Rodadas extras de revisão por orçamento (0 a 2) |
 | `OLLAMA_URL`, `OLLAMA_MODEL` | de `backend/.env` | Mesmo Ollama da API principal |
+| `EMBEDDINGS_URL`, `EMBEDDINGS_API_TOKEN` | vazios | Proxy HTTPS opcional para os embeddings usados pelo RAG. Veja a [configuração da VPS](../../README.md#usar-uma-vps-para-embeddings). |
 
 ## Integração com a API principal
 

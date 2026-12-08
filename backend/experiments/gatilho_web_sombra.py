@@ -128,8 +128,8 @@ async def executar(args) -> dict:
     async with httpx.AsyncClient(trust_env=False) as client:
         if not args.sem_ollama:
             settings = Settings.from_env()
-            if not settings.ollama_url.startswith(("http://localhost", "http://127.0.0.1")):
-                raise SystemExit("OLLAMA_URL não é local; use --sem-ollama.")
+            if not settings.embeddings_base_url.startswith(("http://localhost", "http://127.0.0.1")):
+                raise SystemExit("Este experimento requer embeddings locais. Use --sem-ollama.")
             busca = BuscaLocal(catalogo, settings, k, minimo)
             await busca.preparar(client)
             # Confere a reprodução contra a busca gravada.

@@ -3,7 +3,7 @@ import math
 import os
 from pathlib import Path
 import re
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit
 
 from dotenv import load_dotenv
 
@@ -37,6 +37,8 @@ class Settings:
     chat_provider: str = "ollama"
     deepseek_model: str = "deepseek-flash"
     deepseek_api_key: str = field(default="", repr=False)
+    embeddings_url: str = ""
+    embeddings_api_token: str = field(default="", repr=False)
 
     @classmethod
     def from_env(cls):
@@ -69,6 +71,8 @@ class Settings:
             chat_provider=os.getenv("CHAT_PROVIDER", cls.chat_provider).strip().lower(),
             deepseek_model=os.getenv("DEEPSEEK_MODEL", cls.deepseek_model).strip(),
             deepseek_api_key=os.getenv("DEEPSEEK_API_KEY", "").strip(),
+            embeddings_url=os.getenv("EMBEDDINGS_URL", "").strip(),
+            embeddings_api_token=os.getenv("EMBEDDINGS_API_TOKEN", "").strip(),
         )
         settings.validate()
         return settings
@@ -83,7 +87,7 @@ class Settings:
             raise ValueError("CHAT_PROVIDER deve ser ollama ou deepseek.")
         if self.chat_provider == "deepseek" and not (self.deepseek_model.strip() and self.deepseek_api_key.strip()):
             raise ValueError("Configure DEEPSEEK_MODEL e DEEPSEEK_API_KEY para CHAT_PROVIDER=deepseek.")
-        # O Ollama continua acessível apenas localmente.
+        # O endereço usado pelo chat Ollama fica restrito a loopback.
         url = urlparse(self.ollama_url)
         if (url.scheme != "http" or url.hostname not in {"127.0.0.1", "localhost", "::1"}
                 or url.username or url.password or url.path not in {"", "/"} or url.query or url.fragment):
@@ -92,6 +96,7 @@ class Settings:
             raise ValueError("Confira OLLAMA_MODEL e OLLAMA_TIMEOUT_SECONDS (1 a 600).")
         if not 4096 <= self.ollama_num_ctx <= 32768:
             raise ValueError("OLLAMA_NUM_CTX deve estar entre 4096 e 32768.")
+        self.validate_embeddings_endpoint()
         if not self.ollama_embedding_model.strip():
             raise ValueError("OLLAMA_EMBEDDING_MODEL deve identificar um modelo de embeddings instalado.")
         if self.ollama_embedding_dimensions <= 0:
@@ -110,6 +115,34 @@ class Settings:
     @property
     def chat_model(self) -> str:
         return self.deepseek_model if self.chat_provider == "deepseek" else self.ollama_model
+
+    def validate_embeddings_endpoint(self) -> None:
+        if not self.embeddings_url:
+            if self.embeddings_api_token:
+                raise ValueError("Configure EMBEDDINGS_URL para usar EMBEDDINGS_API_TOKEN.")
+            return
+
+        url_error = "EMBEDDINGS_URL deve ser uma origem HTTPS, sem credenciais, caminho, consulta ou fragmento."
+        if re.search(r"[\s\x00-\x1f\x7f\\?#]", self.embeddings_url):
+            raise ValueError(url_error)
+        try:
+            url = urlsplit(self.embeddings_url)
+            port = url.port
+        except ValueError:
+            raise ValueError(url_error) from None
+        if (url.scheme != "https" or not url.hostname or url.username is not None
+                or url.path not in {"", "/"} or port == 0):
+            raise ValueError(url_error)
+        if not re.fullmatch(r"[A-Za-z0-9._~+/-]+=*", self.embeddings_api_token):
+            raise ValueError("Configure EMBEDDINGS_API_TOKEN com um token Bearer válido para EMBEDDINGS_URL.")
+
+    @property
+    def embeddings_base_url(self) -> str:
+        return (self.embeddings_url or self.ollama_url).rstrip("/")
+
+    @property
+    def embeddings_headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self.embeddings_api_token}"} if self.embeddings_url else {}
 
     @property
     def enabled_tables(self):

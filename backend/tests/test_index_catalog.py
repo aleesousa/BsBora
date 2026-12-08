@@ -30,9 +30,13 @@ class Services:
 
     def handle(self, request):
         self.calls.append(request)
-        if request.url.host == "127.0.0.1":
+        if request.url.host in {"127.0.0.1", "embeddings.example.test"}:
             assert "apikey" not in request.headers
-            assert "authorization" not in request.headers
+            if request.url.host == "embeddings.example.test":
+                assert request.url.scheme == "https"
+                assert request.headers["authorization"] == "Bearer token-de-teste"
+            else:
+                assert "authorization" not in request.headers
             if request.url.path == "/api/tags":
                 return httpx.Response(200, json={"models": [{"name": "embeddinggemma:300m", "digest": self.digest}]})
             assert request.url.path == "/api/embed"  # Nunca chama o Qwen.
@@ -40,6 +44,7 @@ class Services:
             assert body["truncate"] is False
             assert all(value.startswith("title: ") and " | text: " in value for value in body["input"])
             return httpx.Response(self.embed_status, json={"embeddings": [VECTOR for _ in body["input"]]})
+        assert "authorization" not in request.headers
         if request.url.path == "/rest/v1/passeios":
             assert request.headers["apikey"] == SETTINGS.supabase_publishable_key
             assert request.method == "GET"
@@ -65,7 +70,8 @@ def run(service, task):
     return asyncio.run(execute())
 
 
-def test_gera_grava_confere_e_reaproveita_sem_enviar_chave_ao_ollama():
+@pytest.mark.parametrize("remote", [False, True])
+def test_gera_grava_confere_e_reaproveita_sem_enviar_chave_ao_ollama(remote):
     service = Services()
 
     async def task(client):
@@ -79,10 +85,18 @@ def test_gera_grava_confere_e_reaproveita_sem_enviar_chave_ao_ollama():
         result = await save_index(payload, SETTINGS, client, SECRET)
         assert result["stored"] == 1
         previous = await load_index(SETTINGS, client, SECRET)
-        next_payload = await prepare_index(SETTINGS, client, previous, 8)
+        settings = SETTINGS
+        if remote:
+            settings = replace(SETTINGS, embeddings_url="https://embeddings.example.test",
+                               embeddings_api_token="token-de-teste")
+        next_payload = await prepare_index(settings, client, previous, 8)
         assert next_payload["generated"] == 0 and next_payload["reused"] == 1
     run(service, task)
     assert sum(request.url.path == "/api/embed" for request in service.calls) == 1
+    if remote:
+        assert [request.url.path for request in service.calls if request.url.host == "embeddings.example.test"] == [
+            "/api/tags", "/api/tags",
+        ]
 
 
 @pytest.mark.parametrize("change", ["content", "source", "digest", "invalid_vector"])

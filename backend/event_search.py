@@ -141,7 +141,9 @@ async def event_similarities(
     topic: str, tours: list[EventTour], settings: Settings, client: httpx.AsyncClient,
 ) -> tuple[list[float], str]:
     digest = await model_digest(settings, client)
-    profile = (settings.ollama_url, settings.ollama_embedding_model, settings.ollama_embedding_dimensions, digest)
+    profile = (
+        settings.embeddings_base_url, settings.ollama_embedding_model, settings.ollama_embedding_dimensions, digest,
+    )
     inputs = [f"title: {tour.nome} | text: {tour.categoria}. {tour.local_nome or ''}" for tour in tours]
     vectors = {value: _event_vectors[(*profile, value)] for value in inputs if (*profile, value) in _event_vectors}
     missing = list(dict.fromkeys(value for value in inputs if value not in vectors))
