@@ -301,3 +301,35 @@ def test_enriquecer_precos_sympla_via_bff():
     assert preco_dir == 66.0
     assert free_dir is False
 
+
+
+def test_extrair_preco_json_ld_html_e_fallback_sympla():
+    from dados.scraper.sympla_eventos import consultar_preco_evento_sympla, extrair_preco_json_ld_html
+
+    html = """
+    <html><head>
+    <script type="application/ld+json">
+      {"@type": "Event", "name": "Show DF", "offers": {"@type": "AggregateOffer", "lowPrice": "45.00", "highPrice": "90.00"}}
+    </script>
+    </head></html>
+    """
+    assert extrair_preco_json_ld_html(html) == (45.0, False)
+
+    class FakeResp:
+        def __init__(self, status_code: int, text: str = ""):
+            self.status_code = status_code
+            self.text = text
+
+        def json(self):
+            return {}
+
+    class FakeClient:
+        def get(self, url, headers=None, timeout=None):
+            if "tickets" in url:
+                return FakeResp(403)
+            return FakeResp(200, html)
+
+    preco, gratuito = consultar_preco_evento_sympla(
+        "123456", client=FakeClient(), url_evento="https://www.sympla.com.br/evento/show-df/123456"
+    )
+    assert (preco, gratuito) == (45.0, False)
