@@ -41,9 +41,10 @@ Ajustes da revisão do PR #123:
 
 Os dois falham sem os ajustes.
 
-Suítes na branch `feat/coordenadas-planejador-transporte` (base `f0e79e9`):
-- Backend: 1094 passam, 1 falha.
-  - A falha é `test_stores_agent.py::test_endpoint_api_stores_check`. Ela também acontece no `main` sem esta mudança e não tem relação com a #99.
+Suítes na branch `feat/coordenadas-planejador-transporte`, depois dos ajustes da revisão (`2c39c30`):
+- Backend: no CI, todos passam. Localmente, 1104 passam e 1 falha.
+  - A falha local é `test_stores_agent.py::test_endpoint_api_stores_check`, que não tem relação com a #99.
+  - O teste não isola o Supabase: lê as credenciais do `backend/.env` e, com os locais OSM reais, encontra "Padaria em Samambaia Norte" no catálogo. Sem as credenciais (`SUPABASE_URL=` vazio), ele passa, como no CI.
 - Web: 107 passam.
 
 ## 3. Cenários 02 e 05 da Semana 6, refeitos
