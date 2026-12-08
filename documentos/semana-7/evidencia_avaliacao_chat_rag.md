@@ -1,6 +1,6 @@
 # Avaliação Ponta a Ponta — Chat, Busca Híbrida e Latência: Ollama (`qwen2.5:3b`) vs. DeepSeek (`deepseek-flash`)
 
-Avaliação realizada em **08/12/2026** sobre a `main` atualizada (Supabase + busca híbrida com embeddings `embeddinggemma:300m` de `768` dimensões), comparando as **mesmas 15 perguntas** entre o provedor local **Ollama (`qwen2.5:3b`, revisão `4d109cc`)** e a API remota **DeepSeek (`deepseek-flash`, revisão `c97346e`)**.
+Avaliação realizada em **08/12/2026** sobre a `main` atualizada (Supabase + busca híbrida com embeddings `embeddinggemma:300m` de `768` dimensões), comparando as **mesmas 15 perguntas** na mesma base de código (após PR `#122` e PR `#125`) entre o provedor local **Ollama (`qwen2.5:3b`, revisão `d48b76c`)** e a API remota **DeepSeek (`deepseek-flash`, revisão `c97346e`)**.
 
 ---
 
@@ -9,7 +9,7 @@ Avaliação realizada em **08/12/2026** sobre a `main` atualizada (Supabase + bu
 - **Catálogo (`catalog_source: supabase`):** `passeios`, `sessoes_cinema`, `eventos_brasilia`
 - **Recuperação:** `hybrid` (`event_ranking: hybrid`)
 - **Embeddings (ambas as rodadas):** `embeddinggemma:300m` (`768` dimensões, via Ollama local)
-- **Rodada 1 (Local):** `provider: ollama`, `model: qwen2.5:3b` (executada às `10:58 BRT`, revisão `4d109cc`)
+- **Rodada 1 (Local):** `provider: ollama`, `model: qwen2.5:3b` (reexecutada às `15:48 BRT`, revisão `d48b76c`, já com `#122` e `#125`)
 - **Rodada 2 (API Externa):** `provider: deepseek`, `model: deepseek-flash` (executada às `14:53 BRT`, revisão `c97346e` — primeiro commit deste PR após rebase sobre a `main` com `#122` e `#125`)
 - **Amostra:** `15` perguntas (`5` da Semana 3, `4` de eventos com filtros de data/preço, `2` de cinema, `4` de abstenção sem dado confirmado)
 
@@ -24,10 +24,10 @@ Avaliação realizada em **08/12/2026** sobre a `main` atualizada (Supabase + bu
 | **Afirmações sustentadas (nas respostas `200`)** | **75,0%** (`9 / 12`) | **100,0%** (`14 / 14`) | DeepSeek listou sessões de cinema e eventos gratuitos reais que o Qwen omitiu |
 | **Cobertura de links válidos** | **80,0%** (`12 / 15`) | **93,3%** (`14 / 15`) | `100%` entre as respostas `200` da DeepSeek |
 | **Abstenção sem dado (`AB-01..04`)** | **100,0%** (`4 / 4`) | **100,0%** (`4 / 4`) | Nenhum modelo inventou telefone, clima, show ou cardápio |
-| **Latência Mediana (`/api/chat`)** | **9,504 s** | **5,557 s** | **-41,5%** no tempo mediano com DeepSeek |
-| **Latência P95 (`/api/chat`, *nearest-rank*)** | **12,925 s** | **6,575 s** | **-49,1%** no P95 (*nearest-rank*); por interpolação linear: `12,77 s` vs `6,45 s` |
+| **Latência Mediana (`/api/chat`)** | **9,825 s** | **5,557 s** | **-43,4%** no tempo mediano com DeepSeek |
+| **Latência P95 (`/api/chat`, *nearest-rank*)** | **17,219 s** | **6,575 s** | **-61,8%** no P95 (*nearest-rank*) |
 | **Respostas `200` em até `5 s`** | **6,7%** (`1 / 15`) | **33,3%** (`5 / 15`) | Contabiliza apenas `HTTP 200` (exclui `EV-02` que deu `502` em `1,948 s`) |
-| **Latência Mediana (`/api/retrieve`)** | **3,912 s** | **3,557 s** | Consultas vetoriais gastam ~`3,3–4,9 s` no embedding local; eventos gastam ~`0,6 s` |
+| **Latência Mediana (`/api/retrieve`)** | **4,682 s** | **3,557 s** | Consultas vetoriais gastam ~`3,3–6,4 s` no embedding local; eventos gastam ~`0,6 s` |
 
 > **Notas metodológicas de latência e recuperação:**
 > - **P95 (*nearest-rank*):** com `n = 15`, `ceil(0,95 × 15) = 15`, portanto o P95 *nearest-rank* coincide com o máximo da amostra (`12,925 s` no Ollama e `6,575 s` na DeepSeek). Por interpolação linear, os valores são `12,77 s` e `6,45 s`, respectivamente.
@@ -90,9 +90,9 @@ Critérios de julgamento humano aplicados:
 ## 5. Comparação com a Semana 3 e Limitações da Comparação
 
 1. **Diferenças em relação à Semana 3:** na Semana 3 o escopo cobria apenas `passeios` (`PSS-*`); nesta avaliação o catálogo opera de forma híbrida sobre **`passeios` + `sessoes_cinema` + `eventos_brasilia`** no Supabase, exigindo leitura simultânea de sessões datadas, regras de preço e itens permanentes.
-2. **Isolamento entre revisões (`4d109cc` vs `c97346e`):** a rodada do Ollama foi executada em `4d109cc` e a rodada da DeepSeek em `c97346e` (já incluindo `#122` e `#125`, com ~220 linhas alteradas entre `assistant.py`, `agents/transport.py` e `agents/planner/llm.py`). Portanto, embora o ganho de velocidade e leitura em `EV-01` e `CN-01..02` seja consistente com a troca do modelo, parte da diferença entre rodadas pode refletir também ajustes entre revisões.
+2. **Isolamento de código entre rodadas:** após a revisão, a rodada do Ollama foi **reexecutada sobre a mesma base de código** (`d48b76c`, já com `#122` e `#125`), isolando diretamente a troca do provedor (`qwen2.5:3b` vs. `deepseek-flash`).
 3. **Ganho prático com `deepseek-flash`:**
-   - Reduziu a **mediana** de `9,504 s` para **`5,557 s` (`-41,5%`)** e o **P95 (*nearest-rank*)** de `12,925 s` para **`6,575 s` (`-49,1%`)**, elevando as respostas `200 OK` em até `5 s` de `6,7%` (`1/15`) para **`33,3%` (`5/15`)**.
+   - Reduziu a **mediana** de `9,825 s` para **`5,557 s` (`-43,4%`)** e o **P95 (*nearest-rank*)** de `17,219 s` para **`6,575 s` (`-61,8%`)**, elevando as respostas `200 OK` em até `5 s` de `6,7%` (`1/15`) para **`33,3%` (`5/15`)**.
    - Eliminou os falsos negativos de leitura de contexto em `EV-01`, `CN-01` e `CN-02` e manteve **100% (`4/4`) de abstenção** sem dado confirmado.
 
 ## 6. Artefatos Brutos

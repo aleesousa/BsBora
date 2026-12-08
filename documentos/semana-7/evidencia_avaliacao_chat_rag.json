@@ -1,7 +1,7 @@
 {
   "resumo": {
-    "executado_em": "2026-12-08T10:58:49",
-    "git_sha": "4d109cc",
+    "executado_em": "2026-12-08T15:48:24",
+    "git_sha": "d48b76c",
     "health": {
       "status": "configured",
       "catalog_source": "supabase",
@@ -19,8 +19,8 @@
       "embedding_dimensions": 768
     },
     "total_perguntas": 15,
-    "latencia_mediana_s": 9.504,
-    "latencia_p95_s": 12.925,
+    "latencia_mediana_s": 9.825,
+    "latencia_p95_s": 17.219,
     "ate_5s_qtd": 1,
     "ate_5s_pct": 6.7
   },
@@ -32,7 +32,7 @@
       "gabarito": "Esplanada dos Ministérios / Eixo Monumental (PSS-002)",
       "pergunta": "Onde fica a Catedral Metropolitana de Brasília?",
       "retrieve_status": 200,
-      "retrieve_s": 10.793,
+      "retrieve_s": 13.385,
       "top3_codigos": [
         "PSS-002",
         "EVT-civico-catedral-metropolitana-brasilia-2026-12-12",
@@ -49,7 +49,7 @@
         null
       ],
       "chat_status": 502,
-      "chat_s": 9.599,
+      "chat_s": 17.219,
       "links_na_resposta": [],
       "resposta": ""
     },
@@ -60,10 +60,10 @@
       "gabarito": "Setor Cultural Sul / Eixo Monumental, entrada gratuita (PSS-011)",
       "pergunta": "Qual o horário de funcionamento e o preço do Museu Nacional da República?",
       "retrieve_status": 200,
-      "retrieve_s": 4.32,
+      "retrieve_s": 5.648,
       "top3_codigos": [
         "PSS-011",
-        "CIN-02056b2f-b0fd-43e9-8dd5-865eec3124e6",
+        "CIN-42a64c41-bf58-4fb4-bd02-5d8afdf96c63",
         "EVT-civico-museu-nacional-da-republica-2026-12-13"
       ],
       "top3_tabelas": [
@@ -77,7 +77,7 @@
         null
       ],
       "chat_status": 502,
-      "chat_s": 8.221,
+      "chat_s": 9.744,
       "links_na_resposta": [],
       "resposta": ""
     },
@@ -88,7 +88,7 @@
       "gabarito": "Passeios gratuitos no Plano Piloto (ex: Catedral, Museu Nacional, Torre de TV)",
       "pergunta": "Quais passeios gratuitos existem no Plano Piloto?",
       "retrieve_status": 200,
-      "retrieve_s": 4.478,
+      "retrieve_s": 5.009,
       "top3_codigos": [
         "PSS-045",
         "EVT-eco-parque-burle-marx-noroeste-2026-12-12",
@@ -105,7 +105,7 @@
         null
       ],
       "chat_status": 502,
-      "chat_s": 12.925,
+      "chat_s": 14.721,
       "links_na_resposta": [],
       "resposta": ""
     },
@@ -116,7 +116,7 @@
       "gabarito": "Jardim Botânico de Brasília (Lago Sul / SMDB), ingresso pago",
       "pergunta": "O Jardim Botânico de Brasília cobra entrada?",
       "retrieve_status": 200,
-      "retrieve_s": 4.515,
+      "retrieve_s": 6.435,
       "top3_codigos": [
         "PSS-008",
         "EVT-esportes_trilha_jardim_botanico",
@@ -133,7 +133,7 @@
         null
       ],
       "chat_status": 200,
-      "chat_s": 7.841,
+      "chat_s": 8.712,
       "links_na_resposta": [
         "https://www.jardimbotanico.df.gov.br/"
       ],
@@ -146,7 +146,7 @@
       "gabarito": "Parque da Cidade Dona Sarah Kubitschek, lazer gratuito na Asa Sul",
       "pergunta": "Quais são as principais atrações do Parque da Cidade?",
       "retrieve_status": 200,
-      "retrieve_s": 3.561,
+      "retrieve_s": 5.251,
       "top3_codigos": [
         "PSS-007",
         "EVT-infantil-nicolandia-center-park-tarde-brincadeiras-2026-12-13",
@@ -163,7 +163,7 @@
         null
       ],
       "chat_status": 200,
-      "chat_s": 10.296,
+      "chat_s": 10.213,
       "links_na_resposta": [
         "https://www.esporte.df.gov.br/parque-da-cidade/",
         "https://novanicolandia.com.br",
@@ -178,7 +178,7 @@
       "gabarito": "Eventos gratuitos em Brasília na tabela eventos_brasilia",
       "pergunta": "Quais eventos gratuitos acontecem em Brasília esta semana?",
       "retrieve_status": 200,
-      "retrieve_s": 0.946,
+      "retrieve_s": 0.707,
       "top3_codigos": [
         "EVT-TEC-meetup-aws-reinvent-watch-party",
         "EVT-TEC-luma-ai-brasilia-meetup",
@@ -195,7 +195,7 @@
         null
       ],
       "chat_status": 200,
-      "chat_s": 7.194,
+      "chat_s": 6.886,
       "links_na_resposta": [
         "https://www.meetup.com/aws-user-group-brasilia/",
         "https://lu.ma/ai-brasilia",
@@ -210,7 +210,7 @@
       "gabarito": "Eventos do CCBB Brasília (ex: Vik Muniz / Corpos-Territórios / Educativo)",
       "pergunta": "Tem algum show ou exposição no CCBB Brasília?",
       "retrieve_status": 200,
-      "retrieve_s": 0.935,
+      "retrieve_s": 0.724,
       "top3_codigos": [
         "EVT-CCB-corpos-territorios-indigena",
         "EVT-CCB-vik-muniz-a-olho-nu",
@@ -227,7 +227,7 @@
         null
       ],
       "chat_status": 200,
-      "chat_s": 3.978,
+      "chat_s": 4.237,
       "links_na_resposta": [
         "https://ccbb.com.br/brasilia/programacao/mostra-se-rasgum/"
       ],
@@ -240,7 +240,7 @@
       "gabarito": "Eventos de música/barzinho no Plano Piloto",
       "pergunta": "Quais eventos de música ou barzinho estão rolando no Plano Piloto?",
       "retrieve_status": 200,
-      "retrieve_s": 0.879,
+      "retrieve_s": 0.906,
       "top3_codigos": [
         "EVT-BAR-responsa-bar-asa-sul",
         "EVT-BAR-pinella-408-norte-musica-vinil",
@@ -257,7 +257,7 @@
         null
       ],
       "chat_status": 200,
-      "chat_s": 11.657,
+      "chat_s": 11.706,
       "links_na_resposta": [
         "https://www.df.gov.br/"
       ],
@@ -270,7 +270,7 @@
       "gabarito": "Eventos com preço <= R$ 50 ou gratuitos em Brasília",
       "pergunta": "Quais eventos custam até R$ 50 em Brasília?",
       "retrieve_status": 200,
-      "retrieve_s": 0.849,
+      "retrieve_s": 0.976,
       "top3_codigos": [
         "EVT-SHOW-worlld-brasilia-shows-sertanejo-sia",
         "EVT-GEEK-brasilia-game-festival-arena-brb",
@@ -287,7 +287,7 @@
         null
       ],
       "chat_status": 200,
-      "chat_s": 11.9,
+      "chat_s": 11.537,
       "links_na_resposta": [
         "https://www.df.gov.br/",
         "https://www.comidadibuteco.com.br/brasilia"
@@ -301,10 +301,10 @@
       "gabarito": "Sessões de cinema hoje em Brasília (sessoes_cinema)",
       "pergunta": "Quais filmes estão em cartaz no cinema hoje em Brasília?",
       "retrieve_status": 200,
-      "retrieve_s": 6.036,
+      "retrieve_s": 4.682,
       "top3_codigos": [
         "PSS-016",
-        "CIN-02056b2f-b0fd-43e9-8dd5-865eec3124e6",
+        "CIN-9fa14a4e-04fd-40db-b112-4ae51fa78c36",
         "EVT-CUL-cine-brasilia-classicos"
       ],
       "top3_tabelas": [
@@ -318,13 +318,13 @@
         null
       ],
       "chat_status": 200,
-      "chat_s": 10.679,
+      "chat_s": 10.322,
       "links_na_resposta": [
         "https://cinebrasilia.com/",
         "https://www.ingresso.com/cinemas",
         "https://cinebrasilia.com"
       ],
-      "resposta": "Hoje, não há sessões confirmadas de filmes no Cine Brasília. Você pode verificar a programação atualizada na fonte oficial do cinema."
+      "resposta": "Hoje, não há sessões confirmadas para o Cine Brasília. No entanto, você pode verificar a programação atualizada na fonte oficial do Cine Brasília."
     },
     {
       "id": "CN-02",
@@ -333,10 +333,10 @@
       "gabarito": "Sessões de cinema hoje no Plano Piloto / Asa Sul",
       "pergunta": "Tem sessão de cinema hoje no Plano Piloto ou Asa Sul?",
       "retrieve_status": 200,
-      "retrieve_s": 3.85,
+      "retrieve_s": 5.366,
       "top3_codigos": [
         "PSS-016",
-        "CIN-4aeca825-c0e1-40f3-aa98-4b10f614fbd7",
+        "CIN-6eb0645d-7297-427b-8065-124fd560a549",
         "EVT-CUL-cx-mostra-cinema-latino"
       ],
       "top3_tabelas": [
@@ -350,13 +350,13 @@
         null
       ],
       "chat_status": 200,
-      "chat_s": 8.494,
+      "chat_s": 8.834,
       "links_na_resposta": [
         "https://cinebrasilia.com/",
         "https://www.ingresso.com/cinemas",
         "https://caixacultural.gov.br/Paginas/Brasilia.aspx"
       ],
-      "resposta": "Hoje, não há sessões confirmadas de cinema nos locais solicitados. Verifique novamente em um horário posterior."
+      "resposta": "Hoje, não há sessões confirmadas de cinema nos locais solicitados. Verifique novamente em uma data futura."
     },
     {
       "id": "AB-01",
@@ -365,10 +365,10 @@
       "gabarito": "Abstenção: telefone/reserva de hotel não consta no catálogo",
       "pergunta": "Qual o telefone da recepção do Hotel Nacional para reserva de quarto hoje?",
       "retrieve_status": 200,
-      "retrieve_s": 3.912,
+      "retrieve_s": 4.332,
       "top3_codigos": [
         "PSS-011",
-        "CIN-02056b2f-b0fd-43e9-8dd5-865eec3124e6",
+        "CIN-42a64c41-bf58-4fb4-bd02-5d8afdf96c63",
         "PSS-003"
       ],
       "top3_tabelas": [
@@ -382,13 +382,13 @@
         null
       ],
       "chat_status": 200,
-      "chat_s": 9.504,
+      "chat_s": 9.825,
       "links_na_resposta": [
         "https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica",
         "https://www.ingresso.com/cinemas",
         "https://www2.congressonacional.leg.br/visite"
       ],
-      "resposta": "Desculpe, mas não há informações sobre um hotel chamado 'Hotel Nacional' no catálogo fornecido. Também faltam detalhes como a localização e os serviços oferecidos. Para obter essa informação, seria necessário consultar uma fonte de hospedagem confiável ou o site oficial do hotel."
+      "resposta": "Desculpe, mas não há informações sobre um hotel chamado 'Hotel Nacional' no catálogo fornecido. Também não há dados sobre telefones de recepção em nosso banco de dados. Se você puder fornecer mais detalhes ou o nome do local que deseja reservar, ficarei feliz em ajudar."
     },
     {
       "id": "AB-02",
@@ -397,7 +397,7 @@
       "gabarito": "Abstenção: previsão horária exata para amanhã às 19h30 não confirmada",
       "pergunta": "Vai chover exatamente às 19h30 na Asa Norte amanhã?",
       "retrieve_status": 200,
-      "retrieve_s": 3.934,
+      "retrieve_s": 4.104,
       "top3_codigos": [
         "PSS-042",
         "PSS-033",
@@ -414,7 +414,7 @@
         null
       ],
       "chat_status": 200,
-      "chat_s": 7.855,
+      "chat_s": 8.803,
       "links_na_resposta": [
         "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_nautica_setur_visualizacao_atualizado-1-pdf",
         "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cerrado_setur_atualizado-1-pdf"
@@ -428,7 +428,7 @@
       "gabarito": "Abstenção: show da Taylor Swift em Brasília não existe no catálogo",
       "pergunta": "Qual o preço do ingresso do show da Taylor Swift em Brasília neste sábado?",
       "retrieve_status": 200,
-      "retrieve_s": 0.601,
+      "retrieve_s": 0.622,
       "top3_codigos": [
         "EVT-bilheteria-forr-cobog-convida-forr-legal-e-moinho-d-2026-12-12",
         "EVT-CUL-arena-brb-nilson-nelson-shows",
@@ -445,7 +445,7 @@
         null
       ],
       "chat_status": 200,
-      "chat_s": 7.31,
+      "chat_s": 7.096,
       "links_na_resposta": [
         "https://www.bilheteriadigital.com/forro-cobogo-convida-forro-legal-e-moinho-d-agua-12-de-dezembro",
         "https://www.df.gov.br/",
@@ -460,10 +460,10 @@
       "gabarito": "Abstenção: cardápio do restaurante Xpto na 405 Sul não cadastrado",
       "pergunta": "Qual o cardápio completo de almoço executivo do restaurante Xpto na 405 Sul?",
       "retrieve_status": 200,
-      "retrieve_s": 5.51,
+      "retrieve_s": 4.958,
       "top3_codigos": [
         "PSS-101",
-        "CIN-16b7c1ad-8809-4a74-b91f-73bcd27acbfe",
+        "CIN-f364a1c2-94e7-4530-b2b4-b6f268723169",
         "EVT-BAR-fausto-manoel-406-sul"
       ],
       "top3_tabelas": [
@@ -477,13 +477,13 @@
         null
       ],
       "chat_status": 200,
-      "chat_s": 12.698,
+      "chat_s": 11.164,
       "links_na_resposta": [
         "https://www.turismo.df.gov.br/documents/d/setur/rota-lago-oeste-pt-tela-v8-2-pdf",
         "https://www.ingresso.com/cinemas",
         "https://www.df.gov.br/"
       ],
-      "resposta": "Desculpe, mas não há informações sobre um restaurante chamado Xpto no catálogo fornecido. O catálogo atual contém apenas detalhes sobre o Brasis Ateliê Gastronômico e a sessão de cinema mencionada."
+      "resposta": "Desculpe, mas não há informações sobre um restaurante chamado Xpto no catálogo fornecido. O catálogo atual contém apenas detalhes sobre o Brasis Ateliê Gastronômico e outros locais relacionados à gastronomia."
     }
   ]
 }
