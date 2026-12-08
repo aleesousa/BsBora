@@ -18,6 +18,7 @@ from .agents.planner.schemas import PlanRequest
 from .agents.planner.sessions import SessionStore
 from .chat_planner import montar_roteiro, pede_roteiro, preparar_roteiro
 from .errors import AssistantError
+from .deepseek import deepseek_content
 from .config import Settings
 from .contracts import ChatObservability, ChatRequest, ChatResponse, CinemaReference, CinemaTour, Draft, DraftStep, EventTour, ItineraryStep, PlaceReference, PlannerTimings, SearchRequest, Tour, parse_tour, period_for_hour, today_local
 from .retrieval import SearchResult, normalized_text, search
@@ -337,6 +338,7 @@ class ReplyTrace:
     model_catalog: list[dict] = field(default_factory=list)
     model_called: bool = False
     model_elapsed_ms: float | None = None
+    model_usage: dict[str, int] = field(default_factory=dict)
     planner_timings: PlannerTimings | None = None
     raw_response_text: str | None = None
     grounding: dict = field(default_factory=dict)
@@ -368,7 +370,9 @@ async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCli
         # JSON permite coletar latência e falhas sem registrar mensagens ou credenciais.
         logger.info(json.dumps({
             "event": "chat_response", **metrics.model_dump(), "status_code": status_code,
-            "provider": "ollama", "model": settings.ollama_model if trace.model_called and not trace.planner_timings else None,
+            "provider": settings.chat_provider,
+            "model": settings.chat_model if trace.model_called and trace.planner_timings is None else None,
+            **({"usage": trace.model_usage} if trace.model_usage else {}),
             "catalog_source": request.catalog_source,
         }))
         # ADR-003, etapa 2 (modo sombra): só registra se a busca web seria acionada.
@@ -387,6 +391,7 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
         trace.model_catalog = []
         trace.model_called = False
         trace.model_elapsed_ms = None
+        trace.model_usage = {}
         trace.planner_timings = None
         trace.raw_response_text = None
         trace.grounding = {}
@@ -521,28 +526,39 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
         trace.model_catalog = context["catalogo"]
         trace.model_called = True
     model_started = perf_counter()
+    use_deepseek = settings.chat_provider == "deepseek"
+    model_name = "O modelo da DeepSeek" if use_deepseek else "O modelo local"
     try:
-        response = await client.post(f"{settings.ollama_url}/api/chat", json={
-            "model": settings.ollama_model, "messages": messages, "format": schema,
-            "stream": False, "think": False,
-            "options": {"temperature": 0, "num_ctx": settings.ollama_num_ctx, "num_predict": 2048},
-        }, timeout=settings.ollama_timeout_seconds)
-        if response.status_code == 404:
-            raise AssistantError(503, f"O modelo {settings.ollama_model} não foi encontrado no Ollama. Confira os modelos instalados.")
-        response.raise_for_status()
-        data = response.json()
-        if not isinstance(data, dict) or data.get("done") is not True or data.get("done_reason") == "length":
-            raise ValueError("Resposta incompleta.")
-        draft = Draft.model_validate_json(data["message"]["content"])
+        if use_deepseek:
+            content = await deepseek_content(client, settings, messages, max_tokens=2048,
+                                             usage=trace.model_usage if trace is not None else {})
+        else:
+            response = await client.post(f"{settings.ollama_url}/api/chat", json={
+                "model": settings.ollama_model, "messages": messages, "format": schema,
+                "stream": False, "think": False,
+                "options": {"temperature": 0, "num_ctx": settings.ollama_num_ctx, "num_predict": 2048},
+            }, timeout=settings.ollama_timeout_seconds)
+            if response.status_code == 404:
+                raise AssistantError(503, f"O modelo {settings.ollama_model} não foi encontrado no Ollama. Confira os modelos instalados.")
+            response.raise_for_status()
+            data = response.json()
+            if not isinstance(data, dict) or data.get("done") is not True or data.get("done_reason") == "length":
+                raise ValueError("Resposta incompleta.")
+            content = data["message"]["content"]
+        draft = Draft.model_validate_json(content)
         reject_injection(draft.model_dump(mode="json"), source="response")
         if trace is not None:
             trace.raw_response_text = draft.message
     except httpx.TimeoutException as exc:
-        raise AssistantError(504, "O modelo local demorou para responder. Tente novamente ou use um modelo menor.") from exc
+        detail = ("A DeepSeek demorou para responder. Tente novamente." if use_deepseek else
+                  "O modelo local demorou para responder. Tente novamente ou use um modelo menor.")
+        raise AssistantError(504, detail) from exc
     except httpx.HTTPError as exc:
-        raise AssistantError(503, "Não consegui conversar com o Ollama local. Confira se ele está em execução e tente novamente.") from exc
-    except (ValueError, KeyError, TypeError) as exc:
-        raise AssistantError(502, "O modelo local retornou uma resposta inválida. Tente reformular o pedido.") from exc
+        detail = ("A API da DeepSeek está indisponível. Tente novamente." if use_deepseek else
+                  "Não consegui conversar com o Ollama local. Confira se ele está em execução e tente novamente.")
+        raise AssistantError(503, detail) from exc
+    except (ValueError, KeyError, TypeError, IndexError) as exc:
+        raise AssistantError(502, f"{model_name} retornou uma resposta inválida. Tente reformular o pedido.") from exc
     finally:
         if trace is not None:
             trace.model_elapsed_ms = round((perf_counter() - model_started) * 1000, 2)

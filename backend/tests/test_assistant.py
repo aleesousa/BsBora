@@ -45,8 +45,17 @@ def retrieval_payload(tours):
             "indexed_count": len(published), "matches": matches}
 
 
-def client_for(tours=None, draft=None, ollama_status=200, catalog_status=200, capture=None, raw=None, search_data=None):
+def client_for(tours=None, draft=None, ollama_status=200, catalog_status=200, capture=None, raw=None, search_data=None,
+               settings=None, deepseek=None):
+    settings = SETTINGS if settings is None else settings
+
     def handle(request):
+        if request.url.host == "api.deepseek.com":
+            assert deepseek is not None
+            return deepseek(request)
+        if settings.chat_provider == "deepseek":
+            assert "authorization" not in request.headers
+            assert request.url.path != "/api/chat"
         if request.url.host == "example.supabase.co":
             assert request.method == "POST"
             assert request.url.path == "/rest/v1/rpc/buscar_passeios"
@@ -72,7 +81,7 @@ def client_for(tours=None, draft=None, ollama_status=200, catalog_status=200, ca
         return httpx.Response(ollama_status, json=raw if raw is not None else {
             "done": True, "done_reason": "stop", "message": {"content": content},
         })
-    return TestClient(create_app(SETTINGS, httpx.MockTransport(handle)))
+    return TestClient(create_app(settings, httpx.MockTransport(handle)))
 
 
 def test_roteiro_enriquecido_com_dados_do_banco_e_total_deterministico():
@@ -317,6 +326,63 @@ def test_health_nao_expoe_chave_e_estatico_nao_expoe_env():
         assert SETTINGS.supabase_publishable_key not in health.text
         assert client.get("/").status_code == 200
         assert client.get("/backend/.env").status_code == 404
+
+
+def test_chat_deepseek_reutiliza_busca_e_validacao_e_registra_tokens(caplog):
+    settings = replace(SETTINGS, chat_provider="deepseek", deepseek_api_key="chave-simulada")
+    usage = {"prompt_tokens": 300, "prompt_cache_hit_tokens": 100,
+             "prompt_cache_miss_tokens": 200, "completion_tokens": 40}
+
+    def respond(request):
+        assert request.url == "https://api.deepseek.com/chat/completions"
+        assert request.headers["authorization"] == "Bearer chave-simulada"
+        payload = json.loads(request.content)
+        assert payload["model"] == "deepseek-flash"
+        assert payload["stream"] is False
+        assert payload["thinking"] == {"type": "disabled"}
+        assert payload["response_format"] == {"type": "json_object"}
+        assert payload["max_tokens"] == 2048
+        assert [message["role"] for message in payload["messages"]] == ["system", "user", "user"]
+        context = json.loads(payload["messages"][1]["content"])["contexto"]
+        assert context["codigos_permitidos_no_roteiro"] == [TOUR["codigo"]]
+        content = json.dumps({"message": "Bora conhecer o DF?", "itinerary": [STEP]})
+        return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": content}}],
+                                         "usage": {**usage, "unexpected": "chave-simulada"}})
+
+    caplog.set_level("INFO", logger="uvicorn.error")
+    with client_for(settings=settings, deepseek=respond) as client:
+        health = client.get("/api/health")
+        assert health.json()["provider"] == "deepseek"
+        assert health.json()["model"] == "deepseek-flash"
+        assert health.json()["embedding_model"] == "embeddinggemma:300m"
+        assert "chave-simulada" not in health.text
+        response = client.post("/api/chat", json=BODY)
+    assert response.status_code == 200, response.text
+    assert response.json()["itinerary"][0]["entrada_grupo_centavos"] == 3000
+    event = next(json.loads(line) for line in caplog.messages if line.startswith('{"event": "chat_response"'))
+    assert event["provider"] == "deepseek"
+    assert event["model"] == "deepseek-flash"
+    assert event["usage"] == usage
+    assert "chave-simulada" not in caplog.text
+
+
+@pytest.mark.parametrize("status,finish_reason,content,expected,detail", [
+    (402, None, None, 503, "sem saldo"),
+    (401, None, None, 503, "credenciais"),
+    (200, "length", "{}", 502, "resposta inválida"),
+    (200, "stop", "   ", 502, "resposta inválida"),
+])
+def test_chat_deepseek_trata_erros_do_provedor(status, finish_reason, content, expected, detail):
+    settings = replace(SETTINGS, chat_provider="deepseek", deepseek_api_key="chave-simulada")
+
+    def respond(_request):
+        return httpx.Response(status, json={"choices": [{"finish_reason": finish_reason,
+                                                        "message": {"content": content}}]})
+
+    with client_for(settings=settings, deepseek=respond) as client:
+        response = client.post("/api/chat", json=BODY)
+    assert response.status_code == expected
+    assert detail in response.json()["detail"]
 
 
 @pytest.mark.parametrize("path", ["/", "/config.mjs", "/app.mjs", "/styles.css"])

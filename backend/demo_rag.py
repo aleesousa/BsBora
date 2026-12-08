@@ -137,7 +137,7 @@ async def demonstrate(request: ChatRequest, settings: Settings, client: httpx.As
     trace_data["retrieval"] = trace.retrieval.model_dump(mode="json") if trace.retrieval else None
     return {"created_at": datetime.now(ZoneInfo("America/Sao_Paulo")).isoformat(),
             "configuration": {"catalog_source": settings.catalog_source, "catalog_tables": list(settings.enabled_tables),
-                              "chat_model": settings.ollama_model, "embedding_model": settings.ollama_embedding_model,
+                              "chat_model": settings.chat_model, "embedding_model": settings.ollama_embedding_model,
                               "match_count": settings.retrieval_match_count, "min_similarity": settings.retrieval_min_similarity},
             "request": request.model_dump(mode="json"), "trace": trace_data,
             "response": response, "error": error, "elapsed_ms": round((perf_counter() - started) * 1000, 2)}

@@ -116,13 +116,31 @@ def resposta_ollama(conteudo):
     return httpx.Response(200, json={"message": {"content": json.dumps(conteudo)}})
 
 
-def test_chat_aciona_os_tres_agentes_e_preserva_os_tempos(monkeypatch, caplog):
+@pytest.mark.parametrize("provider", ["ollama", "deepseek"])
+def test_chat_aciona_os_tres_agentes_e_preserva_os_tempos(monkeypatch, caplog, provider):
     monkeypatch.setenv("PLANNER_AGENTS_MODE", "mock")
     monkeypatch.setenv("PLANNER_LLM_MODE", "ollama")
     dia = today_local() + timedelta(days=2)
     chamadas = []
 
-    def ollama(request):
+    def resposta_modelo(conteudo):
+        if provider == "ollama":
+            return resposta_ollama(conteudo)
+        return httpx.Response(200, json={
+            "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(conteudo)}}],
+            "usage": {"prompt_tokens": 600, "completion_tokens": 30},
+        })
+
+    def consultar(request):
+        if provider == "deepseek":
+            assert request.url == "https://api.deepseek.com/chat/completions"
+            assert request.headers["Authorization"] == "Bearer chave-ficticia"
+            payload = json.loads(request.content)
+            assert payload["model"] == "deepseek-flash"
+            assert payload["thinking"] == {"type": "disabled"}
+            assert payload["response_format"] == {"type": "json_object"}
+        else:
+            assert request.url.path == "/api/chat"
         corpo = json.loads(request.content)
         prompt = corpo["messages"][0]["content"]
         dados = json.loads(corpo["messages"][1]["content"])
@@ -131,20 +149,21 @@ def test_chat_aciona_os_tres_agentes_e_preserva_os_tempos(monkeypatch, caplog):
             assert dados["pedido"]["data"] == dia.isoformat()
             assert dados["pedido"]["orcamento_centavos"] == 10000
             assert dados["pedido"]["meio_transporte"] == "carro"
-            return resposta_ollama({"selecao": [{"codigo": "mock-museu", "campo_evidencia": "categoria"}]})
+            return resposta_modelo({"selecao": [{"codigo": "mock-museu", "campo_evidencia": "categoria"}]})
         if "Agente Financeiro" in prompt:
             chamadas.append("financeiro")
-            return resposta_ollama({"codigo": "mock-museu", "prioridade": "priorizar_aprovada"})
+            return resposta_modelo({"codigo": "mock-museu", "prioridade": "priorizar_aprovada"})
         assert "Agente Planejador" in prompt
         if "candidatos" in dados:
             chamadas.append("sugestoes")
-            return resposta_ollama({"sugestoes": [{"codigo": "mock-museu", "motivo": "Passeio cultural."}]})
+            return resposta_modelo({"sugestoes": [{"codigo": "mock-museu", "motivo": "Passeio cultural."}]})
         chamadas.append("roteiro")
         horarios = ["09:00", "09:40", "11:40", "12:20"]
         etapas = [{**e, "horario": hora} for e, hora in zip(dados["roteiro_referencia"], horarios)]
-        return resposta_ollama({"etapas": etapas, "plano_b": "Coberto"})
+        return resposta_modelo({"etapas": etapas, "plano_b": "Coberto"})
 
-    app = create_site_app(Settings(catalog_source="demo"), httpx.MockTransport(ollama))
+    app = create_site_app(Settings(catalog_source="demo", chat_provider=provider, deepseek_api_key="chave-ficticia"),
+                          httpx.MockTransport(consultar))
     pedido = {"message": "Quero um roteiro cultural de até R$ 100", "catalog_source": "demo",
               "agent_planning": True, "transport": "carro", "context": {
                   "month": dia.strftime("%Y-%m"), "participants": 2, "available_centavos": 15000,
@@ -170,8 +189,20 @@ def test_chat_aciona_os_tres_agentes_e_preserva_os_tempos(monkeypatch, caplog):
         campo = f"{papel}_elapsed_ms"
         assert 0 <= medidas[campo] <= medidas["total_elapsed_ms"]
         assert saudacao["observability"][campo] is None
-    eventos = [json.loads(msg) for msg in caplog.messages if msg.startswith('{"event": "planner_ollama"')]
+    logs = [json.loads(msg) for msg in caplog.messages if msg.startswith('{"event": "planner_')]
+    eventos = [e for e in logs if e["event"] == f"planner_{provider}"]
     assert len(eventos) == 4 and all(e["request_id"] == medidas["request_id"] for e in eventos)
+    if provider == "deepseek":
+        assert all(e["usage"] == {"prompt_tokens": 600, "completion_tokens": 30} for e in eventos)
+        chamadas.clear()
+        with TestClient(app) as client:
+            response = client.post("/api/agents/planner/planejar?resposta_rapida=true", json={
+                **PEDIDO, "data": dia.isoformat(), "orcamento_centavos": 10000,
+            })
+        assert response.status_code == 200, response.text
+        assert response.json()["llm"] == "deepseek"
+        assert response.json()["modelo_planejador"] == "deepseek-flash"
+        assert chamadas == ["eventos", "financeiro", "sugestoes"]
 
 
 def test_chat_avisa_quando_o_horario_do_passeio_nao_pode_ser_confirmado(monkeypatch):

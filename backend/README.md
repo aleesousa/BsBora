@@ -1,13 +1,13 @@
-# Assistente local do BSBora
+# Assistente do BSBora
 
-Primeira base de conversa com **Ollama**, usando **`qwen2.5:3b` como modelo padrão configurável**. A API Python/FastAPI consulta o catálogo, envia informações ao modelo local e retorna uma resposta com roteiro estruturado. Não exige chave de OpenAI ou outro provedor de LLM na nuvem.
+A API Python/FastAPI consulta o catálogo, envia informações ao modelo de conversa e retorna uma resposta com roteiro estruturado. O padrão é o **Ollama com `qwen2.5:3b`**. O chat também pode usar a **API da DeepSeek**.
 
 ```text
 Site / chat → FastAPI → Fontes habilitadas no Supabase
                  ↓
        Cinema: texto + data/horário | Passeios: busca por cosseno
                  ↓
-          Ollama / qwen2.5:3b → Validação do roteiro → Site
+          Ollama ou DeepSeek → Validação do roteiro → Site
 ```
 
 O modelo conversa, esclarece preferências e propõe as etapas. O backend confere códigos dos passeios, dias livres, períodos ocupados, adequação infantil confirmada, repetição de passeios e soma das entradas em centavos. Nome, endereço, preço, fonte e data do registro retornam do catálogo, preenchidos por código, sem depender do texto gerado.
@@ -57,7 +57,7 @@ A lista também aceita `passeios_catalogo`. Configure as mesmas fontes no site e
 
 A API lê `sessoes_cinema` diretamente, com `publicado=eq.true`, ordenação estável e paginação completa. O CSV local não é fonte de dados da aplicação. O catálogo combina as redes comerciais da Ingresso.com com a programação oficial do **Cine Drive-in de Brasília** (coletado diretamente da API oficial `cinedrivein.com` com áudio via FM 88.7 MHz e mapeado regionalmente para o Plano Piloto no `EventsAgent`). Sessões que já começaram são excluídas, considerando `America/Sao_Paulo`. Duração zero significa desconhecida. A data, o horário e o período da sessão são fixos e validados novamente no roteiro.
 
-A recuperação de cinema é textual: cruza palavras do título, cinema, gênero, classificação e endereço, e aceita filtros por data ISO ou `DD/MM`, hoje/amanhã, dia da semana, horário (`19h30` ou `19:30`) e período. Datas livres recebem prioridade na ordenação. A busca favorece variedade de filmes/cinemas; não representa uma listagem exaustiva da programação na resposta do chat. Perguntas complexas ou sinônimos ainda podem não recuperar os registros desejados. `/api/retrieve` identifica `retrieval_method=catalog_text`, `similarity=null` e a contagem de termos em `text_score`; nenhum vetor ou similaridade é fabricado. O Ollama continua responsável pela conversa. Nas respostas informativas, `cinema_references` contém as sessões consultadas, preenchidas diretamente pelo servidor; a interface mostra horário, inteira e fonte mesmo se o modelo retornar apenas uma introdução. Essas referências não adicionam passeios à agenda.
+A recuperação de cinema é textual: cruza palavras do título, cinema, gênero, classificação e endereço, e aceita filtros por data ISO ou `DD/MM`, hoje/amanhã, dia da semana, horário (`19h30` ou `19:30`) e período. Datas livres recebem prioridade na ordenação. A busca favorece variedade de filmes/cinemas; não representa uma listagem exaustiva da programação na resposta do chat. Perguntas complexas ou sinônimos ainda podem não recuperar os registros desejados. `/api/retrieve` identifica `retrieval_method=catalog_text`, `similarity=null` e a contagem de termos em `text_score`; nenhum vetor ou similaridade é fabricado. Nas respostas informativas, `cinema_references` contém as sessões consultadas, preenchidas diretamente pelo servidor; a interface mostra horário, inteira e fonte mesmo se o modelo retornar apenas uma introdução. Essas referências não adicionam passeios à agenda.
 
 O orçamento usa `preco_inteira`, incluindo a taxa online informada pela fonte. `preco_meia_estimado` é mostrado como estimativa do BSBora e não reduz o orçamento. Sem preço de inteira, a sessão pode ser consultada, mas não entra no roteiro. Região administrativa, acessibilidade e adequação infantil ficam desconhecidas, pois esses campos não existem na tabela; classificação Livre não confirma adequação para crianças.
 
@@ -97,6 +97,24 @@ Falhas de rede, tabela ausente ou catálogo vazio não são substituídos por da
 Para testar **sem Supabase**, definir explicitamente `CATALOG_SOURCE=demo` no `backend/.env` e `catalogSource: 'demo'` em `web/dist/config.mjs`. Esse modo usa os seis locais inventados de `web/dist/catalogo-demo.json` e identifica as respostas como demonstração. O chat recusa fonte ou tabela divergentes entre site e backend. Retornar ambos para Supabase antes da validação real.
 
 ## Trocar o modelo
+
+### Testar a DeepSeek no chat
+
+Crie uma chave no painel de API da DeepSeek e acrescente estas variáveis ao `backend/.env` existente. Guarde a chave nesse arquivo ignorado pelo Git ou no ambiente do servidor. [Painel de chaves](https://platform.deepseek.com/api_keys)
+
+```dotenv
+CHAT_PROVIDER=deepseek
+DEEPSEEK_MODEL=deepseek-flash
+DEEPSEEK_API_KEY=<sua chave>
+```
+
+Reinicie a API em `127.0.0.1` e abra `/api/health`. O campo `provider` deve mostrar `deepseek`. Faça um pedido como “Sugira passeios culturais no Plano Piloto” para testar uma chamada real. O evento `chat_response` deve mostrar `model_called: true`, `provider: deepseek` e `status_code: 200`. O campo `usage` nesse evento registra os tokens de entrada, cache e saída quando a DeepSeek os informa. Confira o custo cobrado no painel de uso. [Painel de uso](https://platform.deepseek.com/usage)
+
+O chat usa o modo JSON com raciocínio desativado e limite de 2.048 tokens de saída por chamada. O backend valida a resposta e o roteiro. Para o teste, use perfil e histórico fictícios. O pedido, o histórico recente, o contexto do perfil e os registros recuperados compõem a entrada enviada à DeepSeek. [Modo JSON](https://api-docs.deepseek.com/guides/json_mode/)
+
+Com `CHAT_PROVIDER=deepseek`, Planejador, Eventos e Financeiro também usam `DEEPSEEK_MODEL` nas tarefas que dependem de LLM. Para comparar o mesmo fluxo com o Qwen, use `CHAT_PROVIDER=ollama` e reinicie a API. O Ollama serve os embeddings nos dois casos.
+
+### Modelo local no Ollama
 
 Alterar `OLLAMA_MODEL` no `backend/.env` para outro modelo instalado com suporte a chat e JSON estruturado. `qwen2.5:3b` é o padrão da equipe desde a Semana 3, escolhido por responder dentro do limite de 5 s do RNF07 ([ADR-003](../documentos/ADRs/ADR-003-busca-web-complementar.md)); `qwen3:8b` também funciona, mas é mais lento. A API usa o [endpoint de chat do Ollama](https://docs.ollama.com/api/chat), com `stream: false`, temperatura zero e `think: false`. O tempo de resposta e a memória necessária dependem da máquina.
 
@@ -319,7 +337,7 @@ Um roteiro solicitado como sugestão permanece informativo. Um pedido explícito
 - Datas e saldo vêm das escolhas locais do site. Não há autenticação ou persistência da conversa, nem comprovação de dados de perfil no servidor.
 - O custo considera **somente entradas**, pelo maior valor cadastrado para cada participante. Não confirma descontos infantis, transporte, alimentação ou extras. Preço ausente não vira gratuidade; impede inclusão no roteiro.
 - Dias e períodos livres são conferidos; o funcionamento real e o deslocamento entre locais ainda exigem confirmação. O texto conversacional e as justificativas ainda podem conter erros e precisam ser avaliados; validar o JSON não comprova todos os fatos gerados.
-- A inferência fica no Ollama local; em modo Supabase a leitura do catálogo continua acessando o serviço remoto. `OLLAMA_URL` aceita apenas loopback HTTP nesta versão.
+- `OLLAMA_URL` aceita apenas loopback HTTP. Com `CHAT_PROVIDER=deepseek`, o chat usa a API remota para geração. Em modo Supabase, a leitura do catálogo também acessa um serviço remoto.
 - Execução de desenvolvimento em `127.0.0.1`. Publicação exige definir hospedagem do modelo/backend, autenticação e limites de uso. Um site acessado em outro dispositivo não passa a alcançar o Ollama desta máquina automaticamente.
 
 ## Agente Financeiro

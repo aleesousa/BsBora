@@ -6,7 +6,7 @@ from pydantic import Field
 
 from ..contracts import AgentContract, EventCandidate, WeatherForecast
 from ..events import clima_do_candidato
-from .llm import LLMError, OllamaLLM
+from .llm import LLMError, ClienteLLM
 
 if TYPE_CHECKING:
     from .schemas import PlanRequest
@@ -56,14 +56,14 @@ class AnaliseEventos(AgentContract):
 
 
 class EventosLLM:
-    def __init__(self, llm: OllamaLLM, modelo: str | None):
+    def __init__(self, llm: ClienteLLM, modelo: str | None):
         self.llm = llm
         self.modelo = modelo
 
     async def selecionar(self, pedido: "PlanRequest", candidatos: list[EventCandidate],
                          clima: WeatherForecast | None, tentativa: int, limite: int,
                          revisao: dict | None) -> AnaliseEventos:
-        modelo = self.modelo or self.llm.modelo
+        modelo = self.llm.selecionar_modelo(self.modelo)
         evidencias = {c.codigo: resumo_evento(c) for c in candidatos}
         resposta = await self.llm.consultar(INSTRUCOES, {
             "pedido": pedido.model_dump(mode="json", exclude={"session_id", "gastos_adicionais"}),

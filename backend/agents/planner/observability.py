@@ -57,12 +57,12 @@ def registrar(evento: str, **campos) -> None:
     atual = _contexto.get()
     if atual is not None:
         agente = campos.get("agente")
-        if evento == "planner_ollama":
+        if evento in ("planner_ollama", "planner_deepseek"):
             atual.model_elapsed_ms = round((atual.model_elapsed_ms or 0) + campos["duracao_ms"], 2)
         if evento == "planner_fase":
             atual.duracoes["total"] = campos["duracao_ms"]
         elif evento == "planner_geracao" or (
-            evento in ("planner_agente", "planner_ollama") and agente in ("eventos", "financeiro")
+            evento in ("planner_agente", "planner_ollama", "planner_deepseek") and agente in ("eventos", "financeiro")
         ):
             atual.duracoes[agente] = round(atual.duracoes.get(agente, 0) + campos["duracao_ms"], 2)
         campos.update(request_id=atual.request_id, fase=atual.fase)
