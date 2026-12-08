@@ -62,7 +62,10 @@ def test_normalizar_evento_geek_completo():
         assert col in ev
 
 
-def test_coletar_eventos_geek_fallback_e_metricas():
+def test_coletar_eventos_geek_fallback_e_metricas(monkeypatch):
+    from dados.scraper import geek_eventos as geek_mod
+
+    monkeypatch.setattr(geek_mod, "httpx", None)
     eventos, metricas = coletar_eventos_geek_com_metricas(permitir_fallback=True)
     assert len(eventos) >= 5
     assert metricas.eventos_validos == len(eventos)
