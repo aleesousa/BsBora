@@ -4,8 +4,21 @@ title = "BSBora Gitleaks Config"
 useDefault = true
 
 [allowlist]
-description = "Permite a chave pública do Supabase (sb_publishable_...) usada no frontend e nos testes de tela."
+description = "Permite a chave pública do Supabase (sb_publishable_...) e chaves simuladas de testes unitários."
 regexes = [
   '''sb_publishable_[A-Za-z0-9_-]+''',
+  '''chave-(simulada|ficticia|teste)''',
 ]
+
+[[rules]]
+id = "deepseek-or-sk-api-key"
+description = "Chave secreta de API no formato sk-... (DeepSeek / OpenAI / provedores LLM)"
+regex = '''\bsk-[A-Za-z0-9_-]{20,}\b'''
+tags = ["key", "deepseek", "llm"]
+
+[[rules]]
+id = "supabase-secret-key"
+description = "Chave secreta do Supabase (sb_secret_...)"
+regex = '''\bsb_secret_[A-Za-z0-9_-]{16,}\b'''
+tags = ["key", "supabase"]
 
