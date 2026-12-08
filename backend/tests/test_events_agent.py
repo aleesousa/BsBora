@@ -707,7 +707,7 @@ async def test_events_agent_filtra_evento_por_data_no_periodo():
 @pytest.mark.anyio
 async def test_events_llm_seleciona_passeio_cultural_com_evidencias():
     from backend.agents.planner.eventos_llm import EventosLLM
-    from backend.agents.planner.llm import OllamaLLM
+    from backend.agents.planner.llm import ClienteLLM
     from backend.agents.planner.schemas import PlanRequest
     import json
 
@@ -735,7 +735,7 @@ async def test_events_llm_seleciona_passeio_cultural_com_evidencias():
         })
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
-        llm = OllamaLLM(client, DEMO_SETTINGS)
+        llm = ClienteLLM(client, DEMO_SETTINGS)
         agente_llm = EventosLLM(llm, "eventos:teste")
         pedido = PlanRequest(mensagem="Quero um passeio cultural", origem="Plano Piloto", data=DAY, orcamento_centavos=5000)
         analise = await agente_llm.selecionar(pedido, [candidato_ccbb], clima=None, tentativa=0, limite=3, revisao=None)
@@ -752,7 +752,7 @@ async def test_events_llm_seleciona_passeio_cultural_com_evidencias():
 @pytest.mark.anyio
 async def test_events_llm_seleciona_cinema_com_horario_e_sala():
     from backend.agents.planner.eventos_llm import EventosLLM
-    from backend.agents.planner.llm import OllamaLLM
+    from backend.agents.planner.llm import ClienteLLM
     from backend.agents.planner.schemas import PlanRequest
     from datetime import time
     import json
@@ -783,7 +783,7 @@ async def test_events_llm_seleciona_cinema_com_horario_e_sala():
         })
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
-        llm = OllamaLLM(client, DEMO_SETTINGS)
+        llm = ClienteLLM(client, DEMO_SETTINGS)
         agente_llm = EventosLLM(llm, "eventos:teste")
         pedido = PlanRequest(mensagem="Quero ver filme no cinema", origem="Lago Sul", data=DAY, orcamento_centavos=5000)
         analise = await agente_llm.selecionar(pedido, [sessao_cinema], clima=None, tentativa=0, limite=2, revisao=None)
@@ -797,7 +797,7 @@ async def test_events_llm_seleciona_cinema_com_horario_e_sala():
 @pytest.mark.anyio
 async def test_events_llm_recusa_codigo_repetido_ou_fora_do_catalogo():
     from backend.agents.planner.eventos_llm import EventosLLM
-    from backend.agents.planner.llm import LLMError, OllamaLLM
+    from backend.agents.planner.llm import LLMError, ClienteLLM
     from backend.agents.planner.schemas import PlanRequest
     import json
 
@@ -818,7 +818,7 @@ async def test_events_llm_recusa_codigo_repetido_ou_fora_do_catalogo():
         })
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handle_repetido)) as client:
-        agente = EventosLLM(OllamaLLM(client, DEMO_SETTINGS), "teste")
+        agente = EventosLLM(ClienteLLM(client, DEMO_SETTINGS), "teste")
         with pytest.raises(LLMError, match="código repetido ou seleção sem evidência"):
             await agente.selecionar(PlanRequest(mensagem="teste", origem="DF", data=DAY, orcamento_centavos=5000), [cand], None, 0, 5, None)
 
@@ -830,7 +830,7 @@ async def test_events_llm_recusa_codigo_repetido_ou_fora_do_catalogo():
         })
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handle_inexistente)) as client:
-        agente = EventosLLM(OllamaLLM(client, DEMO_SETTINGS), "teste")
+        agente = EventosLLM(ClienteLLM(client, DEMO_SETTINGS), "teste")
         with pytest.raises(LLMError, match="código repetido ou seleção sem evidência"):
             await agente.selecionar(PlanRequest(mensagem="teste", origem="DF", data=DAY, orcamento_centavos=5000), [cand], None, 0, 5, None)
 

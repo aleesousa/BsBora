@@ -1,22 +1,15 @@
-"""Cliente Ollama compartilhado e instruções do agente Planejador.
+"""Geração estruturada para Planejador, Eventos e Financeiro."""
 
-Segue o mesmo padrão de backend/assistant.py: Ollama local via /api/chat, com
-'format' = JSON Schema do pydantic e temperatura 0. A URL e o modelo vêm do
-Settings do backend (OLLAMA_URL e OLLAMA_MODEL).
-
-Modos (PLANNER_LLM_MODE):
-- ollama: usa o Ollama; se falhar, levanta LLMError.
-- fake:   devolve JSON fixo, sem rede, para testar o fluxo sem Ollama.
-- auto:   tenta o Ollama e, se ele não responder, usa o fake e avisa.
-"""
-
+from contextlib import nullcontext
 import json
 from typing import Literal, TypeVar
 
 import httpx
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field
 
 from ...config import Settings
+from ...deepseek import deepseek_content
+from ...errors import AssistantError
 from .config import PlannerSettings
 from .observability import medir
 
@@ -90,26 +83,26 @@ class PlannerLLM:
     def __init__(self, planner: PlannerSettings, client: httpx.AsyncClient | None = None,
                  settings: Settings | None = None):
         self.planner = planner
-        self.ollama = OllamaLLM(client, settings)
+        self.provedor = ClienteLLM(client, settings)
         self.avisos: list[str] = []
 
     async def gerar(self, tarefa: Tarefa, dados: dict, formato: type[M]) -> tuple[M, str]:
-        """Devolve (resposta validada, origem), onde origem é 'ollama' ou 'fake'."""
+        """Devolve a resposta validada e o provedor usado."""
         with medir("planner_geracao", agente="planejador", tarefa=tarefa):
             if self.planner.llm_mode != "fake":
                 try:
-                    return await self._ollama(tarefa, dados, formato), "ollama"
+                    resposta = await self.provedor.consultar(
+                        INSTRUCOES[tarefa], dados, formato, agente="planejador", tarefa=tarefa,
+                    )
+                    return resposta, self.provedor.settings.chat_provider
                 except LLMError:
                     if self.planner.llm_mode == "ollama":
                         raise
-                    self.avisos.append("O Ollama não respondeu; o Planejador usou respostas fixas (modo fake).")
+                    self.avisos.append(f"{self.provedor.nome} não respondeu; o Planejador usou respostas fixas (modo fake).")
             return formato.model_validate(fake(tarefa, dados)), "fake"
 
-    async def _ollama(self, tarefa: Tarefa, dados: dict, formato: type[M]) -> M:
-        return await self.ollama.consultar(INSTRUCOES[tarefa], dados, formato, agente="planejador", tarefa=tarefa)
 
-
-class OllamaLLM:
+class ClienteLLM:
     def __init__(self, client: httpx.AsyncClient | None, settings: Settings | None):
         self.client = client
         self._settings = settings
@@ -121,35 +114,52 @@ class OllamaLLM:
         return self._settings
 
     @property
-    def modelo(self) -> str:
-        return self.settings.ollama_model
+    def nome(self) -> str:
+        return "DeepSeek" if self.settings.chat_provider == "deepseek" else "Ollama"
+
+    def selecionar_modelo(self, modelo_ollama: str | None = None) -> str:
+        if self.settings.chat_provider == "deepseek":
+            return self.settings.deepseek_model
+        return modelo_ollama or self.settings.ollama_model
 
     async def consultar(self, instrucoes: str, dados: dict, formato: type[M], *,
                         agente: str, tarefa: str,
                         modelo: str | None = None, num_predict: int = 2048) -> M:
         settings = self.settings
-        modelo = modelo or settings.ollama_model
+        modelo = self.selecionar_modelo(modelo)
+        if settings.chat_provider == "deepseek":
+            schema = json.dumps(formato.model_json_schema(), ensure_ascii=False)
+            instrucoes += f" Responda em JSON seguindo esta estrutura: {schema}"
         mensagens = [
             {"role": "system", "content": instrucoes},
-            # Os dados vão como JSON no papel de usuário, separados das instruções.
             {"role": "user", "content": json.dumps(dados, ensure_ascii=False, default=str)},
         ]
-        corpo = {"model": modelo, "messages": mensagens, "stream": False,
-                 "format": schema_ollama(formato), "think": False,
-                 "options": {"temperature": 0, "num_ctx": settings.ollama_num_ctx, "num_predict": num_predict}}
         try:
-            with medir("planner_ollama", agente=agente, tarefa=tarefa, modelo=modelo):
-                if self.client is None:
-                    async with httpx.AsyncClient(trust_env=False) as client:
+            evento = f"planner_{settings.chat_provider}"
+            with medir(evento, agente=agente, tarefa=tarefa, modelo=modelo) as campos:
+                async with (nullcontext(self.client) if self.client is not None else httpx.AsyncClient(trust_env=False)) as client:
+                    if settings.chat_provider == "deepseek":
+                        uso: dict[str, int] = {}
+                        try:
+                            content = await deepseek_content(client, settings, mensagens, max_tokens=num_predict, usage=uso)
+                        finally:
+                            if uso:
+                                campos["usage"] = uso
+                    else:
+                        corpo = {
+                            "model": modelo, "messages": mensagens, "stream": False,
+                            "format": schema_ollama(formato), "think": False,
+                            "options": {"temperature": 0, "num_ctx": settings.ollama_num_ctx, "num_predict": num_predict},
+                        }
                         resposta = await client.post(f"{settings.ollama_url}/api/chat", json=corpo,
                                                     timeout=settings.ollama_timeout_seconds)
-                else:
-                    resposta = await self.client.post(f"{settings.ollama_url}/api/chat", json=corpo,
-                                                      timeout=settings.ollama_timeout_seconds)
-                resposta.raise_for_status()
-                return formato.model_validate_json(resposta.json()["message"]["content"])
-        except (httpx.HTTPError, KeyError, TypeError, ValueError, ValidationError) as exc:
-            raise LLMError(f"Falha ao consultar o Ollama ({type(exc).__name__}).") from exc
+                        resposta.raise_for_status()
+                        content = resposta.json()["message"]["content"]
+                return formato.model_validate_json(content)
+        except AssistantError as exc:
+            raise LLMError(exc.message) from exc
+        except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
+            raise LLMError(f"Falha na consulta a {self.nome} ({type(exc).__name__}).") from exc
 
 
 def schema_ollama(formato: type[BaseModel]) -> dict:

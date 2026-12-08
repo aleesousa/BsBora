@@ -1046,33 +1046,85 @@ def extrair_preco_minimo_tickets(tickets: list[dict[str, Any]]) -> tuple[float |
     return menor, (menor == 0.0)
 
 
+def extrair_preco_json_ld_html(html: str) -> tuple[float | None, bool | None]:
+    """Extrai o menor preço de ingresso a partir de blocos JSON-LD (`offers`) na página do evento."""
+    if not html:
+        return None, None
+    blocos = re.findall(
+        r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
+        html,
+        flags=re.S | re.I,
+    )
+    precos: list[float] = []
+    for bloco in blocos:
+        try:
+            data = json.loads(bloco.strip())
+        except Exception:
+            continue
+        itens = data if isinstance(data, list) else [data]
+        for item in itens:
+            if not isinstance(item, dict):
+                continue
+            offers = item.get("offers")
+            lista_offers = offers if isinstance(offers, list) else ([offers] if isinstance(offers, dict) else [])
+            for off in lista_offers:
+                if not isinstance(off, dict):
+                    continue
+                for campo in ("lowPrice", "price"):
+                    val = _parse_float_seguro(off.get(campo))
+                    if val is not None and val >= 0.0:
+                        precos.append(round(val, 2))
+    if not precos:
+        return None, None
+    menor = round(min(precos), 2)
+    return menor, (menor == 0.0)
+
+
 def consultar_preco_evento_sympla(
     ev_id: int | str,
     client: Any | None = None,
     timeout: float = 4.0,
+    *,
+    url_evento: str | None = None,
 ) -> tuple[float | None, bool | None]:
-    """Consulta os ingressos públicos do evento na BFF da Sympla e devolve (preco_minimo, gratuito)."""
+    """Consulta os ingressos públicos do evento na BFF da Sympla e faz fallback via JSON-LD da página."""
     id_str = str(ev_id).strip()
-    if not id_str.isdigit():
-        return None, None
-    url = SYMPLA_TICKETS_BFF_URL.format(event_id=id_str)
-    headers = {"User-Agent": _headers_navegador()["User-Agent"], "Accept": "application/json"}
-    try:
-        if client is not None:
-            resp = client.get(url, headers=headers, timeout=timeout)
-            if resp.status_code != 200:
-                return None, None
-            payload = resp.json()
-        else:
-            req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                payload = json.loads(resp.read().decode("utf-8", errors="replace"))
-        preco_min, is_free = extrair_preco_minimo_tickets(payload.get("tickets", []))
-        if preco_min is None:
-            return None, None
-        return preco_min, is_free
-    except Exception:
-        return None, None
+    if id_str.isdigit():
+        url = SYMPLA_TICKETS_BFF_URL.format(event_id=id_str)
+        headers = {"User-Agent": _headers_navegador()["User-Agent"], "Accept": "application/json"}
+        try:
+            if client is not None:
+                resp = client.get(url, headers=headers, timeout=timeout)
+                if resp.status_code == 200:
+                    payload = resp.json()
+                    preco_min, is_free = extrair_preco_minimo_tickets(payload.get("tickets", []))
+                    if preco_min is not None:
+                        return preco_min, is_free
+            else:
+                req = urllib.request.Request(url, headers=headers)
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    payload = json.loads(resp.read().decode("utf-8", errors="replace"))
+                    preco_min, is_free = extrair_preco_minimo_tickets(payload.get("tickets", []))
+                    if preco_min is not None:
+                        return preco_min, is_free
+        except Exception:
+            pass
+
+    if url_evento and str(url_evento).startswith("https://"):
+        try:
+            headers_html = _headers_navegador()
+            if client is not None:
+                resp_html = client.get(str(url_evento), headers=headers_html, timeout=timeout)
+                if resp_html.status_code == 200:
+                    return extrair_preco_json_ld_html(resp_html.text)
+            else:
+                req_html = urllib.request.Request(str(url_evento), headers=headers_html)
+                with urllib.request.urlopen(req_html, timeout=timeout) as resp_html:
+                    html = resp_html.read().decode("utf-8", errors="replace")
+                    return extrair_preco_json_ld_html(html)
+        except Exception:
+            pass
+    return None, None
 
 
 def enriquecer_precos_sympla(
@@ -1097,7 +1149,7 @@ def enriquecer_precos_sympla(
 
     def _buscar(reg: dict[str, Any]) -> tuple[dict[str, Any], float | None, bool | None]:
         ev_id = str(reg.get("id_evento") or "").removeprefix("SMP-")
-        preco, gratuito = consultar_preco_evento_sympla(ev_id, client=client)
+        preco, gratuito = consultar_preco_evento_sympla(ev_id, client=client, url_evento=reg.get("url_evento"))
         return reg, preco, gratuito
 
     if max_workers <= 1 or len(alvos) == 1:

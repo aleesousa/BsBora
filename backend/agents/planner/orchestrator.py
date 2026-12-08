@@ -84,8 +84,8 @@ class Planner:
         self.llm = llm
         self.sessions = sessions
         self.exibir_avisos_clima = exibir_avisos_clima
-        self.eventos_llm = EventosLLM(llm.ollama, gateway.planner.events_model)
-        self.financeiro_llm = FinanceiroLLM(llm.ollama, gateway.planner.financial_model)
+        self.eventos_llm = EventosLLM(llm.provedor, gateway.planner.events_model)
+        self.financeiro_llm = FinanceiroLLM(llm.provedor, gateway.planner.financial_model)
 
     @classmethod
     def from_settings(cls, client: httpx.AsyncClient | None, settings: Settings | None,
@@ -113,6 +113,8 @@ class Planner:
         if pedido.cartaz is not None or pedido.imagem_cartaz_base64 is not None:
             return await self._planejar_cartaz(pedido, session_id, execution_id)
 
+        if self.gateway.planner.llm_mode != "fake" and self.llm.provedor.settings.chat_provider == "deepseek":
+            resposta_rapida = False
         self.llm.avisos.clear()
         registros: list[AgentStatus] = []
         avisos: list[str] = []
@@ -156,7 +158,7 @@ class Planner:
 
         candidatos = await self._selecionar_eventos(
             pedido, list(unicos.values()), ranking, clima, analises_eventos, avisos,
-            tentativa=0, clima_por_regiao=clima_por_regiao, usar_ollama=not resposta_rapida,
+            tentativa=0, clima_por_regiao=clima_por_regiao, usar_llm=not resposta_rapida,
         )
         if not candidatos:
             if analises_eventos:
@@ -212,7 +214,7 @@ class Planner:
                 pedido, list(novos.values()), ranking, clima, analises_eventos, avisos, tentativa=revisoes,
                 revisao={"codigo_reprovado": referencia, "restricoes": restricoes.model_dump(mode="json"),
                          "prioridade": orientacao.prioridade if orientacao else "menor_custo_total"},
-                clima_por_regiao=clima_por_regiao, usar_ollama=not resposta_rapida,
+                clima_por_regiao=clima_por_regiao, usar_llm=not resposta_rapida,
             )
             if not candidatos:
                 avisos.append("A busca de revisão não encontrou novos candidatos.")
@@ -227,7 +229,7 @@ class Planner:
         else:
             escolhidos = []
             orientacao, origem_llm = await self._orientar_sem_sugestoes(
-                pedido, avaliacoes, registros, usar_ollama=not resposta_rapida,
+                pedido, avaliacoes, registros, usar_llm=not resposta_rapida,
             )
             avisos.insert(0, orientacao)
         if ambiente == "coberto":
@@ -306,7 +308,7 @@ class Planner:
         return next(iter(clima_por_regiao.values()), None)
 
     async def _selecionar_eventos(self, pedido, candidatos, ranking, clima, analises, avisos, *,
-                                  tentativa, revisao=None, clima_por_regiao=None, usar_ollama=True):
+                                  tentativa, revisao=None, clima_por_regiao=None, usar_llm=True):
         ordenados = ordenar_candidatos(
             candidatos, ranking, clima, pedido.mensagem, clima_por_regiao=clima_por_regiao
         )
@@ -315,7 +317,7 @@ class Planner:
         )
         limite = self.gateway.planner.max_candidates
         por_codigo = {c.codigo: c for c in ordenados}
-        usa_llm = usar_ollama and self.gateway.planner.llm_mode != "fake" and bool(ordenados)
+        usa_llm = usar_llm and self.gateway.planner.llm_mode != "fake" and bool(ordenados)
         if usa_llm:
             reject_injection([c.model_dump(mode="json") for c in ordenados], source="catalog")
             try:
@@ -381,7 +383,7 @@ class Planner:
         return dados, r + rf, avaliacoes
 
     async def _orientar_sem_sugestoes(self, pedido: PlanRequest, avaliacoes: list[FinancialAssessment],
-                                      registros: list[AgentStatus], *, usar_ollama: bool = True) -> tuple[str, str]:
+                                      registros: list[AgentStatus], *, usar_llm: bool = True) -> tuple[str, str]:
         acoes = {}
         if any(r.situacao != "ok" and r.agente in ("eventos", "transporte", "financeiro") for r in registros):
             acoes["tentar_novamente"] = "Tente a busca novamente para atualizar os dados indisponíveis."
@@ -394,7 +396,7 @@ class Planner:
             acoes["buscar_menor_custo"] = "Peça um passeio de menor custo para manter o orçamento do grupo."
         if not acoes:
             acoes["tentar_novamente"] = "Repita a consulta para obter a avaliação financeira."
-        if not usar_ollama:
+        if not usar_llm:
             return next(iter(acoes.values())), "deterministico"
         try:
             resposta, origem = await self.llm.gerar("orientar_sem_sugestoes", {
@@ -454,7 +456,7 @@ class Planner:
         candidatos = [resumo_evento(c) for c in estado.candidatos if c.codigo in codigos]
         try:
             with medir("planner_geracao", agente="planejador", tarefa="justificar"):
-                textos = await self.llm.ollama.consultar(
+                textos = await self.llm.provedor.consultar(
                     "Explique em português, em uma frase por passeio, por que combina com o pedido. "
                     "Use os códigos e as informações do catálogo fornecidos. Omita preços e horários.",
                     {"pedido": estado.pedido.mensagem, "candidatos": candidatos}, SugestoesLLM,
@@ -485,7 +487,7 @@ class Planner:
                             avisos=avisos, llm=origem_llm, execution_id=execution_id,
                             avaliacoes_financeiras=avaliacoes, revisoes_realizadas=revisoes,
                             analises_eventos=analises_eventos, orientacoes_financeiras=orientacoes_financeiras,
-                            modelo_planejador=self.llm.ollama.modelo if origem_llm == "ollama" else None,
+                            modelo_planejador=self.llm.provedor.selecionar_modelo() if origem_llm in {"ollama", "deepseek"} else None,
                             conciliacao_cartaz=conciliacao_cartaz)
 
     async def planejar_com_cartaz(self, pedido, cartaz) -> PlanResponse:

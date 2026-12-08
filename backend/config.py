@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import math
 import os
 from pathlib import Path
@@ -34,6 +34,9 @@ class Settings:
     auto_index_interval_seconds: int = 30
     cors_allowed_origins: tuple[str, ...] = ("http://localhost:4173", "http://127.0.0.1:4173")
     rate_limit_ai_per_minute: int = 60
+    chat_provider: str = "ollama"
+    deepseek_model: str = "deepseek-flash"
+    deepseek_api_key: str = field(default="", repr=False)
 
     @classmethod
     def from_env(cls):
@@ -63,6 +66,9 @@ class Settings:
                 o.strip() for o in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:4173,http://127.0.0.1:4173").split(",") if o.strip()
             ),
             rate_limit_ai_per_minute=int(os.getenv("RATE_LIMIT_AI_PER_MINUTE", "60")),
+            chat_provider=os.getenv("CHAT_PROVIDER", cls.chat_provider).strip().lower(),
+            deepseek_model=os.getenv("DEEPSEEK_MODEL", cls.deepseek_model).strip(),
+            deepseek_api_key=os.getenv("DEEPSEEK_API_KEY", "").strip(),
         )
         settings.validate()
         return settings
@@ -73,7 +79,11 @@ class Settings:
         if (self.catalog_table not in CATALOG_TABLES or not set(self.enabled_tables) <= CATALOG_TABLES
                 or len(set(self.enabled_tables)) != len(self.enabled_tables)):
             raise ValueError(f"Configure tabelas únicas entre: {', '.join(sorted(CATALOG_TABLES))}.")
-        # Esta primeira integração é local: evita encaminhar conversas à nuvem.
+        if self.chat_provider not in {"ollama", "deepseek"}:
+            raise ValueError("CHAT_PROVIDER deve ser ollama ou deepseek.")
+        if self.chat_provider == "deepseek" and not (self.deepseek_model.strip() and self.deepseek_api_key.strip()):
+            raise ValueError("Configure DEEPSEEK_MODEL e DEEPSEEK_API_KEY para CHAT_PROVIDER=deepseek.")
+        # O Ollama continua acessível apenas localmente.
         url = urlparse(self.ollama_url)
         if (url.scheme != "http" or url.hostname not in {"127.0.0.1", "localhost", "::1"}
                 or url.username or url.password or url.path not in {"", "/"} or url.query or url.fragment):
@@ -96,6 +106,10 @@ class Settings:
             raise ValueError("EVENT_RANKING deve ser text ou hybrid.")
         if not 1 <= self.auto_index_interval_seconds <= 3600:
             raise ValueError("AUTO_INDEX_INTERVAL_SECONDS deve estar entre 1 e 3600.")
+
+    @property
+    def chat_model(self) -> str:
+        return self.deepseek_model if self.chat_provider == "deepseek" else self.ollama_model
 
     @property
     def enabled_tables(self):

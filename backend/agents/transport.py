@@ -5,10 +5,21 @@ import datetime
 import time
 
 # ==========================================
+# MELHORIA DE PERFORMANCE: CACHE DE COORDENADAS
+# Evita buscar o mesmo endereço várias vezes na API do Nominatim
+# ==========================================
+_CACHE_COORDENADAS = {}
+
+# ==========================================
 # 1. CONEXÃO COM API DE MAPAS (Nominatim + OSRM)
 # ==========================================
 def obter_coordenadas(endereco):
     """Transforma um endereço em Latitude e Longitude usando OpenStreetMap."""
+    
+    # Verifica se o endereço já está no cache (resposta instantânea)
+    if endereco in _CACHE_COORDENADAS:
+        return _CACHE_COORDENADAS[endereco]
+
     busca = urllib.parse.quote(f"{endereco}, DF, Brasil")
     url = f"https://nominatim.openstreetmap.org/search?q={busca}&format=json&limit=1"
     headers = {"User-Agent": "BSBora-Academic-Project/1.0"}
@@ -24,7 +35,10 @@ def obter_coordenadas(endereco):
             if not dados:
                 raise Exception(f"Endereço não encontrado: {endereco}")
                 
-            return f"{dados[0]['lon']},{dados[0]['lat']}"
+            # Salva no cache antes de retornar
+            resultado_coordenada = f"{dados[0]['lon']},{dados[0]['lat']}"
+            _CACHE_COORDENADAS[endereco] = resultado_coordenada
+            return resultado_coordenada
             
         except requests.exceptions.RequestException as e:
             if tentativa == max_tentativas - 1:
@@ -174,7 +188,7 @@ def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viage
 # 4. TESTES LOCAIS
 # ==========================================
 if __name__ == "__main__":
-    print("--- INICIANDO TESTES REAIS DO AGENTE DE TRANSPORTE (V3 - Multimodal) ---")
+    print("--- INICIANDO TESTES REAIS DO AGENTE DE TRANSPORTE (V4 - Com Cache) ---")
     
     # Teste 1: Carro normal
     res1 = calcular_transporte("carro", 2, "Taguatinga", "Plano Piloto", "2026-11-19")
@@ -195,3 +209,8 @@ if __name__ == "__main__":
     # NOVO Teste 5: Ônibus em dia útil (Deve dar 1200 centavos = R$ 12,00)
     res5 = calcular_transporte("onibus", 1, "Ceilândia", "Plano Piloto", "2026-11-24")
     print(f"Teste Ônibus Dia Útil (1 pessoa): {res5}\n")
+    
+    # NOVO Teste 6: Simulando o cache (Deve ser instantâneo e imprimir "Calculando rota..." mas sem esperar o sleep)
+    print("--- Testando o Cache (2ª chamada Taguatinga) ---")
+    res6 = calcular_transporte("carro", 2, "Taguatinga", "Plano Piloto", "2026-11-19")
+    print(f"Teste Cache: {res6}\n")
