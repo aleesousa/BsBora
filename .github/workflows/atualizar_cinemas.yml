@@ -2,8 +2,8 @@ name: Atualizar Cinemas Diariamente (BSBora)
 
 on:
   schedule:
-    # Executa todos os dias às 07:23 (horário de Brasília = 10:23 UTC) - minuto quebrado para evitar fila no GitHub
-    - cron: '23 10 * * *'
+    # Executa todos os dias às 00:17 (horário de Brasília = 03:17 UTC) - minuto quebrado para evitar fila no GitHub
+    - cron: '17 3 * * *'
   workflow_dispatch: # Permite disparar manualmente pelo botão "Run workflow" no GitHub
 
 concurrency:
