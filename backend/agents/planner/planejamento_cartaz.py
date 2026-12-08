@@ -18,7 +18,7 @@ from ...events_reconciler import DadosCartaz, ResultadoConciliacao, conciliar_ev
 from ...security import reject_injection
 from ..contracts import EventCandidate, FinancialCost, FinancialResponse
 from ..weather import resolve_ra
-from .agents import avaliar_sessoes, extrair_disponibilidade, hhmm, orcamento_efetivo
+from .agents import avaliar_sessoes, coordenadas_do_catalogo, extrair_disponibilidade, hhmm, orcamento_efetivo
 from .financial_proposals import proposta_financeira, versao_proposta
 from .leitura_cartaz import AnaliseCartaz, CartazRecebido, LeituraCartaz, OrigemDado
 from .orchestrator import Planner, montar_sugestao
@@ -92,6 +92,8 @@ def candidato_do_cartaz(cartaz: CartazRecebido, preco: int | None, origem_preco:
         descricao=(leitura.texto_bruto or nome)[:5000], categoria="evento",
         # Sem a Região Administrativa, o Transporte usa o endereço como destino.
         regiao_administrativa=regiao or "Não informada", endereco=endereco,
+        # Com o local confirmado no catálogo, o Transporte vai até o evento, não até a RA.
+        **coordenadas_do_catalogo(local_catalogo),
         cinema_nome=evento.cinema_nome if isinstance(evento, CinemaTour) else None,
         preco_minimo_centavos=preco, preco_maximo_centavos=preco,
         # /detalhar recalcula o ingresso a partir destes campos.

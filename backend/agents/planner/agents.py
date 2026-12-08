@@ -10,7 +10,7 @@ registrada em AgentStatus; o Planejador segue com o que tiver.
 
 import asyncio
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, time as time_of_day, timedelta
 from decimal import Decimal
 import re
@@ -210,12 +210,22 @@ class Chamada:
     """Uma chamada pendente a um agente: nome e fábrica da corrotina.
 
     fila limita quantas chamadas do mesmo agente rodam ao mesmo tempo; o tempo
-    esperando na fila não conta para o timeout.
+    esperando na fila não conta para o timeout. log_extras entra no registro
+    planner_agente: só marcadores, nunca o texto da entrada.
     """
 
     agente: str
     executar: Callable[[], Awaitable[Any]]
     fila: asyncio.Semaphore | None = None
+    log_extras: dict[str, Any] = field(default_factory=dict)
+
+
+def coordenadas_do_catalogo(item: Any) -> dict[str, float]:
+    """latitude/longitude do item do catálogo para o EventCandidate, só se vierem as duas."""
+    latitude, longitude = getattr(item, "latitude", None), getattr(item, "longitude", None)
+    if latitude is None or longitude is None:
+        return {}
+    return {"latitude": latitude, "longitude": longitude}
 
 
 class AgentGateway:
@@ -284,7 +294,9 @@ class AgentGateway:
                 registro = AgentStatus(agente=chamada.agente, situacao="ok", fonte=fonte, duracao_ms=ms)
                 resultados.append(bruto)
             registros.append(registro)
-            extras = {"erro_tipo": registro.detalhe} if registro.situacao == "falhou" else {}
+            extras = dict(chamada.log_extras)
+            if registro.situacao == "falhou":
+                extras["erro_tipo"] = registro.detalhe
             registrar("planner_agente", agente=registro.agente, fonte=registro.fonte, situacao=registro.situacao,
                       duracao_ms=round(duracao[i] * 1000, 2), fila_ms=round(espera[i] * 1000, 2), **extras)
         return resultados, registros
@@ -317,8 +329,11 @@ class AgentGateway:
 
     def transporte(self, pedido: PlanRequest, candidato: EventCandidate) -> Chamada:
         fila = None if self.fonte("transporte") == "mock" else self._transport_lock
+        # O log diz se o destino foi por coordenadas, sem o endereço nem as coordenadas.
+        _, coordenadas = self.destino_transporte(candidato)
         return Chamada("transporte", lambda: self._escolher(
-            "transporte", self._transporte_real, mocks.transporte)(pedido, candidato), fila)
+            "transporte", self._transporte_real, mocks.transporte)(pedido, candidato), fila,
+            log_extras={"destino_por_coordenadas": coordenadas is not None})
 
     @staticmethod
     def destino_transporte(candidato: EventCandidate) -> DestinoTransporte:
