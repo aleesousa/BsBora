@@ -188,10 +188,10 @@ class StoreCheckRequest(AgentContract):
     """Requisição de consulta de funcionamento de lojas e comércios."""
 
     termo: Annotated[str, Field(min_length=1, max_length=200)]
-    regiao_administrativa: str | None = None
+    regiao_administrativa: Annotated[str | None, Field(default=None, max_length=120)] = None
     data_hora: datetime | None = None
-    categoria_grupo: str | None = None
-    subcategoria: str | None = None
+    categoria_grupo: Annotated[str | None, Field(default=None, max_length=120)] = None
+    subcategoria: Annotated[str | None, Field(default=None, max_length=120)] = None
     latitude: float | None = None
     longitude: float | None = None
 
