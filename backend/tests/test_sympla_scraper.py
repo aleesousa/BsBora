@@ -172,7 +172,10 @@ def test_buscar_html_com_retry_respeita_429():
     mock_sleep.assert_called_once()
 
 
-def test_coletar_eventos_sympla_fallback_e_metricas():
+def test_coletar_eventos_sympla_fallback_e_metricas(monkeypatch):
+    from dados.scraper import sympla_eventos as sympla_mod
+
+    monkeypatch.setattr(sympla_mod, "buscar_html_com_retry", lambda *a, **kw: None)
     eventos, metricas = coletar_eventos_sympla_com_metricas(paginas=1, max_retries=1)
     assert len(eventos) > 0
     assert metricas.eventos_validos == len(eventos)
@@ -187,7 +190,10 @@ def test_coletar_eventos_sympla_fallback_e_metricas():
         assert col in primeiro
 
 
-def test_salvar_csv_json_e_metricas_atomico(tmp_path: Path):
+def test_salvar_csv_json_e_metricas_atomico(tmp_path: Path, monkeypatch):
+    from dados.scraper import sympla_eventos as sympla_mod
+
+    monkeypatch.setattr(sympla_mod, "buscar_html_com_retry", lambda *a, **kw: None)
     eventos, metricas = coletar_eventos_sympla_com_metricas(paginas=1, max_retries=1)
     csv_file = tmp_path / "teste_eventos.csv"
     json_file = tmp_path / "teste_eventos.json"
