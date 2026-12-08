@@ -1,0 +1,20 @@
+{
+  "cenario": "B6_cartaz_ilegivel",
+  "porta": 8000,
+  "rota": "/api/agents/planner/planejar-com-cartaz",
+  "pedido": {
+    "origem": "Taguatinga",
+    "data": "2026-12-12",
+    "participantes": 1,
+    "mensagem": "Só posso sair depois das 18h e tenho R$ 80",
+    "orcamento_centavos": 8000
+  },
+  "cartaz": "bytes gerados no script",
+  "status_code": 422,
+  "x_request_id": "289d2ce243874e41a632b918fdeca669",
+  "tempo_cliente_s": 0.1,
+  "resposta": {
+    "detail": "Não foi possível ler nenhum texto legível na imagem enviada. Envie um cartaz ou print mais nítido.",
+    "request_id": "289d2ce243874e41a632b918fdeca669"
+  }
+}

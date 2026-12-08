@@ -1,0 +1,1 @@
+{"event": "chat_response", "planejador_elapsed_ms": null, "eventos_elapsed_ms": null, "financeiro_elapsed_ms": null, "request_id": "30a9b1d20b2a40d8a272a5a67d661c33", "total_elapsed_ms": 146.5, "model_called": false, "model_elapsed_ms": null, "status_code": 503, "provider": "ollama", "model": null, "catalog_source": "supabase"}

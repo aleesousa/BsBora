@@ -1,0 +1,80 @@
+{
+  "cenario": "C1_nova_tentativa_chat",
+  "porta": 8000,
+  "rota": "/api/chat",
+  "pedido": {
+    "message": "Quero uma sugestão de teatro ou música para sábado à noite, com a fonte.",
+    "history": [],
+    "agent_planning": false,
+    "transport": "onibus",
+    "catalog_source": "supabase",
+    "catalog_tables": [
+      "passeios",
+      "sessoes_cinema",
+      "eventos_brasilia"
+    ],
+    "context": {
+      "month": "2026-12",
+      "participants": 1,
+      "available_centavos": 8000,
+      "origin": "Taguatinga",
+      "interests": [
+        "cultura"
+      ],
+      "children": false,
+      "free_dates": [
+        "2026-12-12"
+      ],
+      "occupied_slots": []
+    }
+  },
+  "cartaz": null,
+  "status_code": 200,
+  "x_request_id": null,
+  "tempo_cliente_s": 6.4,
+  "resposta": {
+    "message": "Para um passeio cultural na noite do sábado, você pode considerar o Teatro Nacional Claudio Santoro. Ele oferece ingressos gratuitos e tem programação variada conforme as datas de eventos.",
+    "itinerary": [
+      {
+        "codigo": "PSS-014",
+        "date": "2026-12-12",
+        "period": "noite",
+        "motivo": "Teatro Nacional Claudio Santoro",
+        "nome": "Teatro Nacional Claudio Santoro",
+        "cinema_nome": null,
+        "regiao_administrativa": "Plano Piloto",
+        "endereco": "Setor Cultural Norte, Via N2, Plano Piloto, Brasília - DF",
+        "horarios": "Horários conforme programação de eventos e espetáculos",
+        "duracao_estimada_minutos": null,
+        "entrada_grupo_centavos": 0,
+        "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+        "fonte_url": "https://www.cultura.df.gov.br/teatro-nacional-claudio-santoro/",
+        "verificado_em": "2026-11-03"
+      }
+    ],
+    "calendar_dates": [
+      "2026-12-12"
+    ],
+    "total_entradas_centavos": 0,
+    "cinema_references": [],
+    "place_references": [],
+    "warnings": [
+      "Roteiro sugerido; nenhum passeio foi adicionado à agenda automaticamente.",
+      "O total considera somente entradas pelo maior preço cadastrado para o grupo. Transporte, alimentação e extras não estão incluídos; o custo completo não foi validado.",
+      "Os períodos são sugestões. Confirme funcionamento, regras de preço e condições nas fontes antes de sair."
+    ],
+    "catalog_source": "supabase",
+    "schedule_requested": false,
+    "planner_itinerary": false,
+    "required_context_month": null,
+    "observability": {
+      "planejador_elapsed_ms": null,
+      "eventos_elapsed_ms": null,
+      "financeiro_elapsed_ms": null,
+      "request_id": "054d02fd549741c5bb95a83ca835a678",
+      "total_elapsed_ms": 6362.9,
+      "model_called": true,
+      "model_elapsed_ms": 3249.61
+    }
+  }
+}

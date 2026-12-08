@@ -1,0 +1,806 @@
+{
+  "cenario": "A4_detalhar_aprovado",
+  "porta": 8000,
+  "rota": "/api/agents/planner/detalhar",
+  "pedido": {
+    "session_id": "113fb7d0fd1d4a3b9d92db9b997045f6",
+    "opcao": 1
+  },
+  "cartaz": null,
+  "status_code": 200,
+  "x_request_id": "a9570633afb240e78d4b17b09a08e4b4",
+  "tempo_cliente_s": 20.7,
+  "resposta": {
+    "session_id": "113fb7d0fd1d4a3b9d92db9b997045f6",
+    "opcao": 1,
+    "passeio": {
+      "opcao": 1,
+      "codigo": "cartaz-31e625cf7152",
+      "nome": "Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+      "motivo": "Evento do cartaz enviado, na sessão compatível com sua disponibilidade.",
+      "regiao_administrativa": "Plano Piloto",
+      "ambiente": null,
+      "preco_entrada_centavos": 2000,
+      "transporte": {
+        "meio": "onibus",
+        "distancia_km": 17.38,
+        "tempo_estimado_min": 19,
+        "custo_trecho_centavos": null,
+        "trechos": [
+          {
+            "sentido": "ida_e_volta",
+            "valor_centavos": 1200,
+            "incidencia": "grupo",
+            "tipo_valor": "estimado",
+            "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+            "observacao": "Tempo estimado baseado em rotas de carro."
+          }
+        ]
+      },
+      "custo_total_centavos": 3200,
+      "status_financeiro": "aprovado",
+      "fonte_url": "https://www.df.gov.br/",
+      "sessao_data": "2026-12-12",
+      "sessao_horario": "20:00:00",
+      "versao_proposta": "64b7d86701039a9c3ddc4f11a8c647d29ab44395fffbb5141308be1237d8d9ca",
+      "custos": {
+        "status": "aprovado",
+        "custos_discriminados": [
+          {
+            "descricao": "Entrada: Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+            "categoria": "entradas",
+            "valor_centavos": 2000,
+            "incidencia": "por_pessoa",
+            "tipo_valor": "confirmado",
+            "fonte": "https://www.df.gov.br/",
+            "observacao": "Tarifa confirmada por Eventos para o perfil e as condições deste pedido.",
+            "quantidade": 1,
+            "subtotal_centavos": 2000
+          },
+          {
+            "descricao": "Transporte (ida e volta)",
+            "categoria": "transporte",
+            "valor_centavos": 1200,
+            "incidencia": "grupo",
+            "tipo_valor": "estimado",
+            "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+            "observacao": "Tempo estimado baseado em rotas de carro.",
+            "quantidade": 1,
+            "subtotal_centavos": 1200
+          }
+        ],
+        "totais_por_categoria_centavos": {
+          "entradas": 2000,
+          "transporte": 1200,
+          "alimentacao": 0,
+          "outros": 0
+        },
+        "total_conhecido_centavos": 3200,
+        "total_centavos": 3200,
+        "saldo_restante_centavos": 4800,
+        "excedente_orcamento_centavos": 0,
+        "dados_faltantes": [],
+        "restricoes_nova_proposta": {
+          "custo_maximo_total_centavos": 8000,
+          "reducao_minima_centavos": 0,
+          "participantes_a_manter": 1,
+          "orientacoes": [
+            "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+            "Manter os 1 participantes informados."
+          ]
+        }
+      },
+      "origem_preco": "catalogo",
+      "origem_horario": "catalogo"
+    },
+    "data": "2026-12-12",
+    "participantes": 1,
+    "etapas": [
+      {
+        "horario": "19:31",
+        "atividade": "Saída de onibus",
+        "observacao": "Deslocamento estimado em 19 min."
+      },
+      {
+        "horario": "19:50",
+        "atividade": "Chegada estimada ao local",
+        "observacao": null
+      },
+      {
+        "horario": "20:00",
+        "atividade": "Início da sessão: Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+        "observacao": "Horário cadastrado na fonte do passeio."
+      }
+    ],
+    "custos": {
+      "status": "aprovado",
+      "custos_discriminados": [
+        {
+          "descricao": "Entrada: Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+          "categoria": "entradas",
+          "valor_centavos": 2000,
+          "incidencia": "por_pessoa",
+          "tipo_valor": "confirmado",
+          "fonte": "https://www.df.gov.br/",
+          "observacao": "Tarifa confirmada por Eventos para o perfil e as condições deste pedido.",
+          "quantidade": 1,
+          "subtotal_centavos": 2000
+        },
+        {
+          "descricao": "Transporte (ida e volta)",
+          "categoria": "transporte",
+          "valor_centavos": 1200,
+          "incidencia": "grupo",
+          "tipo_valor": "estimado",
+          "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+          "observacao": "Tempo estimado baseado em rotas de carro.",
+          "quantidade": 1,
+          "subtotal_centavos": 1200
+        }
+      ],
+      "totais_por_categoria_centavos": {
+        "entradas": 2000,
+        "transporte": 1200,
+        "alimentacao": 0,
+        "outros": 0
+      },
+      "total_conhecido_centavos": 3200,
+      "total_centavos": 3200,
+      "saldo_restante_centavos": 4800,
+      "excedente_orcamento_centavos": 0,
+      "dados_faltantes": [],
+      "restricoes_nova_proposta": {
+        "custo_maximo_total_centavos": 8000,
+        "reducao_minima_centavos": 0,
+        "participantes_a_manter": 1,
+        "orientacoes": [
+          "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+          "Manter os 1 participantes informados."
+        ]
+      }
+    },
+    "plano_b_chuva": {
+      "codigo": "EVT-civico-visita-guiada-palacio-itamaraty-2026-12-12",
+      "nome": "Visita Institucional Guiada ao Palácio do Itamaraty",
+      "descricao": "Alternativa coberta: Visita Institucional Guiada ao Palácio do Itamaraty (Plano Piloto). Sessão às 09:00. Duração e horário de retorno a confirmar.",
+      "transporte": {
+        "meio": "onibus",
+        "distancia_km": 22.72,
+        "tempo_estimado_min": 25,
+        "custo_trecho_centavos": null,
+        "trechos": [
+          {
+            "sentido": "ida_e_volta",
+            "valor_centavos": 1200,
+            "incidencia": "grupo",
+            "tipo_valor": "estimado",
+            "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+            "observacao": "Tempo estimado baseado em rotas de carro."
+          }
+        ]
+      },
+      "custos": {
+        "status": "aprovado",
+        "custos_discriminados": [
+          {
+            "descricao": "Entrada: Visita Institucional Guiada ao Palácio do Itamaraty",
+            "categoria": "entradas",
+            "valor_centavos": 0,
+            "incidencia": "por_pessoa",
+            "tipo_valor": "confirmado",
+            "fonte": "https://www.gov.br/mre/pt-br/canais_atendimento/visite-o-itamaraty",
+            "observacao": "Preço único cadastrado. Condições: Entrada franca / gratuito confirmado.",
+            "quantidade": 1,
+            "subtotal_centavos": 0
+          },
+          {
+            "descricao": "Transporte (ida e volta)",
+            "categoria": "transporte",
+            "valor_centavos": 1200,
+            "incidencia": "grupo",
+            "tipo_valor": "estimado",
+            "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+            "observacao": "Tempo estimado baseado em rotas de carro.",
+            "quantidade": 1,
+            "subtotal_centavos": 1200
+          }
+        ],
+        "totais_por_categoria_centavos": {
+          "entradas": 0,
+          "transporte": 1200,
+          "alimentacao": 0,
+          "outros": 0
+        },
+        "total_conhecido_centavos": 1200,
+        "total_centavos": 1200,
+        "saldo_restante_centavos": 6800,
+        "excedente_orcamento_centavos": 0,
+        "dados_faltantes": [],
+        "restricoes_nova_proposta": {
+          "custo_maximo_total_centavos": 8000,
+          "reducao_minima_centavos": 0,
+          "participantes_a_manter": 1,
+          "orientacoes": [
+            "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+            "Manter os 1 participantes informados."
+          ]
+        }
+      },
+      "versao_proposta": "db80964c1f921a55db50838de0d4222d2b8730072e60c8a3aa6e1aeb57a75265",
+      "clima": null
+    },
+    "clima": null,
+    "avisos": [
+      "Evento 'Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)' confirmado no catálogo oficial do BSBora. Programação, horários e valores validados.",
+      "cartaz-31e625cf7152: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "EVT-SMP-3672501: complete custos[0].valor_centavos. O subtotal conhecido de 1200 centavos não é o total definitivo.",
+      "EVT-SMP-3672501: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "EVT-SMP-3654228: complete custos[0].valor_centavos. O subtotal conhecido de 1200 centavos não é o total definitivo.",
+      "EVT-SMP-3654228: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "PSS-005: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "PSS-062: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "PSS-063: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "EVT-civico-visita-guiada-palacio-itamaraty-2026-12-12: o cálculo inclui estimativas identificadas nos itens de custo.",
+      "Os custos foram atualizados e reavaliados antes de montar o roteiro.",
+      "A duração da sessão está pendente. O horário de retorno precisa ser confirmado."
+    ],
+    "llm": "deterministico",
+    "execution_id": "c6ac5bab13a54af79a0286bbbcdebedf",
+    "avaliacoes_financeiras": [
+      {
+        "execution_id": "c6ac5bab13a54af79a0286bbbcdebedf",
+        "codigo": "cartaz-31e625cf7152",
+        "versao_proposta": "64b7d86701039a9c3ddc4f11a8c647d29ab44395fffbb5141308be1237d8d9ca",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 1,
+          "orcamento_disponivel_centavos": 8000,
+          "custos": [
+            {
+              "descricao": "Entrada: Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+              "categoria": "entradas",
+              "valor_centavos": 2000,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.df.gov.br/",
+              "observacao": "Tarifa confirmada por Eventos para o perfil e as condições deste pedido."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "resultado": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+              "categoria": "entradas",
+              "valor_centavos": 2000,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.df.gov.br/",
+              "observacao": "Tarifa confirmada por Eventos para o perfil e as condições deste pedido.",
+              "quantidade": 1,
+              "subtotal_centavos": 2000
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 2000,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 3200,
+          "total_centavos": 3200,
+          "saldo_restante_centavos": 4800,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados."
+            ]
+          }
+        }
+      },
+      {
+        "execution_id": "c6ac5bab13a54af79a0286bbbcdebedf",
+        "codigo": "EVT-SMP-3672501",
+        "versao_proposta": "66a11cae760c3d0394e92b479b3900e233fe16ff1c10826759b8b866f340ce17",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 1,
+          "orcamento_disponivel_centavos": 8000,
+          "custos": [
+            {
+              "descricao": "Entrada: O NATAL DAS PRINCESAS",
+              "categoria": "entradas",
+              "valor_centavos": null,
+              "incidencia": "por_pessoa",
+              "tipo_valor": null,
+              "fonte": "https://www.sympla.com.br/evento/o-natal-das-princesas/3672501",
+              "observacao": "Sem tarifa aplicável ou limite superior confirmado; o menor preço isolado não confirma o custo. Condições: Valor sob consulta / não informado pela organização."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "resultado": {
+          "status": "dados_insuficientes",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: O NATAL DAS PRINCESAS",
+              "categoria": "entradas",
+              "valor_centavos": null,
+              "incidencia": "por_pessoa",
+              "tipo_valor": null,
+              "fonte": "https://www.sympla.com.br/evento/o-natal-das-princesas/3672501",
+              "observacao": "Sem tarifa aplicável ou limite superior confirmado; o menor preço isolado não confirma o custo. Condições: Valor sob consulta / não informado pela organização.",
+              "quantidade": 1,
+              "subtotal_centavos": null
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": null,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1200,
+          "total_centavos": null,
+          "saldo_restante_centavos": null,
+          "excedente_orcamento_centavos": null,
+          "dados_faltantes": [
+            "custos[0].valor_centavos"
+          ],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": null,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados.",
+              "Completar os dados faltantes antes de aprovar a proposta.",
+              "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+            ]
+          }
+        }
+      },
+      {
+        "execution_id": "c6ac5bab13a54af79a0286bbbcdebedf",
+        "codigo": "EVT-SMP-3654228",
+        "versao_proposta": "5d12c38be27846da3e441df650d63cd2434313c0791891689c61d12ac2a7012f",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 1,
+          "orcamento_disponivel_centavos": 8000,
+          "custos": [
+            {
+              "descricao": "Entrada: DIVERTIDAMENTE: O Universo das Emoções.",
+              "categoria": "entradas",
+              "valor_centavos": null,
+              "incidencia": "por_pessoa",
+              "tipo_valor": null,
+              "fonte": "https://www.sympla.com.br/evento/divertidamente-o-universo-das-emocoes/3654228",
+              "observacao": "Sem tarifa aplicável ou limite superior confirmado; o menor preço isolado não confirma o custo. Condições: Valor sob consulta / não informado pela organização."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "resultado": {
+          "status": "dados_insuficientes",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: DIVERTIDAMENTE: O Universo das Emoções.",
+              "categoria": "entradas",
+              "valor_centavos": null,
+              "incidencia": "por_pessoa",
+              "tipo_valor": null,
+              "fonte": "https://www.sympla.com.br/evento/divertidamente-o-universo-das-emocoes/3654228",
+              "observacao": "Sem tarifa aplicável ou limite superior confirmado; o menor preço isolado não confirma o custo. Condições: Valor sob consulta / não informado pela organização.",
+              "quantidade": 1,
+              "subtotal_centavos": null
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": null,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1200,
+          "total_centavos": null,
+          "saldo_restante_centavos": null,
+          "excedente_orcamento_centavos": null,
+          "dados_faltantes": [
+            "custos[0].valor_centavos"
+          ],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": null,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados.",
+              "Completar os dados faltantes antes de aprovar a proposta.",
+              "Recalcular entradas, transporte e demais gastos após alterar a proposta."
+            ]
+          }
+        }
+      },
+      {
+        "execution_id": "c6ac5bab13a54af79a0286bbbcdebedf",
+        "codigo": "PSS-005",
+        "versao_proposta": "1e4efb9beb1e2b8153355bb0dfa2331b9aef0132a24f51d6b988353dccc61245",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 1,
+          "orcamento_disponivel_centavos": 8000,
+          "custos": [
+            {
+              "descricao": "Entrada: Palácio do Itamaraty",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.google.com/search?q=Pal%C3%A1cio+do+Itamaraty",
+              "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "resultado": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Palácio do Itamaraty",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.google.com/search?q=Pal%C3%A1cio+do+Itamaraty",
+              "observacao": "Preço único cadastrado. Condições: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+              "quantidade": 1,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1200,
+          "total_centavos": 1200,
+          "saldo_restante_centavos": 6800,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados."
+            ]
+          }
+        }
+      },
+      {
+        "execution_id": "c6ac5bab13a54af79a0286bbbcdebedf",
+        "codigo": "PSS-062",
+        "versao_proposta": "88d486cdd388f235167b65048505721989418d7a3df79d877b5a334ddcc187df",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 1,
+          "orcamento_disponivel_centavos": 8000,
+          "custos": [
+            {
+              "descricao": "Entrada: Edifício-Sede da Procuradoria-Geral da República",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_civica_setur_atualizado-pdf",
+              "observacao": "Preço único cadastrado. Condições: Entrada franca ao Memorial do MPF e Jardim das Camélias."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "resultado": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Edifício-Sede da Procuradoria-Geral da República",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_civica_setur_atualizado-pdf",
+              "observacao": "Preço único cadastrado. Condições: Entrada franca ao Memorial do MPF e Jardim das Camélias.",
+              "quantidade": 1,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1200,
+          "total_centavos": 1200,
+          "saldo_restante_centavos": 6800,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados."
+            ]
+          }
+        }
+      },
+      {
+        "execution_id": "c6ac5bab13a54af79a0286bbbcdebedf",
+        "codigo": "PSS-063",
+        "versao_proposta": "2c26d2982af861afbaf8ae91bad2898e36ec0e47455293de394aea1abbf02ca6",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 1,
+          "orcamento_disponivel_centavos": 8000,
+          "custos": [
+            {
+              "descricao": "Entrada: Quartel General do Exército",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_civica_setur_atualizado-pdf",
+              "observacao": "Preço único cadastrado. Condições: Entrada franca ao saguão e ao Museu das Armas."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "resultado": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Quartel General do Exército",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_civica_setur_atualizado-pdf",
+              "observacao": "Preço único cadastrado. Condições: Entrada franca ao saguão e ao Museu das Armas.",
+              "quantidade": 1,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1200,
+          "total_centavos": 1200,
+          "saldo_restante_centavos": 6800,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados."
+            ]
+          }
+        }
+      },
+      {
+        "execution_id": "c6ac5bab13a54af79a0286bbbcdebedf",
+        "codigo": "EVT-civico-visita-guiada-palacio-itamaraty-2026-12-12",
+        "versao_proposta": "db80964c1f921a55db50838de0d4222d2b8730072e60c8a3aa6e1aeb57a75265",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 1,
+          "orcamento_disponivel_centavos": 8000,
+          "custos": [
+            {
+              "descricao": "Entrada: Visita Institucional Guiada ao Palácio do Itamaraty",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.gov.br/mre/pt-br/canais_atendimento/visite-o-itamaraty",
+              "observacao": "Preço único cadastrado. Condições: Entrada franca / gratuito confirmado."
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "resultado": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Entrada: Visita Institucional Guiada ao Palácio do Itamaraty",
+              "categoria": "entradas",
+              "valor_centavos": 0,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "confirmado",
+              "fonte": "https://www.gov.br/mre/pt-br/canais_atendimento/visite-o-itamaraty",
+              "observacao": "Preço único cadastrado. Condições: Entrada franca / gratuito confirmado.",
+              "quantidade": 1,
+              "subtotal_centavos": 0
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 0,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 1200,
+          "total_centavos": 1200,
+          "saldo_restante_centavos": 6800,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados."
+            ]
+          }
+        }
+      }
+    ],
+    "observability": {
+      "planejador_elapsed_ms": 0.12,
+      "eventos_elapsed_ms": 3531.77,
+      "financeiro_elapsed_ms": 4.91,
+      "request_id": "a9570633afb240e78d4b17b09a08e4b4",
+      "total_elapsed_ms": 20740.91
+    }
+  }
+}

@@ -1,0 +1,303 @@
+{
+  "cenario": "B8_ausente_catalogo",
+  "porta": 8000,
+  "rota": "/api/agents/planner/planejar-com-cartaz",
+  "pedido": {
+    "origem": "Taguatinga",
+    "data": "2026-12-12",
+    "participantes": 1,
+    "mensagem": "Só posso sair depois das 18h e tenho R$ 80",
+    "orcamento_centavos": 8000
+  },
+  "cartaz": "cartaz_12dez_ausente.png",
+  "status_code": 200,
+  "x_request_id": "5e14bf9ea842407b936a53462c24c5d0",
+  "tempo_cliente_s": 12.2,
+  "resposta": {
+    "session_id": "9bab67786a814a75860ae7e1f402fc46",
+    "sugestoes": [
+      {
+        "opcao": 1,
+        "codigo": "cartaz-fb220e798c9f",
+        "nome": "Festivalsecretodejazz Dolagonorte",
+        "motivo": "Evento do cartaz enviado, na sessão compatível com sua disponibilidade.",
+        "regiao_administrativa": "Lago Norte",
+        "ambiente": null,
+        "preco_entrada_centavos": 4500,
+        "transporte": {
+          "meio": "onibus",
+          "distancia_km": 28.37,
+          "tempo_estimado_min": 29,
+          "custo_trecho_centavos": null,
+          "trechos": [
+            {
+              "sentido": "ida_e_volta",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "custo_total_centavos": 5700,
+        "status_financeiro": "aprovado",
+        "fonte_url": "cartaz:sha256:fb220e798c9f6317507268986d20060a85cc0153dba15bcc1bb780ed056d4f55",
+        "sessao_data": "2026-12-12",
+        "sessao_horario": "21:00:00",
+        "versao_proposta": "e632928bf2f21a7dfa2cc2d7b07c0a24976cb7e75432661f1443239b172cd7d7",
+        "custos": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Ingresso: Festivalsecretodejazz Dolagonorte",
+              "categoria": "entradas",
+              "valor_centavos": 4500,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "estimado",
+              "fonte": "Cartaz enviado (leitura do cartaz).",
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": 4500
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 4500,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 5700,
+          "total_centavos": 5700,
+          "saldo_restante_centavos": 2300,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados."
+            ]
+          }
+        },
+        "origem_preco": "cartaz",
+        "origem_horario": "cartaz"
+      }
+    ],
+    "clima": null,
+    "agentes": [
+      {
+        "agente": "eventos",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 5216,
+        "detalhe": "Conciliação multimodal: ausente"
+      },
+      {
+        "agente": "transporte",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 6778,
+        "detalhe": null
+      },
+      {
+        "agente": "financeiro",
+        "situacao": "ok",
+        "fonte": "real",
+        "duracao_ms": 0,
+        "detalhe": null
+      }
+    ],
+    "avisos": [
+      "Evento 'Festivalsecretodejazz Dolagonorte' não consta no catálogo oficial do BSBora. Avaliação preliminar realizada com base exclusiva nos dados do cartaz. A programação e os valores aguardam confirmação oficial."
+    ],
+    "llm": "deterministico",
+    "execution_id": "cf9e58c2a16044d5845a9d99f82900b0",
+    "avaliacoes_financeiras": [
+      {
+        "execution_id": "cf9e58c2a16044d5845a9d99f82900b0",
+        "codigo": "cartaz-fb220e798c9f",
+        "versao_proposta": "e632928bf2f21a7dfa2cc2d7b07c0a24976cb7e75432661f1443239b172cd7d7",
+        "tentativa": 0,
+        "proposta": {
+          "participantes": 1,
+          "orcamento_disponivel_centavos": 8000,
+          "custos": [
+            {
+              "descricao": "Ingresso: Festivalsecretodejazz Dolagonorte",
+              "categoria": "entradas",
+              "valor_centavos": 4500,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "estimado",
+              "fonte": "Cartaz enviado (leitura do cartaz).",
+              "observacao": null
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro."
+            }
+          ]
+        },
+        "resultado": {
+          "status": "aprovado",
+          "custos_discriminados": [
+            {
+              "descricao": "Ingresso: Festivalsecretodejazz Dolagonorte",
+              "categoria": "entradas",
+              "valor_centavos": 4500,
+              "incidencia": "por_pessoa",
+              "tipo_valor": "estimado",
+              "fonte": "Cartaz enviado (leitura do cartaz).",
+              "observacao": null,
+              "quantidade": 1,
+              "subtotal_centavos": 4500
+            },
+            {
+              "descricao": "Transporte (ida e volta)",
+              "categoria": "transporte",
+              "valor_centavos": 1200,
+              "incidencia": "grupo",
+              "tipo_valor": "estimado",
+              "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+              "observacao": "Tempo estimado baseado em rotas de carro.",
+              "quantidade": 1,
+              "subtotal_centavos": 1200
+            }
+          ],
+          "totais_por_categoria_centavos": {
+            "entradas": 4500,
+            "transporte": 1200,
+            "alimentacao": 0,
+            "outros": 0
+          },
+          "total_conhecido_centavos": 5700,
+          "total_centavos": 5700,
+          "saldo_restante_centavos": 2300,
+          "excedente_orcamento_centavos": 0,
+          "dados_faltantes": [],
+          "restricoes_nova_proposta": {
+            "custo_maximo_total_centavos": 8000,
+            "reducao_minima_centavos": 0,
+            "participantes_a_manter": 1,
+            "orientacoes": [
+              "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+              "Manter os 1 participantes informados."
+            ]
+          }
+        }
+      }
+    ],
+    "revisoes_realizadas": 0,
+    "analises_eventos": [],
+    "orientacoes_financeiras": [],
+    "modelo_planejador": null,
+    "observability": {
+      "planejador_elapsed_ms": null,
+      "eventos_elapsed_ms": 5216.41,
+      "financeiro_elapsed_ms": 0.28,
+      "request_id": "5e14bf9ea842407b936a53462c24c5d0",
+      "total_elapsed_ms": 12208.57
+    },
+    "justificativas_pendentes": false,
+    "cartaz": {
+      "imagem": {
+        "nome_arquivo": "cartaz_12dez_ausente.png",
+        "mime": "image/png",
+        "tamanho_bytes": 10288,
+        "sha256": "fb220e798c9f6317507268986d20060a85cc0153dba15bcc1bb780ed056d4f55"
+      },
+      "leitura": {
+        "evento": "Festivalsecretodejazz Dolagonorte",
+        "evento_status": "lido",
+        "data": "2026-12-12",
+        "data_status": "lido",
+        "local": "Espaco Inexiste nte QL 99, Lago Norte",
+        "local_status": "lido",
+        "sessoes": [
+          "21:00:00"
+        ],
+        "sessoes_status": "lido",
+        "preco_centavos": 4500,
+        "preco_status": "lido",
+        "texto_bruto": "FESTIVALSECRETODEJAZZ DOLAGONORTE\nLocal: Espaco Inexiste nte QL 99, Lago Norte\nData: 12/12/2026 (Sabado)\nSessao.21h00\nIngressα R$ 45,00",
+        "fonte": "ocr",
+        "endereco": null,
+        "regiao_administrativa": "Lago Norte"
+      }
+    },
+    "analise_cartaz": {
+      "sair_apos": "18:00:00",
+      "voltar_ate": null,
+      "tempo_deslocamento_min": 29,
+      "orcamento_considerado_centavos": 8000,
+      "sessao_selecionada": "21:00:00",
+      "sessoes_avaliadas": [
+        {
+          "horario": "21:00:00",
+          "compativel": true,
+          "motivo": "Saindo às 18h, a chegada estimada é 18h29."
+        }
+      ],
+      "ingresso_centavos": 4500,
+      "transporte_centavos": 1200,
+      "total_estimado_centavos": 5700,
+      "saldo_centavos": 2300,
+      "origem_dados": {
+        "evento": "cartaz",
+        "local": "cartaz",
+        "data": "cartaz",
+        "preco": "cartaz",
+        "sessoes": "cartaz",
+        "transporte": "estimativa"
+      },
+      "pendencias": [],
+      "resumo": "Sessão das 21h: total estimado de R$ 57,00 (ingresso R$ 45,00 + transporte estimado R$ 12,00). Sobram R$ 23,00 do orçamento de R$ 80,00."
+    },
+    "conciliacao_cartaz": {
+      "status": "ausente",
+      "evento_cartaz": {
+        "nome_evento": "Festivalsecretodejazz Dolagonorte",
+        "data": "2026-12-12",
+        "local": "Espaco Inexiste nte QL 99, Lago Norte",
+        "sessoes": [
+          "21:00:00"
+        ],
+        "preco_ingresso": "45",
+        "preco_cortado": false,
+        "texto_bruto_ocr": "FESTIVALSECRETODEJAZZ DOLAGONORTE\nLocal: Espaco Inexiste nte QL 99, Lago Norte\nData: 12/12/2026 (Sabado)\nSessao.21h00\nIngressα R$ 45,00"
+      },
+      "evento_catalogo": null,
+      "preco_estimado": "45.00",
+      "origem_preco": "cartaz",
+      "sessoes_disponiveis": [
+        "21:00:00"
+      ],
+      "origem_horario": "cartaz",
+      "divergencias": [],
+      "mensagem_status": "Evento 'Festivalsecretodejazz Dolagonorte' não consta no catálogo oficial do BSBora. Avaliação preliminar realizada com base exclusiva nos dados do cartaz. A programação e os valores aguardam confirmação oficial.",
+      "precisa_confirmacao": true,
+      "campos_para_confirmar": [
+        "evento_nao_catalogado"
+      ]
+    },
+    "extracao_cartaz": null
+  }
+}
