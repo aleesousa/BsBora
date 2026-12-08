@@ -79,7 +79,7 @@ def create_app(settings: Settings | None = None, transport=None):
                     with suppress(asyncio.CancelledError):
                         await app.state.index_task
 
-    app = FastAPI(title="BSBora — Assistente local", lifespan=lifespan)
+    app = FastAPI(title="BSBora — Assistente", lifespan=lifespan)
 
     rate_buckets: dict[str, deque[float]] = defaultdict(deque)
 
@@ -131,7 +131,7 @@ def create_app(settings: Settings | None = None, transport=None):
         return {"status": "configured" if settings.catalog_configured else "configuration_required",
                 "catalog_source": settings.catalog_source, "catalog_table": settings.catalog_table,
                 "catalog_tables": list(settings.enabled_tables),
-                "model": settings.ollama_model, "provider": "ollama",
+                "model": settings.chat_model, "provider": settings.chat_provider,
                 "retrieval": ("demo_text" if settings.catalog_source == "demo" else
                               "hybrid" if len(settings.enabled_tables) > 1 else
                               "semantic" if settings.vector_tables else
