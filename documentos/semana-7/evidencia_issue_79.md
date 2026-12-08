@@ -30,7 +30,7 @@ Para simular cada falha foi usada uma cópia da API, sem alterar o `backend/.env
 
 ## 2. Matriz
 
-Siglas: R = resposta (`respostas/<id>.json`), L = log (`logs/<id>.jsonl`).
+Siglas: R = resposta (`respostas/<id>.json`), L = log (`logs/<id>.jsonl`). Os cenários com "w" e A5, A6 e C4 foram feitos no Chrome, na API da porta 8000, com capturas em [`navegador/`](evidencias/issue-79/navegador/). O navegador já tinha um perfil de teste salvo (origem Gama, 2 pessoas, R$ 30 de orçamento mensal). Depois do teste, os dados do navegador foram restaurados.
 
 ### 2.1 Jornada principal
 
@@ -41,8 +41,10 @@ Siglas: R = resposta (`respostas/<id>.json`), L = log (`logs/<id>.jsonl`).
 | A2b Detalhar opção do texto | `/detalhar` opção 1 de A2 | Roteiro com etapas e custos | CCBB com etapas, custos e plano B de chuva | 200 · 9,7 s | `e0390243…` | [R](evidencias/issue-79/respostas/A2b_detalhar_texto.json) · [L](evidencias/issue-79/logs/A2b_detalhar_texto.jsonl) |
 | A3 Planejamento com cartaz | `cartaz_12dez_completo.png` | Evento `confirmado`; sessão das 20h; total e saldo | `confirmado`, 20h: R$ 20 + R$ 12 = R$ 32, sobram R$ 48. Rota até o teatro: 17,38 km, 19 min | 200 · 10,2 s | `d00d8179…` | [R](evidencias/issue-79/respostas/A3_planejar_cartaz.json) · [L](evidencias/issue-79/logs/A3_planejar_cartaz.jsonl) |
 | A4 Detalhar opção do cartaz | `/detalhar` opção 1 de A3 | Etapas até a sessão; custos confirmados | Saída 19h31, chegada 19h50, sessão 20h. Ingresso `confirmado` | 200 · 20,7 s | `a9570633…` | [R](evidencias/issue-79/respostas/A4_detalhar_aprovado.json) · [L](evidencias/issue-79/logs/A4_detalhar_aprovado.jsonl) |
-| A5 Incluir em Meu mês e conferir sessão e saldo | Interface web | Sessão e saldo em Meu mês | **Pendente** (navegador) | — | — | — |
-| A6 Persistência após recarregar | Interface web | O plano continua em Meu mês | **Pendente** (navegador). Fica no `localStorage` do mesmo navegador e endereço | — | — | — |
+| A1w Chat no site | Interface web, mesma pergunta do A1. O perfil salvo no navegador não tem data livre futura no mês | Sugestão com fonte | **Falhou duas vezes**: "O modelo sugeriu um roteiro incompatível com o catálogo ou a agenda". Reproduzido pela API: sem `free_dates` → 502; com 12/12 livre → 200 (ver limitação 8) | 502 · 26,2 s e 12,7 s | `48439e24…`, `b999ca26…` | [captura](evidencias/issue-79/navegador/01a-chat-502-roteiro-incompativel.jpg) |
+| A3w Plano com cartaz no site, saldo do mês zerado | Taguatinga, 12/12, 1 pessoa, R$ 80, cartaz completo. Perfil com R$ 30 de orçamento mensal e R$ 30 de reserva | Não incluir em Meu mês acima do saldo | Bloqueado: "O custo aprovado ultrapassa o saldo disponível em Meu mês. Confira o orçamento do mês." Meu mês continua vazio | 200 · 10,9 s (plano) | `713f850f…` | [captura](evidencias/issue-79/navegador/02a-cartaz-bloqueado-saldo-do-mes.jpg) |
+| A5 Incluir em Meu mês e conferir sessão e saldo | Depois de ajustar o orçamento mensal para R$ 300 e a reserva para R$ 50 em Minhas preferências, "Buscar novamente" | A opção aprovada entra em Meu mês com sessão e saldo | Entrou sozinha, por ser a única opção aprovada: sáb. 12/12, noite, sessão 20h, R$ 32. Saída 19h31, chegada 19h50. Saldo do mês R$ 300 − R$ 32 − R$ 50 = R$ 218 | 200 · 9,9 s | `803c2886…` (plano), `e5ec5a2b…` (detalhamento) | [aprovado](evidencias/issue-79/navegador/02b-buscar-novamente-aprovado.jpg) · [custos](evidencias/issue-79/navegador/03-roteiro-custos.jpg) · [Meu mês](evidencias/issue-79/navegador/04-meu-mes-sessao-e-saldo.jpg) |
+| A6 Persistência após recarregar | F5 em Meu mês | O plano continua em Meu mês | Continua: 1 passeio, R$ 32, 12/12 marcado como rolê, saldo R$ 218. Fica no `localStorage` do mesmo navegador e endereço | — | — | [captura](evidencias/issue-79/navegador/05-meu-mes-apos-recarregar.jpg) |
 
 ### 2.2 Casos de borda
 
@@ -70,7 +72,8 @@ Siglas: R = resposta (`respostas/<id>.json`), L = log (`logs/<id>.jsonl`).
 | C2 Ollama indisponível, chat | Porta 8002 | Mensagem clara | 503 "Não foi possível preparar a busca no modelo local. Tente novamente." **Sem `request_id` no corpo** | 503 · 0,0 s | só no log: `ad7f792a…` | [R](evidencias/issue-79/respostas/C2_ollama_indisponivel_chat.json) · [L](evidencias/issue-79/logs/C2_ollama_indisponivel_chat.jsonl) |
 | C3 Rotas indisponíveis | Porta 8003, cartaz completo | Saldo só com o ingresso; pedir nova tentativa | Transporte `falhou`. "considerando só o ingresso (R$ 20,00), restam R$ 60,00… Não consegui estimar o transporte agora. Tente de novo em instantes." | 200 · 11,9 s | `388f4785…` | [R](evidencias/issue-79/respostas/C3_rotas_indisponiveis_cartaz.json) · [L](evidencias/issue-79/logs/C3_rotas_indisponiveis_cartaz.jsonl) |
 | C3 Nova tentativa | Porta 8000, mesmo pedido | Sucesso | Igual ao A3: R$ 32, sobram R$ 48 | 200 · 9,9 s | `3e351d5c…` | [R](evidencias/issue-79/respostas/C3_nova_tentativa_cartaz.json) · [L](evidencias/issue-79/logs/C3_nova_tentativa_cartaz.jsonl) |
-| C4 Botão "Buscar novamente" | Interface web, API de rotas fora e depois de volta | Mensagem na tela; o botão refaz o pedido | **Pendente** (navegador) | — | — | — |
+| C4 API fora do ar, no site | API da porta 8000 parada com o site aberto; plano por texto | Mensagem clara na tela | "O planejamento não respondeu. Confira sua conexão e tente novamente." e o botão "Buscar novamente". O pedido não chega à API, então não há `request_id` | sem resposta | — | [captura](evidencias/issue-79/navegador/06-api-fora-mensagem.jpg) |
+| C4 "Buscar novamente" com a API de volta | O mesmo formulário, um clique no botão | O botão refaz o pedido | Refez e respondeu 200 em 7,9 s. Resultado: 0 opções, "Nenhum passeio ou evento atendeu a todos os filtros" (ver limitação 9) | 200 · 7,9 s | `8c03e9db…` | [resposta](evidencias/issue-79/navegador/07-buscar-novamente-api-de-volta.jpg) · [avisos](evidencias/issue-79/navegador/08-avisos-nenhuma-opcao.jpg) |
 
 Cada falha e sua nova tentativa estão ligadas pelo `request_id`. O registro `planner_fase` de cada uma traz `status_code` e `duracao_ms`, e o `chat_response` traz `status_code` e `total_elapsed_ms`.
 
@@ -99,8 +102,10 @@ Os recortes de log foram conferidos contra a origem, os nomes de local, a pergun
 | 5 | O cartaz com preço cortado não é conciliado porque o OCR lê o nome errado ("Temporadadeteatroestand-Up"), então o Transporte também falha | Custo total em aberto mesmo com o evento no catálogo | Relatório (#82). Ver também a #99 |
 | 6 | O planejamento por texto leva cerca de 80 s com `qwen2.5:3b` (com cartaz, cerca de 10 s) | Espera longa na demonstração | Medição de latência (#81) e ensaio da banca (#83) |
 | 7 | O nome do evento lido do cartaz sai cortado ("…no Teatro Sesc (") porque o título não cabe na imagem | Só visual | Usar o nome do catálogo quando o evento é `confirmado` |
+| 8 | No chat do site, quando o perfil não tem nenhuma data livre futura no mês (a única salva era 28/11), o modelo escolhe uma data qualquer, a validação recusa e a pessoa recebe "O modelo sugeriu um roteiro incompatível…" (502). Pela API, a mesma pergunta com 12/12 livre responde 200 | A jornada principal falha no site sem explicar o motivo | Corrigir antes da banca: pedir para marcar um dia livre, ou orientar o modelo pelas datas permitidas. Ensaio (#83) com um dia livre marcado |
+| 9 | O plano por texto no site (Gama, 2 pessoas, R$ 218, sábado à noite, com a noite de 12/12 já ocupada em Meu mês) volta sem opções, com o aviso genérico "Nenhum passeio ou evento atendeu a todos os filtros" | A pessoa não sabe qual filtro barrou as opções | Investigar na rodada final se o turno ocupado é a causa e deixar o aviso específico |
 
 ## 6. Pendente para a rodada final (até 10/12)
 
-- A5, A6 e C4 pela interface web, com capturas.
+- Repetir A1w e C4 depois de tratar as limitações 8 e 9.
 - Repetir A3, A4, B1, B9 e C3 depois do merge da #99 e das correções da #77 e da #96, registrando a nova revisão.
