@@ -1,0 +1,34 @@
+name: Build e Push de Imagem para ACR (BSBora)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag da imagem no ACR'
+        required: false
+        default: '3265084'
+        type: string
+
+jobs:
+  build-and-push:
+    name: Build linux/amd64 e Push para ACR
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v7
+
+      - name: Login no Azure Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: acrbsbora3265084.azurecr.io
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Build e Push (linux/amd64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: acrbsbora3265084.azurecr.io/bsbora:${{ inputs.tag || '3265084' }}
