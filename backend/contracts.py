@@ -20,8 +20,8 @@ def period_for_hour(hour: int) -> Period:
     return "manha" if hour < 12 else "tarde" if hour < 18 else "noite"
 
 
-DF_LAT_MIN, DF_LAT_MAX = -16.5, -15.3
-DF_LON_MIN, DF_LON_MAX = -48.5, -47.1
+DF_LAT_MIN, DF_LAT_MAX = -16.2, -15.4
+DF_LON_MIN, DF_LON_MAX = -48.5, -47.2
 
 
 def validar_coordenadas_df(

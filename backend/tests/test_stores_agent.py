@@ -221,10 +221,10 @@ def test_consultar_lojas_osm_por_nome_subcategoria_e_grounding(monkeypatch):
     assert res_fast.aberto_agora is True
 
     # 3. Endpoint HTTP aceita categoria_grupo e subcategoria no payload
-    from backend.agents import stores as stores_mod
+    from backend.main import obter_catalogo_stores
 
-    monkeypatch.setattr(stores_mod, "carregar_catalogo_passeios", lambda *a, **kw: catalogo_osm)
     app = create_app()
+    app.dependency_overrides[obter_catalogo_stores] = lambda: catalogo_osm
     with TestClient(app) as client:
         resp = client.post(
             "/api/agents/stores/check",
@@ -300,8 +300,11 @@ def test_indice_parcial_complementa_com_csv_funcao_e_api(tmp_path: Path, monkeyp
     assert resp_func.no_catalogo is True
     assert resp_func.codigo_local == "PSS-001"
 
-    monkeypatch.setattr(stores_mod, "carregar_catalogo_passeios", lambda *a, **kw: catalogo_mesclado)
-    client = TestClient(create_app())
+    from backend.main import obter_catalogo_stores
+
+    app = create_app()
+    app.dependency_overrides[obter_catalogo_stores] = lambda: catalogo_mesclado
+    client = TestClient(app)
     res_api = client.post("/api/agents/stores/check", json={"termo": "Feira da Torre de TV"})
     assert res_api.status_code == 200
     data = res_api.json()
@@ -338,36 +341,7 @@ def test_filtros_nao_fazem_fallback_para_catalogo_ou_primeiro_item():
 
 def test_api_stores_check_consulta_locais_osm_supabase(monkeypatch):
     """Confirma que um local vindo de `locais_osm` no Supabase aparece na resposta da API."""
-    from backend.agents import stores as stores_mod
-
-    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
-    monkeypatch.setattr(
-        stores_mod,
-        "_carregar_catalogo_osm_supabase",
-        lambda: [
-            {
-                "id_evento": "OSM-node-88888",
-                "nome_evento": "Café Coletado Supabase",
-                "categoria": "Cafeterias",
-                "categoria_grupo": "gastronomia",
-                "subcategoria": "cafeteria",
-                "regiao_administrativa": "Plano Piloto",
-                "endereco": "CLN 205, Asa Norte, Brasília - DF",
-                "horario_funcionamento": "Mo-Su 08:00-20:00",
-            }
-        ],
-    )
-    client = TestClient(create_app())
-    resp = client.post("/api/agents/stores/check", json={"termo": "Café Coletado Supabase"})
-    assert resp.status_code == 200
-    data = resp.json()
-    assert data["no_catalogo"] is True
-    assert data["codigo_local"] == "OSM-node-88888"
-    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
-
-
-def test_cache_tenta_novamente_apos_503_e_pagina_alem_de_1000(monkeypatch):
-    """Após HTTP 503 o fallback não trava o cache, e a consulta pagina além dos primeiros 1.000 locais."""
+    import httpx
     from backend.agents import stores as stores_mod
 
     monkeypatch.setenv("SUPABASE_URL", "https://exemplo.supabase.co")
@@ -375,13 +349,40 @@ def test_cache_tenta_novamente_apos_503_e_pagina_alem_de_1000(monkeypatch):
     monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
     monkeypatch.setattr(stores_mod, "_CATALOG_CACHE_AT", 0.0)
 
-    class FakeResp:
-        def __init__(self, status_code: int, payload: list[dict]):
-            self.status_code = status_code
-            self._payload = payload
+    payload = [
+        {
+            "id_evento": "OSM-node-88888",
+            "nome_evento": "Café Coletado Supabase",
+            "categoria": "Cafeterias",
+            "categoria_grupo": "gastronomia",
+            "subcategoria": "cafeteria",
+            "regiao_administrativa": "Plano Piloto",
+            "endereco": "CLN 205, Asa Norte, Brasília - DF",
+            "horario_funcionamento": "Mo-Su 08:00-20:00",
+        }
+    ]
+    app = create_app()
+    with TestClient(app) as client:
+        app.state.client = httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda req: httpx.Response(200, json=payload))
+        )
+        resp = client.post("/api/agents/stores/check", json={"termo": "Café Coletado Supabase"})
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["no_catalogo"] is True
+        assert data["codigo_local"] == "OSM-node-88888"
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
 
-        def json(self):
-            return self._payload
+
+def test_cache_tenta_novamente_apos_503_e_pagina_alem_de_1000(monkeypatch):
+    """Após HTTP 503 o fallback não trava o cache, e a consulta pagina além dos primeiros 1.000 locais."""
+    import httpx
+    from backend.agents import stores as stores_mod
+
+    monkeypatch.setenv("SUPABASE_URL", "https://exemplo.supabase.co")
+    monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_teste")
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE_AT", 0.0)
 
     chamadas = {"n": 0}
     pagina_1 = [
@@ -405,28 +406,28 @@ def test_cache_tenta_novamente_apos_503_e_pagina_alem_de_1000(monkeypatch):
         }
     ]
 
-    def fake_get(url, params=None, headers=None, timeout=None):
+    def fake_transport(request: httpx.Request) -> httpx.Response:
         chamadas["n"] += 1
         if chamadas["n"] == 1:
-            return FakeResp(503, [])
-        offset = int((params or {}).get("offset", 0))
-        return FakeResp(200, pagina_1 if offset == 0 else pagina_2)
+            return httpx.Response(503, json=[])
+        offset = int(request.url.params.get("offset", "0"))
+        return httpx.Response(200, json=pagina_1 if offset == 0 else pagina_2)
 
-    monkeypatch.setattr(stores_mod.httpx, "get", fake_get)
+    app = create_app()
+    with TestClient(app) as client:
+        app.state.client = httpx.AsyncClient(transport=httpx.MockTransport(fake_transport))
+        # 1a chamada: Supabase retorna 503 -> usa fallback local e NÃO trava o cache
+        r1 = client.post("/api/agents/stores/check", json={"termo": "Bistrô Página Dois"})
+        assert r1.status_code == 200
+        assert r1.json()["no_catalogo"] is False
+        assert stores_mod._CATALOG_CACHE is None
 
-    client = TestClient(create_app())
-    # 1a chamada: Supabase retorna 503 -> usa fallback local e NÃO trava o cache
-    r1 = client.post("/api/agents/stores/check", json={"termo": "Bistrô Página Dois"})
-    assert r1.status_code == 200
-    assert r1.json()["no_catalogo"] is False
-    assert stores_mod._CATALOG_CACHE is None
-
-    # 2a chamada: Supabase volta (200) e pagina além dos 1.000 registros -> encontra item 1001
-    r2 = client.post("/api/agents/stores/check", json={"termo": "Bistrô Página Dois"})
-    assert r2.status_code == 200
-    d2 = r2.json()
-    assert d2["no_catalogo"] is True
-    assert d2["codigo_local"] == "OSM-node-1001"
+        # 2a chamada: Supabase volta (200) e pagina além dos 1.000 registros -> encontra item 1001
+        r2 = client.post("/api/agents/stores/check", json={"termo": "Bistrô Página Dois"})
+        assert r2.status_code == 200
+        d2 = r2.json()
+        assert d2["no_catalogo"] is True
+        assert d2["codigo_local"] == "OSM-node-1001"
     monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
     monkeypatch.setattr(stores_mod, "_CATALOG_CACHE_AT", 0.0)
 
@@ -512,9 +513,29 @@ def test_security_headers_e_rate_limit_rotas_ia():
         assert r_health.headers.get("x-content-type-options") == "nosniff"
         assert r_health.headers.get("x-frame-options") == "DENY"
 
+        # Pré-requisição OPTIONS com Origin válido não consome cota do rate limit
+        origin = "http://localhost:4173"
+        r_opt = client.options(
+            "/api/agents/planner/planejar",
+            headers={"Origin": origin, "Access-Control-Request-Method": "POST"},
+        )
+        assert r_opt.status_code == 200
+        assert r_opt.headers.get("access-control-allow-origin") == origin
+
         # 1a chamada ao /api/agents/planner/planejar consome a cota (pode dar 422 por payload vazio, mas já conta no rate limit)
-        r1 = client.post("/api/agents/planner/planejar", json={})
+        r1 = client.post("/api/agents/planner/planejar", json={}, headers={"Origin": origin})
         assert r1.status_code != 429
-        # 2a chamada no mesmo minuto excede rate_limit_ai_per_minute=1 -> 429
-        r2 = client.post("/api/agents/planner/planejar", json={})
+        # 2a chamada no mesmo minuto excede rate_limit_ai_per_minute=1 -> 429 com CORS, X-Request-ID e request_id
+        r2 = client.post("/api/agents/planner/planejar", json={}, headers={"Origin": origin})
         assert r2.status_code == 429
+        assert r2.headers.get("access-control-allow-origin") == origin
+        assert r2.headers.get("x-content-type-options") == "nosniff"
+        req_id = r2.headers.get("X-Request-ID")
+        assert req_id and len(req_id) == 32
+        assert r2.json().get("request_id") == req_id
+
+        # Em /api/chat o 429 também traz CORS, mas mantém o contrato sem request_id
+        r_chat = client.post("/api/chat", json={"message": "oi"}, headers={"Origin": origin})
+        assert r_chat.status_code == 429
+        assert r_chat.headers.get("access-control-allow-origin") == origin
+        assert "request_id" not in r_chat.json()

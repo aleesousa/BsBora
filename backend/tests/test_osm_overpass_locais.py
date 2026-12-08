@@ -299,10 +299,9 @@ def test_despublicar_osm_ausentes_incrementa_despublica_reseta_e_ignora_fallback
     assert upserts_enviados[0][0]["falhas_ausencia_consecutivas"] == 0
 
 
-def test_auditar_supabase_respeita_regra_78_e_cache_granular_osm(monkeypatch, tmp_path: Path):
+def test_auditar_supabase_respeita_coordenadas_nulas_sem_marcar_fora_df():
     from dados.scraper import auditar_supabase
 
-    # 1. Auditoria respeita (None, None) sem marcar como fora_do_df
     diag = auditar_supabase.classificar_registros_publicados(
         [
             {"id_evento": "SMP-3667944", "latitude": None, "longitude": None, "data_inicio": "2099-12-05", "coletado_em": "2099-12-01T10:00:00"},
@@ -314,7 +313,8 @@ def test_auditar_supabase_respeita_regra_78_e_cache_granular_osm(monkeypatch, tm
     assert [e["id_evento"] for e in diag["sem_coordenadas"]] == ["SMP-3667944"]
     assert {e["id_evento"] for e in diag["fora_do_df"]} == {"SMP-INCOMP", "SMP-SP"}
 
-    # 2. Cache granular por grupo restaura grupo que falhou quando outro responde ao vivo
+
+def test_consultar_overpass_usa_cache_granular_quando_subconsulta_falha(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(osm_overpass_locais, "ROOT", tmp_path)
     cache_lojas = tmp_path / "dados" / "scraper" / "osm_cache_lojas_nodes.json"
     cache_lojas.parent.mkdir(parents=True)
@@ -355,6 +355,56 @@ def test_auditar_supabase_respeita_regra_78_e_cache_granular_osm(monkeypatch, tm
     elementos = osm_overpass_locais.consultar_overpass_df(falhas_out=falhas)
     assert falhas == ["lojas_nodes", "lojas_ways", "cultura_lazer"]
     assert {el["id"] for el in elementos} == {11, 77}
+    por_id = {el["id"]: el for el in elementos}
+    assert por_id[77].get("_origem_cache") is True
+
+
+def test_cache_grupo_osm_expirado_e_ignorado(monkeypatch, tmp_path: Path):
+    from datetime import datetime, timedelta
+
+    monkeypatch.setattr(osm_overpass_locais, "ROOT", tmp_path)
+    cache_path = tmp_path / "dados" / "scraper" / "osm_cache_lojas_nodes.json"
+    cache_path.parent.mkdir(parents=True)
+    antigo = (datetime.now(osm_overpass_locais.TZ_BRASILIA) - timedelta(hours=100)).isoformat(timespec="seconds")
+    cache_path.write_text(
+        json.dumps({"salvo_em": antigo, "elementos": [{"type": "node", "id": 99, "lat": -15.8, "lon": -47.9}]}),
+        encoding="utf-8",
+    )
+    assert osm_overpass_locais._carregar_cache_grupo_osm("lojas_nodes", max_idade_horas=72.0) == []
+
+
+def test_sincronizar_supabase_osm_ignora_itens_em_cache(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://exemplo.supabase.co")
+    monkeypatch.setenv("SUPABASE_SECRET_KEY", "sb_secret_teste")
+    enviados: list[list[dict]] = []
+
+    class FakeResp:
+        status_code = 201
+        text = ""
+
+    class FakeClient:
+        def __init__(self, *a, **kw):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def post(self, url, json=None, headers=None):
+            enviados.append(json)
+            return FakeResp()
+
+    monkeypatch.setattr(osm_overpass_locais.httpx, "Client", FakeClient)
+    qtd = osm_overpass_locais.sincronizar_supabase_osm(
+        [
+            {"id_evento": "OSM-node-1", "nome_evento": "Vivo", "origem_tipo": "live", "url_evento": "https://osm.org"},
+            {"id_evento": "OSM-node-2", "nome_evento": "Velho", "origem_tipo": "cache", "url_evento": "https://osm.org"},
+        ]
+    )
+    assert qtd == 1
+    assert [r["id_evento"] for r in enviados[0]] == ["OSM-node-1"]
 
 
 def test_validar_lote_antes_upsert_filtra_invalidos():
@@ -384,37 +434,6 @@ def test_preserva_filiais_sem_endereco_com_coordenadas_distintas(monkeypatch):
     assert {e["id_evento"] for e in evs} == {"OSM-node-2001", "OSM-node-2002"}
 
 
-def test_fetch_com_retry_recupera_apos_falha(monkeypatch):
-    from dados.scraper import _common
 
-    tentativas = {"n": 0}
-
-    class FakeResp:
-        status_code = 200
-        text = "ok"
-
-        def raise_for_status(self):
-            return None
-
-    class FakeClient:
-        def __init__(self, *a, **kw):
-            pass
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *a):
-            return False
-
-        def get(self, url, headers=None):
-            tentativas["n"] += 1
-            if tentativas["n"] == 1:
-                raise RuntimeError("Timeout")
-            return FakeResp()
-
-    monkeypatch.setattr(_common.httpx, "Client", FakeClient)
-    resp = _common.fetch_com_retry("https://exemplo.com", tentativas=2, backoff=0.0)
-    assert resp.text == "ok"
-    assert tentativas["n"] == 2
 
 

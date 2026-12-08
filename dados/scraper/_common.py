@@ -106,8 +106,8 @@ CAMPOS_SUPABASE_NULLABLE: set[str] = {
     "imagem_url",
 }
 
-DF_LAT_MIN, DF_LAT_MAX = -16.5, -15.3
-DF_LON_MIN, DF_LON_MAX = -48.5, -47.1
+DF_LAT_MIN, DF_LAT_MAX = -16.2, -15.4
+DF_LON_MIN, DF_LON_MAX = -48.5, -47.2
 
 
 def validar_coordenadas_df(lat: Any, lon: Any) -> tuple[float | None, float | None]:
@@ -211,33 +211,6 @@ def validar_lote_antes_upsert(
         validos.append(item)
 
     return validos, descartados
-
-
-def fetch_com_retry(
-    url: str,
-    *,
-    headers: dict[str, str] | None = None,
-    timeout: float = 15.0,
-    tentativas: int = 3,
-    backoff: float = 1.0,
-) -> httpx.Response:
-    """Executa GET HTTP com retentativas e backoff exponencial simples para coletores."""
-    if httpx is None:
-        raise RuntimeError("httpx não disponível.")
-    import time
-
-    ultimo_erro: Exception | None = None
-    with httpx.Client(timeout=timeout, follow_redirects=True) as client:
-        for tentativa in range(max(1, tentativas)):
-            try:
-                resp = client.get(url, headers=headers)
-                resp.raise_for_status()
-                return resp
-            except Exception as exc:
-                ultimo_erro = exc
-                if tentativa + 1 < tentativas:
-                    time.sleep(backoff * (tentativa + 1))
-    raise RuntimeError(f"Falha ao acessar {url} após {tentativas} tentativa(s): {ultimo_erro}")
 
 
 def carregar_env(caminho_env: Path | None = None) -> None:

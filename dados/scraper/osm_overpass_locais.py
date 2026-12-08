@@ -500,19 +500,43 @@ out center tags;
 )
 
 
+CACHE_GRUPO_OSM_TTL_HORAS = 72.0
+
+
 def _caminho_cache_grupo_osm(grupo: str) -> Path:
     return ROOT / "dados" / "scraper" / f"osm_cache_{grupo}.json"
 
 
-def _carregar_cache_grupo_osm(grupo: str) -> list[dict[str, Any]]:
+def _carregar_cache_grupo_osm(
+    grupo: str,
+    *,
+    max_idade_horas: float = CACHE_GRUPO_OSM_TTL_HORAS,
+    agora: datetime | None = None,
+) -> list[dict[str, Any]]:
     cache_path = _caminho_cache_grupo_osm(grupo)
-    if cache_path.is_file():
-        try:
-            dados = json.loads(cache_path.read_text(encoding="utf-8"))
-            if isinstance(dados, list):
-                return [el for el in dados if isinstance(el, dict)]
-        except Exception:
-            return []
+    if not cache_path.is_file():
+        return []
+    try:
+        dados = json.loads(cache_path.read_text(encoding="utf-8"))
+        ref = agora or datetime.now(TZ_BRASILIA)
+        if isinstance(dados, dict) and isinstance(dados.get("elementos"), list):
+            salvo_em_raw = dados.get("salvo_em")
+            if isinstance(salvo_em_raw, str) and salvo_em_raw.strip():
+                salvo_em = datetime.fromisoformat(salvo_em_raw)
+                if salvo_em.tzinfo is None:
+                    salvo_em = salvo_em.replace(tzinfo=TZ_BRASILIA)
+                if (ref - salvo_em).total_seconds() > max_idade_horas * 3600:
+                    logger.warning("Cache OSM do grupo '%s' expirado (> %.0fh); ignorando.", grupo, max_idade_horas)
+                    return []
+            return [el for el in dados["elementos"] if isinstance(el, dict)]
+        if isinstance(dados, list):
+            idade_seg = ref.timestamp() - cache_path.stat().st_mtime
+            if idade_seg > max_idade_horas * 3600:
+                logger.warning("Cache legado OSM do grupo '%s' expirado (> %.0fh); ignorando.", grupo, max_idade_horas)
+                return []
+            return [el for el in dados if isinstance(el, dict)]
+    except Exception:
+        return []
     return []
 
 
@@ -545,9 +569,13 @@ def consultar_overpass_df(
                         for el in validos_grupo:
                             elementos_por_chave[(str(el.get("type") or "node"), el.get("id"))] = el
                         try:
+                            payload_cache = {
+                                "salvo_em": datetime.now(TZ_BRASILIA).isoformat(timespec="seconds"),
+                                "elementos": validos_grupo,
+                            }
                             _escrever_arquivo_atomico(
                                 _caminho_cache_grupo_osm(grupo),
-                                json.dumps(validos_grupo, ensure_ascii=False),
+                                json.dumps(payload_cache, ensure_ascii=False),
                             )
                         except Exception:
                             pass
@@ -563,7 +591,7 @@ def consultar_overpass_df(
                 if falhas_out is not None:
                     falhas_out.append(grupo)
                 for el in _carregar_cache_grupo_osm(grupo):
-                    elementos_por_chave[(str(el.get("type") or "node"), el.get("id"))] = el
+                    elementos_por_chave[(str(el.get("type") or "node"), el.get("id"))] = {**el, "_origem_cache": True}
 
     if subconsultas_ok == 0:
         raise RuntimeError(f"Todos os endpoints Overpass falharam: {ultimo_erro}")
@@ -668,12 +696,13 @@ def coletar_eventos_osm_com_metricas(
     vistos_nome_endereco: set[tuple[str, str]] = set()
 
     for el in elementos:
+        origem_el = "cache" if el.get("_origem_cache") else origem_tipo
         ev = normalizar_elemento_osm(
             el,
             data_iso=data_iso,
             dia_semana=dia_semana,
             coletado_em=agora_iso,
-            origem_tipo=origem_tipo,
+            origem_tipo=origem_el,
         )
         if not ev:
             metricas.quantidade_descartados += 1
@@ -850,7 +879,10 @@ def sincronizar_supabase_osm(
         "Content-Type": "application/json",
         "Prefer": "resolution=merge-duplicates",
     }
-    eventos_validos, _ = validar_lote_antes_upsert(eventos, modo="osm")
+    eventos_ao_vivo = [ev for ev in eventos if ev.get("origem_tipo") != "cache"]
+    if not eventos_ao_vivo:
+        return 0
+    eventos_validos, _ = validar_lote_antes_upsert(eventos_ao_vivo, modo="osm")
     if not eventos_validos:
         return 0
     preparados = [

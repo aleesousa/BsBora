@@ -48,7 +48,7 @@ import urllib.error
 import urllib.request
 from collections import Counter
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -225,17 +225,6 @@ _FALLBACK_CCBB_EVENTS: list[dict[str, Any]] = [
         "organizer": "Programa Educativo CCBB",
     },
 ]
-
-
-def _obter_fallback_ccbb_eventos(ref_date: datetime | None = None) -> list[dict[str, Any]]:
-    """Retorna eventos de fallback com datas válidas relativas à data de referência."""
-    hoje = (ref_date or datetime.now(TZ_BRASILIA)).date()
-    inicio_iso = f"{hoje.isoformat()}T09:00:00-03:00"
-    fim_iso = f"{(hoje + timedelta(days=30)).isoformat()}T21:00:00-03:00"
-    return [
-        {**ev, "start_date": inicio_iso, "end_date": fim_iso}
-        for ev in _FALLBACK_CCBB_EVENTS
-    ]
 
 
 @dataclass
@@ -455,7 +444,7 @@ def coletar_eventos_ccbb_com_metricas(
             logger.debug("Tentativa live CCBB em fallback: %s", e)
 
     if not raw_events and permitir_fallback:
-        raw_events = _obter_fallback_ccbb_eventos()
+        raw_events = _FALLBACK_CCBB_EVENTS
         metricas.usou_fallback = True
         metricas.sucesso_rede = False
         metricas.origem_tipo = "snapshot"

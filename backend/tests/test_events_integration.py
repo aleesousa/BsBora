@@ -230,7 +230,7 @@ async def test_search_locais_osm_no_chat_e_retrieve():
         result = await search(SearchRequest(message="Quero um café especial na Asa Norte"), settings, client)
     assert result.matches
     assert result.matches[0].catalog_table == "locais_osm"
-    assert result.matches[0].codigo == "EVT-OSM-node-555"
+    assert result.matches[0].codigo == "OSM-node-555"
 
 
 @pytest.mark.anyio

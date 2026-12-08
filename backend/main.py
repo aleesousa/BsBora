@@ -6,7 +6,7 @@ import os
 from time import monotonic
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -36,6 +36,16 @@ class RevalidatedStaticFiles(StaticFiles):
         # Evita manter uma configuração antiga após trocar as fontes do catálogo.
         response.headers["Cache-Control"] = "no-cache"
         return response
+
+
+async def obter_catalogo_stores(request: Request) -> list[dict[str, Any]] | None:
+    """Dependência para carregar o catálogo de estabelecimentos de forma assíncrona."""
+    from .agents import stores as stores_mod
+
+    client = getattr(request.app.state, "client", None)
+    if client is None:
+        return None
+    return await stores_mod.carregar_catalogo_passeios_async(client)
 
 
 def create_app(settings: Settings | None = None, transport=None):
@@ -70,29 +80,46 @@ def create_app(settings: Settings | None = None, transport=None):
                         await app.state.index_task
 
     app = FastAPI(title="BSBora — Assistente local", lifespan=lifespan)
-    app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_allowed_origins),
-                       allow_methods=["GET", "POST"], allow_headers=["Content-Type"],
-                       expose_headers=["X-Request-ID"])
 
     rate_buckets: dict[str, deque[float]] = defaultdict(deque)
 
     @app.middleware("http")
     async def security_headers_and_rate_limit(request, call_next):
         limite = settings.rate_limit_ai_per_minute
-        if limite > 0 and (request.url.path == "/api/chat" or request.url.path.startswith("/api/agents/planner")):
+        if (
+            limite > 0
+            and request.method != "OPTIONS"
+            and (request.url.path == "/api/chat" or request.url.path.startswith("/api/agents/planner"))
+        ):
             ip = request.client.host if request.client else "unknown"
             agora = monotonic()
             bucket = rate_buckets[ip]
             while bucket and agora - bucket[0] > 60.0:
                 bucket.popleft()
             if len(bucket) >= limite:
-                return JSONResponse(status_code=429, content={"detail": "Muitas requisições em pouco tempo. Aguarde um minuto."})
+                conteudo: dict[str, Any] = {"detail": "Muitas requisições em pouco tempo. Aguarde um minuto."}
+                headers_429: dict[str, str] = {}
+                if request.url.path.startswith("/api/agents/planner"):
+                    from uuid import uuid4
+
+                    request_id = uuid4().hex
+                    conteudo["request_id"] = request_id
+                    headers_429["X-Request-ID"] = request_id
+                resp_429 = JSONResponse(status_code=429, content=conteudo, headers=headers_429)
+                resp_429.headers.setdefault("X-Content-Type-Options", "nosniff")
+                resp_429.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+                resp_429.headers.setdefault("X-Frame-Options", "DENY")
+                return resp_429
             bucket.append(agora)
         response = await call_next(request)
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         response.headers.setdefault("X-Frame-Options", "DENY")
         return response
+
+    app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_allowed_origins),
+                       allow_methods=["GET", "POST"], allow_headers=["Content-Type"],
+                       expose_headers=["X-Request-ID"])
 
     # AssistantError, pedido inválido e erro interno; nas rotas do Planejador a resposta
     # leva o request_id do log. As demais rotas mantêm o formato {"detail": ...}.
@@ -178,18 +205,10 @@ def create_app(settings: Settings | None = None, transport=None):
         return FinancialAgent().evaluate(body)
 
     @app.post("/api/agents/stores/check", response_model=StoreCheckResponse)
-    async def check_stores(body: StoreCheckRequest):
-        from .agents import stores as stores_mod
-
-        client = getattr(app.state, "client", None)
-        catalogo = None
-        if (
-            client is not None
-            and stores_mod.carregar_catalogo_passeios is stores_mod._DEFAULT_CARREGAR_CATALOGO
-            and stores_mod._carregar_catalogo_osm_supabase is stores_mod._DEFAULT_CARREGAR_OSM_SUPABASE
-            and stores_mod.httpx.get is stores_mod._DEFAULT_HTTPX_GET
-        ):
-            catalogo = await stores_mod.carregar_catalogo_passeios_async(client)
+    async def check_stores(
+        body: StoreCheckRequest,
+        catalogo: list[dict[str, Any]] | None = Depends(obter_catalogo_stores),
+    ):
         return consultar_lojas_comercio(
             termo=body.termo,
             regiao_administrativa=body.regiao_administrativa,
