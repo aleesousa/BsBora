@@ -5,10 +5,21 @@ import datetime
 import time
 
 # ==========================================
+# MELHORIA DE PERFORMANCE: CACHE DE COORDENADAS
+# Evita buscar o mesmo endereço várias vezes na API do Nominatim
+# ==========================================
+_CACHE_COORDENADAS = {}
+
+# ==========================================
 # 1. CONEXÃO COM API DE MAPAS (Nominatim + OSRM)
 # ==========================================
 def obter_coordenadas(endereco):
     """Transforma um endereço em Latitude e Longitude usando OpenStreetMap."""
+    
+    # Verifica se o endereço já está no cache (resposta instantânea)
+    if endereco in _CACHE_COORDENADAS:
+        return _CACHE_COORDENADAS[endereco]
+
     busca = urllib.parse.quote(f"{endereco}, DF, Brasil")
     url = f"https://nominatim.openstreetmap.org/search?q={busca}&format=json&limit=1"
     headers = {"User-Agent": "BSBora-Academic-Project/1.0"}
@@ -24,7 +35,10 @@ def obter_coordenadas(endereco):
             if not dados:
                 raise Exception(f"Endereço não encontrado: {endereco}")
                 
-            return f"{dados[0]['lon']},{dados[0]['lat']}"
+            # Salva no cache antes de retornar
+            resultado_coordenada = f"{dados[0]['lon']},{dados[0]['lat']}"
+            _CACHE_COORDENADAS[endereco] = resultado_coordenada
+            return resultado_coordenada
             
         except requests.exceptions.RequestException as e:
             if tentativa == max_tentativas - 1:
@@ -32,16 +46,28 @@ def obter_coordenadas(endereco):
             print(f"   [Aviso] Nominatim demorou. Tentando novamente ({tentativa + 1}/{max_tentativas})...")
             time.sleep(2)
 
-def buscar_rota_api(origem, destino):
+def buscar_rota_api(origem, destino, coord_destino=None, *, coord_origem=None):
     """Busca distância e tempo reais usando a API OSRM (gratuita)."""
+    # CORREÇÃO DE PRIVACIDADE: Removido os nomes de origem/destino do print
     print("   [OSRM] Calculando rota...")
+    
     try:
-        coord_origem = obter_coordenadas(origem)
-        coord_destino = obter_coordenadas(destino)
+        coord_origem = obter_coordenadas(origem) if coord_origem is None else f"{coord_origem[1]},{coord_origem[0]}"
+        if (
+            isinstance(coord_destino, (tuple, list))
+            and len(coord_destino) == 2
+            and coord_destino[0] is not None
+            and coord_destino[1] is not None
+            and -16.5 <= float(coord_destino[0]) <= -15.3
+            and -48.5 <= float(coord_destino[1]) <= -47.1
+        ):
+            coord_dest_str = f"{float(coord_destino[1])},{float(coord_destino[0])}"
+        else:
+            coord_dest_str = obter_coordenadas(destino)
     except Exception as e:
         raise Exception(str(e))
-    
-    url = f"https://router.project-osrm.org/route/v1/driving/{coord_origem};{coord_destino}?overview=false"
+
+    url = f"https://router.project-osrm.org/route/v1/driving/{coord_origem};{coord_dest_str}?overview=false"
     
     max_tentativas = 3
     for tentativa in range(max_tentativas):
@@ -111,16 +137,19 @@ def verificar_gratuidade(data_str):
         
     return False
 
-def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viagem):
+def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viagem, coord_destino=None, *, coord_origem=None):
     """Estima o custo de ida e volta em centavos para o grupo."""
     if not origem or str(origem).strip() == "":
         return {"erro": "Origem não informada. Por favor, diga de onde você está saindo."}
-        
-    if not destino or str(destino).strip() == "":
+
+    if (not destino or str(destino).strip() == "") and coord_destino is None:
         return {"erro": "Destino não encontrado. Não foi possível localizar o endereço no cartaz ou no catálogo."}
 
     try:
-        distancia_ida_km, tempo_min = buscar_rota_api(origem, destino)
+        coordenadas = {nome: valor for nome, valor in (
+            ("coord_origem", coord_origem), ("coord_destino", coord_destino),
+        ) if valor is not None}
+        distancia_ida_km, tempo_min = buscar_rota_api(origem, destino, **coordenadas)
     except Exception as e:
         return {"erro": str(e)}
 
@@ -159,7 +188,7 @@ def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viage
 # 4. TESTES LOCAIS
 # ==========================================
 if __name__ == "__main__":
-    print("--- INICIANDO TESTES REAIS DO AGENTE DE TRANSPORTE (V3 - Multimodal) ---")
+    print("--- INICIANDO TESTES REAIS DO AGENTE DE TRANSPORTE (V4 - Com Cache) ---")
     
     # Teste 1: Carro normal
     res1 = calcular_transporte("carro", 2, "Taguatinga", "Plano Piloto", "2026-11-19")
@@ -180,3 +209,8 @@ if __name__ == "__main__":
     # NOVO Teste 5: Ônibus em dia útil (Deve dar 1200 centavos = R$ 12,00)
     res5 = calcular_transporte("onibus", 1, "Ceilândia", "Plano Piloto", "2026-11-24")
     print(f"Teste Ônibus Dia Útil (1 pessoa): {res5}\n")
+    
+    # NOVO Teste 6: Simulando o cache (Deve ser instantâneo e imprimir "Calculando rota..." mas sem esperar o sleep)
+    print("--- Testando o Cache (2ª chamada Taguatinga) ---")
+    res6 = calcular_transporte("carro", 2, "Taguatinga", "Plano Piloto", "2026-11-19")
+    print(f"Teste Cache: {res6}\n")
