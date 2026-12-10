@@ -1,5 +1,6 @@
 """Sessões da web e dados privados da conta no Supabase."""
 
+from contextlib import suppress
 from typing import Annotated, Any
 from urllib.parse import urlsplit
 from uuid import UUID
@@ -20,6 +21,7 @@ LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 SCOPE_PATTERN = r"^[a-z0-9_,:-]{1,180}$"
 KEY_PATTERN = r"^(planning|favorites|theme|sidebar|activeChat|chat:[a-z0-9-]{1,80})$"
 REGIONS = frozenset(RA_CANONICAL_NAMES.values())
+Email = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=254, pattern=r"^[^\s@]+@[^\s@]+$")]
 
 
 def same_origin(request: Request) -> None:
@@ -52,13 +54,24 @@ router = APIRouter(prefix=PATH, dependencies=[Depends(same_origin)], route_class
 
 
 class Credentials(BaseModel):
-    email: str = Field(min_length=3, max_length=254, pattern=r"^[^\s@]+@[^\s@]+$")
+    email: Email
     password: SecretStr = Field(min_length=1, max_length=72)
 
 
 class SignupCredentials(Credentials):
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
     origin: str = Field(min_length=1, max_length=100)
+
+
+class EmailChange(BaseModel):
+    user_id: UUID
+    email: Email
+
+
+class PasswordChange(BaseModel):
+    user_id: UUID
+    current_password: SecretStr = Field(min_length=1, max_length=72)
+    password: SecretStr = Field(min_length=1, max_length=72)
 
 
 class AccountChange(BaseModel):
@@ -116,7 +129,7 @@ def set_session(request: Request, response: Response, session: dict) -> dict:
     return account(session["user"])
 
 
-def check_auth(response: httpx.Response) -> None:
+def check_auth(response: httpx.Response, *, invalid_credentials: str = "E-mail ou senha incorretos.") -> None:
     if response.is_success:
         return
     if response.status_code == 429:
@@ -127,18 +140,33 @@ def check_auth(response: httpx.Response) -> None:
         error = {}
     code = error.get("error_code") or error.get("code")
     messages = {
-        "invalid_credentials": "E-mail ou senha incorretos.",
+        "invalid_credentials": invalid_credentials,
         "email_not_confirmed": "Confirme seu e-mail pelo link que enviamos e depois entre na conta.",
         "weak_password": "Escolha uma senha mais forte, com letras, números e símbolos.",
         "email_address_invalid": "Confira se o endereço de e-mail está correto.",
         "signup_disabled": "O cadastro está indisponível no momento. Você pode entrar como visitante.",
         "email_address_not_authorized": "O envio de e-mails de cadastro está indisponível neste ambiente.",
+        "email_exists": "Esse endereço de e-mail já está em uso.",
+        "same_password": "Escolha uma senha diferente da atual.",
+        "current_password_mismatch": "A senha atual está incorreta.",
     }
     raise HTTPException(400, messages.get(code, "Não foi possível concluir o acesso. Confira os dados e tente novamente."))
 
 
 def auth_body(credentials: Credentials) -> dict[str, str]:
-    return {"email": credentials.email.strip().lower(), "password": credentials.password.get_secret_value()}
+    return {"email": credentials.email.lower(), "password": credentials.password.get_secret_value()}
+
+
+def validate_new_password(password: str) -> None:
+    if len(password) < 8 or len(password.encode()) > 72:
+        raise HTTPException(400, "Use uma senha com pelo menos 8 caracteres e até 72 bytes.")
+
+
+async def password_session(request: Request, email: str, password: str, **error_messages) -> dict:
+    result = await supabase(request, "POST", "/auth/v1/token", json={"email": email, "password": password},
+                            params={"grant_type": "password"})
+    check_auth(result, **error_messages)
+    return result.json()
 
 
 @router.get("/signup-options")
@@ -151,8 +179,7 @@ async def signup_options(request: Request):
 @router.post("/signup")
 async def sign_up(request: Request, response: Response, credentials: SignupCredentials):
     body = auth_body(credentials)
-    if len(body["password"]) < 8 or len(body["password"].encode()) > 72:
-        raise HTTPException(400, "Use uma senha com pelo menos 8 caracteres e até 72 bytes.")
+    validate_new_password(body["password"])
     if credentials.origin not in REGIONS:
         raise HTTPException(400, "Escolha uma região administrativa do DF para a partida.")
     profile = {"name": credentials.name, "origin": credentials.origin}
@@ -166,10 +193,8 @@ async def sign_up(request: Request, response: Response, credentials: SignupCrede
 
 @router.post("/login")
 async def sign_in(request: Request, response: Response, credentials: Credentials):
-    result = await supabase(request, "POST", "/auth/v1/token", json=auth_body(credentials),
-                            params={"grant_type": "password"})
-    check_auth(result)
-    return {"user": set_session(request, response, result.json())}
+    session = await password_session(request, **auth_body(credentials))
+    return {"user": set_session(request, response, session)}
 
 
 async def refresh(request: Request, response: Response) -> dict | None:
@@ -218,6 +243,56 @@ def require_access(request: Request) -> str:
     if not access:
         raise HTTPException(401, "Sua sessão expirou. Entre novamente para continuar.")
     return access
+
+
+def require_same_account(user: dict, user_id: UUID) -> None:
+    if user["id"] != str(user_id):
+        raise HTTPException(409, "A conta aberta mudou. Reabra o BsBora para continuar.")
+
+
+async def account_for_change(request: Request, user_id: UUID) -> tuple[str, dict]:
+    access = require_access(request)
+    result = await supabase(request, "GET", "/auth/v1/user", token=access)
+    if result.status_code in {401, 403}:
+        raise HTTPException(401, "Sua sessão expirou. Entre novamente para continuar.")
+    check_auth(result)
+    user = result.json()
+    require_same_account(user, user_id)
+    return access, user
+
+
+@router.post("/email")
+async def change_email(request: Request, change: EmailChange):
+    access, user = await account_for_change(request, change.user_id)
+    email = change.email.lower()
+    if email == user["email"].lower():
+        raise HTTPException(400, "Informe um e-mail diferente do atual.")
+    result = await supabase(request, "PUT", "/auth/v1/user", token=access, json={"email": email},
+                            params={"redirect_to": f"{request.headers['origin']}/"})
+    check_auth(result)
+    return {"user": account(result.json())}
+
+
+@router.post("/password")
+async def change_password(request: Request, response: Response, change: PasswordChange):
+    _, user = await account_for_change(request, change.user_id)
+    current = change.current_password.get_secret_value()
+    password = change.password.get_secret_value()
+    validate_new_password(password)
+    if current == password:
+        raise HTTPException(400, "Escolha uma senha diferente da atual.")
+    session = await password_session(request, user["email"], current, invalid_credentials="A senha atual está incorreta.")
+    token = session["access_token"]
+    try:
+        require_same_account(session["user"], change.user_id)
+        result = await supabase(request, "PUT", "/auth/v1/user", token=token,
+                                json={"password": password, "current_password": current})
+        check_auth(result)
+    except HTTPException:
+        with suppress(HTTPException):
+            await supabase(request, "POST", "/auth/v1/logout", token=token, params={"scope": "local"})
+        raise
+    return {"user": set_session(request, response, {**session, "user": result.json()})}
 
 
 def data_rows(result: httpx.Response) -> list[dict]:
