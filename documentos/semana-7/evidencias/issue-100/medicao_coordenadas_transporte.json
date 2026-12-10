@@ -1,0 +1,521 @@
+{
+  "executado_em": "2026-12-10T08:51:06",
+  "git_sha": "b23ff49",
+  "parametros": {
+    "origem": "Taguatinga",
+    "data_viagem": "2026-12-12",
+    "pessoas": 2
+  },
+  "cobertura_coordenadas": {
+    "passeios": {
+      "publicados": 138,
+      "com_coordenadas": 137,
+      "apenas_texto": 1,
+      "pct_coordenadas": 99.28
+    },
+    "eventos_brasilia": {
+      "publicados": 237,
+      "com_coordenadas": 235,
+      "apenas_texto": 2,
+      "pct_coordenadas": 99.16
+    },
+    "sessoes_cinema": {
+      "publicados": 0,
+      "com_coordenadas": 0,
+      "apenas_texto": 0,
+      "pct_coordenadas": 0.0
+    },
+    "total_geral": {
+      "publicados": 375,
+      "com_coordenadas": 372,
+      "apenas_texto": 3,
+      "pct_coordenadas": 99.2
+    }
+  },
+  "comparacoes": [
+    {
+      "tipo": "passeio",
+      "codigo": "PSS-001",
+      "nome": "Torre de TV de Brasília",
+      "ra": "Plano Piloto",
+      "lat": -15.7905,
+      "lon": -47.893,
+      "antes_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 14.7,
+        "tempo_estimado_min": 18,
+        "custo_total_centavos": 1911,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 21.38,
+        "tempo_estimado_min": 24,
+        "custo_total_centavos": 2779,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "antes_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 14.7,
+        "tempo_estimado_min": 18,
+        "custo_total_centavos": 6300,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 21.38,
+        "tempo_estimado_min": 24,
+        "custo_total_centavos": 9100,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      }
+    },
+    {
+      "tipo": "passeio",
+      "codigo": "PSS-002",
+      "nome": "Catedral Metropolitana de Brasília",
+      "ra": "Plano Piloto",
+      "lat": -15.7983,
+      "lon": -47.8755,
+      "antes_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 14.7,
+        "tempo_estimado_min": 18,
+        "custo_total_centavos": 1911,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 21.9,
+        "tempo_estimado_min": 25,
+        "custo_total_centavos": 2847,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "antes_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 14.7,
+        "tempo_estimado_min": 18,
+        "custo_total_centavos": 6300,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 21.9,
+        "tempo_estimado_min": 25,
+        "custo_total_centavos": 9300,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      }
+    },
+    {
+      "tipo": "passeio",
+      "codigo": "PSS-007",
+      "nome": "Parque da Cidade Sarah Kubitschek",
+      "ra": "Plano Piloto",
+      "lat": -15.8033,
+      "lon": -47.9044,
+      "antes_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 14.7,
+        "tempo_estimado_min": 18,
+        "custo_total_centavos": 1911,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 19.47,
+        "tempo_estimado_min": 23,
+        "custo_total_centavos": 2531,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "antes_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 14.7,
+        "tempo_estimado_min": 18,
+        "custo_total_centavos": 6300,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 19.47,
+        "tempo_estimado_min": 23,
+        "custo_total_centavos": 8300,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      }
+    },
+    {
+      "tipo": "passeio",
+      "codigo": "PSS-008",
+      "nome": "Jardim Botânico de Brasília",
+      "ra": "Jardim Botânico",
+      "lat": -15.8706,
+      "lon": -47.8383,
+      "antes_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 38.12,
+        "tempo_estimado_min": 45,
+        "custo_total_centavos": 4956,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 34.62,
+        "tempo_estimado_min": 43,
+        "custo_total_centavos": 4501,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "antes_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 38.12,
+        "tempo_estimado_min": 45,
+        "custo_total_centavos": 15700,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 34.62,
+        "tempo_estimado_min": 43,
+        "custo_total_centavos": 14300,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      }
+    },
+    {
+      "tipo": "passeio",
+      "codigo": "PSS-011",
+      "nome": "Museu Nacional da República",
+      "ra": "Plano Piloto",
+      "lat": -15.7975,
+      "lon": -47.8786,
+      "antes_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 14.7,
+        "tempo_estimado_min": 18,
+        "custo_total_centavos": 1911,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 21.64,
+        "tempo_estimado_min": 25,
+        "custo_total_centavos": 2813,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "antes_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 14.7,
+        "tempo_estimado_min": 18,
+        "custo_total_centavos": 6300,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 21.64,
+        "tempo_estimado_min": 25,
+        "custo_total_centavos": 9100,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      }
+    },
+    {
+      "tipo": "passeio",
+      "codigo": "PSS-016",
+      "nome": "Cine Brasília",
+      "ra": "Plano Piloto",
+      "lat": -15.8125,
+      "lon": -47.8992,
+      "antes_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 14.7,
+        "tempo_estimado_min": 18,
+        "custo_total_centavos": 1911,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 19.51,
+        "tempo_estimado_min": 22,
+        "custo_total_centavos": 2536,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "antes_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 14.7,
+        "tempo_estimado_min": 18,
+        "custo_total_centavos": 6300,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 19.51,
+        "tempo_estimado_min": 22,
+        "custo_total_centavos": 8300,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      }
+    },
+    {
+      "tipo": "evento",
+      "codigo": "CUL-teatro-sesc-garagem-913-sul",
+      "nome": "Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+      "ra": "Plano Piloto",
+      "lat": -15.8211,
+      "lon": -47.9178,
+      "antes_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 14.7,
+        "tempo_estimado_min": 18,
+        "custo_total_centavos": 1911,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 17.38,
+        "tempo_estimado_min": 19,
+        "custo_total_centavos": 2259,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "antes_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 14.7,
+        "tempo_estimado_min": 18,
+        "custo_total_centavos": 6300,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 17.38,
+        "tempo_estimado_min": 19,
+        "custo_total_centavos": 7500,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      }
+    },
+    {
+      "tipo": "evento",
+      "codigo": "CCB-educativo-ccbb-infantil",
+      "nome": "Rolê Cultural Educativo CCBB — Oficinas Artísticas e Visitas Mediadas",
+      "ra": "Plano Piloto",
+      "lat": -15.7944,
+      "lon": -47.8572,
+      "antes_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 14.7,
+        "tempo_estimado_min": 18,
+        "custo_total_centavos": 1911,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 24.82,
+        "tempo_estimado_min": 29,
+        "custo_total_centavos": 3227,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "antes_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 14.7,
+        "tempo_estimado_min": 18,
+        "custo_total_centavos": 6300,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 24.82,
+        "tempo_estimado_min": 29,
+        "custo_total_centavos": 10500,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      }
+    },
+    {
+      "tipo": "evento",
+      "codigo": "CCB-vik-muniz-a-olho-nu",
+      "nome": "Exposição Vik Muniz — A Olho Nu",
+      "ra": "Plano Piloto",
+      "lat": -15.7944,
+      "lon": -47.8572,
+      "antes_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 14.7,
+        "tempo_estimado_min": 18,
+        "custo_total_centavos": 1911,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 24.82,
+        "tempo_estimado_min": 29,
+        "custo_total_centavos": 3227,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "antes_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 14.7,
+        "tempo_estimado_min": 18,
+        "custo_total_centavos": 6300,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 24.82,
+        "tempo_estimado_min": 29,
+        "custo_total_centavos": 10500,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      }
+    },
+    {
+      "tipo": "evento",
+      "codigo": "BAR-refugio-cozinha-bar-samambaia",
+      "nome": "Noite de Karaokê, Drinks e Música no Refúgio Cozinha e Bar",
+      "ra": "Samambaia",
+      "lat": -15.8768,
+      "lon": -48.0894,
+      "antes_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 8.91,
+        "tempo_estimado_min": 12,
+        "custo_total_centavos": 1158,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 8.77,
+        "tempo_estimado_min": 12,
+        "custo_total_centavos": 1140,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "antes_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 8.91,
+        "tempo_estimado_min": 12,
+        "custo_total_centavos": 4100,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 8.77,
+        "tempo_estimado_min": 12,
+        "custo_total_centavos": 4100,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      }
+    },
+    {
+      "tipo": "evento",
+      "codigo": "esportes_trilha_jardim_botanico",
+      "nome": "Caminhada Ecológica e Circuito de Trilhas no Jardim Botânico",
+      "ra": "Jardim Botânico",
+      "lat": -15.8747,
+      "lon": -47.835,
+      "antes_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 38.12,
+        "tempo_estimado_min": 45,
+        "custo_total_centavos": 4956,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_carro": {
+        "meio": "carro",
+        "distancia_ida_km": 33.45,
+        "tempo_estimado_min": 40,
+        "custo_total_centavos": 4348,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "antes_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 38.12,
+        "tempo_estimado_min": 45,
+        "custo_total_centavos": 15700,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      },
+      "depois_uber": {
+        "meio": "uber",
+        "distancia_ida_km": 33.45,
+        "tempo_estimado_min": 40,
+        "custo_total_centavos": 13900,
+        "gratuidade_aplicada": false,
+        "is_estimativa": true,
+        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+      }
+    }
+  ]
+}
