@@ -127,3 +127,22 @@ def test_agregacao_logs_estruturados_descarta_pii_e_calcula_metricas():
     assert ds["taxa_fallback_pct"] == 50.0
     assert resumo["planner_fase"]["planejar"]["total"] == 1
     assert resumo["planner_catalogo"]["taxa_degradacao_pct"] == 100.0
+
+
+def test_agregacao_separa_respostas_sem_modelo_e_le_fallback_do_log_real():
+    """#131: model=None vira 'sem_modelo' (nunca 'None') e event_ranking do log conta fallback."""
+    logs = [
+        {"event": "chat_response", "provider": "deepseek", "model": "deepseek-flash",
+         "status_code": 200, "total_elapsed_ms": 5000.0, "event_ranking": "hybrid"},
+        {"event": "chat_response", "provider": "deepseek", "model": None,
+         "status_code": 200, "total_elapsed_ms": 40.0, "event_ranking": None},
+        {"event": "chat_response", "provider": "deepseek", "model": None,
+         "status_code": 200, "total_elapsed_ms": 60.0, "event_ranking": "text_fallback"},
+    ]
+
+    resumo = agregar_logs_estruturados(logs)["chat_response_por_modelo"]
+    assert set(resumo) == {"deepseek/deepseek-flash", "deepseek/sem_modelo"}
+    assert not any(chave.endswith("/None") for chave in resumo)
+    assert resumo["deepseek/deepseek-flash"]["mediana_ms"] == 5000.0
+    assert resumo["deepseek/sem_modelo"]["total"] == 2
+    assert resumo["deepseek/sem_modelo"]["taxa_fallback_pct"] == 50.0

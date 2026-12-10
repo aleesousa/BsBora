@@ -218,7 +218,10 @@ def agregar_logs_estruturados(eventos_log: list[dict[str, Any]]) -> dict[str, An
         tipo = ev.get("event")
 
         if tipo == "chat_response":
-            chave = f"{ev.get('provider', 'desconhecido')}/{ev.get('model', 'desconhecido')}"
+            # O backend registra model=None quando a resposta não chama o LLM (saudação,
+            # pedido sem evidência, Planejador). Essas chamadas ficam numa chave própria
+            # para não misturar a latência sem inferência com a do modelo.
+            chave = f"{ev.get('provider') or 'desconhecido'}/{ev.get('model') or 'sem_modelo'}"
             grupo = por_modelo.setdefault(
                 chave,
                 {"total": 0, "status_200": 0, "erros": 0, "tempos_ms": [], "fallbacks": 0},

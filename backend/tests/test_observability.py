@@ -108,3 +108,26 @@ def test_cada_mensagem_recebe_identificador_proprio():
     with client_for() as client:
         responses = [client.post("/api/chat", json={**BODY, "message": "Olá"}).json() for _ in range(2)]
     assert responses[0]["observability"]["request_id"] != responses[1]["observability"]["request_id"]
+
+
+def test_log_registra_event_ranking_da_busca_sem_texto_do_usuario(monkeypatch, caplog):
+    """#131: o monitor MLOps mede fallback a partir do campo event_ranking do log real."""
+    original = assistant.search
+
+    async def busca_em_fallback(*args, **kwargs):
+        return (await original(*args, **kwargs)).model_copy(update={"event_ranking": "text_fallback"})
+
+    monkeypatch.setattr(assistant, "search", busca_em_fallback)
+    with caplog.at_level(logging.INFO, logger="uvicorn.error"), client_for() as client:
+        response = client.post("/api/chat", json=BODY)
+    assert response.status_code == 200
+    event, = events(caplog)
+    assert event["event_ranking"] == "text_fallback"
+    assert BODY["message"] not in json.dumps(event)
+
+
+def test_log_sem_busca_registra_event_ranking_nulo(monkeypatch, caplog):
+    with caplog.at_level(logging.INFO, logger="uvicorn.error"), client_for() as client:
+        response = client.post("/api/chat", json={**BODY, "message": "Olá"})
+    assert response.status_code == 200
+    assert events(caplog)[0]["event_ranking"] is None
