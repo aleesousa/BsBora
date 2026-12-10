@@ -26,7 +26,8 @@ test('envia contexto do mês, dias futuros e ocupação sem nome, favoritos ou c
   assert.deepEqual(body.context.free_dates, ['2026-11-14']);
   assert.deepEqual(body.context.occupied_slots, [{ date: '2026-11-14', period: 'manha' }]);
   assert.equal(body.context.available_centavos, 32000);
-  assert.equal(body.agent_planning, true);
+  assert.equal(body.information_only, true);
+  assert.equal(body.agent_planning, undefined);
   assert.equal(body.transport, 'onibus');
   assert.equal(body.catalog_table, 'passeios');
   assert.ok(!JSON.stringify(body).includes('Nome privado'));
@@ -91,12 +92,12 @@ test('rejeita datas inexistentes ou fora do formato antes de apresentar a respos
   }
 });
 
-test('rejeita comandos de agenda inválidos e aceita a consulta de contexto de outro mês', async () => {
-  for (const changes of [{ schedule_requested: 'sim' }, { required_context_month: '2026-13' }, { required_context_month: {} }]) {
+test('rejeita comandos de agenda e roteiros no chat informativo', async () => {
+  for (const changes of [{ schedule_requested: 'sim' }, { schedule_requested: true }, { planner_itinerary: true },
+    { required_context_month: '2026-12' }, { itinerary: [{ codigo: 'P-01', nome: 'Museu', date: '2026-11-14',
+      period: 'manha', entrada_grupo_centavos: 3000 }] }]) {
     await assert.rejects(requestAssistant('/api/chat', body, async () => Response.json({ ...result, ...changes })), /inválida/);
   }
-  const response = { ...result, required_context_month: '2026-12' };
-  assert.deepEqual(await requestAssistant('/api/chat', body, async () => Response.json(response)), response);
 });
 
 test('ao consultar outro mês, envia o saldo e os conflitos daquele mês', () => {

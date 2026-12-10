@@ -30,21 +30,19 @@ Com FastAPI também em execução na porta `8000`, o chat local funciona nas ori
 - Trocar e-mail ou senha em **Minha conta**. A troca de e-mail é concluída pelos links de confirmação do Supabase. Para trocar a senha, informe a senha atual e confirme a nova.
 - Usar o tema escuro por padrão e alternar para o claro pelo botão de sol ou lua no cabeçalho.
 - Recolher e expandir a barra lateral pelo botão ao lado da marca. O menu recolhido mantém os atalhos por ícone. No celular, a navegação fica na parte inferior.
-- Iniciar uma conversa pelo bloco de destaque na abertura, digitando uma mensagem ou escolhendo uma sugestão rápida. O botão Chat também fica no menu e no cabeçalho. Em modo `local`, a API consulta o catálogo e conversa pelo Ollama, com modelo configurável e roteiro por dias e períodos.
-- Abrir o chat em uma tela própria pela rota `#chat`, com a aba ativa no menu e rolagem nas mensagens. A conversa permanece ao alternar entre as telas; voltar e avançar no navegador também funcionam. Os atalhos da abertura e do cabeçalho levam à mesma tela.
+- Após entrar ou continuar como visitante, começar em **Planejar com custos**. Links diretos para outras telas abrem a área indicada.
+- No **Chat** (`#chat`), pedir indicações ou consultar informações sobre passeios, como horários, endereços, preços e fontes. Pedidos de roteiro ou agendamento são encaminhados para **Planejar com custos**.
 - Criar novas conversas e retomar as anteriores no painel do chat. O contexto da IA usa as últimas doze mensagens respondidas com sucesso da conversa selecionada. No celular, o painel abre sob demanda.
-- Abrir o botão de três pontos no chat para excluir a conversa atual, com confirmação, ou baixar seu último roteiro pronto em `.txt`, incluindo datas, valores, fontes e avisos. Na conta, roteiros ficam disponíveis para download após recarregar. A exclusão preserva as outras conversas e descarta respostas pendentes da conversa apagada.
-- Consultar roteiros sugeridos pela IA em texto, com datas como “14 de novembro de 2026”, períodos, passeios, custos e fontes. Pedir “marque esse passeio no dia 14 à tarde” gera o roteiro e o adiciona em “Meu mês”, sem marcar o calendário manualmente. A interface valida horários, adequação infantil, conflitos e orçamento com transporte antes de salvar o roteiro inteiro. Datas em outro mês consultam automaticamente o contexto correto. Pedidos de sugestão continuam informativos.
-- Fazer perguntas como “qual dia cai 14/11?”, “amanhã”, “quais são meus dias livres?” ou “quais os sábados de novembro?” para receber uma lista de datas com dia numérico, mês por extenso e ano numérico, mesmo sem roteiro. A consulta não altera os dias livres nem adiciona passeios à agenda.
+- Excluir a conversa atual pelo menu de três pontos. Conversas antigas com um roteiro salvo também permitem baixá-lo em texto.
+- Consultar datas e dias livres da agenda pelo chat, com respostas no formato “14 de novembro de 2026”.
 
 O orçamento e a reserva são mensais e valem para todo o grupo. Os cálculos usam centavos inteiros; o maior valor da faixa é usado para a entrada. O saldo de cada mês desconta apenas seus passeios. Alterações no perfil são recusadas se tornarem um mês já planejado mais caro que o limite. Datas passadas e registros incompatíveis são descartados ao restaurar o estado.
 
 ## Planejar com custos — Agente Financeiro
 
-Abra **Planejar com custos** no chat ou junto ao orçamento, ou acesse
-`http://127.0.0.1:8000/#financeiro`. Essa área consulta as duas fases do Planejador
-e a avaliação financeira completa, incluindo entradas, ida/volta, alimentação e
-extras. No chat, um pedido como “Monte um roteiro cultural para amanhã” aciona os mesmos agentes. O roteiro sugerido e os tempos de resposta aparecem na conversa.
+**Planejar com custos** abre após o acesso e também fica disponível no menu em
+`#financeiro`. O formulário avalia entradas, transporte de ida e volta,
+alimentação e gastos adicionais antes de montar um roteiro.
 
 - Data, origem, participantes, transporte e teto são declarados para o passeio;
   as preferências atuais fornecem os valores iniciais quando disponíveis.
@@ -60,7 +58,7 @@ extras. No chat, um pedido como “Monte um roteiro cultural para amanhã” aci
   ou saída da tela invalida respostas pendentes. Sessão expirada/reiniciada ou
   aprovação perdida pede novas opções, sem reutilizar o roteiro anterior.
 - Resultados com agentes mock ou LLM fake são identificados como demonstração.
-  O roteiro dessa área não é gravado automaticamente na agenda mensal.
+  Uma única opção aprovada pode entrar automaticamente em Meu mês quando os dados estão confirmados.
 
 `plannerEndpoint` em `dist/config.mjs` define o endereço das duas fases. Nas
 origens locais da porta `4173`, o padrão usa a API na porta `8000`, como o chat.
@@ -106,7 +104,7 @@ Favoritos são consultados pelos códigos salvos. A restauração da agenda busc
 - Ônibus: R$ 5 por pessoa por trecho; carro: 10 km/L, combustível R$ 6,50/L e estacionamento R$ 5; aplicativo: R$ 8 + R$ 2,10/km por trecho. Todos são valores **fictícios**, sem consulta a tarifas ou cotações. Ida e volta estão incluídas. Carro e aplicativo consideram até quatro pessoas por veículo.
 - A distância sintética varia com o passeio e a região de partida, sem mapas ou cálculo real de rotas. Alimentação e extras não estão incluídos.
 - A agenda valida datas livres e conflitos; sessões de cinema também respeitam data e período fixos. Ainda não calcula conflitos pela duração completa, deslocamento ou funcionamento dos demais passeios.
-- A API implementa a conversa com IA e valida sugestões de roteiro. O roteiro do LLM totaliza entradas. Na inclusão solicitada pelo chat, a interface também valida o transporte simulado e adiciona o passeio à agenda da sessão.
+- A API de conversa usa o catálogo para responder a dúvidas e exibir indicações com fontes. O formulário do Planejador avalia o custo completo antes de incluir um passeio em Meu mês.
 
 ## Estrutura
 
@@ -127,7 +125,7 @@ web/
     assets/             # Fotos, fonte, licença e ícone locais
   tests/model.test.mjs   # Testes das regras de negócio
   tests/catalog.test.mjs # Contrato da consulta e falhas de integração
-  tests/assistant.test.mjs # Contexto, histórico, erros e roteiro do chat local
+  tests/assistant.test.mjs # Contexto, histórico e contrato do chat informativo
   tests/conversations.test.mjs # Persistência, isolamento e restauração das conversas
 ```
 

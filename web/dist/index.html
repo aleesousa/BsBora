@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="styles.css?v=20261210-fotos-acima">
   <link rel="stylesheet" href="financial-planner.css?v=20261210-destaque-avisos">
   <link rel="stylesheet" href="account.css?v=20261210-credenciais">
-  <script type="module" src="app.mjs?v=20261210-conta-e-avisos"></script>
+  <script type="module" src="app.mjs?v=20261210-planejar"></script>
 </head>
 <body>
   <main class="access-page" id="access-page" aria-labelledby="access-title" hidden>
@@ -67,13 +67,13 @@
   <a class="skip-link" href="#main">Ir para o conteúdo</a>
   <aside id="sidebar" class="sidebar" aria-label="Menu principal">
     <div class="sidebar-header">
-    <a class="brand-link" href="#explorar" aria-label="BsBora, início"><span class="brand-logo"><img src="assets/bsbora-logo-original.jpg" alt="BsBora — Guia de passeios em Brasília" width="1408" height="768"></span><span class="brand-mark" aria-hidden="true"><img src="assets/bsbora-logo-original.jpg" alt="" width="1408" height="768"></span></a>
+    <a class="brand-link" href="#financeiro" aria-label="BsBora, início"><span class="brand-logo"><img src="assets/bsbora-logo-original.jpg" alt="BsBora — Guia de passeios em Brasília" width="1408" height="768"></span><span class="brand-mark" aria-hidden="true"><img src="assets/bsbora-logo-original.jpg" alt="" width="1408" height="768"></span></a>
     <button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-controls="sidebar" aria-expanded="true" aria-label="Recolher barra lateral" title="Recolher barra lateral"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 7v10"/></svg></button>
     </div>
     <nav class="main-nav" aria-label="Navegação">
       <a href="#explorar" data-nav="explorar" aria-label="Explorar passeios" title="Explorar passeios"><span data-icon="compass"></span><span>Explorar</span><span class="nav-dot"></span></a>
+      <a href="#financeiro" data-nav="financeiro" aria-label="Planejar com custos" title="Planejar com custos"><span data-icon="wallet"></span><span class="nav-full-label">Planejar com custos</span><span class="nav-short-label" aria-hidden="true">Planejar</span></a>
       <a href="#chat" class="nav-chat" data-nav="chat" aria-label="Abrir chat BSBora" title="Abrir chat BSBora"><span data-icon="message-circle"></span><span>Chat</span></a>
-      <a href="#financeiro" data-nav="financeiro" aria-label="Plano com custo" title="Plano com custo"><span data-icon="wallet"></span><span>Plano com custo</span></a>
       <a href="#meu-mes" data-nav="meu-mes" aria-label="Meu mês" title="Meu mês"><span data-icon="calendar"></span><span>Meu mês</span><span class="nav-count" id="plan-count">0</span></a>
       <a href="#favoritos" data-nav="favoritos" aria-label="Favoritos" title="Favoritos"><span data-icon="heart"></span><span>Favoritos</span></a>
       <a href="#guia" data-nav="guia" aria-label="Guia de uso" title="Guia de uso"><span data-icon="book"></span><span>Guia</span></a>
@@ -93,30 +93,15 @@
     <button class="profile-button" data-action="profile" aria-label="Editar minhas preferências" title="Editar minhas preferências"><span class="avatar" id="avatar">V</span><span><strong id="profile-name">Seu espaço</strong><small>Deixe com a sua cara</small></span><span data-icon="chevron-right"></span></button>
   </aside>
   <div class="app-shell">
-    <header class="topbar"><a class="topbar-brand" href="#explorar" aria-label="BsBora, início"><span class="brand-wordmark"><img src="assets/bsbora-logo-original.jpg" alt="BsBora — Guia de passeios em Brasília" width="1408" height="768"></span></a><div class="location"><span data-icon="pin"></span><span>Distrito Federal</span><span class="location-tag">pertinho de você</span></div><div class="topbar-right"><button type="button" id="account-button" class="outline-button" hidden><span data-icon="users"></span><span id="account-button-label">Entrar</span></button><button type="button" id="theme-toggle" data-theme-toggle class="icon-button theme-toggle" aria-label="Ativar tema claro" title="Ativar tema claro"><svg class="icon theme-icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="icon theme-icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.1A9 9 0 0 1 10.9 3a9 9 0 1 0 10 10.1Z"/></svg></button><button type="button" class="topbar-assistant" data-action="assistant" aria-controls="chat-screen"><span data-icon="message-circle"></span><span>Abrir chat</span></button><a class="icon-button" href="#guia" aria-label="Guia de uso" title="Guia de uso"><span data-icon="help"></span></a></div></header>
+    <header class="topbar"><a class="topbar-brand" href="#financeiro" aria-label="BsBora, início"><span class="brand-wordmark"><img src="assets/bsbora-logo-original.jpg" alt="BsBora — Guia de passeios em Brasília" width="1408" height="768"></span></a><div class="location"><span data-icon="pin"></span><span>Distrito Federal</span><span class="location-tag">pertinho de você</span></div><div class="topbar-right"><button type="button" id="account-button" class="outline-button" hidden><span data-icon="users"></span><span id="account-button-label">Entrar</span></button><button type="button" id="theme-toggle" data-theme-toggle class="icon-button theme-toggle" aria-label="Ativar tema claro" title="Ativar tema claro"><svg class="icon theme-icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="icon theme-icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.1A9 9 0 0 1 10.9 3a9 9 0 1 0 10 10.1Z"/></svg></button><button type="button" class="topbar-assistant" data-action="assistant" aria-controls="chat-screen"><span data-icon="message-circle"></span><span>Chat</span></button><a class="icon-button" href="#guia" aria-label="Guia de uso" title="Guia de uso"><span data-icon="help"></span></a></div></header>
     <div id="account-sync" role="status" hidden><span id="account-sync-text"></span><button type="button" class="text-button" id="account-sync-retry" hidden>Tentar novamente</button></div>
-    <main id="main" tabindex="-1">
-      <div class="page-heading"><div><p class="eyebrow" id="greeting">MAIS VIDA FORA DA ROTINA</p><h1 id="page-title" tabindex="-1">Bora fazer algo diferente?</h1><p id="page-description">Seu próximo rolê pode estar mais perto do que você imagina.</p></div><button class="outline-button month-shortcut" data-action="month"><span data-icon="calendar"></span><span id="header-month"></span><span data-icon="chevron-down"></span></button></div>
-      <div id="explore-content">
-        <div class="intro-layout">
-        <section class="chat-start" aria-labelledby="chat-start-title">
-          <div class="chat-start-heading"><span class="assistant-icon" data-icon="message-circle"></span><span>CHAT BSBORA</span><span class="chat-start-tag">Seu guia de rolês</span></div>
-          <h2 id="chat-start-title">Um bom rolê começa<br>com uma conversa.</h2>
-          <p>Conte sua vibe. A gente busca no catálogo opções que cabem no seu bolso.</p>
-          <div class="quick-prompts chat-start-prompts" role="group" aria-label="Ideias para começar a conversa"><button type="button" data-prompt="Quero gastar pouco"><span data-icon="wallet"></span>Gastar pouco</button><button type="button" data-prompt="Quero natureza"><span data-icon="leaf"></span>Curtir a natureza</button><button type="button" data-prompt="Quero cultura"><span data-icon="palette"></span>Explorar cultura</button></div>
-          <form id="chat-start-form" class="chat-start-form">
-            <button type="button" id="chat-start-geolocation" class="icon-button" aria-label="Usar minha localização" title="Usar minha localização"><span data-icon="pin"></span></button>
-            <label class="sr-only" for="chat-start-input">Conte o que você quer fazer</label>
-            <input id="chat-start-input" name="message" maxlength="300" placeholder="O que você está a fim de fazer?" required>
-            <button type="submit" class="primary-button" aria-label="Iniciar conversa"><span data-icon="arrow-up"></span></button>
-          </form>
-          <button type="button" class="text-button chat-start-link" data-action="assistant" aria-controls="chat-screen">Abrir conversa <span data-icon="arrow-right"></span></button>
-        </section>
-        <section class="hero" aria-labelledby="hero-title"><div class="hero-shade"></div><div class="hero-content"><span class="hero-label"><span data-icon="sparkles"></span> SEU ROLÊ, SEU TEMPO, SEU BOLSO.</span><h2 id="hero-title">O DF tem muito pra viver.<br>Encontre o seu próximo <em>rolê.</em></h2><p>A gente cuida do planejamento.<br>Você fica com a melhor parte: aproveitar.</p><button class="primary-button" data-action="auto-plan">Planejar meu mês <span data-icon="arrow-up-right"></span></button></div><div class="hero-note"><span data-icon="sun"></span><span>Desacelera.<br><strong>O tempo livre é seu.</strong></span></div><span class="hero-photo-credit">Ponte JK · <a href="https://commons.wikimedia.org/wiki/File:Brasilia_JK_bridge_pano_20101015.jpg" target="_blank" rel="noopener noreferrer">Eric Gaba / Wikimedia</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · recorte visual</span></section>
-        </div>
+    <main id="main" data-view="financeiro" tabindex="-1">
+      <div class="page-heading"><div><p class="eyebrow" id="greeting">MAIS VIDA FORA DA ROTINA</p><h1 id="page-title" tabindex="-1">Planejar com custos</h1><p id="page-description">Veja quanto o passeio pode custar para o grupo, incluindo transporte, alimentação e outros gastos.</p></div><button class="outline-button month-shortcut" data-action="month"><span data-icon="calendar"></span><span id="header-month"></span><span data-icon="chevron-down"></span></button></div>
+      <div id="explore-content" hidden>
+        <section class="hero" aria-labelledby="hero-title"><div class="hero-shade"></div><div class="hero-content"><span class="hero-label"><span data-icon="sparkles"></span> SEU ROLÊ, SEU TEMPO, SEU BOLSO.</span><h2 id="hero-title">O DF tem muito pra viver.<br>Encontre o seu próximo <em>rolê.</em></h2><p>Confira o que cabe no seu orçamento antes de sair.</p><a href="#financeiro" class="primary-button">Planejar com custos <span data-icon="arrow-up-right"></span></a></div><div class="hero-note"><span data-icon="sun"></span><span>Desacelera.<br><strong>O tempo livre é seu.</strong></span></div><span class="hero-photo-credit">Ponte JK · <a href="https://commons.wikimedia.org/wiki/File:Brasilia_JK_bridge_pano_20101015.jpg" target="_blank" rel="noopener noreferrer">Eric Gaba / Wikimedia</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · recorte visual</span></section>
         <div class="preference-strip"><div><span data-icon="sliders"></span><strong>Do seu jeito</strong></div><button data-action="profile"><span data-icon="pin"></span><span id="origin-summary"></span></button><button data-action="profile"><span data-icon="users"></span><span id="people-summary"></span></button><button data-action="profile"><span data-icon="wallet"></span><span id="budget-summary"></span></button><button class="edit-preferences" data-action="profile">Ajustar <span data-icon="arrow-right"></span></button></div>
       </div>
-      <section id="chat-screen" class="chat-screen" aria-labelledby="assistant-title" hidden>
+      <section id="chat-screen" class="chat-screen" aria-labelledby="assistant-title" aria-describedby="assistant-description" hidden>
         <header class="chat-toolbar">
           <h1 id="assistant-title">Chat BSBora</h1>
           <div class="chat-toolbar-actions">
@@ -126,13 +111,13 @@
             <div class="chat-options" id="chat-options">
               <button type="button" class="outline-button" id="chat-options-toggle" aria-label="Opções da conversa" title="Opções da conversa" aria-controls="chat-options-panel" aria-expanded="false"><span data-icon="more"></span></button>
               <div class="chat-options-panel" id="chat-options-panel" role="group" aria-label="Ações da conversa" hidden>
-                <button type="button" id="chat-download" disabled aria-describedby="chat-download-hint"><span data-icon="download"></span><span>Baixar roteiro<small id="chat-download-hint">Disponível quando o roteiro estiver pronto.</small></span></button>
+                <button type="button" id="chat-download" hidden><span data-icon="download"></span><span>Baixar roteiro desta conversa</span></button>
                 <button type="button" id="chat-delete" class="chat-delete-action" disabled><span data-icon="trash"></span><span>Excluir conversa</span></button>
               </div>
             </div>
           </div>
         </header>
-        <p id="assistant-description" class="sr-only">Sugestões por regras do catálogo de demonstração. A integração com IA será uma próxima etapa.</p>
+        <p id="assistant-description" class="sr-only">Tire dúvidas e receba indicações de passeios no Distrito Federal.</p>
         <div class="chat-workspace">
           <aside id="chat-history" class="chat-history" aria-labelledby="chat-history-title" hidden>
             <h2 id="chat-history-title" tabindex="-1">Suas conversas</h2>
@@ -142,34 +127,26 @@
           <div class="chat-thread">
             <div class="chat-messages" id="chat-messages" role="log" aria-label="Conversa com o BSBora" aria-live="polite" tabindex="0"></div>
             <div class="chat-composer">
-              <div class="quick-prompts" role="group" aria-label="Sugestões de mensagem"><button type="button" data-prompt="Quero gastar pouco">Quero gastar pouco</button><button type="button" data-prompt="Quero natureza">Um pouco de natureza</button><button type="button" data-prompt="Quero cultura">Uma dose de cultura</button></div>
+              <div class="quick-prompts" role="group" aria-label="Sugestões de mensagem"><button type="button" data-prompt="Quais passeios gratuitos você indica no DF?">Passeios gratuitos</button><button type="button" data-prompt="Quais parques você indica no DF?">Parques no DF</button><button type="button" data-prompt="Quais são os horários dos museus no DF?">Horários de museus</button></div>
               <form id="chat-form" class="chat-form">
                 <button type="button" id="chat-geolocation" class="icon-button" aria-label="Usar minha localização" title="Usar minha localização"><span data-icon="pin"></span></button>
-                <label class="sr-only" for="chat-input">O que você quer fazer?</label>
-                <input id="chat-input" maxlength="300" placeholder="O que você está a fim de fazer?" required>
+                <label class="sr-only" for="chat-input">Pergunte sobre um passeio ou peça uma indicação</label>
+                <input id="chat-input" maxlength="300" placeholder="Pergunte sobre um passeio…" required>
                 <button class="primary-button" aria-label="Enviar mensagem"><span data-icon="arrow-up"></span></button>
               </form>
             </div>
           </div>
         </div>
       </section>
-      <section id="financial-screen" class="financial-screen" aria-label="Planejamento com avaliação financeira" hidden>
-        <a href="#chat" class="text-button">Voltar ao chat</a>
-        <p>Conte o passeio que você quer fazer. Uma única opção aprovada entra automaticamente em Meu mês quando os dados estão confirmados. Se houver várias opções ou se o evento vier apenas do cartaz, escolha o que adicionar.</p>
-        <form class="financial-form">
+      <section id="financial-screen" class="financial-screen" aria-label="Planejamento com avaliação financeira">
+        <a href="#chat" class="outline-button"><span data-icon="message-circle"></span>Tirar dúvidas no chat</a>
+        <p id="financial-load-status" role="status">Carregando suas preferências e sua agenda…</p>
+        <button type="button" class="outline-button" id="financial-load-retry" hidden>Recarregar a página</button>
+        <form class="financial-form" inert>
           <label class="financial-full">O que você quer fazer?<textarea name="mensagem" maxlength="1000" rows="3" placeholder="Ex.: um passeio cultural com almoço" required></textarea></label>
           
-          <div class="financial-full">
-            <label>
-              Anexar cartaz ou print de evento (opcional)
-              <input type="file" name="cartaz" id="cartaz-input" accept="image/png, image/jpeg, image/webp">
-            </label>
-            <div id="cartaz-preview-container" class="form-note" style="margin-top: 1rem;" hidden>
-              <img id="cartaz-preview-img" style="max-width: 100%; max-height: 200px; border-radius: 8px; object-fit: contain; border: 1px solid var(--border);" alt="Prévia do cartaz">
-              <button type="button" id="cartaz-remove-btn" class="text-button" style="color: #ff4d4d; margin-top: 0.5rem; display: block;">Remover imagem</button>
-            </div>
-          </div>
-
+          <label>Orçamento do grupo para este passeio (R$)<input name="orcamento" type="number" min="0" step="0.01" required></label>
+          <label>Participantes<input name="participantes" type="number" min="1" max="50" step="1" required></label>
           <div class="location-field">
             <label for="financial-origin"><span>De onde vocês saem? <span data-origin-optional hidden>(opcional)</span></span></label>
             <div class="location-controls">
@@ -182,15 +159,24 @@
             <p class="form-note" data-location-status role="status" aria-live="polite"></p>
           </div>
           <label>Data do passeio<input name="data" type="date" required></label>
-          <label>Participantes<input name="participantes" type="number" min="1" max="50" step="1" required></label>
-          <label>Orçamento do grupo para este passeio (R$)<input name="orcamento" type="number" min="0" step="0.01" required></label>
           <label>Como vocês vão?<span class="form-select"><select name="meio_transporte"><option value="onibus">Ônibus</option><option value="carro">Carro</option><option value="moto">Moto</option><option value="uber">Aplicativo</option></select></span></label>
-          <div class="financial-checkboxes"><label><input type="checkbox" name="criancas"> Vamos com crianças</label><label><input type="checkbox" name="incluir_gastos" aria-controls="financial-cost-fields"> Incluir alimentação ou gasto previsto</label></div>
+          <div class="financial-checkboxes"><label><input type="checkbox" name="criancas"> Vamos com crianças</label><label><input type="checkbox" name="incluir_gastos" aria-controls="financial-cost-fields"> Incluir alimentação e outros gastos</label></div>
           <fieldset id="financial-cost-fields" class="financial-full" hidden disabled><legend>Alimentação e outros gastos previstos</legend><p><strong>Informe o valor previsto de pelo menos um gasto.</strong> Para os demais gastos, deixe em branco os valores a confirmar. Informe zero somente para um gasto gratuito confirmado.</p>
             <div class="form-error" data-financial-cost-error role="alert" hidden></div>
             <div data-financial-extra-costs></div>
             <button type="button" class="outline-button" data-financial-add-cost>Adicionar gasto</button>
           </fieldset>
+          <div class="financial-full">
+            <label>
+              Anexar cartaz ou print de evento (opcional)
+              <input type="file" name="cartaz" id="cartaz-input" accept="image/png, image/jpeg, image/webp">
+            </label>
+            <div id="cartaz-preview-container" class="form-note" style="margin-top: 1rem;" hidden>
+              <img id="cartaz-preview-img" style="max-width: 100%; max-height: 200px; border-radius: 8px; object-fit: contain; border: 1px solid var(--border);" alt="Prévia do cartaz">
+              <button type="button" id="cartaz-remove-btn" class="text-button" style="color: #ff4d4d; margin-top: 0.5rem; display: block;">Remover imagem</button>
+            </div>
+          </div>
+          <p class="form-note financial-full">Uma única opção aprovada com dados confirmados pode entrar automaticamente em Meu mês.</p>
           <div class="financial-actions financial-full"><button type="submit" class="primary-button">Buscar opções e avaliar custos</button><button type="button" class="outline-button" data-financial-cancel hidden>Cancelar consulta</button></div>
         </form>
         <p data-financial-status role="status" aria-live="polite"></p>
@@ -203,9 +189,9 @@
           <h2 id="guide-start-title">Seu primeiro passeio em 3 passos</h2>
           <ol>
             <li>
-              <strong>Ajuste suas preferências</strong>
-              <p>Informe de onde você sai, quantas pessoas vão, o transporte, os interesses do grupo e se há crianças. Defina o orçamento mensal e quanto quer reservar para imprevistos.</p>
-              <button type="button" id="guide-preferences" class="text-button" data-action="profile" disabled>Editar preferências <span data-icon="arrow-right"></span></button>
+              <strong>Planeje com custos</strong>
+              <p>Informe o que quer fazer, o orçamento do grupo e os gastos previstos. Compare o total das opções que cabem no seu tempo e no seu bolso.</p>
+              <a href="#financeiro" class="text-button">Abrir Planejar com custos <span data-icon="arrow-right"></span></a>
             </li>
             <li>
               <strong>Marque seus dias livres</strong>
@@ -213,8 +199,8 @@
               <a href="#meu-mes" class="text-button">Abrir Meu mês <span data-icon="arrow-right"></span></a>
             </li>
             <li>
-              <strong>Escolha um jeito de planejar</strong>
-              <p>Use <strong>Explorar</strong> para comparar passeios, o <strong>Chat</strong> para pedir sugestões ou <strong>Plano com custo</strong> para avaliar os gastos de uma saída.</p>
+              <strong>Descubra mais opções</strong>
+              <p>Use <strong>Explorar</strong> para comparar passeios ou o <strong>Chat</strong> para tirar dúvidas e pedir indicações.</p>
               <a href="#guia-explorar" class="text-button">Ver como funciona <span data-icon="arrow-right"></span></a>
             </li>
           </ol>
@@ -225,7 +211,7 @@
             <ul>
               <li><a href="#guia-explorar"><span data-icon="compass"></span> Explorar e favoritar</a></li>
               <li><a href="#guia-chat"><span data-icon="message-circle"></span> Chat BSBora</a></li>
-              <li><a href="#guia-custos"><span data-icon="wallet"></span> Plano com custo</a></li>
+              <li><a href="#guia-custos"><span data-icon="wallet"></span> Planejar com custos</a></li>
               <li><a href="#guia-cartaz"><span data-icon="search"></span> Cartaz ou print</a></li>
               <li><a href="#guia-agenda"><span data-icon="calendar"></span> Meu mês e orçamento</a></li>
               <li><a href="#guia-duvidas"><span data-icon="help"></span> Dúvidas frequentes</a></li>
@@ -244,16 +230,15 @@
             </section>
             <section class="guide-topic" aria-labelledby="guia-chat">
               <h2 id="guia-chat" tabindex="-1"><span data-icon="message-circle"></span> Chat BSBora</h2>
-              <p>Use o chat para descobrir opções, perguntar sobre datas ou pedir um roteiro. Para receber sugestões mais úteis, diga <strong>quando</strong> quer sair, <strong>de onde</strong>, <strong>com quem</strong>, qual o <strong>teto do grupo</strong> e o que prefere fazer.</p>
+              <p>Use o chat para pedir indicações e perguntar sobre preços, horários, endereços ou adequação para crianças. Para organizar um roteiro ou calcular os gastos do grupo, abra <strong>Planejar com custos</strong>.</p>
               <ul>
-                <li>Com IA ativa, um pedido explícito para adicionar ou marcar um passeio pode gravá-lo em <strong>Meu mês</strong> após a validação de data, período e saldo. Confira a confirmação no chat. Pedidos de ideias e consultas de datas servem para explorar possibilidades.</li>
-                <li>Em <strong>Histórico</strong>, retome uma conversa ou use <strong>Nova conversa</strong> para começar do zero. Pelo menu de três pontos, você pode excluir a conversa atual ou baixar o último roteiro disponível em texto.</li>
+                <li>Em <strong>Histórico</strong>, retome uma conversa ou use <strong>Nova conversa</strong> para começar do zero. Pelo menu de três pontos, você pode excluir a conversa atual.</li>
               </ul>
               <blockquote class="guide-example">“Sugira opções de cultura para sábado à tarde, saindo de Taguatinga. Somos duas pessoas, vamos de ônibus e temos até R$ 100 para o grupo.”</blockquote>
               <a href="#chat" class="outline-button">Abrir Chat BSBora <span data-icon="arrow-right"></span></a>
             </section>
             <section class="guide-topic" aria-labelledby="guia-custos">
-              <h2 id="guia-custos" tabindex="-1"><span data-icon="wallet"></span> Plano com custo</h2>
+              <h2 id="guia-custos" tabindex="-1"><span data-icon="wallet"></span> Planejar com custos</h2>
               <p>Use quando quiser saber se <strong>um passeio</strong> cabe no orçamento do grupo contando entradas, ida e volta, alimentação e extras.</p>
               <ol>
                 <li>Descreva o que quer fazer e revise a data, a origem, o número de participantes, o transporte e o teto para essa saída. Marque se vão crianças e se haverá alimentação.</li>
@@ -261,11 +246,11 @@
                 <li>Em <strong>Buscar opções e avaliar custos</strong>, confira o total, as fontes e as pendências. Um subtotal parcial soma apenas os valores conhecidos. Se faltar informação ou o custo passar do teto, ajuste os dados e busque novamente.</li>
                 <li>Se houver uma única opção aprovada com dados confirmados, o app tenta detalhá-la e gravá-la automaticamente. Com várias opções, use <strong>Escolher e ver roteiro</strong>. Confira o roteiro, a alternativa para chuva quando disponível e a inclusão em <strong>Meu mês</strong>, que também depende do saldo mensal e dos horários livres.</li>
               </ol>
-              <a href="#financeiro" class="outline-button">Abrir Plano com custo <span data-icon="arrow-right"></span></a>
+              <a href="#financeiro" class="outline-button">Abrir Planejar com custos <span data-icon="arrow-right"></span></a>
             </section>
             <section class="guide-topic" aria-labelledby="guia-cartaz">
               <h2 id="guia-cartaz" tabindex="-1"><span data-icon="search"></span> Cartaz ou print de evento</h2>
-              <p>Já tem um evento em mente? Em <strong>Plano com custo</strong>, anexe uma imagem legível em PNG, JPEG ou WebP de até 10 MB. Prefira um recorte que mostre o nome do evento, a data, os horários, o endereço e o preço.</p>
+              <p>Já tem um evento em mente? Em <strong>Planejar com custos</strong>, anexe uma imagem legível em PNG, JPEG ou WebP de até 10 MB. Prefira um recorte que mostre o nome do evento, a data, os horários, o endereço e o preço.</p>
               <p>Confira a prévia, descreva o que quer avaliar e preencha os dados do grupo. A origem fica opcional com a imagem anexada. Informe de onde sai para ajudar a estimar o deslocamento. Após a busca, revise a <strong>Análise do Cartaz Anexado</strong>, as sessões avaliadas, as pendências e eventuais divergências com o catálogo. Para eventos encontrados só no cartaz, revise os dados e, se a opção for aprovada, use <strong>Usar dados do cartaz e adicionar a Meu mês</strong>. Se houver divergência com o catálogo, confira a fonte e refaça a consulta com um cartaz atualizado.</p>
             </section>
             <section class="guide-topic" aria-labelledby="guia-agenda">
@@ -274,7 +259,7 @@
               <ul>
                 <li><strong>Sugerir passeios para meus dias livres</strong> adiciona opções compatíveis com as datas marcadas, seus interesses e o saldo. Revise os passeios incluídos e use <strong>Remover</strong> para recuperar o valor no saldo.</li>
                 <li><strong>Baixar meu roteiro</strong> gera um arquivo de texto com os passeios do mês selecionado, datas, períodos e estimativas.</li>
-                <li>Os valores do catálogo somam entradas e transporte de ida e volta simulados para o grupo. Para estimar alimentação e extras, use <strong>Plano com custo</strong>.</li>
+                <li>Os valores do catálogo somam entradas e transporte de ida e volta simulados para o grupo. Para estimar alimentação e extras, use <strong>Planejar com custos</strong>.</li>
               </ul>
               <a href="#meu-mes" class="outline-button">Acompanhar Meu mês <span data-icon="arrow-right"></span></a>
             </section>
@@ -308,7 +293,7 @@
           </div>
         </div>
       </div>
-      <div class="content-layout">
+      <div class="content-layout" hidden>
         <section class="discovery" aria-labelledby="section-title">
           <div id="catalog-section">
             <div class="section-heading">

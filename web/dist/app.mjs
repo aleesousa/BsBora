@@ -9,10 +9,9 @@ import { renderCinemaReferences } from './cinema-references.mjs';
 import { renderPlaceReferences } from './place-references.mjs';
 import { renderResponseTimings } from './observability.mjs?v=20261120-chat-agents';
 import { renderChatResponse } from './chat-response.mjs';
-import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261201-eventos';
-import { stageAssistantPlan } from './chat-planning.mjs';
+import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261210-planejar';
 import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261210-conta';
-import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261210-destaque-avisos';
+import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261210-planejar';
 import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
 import { chooseAccount } from './account-view.mjs?v=20261210-cadastro-direto';
 
@@ -63,7 +62,7 @@ const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const categoryIcons = { natureza: 'leaf', cultura: 'palette', gastronomia: 'fork', entretenimento: 'film', [EVENT_CATEGORY]: 'calendar' };
 const periods = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite', a_confirmar: 'Horário a confirmar' };
-let isDemo = config.catalogSource !== 'supabase';
+const isDemo = config.catalogSource !== 'supabase';
 const photoAttrs = trip => {
   const fallback = `assets/${photoFor(trip)}.jpg`, remote = remotePhoto(trip);
   return remote ? `src="${esc(remote)}" data-fallback="${fallback}" referrerpolicy="no-referrer"` : `src="${fallback}"`;
@@ -96,7 +95,7 @@ document.addEventListener('error', event => {
 }, true);
 const locationFor = trip => trip.cinema_nome || trip.regiao_administrativa;
 const today = dateKey(new Date());
-let trips = [], state, view = 'explorar', category = '', selectedTrip = null, calendarDate = new Date();
+let trips = [], state, view = 'financeiro', category = '', selectedTrip = null, calendarDate = new Date();
 let accountData, conversationStore, toastTimer;
 let planRemovalItems = [];
 let catalogStatus = 'loading';
@@ -150,37 +149,24 @@ function emptyState(title, description, action = 'clear-filters', label = 'Limpa
 }
 
 async function start(initialProfile) {
-  if (usesLocalAssistant) {
-    $('#assistant-description').textContent = 'Converse com a IA local sobre o catálogo e peça um roteiro para seus dias livres. Confira as fontes antes de sair.';
-  }
   $('#cards').setAttribute('aria-busy', 'true');
   $('#cards').innerHTML = '<p role="status">Carregando passeios…</p>';
   if (!isDemo) {
     $('.catalog-note').innerHTML = `${icon('info')} Catálogo publicado pela equipe. Fotos ilustrativas; transporte e distâncias continuam sendo simulações. Confira a fonte e a data de verificação nos detalhes.`;
-    if (!usesLocalAssistant) $('#assistant-description').textContent = 'Sugestões por regras do catálogo publicado.';
-  }
-  try {
-    const catalog = await loadCatalog(config);
-    trips = catalog.trips; catalogResult = catalog; catalogQueryKey = JSON.stringify({ page: 1, category: '', search: '', region: '', freeOnly: false, childrenOnly: false, environment: '' }); isDemo = catalog.source === 'demo';
-    catalogStatus = 'ready';
-  } catch (error) {
-    catalogStatus = 'error';
-    $('#cards').innerHTML = emptyState('O catálogo não carregou.', error.message, 'reload', 'Tentar novamente');
-    $('#cards').setAttribute('role', 'alert');
-    $('#cards [data-action=reload]').addEventListener('click', () => location.reload());
-    return;
-  } finally {
-    $('#cards').setAttribute('aria-busy', 'false');
   }
   const planning = accountData?.get('planning');
   const raw = { ...(planning ?? { profile: initialProfile }), favorites: accountData?.get('favorites') };
   try {
-    const planned = await loadPlannedTrips(config, (Array.isArray(raw?.plan) ? raw.plan : []).filter(item => !item?.financial).map(item => item?.code).filter(code => !trips.some(trip => trip.codigo === code)));
-    trips = [...new Map([...trips, ...planned].map(trip => [trip.codigo, trip])).values()];
+    const savedCodes = Array.isArray(raw.plan) ? raw.plan.filter(item => !item?.financial).map(item => item?.code) : [];
+    trips = await loadPlannedTrips(config, savedCodes);
   } catch (error) {
-    $('#cards').innerHTML = emptyState('Não foi possível restaurar sua agenda.', error.message, 'reload', 'Tentar novamente');
     catalogStatus = 'error';
+    $('#cards').setAttribute('aria-busy', 'false');
+    $('#cards').innerHTML = emptyState('Não foi possível restaurar sua agenda.', error.message, 'reload', 'Tentar novamente');
     $('#cards [data-action=reload]').addEventListener('click', () => location.reload());
+    $('#financial-load-status').textContent = `Não foi possível restaurar sua agenda. ${error.message}`;
+    $('#financial-load-retry').hidden = false;
+    $('#financial-load-retry').addEventListener('click', () => location.reload());
     return;
   }
   state = normalizeState(raw, trips);
@@ -216,9 +202,25 @@ async function start(initialProfile) {
   $('#financial-origin [data-current-location]').insertAdjacentHTML('beforebegin', originOptions);
   $('#interest-options').innerHTML = Object.entries(CATEGORIES).map(([key, label]) => `<label class="interest-option"><input type="checkbox" name="interests" value="${key}">${label}</label>`).join('');
   bindEvents();
-  $('#guide-preferences').disabled = false;
+  $('#financial-load-status').hidden = true;
   route();
   renderAll();
+
+  try {
+    const catalog = await loadCatalog(config);
+    trips = [...new Map([...trips, ...catalog.trips].map(trip => [trip.codigo, trip])).values()];
+    catalogResult = catalog;
+    catalogQueryKey = JSON.stringify({ page: 1, category: '', search: '', region: '', freeOnly: false, childrenOnly: false, environment: '' });
+    catalogStatus = 'ready';
+  } catch (error) {
+    catalogStatus = 'error';
+    $('#cards').innerHTML = emptyState('O catálogo não carregou.', error.message, 'retry-catalog', 'Tentar novamente');
+    $('#cards').setAttribute('role', 'alert');
+    return;
+  } finally {
+    $('#cards').setAttribute('aria-busy', 'false');
+  }
+  renderCards();
 }
 
 function renderAll() { renderProfile(); renderCards(); renderCalendar(); renderBudget(); renderPlan(); }
@@ -251,7 +253,7 @@ function renderPagination(result) {
     + button(result.page + 1, 'Próxima página', icon('chevron-right'), result.page === result.pageCount);
 }
 async function renderCards(focusPage = false) {
-  if (!state || (view !== 'explorar' && view !== 'favoritos')) return;
+  if (!state || catalogStatus === 'loading' || (view !== 'explorar' && view !== 'favoritos')) return;
   const requestId = ++catalogRequest, query = catalogQuery(), key = JSON.stringify(query);
   const eventsSelected = query.category === EVENT_CATEGORY;
   $('#cards').setAttribute('aria-busy', 'true');
@@ -263,6 +265,7 @@ async function renderCards(focusPage = false) {
       const result = await loadCatalog(config, fetch, query);
       if (requestId !== catalogRequest) return;
       catalogResult = result; catalogQueryKey = key;
+      catalogStatus = 'ready';
       const retained = trips.filter(trip => state.plan.some(item => item.code === trip.codigo));
       trips = [...new Map([...retained, ...result.trips].map(trip => [trip.codigo, trip])).values()];
     }
@@ -415,7 +418,7 @@ function route({ moveFocus = false } = {}) {
   const hash = location.hash.slice(1);
   const target = document.getElementById(hash);
   const guideTopic = target?.matches('.guide-topic > h2') ? target : null;
-  view = guideTopic ? 'guia' : ['explorar', 'meu-mes', 'favoritos', 'chat', 'financeiro', 'guia'].includes(hash) ? hash : 'explorar';
+  view = guideTopic ? 'guia' : ['explorar', 'meu-mes', 'favoritos', 'chat', 'financeiro', 'guia'].includes(hash) ? hash : 'financeiro';
   if (view !== previousView) { catalogPage = 1; catalogRequest++; }
   document.querySelectorAll('[data-nav]').forEach(link => {
     link.classList.toggle('active', link.dataset.nav === view);
@@ -426,25 +429,27 @@ function route({ moveFocus = false } = {}) {
   $('#chat-screen').hidden = view !== 'chat';
   $('#financial-screen').hidden = view !== 'financeiro';
   $('#guide-screen').hidden = view !== 'guia';
-  if (view === 'financeiro') financialPlanner.open();
-  else if (previousView === 'financeiro') financialPlanner.close();
+  if (view === 'financeiro') {
+    if (state) financialPlanner.open();
+  } else if (previousView === 'financeiro') financialPlanner.close();
   $('.content-layout').hidden = view === 'chat' || view === 'financeiro' || view === 'guia';
   $('#catalog-section').hidden = view === 'meu-mes';
   $('#month-section').hidden = view !== 'meu-mes';
-  $('#page-title').textContent = { explorar: 'Bora fazer algo diferente?', favoritos: 'A vontade de ir fica guardada.', 'meu-mes': 'Seu tempo livre merece um plano.', chat: 'Chat BSBora', financeiro: 'Seu passeio, com todos os custos.', guia: 'Guia de uso' }[view];
-  $('#page-description').textContent = { explorar:'Seu próximo rolê pode estar mais perto do que você imagina.', favoritos:'Seus lugares favoritos, prontos para virar boas histórias.', 'meu-mes':'Dias livres, boas escolhas e o orçamento sob controle.', chat:'Seu próximo rolê começa com uma conversa.', financeiro: 'Veja o que está confirmado, estimado ou ainda precisa de informação.', guia: 'Encontre passeios no DF, compare custos e organize seus dias livres no BsBora.' }[view];
+  $('#page-title').textContent = { explorar: 'Bora fazer algo diferente?', favoritos: 'A vontade de ir fica guardada.', 'meu-mes': 'Seu tempo livre merece um plano.', chat: 'Chat BSBora', financeiro: 'Planejar com custos', guia: 'Guia de uso' }[view];
+  $('#page-description').textContent = { explorar:'Seu próximo rolê pode estar mais perto do que você imagina.', favoritos:'Seus lugares favoritos, prontos para virar boas histórias.', 'meu-mes':'Dias livres, boas escolhas e o orçamento sob controle.', chat:'Tire dúvidas e receba indicações de passeios no Distrito Federal.', financeiro: 'Veja quanto o passeio pode custar para o grupo, incluindo transporte, alimentação e outros gastos.', guia: 'Encontre passeios no DF, compare custos e organize seus dias livres no BsBora.' }[view];
   $('#section-title').textContent = view === 'favoritos' ? 'Seus próximos “bora?”' : 'Principais Passeios';
   if (view === 'chat') {
     initializeConversation();
     $('#chat-messages').scrollTop = $('#chat-messages').scrollHeight;
     if (!document.querySelector('dialog[open]') && !(compactChat.matches && !$('#chat-history').hidden)) $('#chat-input').focus({ preventScroll: true });
-  } else if (moveFocus && (view === 'guia' || previousView === 'guia')) {
+  } else if (moveFocus && !document.querySelector('dialog[open]')
+      && (view === 'guia' || view === 'financeiro' || previousView === 'guia')) {
     const heading = guideTopic ?? $('#page-title');
     heading.focus({ preventScroll: true });
     if (guideTopic) guideTopic.scrollIntoView();
     else window.scrollTo(0, 0);
   }
-  if (catalogStatus === 'ready' && state) { renderCards(); renderPlan(); }
+  if (state) { renderCards(); renderPlan(); }
 }
 function navigate(target) {
   if (location.hash === `#${target}`) route(); else location.hash = target;
@@ -541,6 +546,8 @@ function addTrip(event) {
   persistPlanning(); closeDialog(); renderAll(); toast(`${selectedTrip.nome} entrou no seu mês. Bora viver essa história!`);
 }
 function autoPlan() {
+  if (catalogStatus === 'loading') return toast('O catálogo está carregando. Tente novamente em instantes.');
+  if (catalogStatus === 'error') return toast('Abra Explorar para tentar carregar o catálogo novamente.');
   const month = dateKey(calendarDate).slice(0,7);
   const free = [...state.freeDates].filter(date => date >= today && date.startsWith(month) && !state.plan.some(item => item.date === date)).sort();
   if (!free.length) {
@@ -589,15 +596,14 @@ function setChatHistoryOpen(open, focus = false) {
 }
 function updateChatControls() {
   const busy = pendingReplies.has(conversationStore.active.id);
-  document.querySelectorAll('#chat-form input, #chat-form button, #chat-start-form input, #chat-start-form button, [data-prompt]')
+  document.querySelectorAll('#chat-form input, #chat-form button, [data-prompt]')
     .forEach(control => { control.disabled = busy; });
   $('#chat-form').setAttribute('aria-busy', String(busy));
   $('#chat-screen .quick-prompts').hidden = conversationStore.active.messages.some(message => message.role === 'user');
   $('#chat-delete').disabled = !conversationStore.active.messages.length;
   const itinerary = conversationItinerary(conversationStore.active);
-  $('#chat-download').disabled = busy || !itinerary;
-  $('#chat-download-hint').textContent = busy ? 'Aguarde a resposta do assistente.'
-    : itinerary ? 'Arquivo de texto com o último roteiro pronto.' : 'Disponível quando o roteiro estiver pronto.';
+  $('#chat-download').hidden = !itinerary;
+  $('#chat-download').disabled = busy;
 }
 function setChatOptionsOpen(open, focus = false) {
   $('#chat-options-panel').hidden = !open;
@@ -618,8 +624,8 @@ function initializeConversation(showLatestReply = false) {
     thread.replaceChildren(...conversation.messages.map(message => messageElement(message.content, message.role === 'user', message.references, message.observability, message.placeReferences)));
   } else {
     const welcome = messageElement(usesLocalAssistant
-      ? 'Me conte que passeio você quer fazer no DF. Para marcar, diga o passeio e a data aqui no chat: eu preparo o roteiro e adiciono à sua agenda, se os horários e o orçamento permitirem. O transporte usa estimativas simuladas.'
-      : 'Bora aproveitar o DF? Me diga se você quer natureza, cultura, gastronomia ou um passeio que custe pouco. Vou buscar opções no catálogo, usando seu grupo e seu saldo. O transporte é simulado.');
+      ? 'Quer saber o horário de um museu, o preço da entrada ou encontrar um parque para visitar? Posso consultar o catálogo e indicar passeios pelo DF. Para organizar a saída e calcular os gastos, abra **Planejar com custos**.'
+      : 'Posso indicar passeios de natureza, cultura e gastronomia ou buscar opções econômicas no catálogo. Para organizar a saída e calcular os gastos, abra **Planejar com custos**.');
     const name = state?.profile.name;
     welcome.querySelector('.chat-response p').prepend(name ? `Oi, ${name}! ` : 'Oi! ');
     thread.replaceChildren(welcome);
@@ -631,57 +637,28 @@ function initializeConversation(showLatestReply = false) {
     ? thread.scrollTop + latest.getBoundingClientRect().top - thread.getBoundingClientRect().top - parseFloat(getComputedStyle(thread).paddingTop)
     : thread.scrollHeight;
 }
-function openAssistant(message = '') {
+function openAssistant() {
   if (compactChat.matches) setChatHistoryOpen(false);
   navigate('chat');
-  route();
-  if (message) assistantReply(message);
 }
 async function assistantReply(message) {
   const conversation = conversationStore.active;
   if (pendingReplies.has(conversation.id)) return;
   appendMessage(message, true);
   const userMessage = conversation.messages.at(-1);
-  if (catalogStatus === 'loading') return appendMessage('O catálogo ainda está carregando. Envie sua mensagem novamente em instantes para buscar as opções.');
-  if (catalogStatus === 'error') return appendMessage('Não consegui carregar o catálogo de passeios. Abra a aba Explorar e use “Tentar novamente” na lista de passeios para tentar carregar as opções.');
+  if (!state) return appendMessage('Aguarde o carregamento das suas preferências e da agenda.');
   if (usesLocalAssistant) {
     pendingReplies.set(conversation.id, true);
     initializeConversation();
     try {
-      let body = buildChatRequest(message, conversationContext(conversation), state, trips, dateKey(calendarDate).slice(0, 7), config);
-      let result = await requestAssistant(config.assistantEndpoint, body);
+      const body = buildChatRequest(message, conversationContext(conversation), state, trips, dateKey(calendarDate).slice(0, 7), config);
+      const result = await requestAssistant(config.assistantEndpoint, body);
       if (!conversationStore.conversations.includes(conversation)) return;
-      // Uma data em outro mês consulta seu saldo e seus conflitos antes de gerar etapas.
-      if (result.required_context_month) {
-        body = buildChatRequest(message, conversationContext(conversation), state, trips, result.required_context_month, config);
-        result = await requestAssistant(config.assistantEndpoint, body);
-        if (!conversationStore.conversations.includes(conversation)) return;
-        if (result.required_context_month) throw new Error('Não consegui definir o mês do passeio. Informe a data completa e tente novamente.');
-      }
-      if (result.schedule_requested && result.itinerary.length) {
-        try {
-          const fresh = await loadPlannedTrips(config, result.itinerary.map(step => step.codigo));
-          if (!conversationStore.conversations.includes(conversation)) return;
-          // A amostra da tela pode não conter os passeios que o chat encontrou.
-          const codes = new Set(result.itinerary.map(step => step.codigo));
-          const updatedTrips = [...trips.filter(trip => !codes.has(trip.codigo)), ...fresh];
-          const staged = stageAssistantPlan(result, state, updatedTrips);
-          state.plan = staged.plan; state.freeDates = staged.freeDates; trips = updatedTrips;
-          calendarDate = new Date(`${result.itinerary[0].date.slice(0, 7)}-01T12:00:00`);
-          persistPlanning(); renderAll();
-          result = { ...result, agenda_saved: true, message: staged.added
-            ? `Pronto! Adicionei ${staged.added === 1 ? 'o passeio' : 'os passeios'} à sua agenda. Veja em “Meu mês” ou baixe o roteiro no menu de opções.`
-            : 'Esse roteiro já está na sua agenda. Veja em “Meu mês” ou baixe pelo menu de opções.' };
-        } catch (error) {
-          result = { ...result, message: `Preparei um roteiro, mas não consegui adicioná-lo à agenda: ${error.message}` };
-        }
-      }
       userMessage.context = true;
       conversationStore.append(conversation, { role: 'assistant', content: formatAssistantResponse({ ...result, cinema_references: [], place_references: [] }),
         context: true, contextContent: formatAssistantResponse(result), references: result.cinema_references,
         placeReferences: result.place_references,
-        observability: result.observability,
-        itineraryText: result.itinerary.length || result.planner_itinerary ? formatAssistantResponse(result) : undefined });
+        observability: result.observability });
     } catch (error) {
       conversationStore.append(conversation, { role: 'assistant', content: error.message });
     } finally {
@@ -696,17 +673,27 @@ async function assistantReply(message) {
     }
     return;
   }
+  if (catalogStatus === 'loading') return appendMessage('O catálogo ainda está carregando. Envie sua mensagem novamente em instantes para buscar as opções.');
+  if (catalogStatus === 'error') return appendMessage('Não consegui carregar o catálogo de passeios. Abra Explorar e use “Tentar novamente”.');
   const query = message.toLocaleLowerCase('pt-BR'), budget = summarize(state.plan, trips, state.profile, dateKey(calendarDate).slice(0,7));
+  if (/\broteiro\b|\b(?:monte|planeje|organize|marque|agende)\b/.test(query)) {
+    return appendMessage('Abra **Planejar com custos** para organizar o passeio e avaliar os gastos do grupo.');
+  }
   const wanted = /natureza|parque|verde|ar livre/.test(query) ? 'natureza' : /arte|cultura|museu|galeria/.test(query) ? 'cultura' : /comida|comer|gastronomia|feira/.test(query) ? 'gastronomia' : /cinema|filme/.test(query) ? 'entretenimento' : null;
   if (/clima|chuva|tempo hoje|aberto|funciona|horário|acessibilidade/.test(query)) {
     appendMessage('O assistente não consulta clima ou condições de visitação em tempo real. Confira as informações e a fonte nos detalhes do passeio. Posso filtrar opções de natureza, cultura e gastronomia; o transporte é simulado.'); return;
   }
-  let candidates = trips.filter(t => (!wanted || t.categoria === wanted) && (!state.profile.children || t.adequado_criancas === true)).map(trip => ({trip,cost:estimateTrip(trip,state.profile)})).filter(item => item.cost && item.cost.total <= budget.available).sort((a,b) => a.cost.total-b.cost.total).slice(0,2);
-  if (!wanted && !/barato|pouco|gratuit|econom|suger|passeio|rol[eê]|fazer|oi|ol[aá]|ajud|fam[ií]lia/.test(query)) {
+  const freeEntry = /gratuit|grátis|de graça/.test(query);
+  const candidates = trips.filter(trip => (!wanted || trip.categoria === wanted)
+    && (!freeEntry || trip.preco_maximo === 0) && (!state.profile.children || trip.adequado_criancas === true))
+    .map(trip => ({ trip, cost: estimateTrip(trip, state.profile) }))
+    .filter(item => item.cost && item.cost.total <= budget.available).sort((a, b) => a.cost.total - b.cost.total).slice(0, 2);
+  if (!wanted && !freeEntry && !/barato|pouco|econom|suger|passeio|rol[eê]|fazer|oi|ol[aá]|ajud|fam[ií]lia/.test(query)) {
     appendMessage('Nesta demonstração, consigo buscar opções por natureza, cultura, gastronomia e menor custo. Tente “quero natureza” ou “quero gastar pouco”. As sugestões usam filtros do catálogo, sem IA conectada.'); return;
   }
   if (!candidates.length) return appendMessage('Não encontrei um passeio com preço disponível que caiba no seu saldo para essa escolha. Tente outra categoria ou ajuste suas preferências. Preço desconhecido não é tratado como gratuito.');
-  appendMessage(`Pensando no seu grupo de ${state.profile.participants} ${state.profile.participants === 1 ? 'pessoa' : 'pessoas'} e no saldo de ${money(budget.available)}, estas opções podem combinar:\n\n${candidates.map(({trip,cost}) => `${trip.nome} · ${CATEGORIES[trip.categoria]}\n${money(cost.total)} para o grupo, incluindo ${TRANSPORTS[state.profile.transport].toLowerCase()} ida e volta. ${state.profile.interests.includes(trip.categoria) ? 'Combina com seus interesses. ' : ''}${trip.preco_maximo === 0 ? 'A entrada está cadastrada como gratuita.' : 'Usamos o maior preço de entrada cadastrado.'}`).join('\n\n')}\n\nProcure o nome na aba Explorar e toque em + para escolher dia e período. ${isDemo ? 'Todos os locais e valores são fictícios.' : 'Transporte e distâncias são simulados. Confira preços e condições na fonte do passeio.'}`);
+  appendMessage(`Estas opções podem combinar com seu grupo:\n\n${candidates.map(({ trip }) =>
+    `${trip.nome} · ${CATEGORIES[trip.categoria]}\nEntrada por pessoa · ${entryPrice(trip)}\nFonte: ${trip.fonte_url}`).join('\n\n')}\n\n${isDemo ? 'Todos os locais e valores são fictícios.' : 'Confira preços e condições na fonte do passeio.'}`);
 }
 function exportPlan() {
   const month = dateKey(calendarDate).slice(0,7), entries = state.plan.filter(item => item.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));
@@ -759,7 +746,7 @@ function bindChatEvents() {
     const dialog = $('#chat-delete-dialog');
     if (!conversationStore.remove(dialog.dataset.conversationId)) return;
     dialog.close();
-    initializeConversation(); $('#chat-input').value = ''; $('#chat-start-input').value = '';
+    initializeConversation(); $('#chat-input').value = '';
     if (compactChat.matches) setChatHistoryOpen(false);
     $(pendingReplies.has(conversationStore.active.id) ? '#chat-messages' : '#chat-input').focus({ preventScroll: true });
     toast('Conversa excluída do histórico.');
@@ -790,11 +777,6 @@ function bindChatEvents() {
     if (event.key === 'Escape' && !$('#chat-options-panel').hidden) { setChatOptionsOpen(false, true); event.preventDefault(); return; }
     if (event.key === 'Escape' && !$('#chat-history').hidden) { setChatHistoryOpen(false, true); event.preventDefault(); }
   });
-  $('#chat-start-form').addEventListener('submit', event => {
-    event.preventDefault();
-    const input = $('#chat-start-input'), message = input.value.trim();
-    if (message) { openAssistant(message); input.value = ''; }
-  });
   $('#chat-form').addEventListener('submit', event => {
     event.preventDefault();
     const input = $('#chat-input'), message = input.value.trim();
@@ -804,44 +786,28 @@ function bindChatEvents() {
     const action = event.target.closest('[data-action]');
     if (action?.dataset.action === 'assistant') openAssistant();
     const prompt = event.target.closest('[data-prompt]');
-    if (prompt) openAssistant(prompt.dataset.prompt);
+    if (prompt) assistantReply(prompt.dataset.prompt);
+  });
 
-
-      // NOVO: Lógica dos botões de localização no Chat
-  const chatGeoBtn = document.getElementById('chat-geolocation');
-  const chatStartGeoBtn = document.getElementById('chat-start-geolocation');
-
-  const handleGeoClick = async (btn, inputId) => {
+  const chatGeoBtn = $('#chat-geolocation');
+  chatGeoBtn.addEventListener('click', async () => {
     if (!canUseGeolocation()) {
       toast(geolocationMessage('unavailable'));
       return;
     }
-    
-    const inputElement = document.getElementById(inputId);
-    if (!inputElement) return;
-
-    btn.disabled = true;
-    
+    const input = $('#chat-input'), conversation = conversationStore.active;
+    chatGeoBtn.disabled = true;
     try {
       const region = await requestRegion();
-      const textToInsert = `[Localização: ${region}] `;
-      // Adiciona a localização no início do texto que já está no input
-      inputElement.value = textToInsert + inputElement.value;
-      inputElement.focus();
+      if (view !== 'chat' || conversationStore.active !== conversation) return;
+      input.value = `[Localização: ${region}] ${input.value}`;
+      input.focus();
       toast(`Localização aproximada adicionada: ${region}`);
     } catch (errorCode) {
       toast(geolocationMessage(errorCode));
     } finally {
-      btn.disabled = false;
+      chatGeoBtn.disabled = pendingReplies.has(conversationStore.active.id);
     }
-  };
-
-  if (chatGeoBtn) {
-    chatGeoBtn.addEventListener('click', () => handleGeoClick(chatGeoBtn, 'chat-input'));
-  }
-  if (chatStartGeoBtn) {
-    chatStartGeoBtn.addEventListener('click', () => handleGeoClick(chatStartGeoBtn, 'chat-start-input'));
-  }
   });
 }
 function bindEvents() {

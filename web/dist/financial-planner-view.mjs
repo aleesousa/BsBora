@@ -430,6 +430,7 @@ export function mountFinancialPlanner(root, {
       form.elements.criancas.checked = defaults.criancas === true;
       dateInput.min = dateKey(new Date());
       dateInput.value = defaults.data ?? dateKey(new Date());
+      form.inert = false;
     },
     close() { session.cancel(); },
   };

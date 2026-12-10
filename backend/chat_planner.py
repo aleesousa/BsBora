@@ -11,7 +11,23 @@ from .calendar_queries import is_calendar_only
 from .contracts import ChatRequest, ChatResponse
 from .errors import AssistantError
 from .intent import extrair_criterios, pede_parque_com_previsao, pede_previsao
-from .planning import normalized
+from .planning import asks_to_schedule, normalized
+
+
+def pede_planejamento_no_chat(mensagem: str) -> bool:
+    texto = normalized(mensagem)
+    if re.search(r"^\s*(?:como|qual|quais|quanto|quando|onde|o que|nao)\b|"
+                 r"\b(?:quero|gostaria de)\s+saber\b|\bnao\s+(?:quero|preciso|monte|planeje)\b", texto):
+        return False
+    if asks_to_schedule(texto):
+        return True
+    return bool(re.search(
+        r"\b(?:planej(?:e|ar)|organiz(?:e|ar)|mont(?:e|ar)|cri(?:e|ar)|prepar(?:e|ar))\b"
+        r"[^.!?]*\b(?:roteiros?|passeios?|role|dia|semana|agenda|programacao|orcamento)\b"
+        r"|\b(?:quero|queria|gostaria de|preciso de|sugira|indique|fac[ao]|fazer)\s+"
+        r"(?:(?:um|o|meu)\s+)?roteiro\b",
+        texto,
+    ))
 
 
 def pede_roteiro(mensagem: str) -> bool:
