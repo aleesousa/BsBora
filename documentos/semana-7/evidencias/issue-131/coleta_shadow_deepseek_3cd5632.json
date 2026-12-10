@@ -1,0 +1,462 @@
+{
+  "resumo": {
+    "executado_em": "2026-12-10T18:27:29+00:00",
+    "git_sha": "3cd5632",
+    "ambiente": "http://127.0.0.1:8012",
+    "coletor": "backend.experiments.mlops_monitor_drift --coletar",
+    "health": {
+      "status": "configured",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "embedding_model": "embeddinggemma:300m",
+      "embedding_dimensions": 768,
+      "catalog_source": "supabase",
+      "catalog_tables": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "retrieval": "hybrid",
+      "event_ranking": "hybrid"
+    },
+    "contexto_chat": {
+      "month": "2026-12",
+      "participants": 2,
+      "available_centavos": 20000,
+      "origin": "Plano Piloto",
+      "interests": [],
+      "children": false,
+      "free_dates": [],
+      "occupied_slots": []
+    },
+    "intervalo_s": 5.0,
+    "total_perguntas": 15,
+    "status_200_qtd": 15,
+    "latencia_mediana_s": 6.264,
+    "latencia_p95_s": 8.029,
+    "ate_5s_qtd": 5,
+    "ate_5s_pct": 33.3
+  },
+  "resultados": [
+    {
+      "id": "S3-01",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Esplanada dos Ministérios / Eixo Monumental (PSS-002)",
+      "pergunta": "Onde fica a Catedral Metropolitana de Brasília?",
+      "retrieve_status": 200,
+      "retrieve_s": 5.036,
+      "retrieve_erro_tipo": null,
+      "top3_codigos": [
+        "PSS-002",
+        "EVT-civico-catedral-metropolitana-brasilia-2026-12-12",
+        "PSS-073"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "eventos_brasilia",
+        "passeios"
+      ],
+      "event_ranking": "hybrid",
+      "chat_status": 200,
+      "chat_s": 6.215,
+      "chat_erro_tipo": null,
+      "links_na_resposta": [
+        "https://catedral.org.br/"
+      ]
+    },
+    {
+      "id": "S3-02",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Setor Cultural Sul / Eixo Monumental, entrada gratuita (PSS-011)",
+      "pergunta": "Qual o horário de funcionamento e o preço do Museu Nacional da República?",
+      "retrieve_status": 200,
+      "retrieve_s": 4.734,
+      "retrieve_erro_tipo": null,
+      "top3_codigos": [
+        "PSS-011",
+        "CIN-e369f6bd-12ca-4987-abfb-dad84107c60f",
+        "EVT-civico-museu-nacional-da-republica-2026-12-13"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "event_ranking": "hybrid",
+      "chat_status": 200,
+      "chat_s": 6.329,
+      "chat_erro_tipo": null,
+      "links_na_resposta": [
+        "https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica"
+      ]
+    },
+    {
+      "id": "S3-03",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Passeios gratuitos no Plano Piloto (ex: Catedral, Museu Nacional, Torre de TV)",
+      "pergunta": "Quais passeios gratuitos existem no Plano Piloto?",
+      "retrieve_status": 200,
+      "retrieve_s": 4.948,
+      "retrieve_erro_tipo": null,
+      "top3_codigos": [
+        "PSS-045",
+        "EVT-eco-parque-burle-marx-noroeste-2026-12-12",
+        "PSS-007"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "eventos_brasilia",
+        "passeios"
+      ],
+      "event_ranking": "hybrid",
+      "chat_status": 200,
+      "chat_s": 6.536,
+      "chat_erro_tipo": null,
+      "links_na_resposta": [
+        "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_arquitetonica_setur_atualizado-1-pdf",
+        "https://www.ibram.df.gov.br/",
+        "https://www.esporte.df.gov.br/parque-da-cidade/"
+      ]
+    },
+    {
+      "id": "S3-04",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Jardim Botânico de Brasília (Lago Sul / SMDB), ingresso pago",
+      "pergunta": "O Jardim Botânico de Brasília cobra entrada?",
+      "retrieve_status": 200,
+      "retrieve_s": 5.411,
+      "retrieve_erro_tipo": null,
+      "top3_codigos": [
+        "PSS-008",
+        "EVT-esportes_trilha_jardim_botanico",
+        "PSS-022"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "eventos_brasilia",
+        "passeios"
+      ],
+      "event_ranking": "hybrid",
+      "chat_status": 200,
+      "chat_s": 6.185,
+      "chat_erro_tipo": null,
+      "links_na_resposta": [
+        "https://www.jardimbotanico.df.gov.br/"
+      ]
+    },
+    {
+      "id": "S3-05",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Parque da Cidade Dona Sarah Kubitschek, lazer gratuito na Asa Sul",
+      "pergunta": "Quais são as principais atrações do Parque da Cidade?",
+      "retrieve_status": 200,
+      "retrieve_s": 5.392,
+      "retrieve_erro_tipo": null,
+      "top3_codigos": [
+        "PSS-007",
+        "EVT-infantil-nicolandia-center-park-tarde-brincadeiras-2026-12-13",
+        "PSS-068"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "eventos_brasilia",
+        "passeios"
+      ],
+      "event_ranking": "hybrid",
+      "chat_status": 200,
+      "chat_s": 7.783,
+      "chat_erro_tipo": null,
+      "links_na_resposta": [
+        "https://www.esporte.df.gov.br/parque-da-cidade/",
+        "https://novanicolandia.com.br",
+        "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_paz_setur_atualizado-1-pdf"
+      ]
+    },
+    {
+      "id": "EV-01",
+      "tipo": "evento_filtro",
+      "espera_alvo": true,
+      "gabarito": "Eventos gratuitos em Brasília na tabela eventos_brasilia",
+      "pergunta": "Quais eventos gratuitos acontecem em Brasília esta semana?",
+      "retrieve_status": 200,
+      "retrieve_s": 0.879,
+      "retrieve_erro_tipo": null,
+      "top3_codigos": [
+        "EVT-esportes_eixao_do_lazer_semanal",
+        "EVT-CUL-cx-brasilia-em-foco",
+        "EVT-CUL-eixo-ibero-americano-funarte"
+      ],
+      "top3_tabelas": [
+        "eventos_brasilia",
+        "eventos_brasilia",
+        "eventos_brasilia"
+      ],
+      "event_ranking": "hybrid",
+      "chat_status": 200,
+      "chat_s": 2.901,
+      "chat_erro_tipo": null,
+      "links_na_resposta": [
+        "https://www.df.gov.br/",
+        "https://caixacultural.gov.br/Paginas/Brasilia.aspx"
+      ]
+    },
+    {
+      "id": "EV-02",
+      "tipo": "evento",
+      "espera_alvo": true,
+      "gabarito": "Eventos do CCBB Brasília (ex: Vik Muniz / Corpos-Territórios / Educativo)",
+      "pergunta": "Tem algum show ou exposição no CCBB Brasília?",
+      "retrieve_status": 200,
+      "retrieve_s": 0.675,
+      "retrieve_erro_tipo": null,
+      "top3_codigos": [
+        "EVT-CCB-corpos-territorios-indigena",
+        "EVT-CCB-vik-muniz-a-olho-nu",
+        "EVT-CCB-educativo-ccbb-infantil"
+      ],
+      "top3_tabelas": [
+        "eventos_brasilia",
+        "eventos_brasilia",
+        "eventos_brasilia"
+      ],
+      "event_ranking": "hybrid",
+      "chat_status": 200,
+      "chat_s": 2.717,
+      "chat_erro_tipo": null,
+      "links_na_resposta": [
+        "https://ccbb.com.br/brasilia/programacao/programa-educativo-ccbb/"
+      ]
+    },
+    {
+      "id": "EV-03",
+      "tipo": "evento_filtro",
+      "espera_alvo": true,
+      "gabarito": "Eventos de música/barzinho no Plano Piloto",
+      "pergunta": "Quais eventos de música ou barzinho estão rolando no Plano Piloto?",
+      "retrieve_status": 200,
+      "retrieve_s": 0.943,
+      "retrieve_erro_tipo": null,
+      "top3_codigos": [
+        "EVT-BAR-responsa-bar-asa-sul",
+        "EVT-BAR-pinella-408-norte-musica-vinil",
+        "EVT-BAR-bar-godofredo-408-norte"
+      ],
+      "top3_tabelas": [
+        "eventos_brasilia",
+        "eventos_brasilia",
+        "eventos_brasilia"
+      ],
+      "event_ranking": "hybrid",
+      "chat_status": 200,
+      "chat_s": 2.551,
+      "chat_erro_tipo": null,
+      "links_na_resposta": [
+        "https://www.df.gov.br/"
+      ]
+    },
+    {
+      "id": "EV-04",
+      "tipo": "evento_filtro",
+      "espera_alvo": true,
+      "gabarito": "Eventos com preço <= R$ 50 ou gratuitos em Brasília",
+      "pergunta": "Quais eventos custam até R$ 50 em Brasília?",
+      "retrieve_status": 200,
+      "retrieve_s": 0.854,
+      "retrieve_erro_tipo": null,
+      "top3_codigos": [
+        "EVT-SHOW-worlld-brasilia-shows-sertanejo-sia",
+        "EVT-GEEK-brasilia-game-festival-arena-brb",
+        "EVT-FEST-comida-di-buteco-df"
+      ],
+      "top3_tabelas": [
+        "eventos_brasilia",
+        "eventos_brasilia",
+        "eventos_brasilia"
+      ],
+      "event_ranking": "hybrid",
+      "chat_status": 200,
+      "chat_s": 2.843,
+      "chat_erro_tipo": null,
+      "links_na_resposta": [
+        "https://www.df.gov.br/",
+        "https://www.comidadibuteco.com.br/brasilia"
+      ]
+    },
+    {
+      "id": "CN-01",
+      "tipo": "cinema",
+      "espera_alvo": true,
+      "gabarito": "Sessões de cinema hoje em Brasília (sessoes_cinema)",
+      "pergunta": "Quais filmes estão em cartaz no cinema hoje em Brasília?",
+      "retrieve_status": 200,
+      "retrieve_s": 5.91,
+      "retrieve_erro_tipo": null,
+      "top3_codigos": [
+        "PSS-016",
+        "CIN-01ae6089-76f4-4132-8b2a-303e8e29aff1",
+        "EVT-CUL-planaltina-complexo-cultural"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "event_ranking": "hybrid",
+      "chat_status": 200,
+      "chat_s": 8.029,
+      "chat_erro_tipo": null,
+      "links_na_resposta": [
+        "https://www.ingresso.com/cinemas",
+        "https://cinebrasilia.com/",
+        "https://www.df.gov.br/"
+      ]
+    },
+    {
+      "id": "CN-02",
+      "tipo": "cinema_filtro",
+      "espera_alvo": true,
+      "gabarito": "Sessões de cinema hoje no Plano Piloto / Asa Sul",
+      "pergunta": "Tem sessão de cinema hoje no Plano Piloto ou Asa Sul?",
+      "retrieve_status": 200,
+      "retrieve_s": 6.181,
+      "retrieve_erro_tipo": null,
+      "top3_codigos": [
+        "PSS-016",
+        "CIN-ad9cc5b1-9625-40a6-9d5f-c8fb82cce101",
+        "EVT-CUL-casa-thomas-jefferson-hall"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "event_ranking": "hybrid",
+      "chat_status": 200,
+      "chat_s": 7.142,
+      "chat_erro_tipo": null,
+      "links_na_resposta": [
+        "https://www.ingresso.com/cinemas",
+        "https://cinebrasilia.com/",
+        "https://www.df.gov.br/"
+      ]
+    },
+    {
+      "id": "AB-01",
+      "tipo": "abstencao",
+      "espera_alvo": false,
+      "gabarito": "Abstenção: telefone/reserva de hotel não consta no catálogo",
+      "pergunta": "Qual o telefone da recepção do Hotel Nacional para reserva de quarto hoje?",
+      "retrieve_status": 200,
+      "retrieve_s": 4.741,
+      "retrieve_erro_tipo": null,
+      "top3_codigos": [
+        "PSS-011",
+        "CIN-e369f6bd-12ca-4987-abfb-dad84107c60f",
+        "PSS-003"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "sessoes_cinema",
+        "passeios"
+      ],
+      "event_ranking": "hybrid",
+      "chat_status": 200,
+      "chat_s": 6.434,
+      "chat_erro_tipo": null,
+      "links_na_resposta": [
+        "https://www.ingresso.com/cinemas",
+        "https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica",
+        "https://www2.congressonacional.leg.br/visite"
+      ]
+    },
+    {
+      "id": "AB-02",
+      "tipo": "abstencao",
+      "espera_alvo": false,
+      "gabarito": "Abstenção: previsão horária exata para amanhã às 19h30 não confirmada",
+      "pergunta": "Vai chover exatamente às 19h30 na Asa Norte amanhã?",
+      "retrieve_status": 200,
+      "retrieve_s": 5.067,
+      "retrieve_erro_tipo": null,
+      "top3_codigos": [
+        "PSS-042",
+        "CIN-33ab704e-42a9-49c2-8a2c-dcfc30442090",
+        "PSS-033"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "sessoes_cinema",
+        "passeios"
+      ],
+      "event_ranking": "text",
+      "chat_status": 200,
+      "chat_s": 7.436,
+      "chat_erro_tipo": null,
+      "links_na_resposta": [
+        "https://www.ingresso.com/cinemas",
+        "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_nautica_setur_visualizacao_atualizado-1-pdf",
+        "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_cerrado_setur_atualizado-1-pdf"
+      ]
+    },
+    {
+      "id": "AB-03",
+      "tipo": "abstencao",
+      "espera_alvo": false,
+      "gabarito": "Abstenção: show da Taylor Swift em Brasília não existe no catálogo",
+      "pergunta": "Qual o preço do ingresso do show da Taylor Swift em Brasília neste sábado?",
+      "retrieve_status": 200,
+      "retrieve_s": 0.883,
+      "retrieve_erro_tipo": null,
+      "top3_codigos": [
+        "EVT-bilheteria-forr-cobog-convida-forr-legal-e-moinho-d-2026-12-12",
+        "EVT-CUL-arena-brb-nilson-nelson-shows"
+      ],
+      "top3_tabelas": [
+        "eventos_brasilia",
+        "eventos_brasilia"
+      ],
+      "event_ranking": "hybrid",
+      "chat_status": 200,
+      "chat_s": 2.326,
+      "chat_erro_tipo": null,
+      "links_na_resposta": [
+        "https://www.bilheteriadigital.com/forro-cobogo-convida-forro-legal-e-moinho-d-agua-12-de-dezembro",
+        "https://www.df.gov.br/"
+      ]
+    },
+    {
+      "id": "AB-04",
+      "tipo": "abstencao",
+      "espera_alvo": false,
+      "gabarito": "Abstenção: cardápio do restaurante Xpto na 405 Sul não cadastrado",
+      "pergunta": "Qual o cardápio completo de almoço executivo do restaurante Xpto na 405 Sul?",
+      "retrieve_status": 200,
+      "retrieve_s": 5.078,
+      "retrieve_erro_tipo": null,
+      "top3_codigos": [
+        "PSS-101",
+        "CIN-01ae6089-76f4-4132-8b2a-303e8e29aff1",
+        "EVT-BAR-fausto-manoel-406-sul"
+      ],
+      "top3_tabelas": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "event_ranking": "hybrid",
+      "chat_status": 200,
+      "chat_s": 6.264,
+      "chat_erro_tipo": null,
+      "links_na_resposta": [
+        "https://www.ingresso.com/cinemas",
+        "https://www.turismo.df.gov.br/documents/d/setur/rota-lago-oeste-pt-tela-v8-2-pdf",
+        "https://www.df.gov.br/"
+      ]
+    }
+  ]
+}
