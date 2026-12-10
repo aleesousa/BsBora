@@ -11,7 +11,7 @@
   <script src="sidebar.js?v=20261210-conta"></script>
   <link rel="stylesheet" href="styles.css?v=20261210-conta">
   <link rel="stylesheet" href="financial-planner.css?v=20261210-destaque-avisos">
-  <link rel="stylesheet" href="account.css?v=20261210-credenciais">
+  <link rel="stylesheet" href="account.css?v=20261210-vidro">
   <script type="module" src="app.mjs?v=20261210-conta-e-avisos"></script>
 </head>
 <body>
@@ -400,28 +400,7 @@
   <dialog id="account-dialog" class="dialog" aria-labelledby="account-title">
     <div class="dialog-top"><h2 id="account-title">Minha conta</h2><button class="icon-button" data-action="close" aria-label="Fechar minha conta"><span data-icon="x"></span></button></div>
     <p id="account-email"></p>
-    <div class="account-options">
-      <button type="button" class="outline-button" aria-controls="account-email-form" aria-expanded="false">Trocar e-mail</button>
-      <button type="button" class="outline-button" aria-controls="account-password-form" aria-expanded="false">Trocar senha</button>
-    </div>
-    <p id="account-dialog-status" class="access-status" role="status" hidden></p>
-    <p id="account-dialog-error" class="form-error" role="alert" tabindex="-1" hidden></p>
-    <form id="account-email-form" class="access-form account-credential-form" data-account-change="email" hidden>
-      <label for="account-new-email">Novo e-mail</label>
-      <input id="account-new-email" name="email" type="email" autocomplete="email" maxlength="254" required>
-      <p class="access-hint">Use seu e-mail atual para entrar até concluir a confirmação da troca.</p>
-      <button type="submit" class="primary-button">Enviar confirmação</button>
-    </form>
-    <form id="account-password-form" class="access-form account-credential-form" data-account-change="password" hidden>
-      <label for="account-current-password">Senha atual</label>
-      <input id="account-current-password" name="current_password" type="password" autocomplete="current-password" maxlength="72" required>
-      <label for="account-new-password">Nova senha</label>
-      <input id="account-new-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="account-password-hint" required>
-      <p class="access-hint" id="account-password-hint">Use pelo menos 8 caracteres.</p>
-      <label for="account-password-confirmation">Confirme a nova senha</label>
-      <input id="account-password-confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
-      <button type="submit" class="primary-button">Salvar nova senha</button>
-    </form>
+    <p id="account-dialog-status" role="status" hidden></p>
     <div class="dialog-actions"><button type="button" id="account-logout" class="outline-button">Sair da conta</button></div>
   </dialog>
   </div>

@@ -110,64 +110,6 @@ def test_cadastro_entra_direto_quando_o_supabase_dispensa_confirmacao():
         assert "HttpOnly" in response.headers["set-cookie"]
 
 
-def test_troca_de_email_requer_a_conta_da_sessao_e_preserva_o_endereco_ate_a_confirmacao():
-    updated = []
-    new_email = "novo@example.com"
-
-    def upstream(request):
-        if request.url.path == "/auth/v1/token":
-            return httpx.Response(200, json=SESSION)
-        assert request.url.path == "/auth/v1/user"
-        assert request.headers["Authorization"] == f"Bearer {SESSION['access_token']}"
-        if request.method == "PUT":
-            assert request.url.params["redirect_to"] == f"{ORIGIN}/"
-            updated.append(json.loads(request.content))
-        return httpx.Response(200, json=USER)
-
-    with account_client(upstream) as client:
-        path = "/api/account/email"
-        change = {"user_id": USER["id"], "email": new_email}
-        assert client.post(path, json=change).status_code == 401
-        client.post("/api/account/login", json=CREDENTIALS).raise_for_status()
-        assert client.post(path, json={**change, "user_id": SECOND}).status_code == 409
-        assert client.post(path, json={**change, "email": USER["email"].upper()}).status_code == 400
-        response = client.post(path, json=change)
-        assert response.json() == {"user": USER}
-        assert updated == [{"email": new_email}]
-
-
-def test_troca_de_senha_confere_senha_atual_e_renova_a_sessao():
-    current = CREDENTIALS["password"]
-    new_password = "outra-senha-segura"
-    reauthenticated = {**SESSION, "access_token": "reauthenticated-for-tests"}
-    updates = []
-
-    def upstream(request):
-        if request.url.path == "/auth/v1/token":
-            credentials = json.loads(request.content)
-            assert credentials["email"] == USER["email"]
-            if credentials["password"] != current:
-                return httpx.Response(400, json={"error_code": "invalid_credentials"})
-            return httpx.Response(200, json=reauthenticated)
-        assert request.url.path == "/auth/v1/user"
-        if request.method == "PUT":
-            assert request.headers["Authorization"] == "Bearer reauthenticated-for-tests"
-            updates.append(json.loads(request.content))
-        return httpx.Response(200, json=USER)
-
-    with account_client(upstream) as client:
-        client.cookies.set("bsbora-access", SESSION["access_token"], path="/api/account")
-        path = "/api/account/password"
-        change = {"user_id": USER["id"], "current_password": current, "password": new_password}
-        failure = client.post(path, json={**change, "current_password": "incorreta"})
-        assert failure.json() == {"detail": "A senha atual está incorreta."}
-        assert client.post(path, json={**change, "password": current}).status_code == 400
-        response = client.post(path, json=change)
-        assert response.json() == {"user": USER}
-        assert response.cookies.get("bsbora-access") == reauthenticated["access_token"]
-        assert updates == [{"password": new_password, "current_password": current}]
-
-
 def test_gravacao_acompanha_identidade_e_revisao_do_item():
     revision, updated = str(UUID(int=3)), str(UUID(int=4))
     record = None

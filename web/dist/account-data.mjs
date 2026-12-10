@@ -5,11 +5,11 @@ export class AccountError extends Error {
   }
 }
 
-export async function accountRequest(path, { method = 'POST', body, timeout = 18000 } = {}) {
+export async function accountRequest(path, { method = 'POST', body } = {}) {
   const json = body === undefined ? undefined : JSON.stringify(body);
   const response = await fetch(`/api/account/${path}`, {
-    method, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(timeout),
-    ...(json ? { body: json, headers: { 'Content-Type': 'application/json' }, keepalive: path === 'data' && json.length < 14000 } : {}),
+    method, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(18000),
+    ...(json ? { body: json, headers: { 'Content-Type': 'application/json' }, keepalive: json.length < 14000 } : {}),
   });
   if (response.status === 204) return null;
   const result = await response.json().catch(() => null);
