@@ -113,6 +113,21 @@ class Planner:
         if pedido.cartaz is not None or pedido.imagem_cartaz_base64 is not None:
             return await self._planejar_cartaz(pedido, session_id, execution_id)
 
+        ocupados = set(pedido.periodos_ocupados)
+        periodo = filtros_eventos(pedido).periodo if ocupados else None
+        if len(ocupados) == 3 or periodo in ocupados:
+            dia = pedido.data.strftime("%d/%m/%Y")
+            if len(ocupados) == 3:
+                aviso = f"Todos os períodos de {dia} já estão ocupados em Meu mês. Escolha outra data."
+            else:
+                turno = "manhã" if periodo == "manha" else periodo
+                aviso = f"A {turno} de {dia} já está ocupada em Meu mês. Escolha outro período ou outra data."
+            return self._resposta_fase1(
+                session_id, execution_id, pedido, sugestoes=[], dados={}, avaliacoes=[], clima=None,
+                registros=[], avisos=[aviso], origem_llm="deterministico", revisoes=0,
+                analises_eventos=[], orientacoes_financeiras=[],
+            )
+
         if self.gateway.planner.llm_mode != "fake" and self.llm.provedor.settings.chat_provider == "deepseek":
             resposta_rapida = False
         self.llm.avisos.clear()

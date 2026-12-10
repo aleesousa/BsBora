@@ -228,7 +228,8 @@ export function renderPlannerResults(container, state) {
   }
   
   const hasPoster = Boolean(plan.extracao_cartaz || plan.conciliacao_cartaz);
-  renderWarnings(container, [...new Set([...plan.avisos, ...posterWarnings])], hasPoster);
+  const noOptions = !plan.sugestoes.length && !plan.avaliacoes_financeiras.length;
+  renderWarnings(container, [...new Set([...plan.avisos, ...posterWarnings])], hasPoster || noOptions);
   renderResponseTimings(container, plan.observability);
 }
 

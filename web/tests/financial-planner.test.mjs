@@ -297,6 +297,15 @@ test('exibe o motivo quando não há horário para o passeio', () => {
   assert.ok(textOf(warnings).includes(warning));
 });
 
+test('exibe o conflito de agenda diretamente quando a busca fica sem opções', () => {
+  const root = container();
+  const warning = 'A tarde de 12/12/2026 já está ocupada em Meu mês. Escolha outro período ou outra data.';
+  renderPlannerResults(root, { plan: { ...plan, sugestoes: [], avaliacoes_financeiras: [], avisos: [warning] } });
+  const warnings = descendants(root).find(n => n.className === 'financial-warnings');
+  assert.equal(warnings.open, true);
+  assert.ok(textOf(warnings).includes(warning));
+});
+
 test('rodapé mostra as medições da resposta atual e preserva tempos iguais a zero', () => {
   const root = container();
   const timedPlan = { ...plan, observability: { request_id: 'planejamento', total_elapsed_ms: 3510,

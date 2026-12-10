@@ -83,6 +83,8 @@
 
 Para todos os casos, use **sábado, 12/12/2026**, selecione **Ônibus** e informe **Taguatinga** como região de partida, exceto no PC-10. Os orçamentos são do grupo para aquele passeio. Nos casos PC-01 a PC-05, envie só texto. Em opções aprovadas, acompanhe o detalhamento automático quando houver uma única opção pronta ou use **Escolher e ver roteiro** quando for necessário selecionar.
 
+Antes do PC-03, deixe a tarde de 12/12 livre em **Meu mês**. Se o roteiro do PC-01 estiver salvo nesse período, remova o passeio de teste ou execute o PC-03 em outro perfil de navegador.
+
 ### PC-01 — Sugestão por texto até o roteiro
 
 **Formulário** — 1 pessoa, R$ 80,00.

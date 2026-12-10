@@ -32,6 +32,23 @@ def eventos_planner(caplog):
     return [json.loads(msg) for msg in caplog.messages if msg.startswith('{"event": "planner_')]
 
 
+@pytest.mark.parametrize("ocupados, aviso", [
+    (["tarde"], "A tarde de 12/12/2026 já está ocupada em Meu mês. Escolha outro período ou outra data."),
+    (["manha", "tarde", "noite"], "Todos os períodos de 12/12/2026 já estão ocupados em Meu mês. Escolha outra data."),
+])
+def test_planejar_informa_conflito_de_agenda_antes_de_consultar_agentes(ocupados, aviso):
+    pedido = {**PEDIDO, "mensagem": "Quero um passeio cultural gratuito no Plano Piloto à tarde.",
+              "data": "2026-12-12", "periodos_ocupados": ocupados, "orcamento_centavos": 12000}
+    with TestClient(create_app(MOCK)) as client:
+        resposta = client.post("/api/agents/planner/planejar", json=pedido)
+
+    assert resposta.status_code == 200
+    plano = resposta.json()
+    assert plano["avisos"] == [aviso]
+    assert plano["agentes"] == plano["sugestoes"] == plano["avaliacoes_financeiras"] == []
+    assert plano["llm"] == "deterministico"
+
+
 @pytest.mark.anyio
 async def test_fase1_retorna_3_sugestoes_e_fase2_retorna_roteiro():
     p = planner()
