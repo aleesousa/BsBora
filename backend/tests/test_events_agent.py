@@ -311,6 +311,31 @@ async def test_weather_forecast_mock_ceu_limpo():
 
 
 @pytest.mark.anyio
+async def test_weather_forecast_isola_cache_entre_clientes_com_mesmo_transporte():
+    def handler(request: httpx.Request):
+        chove = request.headers["x-cenario"] == "chuva"
+        return httpx.Response(200, json={
+            "daily": {
+                "time": [DAY.isoformat()],
+                "weather_code": [63 if chove else 0],
+                "temperature_2m_max": [22.0 if chove else 28.0],
+                "temperature_2m_min": [18.0],
+                "precipitation_probability_max": [85 if chove else 10],
+                "precipitation_sum": [10.0 if chove else 0.0],
+            },
+        })
+
+    transport = httpx.MockTransport(handler)
+    async with httpx.AsyncClient(transport=transport, headers={"x-cenario": "ceu-limpo"}) as client:
+        previsao_ceu_limpo = await get_weather_forecast("Plano Piloto", DAY, client)
+    async with httpx.AsyncClient(transport=transport, headers={"x-cenario": "chuva"}) as client:
+        previsao_chuva = await get_weather_forecast("Plano Piloto", DAY, client)
+
+    assert previsao_ceu_limpo.chove is False
+    assert previsao_chuva.chove is True
+
+
+@pytest.mark.anyio
 async def test_weather_forecast_offline_resiliencia_rnf05():
     def handler(request: httpx.Request):
         return httpx.Response(500)

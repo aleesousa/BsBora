@@ -33,8 +33,11 @@ class PlannerObservability(PlannerTimings):
 class MedicaoFase:
     fase: str
     request_id: str
+    inicio: float = field(default_factory=perf_counter)
     duracoes: dict[str, float] = field(default_factory=dict)
     model_elapsed_ms: float | None = None
+    avaliacao_custo_ms: float | None = None
+    avaliacao_custo_completo_ms: float | None = None
 
     def papeis(self) -> PlannerTimings:
         return PlannerTimings(
@@ -61,6 +64,9 @@ def registrar(evento: str, **campos) -> None:
             atual.model_elapsed_ms = round((atual.model_elapsed_ms or 0) + campos["duracao_ms"], 2)
         if evento == "planner_fase":
             atual.duracoes["total"] = campos["duracao_ms"]
+            if atual.avaliacao_custo_ms is not None:
+                campos.update(primeira_avaliacao_custo_ms=atual.avaliacao_custo_ms,
+                              primeira_avaliacao_custo_completo_ms=atual.avaliacao_custo_completo_ms)
         elif evento == "planner_geracao" or (
             evento in ("planner_agente", "planner_ollama", "planner_deepseek") and agente in ("eventos", "financeiro")
         ):
@@ -68,6 +74,16 @@ def registrar(evento: str, **campos) -> None:
         campos.update(request_id=atual.request_id, fase=atual.fase)
     if logger.isEnabledFor(logging.INFO):
         logger.info("%s", json.dumps({"event": evento, **campos}, ensure_ascii=False))
+
+
+def registrar_avaliacao_custo(completa: bool) -> None:
+    atual = _contexto.get()
+    if atual is not None:
+        instante_ms = round((perf_counter() - atual.inicio) * 1000, 2)
+        if atual.avaliacao_custo_ms is None:
+            atual.avaliacao_custo_ms = instante_ms
+        if completa and atual.avaliacao_custo_completo_ms is None:
+            atual.avaliacao_custo_completo_ms = instante_ms
 
 
 @contextmanager

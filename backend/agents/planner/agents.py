@@ -1,8 +1,8 @@
 """Chamadas do Planejador aos outros agentes, com timeout, fallback e registro.
 
 Os agentes do BSBora são módulos Python no mesmo processo (não serviços HTTP).
-Por isso a concorrência usa asyncio.gather, o timeout usa asyncio.wait_for e os
-agentes síncronos (Transporte e Financeiro) rodam em threads com asyncio.to_thread.
+As consultas do Transporte são assíncronas e canceláveis. O cálculo síncrono
+do Financeiro roda em uma thread com asyncio.to_thread.
 
 Se um agente falhar ou estourar o tempo, o resultado dele vira None e a falha é
 registrada em AgentStatus; o Planejador segue com o que tiver.
@@ -10,7 +10,7 @@ registrada em AgentStatus; o Planejador segue com o que tiver.
 
 import asyncio
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, time as time_of_day, timedelta
 from decimal import Decimal
 import re
@@ -27,10 +27,11 @@ from ..contracts import (
     EventCandidate, EventsFilter, EventsResponse, FinancialRequest, FinancialResponse,
     FinancialRevisionConstraints, WeatherForecast,
 )
+from .. import transport
 from . import mocks
 from .config import PlannerSettings
 from .leitura_cartaz import SessaoAvaliada
-from .observability import registrar
+from .observability import registrar, registrar_avaliacao_custo
 from .schemas import AgentStatus, PlanRequest, TransportEstimate, TransportLeg
 
 DestinoTransporte = tuple[str | None, tuple[float, float] | None]
@@ -209,15 +210,15 @@ def filtros_eventos(pedido: PlanRequest, *, execution_id: str | None = None,
 class Chamada:
     """Uma chamada pendente a um agente: nome e fábrica da corrotina.
 
-    fila limita quantas chamadas do mesmo agente rodam ao mesmo tempo; o tempo
-    esperando na fila não conta para o timeout. log_extras entra no registro
-    planner_agente: só marcadores, nunca o texto da entrada.
+    A fila do Transporte limita as estimativas simultâneas do planejamento
+    e consome parte do prazo de cada uma.
     """
 
     agente: str
-    executar: Callable[[], Awaitable[Any]]
+    executar: Callable[..., Awaitable[Any]]
     fila: asyncio.Semaphore | None = None
     log_extras: dict[str, Any] = field(default_factory=dict)
+    etapas: dict[str, transport.EtapaTransporte] | None = None
 
 
 def coordenadas_do_catalogo(item: Any) -> dict[str, float]:
@@ -255,54 +256,69 @@ class AgentGateway:
 
         A posição de cada resultado corresponde à da chamada; falhas viram None.
         """
-        duracao = [0.0] * len(chamadas)
-        espera = [0.0] * len(chamadas)
+        timeout = self.planner.agent_timeout_seconds
 
-        async def com_timeout(i: int, chamada: Chamada):
-            async def medir():
-                inicio = time.perf_counter()
-                try:
-                    return await asyncio.wait_for(chamada.executar(), timeout=self.planner.agent_timeout_seconds)
-                finally:
-                    duracao[i] = time.perf_counter() - inicio
-
-            if chamada.fila is None:
-                return await medir()
-            inicio_fila = time.perf_counter()
-            async with chamada.fila:
-                espera[i] = time.perf_counter() - inicio_fila
-                return await medir()
-
-        brutos = await asyncio.gather(*(com_timeout(i, c) for i, c in enumerate(chamadas)),
-                                      return_exceptions=True)
-        resultados, registros = [], []
-        for i, (chamada, bruto) in enumerate(zip(chamadas, brutos)):
-            ms = int(duracao[i] * 1000)
-            fonte = self.fonte(chamada.agente)
-            if isinstance(bruto, TimeoutError):
-                detalhe = f"Sem resposta em {self.planner.agent_timeout_seconds:g}s."
-                registro = AgentStatus(agente=chamada.agente, situacao="timeout", fonte=fonte,
-                                       duracao_ms=ms, detalhe=detalhe)
-                resultados.append(None)
-            elif isinstance(bruto, BaseException):
-                # Só o tipo do erro vai para a resposta e para o log: a mensagem pode trazer
-                # texto da entrada (por exemplo, o endereço lido do cartaz) ou dados internos.
-                registro = AgentStatus(agente=chamada.agente, situacao="falhou", fonte=fonte,
-                                       duracao_ms=ms, detalhe=type(bruto).__name__)
-                resultados.append(None)
-            else:
-                registro = AgentStatus(agente=chamada.agente, situacao="ok", fonte=fonte, duracao_ms=ms)
-                resultados.append(bruto)
-            registros.append(registro)
+        async def chamar(chamada: Chamada):
+            loop = asyncio.get_running_loop()
+            inicio = time.perf_counter()
+            iniciou_execucao = None
+            duracao = 0.0
+            resultado = None
+            situacao, detalhe = "ok", None
             extras = dict(chamada.log_extras)
-            if isinstance(bruto, TransportEstimate) and bruto.destino_origem is not None:
-                extras["destino_por_coordenadas"] = bruto.destino_origem == "coordenadas"
-                extras["destino_origem"] = bruto.destino_origem
-            if registro.situacao == "falhou":
-                extras["erro_tipo"] = registro.detalhe
-            registrar("planner_agente", agente=registro.agente, fonte=registro.fonte, situacao=registro.situacao,
-                      duracao_ms=round(duracao[i] * 1000, 2), fila_ms=round(espera[i] * 1000, 2), **extras)
-        return resultados, registros
+
+            async def executar(prazo):
+                nonlocal iniciou_execucao, duracao
+                if loop.time() >= prazo:
+                    raise TimeoutError
+                iniciou_execucao = time.perf_counter()
+                try:
+                    if chamada.etapas is not None:
+                        return await chamada.executar(prazo=prazo)
+                    return await chamada.executar()
+                finally:
+                    duracao = time.perf_counter() - iniciou_execucao
+
+            prazo = loop.time() + timeout
+            try:
+                async with asyncio.timeout_at(prazo):
+                    if chamada.fila is None:
+                        resultado = await executar(prazo)
+                    else:
+                        async with chamada.fila:
+                            resultado = await executar(prazo)
+                if isinstance(resultado, FinancialResponse):
+                    registrar_avaliacao_custo(resultado.total_centavos is not None)
+            except TimeoutError:
+                situacao, detalhe = "timeout", f"Sem resposta em {timeout:g}s."
+            except asyncio.CancelledError:
+                situacao = "cancelado"
+                raise
+            except Exception as erro:
+                situacao, detalhe = "falhou", type(erro).__name__
+                extras["erro_tipo"] = detalhe
+            finally:
+                total = time.perf_counter() - inicio
+                espera = 0.0
+                if chamada.fila is not None:
+                    espera = total if iniciou_execucao is None else iniciou_execucao - inicio
+                if isinstance(resultado, TransportEstimate) and resultado.destino_origem is not None:
+                    extras["destino_origem"] = resultado.destino_origem
+                    extras["destino_por_coordenadas"] = resultado.destino_origem == "coordenadas"
+                if chamada.agente == "transporte":
+                    extras["total_ms"] = round(total * 1000, 2)
+                    if chamada.etapas is not None:
+                        extras["etapas"] = {nome: asdict(etapa) for nome, etapa in chamada.etapas.items()}
+                fonte = self.fonte(chamada.agente)
+                registrar("planner_agente", agente=chamada.agente, fonte=fonte, situacao=situacao,
+                          duracao_ms=round(duracao * 1000, 2), fila_ms=round(espera * 1000, 2), **extras)
+            return resultado, AgentStatus(
+                agente=chamada.agente, situacao=situacao, fonte=fonte,
+                duracao_ms=int(duracao * 1000), detalhe=detalhe,
+            )
+
+        resultados = await asyncio.gather(*(chamar(chamada) for chamada in chamadas))
+        return [valor for valor, _ in resultados], [status for _, status in resultados]
 
     def _escolher(self, agente: str, real: Callable, mock: Callable) -> Callable:
         if agente in self.overrides:
@@ -333,12 +349,20 @@ class AgentGateway:
     def transporte(self, pedido: PlanRequest, candidato: EventCandidate) -> Chamada:
         fila = None if self.fonte("transporte") == "mock" else self._transport_lock
         executar = self._escolher("transporte", self._transporte_real, mocks.transporte)
-        # O log diz se a rota foi calculada pelas coordenadas, sem o endereço nem as coordenadas.
-        # Só o adaptador real repassa coord_destino; o mock e os substitutos calculam pela RA.
-        _, coordenadas = self.destino_transporte(candidato)
-        por_coordenadas = coordenadas is not None and executar == self._transporte_real
-        return Chamada("transporte", lambda: executar(pedido, candidato), fila,
-                       log_extras={"destino_por_coordenadas": por_coordenadas})
+        if executar != self._transporte_real:
+            return Chamada("transporte", lambda: executar(pedido, candidato), fila,
+                           log_extras={"destino_por_coordenadas": False})
+
+        etapas = transport.etapas_transporte()
+
+        async def estimar(*, prazo=None):
+            return await self._transporte_real(pedido, candidato, prazo=prazo, etapas=etapas)
+
+        return Chamada("transporte", estimar, fila, log_extras={"destino_por_coordenadas": False}, etapas=etapas)
+
+    @staticmethod
+    def tem_origem_transporte(pedido: PlanRequest) -> bool:
+        return bool(pedido.origem and pedido.origem.strip()) or transport.coordenadas_validas_df(pedido.coordenadas_origem) is not None
 
     @staticmethod
     def destino_transporte(candidato: EventCandidate) -> DestinoTransporte:
@@ -387,17 +411,16 @@ class AgentGateway:
             periodo=periodo_pedido(pedido.mensagem),
         )
 
-    async def _transporte_real(self, pedido: PlanRequest, candidato: EventCandidate) -> TransportEstimate:
-        # Import tardio mantém a avaliação financeira independente de requests.
-        from ..transport import calcular_transporte
-
+    async def _transporte_real(self, pedido: PlanRequest, candidato: EventCandidate, *, prazo: float | None = None,
+                               etapas: dict[str, transport.EtapaTransporte] | None = None) -> TransportEstimate:
         destino, coordenadas = self.destino_transporte(candidato)
-        argumentos = {"coord_destino": coordenadas} if coordenadas is not None else {}
-        if pedido.coordenadas_origem is not None:
-            argumentos["coord_origem"] = pedido.coordenadas_origem
-        resposta = await asyncio.to_thread(
-            calcular_transporte, pedido.meio_transporte, pedido.participantes,
-            pedido.origem, destino, pedido.data.isoformat(), **argumentos,
+        if prazo is None:
+            prazo = asyncio.get_running_loop().time() + self.planner.agent_timeout_seconds
+        resposta = await transport.calcular_transporte(
+            pedido.meio_transporte, pedido.participantes, pedido.origem, destino, pedido.data.isoformat(),
+            coord_destino=coordenadas, coord_origem=pedido.coordenadas_origem,
+            client=self._client(), prazo=prazo, etapas=etapas if etapas is not None else transport.etapas_transporte(),
+            nominatim_url=self.planner.nominatim_url,
         )
         if "erro" in resposta:
             raise RuntimeError(resposta["erro"])

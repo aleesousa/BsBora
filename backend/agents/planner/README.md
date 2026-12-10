@@ -11,10 +11,10 @@ com horários, custos, transporte e plano B para chuva.
 
 ## Como funciona
 
-Os agentes do BSBora são **módulos Python no mesmo processo**, não serviços HTTP
-separados. Por isso, o Planejador os chama diretamente com `asyncio.gather`
-(`return_exceptions=True`), timeout por chamada (`asyncio.wait_for`, padrão de 10 s)
-e `asyncio.to_thread` para os agentes síncronos.
+Os agentes do BSBora são módulos Python no mesmo processo. O Planejador os
+chama com `asyncio.gather` e aplica um prazo por chamada (10 s por padrão).
+O Transporte consulta mapas de forma assíncrona. O cálculo do Financeiro roda
+em uma thread.
 
 ### Fase 1: `POST /api/agents/planner/planejar`
 
@@ -152,10 +152,11 @@ Coloque as linhas desejadas em `backend/.env`. O modelo está em [.env.example](
 | --- | --- | --- |
 | `PLANNER_AGENTS_MODE` | `real` na API principal, `mock` no servidor isolado | `mock`: todos usam dados de teste. `real`: usa os agentes de `backend/agents/` |
 | `PLANNER_MOCK_AGENTS` | vazio | Com `real`, agentes que continuam em mock: `rag`, `eventos`, `clima`, `transporte`, `financeiro` |
-| `PLANNER_AGENT_TIMEOUT_SECONDS` | `10` | Tempo máximo de cada chamada a um agente |
+| `PLANNER_AGENT_TIMEOUT_SECONDS` | `10` | Prazo de cada chamada a um agente, incluindo a espera na fila do Transporte |
 | `PLANNER_LLM_MODE` | `auto` | `auto` usa o provedor de `CHAT_PROVIDER` e permite respostas fixas se a geração do Planejador falhar. O valor legado `ollama` usa o provedor selecionado sem esse fallback. `fake` usa regras nos especialistas e JSON fixo no Planejador. |
 | `PLANNER_EVENTS_MODEL`, `PLANNER_FINANCIAL_MODEL` | `OLLAMA_MODEL` | Modelos opcionais para Eventos e Financeiro quando `CHAT_PROVIDER=ollama` |
-| `PLANNER_TRANSPORT_CONCURRENCY` | `1` | Chamadas simultâneas ao Transporte real (o Nominatim aceita 1 requisição por segundo) |
+| `PLANNER_TRANSPORT_CONCURRENCY` | `3` | Estimativas simultâneas do Transporte por planejamento |
+| `PLANNER_NOMINATIM_URL` | Nominatim público | URL do endpoint `/search` de um geocodificador compatível |
 | `PLANNER_MAX_CANDIDATES` | `6` | Quantos candidatos do Eventos seguem para Transporte e Financeiro |
 | `PLANNER_MAX_REVISION_ROUNDS` | `2` | Rodadas extras de revisão por orçamento (0 a 2) |
 | `OLLAMA_URL`, `OLLAMA_MODEL` | de `backend/.env` | Mesmo Ollama da API principal |
@@ -173,6 +174,19 @@ Na API principal, o Planejador usa por padrão as fontes definidas em
 pelo chat, e a API retorna HTTP 409 quando o modo ou a lista de tabelas diverge.
 Defina `PLANNER_AGENTS_MODE=mock` para executar uma demonstração com agentes simulados.
 
+O Transporte usa coordenadas válidas recebidas para a origem e para o destino.
+As geocodificações bem-sucedidas são compartilhadas em memória pelo cliente HTTP
+por até uma hora, com limite de 1.024 entradas. Consultas concorrentes do mesmo
+texto aguardam a mesma resolução. Cada estimativa inclui fila, geocodificação,
+OSRM e eventuais retentativas no mesmo prazo. O cancelamento encerra a
+requisição HTTP em andamento.
+
+O Nominatim público permite no máximo uma requisição por segundo para todo o
+BSBora. O limitador compartilhado cobre todas as requisições e retentativas no
+processo. Use uma única réplica e um worker enquanto consultar a instância
+pública diretamente. Para escalar, configure um provedor próprio ou um proxy
+que centralize o limite de todas as réplicas. [Política de uso do Nominatim](https://operations.osmfoundation.org/policies/nominatim/)
+
 ## Observabilidade do Planejador
 
 O terminal da API registra os tempos em milissegundos como eventos JSON do logger `uvicorn.error`, em nível `INFO`.
@@ -182,12 +196,12 @@ Filtre pelo campo `event` para consultar as medições.
 | --- | --- |
 | `planner_cartaz` | Validação da imagem e leitura do cartaz (OCR), em `/planejar-com-cartaz` (`rota: multipart`) e em `/planejar` com `imagem_cartaz_base64` (`rota: base64`). Registra `situacao` e `duracao_ms`. Na rota multipart, inclui formato, tamanho e o status de cada campo (`lido` ou `desconhecido`); na rota base64, o resultado do OCR (`ocr_status`), os nomes dos campos legíveis e a confiança média. O valor lido nunca é registrado. Imagem recusada aparece com `situacao: falhou`. |
 | `planner_catalogo` | Carga do catálogo usado na conciliação do cartaz. `origem` vale `completo`, `parcial` (alguma parte falhou ou caiu no arquivo local depois de uma falha), `indisponivel` ou `exemplos` (modo `mock`). `fontes` informa a origem de eventos, cinema e passeios: `supabase`, `arquivo_local`, `arquivo_local_apos_falha`, `falhou` ou `vazio`. |
-| `planner_agente` | Cada chamada ao RAG, Eventos, Clima, Transporte ou Financeiro. `duracao_ms` mede a execução e `fila_ms` mede a espera pelo semáforo do Transporte. `fonte` distingue `real` de `mock` e `situacao` distingue `ok`, `falhou` e `timeout`. Na falha, `erro_tipo` traz só o tipo do erro. A conciliação do cartaz aparece como agente `eventos`, `tarefa: conciliacao`, com o `resultado` (`confirmado`, `divergencia`, `ausente` ou `preco_desconhecido`). |
+| `planner_agente` | Cada chamada ao RAG, Eventos, Clima, Transporte ou Financeiro. `duracao_ms` mede a execução, `fila_ms` mede a espera pelo semáforo do Transporte e `total_ms` mede o prazo consumido pela estimativa. O Transporte real também registra `etapas.origem`, `etapas.destino` e `etapas.osrm` com duração, tentativas, acerto de cache e situação. `fonte` distingue `real` de `mock`. Na falha, `erro_tipo` traz só o tipo do erro. A conciliação do cartaz aparece como agente `eventos`, `tarefa: conciliacao`, com o `resultado` (`confirmado`, `divergencia`, `ausente` ou `preco_desconhecido`). |
 | `planner_ollama` | Cada consulta de Eventos, Financeiro ou Planejador ao Ollama, identificada por `agente`, `tarefa` e `modelo`. Inclui a chamada HTTP e a validação do JSON no contrato de saída. As verificações de negócio do agente podem acionar um fallback depois da consulta. |
 | `planner_geracao` | Geração das sugestões, justificativas, orientação ou roteiro pelo Planejador. |
 | `planner_rodada` | Quantidade de candidatos avaliados e de aprovações acumuladas após cada rodada. |
 | `planner_transporte_reuso` | Quantidade de candidatos, de consultas ao Transporte e de reutilizações na rodada. |
-| `planner_fase` | Processamento de `planejar`, `planejar_com_cartaz`, `justificar` ou `detalhar` no handler da API, incluindo validação da imagem, OCR, filas, revisões e fallbacks. Registra `status_code` (também 413, 415, 422 e 500) e o `execution_id` disponível. Planejamento e justificativas têm `request_id` próprios ligados pelo mesmo `execution_id`. |
+| `planner_fase` | Processamento de `planejar`, `planejar_com_cartaz`, `justificar` ou `detalhar` no handler da API, incluindo validação da imagem, OCR, filas, revisões e fallbacks. Registra `status_code` e o `execution_id` disponível. Quando o Financeiro avalia uma proposta, inclui `primeira_avaliacao_custo_ms` e `primeira_avaliacao_custo_completo_ms`. Este último fica nulo quando só há avaliações parciais. |
 
 Os eventos da mesma requisição HTTP têm o mesmo `request_id`. Em `/planejar`, a lista `agentes` da resposta também traz a duração de execução de cada chamada do gateway em milissegundos inteiros. Agentes que rodam em paralelo podem ocupar o mesmo intervalo. Use `planner_fase` para medir o tempo total de cada fase.
 
@@ -195,7 +209,7 @@ Os eventos da mesma requisição HTTP têm o mesmo `request_id`. Em `/planejar`,
 
 Cada rota do Planejador cria o `request_id` antes de validar o pedido. O mesmo valor aparece nos eventos do log, no campo `observability.request_id` e no cabeçalho `X-Request-ID` da resposta. Nas respostas de erro do Planejador, o corpo traz `detail` e `request_id`. O erro interno responde 500 com uma mensagem genérica, e a mensagem técnica não é devolvida. As demais rotas da API mantêm o formato `{"detail": ...}`.
 
-Os logs não guardam a pergunta, o texto lido do cartaz, o nome do arquivo, mensagens de erro nem credenciais. De cada erro fica só o tipo, por exemplo `ConnectError` ou `RuntimeError`.
+Os logs não guardam a pergunta, o texto lido do cartaz, o nome do arquivo, endereços, coordenadas, mensagens de erro nem credenciais. De cada erro fica só o tipo, por exemplo `ConnectError` ou `RuntimeError`.
 
 Quando o catálogo não responde por inteiro, a resposta inclui um aviso para a pessoa, e `planner_catalogo` registra a parte afetada. No modo real, a conciliação nunca usa os lugares fictícios de `mocks.py`.
 
@@ -238,19 +252,15 @@ detalhamento. Não representam uma validação real da implementação atual.
 
 ## Pendências conhecidas
 
-- **Transporte:** o Nominatim não encontra os endereços completos do catálogo.
-  Por isso o destino é a Região Administrativa do passeio, e passeios na mesma
-  RA ficam com o mesmo custo de deslocamento. As chamadas são bloqueantes e
-  feitas uma por vez, por causa do limite do Nominatim. Se uma passar de 10 s, o
-  Planejador registra `timeout`, mas a thread termina em segundo plano.
+- **Transporte:** sem coordenadas válidas do destino, o agente usa a Região
+  Administrativa ou, na ausência dela, o endereço disponível. Dois passeios na
+  mesma RA podem ter a mesma estimativa quando só a região estiver disponível.
 - **Integração de Transporte:** o adaptador envia data ISO e recebe centavos.
   Todos os meios fornecem um total de ida e volta para o grupo, contado uma vez.
   Para ônibus, a estimativa é de R$ 12 por pessoa pela ida e volta nos dias
   tarifados. A estimativa de tempo usa rota de carro, conforme indicado nas observações.
 - **Feriados:** a regra do Transporte considera domingos e uma lista limitada
-  de feriados, sem calendário completo. Os timeouts internos de 20 s e as
-  repetições ainda podem ultrapassar o timeout externo; a espera em thread
-  continua exigindo o trabalho de cancelamento da frente de Transporte.
+  de feriados.
 - **RAG:** o Planejador consulta `backend/retrieval.search` diretamente para
   ordenar os candidatos do Eventos por relevância. Se o RAG virar um agente
   próprio, basta trocar `_rag_real` em `agents.py`.

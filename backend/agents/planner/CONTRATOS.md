@@ -12,7 +12,7 @@ Convenção do projeto: **valores monetários em centavos inteiros** (R$ 25,00 =
 | Eventos | Breno | `EventsAgent(settings).discover(EventsFilter)` (async) | Sim |
 | RAG | (dentro de Eventos) | `retrieval.search(SearchRequest, settings, client)` (async) | Sim |
 | Clima | Ferramenta auxiliar | `get_weather_forecast(regiao, data, client)` (async) | Sim |
-| Transporte | Larissa | `calcular_transporte(meio, pessoas, origem, destino, data_viagem)` (síncrono) | Dict normalizado pelo Planejador |
+| Transporte | Larissa | `await calcular_transporte(meio, pessoas, origem, destino, data_viagem, client=..., prazo=..., etapas=...)` | Dict normalizado pelo Planejador |
 | Financeiro | Alexandre | `FinancialAgent().evaluate(FinancialRequest)` (síncrono) | Sim |
 
 ---
@@ -128,10 +128,10 @@ virem primeiro. `aviso` é repassado ao usuário.
 
 ## Transporte
 
-**O Planejador envia**, por candidato (argumentos posicionais). O destino é a
-**Região Administrativa** do passeio, porque o Nominatim não encontrou os
-endereços completos do catálogo (ex.: "SDS Bloco C, Edifício Conchita de Moraes,
-Conic"). O endereço só é usado quando a RA vem como "Não informada".
+**O Planejador envia** a origem e o destino por candidato, com `coord_origem`
+do pedido e `coord_destino` do catálogo quando disponíveis. Cada ponto válido
+dispensa a respectiva geocodificação. Para o destino sem coordenadas, usa a
+Região Administrativa do passeio ou, na ausência dela, o endereço.
 
 ```json
 {
@@ -169,12 +169,10 @@ O adaptador envia `pedido.data.isoformat()`, preserva `distancia_ida_km` como
 1.200 centavos por pessoa pela ida e volta. O aviso de tempo de ônibus baseado
 em carro é preservado nas observações.
 
-Gratuidade fica a cargo de `verificar_gratuidade` do Transporte, que atualmente
-reconhece domingos e uma lista limitada de datas; isso não comprova cobertura
-completa de feriados. Permanecem os trabalhos de cache, controle compartilhado de
-requisições, destinos exatos e cancelamento de chamadas bloqueantes. Os timeouts
-internos de 20 s e as repetições podem ultrapassar o timeout externo do Planejador;
-esta adaptação não altera esses limites nem elimina threads após cancelamento.
+Gratuidade fica a cargo de `verificar_gratuidade`, que reconhece domingos e uma
+lista limitada de datas. O prazo começa antes da fila e é compartilhado pelas
+consultas e retentativas da estimativa. Quando o prazo acaba, o Planejador
+registra `timeout` e avalia o custo com o transporte desconhecido.
 
 O consumidor financeiro já aceita `TransportEstimate.trechos` como alternativa
 ao campo legado. A lista tem no máximo dois itens, cada um com `sentido`

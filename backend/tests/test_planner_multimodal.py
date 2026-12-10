@@ -341,6 +341,7 @@ async def test_planejador_multimodal_evento_ausente_catalogo():
     ("cartaz_completo.png", 50, 50, "aprovado", 800),
     ("cartaz_completo.png", 35, 40, "revisao_necessaria", -700),
     ("cartaz_completo.png", 50, 51, None, None),
+    ("cartaz_completo.png", 50, None, "dados_insuficientes", None),
     ("cartaz_preco_cortado.png", 50, 40, None, None),
 ])
 def test_api_planner_plan_com_cartaz(monkeypatch, imagem, orcamento, tempo, status, saldo):
@@ -350,8 +351,13 @@ def test_api_planner_plan_com_cartaz(monkeypatch, imagem, orcamento, tempo, stat
         def now(cls, tz=None):
             return cls(2026, 11, 27, 12, tzinfo=tz)
 
+    async def rota(*args):
+        if tempo is None:
+            raise TimeoutError
+        return 9.0, tempo
+
     monkeypatch.setattr(orchestrator, "datetime", RelogioTeste)
-    monkeypatch.setattr(transport, "buscar_rota_api", lambda origem, destino: (9.0, tempo))
+    monkeypatch.setattr(transport.MapasTransporte, "buscar_rota_api", rota)
     app = create_app(PlannerSettings(
         agents_mode="real", llm_mode="fake", mock_agents=frozenset({"rag", "eventos", "clima"}),
     ))
@@ -399,9 +405,14 @@ def test_api_planner_plan_com_cartaz(monkeypatch, imagem, orcamento, tempo, stat
     assert len(data["sugestoes"]) == 1
     sug = data["sugestoes"][0]
     assert sug["sessao_horario"] == "19:00:00"
-    assert sug["custo_total_centavos"] == 4200
     assert sug["status_financeiro"] == status
     assert sug["custos"]["saldo_restante_centavos"] == saldo
+    if tempo is None:
+        assert sug["transporte"] is None and sug["custo_total_centavos"] is None
+        assert sug["custos"]["total_conhecido_centavos"] == 3000
+        assert any("Agente Transporte indisponível" in aviso for aviso in data["avisos"])
+    else:
+        assert sug["custo_total_centavos"] == 4200
     assert data["avaliacoes_financeiras"][0]["proposta"]["orcamento_disponivel_centavos"] == orcamento * 100
 
 
