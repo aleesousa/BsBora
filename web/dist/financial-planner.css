@@ -42,8 +42,13 @@
 .financial-value-type{font-size:12px;font-weight:700}
 .financial-missing{padding-left:20px;font-size:13px}
 .financial-simulation{padding:12px 16px;border:1px dashed var(--control-border);border-radius:9px;font-weight:600}
-.financial-evaluations,.financial-warnings{margin:20px 0}
-.financial-warnings li{font-size:13px;margin-bottom:8px}
+.financial-evaluations{margin:20px 0}
+.financial-warnings{margin:16px 0 20px;padding-inline:16px;background:var(--notice);color:var(--notice-ink);border:1px solid var(--notice-border);border-inline-start-width:4px;border-radius:12px}
+.financial-warnings>summary{min-height:48px;font-size:16px;font-weight:800}
+.financial-warnings>summary:hover{text-decoration:underline}
+.financial-warnings>summary:focus-visible{outline-offset:0;border-radius:6px}
+.financial-warnings>ul{margin:6px 0 16px;padding-inline-start:20px}
+.financial-warnings li+li{margin-top:8px}
 .financial-timeline{padding-left:22px;margin:28px 0}
 .financial-timeline li{padding:8px 0}
 .financial-timeline p{margin:4px 0;color:var(--muted)}

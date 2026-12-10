@@ -74,12 +74,13 @@ export function renderFinancialCosts(container, result) {
   }
 }
 
-function renderWarnings(container, warnings, open = false) {
+function renderWarnings(container, warnings, open) {
   if (!warnings.length) return;
   const doc = container.ownerDocument, section = element(doc, 'details', undefined, 'financial-warnings');
   section.open = open;
   section.append(element(doc, 'summary', 'Avisos deste planejamento'));
   const list = element(doc, 'ul');
+  list.id = 'financial-warning-messages';
   warnings.forEach(warning => list.append(element(doc, 'li', warning)));
   section.append(list); container.append(section);
 }
@@ -101,7 +102,33 @@ export function renderPlannerResults(container, state) {
   container.replaceChildren();
   const doc = container.ownerDocument, { plan, detail } = state;
   if (!plan) return;
-  
+
+  const hasSchedule = Boolean(detail?.etapas.length);
+  const title = element(doc, 'h2', detail
+    ? (hasSchedule ? 'Seu roteiro sugerido' : 'Horário do passeio a confirmar')
+    : 'Opções com avaliação financeira');
+  title.tabIndex = -1; container.append(title);
+  if (isSimulation(plan, detail)) container.append(element(doc, 'p', 'Demonstração: este planejamento contém dados ou respostas simuladas.', 'financial-simulation'));
+
+  if (!detail && !plan.sugestoes.length && !plan.analise_cartaz) {
+    const message = plan.avaliacoes_financeiras.length
+      ? 'Nenhuma opção recebeu aprovação financeira. Veja as pendências abaixo.'
+      : 'Nenhuma opção confirmada para os critérios do pedido.';
+    container.append(element(doc, 'p', message));
+  }
+  if (plan.conciliacao_cartaz?.status === 'divergencia') {
+    container.append(element(doc, 'p', 'Confira os dados na fonte e refaça a consulta com um cartaz atualizado para incluir o passeio em Meu mês.', 'financial-note'));
+  }
+
+  const posterWarnings = plan.conciliacao_cartaz?.divergencias?.map(item => item.mensagem) ?? [];
+  const warnings = [...new Set([...(detail?.avisos ?? plan.avisos), ...posterWarnings])];
+  const blocked = detail ? !hasSchedule : !plan.sugestoes.some(suggestion => podeDetalharSugestao(plan, suggestion));
+  const agentFailed = plan.agentes?.some(agent => agent.situacao === 'falhou' || agent.situacao === 'timeout');
+  const showPosterWarnings = detail ? posterWarnings.length > 0
+    : Boolean(plan.cartaz || plan.analise_cartaz || plan.extracao_cartaz || plan.conciliacao_cartaz);
+  renderWarnings(container, warnings, blocked || agentFailed || showPosterWarnings);
+  if (warnings.length && (blocked || agentFailed)) title.setAttribute('aria-describedby', 'financial-warning-messages');
+
   // NOVO: Mostrar a análise do cartaz se existir
   if (plan.analise_cartaz) {
     const ac = plan.analise_cartaz;
@@ -144,17 +171,6 @@ export function renderPlannerResults(container, state) {
     container.append(box);
   }
 
-  const hasSchedule = Boolean(detail?.etapas.length);
-  const title = element(doc, 'h2', detail
-    ? (hasSchedule ? 'Seu roteiro sugerido' : 'Horário do passeio a confirmar')
-    : 'Opções com avaliação financeira');
-  title.tabIndex = -1; container.append(title);
-  if (isSimulation(plan, detail)) container.append(element(doc, 'p', 'Demonstração: este planejamento contém dados ou respostas simuladas.', 'financial-simulation'));
-  const posterWarnings = plan.conciliacao_cartaz?.divergencias?.map(item => item.mensagem) ?? [];
-  if (plan.conciliacao_cartaz?.status === 'divergencia') {
-    container.append(element(doc, 'p', 'Confira os dados na fonte e refaça a consulta com um cartaz atualizado para incluir o passeio em Meu mês.', 'financial-note'));
-  }
-  
   if (detail) {
     container.append(element(doc, 'h3', detail.passeio.nome));
     renderSource(container, detail.passeio);
@@ -175,18 +191,10 @@ export function renderPlannerResults(container, state) {
       const rain = element(doc, 'details'); rain.append(element(doc, 'summary', 'Ver custos próprios da alternativa de chuva'));
       renderFinancialCosts(rain, detail.plano_b_chuva.custos); container.append(rain);
     }
-    renderWarnings(container, [...new Set([...detail.avisos, ...posterWarnings])], !hasSchedule || Boolean(posterWarnings.length));
     renderResponseTimings(container, detail.observability);
     return;
   }
-  
-  if (!plan.sugestoes.length && !plan.analise_cartaz) {
-    const message = plan.avaliacoes_financeiras.length
-      ? 'Nenhuma opção recebeu aprovação financeira. Veja as pendências abaixo.'
-      : 'Nenhuma opção confirmada para os critérios do pedido.';
-    container.append(element(doc, 'p', message));
-  }
-  
+
   const options = element(doc, 'div', undefined, 'financial-options');
   for (const suggestion of plan.sugestoes) {
     const card = element(doc, 'article', undefined, 'financial-option');
@@ -227,9 +235,6 @@ export function renderPlannerResults(container, state) {
     container.append(evaluations);
   }
   
-  const hasPoster = Boolean(plan.extracao_cartaz || plan.conciliacao_cartaz);
-  const noOptions = !plan.sugestoes.length && !plan.avaliacoes_financeiras.length;
-  renderWarnings(container, [...new Set([...plan.avisos, ...posterWarnings])], hasPoster || noOptions);
   renderResponseTimings(container, plan.observability);
 }
 
