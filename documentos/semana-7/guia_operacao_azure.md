@@ -79,6 +79,8 @@ Resultado esperado:
 
 ## 4. Como ATUALIZAR as imagens após novos merges na `main`
 
+O fluxo abaixo é manual. A automação planejada está descrita na [proposta de deploy automático na Azure](proposta-deploy-automatico-azure.md).
+
 1. No GitHub, vá em **Actions** → **Build e Push de Imagem para ACR (BSBora)** → **Run workflow**:
    - Deixe `tag` vazio para publicar automaticamente com o **SHA curto do commit** (facilita rastreabilidade e rollback na #131).
    - Marque `build_ollama = true` apenas quando precisar reconstruir a imagem de embeddings (`Dockerfile.ollama`).
