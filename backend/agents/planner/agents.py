@@ -407,6 +407,7 @@ class AgentGateway:
         return TransportEstimate(
             meio=resposta["meio"], distancia_km=resposta.get("distancia_ida_km"),
             tempo_estimado_min=resposta.get("tempo_estimado_min"),
+            destino_origem=resposta.get("destino_origem"),
             trechos=[ida_e_volta],
         )
 

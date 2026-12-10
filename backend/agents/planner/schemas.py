@@ -111,6 +111,7 @@ class TransportEstimate(PlannerContract):
     distancia_km: float | None = None
     tempo_estimado_min: int | None = None
     custo_trecho_centavos: Centavos | None = None
+    destino_origem: Literal["coordenadas", "texto"] | None = None
     trechos: list[TransportLeg] | None = Field(default=None, max_length=2)
 
     @model_validator(mode="after")
