@@ -431,3 +431,36 @@ def test_agregacao_sem_event_ranking_nao_mede_fallback():
              "status_code": 200, "total_elapsed_ms": 1000.0}]
     assert agregar_logs_estruturados(logs)["chat_response_por_modelo"][
         "deepseek/deepseek-flash"]["taxa_fallback_pct"] is None
+
+
+def test_bateria_ampliada_tem_11_alvos_nomeados_e_regras_para_todos():
+    from backend.experiments.mlops_monitor_drift import (
+        DEFAULT_BATERIA_PATH, REGRAS_HIT3_ESTRITO, carregar_bateria, classificar_alvo,
+    )
+
+    perguntas = carregar_bateria(DEFAULT_BATERIA_PATH)
+    assert len(perguntas) == 21
+    ids_81 = [r["id"] for r in _carregar_json(DEFAULT_DEEPSEEK_PATH)["resultados"]]
+    assert [p["id"] for p in perguntas[:15]] == ids_81  # a bateria da #81 fica intacta
+    estritos = [p["id"] for p in perguntas if classificar_alvo(p) == "estrito"]
+    assert len(estritos) == 11
+    assert set(estritos) == set(REGRAS_HIT3_ESTRITO)
+
+
+def test_item_parecido_nao_conta_como_acerto_no_alvo_nomeado():
+    from backend.experiments.mlops_monitor_drift import verificar_hit3
+
+    item = {"id": "NM-01", "espera_alvo": True, "top3_codigos": ["PSS-035", "EVT-x", "PSS-002"]}
+    assert verificar_hit3(item) is False  # Torre de TV Digital não é a Torre de TV
+    item["top3_codigos"] = ["PSS-035", "PSS-001"]
+    assert verificar_hit3(item) is True
+
+
+def test_bateria_com_alvo_sem_regra_falha_antes_da_rede(tmp_path):
+    from backend.experiments.mlops_monitor_drift import carregar_bateria
+
+    arquivo = tmp_path / "b.json"
+    arquivo.write_text(json.dumps({"perguntas": [
+        {"id": "XX-01", "espera_alvo": True, "pergunta": "?"}]}), encoding="utf-8")
+    with pytest.raises(RegraAlvoAusente, match="XX-01"):
+        carregar_bateria(arquivo)

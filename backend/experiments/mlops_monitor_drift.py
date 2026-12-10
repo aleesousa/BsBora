@@ -66,6 +66,14 @@ REGRAS_HIT3_ESTRITO: dict[str, tuple[str, ...]] = {
     "S3-04": ("PSS-008",),  # Jardim Botânico de Brasília
     "S3-05": ("PSS-007",),  # Parque da Cidade
     "EV-02": ("EVT-CCB-",),  # Eventos do CCBB Brasília
+    # Bateria ampliada da #131 (bateria_mlops_131.json). Código exato: um item parecido
+    # (Torre de TV Digital PSS-035, Ermida Dom Bosco PSS-023) não conta como acerto.
+    "NM-01": ("PSS-001",),  # Torre de TV de Brasília
+    "NM-02": ("PSS-003",),  # Congresso Nacional
+    "NM-03": ("PSS-005",),  # Palácio do Itamaraty
+    "NM-04": ("PSS-010",),  # Memorial JK
+    "NM-05": ("PSS-018",),  # Santuário Dom Bosco
+    "NM-06": ("PSS-046",),  # Palácio da Alvorada
 }
 
 # Aderência de fonte (informativa): perguntas por categoria ("gratuitos", "até R$ 50",
@@ -82,7 +90,10 @@ REGRAS_ADERENCIA_FONTE: dict[str, tuple[str, ...]] = {
 }
 
 # Abaixo deste número de perguntas com alvo nomeado, o Hit@3 estrito não é conclusivo.
-AMOSTRA_MINIMA_HIT3_ESTRITO = len(REGRAS_HIT3_ESTRITO)
+# É o tamanho do conjunto da #81 (5), para as referências gravadas continuarem válidas;
+# a bateria de monitoramento da #131 tem 11.
+AMOSTRA_MINIMA_HIT3_ESTRITO = 5
+DEFAULT_BATERIA_PATH = Path(__file__).resolve().parent / "bateria_mlops_131.json"
 
 POLITICA_MONITORAMENTO_MLOPS: dict[str, Any] = {
     "versao_politica": "1.0.0",
@@ -90,9 +101,9 @@ POLITICA_MONITORAMENTO_MLOPS: dict[str, Any] = {
     "amostra_minima_consultas": 15,
     "amostra_minima_alvos_hit3_estrito": AMOSTRA_MINIMA_HIT3_ESTRITO,
     "sensibilidade_hit3_estrito": (
-        "Com 5 perguntas de alvo nomeado, um único erro leva o Hit@3 a 80% (< 90%) e "
-        "dispara alerta CRITICAL. É intencional (tolerância zero nos alvos nomeados), "
-        "mas a amostra é pequena: ampliar o conjunto de referência é um próximo passo."
+        "Na referência da #81 (5 alvos nomeados), um único erro leva o Hit@3 a 80% e dispara "
+        "CRITICAL. Na bateria de monitoramento da #131 (11 alvos), um erro dá 90,9% (OK) e "
+        "dois erros dão 81,8% (CRITICAL)."
     ),
     "referencia_baseline": {
         "modelo_producao_anterior": "ollama/qwen2.5:3b",
@@ -727,9 +738,9 @@ def definir_estrategia_rollback(configuracoes: dict[str, dict[str, Any]]) -> dic
         ),
         "pre_requisito": (
             "Rastreabilidade imagem -> revisão: o workflow deploy_acr_image.yml recebe a tag "
-            "manualmente. Em 2026-12-10 a única imagem publicada tem a tag 3265084 (construída do "
-            "commit 49a1417), não um SHA; não há imagem da revisão c97346e. Para o rollback ser "
-            "executável, publicar cada imagem com a tag igual ao SHA curto do commit."
+            "como o SHA curto do commit a partir do PR #143 (#142). Em 2026-12-10 a única imagem "
+            "publicada ainda tem a tag 3265084 (construída do commit 49a1417) e não há imagem da "
+            "revisão c97346e: o rollback por revisão vale para as imagens publicadas depois do merge do #143."
         ),
         "contingencia_degradada": [
             {
@@ -1038,6 +1049,18 @@ def coletar_bateria(
     }
 
 
+def carregar_bateria(caminho: Path) -> list[dict[str, Any]]:
+    """Lê a bateria de perguntas e garante que todo alvo esperado tem regra cadastrada."""
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    perguntas = dados["perguntas"] if isinstance(dados, dict) and "perguntas" in dados else dados
+    ids = [p["id"] for p in perguntas]
+    if len(ids) != len(set(ids)):
+        raise ValueError(f"Bateria {caminho} tem identificadores repetidos.")
+    for pergunta in perguntas:
+        classificar_alvo(pergunta)  # RegraAlvoAusente antes de qualquer chamada de rede
+    return perguntas
+
+
 def perguntas_da_referencia(payload: dict[str, Any]) -> list[dict[str, Any]]:
     campos = ("id", "tipo", "espera_alvo", "gabarito", "pergunta")
     return [{k: r.get(k) for k in campos} for r in payload.get("resultados") or []]
@@ -1174,6 +1197,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--saida-coleta", type=Path, default=None)
     parser.add_argument("--intervalo-s", type=float, default=5.0)
     parser.add_argument(
+        "--bateria",
+        type=Path,
+        default=None,
+        help=f"Perguntas para --coletar (padrão: as 15 da #81). Bateria ampliada: {DEFAULT_BATERIA_PATH.name}.",
+    )
+    parser.add_argument(
         "--revalidacao-json",
         type=Path,
         default=None,
@@ -1217,9 +1246,12 @@ def main(argv: list[str] | None = None) -> int:
         if args.saida_coleta is None:
             parser.error("--coletar exige --saida-coleta.")
         try:
+            perguntas = (
+                carregar_bateria(args.bateria) if args.bateria else perguntas_da_referencia(payload_deepseek)
+            )
             coleta = coletar_bateria(
                 args.coletar,
-                perguntas_da_referencia(payload_deepseek),
+                perguntas,
                 git_sha_alvo=args.revisao,
                 intervalo_s=args.intervalo_s,
             )
