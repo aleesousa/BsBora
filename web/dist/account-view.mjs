@@ -102,6 +102,7 @@ export function chooseAccount(scope) {
   const syncMessage = $('account-sync-text'), syncRetry = $('account-sync-retry');
   let signingUp = false, entered = false, busy = false, user, data, signupOptions;
   const accountDialog = $('account-dialog');
+  const logoutLabel = $('account-logout-label');
   function updateUser(current) {
     user = current;
     $('account-email').textContent = current?.email ?? '';
@@ -159,7 +160,7 @@ export function chooseAccount(scope) {
   document.title = 'Entrar · BsBora';
 
   return new Promise(resolve => {
-    function enter(current = null, storage = null) {
+    function enter(current, storage, { moveFocus = false } = {}) {
       if (entered) return;
       updateUser(current);
       data = storage;
@@ -171,7 +172,7 @@ export function chooseAccount(scope) {
       $('account-button-label').textContent = user ? 'Minha conta' : 'Entrar';
       $('account-button').setAttribute('aria-label', $('account-button-label').textContent);
       $('account-button').hidden = false;
-      $('page-title').focus({ preventScroll: true });
+      if (moveFocus) $('page-title').focus({ preventScroll: true });
       if (user && (emailChangeFeedback || invalidLink)) {
         showAccountFeedback(invalidLink ? invalidLinkMessage : emailChangeFeedback);
         accountDialog.showModal();
@@ -179,7 +180,7 @@ export function chooseAccount(scope) {
       resolve({ user, data });
     }
 
-    async function open(current) {
+    async function open(current, options) {
       if (!current) {
         showStatus(emailChanged ? 'E-mail atualizado. Entre com o novo endereço.'
           : confirmed ? 'E-mail confirmado. Entre com seus dados para continuar.' : emailChangeFeedback);
@@ -189,7 +190,7 @@ export function chooseAccount(scope) {
       }
       showStatus('Carregando seus dados…');
       const storage = await openAccountData(current, scope, updateSync);
-      enter(current, storage);
+      enter(current, storage, options);
     }
 
     async function restore() {
@@ -214,7 +215,7 @@ export function chooseAccount(scope) {
     }
 
     retry.addEventListener('click', restore);
-    guest.addEventListener('click', () => enter());
+    guest.addEventListener('click', () => enter(null, null, { moveFocus: true }));
     mode.addEventListener('click', async () => {
       showStatus('');
       showError('');
@@ -239,7 +240,7 @@ export function chooseAccount(scope) {
         const { user: current } = await accountRequest(signingUp ? 'signup' : 'login', { body: credentials });
         if (current) {
           sessionChannel?.postMessage(current.id);
-          await open(current);
+          await open(current, { moveFocus: true });
         } else {
           setMode(false);
           showStatus('Confira sua caixa de entrada. Após confirmar o e-mail, volte aqui para entrar.');
@@ -277,7 +278,7 @@ export function chooseAccount(scope) {
         if (!exitingAfterFailure && !(await data.flush())) {
           message.textContent = 'Há mudanças pendentes. Feche esta janela para tentar salvar ou saia agora para descartá-las.';
           button.dataset.discard = 'true';
-          button.textContent = 'Sair sem salvar';
+          logoutLabel.textContent = 'Sair sem salvar';
           return;
         }
         await accountRequest('logout');
@@ -292,7 +293,7 @@ export function chooseAccount(scope) {
     });
     accountDialog.addEventListener('close', () => {
       delete $('account-logout').dataset.discard;
-      $('account-logout').textContent = 'Sair da conta';
+      logoutLabel.textContent = 'Sair da conta';
     });
     syncRetry.addEventListener('click', () => data?.flush());
     window.addEventListener('online', () => data?.flush());

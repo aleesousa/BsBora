@@ -7,13 +7,13 @@ import { sessionStatus, sessionMinutesDiff, nextSessionForFilm } from './cinema.
 import { eventCatalogEnabled, EVENT_CATEGORY } from './events.mjs';
 import { renderCinemaReferences } from './cinema-references.mjs';
 import { renderPlaceReferences } from './place-references.mjs';
-import { renderResponseTimings } from './observability.mjs?v=20261120-chat-agents';
+import { renderResponseTimings } from './observability.mjs?v=20261210-tempo-chat';
 import { renderChatResponse } from './chat-response.mjs';
 import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261210-planejar';
 import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261210-conta';
 import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261210-planejar';
 import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
-import { chooseAccount } from './account-view.mjs?v=20261210-cadastro-direto';
+import { chooseAccount } from './account-view.mjs?v=20261210-foco-inicial';
 
 const ICONS = {
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -31,6 +31,7 @@ const ICONS = {
   'chevron-left': '<path d="m15 5-7 7 7 7"/>',
   'chevron-down': '<path d="m5 9 7 7 7-7"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.9"/><circle cx="9" cy="7" r="4"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
   wallet: '<path d="M20 8V5a2 2 0 0 0-2-2L5 5a3 3 0 0 0-2 3v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5a3 3 0 0 1 0-3"/><path d="M21 12h-5v5h5m-2.5-2.5h0"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3m.1 4h.01"/>',
@@ -48,6 +49,9 @@ const ICONS = {
   'check-circle': '<circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',
   shield: '<path d="m12 2 8 4v6c0 5-8 10-8 10S4 17 4 12V6l8-4Z"/><path d="m8 12 3 3 5-6"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 8 8 6 8-6"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+  'log-out': '<path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m4-13 5 5-5 5m5-5H9"/>',
   edit: '<path d="m16 3 5 5-12 12-6 1 1-6L16 3Zm-12 12 5 5M14 5l5 5"/>',
   x: '<path d="m6 6 12 12M6 18 18 6"/>',
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
@@ -100,7 +104,7 @@ let accountData, conversationStore, toastTimer;
 let planRemovalItems = [];
 let catalogStatus = 'loading';
 let catalogPage = 1, catalogRequest = 0, catalogResult, catalogQueryKey, searchTimer;
-const compactChat = window.matchMedia('(max-width: 700px)');
+const compactLayout = window.matchMedia('(max-width: 700px)');
 const pendingReplies = new Map();
 const usesLocalAssistant = config.assistantMode === 'local';
 const financialPlanner = mountFinancialPlanner($('#financial-screen'), {
@@ -339,8 +343,15 @@ function renderCalendar() {
     if (free) freeCount++;
     elements.push(`<button type="button" data-date="${date}" class="${isPast ? 'past' : ''} ${free ? 'free' : ''} ${planned ? 'planned' : ''} ${date === today ? 'today' : ''}" ${isPast ? 'disabled' : ''} ${date === today ? 'aria-current="date"' : ''} aria-pressed="${free}" aria-label="${esc(formatDate(date, { weekday:'long', day:'numeric', month:'long', year:'numeric' }))}${planned ? ', passeio marcado' : free ? ', dia livre' : ''}">${day}</button>`);
   }
-  $('#calendar-days').innerHTML = elements.join('');
-  $('#free-days-count').textContent = `${freeCount} ${freeCount === 1 ? 'dia livre neste mês' : 'dias livres neste mês'}. Bora aproveitar?`;
+  const calendarDays = $('#calendar-days');
+  const focusedDate = calendarDays.contains(document.activeElement) ? document.activeElement.dataset.date : undefined;
+  calendarDays.innerHTML = elements.join('');
+  if (focusedDate) calendarDays.querySelector(`[data-date="${focusedDate}"]`)?.focus({ preventScroll: true });
+  const countLabel = $('#free-days-count');
+  const countText = freeCount
+    ? `${freeCount} ${freeCount === 1 ? 'dia livre marcado' : 'dias livres marcados'} neste mês.`
+    : 'Nenhum dia livre marcado neste mês.';
+  if (countLabel.textContent !== countText) countLabel.textContent = countText;
 }
 function renderBudget() {
   const budget = summarize(state.plan, trips, state.profile, dateKey(calendarDate).slice(0,7));
@@ -413,6 +424,19 @@ function removePlanItems(matches) {
   toast(count === 1 ? 'Passeio removido. O valor voltou para seu saldo disponível.' : `${count} passeios removidos. O valor voltou para seu saldo disponível.`);
 }
 
+function positionCalendar() {
+  const calendar = $('.calendar-card');
+  const anchor = compactLayout.matches && !$('.content-layout').hidden
+    ? $(view === 'explorar' ? '#explore-content > .hero' : '.page-heading')
+    : null;
+  const parent = anchor?.parentElement ?? $('.planning-column');
+  if (calendar.parentElement === parent) return;
+  const focused = calendar.contains(document.activeElement) ? document.activeElement : null;
+  if (anchor) anchor.after(calendar);
+  else parent.prepend(calendar);
+  focused?.focus({ preventScroll: true });
+}
+
 function route({ moveFocus = false } = {}) {
   const previousView = view;
   const hash = location.hash.slice(1);
@@ -433,6 +457,7 @@ function route({ moveFocus = false } = {}) {
     if (state) financialPlanner.open();
   } else if (previousView === 'financeiro') financialPlanner.close();
   $('.content-layout').hidden = view === 'chat' || view === 'financeiro' || view === 'guia';
+  positionCalendar();
   $('#catalog-section').hidden = view === 'meu-mes';
   $('#month-section').hidden = view !== 'meu-mes';
   $('#page-title').textContent = { explorar: 'Bora fazer algo diferente?', favoritos: 'A vontade de ir fica guardada.', 'meu-mes': 'Seu tempo livre merece um plano.', chat: 'Chat BSBora', financeiro: 'Planejar com custos', guia: 'Guia de uso' }[view];
@@ -441,9 +466,10 @@ function route({ moveFocus = false } = {}) {
   if (view === 'chat') {
     initializeConversation();
     $('#chat-messages').scrollTop = $('#chat-messages').scrollHeight;
-    if (!document.querySelector('dialog[open]') && !(compactChat.matches && !$('#chat-history').hidden)) $('#chat-input').focus({ preventScroll: true });
+    if (!document.querySelector('dialog[open]') && !(compactLayout.matches && !$('#chat-history').hidden)) $('#chat-input').focus({ preventScroll: true });
   } else if (moveFocus && !document.querySelector('dialog[open]')
-      && (view === 'guia' || view === 'financeiro' || previousView === 'guia')) {
+      && (view === 'guia' || view === 'financeiro' || previousView === 'guia'
+        || (view === 'meu-mes' && compactLayout.matches))) {
     const heading = guideTopic ?? $('#page-title');
     heading.focus({ preventScroll: true });
     if (guideTopic) guideTopic.scrollIntoView();
@@ -573,7 +599,7 @@ function messageElement(text, user = false, references = [], observability = nul
   else renderChatResponse(element, text);
   if (placeReferences.length) renderPlaceReferences(element, placeReferences);
   else renderCinemaReferences(element, references);
-  if (!user) renderResponseTimings(element, observability);
+  if (!user) renderResponseTimings(element, observability, { showAgentTimings: false });
   return element;
 }
 function renderConversationHistory() {
@@ -638,7 +664,7 @@ function initializeConversation(showLatestReply = false) {
     : thread.scrollHeight;
 }
 function openAssistant() {
-  if (compactChat.matches) setChatHistoryOpen(false);
+  if (compactLayout.matches) setChatHistoryOpen(false);
   navigate('chat');
 }
 async function assistantReply(message) {
@@ -724,8 +750,11 @@ function bindChatEvents() {
     event.preventDefault();
     $('#main').focus();
   });
-  setChatHistoryOpen(!compactChat.matches);
-  compactChat.addEventListener('change', () => setChatHistoryOpen(!compactChat.matches));
+  setChatHistoryOpen(!compactLayout.matches);
+  compactLayout.addEventListener('change', () => {
+    setChatHistoryOpen(!compactLayout.matches);
+    positionCalendar();
+  });
   $('#chat-history-toggle').addEventListener('click', () => setChatHistoryOpen($('#chat-history').hidden, true));
   $('#chat-options-toggle').addEventListener('click', () => setChatOptionsOpen($('#chat-options-panel').hidden));
   document.addEventListener('click', event => {
@@ -747,7 +776,7 @@ function bindChatEvents() {
     if (!conversationStore.remove(dialog.dataset.conversationId)) return;
     dialog.close();
     initializeConversation(); $('#chat-input').value = '';
-    if (compactChat.matches) setChatHistoryOpen(false);
+    if (compactLayout.matches) setChatHistoryOpen(false);
     $(pendingReplies.has(conversationStore.active.id) ? '#chat-messages' : '#chat-input').focus({ preventScroll: true });
     toast('Conversa excluída do histórico.');
   });
@@ -763,14 +792,14 @@ function bindChatEvents() {
   });
   $('#chat-new').addEventListener('click', () => {
     conversationStore.create(); initializeConversation(); $('#chat-input').value = '';
-    if (compactChat.matches) setChatHistoryOpen(false);
+    if (compactLayout.matches) setChatHistoryOpen(false);
     $('#chat-input').focus({ preventScroll: true });
   });
   $('#chat-conversations').addEventListener('click', event => {
     const button = event.target.closest('[data-conversation]');
     if (!button || !conversationStore.select(button.dataset.conversation)) return;
     initializeConversation(); $('#chat-input').value = '';
-    if (compactChat.matches) setChatHistoryOpen(false);
+    if (compactLayout.matches) setChatHistoryOpen(false);
     $(pendingReplies.has(conversationStore.active.id) ? '#chat-messages' : '#chat-input').focus({ preventScroll: true });
   });
   $('#chat-screen').addEventListener('keydown', event => {
@@ -925,7 +954,8 @@ async function initialize() {
     $('#chat-history-status').textContent = 'Disponíveis enquanto esta página estiver aberta.';
   }
   bindChatEvents();
-  route({ moveFocus: true });
+  route();
+  document.querySelector('.guide-topic > h2:target')?.scrollIntoView();
   openLinkedTrip();
   await start(user?.initialProfile);
 }

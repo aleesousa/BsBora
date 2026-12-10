@@ -9,10 +9,10 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script src="theme.js?v=20261210-conta"></script>
   <script src="sidebar.js?v=20261210-conta"></script>
-  <link rel="stylesheet" href="styles.css?v=20261210-fotos-acima">
+  <link rel="stylesheet" href="styles.css?v=20261210-agenda-apos-banner">
   <link rel="stylesheet" href="financial-planner.css?v=20261210-destaque-avisos">
-  <link rel="stylesheet" href="account.css?v=20261210-credenciais">
-  <script type="module" src="app.mjs?v=20261210-planejar"></script>
+  <link rel="stylesheet" href="account.css?v=20261210-minha-conta">
+  <script type="module" src="app.mjs?v=20261210-tempo-chat"></script>
 </head>
 <body>
   <main class="access-page" id="access-page" aria-labelledby="access-title" hidden>
@@ -314,7 +314,19 @@
           <section id="month-section" hidden aria-labelledby="month-title"><div class="section-heading"><div><p class="eyebrow">ABRA ESPAÇO PARA VOCÊ</p><h2 id="month-title" tabindex="-1">Seu mês tem tudo pra ser bom.</h2></div><button class="outline-button" data-action="explore">Explorar passeios <span data-icon="arrow-right"></span></button></div><div class="month-summary" id="month-summary"></div><div id="plan-list"></div><div class="month-actions"><div class="month-plan-actions"><button class="outline-button" data-action="export"><span data-icon="download"></span> Baixar meu roteiro</button><button type="button" class="outline-button" data-action="clear-plan" aria-haspopup="dialog" disabled><span data-icon="trash"></span> Limpar passeios</button></div><button class="text-button" data-action="auto-plan"><span data-icon="sparkles"></span> Sugerir passeios para meus dias livres</button></div></section>
         </section>
         <aside class="planning-column" aria-label="Planejamento do mês">
-          <section class="calendar-card" aria-labelledby="calendar-title"><div class="side-heading"><h2 id="calendar-title">Uma pausa na agenda</h2><span data-icon="calendar"></span></div><p>Marque os dias livres. O resto é com a gente.</p><div class="calendar-heading"><button class="icon-button" data-action="previous-month" aria-label="Mês anterior"><span data-icon="chevron-left"></span></button><strong id="calendar-month"></strong><button class="icon-button" data-action="next-month" aria-label="Próximo mês"><span data-icon="chevron-right"></span></button></div><div class="calendar-week" aria-hidden="true"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div><div id="calendar-days" class="calendar-days" role="group" aria-label="Selecionar dias livres"></div><div class="calendar-legend"><span><i class="legend-free"></i> Dia livre</span><span><i class="legend-planned"></i> Rolê marcado</span></div><div class="free-days-caption"><span data-icon="check-circle"></span><span id="free-days-count"></span></div></section>
+          <section class="calendar-card" aria-labelledby="calendar-title">
+            <div class="side-heading"><h2 id="calendar-title">Marque seus dias livres</h2><span data-icon="calendar"></span></div>
+            <p id="calendar-instruction">Selecione no calendário as datas em que você pode passear.</p>
+            <div class="calendar-heading">
+              <button class="icon-button" data-action="previous-month" aria-label="Mês anterior"><span data-icon="chevron-left"></span></button>
+              <strong id="calendar-month"></strong>
+              <button class="icon-button" data-action="next-month" aria-label="Próximo mês"><span data-icon="chevron-right"></span></button>
+            </div>
+            <div class="calendar-week" aria-hidden="true"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+            <div id="calendar-days" class="calendar-days" role="group" aria-label="Selecionar dias livres" aria-describedby="calendar-instruction"></div>
+            <div class="calendar-legend"><span><i class="legend-free"></i> Dia livre</span><span><i class="legend-planned"></i> Rolê marcado</span></div>
+            <div class="free-days-caption"><span data-icon="check-circle"></span><span id="free-days-count" role="status"></span></div>
+          </section>
           <section class="budget-card" aria-labelledby="budget-title"><div class="side-heading"><h2 id="budget-title">Cabe no seu bolso</h2><button class="icon-button" data-action="profile" aria-label="Editar orçamento"><span data-icon="edit"></span></button></div><div class="budget-limit"><span>Seu orçamento de lazer</span><strong id="budget-limit"></strong></div><div class="budget-progress" id="budget-progress" role="img" aria-label="Uso do orçamento"><span id="progress-planned"></span><span id="progress-reserve"></span></div><dl class="budget-breakdown"><div><dt><i class="legend-planned"></i> Planejado</dt><dd id="budget-planned"></dd></div><div><dt><i class="legend-reserve"></i> Reserva para imprevistos</dt><dd id="budget-reserve"></dd></div></dl><div class="budget-remaining"><span>Pra aproveitar ainda</span><strong id="budget-remaining"></strong></div><p><span data-icon="shield"></span> Transporte incluído na estimativa.</p><p class="budget-caveat">Alimentação e gastos extras ficam por sua conta.</p></section>
           <a href="#financeiro" class="outline-button">Planejar um passeio com custos completos</a>
           <div class="little-note"><span data-icon="leaf"></span><p>Tempo bem vivido não precisa<br>custar muito. <strong>Bora descobrir?</strong></p></div>
@@ -382,12 +394,26 @@
   </dialog>
   <dialog id="trip-dialog" class="dialog trip-dialog" aria-labelledby="trip-title"><div id="trip-dialog-content"></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <dialog id="account-dialog" class="dialog" aria-labelledby="account-title">
-    <div class="dialog-top"><h2 id="account-title">Minha conta</h2><button class="icon-button" data-action="close" aria-label="Fechar minha conta"><span data-icon="x"></span></button></div>
-    <p id="account-email"></p>
+  <dialog id="account-dialog" class="dialog" aria-labelledby="account-title" aria-describedby="account-email">
+    <header class="account-header">
+      <span class="account-avatar"><span data-icon="user"></span></span>
+      <div>
+        <h2 id="account-title" tabindex="-1" autofocus>Minha conta</h2>
+        <p id="account-email"></p>
+      </div>
+      <button class="icon-button" type="button" data-action="close" aria-label="Fechar minha conta"><span data-icon="x"></span></button>
+    </header>
     <div class="account-options">
-      <button type="button" class="outline-button" aria-controls="account-email-form" aria-expanded="false">Trocar e-mail</button>
-      <button type="button" class="outline-button" aria-controls="account-password-form" aria-expanded="false">Trocar senha</button>
+      <button type="button" class="outline-button" aria-controls="account-email-form" aria-expanded="false">
+        <span class="account-option-icon"><span data-icon="mail"></span></span>
+        <span>Trocar e-mail</span>
+        <span data-icon="chevron-down"></span>
+      </button>
+      <button type="button" class="outline-button" aria-controls="account-password-form" aria-expanded="false">
+        <span class="account-option-icon"><span data-icon="lock"></span></span>
+        <span>Trocar senha</span>
+        <span data-icon="chevron-down"></span>
+      </button>
     </div>
     <p id="account-dialog-status" class="access-status" role="status" hidden></p>
     <p id="account-dialog-error" class="form-error" role="alert" tabindex="-1" hidden></p>
@@ -407,7 +433,11 @@
       <input id="account-password-confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
       <button type="submit" class="primary-button">Salvar nova senha</button>
     </form>
-    <div class="dialog-actions"><button type="button" id="account-logout" class="outline-button">Sair da conta</button></div>
+    <footer class="account-footer">
+      <button type="button" id="account-logout" class="outline-button">
+        <span data-icon="log-out"></span><span id="account-logout-label">Sair da conta</span>
+      </button>
+    </footer>
   </dialog>
   </div>
   <noscript><div class="noscript">Ative o JavaScript no navegador para usar o BsBora.</div></noscript>
