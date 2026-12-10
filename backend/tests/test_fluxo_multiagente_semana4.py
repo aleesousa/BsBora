@@ -33,6 +33,7 @@ from backend.agents.transport import (
 )
 from backend.config import Settings
 from backend.contracts import today_local
+from dados.scraper import combustivel_pbev_df
 
 
 DEMO_SETTINGS = Settings(catalog_source="demo")
@@ -245,7 +246,7 @@ def test_fluxo_revisao_necessaria_por_estouro_orcamentario():
 # ==============================================================================
 
 
-def test_fluxo_com_evento_geek_luderia():
+def test_fluxo_com_evento_geek_luderia(monkeypatch):
     """Valida fluxo de ponta a ponta com espaço geek (day use por pessoa + transporte)."""
     # Usuário quer jogar board games saindo de Águas Claras para a Asa Sul (Ludoteca BGC)
     participantes = 3
@@ -265,18 +266,21 @@ def test_fluxo_com_evento_geek_luderia():
         preco_maximo_centavos=2500,
         custo_base_tipo="por_pessoa",
         fonte_url="https://ludotecabgc.com.br",
-        verificado_em=today_local(),
+        verificado_em="2026-11-18",
     )
 
     # Carro particular de Águas Claras até Asa Sul: ~18 km
     distancia = 18.0
+    monkeypatch.setitem(combustivel_pbev_df.PRECO_MEDIO_ANP_DF_CENTAVOS, "gasolina", 619)
+    monkeypatch.setitem(combustivel_pbev_df.TABELA_PBEV_KM_POR_LITRO["hatch_compacto"], "gasolina",
+                        {"urbano": 13.2, "rodoviario": 15.4})
     custo_gasolina = calcular_carro(distancia_ida_km=distancia, pessoas=participantes)
-    assert custo_gasolina == 2340  # Centavos de ida e volta para um carro.
+    assert custo_gasolina == 1583  # 36 km / 14,08 km/L × 619 centavos/L.
 
     pedido = PlanRequest(
         mensagem="Tarde jogando board games modernos",
         origem="Águas Claras",
-        data=today_local(),
+        data="2026-11-19",
         participantes=participantes,
         orcamento_centavos=orcamento,
         meio_transporte="carro",
@@ -292,12 +296,11 @@ def test_fluxo_com_evento_geek_luderia():
     proposta = proposta_financeira(pedido, candidato_luderia, transporte)
     avaliacao = FinancialAgent().evaluate(proposta)
 
-    # Entradas: 3 * 2500 = 7500 centavos
-    # Gasolina: (18 / 10) * 6.50 = R$ 11,70 -> 1170 centavos (ida) + 1170 (volta) = 2340 centavos
-    # Total esperado: 7500 + 2340 = 9840 centavos (R$ 98,40)
+    # Entradas: 3 × 2500 centavos. Transporte: 1583 centavos de ida e volta para o grupo.
     assert avaliacao.status == "aprovado"
-    assert avaliacao.total_centavos == 9840
-    assert avaliacao.saldo_restante_centavos == 18000 - 9840  # 8160 centavos livres
+    assert avaliacao.totais_por_categoria_centavos["transporte"] == 1583
+    assert avaliacao.total_centavos == 9083
+    assert avaliacao.saldo_restante_centavos == 8917
 
 
 # ==============================================================================

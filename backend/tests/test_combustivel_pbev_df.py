@@ -2,32 +2,34 @@
 
 from __future__ import annotations
 
-from backend.agents.transport import calcular_carro, calcular_moto
+import pytest
+
 from dados.scraper.combustivel_pbev_df import (
+    PRECO_MEDIO_ANP_DF_CENTAVOS,
+    TABELA_PBEV_KM_POR_LITRO,
     estimar_custo_combustivel_centavos,
     obter_consumo_pbev_km_l,
-    obter_preco_combustivel_df_centavos,
 )
 
 
-def test_pbev_consumo_urbano_vs_misto():
-    urbano = obter_consumo_pbev_km_l("hatch_compacto", "gasolina", distancia_ida_km=10.0)
-    misto = obter_consumo_pbev_km_l("hatch_compacto", "gasolina", distancia_ida_km=25.0)
-    assert urbano == 13.2
-    assert misto > urbano
+@pytest.mark.parametrize("categoria,urbano,rodoviario,misto", [
+    ("hatch_compacto", 13.2, 15.4, 14.08),
+    ("moto", 35.0, 38.0, 36.2),
+])
+def test_pbev_consumo_urbano_vs_misto(monkeypatch, categoria, urbano, rodoviario, misto):
+    monkeypatch.setitem(TABELA_PBEV_KM_POR_LITRO[categoria], "gasolina",
+                        {"urbano": urbano, "rodoviario": rodoviario})
+    assert obter_consumo_pbev_km_l(categoria, "gasolina", distancia_ida_km=15.0) == urbano
+    assert obter_consumo_pbev_km_l(categoria, "gasolina", distancia_ida_km=15.01) == misto
 
 
-def test_estimar_custo_combustivel_e_integracao_transport():
-    preco_gas = obter_preco_combustivel_df_centavos("gasolina")
-    assert preco_gas > 0
-
-    custo, km_l, preco = estimar_custo_combustivel_centavos(13.2, categoria_veiculo="hatch_compacto", combustivel="gasolina")
-    assert km_l == 13.2
-    assert preco == preco_gas
-    assert custo == round((26.4 / 13.2) * preco_gas)
-
-    # Integração com calcular_carro e calcular_moto (preço fixo de R$ 6,50 / 10 km/L no carro)
-    assert calcular_carro(13.2, 2) == round((26.4 / 10) * 650)
-    assert calcular_carro(13.2, 6) == calcular_carro(13.2, 2) * 2
-    assert calcular_moto(10.0, 2) < calcular_carro(10.0, 2)
-
+@pytest.mark.parametrize("preco_informado,preco_usado,custo", [
+    (None, 619, 1238),
+    (650, 650, 1300),
+])
+def test_estimativa_usa_preco_de_referencia_ou_preco_informado(monkeypatch, preco_informado, preco_usado, custo):
+    monkeypatch.setitem(PRECO_MEDIO_ANP_DF_CENTAVOS, "gasolina", 619)
+    monkeypatch.setitem(TABELA_PBEV_KM_POR_LITRO["hatch_compacto"], "gasolina",
+                        {"urbano": 13.2, "rodoviario": 15.4})
+    # São 26,4 km de ida e volta e exatamente 2 litros de gasolina.
+    assert estimar_custo_combustivel_centavos(13.2, preco_litro_centavos=preco_informado) == (custo, 13.2, preco_usado)

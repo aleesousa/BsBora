@@ -13,6 +13,7 @@
 !dados/scraper/
 !dados/scraper/__init__.py
 !dados/scraper/_common.py
+!dados/scraper/combustivel_pbev_df.py
 !dados/scraper/osm_overpass_locais.py
 !dados/scraper/sympla_eventos.py
 !dados/scraper/eventos_brasilia.json
