@@ -912,7 +912,14 @@ def _requisitar_json(
     except HTTPError as exc:
         return exc.code, None, round(time.perf_counter() - t0, 3), None
     except (URLError, TimeoutError, ValueError, OSError) as exc:
-        return None, None, round(time.perf_counter() - t0, 3), type(exc).__name__
+        # Guarda a causa (ex.: URLError:SSLCertVerificationError), sem a mensagem completa.
+        causa = getattr(exc, "reason", None)
+        tipo = type(exc).__name__ + (f":{type(causa).__name__}" if isinstance(causa, BaseException) else "")
+        return None, None, round(time.perf_counter() - t0, 3), tipo
+
+
+class AmbienteIndisponivel(RuntimeError):
+    """O /api/health do ambiente não respondeu 200: a coleta não começa."""
 
 
 def _links_da_resposta(corpo: dict[str, Any] | None) -> list[str]:
@@ -945,7 +952,18 @@ def coletar_bateria(
     hoje = datetime.now(FUSO_REFERENCIA).date()
     contexto = {"month": hoje.strftime("%Y-%m"), **CONTEXTO_CHAT_COLETA}
 
-    _, health, _, _ = _requisitar_json("GET", f"{url}/api/health", None, timeout_s, abrir)
+    h_status, health, _, h_erro = _requisitar_json("GET", f"{url}/api/health", None, timeout_s, abrir)
+    if h_status != 200:
+        # Sem o ambiente de pé, 15 linhas de erro seriam medição do cliente, não do sistema.
+        raise AmbienteIndisponivel(f"/api/health respondeu {h_status} ({h_erro or 'sem erro de rede'}).")
+    # O /api/chat recusa (409) pedidos cujas tabelas diferem das da API; usa as que ela declara.
+    corpo_base = {
+        "catalog_source": health.get("catalog_source") or "supabase",
+        "catalog_tables": health.get("catalog_tables") or None,
+        "history": [],
+        "context": contexto,
+    }
+    corpo_base = {k: v for k, v in corpo_base.items() if v is not None}
     resultados = []
     for indice, pergunta in enumerate(perguntas):
         if indice:
@@ -957,10 +975,16 @@ def coletar_bateria(
         c_status, c_corpo, c_s, c_erro = _requisitar_json(
             "POST",
             f"{url}/api/chat",
-            {"message": texto, "catalog_source": "supabase", "history": [], "context": contexto},
+            {"message": texto, **corpo_base},
             timeout_s,
             abrir,
         )
+        if c_status is not None and 400 <= c_status < 500 and c_status != 429:
+            # Erro de contrato do coletor, não degradação do sistema: aborta em vez de medir.
+            raise AmbienteIndisponivel(
+                f"/api/chat recusou a requisição da pergunta {pergunta['id']} com {c_status}; "
+                "revise o corpo enviado pelo coletor."
+            )
         matches = (r_corpo or {}).get("matches") or []
         resultados.append(
             {
@@ -1187,12 +1211,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.coletar:
         if args.saida_coleta is None:
             parser.error("--coletar exige --saida-coleta.")
-        coleta = coletar_bateria(
-            args.coletar,
-            perguntas_da_referencia(payload_deepseek),
-            git_sha_alvo=args.revisao,
-            intervalo_s=args.intervalo_s,
-        )
+        try:
+            coleta = coletar_bateria(
+                args.coletar,
+                perguntas_da_referencia(payload_deepseek),
+                git_sha_alvo=args.revisao,
+                intervalo_s=args.intervalo_s,
+            )
+        except AmbienteIndisponivel as exc:
+            print(json.dumps({"event": "mlops_coleta_abortada", "motivo": str(exc)}, ensure_ascii=False))
+            return 2
         args.saida_coleta.parent.mkdir(parents=True, exist_ok=True)
         args.saida_coleta.write_text(json.dumps(coleta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(json.dumps({"event": "mlops_coleta", **{k: coleta["resumo"][k] for k in (

@@ -280,7 +280,9 @@ def test_coletor_grava_formato_81_com_event_ranking_sem_texto_da_resposta():
         corpo = json.loads(req.data) if req.data else None
         chamadas.append((req.get_method(), req.full_url, corpo))
         if req.full_url.endswith("/api/health"):
-            return _RespostaFalsa(200, {"status": "configured", "provider": "deepseek", "model": "deepseek-flash"})
+            return _RespostaFalsa(200, {"status": "configured", "provider": "deepseek", "model": "deepseek-flash",
+                                        "catalog_source": "supabase",
+                                        "catalog_tables": ["passeios", "eventos_brasilia"]})
         if req.full_url.endswith("/api/retrieve"):
             return _RespostaFalsa(200, {
                 "event_ranking": "text_fallback" if "Catedral" in corpo["message"] else "hybrid",
@@ -306,6 +308,7 @@ def test_coletor_grava_formato_81_com_event_ranking_sem_texto_da_resposta():
         "https://homolog.exemplo/api/retrieve", "https://homolog.exemplo/api/chat",
     ]
     assert chamadas[2][2]["catalog_source"] == "supabase"
+    assert chamadas[2][2]["catalog_tables"] == ["passeios", "eventos_brasilia"]  # as tabelas da própria API
 
     s3_01, s3_02 = coleta["resultados"]
     assert s3_01["top3_codigos"] == ["PSS-002", "EVT-x"]
@@ -390,3 +393,34 @@ def test_motivos_de_falha_sonda_e_revalidacao():
     assert motivos_de_falha(pendente) == []
     invalida = {"ensaio_drift_e_recuperacao": {"revalidacao_pos_recuperacao": {"status": "INVALIDA"}}}
     assert motivos_de_falha(invalida) == ["REVALIDACAO_INVALIDA"]
+
+
+def test_coletor_aborta_se_health_falhar_e_registra_a_causa():
+    import ssl
+    from urllib.error import URLError
+
+    from backend.experiments.mlops_monitor_drift import AmbienteIndisponivel
+
+    def abrir(req, timeout):
+        raise URLError(ssl.SSLCertVerificationError("certificate verify failed"))
+
+    perguntas = perguntas_da_referencia(_carregar_json(DEFAULT_DEEPSEEK_PATH))
+    with pytest.raises(AmbienteIndisponivel, match="URLError:SSLCertVerificationError"):
+        coletar_bateria("https://x.exemplo", perguntas, git_sha_alvo="abc1234", abrir=abrir, dormir=lambda s: None)
+
+
+def test_coletor_aborta_se_o_chat_recusar_o_contrato():
+    from urllib.error import HTTPError
+
+    from backend.experiments.mlops_monitor_drift import AmbienteIndisponivel
+
+    def abrir(req, timeout):
+        if req.full_url.endswith("/api/health"):
+            return _RespostaFalsa(200, {"status": "configured", "catalog_source": "supabase"})
+        if req.full_url.endswith("/api/retrieve"):
+            return _RespostaFalsa(200, {"matches": []})
+        raise HTTPError(req.full_url, 409, "Conflict", {}, None)
+
+    perguntas = perguntas_da_referencia(_carregar_json(DEFAULT_DEEPSEEK_PATH))
+    with pytest.raises(AmbienteIndisponivel, match="S3-01 com 409"):
+        coletar_bateria("https://x.exemplo", perguntas, git_sha_alvo="abc1234", abrir=abrir, dormir=lambda s: None)
