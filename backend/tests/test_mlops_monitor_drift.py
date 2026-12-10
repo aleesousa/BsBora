@@ -1,0 +1,129 @@
+"""Testes determinísticos do monitor MLOps, detecção de drift e avaliação shadow (#131)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from backend.experiments.mlops_monitor_drift import (
+    DEFAULT_DEEPSEEK_PATH,
+    DEFAULT_OLLAMA_PATH,
+    agregar_logs_estruturados,
+    avaliar_alertas_mlops,
+    avaliar_shadow,
+    executar_ensaio_drift_e_recuperacao,
+    resumir_avaliacao_referencia,
+)
+
+
+def _carregar_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_resumo_e_alertas_referencia_deepseek_ok():
+    payload = _carregar_json(DEFAULT_DEEPSEEK_PATH)
+    metricas = resumir_avaliacao_referencia(payload)
+
+    assert metricas["total_perguntas"] == 15
+    assert metricas["status_200_qtd"] == 14
+    assert metricas["hit3_qtd"] == 11
+    assert metricas["hit3_pct"] == 100.0
+    assert metricas["cobertura_links_pct"] == 100.0
+    assert metricas["taxa_erro_http_pct"] == 6.7
+    assert metricas["chat_mediana_s"] == 5.557
+    assert metricas["chat_p95_nearest_rank_s"] == 6.575
+
+    alertas = avaliar_alertas_mlops(metricas)
+    assert alertas["status_geral"] == "OK"
+    assert alertas["total_alertas"] == 0
+
+
+def test_ensaio_drift_induzido_dispara_alertas_e_revalida_recuperacao():
+    payload = _carregar_json(DEFAULT_DEEPSEEK_PATH)
+    ensaio = executar_ensaio_drift_e_recuperacao(payload)
+
+    # Referência saudável
+    assert ensaio["referencia"]["avaliacao_alertas"]["status_geral"] == "OK"
+
+    # Cenário A: drift de recuperação (Hit@3 < 90%) e queda de cobertura de fontes (< 85%)
+    cen_a = ensaio["cenario_a_drift_dados_recuperacao"]
+    codigos_a = {a["codigo"] for a in cen_a["avaliacao_alertas"]["alertas"]}
+    assert cen_a["avaliacao_alertas"]["status_geral"] == "CRITICAL"
+    assert "DRIFT_RECUPERACAO_HIT3" in codigos_a
+    assert "QUEDA_COBERTURA_FONTES" in codigos_a
+    assert cen_a["metricas"]["hit3_pct"] < 90.0
+
+    # Cenário B: degradação de provedor (erros > 10%) e fallback alto (> 15%)
+    cen_b = ensaio["cenario_b_degradacao_provedor_fallback"]
+    codigos_b = {a["codigo"] for a in cen_b["avaliacao_alertas"]["alertas"]}
+    assert cen_b["avaliacao_alertas"]["status_geral"] == "CRITICAL"
+    assert "DEGRADACAO_PROVEDOR_ERROS" in codigos_b
+    assert "FALLBACK_OPERACIONAL_ALTO" in codigos_b
+
+    # Revalidação pós-recuperação retorna ao estado OK
+    reval = ensaio["revalidacao_pos_recuperacao"]
+    assert reval["recuperado_com_sucesso"] is True
+    assert reval["avaliacao_alertas"]["status_geral"] == "OK"
+
+
+def test_avaliacao_shadow_promove_deepseek_e_rejeita_candidata_degradada():
+    m_ollama = resumir_avaliacao_referencia(_carregar_json(DEFAULT_OLLAMA_PATH))
+    m_deepseek = resumir_avaliacao_referencia(_carregar_json(DEFAULT_DEEPSEEK_PATH))
+
+    shadow_ok = avaliar_shadow(m_ollama, m_deepseek)
+    assert shadow_ok["decisao"] == "PROMOVER"
+    assert shadow_ok["interferencia_usuario"] is False
+    assert shadow_ok["deltas"]["delta_mediana_s"] < 0
+    assert shadow_ok["deltas"]["delta_p95_s"] < 0
+
+    # Se a candidata degradar Hit@3 ou erro HTTP, decisão deve ser rollback
+    candidata_ruim = dict(m_deepseek, hit3_pct=72.7, taxa_erro_http_pct=20.0)
+    shadow_rollback = avaliar_shadow(m_ollama, candidata_ruim)
+    assert shadow_rollback["decisao"] == "MANTER_BASELINE_ROLLBACK"
+    assert shadow_rollback["criterios_promocao"]["hit3_acima_do_limiar"] is False
+    assert shadow_rollback["criterios_promocao"]["taxa_erro_dentro_do_limiar"] is False
+
+
+def test_agregacao_logs_estruturados_descarta_pii_e_calcula_metricas():
+    logs = [
+        {
+            "event": "chat_response",
+            "provider": "deepseek",
+            "model": "deepseek-flash",
+            "status_code": 200,
+            "total_elapsed_ms": 4200.0,
+            "pergunta_usuario": "Texto sensivel com endereco Rua X",
+            "api_key": "segredo-nao-deve-aparecer",
+        },
+        {
+            "event": "chat_response",
+            "provider": "deepseek",
+            "model": "deepseek-flash",
+            "status_code": 502,
+            "total_elapsed_ms": 1950.0,
+            "event_ranking": "text_fallback",
+        },
+        {
+            "event": "planner_fase",
+            "fase": "planejar",
+            "status_code": 200,
+            "duracao_ms": 5100.0,
+        },
+        {
+            "event": "planner_catalogo",
+            "origem": "parcial",
+        },
+    ]
+
+    resumo = agregar_logs_estruturados(logs)
+    serializado = json.dumps(resumo)
+    assert "Texto sensivel" not in serializado
+    assert "segredo-nao-deve-aparecer" not in serializado
+
+    ds = resumo["chat_response_por_modelo"]["deepseek/deepseek-flash"]
+    assert ds["total"] == 2
+    assert ds["erros"] == 1
+    assert ds["taxa_erro_pct"] == 50.0
+    assert ds["taxa_fallback_pct"] == 50.0
+    assert resumo["planner_fase"]["planejar"]["total"] == 1
+    assert resumo["planner_catalogo"]["taxa_degradacao_pct"] == 100.0

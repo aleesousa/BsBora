@@ -1,0 +1,457 @@
+{
+  "issue": 131,
+  "executado_em_utc": "2026-12-10T12:10:13+00:00",
+  "git_sha_execucao": "b23ff49",
+  "politica_monitoramento": {
+    "versao_politica": "1.0.0",
+    "janela_avaliacao": "rodada_semanal_ou_pos_release (janela móvel de 7 dias)",
+    "amostra_minima_consultas": 15,
+    "amostra_minima_alvos_hit3": 11,
+    "referencia_baseline": {
+      "modelo_producao_anterior": "ollama/qwen2.5:3b",
+      "modelo_producao_atual": "deepseek/deepseek-flash",
+      "modelo_embeddings": "ollama/embeddinggemma:300m (768d)",
+      "hit3_referencia_pct": 100.0,
+      "cobertura_links_referencia_pct": 100.0,
+      "taxa_erro_http_referencia_pct": 6.7,
+      "latencia_mediana_chat_referencia_s": 5.557,
+      "latencia_p95_chat_referencia_s": 6.575
+    },
+    "limiares": {
+      "hit3_min_pct": 90.0,
+      "cobertura_links_min_pct": 85.0,
+      "cobertura_links_critico_pct": 70.0,
+      "taxa_erro_http_max_pct": 10.0,
+      "taxa_fallback_max_pct": 15.0,
+      "latencia_mediana_chat_alerta_s": 7.0,
+      "latencia_mediana_chat_critico_s": 10.0,
+      "latencia_p95_chat_alerta_s": 10.0,
+      "latencia_p95_chat_critico_s": 15.0
+    },
+    "destino_alertas": [
+      "Logs estruturados JSON em stdout (uvicorn.error -> Azure Container Apps Log Stream)",
+      "Resumo de execução em $GITHUB_STEP_SUMMARY (GitHub Actions)",
+      "Artefato versionado em documentos/semana-7/evidencias/issue-131/execucao_mlops_drift.json"
+    ],
+    "privacidade": "Somente métricas agregadas, códigos de catálogo, revisão Git e tipos de erro; nunca registra texto livre de usuários, endereços pessoais ou credenciais."
+  },
+  "resumo_modelos_referencia": {
+    "ollama_baseline": {
+      "metricas": {
+        "executado_em": "2026-12-08T15:48:24",
+        "git_sha": "d48b76c",
+        "provider": "ollama",
+        "model": "qwen2.5:3b",
+        "embedding_model": "embeddinggemma:300m",
+        "catalog_source": "supabase",
+        "catalog_tables": [
+          "passeios",
+          "sessoes_cinema",
+          "eventos_brasilia"
+        ],
+        "total_perguntas": 15,
+        "status_200_qtd": 12,
+        "erros_http_qtd": 3,
+        "taxa_erro_http_pct": 20.0,
+        "alvos_esperados_qtd": 11,
+        "hit3_qtd": 11,
+        "hit3_pct": 100.0,
+        "cobertura_links_qtd": 8,
+        "cobertura_links_denominador": 8,
+        "cobertura_links_pct": 100.0,
+        "fallback_qtd": 0,
+        "taxa_fallback_pct": 0.0,
+        "retrieve_mediana_s": 4.682,
+        "chat_mediana_s": 9.825,
+        "chat_p95_nearest_rank_s": 17.219,
+        "ate_5s_200_qtd": 1,
+        "ate_5s_200_pct": 6.7,
+        "ate_7s_200_qtd": 2,
+        "ate_7s_200_pct": 16.7
+      },
+      "avaliacao_alertas": {
+        "status_geral": "CRITICAL",
+        "total_alertas": 3,
+        "alertas": [
+          {
+            "codigo": "DEGRADACAO_PROVEDOR_ERROS",
+            "severidade": "CRITICAL",
+            "metrica": "taxa_erro_http_pct",
+            "valor_observado": 20.0,
+            "limiar": 10.0,
+            "acao_definida": "Inspecionar disponibilidade/cota do provedor LLM (DeepSeek/Ollama); acionar failover controlado de CHAT_PROVIDER e revalidar conjunto de referência.",
+            "responsavel": "Frente de Infraestrutura/Backend"
+          },
+          {
+            "codigo": "DEGRADACAO_LATENCIA_MEDIANA",
+            "severidade": "WARNING",
+            "metrica": "chat_mediana_s",
+            "valor_observado": 9.825,
+            "limiar": 7.0,
+            "acao_definida": "Checar cold-start/réplicas no Azure Container Apps, tempo de provedor LLM e cache de embeddings.",
+            "responsavel": "Frente de Infraestrutura/Backend"
+          },
+          {
+            "codigo": "DEGRADACAO_LATENCIA_P95",
+            "severidade": "CRITICAL",
+            "metrica": "chat_p95_nearest_rank_s",
+            "valor_observado": 17.219,
+            "limiar": 10.0,
+            "acao_definida": "Avaliar cauda de latência (timeout de provedor ou fila de transporte).",
+            "responsavel": "Frente de Infraestrutura/Backend"
+          }
+        ]
+      }
+    },
+    "deepseek_candidata_promovida": {
+      "metricas": {
+        "executado_em": "2026-12-08T14:53:07",
+        "git_sha": "c97346e",
+        "provider": "deepseek",
+        "model": "deepseek-flash",
+        "embedding_model": "embeddinggemma:300m",
+        "catalog_source": "supabase",
+        "catalog_tables": [
+          "passeios",
+          "sessoes_cinema",
+          "eventos_brasilia"
+        ],
+        "total_perguntas": 15,
+        "status_200_qtd": 14,
+        "erros_http_qtd": 1,
+        "taxa_erro_http_pct": 6.7,
+        "alvos_esperados_qtd": 11,
+        "hit3_qtd": 11,
+        "hit3_pct": 100.0,
+        "cobertura_links_qtd": 10,
+        "cobertura_links_denominador": 10,
+        "cobertura_links_pct": 100.0,
+        "fallback_qtd": 0,
+        "taxa_fallback_pct": 0.0,
+        "retrieve_mediana_s": 3.557,
+        "chat_mediana_s": 5.557,
+        "chat_p95_nearest_rank_s": 6.575,
+        "ate_5s_200_qtd": 5,
+        "ate_5s_200_pct": 33.3,
+        "ate_7s_200_qtd": 14,
+        "ate_7s_200_pct": 100.0
+      },
+      "avaliacao_alertas": {
+        "status_geral": "OK",
+        "total_alertas": 0,
+        "alertas": []
+      }
+    }
+  },
+  "agregacao_logs_estruturados": {
+    "chat_response_por_modelo": {
+      "deepseek/deepseek-flash": {
+        "total": 15,
+        "status_200": 14,
+        "erros": 1,
+        "taxa_erro_pct": 6.7,
+        "taxa_fallback_pct": 0.0,
+        "mediana_ms": 5557.0,
+        "p95_ms": 6575.0
+      }
+    },
+    "planner_fase": {
+      "planejar": {
+        "total": 1,
+        "status_200": 1,
+        "erros": 0,
+        "taxa_erro_pct": 0.0,
+        "mediana_ms": 4820.0,
+        "p95_ms": 4820.0
+      }
+    },
+    "planner_catalogo": {
+      "total": 1,
+      "degradado_qtd": 0,
+      "taxa_degradacao_pct": 0.0
+    }
+  },
+  "ensaio_drift_e_recuperacao": {
+    "ambiente": "simulacao_controlada_sobre_referencia_81",
+    "referencia": {
+      "metricas": {
+        "executado_em": "2026-12-08T14:53:07",
+        "git_sha": "c97346e",
+        "provider": "deepseek",
+        "model": "deepseek-flash",
+        "embedding_model": "embeddinggemma:300m",
+        "catalog_source": "supabase",
+        "catalog_tables": [
+          "passeios",
+          "sessoes_cinema",
+          "eventos_brasilia"
+        ],
+        "total_perguntas": 15,
+        "status_200_qtd": 14,
+        "erros_http_qtd": 1,
+        "taxa_erro_http_pct": 6.7,
+        "alvos_esperados_qtd": 11,
+        "hit3_qtd": 11,
+        "hit3_pct": 100.0,
+        "cobertura_links_qtd": 10,
+        "cobertura_links_denominador": 10,
+        "cobertura_links_pct": 100.0,
+        "fallback_qtd": 0,
+        "taxa_fallback_pct": 0.0,
+        "retrieve_mediana_s": 3.557,
+        "chat_mediana_s": 5.557,
+        "chat_p95_nearest_rank_s": 6.575,
+        "ate_5s_200_qtd": 5,
+        "ate_5s_200_pct": 33.3,
+        "ate_7s_200_qtd": 14,
+        "ate_7s_200_pct": 100.0
+      },
+      "avaliacao_alertas": {
+        "status_geral": "OK",
+        "total_alertas": 0,
+        "alertas": []
+      }
+    },
+    "cenario_a_drift_dados_recuperacao": {
+      "mudanca_induzida": "Corrupção simulada do top-3 e remoção de links em 3 consultas com alvo (S3-01, EV-01, EV-03), simulando expiração de catálogo ou desalinhamento de embeddings.",
+      "metricas": {
+        "executado_em": "2026-12-08T14:53:07",
+        "git_sha": "c97346e",
+        "provider": "deepseek",
+        "model": "deepseek-flash",
+        "embedding_model": "embeddinggemma:300m",
+        "catalog_source": "supabase",
+        "catalog_tables": [
+          "passeios",
+          "sessoes_cinema",
+          "eventos_brasilia"
+        ],
+        "total_perguntas": 15,
+        "status_200_qtd": 14,
+        "erros_http_qtd": 1,
+        "taxa_erro_http_pct": 6.7,
+        "alvos_esperados_qtd": 11,
+        "hit3_qtd": 8,
+        "hit3_pct": 72.7,
+        "cobertura_links_qtd": 7,
+        "cobertura_links_denominador": 10,
+        "cobertura_links_pct": 70.0,
+        "fallback_qtd": 0,
+        "taxa_fallback_pct": 0.0,
+        "retrieve_mediana_s": 3.557,
+        "chat_mediana_s": 5.557,
+        "chat_p95_nearest_rank_s": 6.575,
+        "ate_5s_200_qtd": 5,
+        "ate_5s_200_pct": 33.3,
+        "ate_7s_200_qtd": 14,
+        "ate_7s_200_pct": 100.0
+      },
+      "avaliacao_alertas": {
+        "status_geral": "CRITICAL",
+        "total_alertas": 2,
+        "alertas": [
+          {
+            "codigo": "DRIFT_RECUPERACAO_HIT3",
+            "severidade": "CRITICAL",
+            "metrica": "hit3_pct",
+            "valor_observado": 72.7,
+            "limiar": 90.0,
+            "acao_definida": "Auditar tabelas publicadas no Supabase, reexecutar coleta/saneamento e reindexar vetores pgvector (python -m backend.embeddings).",
+            "responsavel": "Frente de Dados/Catálogo + Backend RAG"
+          },
+          {
+            "codigo": "QUEDA_COBERTURA_FONTES",
+            "severidade": "WARNING",
+            "metrica": "cobertura_links_pct",
+            "valor_observado": 70.0,
+            "limiar": 85.0,
+            "acao_definida": "Verificar campo url_evento/fonte_url nos scrapers e grounding.py; despublicar registros sem fonte válida.",
+            "responsavel": "Frente de Dados/Scrapers"
+          }
+        ]
+      },
+      "acao_resposta": "Reexecutar pipelines de coleta/saneamento (atualizar_eventos_sympla.yml / atualizar_cinemas.yml) e reindexar vetores (python -m backend.embeddings)."
+    },
+    "cenario_b_degradacao_provedor_fallback": {
+      "mudanca_induzida": "Injeção de 3 erros HTTP 502 adicionais (S3-02, EV-01, CN-01) e 4 fallbacks textuais (event_ranking=text_fallback), simulando instabilidade da API LLM/embeddings.",
+      "metricas": {
+        "executado_em": "2026-12-08T14:53:07",
+        "git_sha": "c97346e",
+        "provider": "deepseek",
+        "model": "deepseek-flash",
+        "embedding_model": "embeddinggemma:300m",
+        "catalog_source": "supabase",
+        "catalog_tables": [
+          "passeios",
+          "sessoes_cinema",
+          "eventos_brasilia"
+        ],
+        "total_perguntas": 15,
+        "status_200_qtd": 11,
+        "erros_http_qtd": 4,
+        "taxa_erro_http_pct": 26.7,
+        "alvos_esperados_qtd": 11,
+        "hit3_qtd": 11,
+        "hit3_pct": 100.0,
+        "cobertura_links_qtd": 7,
+        "cobertura_links_denominador": 7,
+        "cobertura_links_pct": 100.0,
+        "fallback_qtd": 4,
+        "taxa_fallback_pct": 26.7,
+        "retrieve_mediana_s": 3.557,
+        "chat_mediana_s": 5.557,
+        "chat_p95_nearest_rank_s": 6.575,
+        "ate_5s_200_qtd": 4,
+        "ate_5s_200_pct": 26.7,
+        "ate_7s_200_qtd": 11,
+        "ate_7s_200_pct": 100.0
+      },
+      "avaliacao_alertas": {
+        "status_geral": "CRITICAL",
+        "total_alertas": 2,
+        "alertas": [
+          {
+            "codigo": "DEGRADACAO_PROVEDOR_ERROS",
+            "severidade": "CRITICAL",
+            "metrica": "taxa_erro_http_pct",
+            "valor_observado": 26.7,
+            "limiar": 10.0,
+            "acao_definida": "Inspecionar disponibilidade/cota do provedor LLM (DeepSeek/Ollama); acionar failover controlado de CHAT_PROVIDER e revalidar conjunto de referência.",
+            "responsavel": "Frente de Infraestrutura/Backend"
+          },
+          {
+            "codigo": "FALLBACK_OPERACIONAL_ALTO",
+            "severidade": "WARNING",
+            "metrica": "taxa_fallback_pct",
+            "valor_observado": 26.7,
+            "limiar": 15.0,
+            "acao_definida": "Verificar saúde do serviço de embeddings (ollama-demo / embeddinggemma:300m) e latência do pgvector.",
+            "responsavel": "Frente de Infraestrutura/Backend"
+          }
+        ]
+      },
+      "acao_resposta": "Alternar CHAT_PROVIDER de forma controlada (deepseek <-> ollama) ou reiniciar réplica saudável do serviço de embeddings e revalidar a bateria de 15 consultas."
+    },
+    "revalidacao_pos_recuperacao": {
+      "metricas": {
+        "executado_em": "2026-12-08T14:53:07",
+        "git_sha": "c97346e",
+        "provider": "deepseek",
+        "model": "deepseek-flash",
+        "embedding_model": "embeddinggemma:300m",
+        "catalog_source": "supabase",
+        "catalog_tables": [
+          "passeios",
+          "sessoes_cinema",
+          "eventos_brasilia"
+        ],
+        "total_perguntas": 15,
+        "status_200_qtd": 14,
+        "erros_http_qtd": 1,
+        "taxa_erro_http_pct": 6.7,
+        "alvos_esperados_qtd": 11,
+        "hit3_qtd": 11,
+        "hit3_pct": 100.0,
+        "cobertura_links_qtd": 10,
+        "cobertura_links_denominador": 10,
+        "cobertura_links_pct": 100.0,
+        "fallback_qtd": 0,
+        "taxa_fallback_pct": 0.0,
+        "retrieve_mediana_s": 3.557,
+        "chat_mediana_s": 5.557,
+        "chat_p95_nearest_rank_s": 6.575,
+        "ate_5s_200_qtd": 5,
+        "ate_5s_200_pct": 33.3,
+        "ate_7s_200_qtd": 14,
+        "ate_7s_200_pct": 100.0
+      },
+      "avaliacao_alertas": {
+        "status_geral": "OK",
+        "total_alertas": 0,
+        "alertas": []
+      },
+      "recuperado_com_sucesso": true
+    }
+  },
+  "avaliacao_shadow": {
+    "ambiente": "homologacao_local_shadow_replay",
+    "interferencia_usuario": false,
+    "amostra_consultas": 15,
+    "baseline": {
+      "provider": "ollama",
+      "model": "qwen2.5:3b",
+      "git_sha": "d48b76c",
+      "hit3_pct": 100.0,
+      "taxa_erro_http_pct": 20.0,
+      "cobertura_links_pct": 100.0,
+      "chat_mediana_s": 9.825,
+      "chat_p95_nearest_rank_s": 17.219,
+      "ate_5s_200_pct": 6.7
+    },
+    "candidata": {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "git_sha": "c97346e",
+      "hit3_pct": 100.0,
+      "taxa_erro_http_pct": 6.7,
+      "cobertura_links_pct": 100.0,
+      "chat_mediana_s": 5.557,
+      "chat_p95_nearest_rank_s": 6.575,
+      "ate_5s_200_pct": 33.3
+    },
+    "deltas": {
+      "delta_mediana_s": -4.268,
+      "delta_mediana_pct": -43.4,
+      "delta_p95_s": -10.644,
+      "delta_p95_pct": -61.8,
+      "delta_erro_pp": -13.3
+    },
+    "criterios_promocao": {
+      "hit3_nao_regrediu": true,
+      "hit3_acima_do_limiar": true,
+      "taxa_erro_dentro_do_limiar": true,
+      "taxa_erro_melhorou_ou_manteve": true,
+      "cobertura_links_ok": true,
+      "latencia_mediana_melhorou_ou_manteve": true
+    },
+    "decisao": "PROMOVER",
+    "criterio_rollback": "Retornar imediatamente para CHAT_PROVIDER=ollama (qwen2.5:3b) caso Hit@3 < 90%, taxa de erro HTTP > 10% ou cobertura de links < 85% em janela de monitoramento."
+  },
+  "sonda_producao_azure": {
+    "ambiente": "producao_azure_container_apps",
+    "base_url": "https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io",
+    "consultado_em_utc": "2026-12-10T12:10:06+00:00",
+    "health_ok": true,
+    "retrieve_probe_ok": true,
+    "health_status_code": 200,
+    "health_elapsed_ms": 3597.7,
+    "health": {
+      "status": "configured",
+      "catalog_source": "supabase",
+      "catalog_table": "passeios",
+      "catalog_tables": [
+        "passeios",
+        "sessoes_cinema",
+        "eventos_brasilia"
+      ],
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "retrieval": "hybrid",
+      "event_ranking": "hybrid",
+      "embedding_model": "embeddinggemma:300m",
+      "embedding_dimensions": 768
+    },
+    "retrieve_status_code": 200,
+    "retrieve_elapsed_ms": 3993.8,
+    "retrieve_method": "hybrid",
+    "retrieve_event_ranking": "hybrid",
+    "retrieve_published_count": 3872,
+    "retrieve_indexed_count": 138,
+    "retrieve_top3_codigos": [
+      "PSS-002",
+      "EVT-civico-catedral-metropolitana-brasilia-2026-12-12",
+      "PSS-073"
+    ],
+    "retrieve_hit3_catedral": true
+  }
+}
