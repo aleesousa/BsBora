@@ -233,7 +233,8 @@ test('revalidação recusada, conflito ou falta de saldo mantém a agenda anteri
 
 // DOM mínimo, como nos testes de referências do catálogo, sem novas dependências.
 function container() {
-  const doc = { createElement: tag => ({ tag, textContent: '', children: [], ownerDocument: doc, dataset: {}, style: {},
+  const doc = { createElement: tag => ({ tag, textContent: '', children: [], ownerDocument: doc, dataset: {}, style: {}, attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value; },
     append(...nodes) { this.children.push(...nodes); }, replaceChildren(...nodes) { this.children = nodes; } }) };
   return doc.createElement('div');
 }
@@ -295,6 +296,7 @@ test('exibe o motivo quando não há horário para o passeio', () => {
   const warnings = descendants(root).find(n => n.className === 'financial-warnings');
   assert.equal(warnings.open, true);
   assert.ok(textOf(warnings).includes(warning));
+  assert.ok(root.children.indexOf(warnings) < root.children.findIndex(n => n.textContent === detail.passeio.nome));
 });
 
 test('exibe o conflito de agenda diretamente quando a busca fica sem opções', () => {
@@ -304,6 +306,30 @@ test('exibe o conflito de agenda diretamente quando a busca fica sem opções', 
   const warnings = descendants(root).find(n => n.className === 'financial-warnings');
   assert.equal(warnings.open, true);
   assert.ok(textOf(warnings).includes(warning));
+});
+
+test('destaca os avisos antes das avaliações quando só há opções com pendências', () => {
+  const root = container();
+  const warning = 'Informe o valor do almoço para confirmar a opção.';
+  renderPlannerResults(root, { plan: { ...plan, sugestoes: [], avisos: [warning],
+    avaliacoes_financeiras: [{ ...plan.avaliacoes_financeiras[0], resultado: incomplete }],
+  } });
+
+  const warnings = root.children.find(n => n.className === 'financial-warnings');
+  assert.equal(warnings.open, true);
+  assert.ok(textOf(warnings).includes(warning));
+  assert.equal(root.children[0].attributes['aria-describedby'], warnings.children[1].id);
+  assert.ok(root.children.indexOf(warnings) < root.children.findIndex(n => n.className === 'financial-evaluations'));
+});
+
+test('exibe os avisos antes das opções aprovadas e os abre se um agente falhou', () => {
+  const root = container();
+  for (const situacao of ['ok', 'timeout']) {
+    renderPlannerResults(root, { plan: { ...plan, agentes: [{ situacao }], avisos: ['O custo inclui uma estimativa.'] } });
+    const warnings = root.children.find(n => n.className === 'financial-warnings');
+    assert.equal(warnings.open, situacao === 'timeout');
+    assert.ok(root.children.indexOf(warnings) < root.children.findIndex(n => n.className === 'financial-options'));
+  }
 });
 
 test('rodapé mostra as medições da resposta atual e preserva tempos iguais a zero', () => {

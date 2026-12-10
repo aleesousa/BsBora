@@ -12,7 +12,7 @@ import { renderChatResponse } from './chat-response.mjs';
 import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261201-eventos';
 import { stageAssistantPlan } from './chat-planning.mjs';
 import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261210-conta';
-import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261210-avisos';
+import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261210-destaque-avisos';
 import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
 import { chooseAccount } from './account-view.mjs?v=20261210-cadastro-direto';
 
