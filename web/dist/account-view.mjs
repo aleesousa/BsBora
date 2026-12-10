@@ -1,8 +1,96 @@
-import { accountRequest, accountSession, openAccountData } from './account-data.mjs';
+import { AccountError, accountRequest, accountSession, openAccountData } from './account-data.mjs?v=20261210-credenciais';
 import { REGIONS } from './model.mjs';
 
 const $ = id => document.getElementById(id);
 const sessionChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('bsbora-account') : null;
+
+function bindCredentialChanges(dialog, getUser, updateUser) {
+  const choices = [...dialog.querySelectorAll('.account-options button')];
+  const forms = [...dialog.querySelectorAll('[data-account-change]')];
+  const feedback = $('account-dialog-status'), error = $('account-dialog-error'), logout = $('account-logout');
+
+  function selectForm(id) {
+    for (const button of choices) button.setAttribute('aria-expanded', String(button.getAttribute('aria-controls') === id));
+    for (const form of forms) {
+      form.hidden = form.id !== id;
+      if (form.hidden) form.reset();
+    }
+  }
+  function showFeedback(message = '') {
+    feedback.textContent = message;
+    feedback.hidden = !message;
+  }
+  function showError(message = '') {
+    error.textContent = message;
+    error.hidden = !message;
+    if (message && dialog.open) error.focus();
+  }
+  async function save(path, body) {
+    const request = () => accountRequest(path, { body, timeout: 50000 });
+    try {
+      return await request();
+    } catch (failure) {
+      if (failure.status !== 401) throw failure;
+      const { user } = await accountSession();
+      if (user?.id !== body.user_id) throw failure;
+      return request();
+    }
+  }
+
+  for (const button of choices) {
+    button.addEventListener('click', () => {
+      const id = button.getAttribute('aria-controls');
+      const form = $(id);
+      const opening = form.hidden;
+      selectForm(opening ? id : null);
+      showFeedback();
+      showError();
+      if (opening) form.querySelector('input').focus();
+    });
+  }
+  for (const form of forms) {
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (logout.disabled || form.hidden || !getUser()) return;
+      showFeedback();
+      showError();
+      const path = form.dataset.accountChange;
+      const body = { user_id: getUser().id, ...Object.fromEntries(new FormData(form)) };
+      if (path === 'password' && body.password !== $('account-password-confirmation').value) {
+        showError('A confirmação deve ser igual à nova senha.');
+        return;
+      }
+      const submit = form.querySelector('[type=submit]');
+      for (const button of [...choices, submit, logout]) button.disabled = true;
+      form.setAttribute('aria-busy', 'true');
+      showFeedback(path === 'email' ? 'Solicitando a confirmação…' : 'Alterando sua senha…');
+      let changed = false;
+      try {
+        const { user } = await save(path, body);
+        updateUser(user);
+        selectForm(null);
+        changed = true;
+        showFeedback(path === 'email'
+          ? 'Pedido de troca enviado. Abra os links de confirmação recebidos por e-mail para concluir.'
+          : 'Senha atualizada. Use a nova senha no próximo acesso.');
+      } catch (failure) {
+        showFeedback();
+        showError(failure instanceof AccountError ? failure.message : 'Não foi possível concluir a alteração. Tente novamente.');
+      } finally {
+        if (path === 'password') $('account-current-password').value = '';
+        form.removeAttribute('aria-busy');
+        for (const button of [...choices, submit, logout]) button.disabled = false;
+        if (changed && dialog.open) choices.find(button => button.getAttribute('aria-controls') === form.id).focus();
+      }
+    });
+  }
+  dialog.addEventListener('close', () => {
+    selectForm(null);
+    showError();
+    showFeedback();
+  });
+  return showFeedback;
+}
 
 export function chooseAccount(scope) {
   const page = $('access-page'), workspace = $('app-workspace'), form = $('access-form');
@@ -13,6 +101,12 @@ export function chooseAccount(scope) {
   const demoHint = $('access-demo-hint');
   const syncMessage = $('account-sync-text'), syncRetry = $('account-sync-retry');
   let signingUp = false, entered = false, busy = false, user, data, signupOptions;
+  const accountDialog = $('account-dialog');
+  function updateUser(current) {
+    user = current;
+    $('account-email').textContent = current?.email ?? '';
+  }
+  const showAccountFeedback = bindCredentialChanges(accountDialog, () => user, updateUser);
   region.append(...[...REGIONS].sort((a, b) => a.localeCompare(b, 'pt-BR')).map(region => new Option(region, region)));
   for (const element of [region, ...region.labels]) {
     element.addEventListener('pointerdown', () => region.classList.add('pointer-focus'));
@@ -54,15 +148,20 @@ export function chooseAccount(scope) {
 
   const callback = new URLSearchParams(location.hash.slice(1));
   const confirmed = callback.has('access_token') && ['signup', 'email'].includes(callback.get('type'));
+  const emailChanged = callback.has('access_token') && callback.get('type') === 'email_change';
+  const emailPartiallyConfirmed = callback.has('sb') && callback.has('message');
+  const emailChangeFeedback = emailChanged ? 'Confirmação concluída. Confira abaixo o e-mail da sua conta.'
+    : emailPartiallyConfirmed ? 'Para concluir a troca, abra o link enviado ao outro endereço de e-mail.' : '';
   const invalidLink = callback.has('error_code');
-  if (callback.has('access_token') || invalidLink) history.replaceState(null, '', location.pathname + location.search);
+  const invalidLinkMessage = 'O link de confirmação expirou ou já foi usado. Confira seu e-mail e tente novamente.';
+  if (callback.has('access_token') || invalidLink || emailPartiallyConfirmed) history.replaceState(null, '', location.pathname + location.search);
   page.hidden = false;
   document.title = 'Entrar · BsBora';
 
   return new Promise(resolve => {
     function enter(current = null, storage = null) {
       if (entered) return;
-      user = current;
+      updateUser(current);
       data = storage;
       entered = true;
       form.reset();
@@ -73,13 +172,18 @@ export function chooseAccount(scope) {
       $('account-button').setAttribute('aria-label', $('account-button-label').textContent);
       $('account-button').hidden = false;
       $('page-title').focus({ preventScroll: true });
+      if (user && (emailChangeFeedback || invalidLink)) {
+        showAccountFeedback(invalidLink ? invalidLinkMessage : emailChangeFeedback);
+        accountDialog.showModal();
+      }
       resolve({ user, data });
     }
 
     async function open(current) {
       if (!current) {
-        showStatus(confirmed ? 'E-mail confirmado. Entre com seus dados para continuar.' : '');
-        if (invalidLink) showError('O link de confirmação expirou ou já foi usado. Confira seu e-mail e tente novamente.');
+        showStatus(emailChanged ? 'E-mail atualizado. Entre com o novo endereço.'
+          : confirmed ? 'E-mail confirmado. Entre com seus dados para continuar.' : emailChangeFeedback);
+        if (invalidLink) showError(invalidLinkMessage);
         form.hidden = $('access-switch').hidden = false;
         return;
       }
@@ -152,12 +256,17 @@ export function chooseAccount(scope) {
       }
     });
 
-    $('account-button').addEventListener('click', () => {
+    $('account-button').addEventListener('click', async () => {
       if (!user) return location.reload();
-      $('account-email').textContent = user.email;
-      $('account-dialog').showModal();
+      accountDialog.showModal();
+      try {
+        const { user: current } = await accountSession();
+        if (current?.id === user.id) updateUser(current);
+      } catch {
+        // O endereço da sessão anterior continua visível se a atualização falhar.
+      }
     });
-    $('account-dialog').querySelector('[data-action=close]').addEventListener('click', () => $('account-dialog').close());
+    accountDialog.querySelector('[data-action=close]').addEventListener('click', () => accountDialog.close());
     $('account-logout').addEventListener('click', async event => {
       const button = event.currentTarget, message = $('account-dialog-status');
       const exitingAfterFailure = button.dataset.discard === 'true';
@@ -181,8 +290,7 @@ export function chooseAccount(scope) {
         button.disabled = false;
       }
     });
-    $('account-dialog').addEventListener('close', () => {
-      $('account-dialog-status').hidden = true;
+    accountDialog.addEventListener('close', () => {
       delete $('account-logout').dataset.discard;
       $('account-logout').textContent = 'Sair da conta';
     });
