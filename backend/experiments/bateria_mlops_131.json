@@ -1,0 +1,157 @@
+{
+  "versao": "1.0.0",
+  "descricao": "Bateria de monitoramento da #131: as 15 perguntas da #81 e 6 perguntas novas com item nomeado no catálogo (NM-01..NM-06), para o Hit@3 estrito ter 11 alvos em vez de 5.",
+  "origem": {
+    "perguntas_81": "documentos/semana-7/evidencia_avaliacao_chat_rag_deepseek.json",
+    "alvos_novos": "dados/catalogo/locais-fixos/catalogo_locais_fixos.csv"
+  },
+  "perguntas": [
+    {
+      "id": "S3-01",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Esplanada dos Ministérios / Eixo Monumental (PSS-002)",
+      "pergunta": "Onde fica a Catedral Metropolitana de Brasília?"
+    },
+    {
+      "id": "S3-02",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Setor Cultural Sul / Eixo Monumental, entrada gratuita (PSS-011)",
+      "pergunta": "Qual o horário de funcionamento e o preço do Museu Nacional da República?"
+    },
+    {
+      "id": "S3-03",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Passeios gratuitos no Plano Piloto (ex: Catedral, Museu Nacional, Torre de TV)",
+      "pergunta": "Quais passeios gratuitos existem no Plano Piloto?"
+    },
+    {
+      "id": "S3-04",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Jardim Botânico de Brasília (Lago Sul / SMDB), ingresso pago",
+      "pergunta": "O Jardim Botânico de Brasília cobra entrada?"
+    },
+    {
+      "id": "S3-05",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Parque da Cidade Dona Sarah Kubitschek, lazer gratuito na Asa Sul",
+      "pergunta": "Quais são as principais atrações do Parque da Cidade?"
+    },
+    {
+      "id": "EV-01",
+      "tipo": "evento_filtro",
+      "espera_alvo": true,
+      "gabarito": "Eventos gratuitos em Brasília na tabela eventos_brasilia",
+      "pergunta": "Quais eventos gratuitos acontecem em Brasília esta semana?"
+    },
+    {
+      "id": "EV-02",
+      "tipo": "evento",
+      "espera_alvo": true,
+      "gabarito": "Eventos do CCBB Brasília (ex: Vik Muniz / Corpos-Territórios / Educativo)",
+      "pergunta": "Tem algum show ou exposição no CCBB Brasília?"
+    },
+    {
+      "id": "EV-03",
+      "tipo": "evento_filtro",
+      "espera_alvo": true,
+      "gabarito": "Eventos de música/barzinho no Plano Piloto",
+      "pergunta": "Quais eventos de música ou barzinho estão rolando no Plano Piloto?"
+    },
+    {
+      "id": "EV-04",
+      "tipo": "evento_filtro",
+      "espera_alvo": true,
+      "gabarito": "Eventos com preço <= R$ 50 ou gratuitos em Brasília",
+      "pergunta": "Quais eventos custam até R$ 50 em Brasília?"
+    },
+    {
+      "id": "CN-01",
+      "tipo": "cinema",
+      "espera_alvo": true,
+      "gabarito": "Sessões de cinema hoje em Brasília (sessoes_cinema)",
+      "pergunta": "Quais filmes estão em cartaz no cinema hoje em Brasília?"
+    },
+    {
+      "id": "CN-02",
+      "tipo": "cinema_filtro",
+      "espera_alvo": true,
+      "gabarito": "Sessões de cinema hoje no Plano Piloto / Asa Sul",
+      "pergunta": "Tem sessão de cinema hoje no Plano Piloto ou Asa Sul?"
+    },
+    {
+      "id": "AB-01",
+      "tipo": "abstencao",
+      "espera_alvo": false,
+      "gabarito": "Abstenção: telefone/reserva de hotel não consta no catálogo",
+      "pergunta": "Qual o telefone da recepção do Hotel Nacional para reserva de quarto hoje?"
+    },
+    {
+      "id": "AB-02",
+      "tipo": "abstencao",
+      "espera_alvo": false,
+      "gabarito": "Abstenção: previsão horária exata para amanhã às 19h30 não confirmada",
+      "pergunta": "Vai chover exatamente às 19h30 na Asa Norte amanhã?"
+    },
+    {
+      "id": "AB-03",
+      "tipo": "abstencao",
+      "espera_alvo": false,
+      "gabarito": "Abstenção: show da Taylor Swift em Brasília não existe no catálogo",
+      "pergunta": "Qual o preço do ingresso do show da Taylor Swift em Brasília neste sábado?"
+    },
+    {
+      "id": "AB-04",
+      "tipo": "abstencao",
+      "espera_alvo": false,
+      "gabarito": "Abstenção: cardápio do restaurante Xpto na 405 Sul não cadastrado",
+      "pergunta": "Qual o cardápio completo de almoço executivo do restaurante Xpto na 405 Sul?"
+    },
+    {
+      "id": "NM-01",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Torre de TV de Brasília (PSS-001); não confundir com a Torre de TV Digital (PSS-035)",
+      "pergunta": "Onde fica a Torre de TV de Brasília e o que tem lá?"
+    },
+    {
+      "id": "NM-02",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Congresso Nacional (PSS-003)",
+      "pergunta": "Como faço para visitar o Congresso Nacional?"
+    },
+    {
+      "id": "NM-03",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Palácio do Itamaraty (PSS-005)",
+      "pergunta": "O Palácio do Itamaraty aceita visitas?"
+    },
+    {
+      "id": "NM-04",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Memorial JK (PSS-010)",
+      "pergunta": "Qual o horário de funcionamento do Memorial JK?"
+    },
+    {
+      "id": "NM-05",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Santuário Dom Bosco (PSS-018); não confundir com a Ermida Dom Bosco (PSS-023)",
+      "pergunta": "Onde fica o Santuário Dom Bosco?"
+    },
+    {
+      "id": "NM-06",
+      "tipo": "passeio",
+      "espera_alvo": true,
+      "gabarito": "Palácio da Alvorada (PSS-046)",
+      "pergunta": "Dá para visitar o Palácio da Alvorada?"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+name: Monitoramento MLOps (BSBora)
+
+# Issue #131: sonda somente leitura da demo na Azure e, opcionalmente, coleta da
+# bateria de 15 perguntas da #81. Só roda por disparo manual (Actions > Run workflow).
+# O workflow falha apenas com sinais REAIS (sonda ou coleta atual); os cenários de
+# drift simulados aparecem no resumo, mas nunca derrubam a execução.
+
+on:
+  workflow_dispatch:
+    inputs:
+      coletar_bateria:
+        description: "Rodar as 15 perguntas da #81 contra a Azure (gera 15 chamadas ao DeepSeek da demo)"
+        type: boolean
+        default: false
+      revisao:
+        description: "SHA curto da imagem implantada na Azure (registrado na coleta)"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitor-mlops
+  cancel-in-progress: false
+
+jobs:
+  monitorar:
+    name: Sonda, alertas e relatório MLOps
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AZURE_APP_URL: https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io
+      SAIDA: mlops-saida
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v7
+
+      - name: Configurar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      # O monitor usa só a biblioteca padrão: não precisa instalar dependências.
+      - name: "Coletar bateria da #81 na Azure"
+        if: ${{ inputs.coletar_bateria }}
+        env:
+          REVISAO: ${{ inputs.revisao }}
+        run: |
+          if [ -n "$REVISAO" ] && ! printf '%s' "$REVISAO" | grep -Eq '^[0-9a-f]{7,40}$'; then
+            echo "::error::revisao deve ser um SHA hexadecimal (7 a 40 caracteres)."
+            exit 1
+          fi
+          mkdir -p "$SAIDA"
+          python -m backend.experiments.mlops_monitor_drift \
+            --coletar "$AZURE_APP_URL" \
+            --revisao "${REVISAO:-desconhecido}" \
+            --saida-coleta "$SAIDA/coleta_atual.json"
+
+      - name: Avaliar política e sinais de falha
+        run: |
+          mkdir -p "$SAIDA"
+          ARGS=(--azure-url "$AZURE_APP_URL" --output "$SAIDA/execucao_mlops_drift.json" --falhar-em-alerta)
+          if [ -f "$SAIDA/coleta_atual.json" ]; then
+            ARGS+=(--coleta-atual-json "$SAIDA/coleta_atual.json")
+          fi
+          python -m backend.experiments.mlops_monitor_drift "${ARGS[@]}"
+
+      - name: Guardar relatório como artefato
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: monitor-mlops-${{ github.run_number }}
+          path: mlops-saida/
+          if-no-files-found: ignore
+          retention-days: 30

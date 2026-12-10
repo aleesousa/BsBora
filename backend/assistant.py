@@ -402,6 +402,8 @@ async def reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCli
             "model": settings.chat_model if trace.model_called and trace.planner_timings is None else None,
             **({"usage": trace.model_usage} if trace.model_usage else {}),
             "catalog_source": request.catalog_source,
+            # Sinal de fallback da busca (#131): só o modo de ranqueamento, nunca o texto consultado.
+            "event_ranking": trace.retrieval.event_ranking if trace.retrieval is not None else None,
         }))
         # ADR-003, etapa 2 (modo sombra): só registra se a busca web seria acionada.
         # Fica depois das métricas, então não entra no total_elapsed_ms, e não altera a resposta.
