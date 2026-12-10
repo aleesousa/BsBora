@@ -177,8 +177,8 @@ def test_pedido_com_prompt_injection_e_bloqueado():
 
 
 @pytest.mark.anyio
-async def test_espera_na_fila_do_transporte_nao_conta_para_o_timeout(caplog):
-    # 5 candidatos em fila única, 0,2 s cada: 1 s no total, mas cada chamada cabe em 0,5 s.
+async def test_espera_na_fila_do_transporte_conta_para_o_timeout(caplog):
+    # Somente duas chamadas de 0,2 s terminam dentro do prazo total de 0,5 s.
     settings = PlannerSettings(agents_mode="real", mock_agents=frozenset({"rag", "eventos", "clima", "financeiro"}),
                                llm_mode="fake", agent_timeout_seconds=0.5, transport_concurrency=1)
 
@@ -188,18 +188,16 @@ async def test_espera_na_fila_do_transporte_nao_conta_para_o_timeout(caplog):
         return TransportEstimate(meio="onibus", custo_trecho_centavos=0)
 
     gateway = AgentGateway(settings, overrides={"transporte": transporte_lento})
-    gateway._transport_lock = asyncio.Semaphore(1)
     candidatos = (await gateway.eventos(PlanRequest.model_validate(PEDIDO)).executar()).candidatos
     chamadas = [gateway.transporte(PlanRequest.model_validate(PEDIDO), c) for c in candidatos]
-    for chamada in chamadas:
-        chamada.fila = gateway._transport_lock
     with caplog.at_level(logging.INFO, logger="uvicorn.error"):
         _, registros = await gateway.em_paralelo(chamadas)
-    assert [r.situacao for r in registros] == ["ok"] * len(candidatos)
-    assert all(150 <= r.duracao_ms < 500 for r in registros)
+    assert [r.situacao for r in registros] == ["ok", "ok", *["timeout"] * (len(candidatos) - 2)]
+    assert any(r.situacao == "timeout" and r.duracao_ms == 0 for r in registros)
     eventos = eventos_planner(caplog)
     assert len(eventos) == len(candidatos)
-    assert max(e["fila_ms"] for e in eventos) >= 500
+    assert max(e["fila_ms"] for e in eventos) >= 450
+    assert all(e["total_ms"] < 650 for e in eventos)
 
 
 def test_schema_enviado_ao_ollama_nao_tem_pattern():
