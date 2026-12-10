@@ -4,10 +4,20 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag da imagem no ACR'
+        description: 'Tag da imagem bsbora no ACR (vazio usa o SHA curto do commit)'
         required: false
-        default: '3265084'
+        default: ''
         type: string
+      build_bsbora:
+        description: 'Publicar imagem da aplicação bsbora'
+        required: false
+        default: true
+        type: boolean
+      build_ollama:
+        description: 'Publicar imagem ollama-bsbora com embeddinggemma:300m embutido (#142)'
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   build-and-push:
@@ -18,6 +28,16 @@ jobs:
       - name: Baixar código do repositório
         uses: actions/checkout@v7
 
+      - name: Definir tag da imagem bsbora (SHA curto por padrão)
+        id: meta
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="$SHORT_SHA"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
       - name: Login no Azure Container Registry
         uses: docker/login-action@v3
         with:
@@ -25,10 +45,22 @@ jobs:
           username: ${{ secrets.ACR_USERNAME }}
           password: ${{ secrets.ACR_PASSWORD }}
 
-      - name: Build e Push (linux/amd64)
+      - name: Build e Push bsbora (linux/amd64)
+        if: ${{ inputs.build_bsbora }}
         uses: docker/build-push-action@v6
         with:
           context: .
+          file: Dockerfile
           platforms: linux/amd64
           push: true
-          tags: acrbsbora3265084.azurecr.io/bsbora:${{ inputs.tag || '3265084' }}
+          tags: acrbsbora3265084.azurecr.io/bsbora:${{ steps.meta.outputs.tag }}
+
+      - name: Build e Push ollama-bsbora com embeddinggemma:300m (linux/amd64)
+        if: ${{ inputs.build_ollama }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.ollama
+          platforms: linux/amd64
+          push: true
+          tags: acrbsbora3265084.azurecr.io/ollama-bsbora:embeddinggemma-300m
