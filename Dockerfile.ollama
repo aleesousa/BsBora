@@ -1,0 +1,15 @@
+# Imagem de embeddings do BSBora para Azure Container Apps (Issue #142).
+# Embute o modelo embeddinggemma:300m em /root/.ollama para garantir persistência
+# entre escalonamentos a zero (min-replicas=0) e recriações de réplica em Express Environments,
+# onde montagens Azure Files não são suportadas.
+FROM ollama/ollama:0.40.21
+
+RUN ollama serve > /tmp/ollama.log 2>&1 & \
+    for i in $(seq 1 30); do \
+      ollama list >/dev/null 2>&1 && break; \
+      sleep 1; \
+    done && \
+    ollama pull embeddinggemma:300m && \
+    ollama list | grep -q "embeddinggemma:300m" && \
+    rm -f /tmp/ollama.log
+

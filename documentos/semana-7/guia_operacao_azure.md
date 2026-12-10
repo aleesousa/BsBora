@@ -9,7 +9,18 @@ Guia prático para qualquer integrante do grupo **ligar, validar, atualizar e pa
 - **Site + API (`bsbora-demo`):** `https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io`
 - **Embeddings (`ollama-demo`):** `https://ollama-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io`
 - **Resource Group / Região:** `rg-bsbora-ncus` (`northcentralus`)
-- **Container Registry:** `acrbsbora3265084.azurecr.io/bsbora:<tag>`
+- **Managed Environment:** `aca-bsbora-demo` (Express Environment)
+- **Container Registry:**
+  - Aplicação: `acrbsbora3265084.azurecr.io/bsbora:<SHA_CURTO>`
+  - Embeddings persistente: `acrbsbora3265084.azurecr.io/ollama-bsbora:embeddinggemma-300m`
+
+### Persistência do modelo de embeddings (Issue #142)
+
+O ambiente `aca-bsbora-demo` foi provisionado como **Azure Container Apps Express Environment**, que não suporta montagem de volumes Azure Files (`ExpressEnvironmentResourceNotSupported`). Na configuração inicial com a imagem oficial `ollama/ollama:0.40.21`, qualquer escalonamento para `min-replicas 0` ou recriação de réplica apagava `/root/.ollama`, fazendo `GET /api/tags` retornar `{"models":[]}` e causando falhas `503` / `text_fallback` na busca semântica.
+
+Para garantir persistência sem alterar o domínio HTTPS nem aumentar custos:
+- O modelo `embeddinggemma:300m` é embutido em `/root/.ollama` na imagem **`acrbsbora3265084.azurecr.io/ollama-bsbora:embeddinggemma-300m`**, construída a partir de [`Dockerfile.ollama`](../../Dockerfile.ollama) via GitHub Actions (`.github/workflows/deploy_acr_image.yml` com `build_ollama=true`).
+- Assim, mesmo após pausar (`min-replicas 0`) ou recriar a réplica, o `ollama-demo` sobe já com `embeddinggemma:300m` pronto, **sem exigir novo `ollama pull`**.
 
 ---
 
@@ -24,7 +35,7 @@ Guia prático para qualquer integrante do grupo **ligar, validar, atualizar e pa
    az containerapp update --name ollama-demo --resource-group rg-bsbora-ncus --min-replicas 1 -o none
    az containerapp update --name bsbora-demo --resource-group rg-bsbora-ncus --min-replicas 1 -o none
    ```
-3. **Baixe o modelo de embeddings no `ollama-demo`** *(necessário sempre que o `ollama-demo` reiniciar do zero)*:
+3. *(Contingência — somente se `ollama-demo` estiver na imagem oficial sem modelo embutido)*:
    ```bash
    curl -X POST https://ollama-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io/api/pull \
      -H "Content-Type: application/json" \
@@ -33,23 +44,52 @@ Guia prático para qualquer integrante do grupo **ligar, validar, atualizar e pa
 
 ---
 
-## 3. Como VALIDAR se está tudo no ar
+## 3. Como VALIDAR (saúde + teste funcional de embeddings + busca semântica)
+
+O `GET /api/health` confirma apenas configuração; sempre valide também **`/api/tags`**, **`/api/embed`** (768 dimensões) e **`/api/retrieve`**:
 
 ```bash
+# 1. Saúde da API BSBora
 curl -s https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io/api/health
+
+# 2. Confirmar que embeddinggemma:300m está disponível no ollama-demo
+curl -s https://ollama-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io/api/tags
+
+# 3. Teste funcional de geração de embeddings (deve retornar vetor de 768 dimensões)
+curl -s -X POST https://ollama-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io/api/embed \
+  -H "Content-Type: application/json" \
+  -d '{"model":"embeddinggemma:300m","input":"Catedral Metropolitana de Brasilia"}' \
+  | python3 -c "import sys,json; d=json.load(sys.stdin); print('model:', d.get('model'), 'dim:', len(d['embeddings'][0]))"
+
+# 4. Teste de recuperação semântica ponta a ponta no bsbora-demo
+curl -s -X POST https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io/api/retrieve \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Onde fica a Catedral Metropolitana de Brasília?"}' \
+  | python3 -c "import sys,json; d=json.load(sys.stdin); print('retrieval:', d.get('retrieval_method'), 'event_ranking:', d.get('event_ranking'), 'top3:', [m['codigo'] for m in d.get('matches',[])[:3]])"
 ```
 
-Deve retornar `HTTP 200` com `"status": "configured"`, `"provider": "deepseek"` e `"embedding_model": "embeddinggemma:300m"`.
+Resultado esperado:
+- `/api/health`: `HTTP 200`, `"status": "configured"`, `"provider": "deepseek"`, `"embedding_model": "embeddinggemma:300m"`.
+- `/api/tags`: lista `embeddinggemma:300m`.
+- `/api/embed`: `dim: 768`.
+- `/api/retrieve`: `retrieval: hybrid`, `event_ranking: hybrid`, `PSS-002` no top-3.
 
 ---
 
-## 4. Como ATUALIZAR a imagem após novos merges na `main`
+## 4. Como ATUALIZAR as imagens após novos merges na `main`
 
-1. No GitHub, vá em **Actions** → **Build e Push de Imagem para ACR (BSBora)** → **Run workflow** (informe uma tag, ex.: o SHA curto do commit).
-2. Atualize a Container App com a nova tag:
+1. No GitHub, vá em **Actions** → **Build e Push de Imagem para ACR (BSBora)** → **Run workflow**:
+   - Deixe `tag` vazio para publicar automaticamente com o **SHA curto do commit** (facilita rastreabilidade e rollback na #131).
+   - Marque `build_ollama = true` apenas quando precisar reconstruir a imagem de embeddings (`Dockerfile.ollama`).
+2. Atualize a Container App correspondente:
    ```bash
+   # Atualizar aplicação (usando o SHA curto gerado no workflow)
    az containerapp update --name bsbora-demo --resource-group rg-bsbora-ncus \
-     --image acrbsbora3265084.azurecr.io/bsbora:<NOVA_TAG> -o none
+     --image acrbsbora3265084.azurecr.io/bsbora:<SHA_CURTO> -o none
+
+   # Atualizar imagem persistente do ollama-demo (quando rebuildar Dockerfile.ollama)
+   az containerapp update --name ollama-demo --resource-group rg-bsbora-ncus \
+     --image acrbsbora3265084.azurecr.io/ollama-bsbora:embeddinggemma-300m -o none
    ```
 
 ---
