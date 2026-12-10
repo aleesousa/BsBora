@@ -1,7 +1,7 @@
 {
   "issue": 131,
-  "executado_em_utc": "2026-12-10T18:28:50+00:00",
-  "git_sha_execucao": "f50f156",
+  "executado_em_utc": "2026-12-10T18:58:47+00:00",
+  "git_sha_execucao": "c0bd7f5",
   "politica_monitoramento": {
     "versao_politica": "1.0.0",
     "janela_avaliacao": "rodada_semanal_ou_pos_release (janela móvel de 7 dias)",
@@ -246,11 +246,11 @@
     }
   },
   "monitoramento_atual": {
-    "executado_em": "2026-12-10T18:21:40+00:00",
+    "executado_em": "2026-12-10T18:58:10+00:00",
     "git_sha": "49a1417",
     "ambiente": "https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io",
     "metricas": {
-      "executado_em": "2026-12-10T18:21:40+00:00",
+      "executado_em": "2026-12-10T18:58:10+00:00",
       "git_sha": "49a1417",
       "provider": "deepseek",
       "model": "deepseek-flash",
@@ -280,73 +280,36 @@
         "S3-05"
       ],
       "ambiente_coleta": "https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io",
-      "status_200_qtd": 5,
-      "erros_http_qtd": 10,
-      "taxa_erro_http_pct": 66.7,
+      "status_200_qtd": 15,
+      "erros_http_qtd": 0,
+      "taxa_erro_http_pct": 0.0,
       "alvos_esperados_qtd": 11,
-      "hit3_qtd": 1,
+      "hit3_qtd": 5,
       "hit3_denominador": 5,
-      "hit3_pct": 20.0,
-      "aderencia_fonte_qtd": 1,
+      "hit3_pct": 100.0,
+      "aderencia_fonte_qtd": 6,
       "aderencia_fonte_denominador": 6,
-      "aderencia_fonte_pct": 16.7,
-      "cobertura_links_qtd": 2,
-      "cobertura_links_denominador": 4,
-      "cobertura_links_pct": 50.0,
+      "aderencia_fonte_pct": 100.0,
+      "cobertura_links_qtd": 11,
+      "cobertura_links_denominador": 11,
+      "cobertura_links_pct": 100.0,
       "fallback_medido": true,
-      "fallback_qtd": 5,
-      "taxa_fallback_pct": 33.3,
-      "retrieve_mediana_s": 3.583,
-      "chat_mediana_s": 0.5,
-      "chat_p95_nearest_rank_s": 2.33,
-      "ate_5s_200_qtd": 5,
+      "fallback_qtd": 0,
+      "taxa_fallback_pct": 0.0,
+      "retrieve_mediana_s": 5.077,
+      "chat_mediana_s": 3.273,
+      "chat_p95_nearest_rank_s": 3.582,
+      "ate_5s_200_qtd": 15,
       "ate_5s_200_pct": 100.0,
-      "ate_7s_200_qtd": 5,
+      "ate_7s_200_qtd": 15,
       "ate_7s_200_pct": 100.0,
       "ate_5s_todas_qtd": 15,
       "ate_5s_todas_pct": 100.0
     },
     "avaliacao_alertas": {
-      "status_geral": "CRITICAL",
-      "total_alertas": 4,
-      "alertas": [
-        {
-          "codigo": "DRIFT_RECUPERACAO_HIT3",
-          "severidade": "CRITICAL",
-          "metrica": "hit3_pct",
-          "valor_observado": 20.0,
-          "limiar": 90.0,
-          "acao_definida": "Auditar tabelas publicadas no Supabase, reexecutar coleta/saneamento e reindexar vetores pgvector (python -m backend.embeddings).",
-          "responsavel": "Frente de Dados/Catálogo + Backend RAG"
-        },
-        {
-          "codigo": "QUEDA_COBERTURA_FONTES",
-          "severidade": "CRITICAL",
-          "metrica": "cobertura_links_pct",
-          "valor_observado": 50.0,
-          "limiar": 85.0,
-          "acao_definida": "Verificar campo url_evento/fonte_url nos scrapers e grounding.py; despublicar registros sem fonte válida.",
-          "responsavel": "Frente de Dados/Scrapers"
-        },
-        {
-          "codigo": "DEGRADACAO_PROVEDOR_ERROS",
-          "severidade": "CRITICAL",
-          "metrica": "taxa_erro_http_pct",
-          "valor_observado": 66.7,
-          "limiar": 10.0,
-          "acao_definida": "Inspecionar disponibilidade/cota do provedor LLM (DeepSeek/Ollama); acionar failover controlado de CHAT_PROVIDER e revalidar conjunto de referência.",
-          "responsavel": "Frente de Infraestrutura/Backend"
-        },
-        {
-          "codigo": "FALLBACK_OPERACIONAL_ALTO",
-          "severidade": "WARNING",
-          "metrica": "taxa_fallback_pct",
-          "valor_observado": 33.3,
-          "limiar": 15.0,
-          "acao_definida": "Verificar saúde do serviço de embeddings (ollama-demo / embeddinggemma:300m) e latência do pgvector.",
-          "responsavel": "Frente de Infraestrutura/Backend"
-        }
-      ],
+      "status_geral": "OK",
+      "total_alertas": 0,
+      "alertas": [],
       "avisos_informativos": []
     }
   },
@@ -610,15 +573,15 @@
       "acao_resposta": "Reiniciar/escalar a réplica do serviço de embeddings; se o erro persistir, rollback para a imagem aprovada (ver estrategia_rollback). Troca para uma configuração reprovada só como contingência degradada. Depois, revalidar com uma coleta nova da bateria de 15 consultas (--coletar)."
     },
     "revalidacao_pos_recuperacao": {
-      "executado_em": "2026-12-10T18:27:29+00:00",
-      "git_sha": "3cd5632",
-      "ambiente": "http://127.0.0.1:8012",
-      "incidente_em": "2026-12-08T14:53:07",
+      "executado_em": "2026-12-10T18:58:10+00:00",
+      "git_sha": "49a1417",
+      "ambiente": "https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io",
+      "incidente_em": "2026-12-10T18:21:40+00:00",
       "status": "OK",
       "recuperado_com_sucesso": true,
       "metricas": {
-        "executado_em": "2026-12-10T18:27:29+00:00",
-        "git_sha": "3cd5632",
+        "executado_em": "2026-12-10T18:58:10+00:00",
+        "git_sha": "49a1417",
         "provider": "deepseek",
         "model": "deepseek-flash",
         "embedding_model": "embeddinggemma:300m",
@@ -646,7 +609,7 @@
           "S3-04",
           "S3-05"
         ],
-        "ambiente_coleta": "http://127.0.0.1:8012",
+        "ambiente_coleta": "https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io",
         "status_200_qtd": 15,
         "erros_http_qtd": 0,
         "taxa_erro_http_pct": 0.0,
@@ -663,15 +626,15 @@
         "fallback_medido": true,
         "fallback_qtd": 0,
         "taxa_fallback_pct": 0.0,
-        "retrieve_mediana_s": 4.948,
-        "chat_mediana_s": 6.264,
-        "chat_p95_nearest_rank_s": 8.029,
-        "ate_5s_200_qtd": 5,
-        "ate_5s_200_pct": 33.3,
-        "ate_7s_200_qtd": 11,
-        "ate_7s_200_pct": 73.3,
-        "ate_5s_todas_qtd": 5,
-        "ate_5s_todas_pct": 33.3
+        "retrieve_mediana_s": 5.077,
+        "chat_mediana_s": 3.273,
+        "chat_p95_nearest_rank_s": 3.582,
+        "ate_5s_200_qtd": 15,
+        "ate_5s_200_pct": 100.0,
+        "ate_7s_200_qtd": 15,
+        "ate_7s_200_pct": 100.0,
+        "ate_5s_todas_qtd": 15,
+        "ate_5s_todas_pct": 100.0
       },
       "avaliacao_alertas": {
         "status_geral": "OK",
@@ -872,11 +835,11 @@
   "sonda_producao_azure": {
     "ambiente": "producao_azure_container_apps",
     "base_url": "https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io",
-    "consultado_em_utc": "2026-12-10T18:28:46+00:00",
+    "consultado_em_utc": "2026-12-10T18:58:41+00:00",
     "health_ok": true,
-    "retrieve_probe_ok": false,
+    "retrieve_probe_ok": true,
     "health_status_code": 200,
-    "health_elapsed_ms": 3545.6,
+    "health_elapsed_ms": 3588.0,
     "health": {
       "status": "configured",
       "catalog_source": "supabase",
@@ -893,12 +856,18 @@
       "embedding_model": "embeddinggemma:300m",
       "embedding_dimensions": 768
     },
-    "retrieve_erro_tipo": "HTTPError"
+    "retrieve_status_code": 200,
+    "retrieve_elapsed_ms": 2407.6,
+    "retrieve_method": "hybrid",
+    "retrieve_event_ranking": "hybrid",
+    "retrieve_published_count": 4077,
+    "retrieve_indexed_count": 138,
+    "retrieve_top3_codigos": [
+      "PSS-002",
+      "EVT-civico-catedral-metropolitana-brasilia-2026-12-12",
+      "PSS-073"
+    ],
+    "retrieve_hit3_catedral": true
   },
-  "sinais_reais_de_falha": [
-    "SONDA_RETRIEVE_FALHOU",
-    "COLETA_ATUAL_DRIFT_RECUPERACAO_HIT3",
-    "COLETA_ATUAL_QUEDA_COBERTURA_FONTES",
-    "COLETA_ATUAL_DEGRADACAO_PROVEDOR_ERROS"
-  ]
+  "sinais_reais_de_falha": []
 }

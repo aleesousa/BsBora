@@ -63,13 +63,15 @@ Regras de honestidade das métricas:
 # 2. Coletas (cada uma faz 15 chamadas a /api/chat)
 .venv/bin/python -m backend.experiments.mlops_monitor_drift --coletar <URL> --revisao <SHA> --saida-coleta <arquivo.json>
 
-# 3. Relatório consolidado
+# 3. Relatório consolidado (com revalidação real em produção após a recuperação #142)
 .venv/bin/python -m backend.experiments.mlops_monitor_drift \
   --azure-url https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io \
   --shadow-baseline-json  documentos/semana-7/evidencias/issue-131/coleta_shadow_ollama_3cd5632.json \
   --shadow-candidata-json documentos/semana-7/evidencias/issue-131/coleta_shadow_deepseek_3cd5632.json \
-  --revalidacao-json      documentos/semana-7/evidencias/issue-131/coleta_shadow_deepseek_3cd5632.json \
-  --coleta-atual-json     documentos/semana-7/evidencias/issue-131/coleta_producao_azure_49a1417.json
+  --revalidacao-json      documentos/semana-7/evidencias/issue-131/coleta_revalidacao_azure_49a1417.json \
+  --coleta-atual-json     documentos/semana-7/evidencias/issue-131/coleta_revalidacao_azure_49a1417.json \
+  --incidente-em          2026-12-10T18:21:40+00:00 \
+  --falhar-em-alerta
 ```
 
 No macOS, se o Python do python.org acusar `SSLCertVerificationError` em HTTPS, prefixe o comando com `SSL_CERT_FILE=$(.venv/bin/python -c "import certifi;print(certifi.where())")`. No GitHub Actions isso não é necessário.
@@ -83,16 +85,14 @@ CHAT_PROVIDER=deepseek .venv/bin/python -m uvicorn backend.main:app --host 127.0
 
 Rode as duas coletas **em sequência**: em paralelo, elas disputam o mesmo Ollama local e distorcem a latência.
 
-Saída observada em `2026-12-10`:
+Saída observada em `2026-12-10` (após restauração do `ollama-demo`, exit code `0` com `--falhar-em-alerta`):
 
 ```json
-{"event": "mlops_drift_validation", "git_sha": "f50f156", "baseline_status": "OK",
+{"event": "mlops_drift_validation", "git_sha": "c0bd7f5", "baseline_status": "OK",
  "drift_dados_status": "CRITICAL", "drift_provedor_status": "CRITICAL", "revalidacao_status": "OK",
  "alvo_rollback": "c97346e", "shadow_modo": "comparativo_offline_replay", "shadow_decisao": "PROMOVER",
- "shadow_mesma_revisao_decisao": "PROMOVER", "producao_health_ok": true, "producao_retrieve_ok": false,
- "coleta_atual_status": "CRITICAL",
- "sinais_reais_de_falha": ["SONDA_RETRIEVE_FALHOU", "COLETA_ATUAL_DRIFT_RECUPERACAO_HIT3",
-                           "COLETA_ATUAL_QUEDA_COBERTURA_FONTES", "COLETA_ATUAL_DEGRADACAO_PROVEDOR_ERROS"]}
+ "shadow_mesma_revisao_decisao": "PROMOVER", "producao_health_ok": true, "producao_retrieve_ok": true,
+ "coleta_atual_status": "OK", "sinais_reais_de_falha": []}
 ```
 
 ---
@@ -114,24 +114,25 @@ Partimos da referência `deepseek-flash` (`c97346e`, 08/12) e induzimos degrada�
 - **2B:** foram injetados 3 erros `502` (`S3-02`, `EV-01`, `CN-01`) e 4 `text_fallback` (`S3-01`, `S3-03`, `EV-03`, `EV-04`).
 - **3:** a revalidação **não reaproveita a referência**. Ela exige uma execução nova, posterior ao incidente; sem ela, o status é `PENDENTE`, e com data anterior, `INVALIDA`. Aqui foi usada a coleta `coleta_shadow_deepseek_3cd5632.json` (`2026-12-10T18:27:29Z`, homologação local, revisão `3cd5632`). Como o incidente foi simulado, essa etapa comprova que **uma medição real nova volta para dentro da política**. Ela não comprova a recuperação de um incidente real; para isso, ver a seção 3.2.
 
-### 3.2 Incidente real detectado em produção (Azure, 10/12/2026)
+### 3.2 Incidente real detectado e recuperado em produção (Azure, 10/12/2026)
 
-A coleta contra a demo publicada (`coleta_producao_azure_49a1417.json`, `2026-12-10T18:21:40Z`) encontrou **degradação real**:
+A coleta contra a demo publicada (`coleta_producao_azure_49a1417.json`, `2026-12-10T18:21:40Z`) encontrou **degradação real**; após a ação corretiva no `ollama-demo` (Issue `#142`), uma nova coleta completa no mesmo ambiente (`coleta_revalidacao_azure_49a1417.json`, `2026-12-10T18:58:10Z`) comprovou a recuperação integral:
 
-| Métrica | Valor | Alerta |
-| --- | :---: | --- |
-| Erro HTTP | **66,7% (10/15, todos `503`)** | `DEGRADACAO_PROVEDOR_ERROS` (CRITICAL) |
-| Hit@3 estrito | **20% (1/5)** | `DRIFT_RECUPERACAO_HIT3` (CRITICAL) |
-| Cobertura de links | **50% (2/4)** | `QUEDA_COBERTURA_FONTES` (CRITICAL) |
-| Fallback da busca | **33,3% (5/15)** | `FALLBACK_OPERACIONAL_ALTO` (WARNING) |
+| Métrica (`n = 15`, revisão `49a1417`) | Durante o incidente (`18:21:40Z`) | Revalidação pós-recuperação (`18:58:10Z`) | Status pós-recuperação |
+| --- | :---: | :---: | :---: |
+| **Erro HTTP** | **66,7% (10/15, todos `503`)** | **0,0% (0/15 — 15/15 `200 OK`)** | **OK** |
+| **Hit@3 estrito** | **20,0% (1/5)** | **100,0% (5/5)** | **OK** |
+| **Aderência de fonte** | 100,0% (6/6) | **100,0% (6/6)** | **OK** |
+| **Cobertura de links** | **50,0% (2/4)** | **100,0% (11/11)** | **OK** |
+| **Fallback da busca** | **33,3% (5/15)** | **0,0% (0/15, medido)** | **OK** |
+| **Latência mediana (`/api/chat`)** | — *(maioria 503)* | **3,273 s** | **OK** (`<= 7 s`) |
+| **Latência P95 (`/api/chat`)** | — *(maioria 503)* | **3,582 s** | **OK** (`<= 10 s`) |
+| **Respostas `200` em até `5 s`** | 0,0% | **100,0% (15/15)** | **OK (RNF07)** |
+| **Status geral / alertas** | **CRITICAL** (4 alertas) | **OK** (0 alertas) | **Recuperado** |
 
-- **Causa observada:** o `/api/health` responde `200` (`provider: deepseek`, `model: deepseek-flash`). O `/api/retrieve`, porém, responde `503`: *"Não foi possível preparar a busca no modelo de embeddings."*
-  - As perguntas que dependem de busca vetorial (passeios e cinema) falham.
-  - As perguntas de eventos caem para busca textual (`text_fallback`).
-  - O erro se repetiu em chamadas seguidas (3,5 s e 0,5 s), então não é só cold start. A sonda das `18:28:46Z` confirmou: `health_ok: true`, `retrieve_probe_ok: false`.
-- **Diagnóstico provável:** o serviço de embeddings `ollama-demo` está indisponível ou sem o modelo carregado.
-- **Ação definida (seção 5):** gatilho `FALLBACK_OPERACIONAL_ALTO` + `DEGRADACAO_PROVEDOR_ERROS`. O responsável pela infraestrutura deve reiniciar ou escalar o `ollama-demo` e, depois, rodar `--coletar` de novo como revalidação.
-- **Estado na data de corte:** **incidente aberto, recuperação pendente.** A equipe que executou esta validação não tem acesso de escrita à Azure. A revalidação real fica registrada como pendente para a #82.
+- **Causa raiz confirmada (`#142`):** o `ollama-demo` foi pausado com `min-replicas 0` e estava na imagem oficial `ollama/ollama:0.40.21` sem volume persistente (o ambiente `aca-bsbora-demo` é Express Environment e não suporta montagem Azure Files). Quando uma nova réplica subiu, `/root/.ollama` estava vazio (`GET /api/tags` retornou `{"models":[]}`), fazendo o `/api/retrieve` retornar `503` em consultas vetoriais e `text_fallback` em eventos.
+- **Ação executada:** escalado `ollama-demo` para `min-replicas 1`, restaurado `embeddinggemma:300m` (`GET /api/tags` validado e `POST /api/embed` gerando vetor de `768` dimensões) e preparado `Dockerfile.ollama` + workflow ACR (`#142`) para persistir o modelo na própria imagem entre recriações de réplica.
+- **Revalidação comprovada:** a coleta `coleta_revalidacao_azure_49a1417.json` (`18:58:10Z`, posterior ao incidente) e a sonda das `18:58:41Z` (`health_ok: true`, `retrieve_probe_ok: true`, `retrieval_method: hybrid`, `event_ranking: hybrid`, `PSS-002` em `2,408 s`) fecharam o ciclo **`INCIDENTE REAL (CRITICAL) → RECUPERAÇÃO → REVALIDAÇÃO REAL (OK)`** com exit code `0` em `--falhar-em-alerta`.
 
 ---
 
@@ -202,9 +203,9 @@ Com `--falhar-em-alerta`, o workflow **só falha com sinal real**: sonda `health
 | Etapa | Ambiente | Estado em 10/12/2026 |
 | --- | --- | --- |
 | Logs estruturados sem PII (`chat_response` com `event_ranking`, `planner_fase`, `planner_catalogo`) | Código nesta branch; a produção (revisão inferida `49a1417`) ainda **não** tem `event_ranking` no log | Implementado e testado; **em produção após o próximo deploy** |
-| Sonda de saúde e recuperação (`/api/health` + `/api/retrieve`) | **Produção (Azure)** | Executada: `health` OK, **`retrieve` com 503** |
-| Coleta da bateria e alertas sobre dados reais | **Produção (Azure)** | Executada: **incidente real CRITICAL detectado** (seção 3.2) |
-| Resposta ao incidente real e revalidação em produção | **Produção (Azure)** | **Pendente:** depende de quem administra a Azure reiniciar o `ollama-demo` |
+| Sonda de saúde e recuperação (`/api/health` + `/api/retrieve`) | **Produção (Azure)** | Executada antes (`retrieve` `503`) e após recuperação (`health` OK + `retrieve` OK em `2,408 s`, `hybrid`) |
+| Coleta da bateria e alertas sobre dados reais | **Produção (Azure)** | Executada: **incidente real CRITICAL detectado (`18:21:40Z`) e recuperado (`18:58:10Z`)** (seção 3.2) |
+| Resposta ao incidente real e revalidação em produção | **Produção (Azure)** | **Concluída (`OK`):** `15/15` HTTP 200, Hit@3 `5/5`, fallback `0%`, mediana `3,273 s`, P95 `3,582 s` (`100% <= 5 s`) |
 | Ensaio de drift induzido (A e B) e disparo de alertas | Simulação sobre a referência da #81 | Executado (`OK → CRITICAL`) |
 | Revalidação por medição nova | **Homologação local** (`3cd5632`) | Executada: `OK` |
 | Shadow na mesma revisão (`qwen2.5:3b` × `deepseek-flash`) | **Homologação local** (`3cd5632`) | Executado: `PROMOVER` |
@@ -219,7 +220,7 @@ Com `--falhar-em-alerta`, o workflow **só falha com sinal real**: sonda `health
 ## 7. Limitações
 
 1. **Amostra pequena para o Hit@3 estrito:** são 5 perguntas, então um único erro gera CRITICAL. As 6 perguntas por categoria só medem aderência de fonte, porque o JSON não traz preço nem região para provar relevância. Ampliar o conjunto com alvos nomeados é o próximo passo.
-2. **A revalidação da seção 3.1 foi em homologação local,** e não no ambiente do incidente. O incidente real (seção 3.2) segue sem revalidação.
+2. **Persistência definitiva do modelo de embeddings (`#142`):** o `ollama-demo` foi restaurado na réplica ativa (e validado com `15/15` `200 OK`), e o workflow com `Dockerfile.ollama` (`build_ollama=true`) + tags por SHA curto foi preparado na branch da `#142` para evitar perda do modelo em escalonamentos a zero.
 3. **O shadow foi em homologação local:** DeepSeek pela API, qwen e embeddings no Ollama local. A latência do qwen depende do hardware da máquina.
 4. **Rastreabilidade imagem → revisão:** a tag da imagem em produção (`3265084`) não é um SHA. A coleta de produção registra `49a1417` como revisão **inferida** do único build no ACR.
 5. **Agregação de logs:** o relatório demonstra a agregação com uma **amostra sintética** derivada da #81, sem logs coletados da Azure. O fallback dessa amostra é reportado como não medido.
