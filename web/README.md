@@ -14,7 +14,7 @@ python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 
 Abrir **http://127.0.0.1:8000**. A API serve os mesmos arquivos estáticos de `dist/`. Abrir `index.html` diretamente pelo Finder não permite carregar o catálogo com `fetch`.
 
-Para usar somente o protótipo por regras, definir `assistantMode: 'rules'` em `dist/config.mjs` e executar `python3 -m http.server 4173 --directory web/dist`. Nesse modo não há inferência de LLM. No modo `local`, falhas da API são informadas sem substituição automática por filtros.
+Para experimentar como visitante com o protótipo por regras, definir `assistantMode: 'rules'` em `dist/config.mjs` e executar `python3 -m http.server 4173 --directory web/dist`. Para criar conta ou entrar, acesse o endereço da API FastAPI. O modo `rules` usa filtros locais, e o modo `local` consulta a API de chat.
 
 Com FastAPI também em execução na porta `8000`, o chat local funciona nas origens `http://localhost:4173` e `http://127.0.0.1:4173`: a chamada é direcionada à API na porta `8000`. Em outros endereços, `assistantEndpoint` continua sendo usado conforme configurado.
 
@@ -26,13 +26,13 @@ Com FastAPI também em execução na porta `8000`, o chat local funciona nas ori
 - Marcar dias livres, navegar entre meses e incluir passeios em manhã, tarde ou noite, sem conflito de período.
 - Gerar sugestões por regras para dias livres, respeitando interesses, orçamento e adequação infantil quando solicitada.
 - Acompanhar gastos por mês, remover passeios e baixar um roteiro em texto.
-- Salvar favoritos e restaurar as escolhas com `localStorage`, quando permitido pelo navegador.
-- Usar o tema escuro por padrão e alternar para o claro pelo botão de sol/lua no cabeçalho. A preferência é salva neste navegador, quando o armazenamento está disponível.
-- Recolher e expandir a barra lateral pelo botão ao lado da marca no topo da barra expandida; quando recolhida, o botão fica abaixo do símbolo. O menu recolhido mantém os atalhos por ícone, libera espaço para mais passeios por linha e salva a escolha no navegador. Em telas menores, o menu se adapta automaticamente; no celular, continua na parte inferior.
-- Iniciar uma conversa pelo bloco de destaque na abertura, digitando uma mensagem ou escolhendo uma sugestão rápida. O botão Chat também fica no menu e no cabeçalho, inclusive no celular e nas outras telas. Em modo `local`, a API consulta o catálogo e conversa pelo Ollama, com `qwen3:8b` configurável, histórico por conversa salvo neste navegador e roteiro por dias/períodos. O modo `rules` mantém os filtros anteriores.
+- Criar conta com nome, região de partida, e-mail e senha, entrar ou continuar como visitante. O nome é usado na saudação e a região de partida aparece em Minhas preferências. A conta guarda conversas, preferências, favoritos, agenda e tema. No modo visitante, os dados duram até fechar ou recarregar a página.
+- Usar o tema escuro por padrão e alternar para o claro pelo botão de sol ou lua no cabeçalho.
+- Recolher e expandir a barra lateral pelo botão ao lado da marca. O menu recolhido mantém os atalhos por ícone. No celular, a navegação fica na parte inferior.
+- Iniciar uma conversa pelo bloco de destaque na abertura, digitando uma mensagem ou escolhendo uma sugestão rápida. O botão Chat também fica no menu e no cabeçalho. Em modo `local`, a API consulta o catálogo e conversa pelo Ollama, com modelo configurável e roteiro por dias e períodos.
 - Abrir o chat em uma tela própria pela rota `#chat`, com a aba ativa no menu e rolagem nas mensagens. A conversa permanece ao alternar entre as telas; voltar e avançar no navegador também funcionam. Os atalhos da abertura e do cabeçalho levam à mesma tela.
-- Criar novas conversas e retomar as anteriores pelo botão Histórico no chat. As mensagens e as referências de cinema são salvas neste navegador, separadas por catálogo e modo do assistente. O contexto da IA usa as últimas doze mensagens respondidas com sucesso da conversa selecionada. No celular, o histórico abre sob demanda; no desktop, pode ser recolhido para ampliar a leitura.
-- Abrir o botão de três pontos no chat para excluir a conversa atual, com confirmação, ou baixar seu último roteiro pronto em `.txt`, incluindo datas, valores, fontes e avisos. O download fica indisponível antes de um roteiro ser gerado e enquanto a IA responde. Roteiros gerados passam a ser salvos com a conversa para download após recarregar. A exclusão preserva as outras conversas e descarta respostas pendentes da conversa apagada.
+- Criar novas conversas e retomar as anteriores no painel do chat. O contexto da IA usa as últimas doze mensagens respondidas com sucesso da conversa selecionada. No celular, o painel abre sob demanda.
+- Abrir o botão de três pontos no chat para excluir a conversa atual, com confirmação, ou baixar seu último roteiro pronto em `.txt`, incluindo datas, valores, fontes e avisos. Na conta, roteiros ficam disponíveis para download após recarregar. A exclusão preserva as outras conversas e descarta respostas pendentes da conversa apagada.
 - Consultar roteiros sugeridos pela IA em texto, com datas como “14 de novembro de 2026”, períodos, passeios, custos e fontes. Pedir “marque esse passeio no dia 14 à tarde” gera o roteiro e o adiciona em “Meu mês”, sem marcar o calendário manualmente. A interface valida horários, adequação infantil, conflitos e orçamento com transporte antes de salvar o roteiro inteiro. Datas em outro mês consultam automaticamente o contexto correto. Pedidos de sugestão continuam informativos.
 - Fazer perguntas como “qual dia cai 14/11?”, “amanhã”, “quais são meus dias livres?” ou “quais os sábados de novembro?” para receber uma lista de datas com dia numérico, mês por extenso e ano numérico, mesmo sem roteiro. A consulta não altera os dias livres nem adiciona passeios à agenda.
 
@@ -87,7 +87,7 @@ Na agenda, a sessão só pode ser adicionada na sua data e no seu período cadas
 
 Após aplicar o SQL, o catálogo começa vazio. Importar registros revisados pelo Table Editor e marcar `publicado = true` para exibi-los. O [guia do banco](../supabase/README.md) detalha a configuração e as permissões. Erros e respostas vazias não são substituídos por dados fictícios.
 
-Para demonstrar os seis exemplos, trocar `catalogSource` para `'demo'` em `dist/config.mjs`. Preferências, favoritos e planos continuam no navegador, separados entre o modo demo e cada projeto Supabase. Login e sincronização por usuário ainda não estão implementados.
+Para demonstrar os seis exemplos, trocar `catalogSource` para `'demo'` em `dist/config.mjs`. A conta guarda os dados do ambiente de demonstração em separado dos dados do catálogo publicado. A [configuração do login para deploy](../supabase/README.md#contas-no-deploy) fica no guia do Supabase.
 
 ## Amostra de passeios
 
@@ -105,8 +105,7 @@ Favoritos são consultados pelos códigos salvos. A restauração da agenda busc
 - Ônibus: R$ 5 por pessoa por trecho; carro: 10 km/L, combustível R$ 6,50/L e estacionamento R$ 5; aplicativo: R$ 8 + R$ 2,10/km por trecho. Todos são valores **fictícios**, sem consulta a tarifas ou cotações. Ida e volta estão incluídas. Carro e aplicativo consideram até quatro pessoas por veículo.
 - A distância sintética varia com o passeio e a região de partida, sem mapas ou cálculo real de rotas. Alimentação e extras não estão incluídos.
 - A agenda valida datas livres e conflitos; sessões de cinema também respeitam data e período fixos. Ainda não calcula conflitos pela duração completa, deslocamento ou funcionamento dos demais passeios.
-- A integração Supabase somente lê o catálogo publicado. A API própria implementa a conversa com IA local e valida as sugestões de roteiro. Não há autenticação, gravação das escolhas no banco, mapas ou previsão do tempo. Transporte e distâncias continuam fictícios mesmo com passeios do banco. O roteiro do LLM totaliza entradas; na inclusão solicitada pelo chat, a interface valida também o transporte simulado e salva a agenda neste navegador.
-- O estado pertence ao navegador e à origem do site. Outro dispositivo, outro endereço ou uma janela privada terá escolhas independentes. Se o armazenamento for bloqueado, a aplicação continua na sessão e informa a limitação.
+- A API implementa a conversa com IA e valida sugestões de roteiro. O roteiro do LLM totaliza entradas. Na inclusão solicitada pelo chat, a interface também valida o transporte simulado e adiciona o passeio à agenda da sessão.
 
 ## Estrutura
 
@@ -185,4 +184,4 @@ Fonte [Plus Jakarta Sans](https://github.com/google/fonts/tree/main/ofl/plusjaka
 
 ## Próxima integração
 
-Completar os dados ausentes do catálogo, avaliar as respostas do modelo local com perguntas da equipe e evoluir a recuperação textual para busca semântica quando necessário. Implementar login e sincronização por usuário, e substituir as simulações de transporte por serviços reais. A API já valida o roteiro sugerido; a agenda persistida ainda existe somente no navegador.
+Completar os dados ausentes do catálogo, avaliar as respostas do modelo local com perguntas da equipe, evoluir a recuperação textual para busca semântica quando necessário e substituir as simulações de transporte por serviços reais.

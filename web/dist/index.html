@@ -4,16 +4,66 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c1623">
-  <meta name="description" content="Protótipo web do BSBora. Explore passeios demonstrativos pelo DF, organize seus dias livres e planeje seu orçamento de lazer.">
+  <meta name="description" content="Explore passeios pelo DF, organize seus dias livres e planeje seu orçamento de lazer com o BsBora.">
   <title>BsBora · Guia de passeios em Brasília</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <script src="theme.js"></script>
-  <script src="sidebar.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20261203-chat-formatado">
+  <script src="theme.js?v=20261210-conta"></script>
+  <script src="sidebar.js?v=20261210-conta"></script>
+  <link rel="stylesheet" href="styles.css?v=20261210-conta">
   <link rel="stylesheet" href="financial-planner.css?v=20261210-destaque-avisos">
-  <script type="module" src="app.mjs?v=20261210-destaque-avisos"></script>
+  <link rel="stylesheet" href="account.css?v=20261210-vidro">
+  <script type="module" src="app.mjs?v=20261210-conta-e-avisos"></script>
 </head>
 <body>
+  <main class="access-page" id="access-page" aria-labelledby="access-title" hidden>
+    <div class="access-layout">
+      <section class="access-cover" aria-labelledby="access-cover-title">
+        <h2 id="access-cover-title">O DF tem muito pra viver.<br>Encontre o seu próximo <em>rolê.</em></h2>
+        <p class="access-photo-credit">Ponte JK · <a href="https://commons.wikimedia.org/wiki/File:Brasilia_JK_bridge_pano_20101015.jpg" target="_blank" rel="noopener noreferrer">Eric Gaba / Wikimedia</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></p>
+      </section>
+      <section class="access-card" aria-labelledby="access-title">
+        <header class="access-header">
+          <span class="brand-wordmark"><img src="assets/bsbora-logo-original.jpg" alt="BsBora" width="1408" height="768"></span>
+          <button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="Ativar tema claro">
+            <svg class="icon theme-icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+            <svg class="icon theme-icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.1A9 9 0 0 1 10.9 3a9 9 0 1 0 10 10.1Z"/></svg>
+          </button>
+        </header>
+        <h1 id="access-title" tabindex="-1">Entre no BsBora</h1>
+        <p class="access-intro" id="access-intro">Entre na sua conta para guardar suas conversas e preferências de passeio.</p>
+        <p class="access-status" id="access-demo-hint" role="status" hidden>Para a demonstração, use um apelido, um e-mail fictício e uma senha criada só para o teste. Você entra logo após o cadastro.</p>
+        <p class="access-status" id="access-status" role="status" hidden></p>
+        <p class="form-error" id="access-error" role="alert" tabindex="-1" hidden></p>
+        <form class="access-form" id="access-form" hidden>
+          <fieldset id="access-profile" class="access-profile" hidden disabled>
+            <legend class="sr-only">Dados do perfil</legend>
+            <label for="access-name">Como podemos te chamar?</label>
+            <input type="text" id="access-name" name="name" autocomplete="given-name" maxlength="40" required>
+            <label for="access-origin">De qual região administrativa você sai?</label>
+            <span class="form-select">
+              <select id="access-origin" name="origin" aria-describedby="access-origin-hint" required>
+                <option value="" selected disabled>Selecione sua região</option>
+              </select>
+            </span>
+            <p class="access-hint" id="access-origin-hint">Sua região de partida fica em Minhas preferências.</p>
+          </fieldset>
+          <label for="access-email">E-mail</label>
+          <input type="email" id="access-email" name="email" autocomplete="username" maxlength="254" required>
+          <label for="access-password">Senha</label>
+          <input type="password" id="access-password" name="password" autocomplete="current-password" maxlength="72" aria-describedby="access-password-hint" required>
+          <p class="access-hint" id="access-password-hint" hidden>Use pelo menos 8 caracteres.</p>
+          <button type="submit" class="primary-button" id="access-submit">Entrar <span data-icon="arrow-right"></span></button>
+        </form>
+        <p class="access-switch" id="access-switch" hidden><span id="access-switch-label">Primeira vez por aqui?</span> <button type="button" class="text-button" id="access-mode">Criar conta</button></p>
+        <button type="button" class="outline-button" id="access-retry" hidden>Tentar novamente</button>
+        <div class="access-guest">
+          <button type="button" class="outline-button" id="access-guest" aria-describedby="access-guest-note">Continuar como visitante</button>
+          <p class="access-hint" id="access-guest-note">Como visitante, suas conversas e preferências duram até você fechar ou recarregar a página.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div id="app-workspace" hidden>
   <a class="skip-link" href="#main">Ir para o conteúdo</a>
   <aside id="sidebar" class="sidebar" aria-label="Menu principal">
     <div class="sidebar-header">
@@ -43,7 +93,8 @@
     <button class="profile-button" data-action="profile" aria-label="Editar minhas preferências" title="Editar minhas preferências"><span class="avatar" id="avatar">V</span><span><strong id="profile-name">Seu espaço</strong><small>Deixe com a sua cara</small></span><span data-icon="chevron-right"></span></button>
   </aside>
   <div class="app-shell">
-    <header class="topbar"><a class="topbar-brand" href="#explorar" aria-label="BsBora, início"><span class="brand-wordmark"><img src="assets/bsbora-logo-original.jpg" alt="BsBora — Guia de passeios em Brasília" width="1408" height="768"></span></a><div class="location"><span data-icon="pin"></span><span>Distrito Federal</span><span class="location-tag">pertinho de você</span></div><div class="topbar-right"><span class="demo-pill"><i></i> Protótipo interativo</span><button type="button" id="theme-toggle" class="icon-button theme-toggle" aria-label="Ativar tema claro" title="Ativar tema claro"><svg class="icon theme-icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="icon theme-icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.1A9 9 0 0 1 10.9 3a9 9 0 1 0 10 10.1Z"/></svg></button><button type="button" class="topbar-assistant" data-action="assistant" aria-controls="chat-screen"><span data-icon="message-circle"></span><span>Abrir chat</span></button><a class="icon-button" href="#guia" aria-label="Guia de uso" title="Guia de uso"><span data-icon="help"></span></a></div></header>
+    <header class="topbar"><a class="topbar-brand" href="#explorar" aria-label="BsBora, início"><span class="brand-wordmark"><img src="assets/bsbora-logo-original.jpg" alt="BsBora — Guia de passeios em Brasília" width="1408" height="768"></span></a><div class="location"><span data-icon="pin"></span><span>Distrito Federal</span><span class="location-tag">pertinho de você</span></div><div class="topbar-right"><button type="button" id="account-button" class="outline-button" hidden><span data-icon="users"></span><span id="account-button-label">Entrar</span></button><button type="button" id="theme-toggle" data-theme-toggle class="icon-button theme-toggle" aria-label="Ativar tema claro" title="Ativar tema claro"><svg class="icon theme-icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="icon theme-icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.1A9 9 0 0 1 10.9 3a9 9 0 1 0 10 10.1Z"/></svg></button><button type="button" class="topbar-assistant" data-action="assistant" aria-controls="chat-screen"><span data-icon="message-circle"></span><span>Abrir chat</span></button><a class="icon-button" href="#guia" aria-label="Guia de uso" title="Guia de uso"><span data-icon="help"></span></a></div></header>
+    <div id="account-sync" role="status" hidden><span id="account-sync-text"></span><button type="button" class="text-button" id="account-sync-retry" hidden>Tentar novamente</button></div>
     <main id="main" tabindex="-1">
       <div class="page-heading"><div><p class="eyebrow" id="greeting">MAIS VIDA FORA DA ROTINA</p><h1 id="page-title" tabindex="-1">Bora fazer algo diferente?</h1><p id="page-description">Seu próximo rolê pode estar mais perto do que você imagina.</p></div><button class="outline-button month-shortcut" data-action="month"><span data-icon="calendar"></span><span id="header-month"></span><span data-icon="chevron-down"></span></button></div>
       <div id="explore-content">
@@ -69,7 +120,7 @@
         <header class="chat-toolbar">
           <h1 id="assistant-title">Chat BSBora</h1>
           <div class="chat-toolbar-actions">
-            <a href="#financeiro" class="outline-button">Planejar com custos</a>
+            <a href="#financeiro" class="outline-button chat-financial-link" aria-label="Planejar com custos" title="Planejar com custos"><span data-icon="wallet"></span><span>Planejar com custos</span></a>
             <button type="button" class="outline-button" id="chat-history-toggle" aria-controls="chat-history" aria-expanded="false"><span data-icon="clock"></span><span>Histórico</span></button>
             <button type="button" class="outline-button" id="chat-new" aria-label="Nova conversa"><span data-icon="plus"></span><span>Nova conversa</span></button>
             <div class="chat-options" id="chat-options">
@@ -85,8 +136,8 @@
         <div class="chat-workspace">
           <aside id="chat-history" class="chat-history" aria-labelledby="chat-history-title" hidden>
             <h2 id="chat-history-title" tabindex="-1">Suas conversas</h2>
-            <p>Salvas neste navegador.</p>
-            <nav id="chat-conversations" aria-label="Histórico de conversas"></nav>
+            <p id="chat-history-status">Salvas na sua conta.</p>
+            <nav id="chat-conversations" aria-label="Conversas recentes"></nav>
           </aside>
           <div class="chat-thread">
             <div class="chat-messages" id="chat-messages" role="log" aria-label="Conversa com o BSBora" aria-live="polite" tabindex="0"></div>
@@ -243,7 +294,7 @@
               </details>
               <details>
                 <summary>Onde ficam salvos meus dados?</summary>
-                <p>Preferências, favoritos, agenda, tema e histórico do chat ficam neste navegador quando o armazenamento está disponível. Outro dispositivo ou navegador começa com seus próprios dados. Baixe o roteiro em texto se quiser levá-lo com você.</p>
+                <p>Com uma conta, você pode retomar suas conversas e acessar suas preferências, favoritos e agenda em outro dispositivo. Como visitante, essas escolhas duram até você fechar ou recarregar a página. Você pode baixar seu roteiro em texto nos dois modos.</p>
               </details>
               <details>
                 <summary>Como alternar o tema ou recolher o menu?</summary>
@@ -303,7 +354,7 @@
   <dialog id="chat-delete-dialog" class="dialog chat-delete-dialog" aria-labelledby="chat-delete-title" aria-describedby="chat-delete-description">
     <h2 id="chat-delete-title">Excluir esta conversa?</h2>
     <p class="chat-delete-name" id="chat-delete-name"></p>
-    <p id="chat-delete-description">As mensagens e o roteiro desta conversa serão removidos do histórico deste navegador. Essa ação não pode ser desfeita.</p>
+    <p id="chat-delete-description">As mensagens e o roteiro desta conversa serão apagados. Essa ação não pode ser desfeita.</p>
     <div class="chat-dialog-actions">
       <button type="button" class="outline-button" id="chat-delete-cancel" data-action="close" autofocus>Cancelar</button>
       <button type="button" class="outline-button chat-delete-action" id="chat-delete-confirm"><span data-icon="trash"></span>Excluir conversa</button>
@@ -346,6 +397,13 @@
   </dialog>
   <dialog id="trip-dialog" class="dialog trip-dialog" aria-labelledby="trip-title"><div id="trip-dialog-content"></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <noscript><div class="noscript">Ative o JavaScript no navegador para explorar o protótipo interativo do BSBora.</div></noscript>
+  <dialog id="account-dialog" class="dialog" aria-labelledby="account-title">
+    <div class="dialog-top"><h2 id="account-title">Minha conta</h2><button class="icon-button" data-action="close" aria-label="Fechar minha conta"><span data-icon="x"></span></button></div>
+    <p id="account-email"></p>
+    <p id="account-dialog-status" role="status" hidden></p>
+    <div class="dialog-actions"><button type="button" id="account-logout" class="outline-button">Sair da conta</button></div>
+  </dialog>
+  </div>
+  <noscript><div class="noscript">Ative o JavaScript no navegador para usar o BsBora.</div></noscript>
 </body>
 </html>

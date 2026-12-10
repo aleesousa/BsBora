@@ -232,6 +232,7 @@ main[data-view="chat"] .page-footer { display: none; }
 .chat-toolbar h1 { font-size: 16px; line-height: 1.4; }
 .chat-toolbar-actions { display: flex; gap: 8px; }
 .chat-toolbar .outline-button { min-height: 44px; font-size: 12px; padding: 8px 12px; }
+.chat-toolbar .chat-financial-link .icon { display: none; }
 .chat-toolbar .icon { width: 16px; height: 16px; }
 .chat-toolbar [aria-expanded="true"] { background: var(--primary-light); color: var(--primary); border-color: var(--primary-border); }
 .chat-options { position: relative; }
@@ -304,9 +305,16 @@ main[data-view="chat"] .page-footer { display: none; }
 @media (max-width: 500px) {
   main[data-view="chat"] { height: calc(100dvh - 123px); }
   .chat-toolbar h1 { max-width: 70px; }
+  .chat-toolbar .chat-financial-link { justify-content: center; width: 44px; }
+  .chat-toolbar .chat-financial-link .icon { display: block; }
+  .chat-toolbar .chat-financial-link > span { display: none; }
   .chat-toolbar #chat-new > span { display: none; }
   .chat-toolbar #chat-new { width: 44px; }
   .chat-screen .chat-form input { font-size: 16px; }
+}
+@media (max-width: 360px) {
+  .chat-toolbar #chat-history-toggle { justify-content: center; width: 44px; }
+  .chat-toolbar #chat-history-toggle > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (max-width: 1100px) {
   .intro-layout { gap: 16px; }

@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 import httpx
 
 from .assistant import reply
+from .account import PATH as ACCOUNT_PATH, router as account_router
 from .config import ROOT, Settings
 from .contracts import ChatRequest, ChatResponse, SearchRequest
 from .retrieval import SearchResult, search
@@ -116,6 +117,8 @@ def create_app(settings: Settings | None = None, transport=None):
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         response.headers.setdefault("X-Frame-Options", "DENY")
+        if path.startswith(f"{ACCOUNT_PATH}/"):
+            response.headers["Cache-Control"] = "no-store"
         return response
 
     app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_allowed_origins),
@@ -254,6 +257,7 @@ def create_app(settings: Settings | None = None, transport=None):
     # /planejar-com-cartaz lê a imagem com o RapidOCR, como /planejar com imagem_cartaz_base64.
     app.state.leitor_cartaz = ler_cartaz_ocr
     app.include_router(planner_router)
+    app.include_router(account_router)
 
     # Um comando serve a API e o frontend; somente dist fica acessível ao navegador.
     app.mount("/", RevalidatedStaticFiles(directory=ROOT / "web/dist", html=True), name="web")

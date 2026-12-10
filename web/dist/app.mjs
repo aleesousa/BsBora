@@ -11,9 +11,10 @@ import { renderResponseTimings } from './observability.mjs?v=20261120-chat-agent
 import { renderChatResponse } from './chat-response.mjs';
 import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261201-eventos';
 import { stageAssistantPlan } from './chat-planning.mjs';
-import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261120-chat-agents';
+import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261210-conta';
 import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261210-destaque-avisos';
 import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
+import { chooseAccount } from './account-view.mjs?v=20261210-cadastro-direto';
 
 const ICONS = {
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -62,7 +63,7 @@ const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const categoryIcons = { natureza: 'leaf', cultura: 'palette', gastronomia: 'fork', entretenimento: 'film', [EVENT_CATEGORY]: 'calendar' };
 const periods = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite', a_confirmar: 'Horário a confirmar' };
-let storageKey = 'bsbora.web.prototype.v1', isDemo = config.catalogSource !== 'supabase';
+let isDemo = config.catalogSource !== 'supabase';
 const photoAttrs = trip => {
   const fallback = `assets/${photoFor(trip)}.jpg`, remote = remotePhoto(trip);
   return remote ? `src="${esc(remote)}" data-fallback="${fallback}" referrerpolicy="no-referrer"` : `src="${fallback}"`;
@@ -96,16 +97,12 @@ document.addEventListener('error', event => {
 const locationFor = trip => trip.cinema_nome || trip.regiao_administrativa;
 const today = dateKey(new Date());
 let trips = [], state, view = 'explorar', category = '', selectedTrip = null, calendarDate = new Date();
-let storageAvailable = true, toastTimer;
+let accountData, conversationStore, toastTimer;
 let planRemovalItems = [];
 let catalogStatus = 'loading';
 let catalogPage = 1, catalogRequest = 0, catalogResult, catalogQueryKey, searchTimer;
 const compactChat = window.matchMedia('(max-width: 700px)');
 const pendingReplies = new Map();
-const conversationStore = createConversationStore(config, { onUnavailable: () => {
-  $('#chat-history > p').textContent = 'Disponíveis nesta sessão. Não foi possível salvar neste navegador.';
-  toast('O navegador não permitiu salvar as conversas. O histórico ficará disponível apenas nesta sessão.');
-} });
 const usesLocalAssistant = config.assistantMode === 'local';
 const financialPlanner = mountFinancialPlanner($('#financial-screen'), {
   endpoint: config.plannerEndpoint ?? '/api/agents/planner',
@@ -115,7 +112,7 @@ const financialPlanner = mountFinancialPlanner($('#financial-screen'), {
     if (!state) throw new Error('A agenda ainda não foi carregada. Abra Meu mês e tente novamente.');
     Object.assign(state, stageFinancialPlan(item, state, trips));
     calendarDate = new Date(`${item.date}T12:00:00`);
-    persist();
+    persistPlanning();
     renderAll();
   },
   getDefaults: () => {
@@ -141,15 +138,9 @@ function toast(message) {
   const el = $('#toast'); el.textContent = message; el.classList.add('visible');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('visible'), 6500);
 }
-function persist() {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(state));
-    return true;
-  } catch {
-    storageAvailable = false;
-    toast('As escolhas funcionam nesta sessão, mas o navegador não permitiu salvá-las.');
-    return false;
-  }
+function persistPlanning() {
+  const { profile, plan, freeDates } = state;
+  accountData?.save('planning', { profile, plan, freeDates });
 }
 function openDialog(id) { const el = $(id); if (!el.open) el.showModal(); }
 function closeDialog() { document.querySelector('dialog[open]')?.close(); }
@@ -158,7 +149,7 @@ function emptyState(title, description, action = 'clear-filters', label = 'Limpa
   return `<div class="empty-state">${icon(symbol)}<h3>${esc(title)}</h3><p>${esc(description)}</p><button class="outline-button" data-action="${action}">${esc(label)} ${icon('arrow-right')}</button></div>`;
 }
 
-async function start() {
+async function start(initialProfile) {
   if (usesLocalAssistant) {
     $('#assistant-description').textContent = 'Converse com a IA local sobre o catálogo e peça um roteiro para seus dias livres. Confira as fontes antes de sair.';
   }
@@ -170,7 +161,7 @@ async function start() {
   }
   try {
     const catalog = await loadCatalog(config);
-    trips = catalog.trips; catalogResult = catalog; catalogQueryKey = JSON.stringify({ page: 1, category: '', search: '', region: '', freeOnly: false, childrenOnly: false, environment: '' }); storageKey = catalog.storageKey; isDemo = catalog.source === 'demo';
+    trips = catalog.trips; catalogResult = catalog; catalogQueryKey = JSON.stringify({ page: 1, category: '', search: '', region: '', freeOnly: false, childrenOnly: false, environment: '' }); isDemo = catalog.source === 'demo';
     catalogStatus = 'ready';
   } catch (error) {
     catalogStatus = 'error';
@@ -181,8 +172,8 @@ async function start() {
   } finally {
     $('#cards').setAttribute('aria-busy', 'false');
   }
-  let raw;
-  try { raw = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch { storageAvailable = false; }
+  const planning = accountData?.get('planning');
+  const raw = { ...(planning ?? { profile: initialProfile }), favorites: accountData?.get('favorites') };
   try {
     const planned = await loadPlannedTrips(config, (Array.isArray(raw?.plan) ? raw.plan : []).filter(item => !item?.financial).map(item => item?.code).filter(code => !trips.some(trip => trip.codigo === code)));
     trips = [...new Map([...trips, ...planned].map(trip => [trip.codigo, trip])).values()];
@@ -196,7 +187,7 @@ async function start() {
   // Um favorito pode estar em outra página; sua ausência na amostra não o apaga.
   if (Array.isArray(raw?.favorites)) state.favorites = [...new Set(raw.favorites.filter(code => typeof code === 'string' && code.length > 0 && code.length <= 200))];
   if (cinemaOnly) {
-    if (!raw?.profile) state.profile.interests = ['entretenimento'];
+    if (!planning?.profile) state.profile.interests = ['entretenimento'];
     $('#search').placeholder = 'Busque filme, cinema, gênero ou horário';
     const prompts = [
       ['Quais sessões de cinema são mais baratas?', 'Cinema barato', 'wallet'],
@@ -228,7 +219,6 @@ async function start() {
   $('#guide-preferences').disabled = false;
   route();
   renderAll();
-  if (!storageAvailable) toast('O armazenamento não está disponível. Suas escolhas ficarão apenas nesta sessão.');
 }
 
 function renderAll() { renderProfile(); renderCards(); renderCalendar(); renderBudget(); renderPlan(); }
@@ -415,9 +405,9 @@ function removePlanItems(matches) {
   const count = state.plan.length - remaining.length;
   if (!count) return;
   state.plan = remaining;
-  const saved = persist();
+  persistPlanning();
   renderAll();
-  if (saved) toast(count === 1 ? 'Passeio removido. O valor voltou para seu saldo disponível.' : `${count} passeios removidos. O valor voltou para seu saldo disponível.`);
+  toast(count === 1 ? 'Passeio removido. O valor voltou para seu saldo disponível.' : `${count} passeios removidos. O valor voltou para seu saldo disponível.`);
 }
 
 function route({ moveFocus = false } = {}) {
@@ -487,13 +477,13 @@ function saveProfile(event) {
   if (!Number.isSafeInteger(next.budget) || next.budget < 0 || !Number.isSafeInteger(next.reserve) || next.reserve < 0) return showError('#profile-error','Informe valores válidos de orçamento e reserva.');
   if (next.reserve > next.budget) return showError('#profile-error','A reserva não pode ultrapassar o orçamento mensal.');
   if ([...new Set(state.plan.map(item => item.date.slice(0,7)))].some(month => summarize(state.plan, trips, next, month).available < 0)) return showError('#profile-error','Essas preferências ultrapassam seu orçamento em um mês com passeios já planejados. Ajuste os valores ou remova passeios na tela Meu mês.');
-  state.profile = next; persist(); closeDialog(); renderAll(); toast('Pronto. Suas preferências foram atualizadas.');
+  state.profile = next; persistPlanning(); closeDialog(); renderAll(); toast('Pronto. Suas preferências foram atualizadas.');
 }
 function toggleDate(date) {
   if (date < today) return;
   if (state.plan.some(item => item.date === date)) return toast('Esse dia já tem rolê marcado. Remova o passeio em Meu mês para liberar a data.');
   state.freeDates = state.freeDates.includes(date) ? state.freeDates.filter(d => d !== date) : [...state.freeDates, date];
-  persist(); renderCalendar();
+  persistPlanning(); renderCalendar();
 }
 function reasonFor(trip) {
   const reasons = [];
@@ -548,7 +538,7 @@ function addTrip(event) {
   if (error) return showError('#trip-error', error);
   state.plan.push({ code:selectedTrip.codigo, date, period });
   calendarDate = new Date(`${date.slice(0,7)}-01T12:00:00`);
-  persist(); closeDialog(); renderAll(); toast(`${selectedTrip.nome} entrou no seu mês. Bora viver essa história!`);
+  persistPlanning(); closeDialog(); renderAll(); toast(`${selectedTrip.nome} entrou no seu mês. Bora viver essa história!`);
 }
 function autoPlan() {
   const month = dateKey(calendarDate).slice(0,7);
@@ -567,7 +557,7 @@ function autoPlan() {
     if (trip) { state.plan.push({ code:trip.codigo, date, period:trip.sessao_periodo ?? 'tarde' }); added.push(trip); }
   }
   if (!added.length) return toast('Não encontramos opções novas com seus interesses, dias e saldo. Tente ajustar as preferências.');
-  persist(); renderAll(); navigate('meu-mes');
+  persistPlanning(); renderAll(); navigate('meu-mes');
   toast(`${added.length} ${added.length === 1 ? 'rolê sugerido' : 'rolês sugeridos'} para seu mês, dentro do orçamento. Você pode remover qualquer um.`);
 }
 function messageElement(text, user = false, references = [], observability = null, placeReferences = []) {
@@ -623,11 +613,17 @@ function appendMessage(text, user = false) {
 }
 function initializeConversation(showLatestReply = false) {
   const conversation = conversationStore.active;
-  const messages = conversation.messages.length ? conversation.messages : [{ content: usesLocalAssistant
-    ? 'Oi! Me conte que passeio você quer fazer no DF. Para marcar, diga o passeio e a data aqui no chat: eu preparo o roteiro e adiciono à sua agenda, se os horários e o orçamento permitirem. O transporte usa estimativas simuladas.'
-    : 'Oi! Bora aproveitar o DF? Me diga se você quer natureza, cultura, gastronomia ou um passeio que custe pouco. Vou buscar opções no catálogo, usando seu grupo e seu saldo. O transporte é simulado.' }];
   const thread = $('#chat-messages');
-  thread.replaceChildren(...messages.map(message => messageElement(message.content, message.role === 'user', message.references, message.observability, message.placeReferences)));
+  if (conversation.messages.length) {
+    thread.replaceChildren(...conversation.messages.map(message => messageElement(message.content, message.role === 'user', message.references, message.observability, message.placeReferences)));
+  } else {
+    const welcome = messageElement(usesLocalAssistant
+      ? 'Me conte que passeio você quer fazer no DF. Para marcar, diga o passeio e a data aqui no chat: eu preparo o roteiro e adiciono à sua agenda, se os horários e o orçamento permitirem. O transporte usa estimativas simuladas.'
+      : 'Bora aproveitar o DF? Me diga se você quer natureza, cultura, gastronomia ou um passeio que custe pouco. Vou buscar opções no catálogo, usando seu grupo e seu saldo. O transporte é simulado.');
+    const name = state?.profile.name;
+    welcome.querySelector('.chat-response p').prepend(name ? `Oi, ${name}! ` : 'Oi! ');
+    thread.replaceChildren(welcome);
+  }
   if (pendingReplies.has(conversation.id)) thread.append(messageElement('Consultando o catálogo e preparando a resposta no modelo local…'));
   renderConversationHistory(); updateChatControls();
   const latest = thread.lastElementChild;
@@ -672,7 +668,7 @@ async function assistantReply(message) {
           const staged = stageAssistantPlan(result, state, updatedTrips);
           state.plan = staged.plan; state.freeDates = staged.freeDates; trips = updatedTrips;
           calendarDate = new Date(`${result.itinerary[0].date.slice(0, 7)}-01T12:00:00`);
-          persist(); renderAll();
+          persistPlanning(); renderAll();
           result = { ...result, agenda_saved: true, message: staged.added
             ? `Pronto! Adicionei ${staged.added === 1 ? 'o passeio' : 'os passeios'} à sua agenda. Veja em “Meu mês” ou baixe o roteiro no menu de opções.`
             : 'Esse roteiro já está na sua agenda. Veja em “Meu mês” ou baixe pelo menu de opções.' };
@@ -927,7 +923,7 @@ function bindEvents() {
     const categoryButton = event.target.closest('[data-category]');
     if (categoryButton) { category=categoryButton.dataset.category;catalogPage=1;renderCategories();renderCards();return; }
     const favorite = event.target.closest('[data-favorite]');
-    if (favorite) { const code=favorite.dataset.favorite, saved=state.favorites.includes(code);state.favorites=saved?state.favorites.filter(c=>c!==code):[...state.favorites,code];persist();if(view==='favoritos')renderCards();else{favorite.setAttribute('aria-pressed',String(!saved));const trip=trips.find(t=>t.codigo===code);favorite.setAttribute('aria-label',`${saved?'Salvar':'Remover'} ${trip.nome} ${saved?'nos':'dos'} favoritos`);}toast(saved?'Passeio removido dos favoritos.':'Salvo nos favoritos. Essa vontade fica guardada!');return; }
+    if (favorite) { const code=favorite.dataset.favorite, saved=state.favorites.includes(code);state.favorites=saved?state.favorites.filter(c=>c!==code):[...state.favorites,code];accountData?.save('favorites', state.favorites);if(view==='favoritos')renderCards();else{favorite.setAttribute('aria-pressed',String(!saved));const trip=trips.find(t=>t.codigo===code);favorite.setAttribute('aria-label',`${saved?'Salvar':'Remover'} ${trip.nome} ${saved?'nos':'dos'} favoritos`);}toast(saved?'Passeio removido dos favoritos.':'Passeio adicionado aos favoritos.');return; }
     const detailsButton = event.target.closest('[data-details]');
     if (detailsButton) {
       const trip = trips.find(item => item.codigo === detailsButton.dataset.details);
@@ -941,7 +937,31 @@ function bindEvents() {
       && item.date === remove.dataset.removeDate && item.period === remove.dataset.removePeriod);
   });
 }
-bindChatEvents();
-route({ moveFocus: true });
-openLinkedTrip();
-start();
+async function initialize() {
+  const { user, data } = await chooseAccount(isDemo ? 'demo' : 'site');
+  accountData = data;
+  const initial = accountData ? { version: 1, activeId: accountData.get('activeChat'), conversations: accountData.entries('chat:') } : null;
+  conversationStore = createConversationStore(config, {
+    initial,
+    onChange({ activeId, conversation, removedId }) {
+      if (!accountData) return;
+      if (conversation) accountData.save(`chat:${conversation.id}`, conversation);
+      if (removedId) accountData.save(`chat:${removedId}`, null);
+      accountData.save('activeChat', activeId);
+    },
+  });
+  if (accountData) {
+    document.dispatchEvent(new CustomEvent('bsbora:preferences', { detail: { theme: accountData.get('theme'), sidebar: accountData.get('sidebar') } }));
+    document.addEventListener('bsbora:preference-change', ({ detail }) => accountData.save(detail.key, detail.value));
+  } else {
+    $('#chat-history-toggle span:last-child').textContent = 'Conversas';
+    $('#chat-history-title').textContent = 'Conversas da sessão';
+    $('#chat-history-status').textContent = 'Disponíveis enquanto esta página estiver aberta.';
+  }
+  bindChatEvents();
+  route({ moveFocus: true });
+  openLinkedTrip();
+  await start(user?.initialProfile);
+}
+
+initialize();
