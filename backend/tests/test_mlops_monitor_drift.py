@@ -5,9 +5,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from backend.experiments.mlops_monitor_drift import (
     DEFAULT_DEEPSEEK_PATH,
     DEFAULT_OLLAMA_PATH,
+    RegraAlvoAusente,
     agregar_logs_estruturados,
     avaliar_alertas_mlops,
     avaliar_shadow,
@@ -26,16 +29,29 @@ def test_resumo_e_alertas_referencia_deepseek_ok():
 
     assert metricas["total_perguntas"] == 15
     assert metricas["status_200_qtd"] == 14
-    assert metricas["hit3_qtd"] == 11
+    # Hit@3 estrito: só as 5 perguntas com item nomeado no gabarito.
+    assert metricas["hit3_qtd"] == 5
+    assert metricas["hit3_denominador"] == 5
     assert metricas["hit3_pct"] == 100.0
+    # Aderência de fonte: 6 perguntas por categoria, informativa.
+    assert metricas["aderencia_fonte_denominador"] == 6
+    assert metricas["aderencia_fonte_pct"] == 100.0
     assert metricas["cobertura_links_pct"] == 100.0
     assert metricas["taxa_erro_http_pct"] == 6.7
     assert metricas["chat_mediana_s"] == 5.557
     assert metricas["chat_p95_nearest_rank_s"] == 6.575
+    # A #81 não gravou event_ranking: fallback "não medido", nunca 0%.
+    assert metricas["fallback_medido"] is False
+    assert metricas["taxa_fallback_pct"] is None
+    # Bases consistentes: 5/14 respostas 200 em até 5 s; 6/15 contando o 502 rápido (igual à #81).
+    assert (metricas["ate_5s_200_qtd"], metricas["ate_5s_200_pct"]) == (5, 35.7)
+    assert (metricas["ate_5s_todas_qtd"], metricas["ate_5s_todas_pct"]) == (6, 40.0)
+    assert metricas["ate_5s_todas_qtd"] == payload["resumo"]["ate_5s_qtd"]
 
     alertas = avaliar_alertas_mlops(metricas)
     assert alertas["status_geral"] == "OK"
     assert alertas["total_alertas"] == 0
+    assert [a["codigo"] for a in alertas["avisos_informativos"]] == ["METRICA_NAO_MEDIDA"]
 
 
 def test_ensaio_drift_induzido_dispara_alertas_e_revalida_recuperacao():
@@ -146,3 +162,31 @@ def test_agregacao_separa_respostas_sem_modelo_e_le_fallback_do_log_real():
     assert resumo["deepseek/deepseek-flash"]["mediana_ms"] == 5000.0
     assert resumo["deepseek/sem_modelo"]["total"] == 2
     assert resumo["deepseek/sem_modelo"]["taxa_fallback_pct"] == 50.0
+
+
+def test_pergunta_com_alvo_sem_regra_falha_em_vez_de_contar_acerto():
+    payload = _carregar_json(DEFAULT_DEEPSEEK_PATH)
+    payload["resultados"].append(
+        {"id": "NOVA-01", "espera_alvo": True, "chat_status": 200, "chat_s": 1.0,
+         "top3_codigos": ["PSS-002"], "links_na_resposta": []}
+    )
+    with pytest.raises(RegraAlvoAusente, match="NOVA-01"):
+        resumir_avaliacao_referencia(payload)
+
+
+def test_aderencia_de_fonte_nao_conta_como_hit3():
+    payload = _carregar_json(DEFAULT_DEEPSEEK_PATH)
+    for item in payload["resultados"]:
+        if item["id"] == "EV-01":  # pergunta por categoria: só a fonte é verificável
+            item["top3_codigos"] = ["PSS-001", "PSS-002", "PSS-003"]
+    metricas = resumir_avaliacao_referencia(payload)
+    assert metricas["hit3_pct"] == 100.0  # Hit@3 estrito não muda
+    assert metricas["aderencia_fonte_qtd"] == 5  # só a aderência cai
+    assert avaliar_alertas_mlops(metricas)["status_geral"] == "OK"
+
+
+def test_amostra_hit3_insuficiente_gera_aviso():
+    payload = _carregar_json(DEFAULT_DEEPSEEK_PATH)
+    payload["resultados"] = [r for r in payload["resultados"] if r["id"] != "S3-01"]
+    alertas = avaliar_alertas_mlops(resumir_avaliacao_referencia(payload))
+    assert "AMOSTRA_INSUFICIENTE_HIT3" in {a["codigo"] for a in alertas["alertas"]}

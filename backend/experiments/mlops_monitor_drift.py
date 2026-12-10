@@ -48,27 +48,42 @@ DEFAULT_OUTPUT_PATH = (
     / "execucao_mlops_drift.json"
 )
 
-# Critério explícito e reproduzível de Hit@3 por pergunta do conjunto de referência (#81).
-# Evita avaliação puramente manual ao verificar se o código/prefixo alvo consta no top-3.
-REGRAS_ALVO_HIT3: dict[str, tuple[str, ...]] = {
-    "S3-01": ("PSS-002",),
-    "S3-02": ("PSS-011",),
+# Hit@3 estrito: só perguntas cujo gabarito da #81 nomeia um item do catálogo. O código
+# (ou o prefixo do local, no caso do CCBB) precisa constar no top-3. É o indicador que dispara alerta.
+REGRAS_HIT3_ESTRITO: dict[str, tuple[str, ...]] = {
+    "S3-01": ("PSS-002",),  # Catedral Metropolitana
+    "S3-02": ("PSS-011",),  # Museu Nacional da República
+    "S3-04": ("PSS-008",),  # Jardim Botânico de Brasília
+    "S3-05": ("PSS-007",),  # Parque da Cidade
+    "EV-02": ("EVT-CCB-",),  # Eventos do CCBB Brasília
+}
+
+# Aderência de fonte (informativa): perguntas por categoria ("gratuitos", "até R$ 50",
+# "Plano Piloto"). O JSON da #81 não traz preço nem região do item recuperado, então só é
+# possível verificar se a fonte esperada (passeio, evento ou cinema) apareceu no top-3.
+# Isso NÃO comprova relevância e não dispara alerta.
+REGRAS_ADERENCIA_FONTE: dict[str, tuple[str, ...]] = {
     "S3-03": ("PSS-",),
-    "S3-04": ("PSS-008",),
-    "S3-05": ("PSS-007",),
     "EV-01": ("EVT-",),
-    "EV-02": ("EVT-CCB-",),
-    "EV-03": ("EVT-BAR-", "EVT-"),
+    "EV-03": ("EVT-",),
     "EV-04": ("EVT-",),
     "CN-01": ("CIN-",),
     "CN-02": ("CIN-",),
 }
 
+# Abaixo deste número de perguntas com alvo nomeado, o Hit@3 estrito não é conclusivo.
+AMOSTRA_MINIMA_HIT3_ESTRITO = len(REGRAS_HIT3_ESTRITO)
+
 POLITICA_MONITORAMENTO_MLOPS: dict[str, Any] = {
     "versao_politica": "1.0.0",
     "janela_avaliacao": "rodada_semanal_ou_pos_release (janela móvel de 7 dias)",
     "amostra_minima_consultas": 15,
-    "amostra_minima_alvos_hit3": 11,
+    "amostra_minima_alvos_hit3_estrito": AMOSTRA_MINIMA_HIT3_ESTRITO,
+    "sensibilidade_hit3_estrito": (
+        "Com 5 perguntas de alvo nomeado, um único erro leva o Hit@3 a 80% (< 90%) e "
+        "dispara alerta CRITICAL. É intencional (tolerância zero nos alvos nomeados), "
+        "mas a amostra é pequena: ampliar o conjunto de referência é um próximo passo."
+    ),
     "referencia_baseline": {
         "modelo_producao_anterior": "ollama/qwen2.5:3b",
         "modelo_producao_atual": "deepseek/deepseek-flash",
@@ -131,17 +146,42 @@ def _percentil_nearest_rank(valores: list[float], p: float) -> float:
     return round(ordenados[indice], 3)
 
 
-def verificar_hit3(item: dict[str, Any]) -> bool:
-    """Verifica de forma determinística se o alvo esperado consta no top-3 recuperado."""
-    if not item.get("espera_alvo"):
-        return False
+class RegraAlvoAusente(ValueError):
+    """Pergunta com alvo esperado sem regra cadastrada: nunca conta como acerto."""
+
+
+def _top3_contem(item: dict[str, Any], prefixos: tuple[str, ...]) -> bool:
     codigos = [str(c) for c in (item.get("top3_codigos") or [])[:3]]
-    if not codigos:
-        return False
-    prefixos = REGRAS_ALVO_HIT3.get(str(item.get("id", "")))
-    if not prefixos:
-        return True
     return any(codigo.startswith(prefixo) for codigo in codigos for prefixo in prefixos)
+
+
+def classificar_alvo(item: dict[str, Any]) -> str | None:
+    """Retorna 'estrito', 'aderencia_fonte' ou None (abstenção). Falha se o alvo não tiver regra."""
+    if not item.get("espera_alvo"):
+        return None
+    pergunta_id = str(item.get("id", ""))
+    if pergunta_id in REGRAS_HIT3_ESTRITO:
+        return "estrito"
+    if pergunta_id in REGRAS_ADERENCIA_FONTE:
+        return "aderencia_fonte"
+    raise RegraAlvoAusente(
+        f"Pergunta {pergunta_id!r} espera alvo, mas não tem regra em REGRAS_HIT3_ESTRITO "
+        "nem em REGRAS_ADERENCIA_FONTE. Cadastre a regra antes de medir."
+    )
+
+
+def verificar_hit3(item: dict[str, Any]) -> bool:
+    """Hit@3 estrito: o código nomeado no gabarito consta no top-3 recuperado."""
+    if classificar_alvo(item) != "estrito":
+        return False
+    return _top3_contem(item, REGRAS_HIT3_ESTRITO[str(item["id"])])
+
+
+def verificar_aderencia_fonte(item: dict[str, Any]) -> bool:
+    """Aderência de fonte (informativa): a fonte esperada aparece no top-3."""
+    if classificar_alvo(item) != "aderencia_fonte":
+        return False
+    return _top3_contem(item, REGRAS_ADERENCIA_FONTE[str(item["id"])])
 
 
 def resumir_avaliacao_referencia(payload: dict[str, Any]) -> dict[str, Any]:
@@ -155,11 +195,18 @@ def resumir_avaliacao_referencia(payload: dict[str, Any]) -> dict[str, Any]:
     erros_http = [r for r in resultados if r.get("chat_status") != 200]
 
     alvos = [r for r in resultados if r.get("espera_alvo")]
-    hits = [r for r in alvos if verificar_hit3(r)]
+    classes = {id(r): classificar_alvo(r) for r in alvos}  # falha se faltar regra
+    alvos_estritos = [r for r in alvos if classes[id(r)] == "estrito"]
+    alvos_fonte = [r for r in alvos if classes[id(r)] == "aderencia_fonte"]
+    hits = [r for r in alvos_estritos if verificar_hit3(r)]
+    aderentes = [r for r in alvos_fonte if verificar_aderencia_fonte(r)]
 
     alvos_200 = [r for r in alvos if r.get("chat_status") == 200]
     com_links = [r for r in alvos_200 if len(r.get("links_na_resposta") or []) > 0]
 
+    # Fallback só é medido se a execução registrou o sinal (event_ranking/usou_fallback).
+    # A #81 não gravou esse campo: nesse caso a métrica fica None ("não medido"), não 0%.
+    fallback_medido = any("event_ranking" in r or "usou_fallback" in r for r in resultados)
     fallbacks = [
         r
         for r in resultados
@@ -170,8 +217,12 @@ def resumir_avaliacao_referencia(payload: dict[str, Any]) -> dict[str, Any]:
     tempos_chat = [float(r["chat_s"]) for r in resultados if r.get("chat_s") is not None]
     tempos_chat_200 = [float(r["chat_s"]) for r in sucessos_200 if r.get("chat_s") is not None]
 
+    # Duas leituras de "até N s", cada uma com numerador e denominador da mesma população:
+    # - *_200: só respostas 200 (latência percebida em respostas úteis);
+    # - *_todas: todas as requisições, igual ao resumo da #81 (inclui erros rápidos, como um 502).
     ate_5s_200 = sum(1 for t in tempos_chat_200 if t <= 5.0)
     ate_7s_200 = sum(1 for t in tempos_chat_200 if t <= 7.0)
+    ate_5s_todas = sum(1 for t in tempos_chat if t <= 5.0)
 
     def _pct(num: int, den: int) -> float:
         return round((num / den) * 100.0, 1) if den > 0 else 0.0
@@ -189,20 +240,29 @@ def resumir_avaliacao_referencia(payload: dict[str, Any]) -> dict[str, Any]:
         "erros_http_qtd": len(erros_http),
         "taxa_erro_http_pct": _pct(len(erros_http), total),
         "alvos_esperados_qtd": len(alvos),
+        # Hit@3 estrito (dispara alerta): só perguntas com item nomeado no gabarito.
         "hit3_qtd": len(hits),
-        "hit3_pct": _pct(len(hits), len(alvos)),
+        "hit3_denominador": len(alvos_estritos),
+        "hit3_pct": _pct(len(hits), len(alvos_estritos)),
+        # Aderência de fonte (informativa): não comprova relevância.
+        "aderencia_fonte_qtd": len(aderentes),
+        "aderencia_fonte_denominador": len(alvos_fonte),
+        "aderencia_fonte_pct": _pct(len(aderentes), len(alvos_fonte)),
         "cobertura_links_qtd": len(com_links),
         "cobertura_links_denominador": len(alvos_200),
         "cobertura_links_pct": _pct(len(com_links), len(alvos_200)),
-        "fallback_qtd": len(fallbacks),
-        "taxa_fallback_pct": _pct(len(fallbacks), total),
+        "fallback_medido": fallback_medido,
+        "fallback_qtd": len(fallbacks) if fallback_medido else None,
+        "taxa_fallback_pct": _pct(len(fallbacks), total) if fallback_medido else None,
         "retrieve_mediana_s": round(statistics.median(tempos_retrieve), 3) if tempos_retrieve else 0.0,
         "chat_mediana_s": round(statistics.median(tempos_chat), 3) if tempos_chat else 0.0,
         "chat_p95_nearest_rank_s": _percentil_nearest_rank(tempos_chat, 95.0),
         "ate_5s_200_qtd": ate_5s_200,
-        "ate_5s_200_pct": _pct(ate_5s_200, total),
+        "ate_5s_200_pct": _pct(ate_5s_200, len(tempos_chat_200)),
         "ate_7s_200_qtd": ate_7s_200,
-        "ate_7s_200_pct": _pct(ate_7s_200, len(sucessos_200)),
+        "ate_7s_200_pct": _pct(ate_7s_200, len(tempos_chat_200)),
+        "ate_5s_todas_qtd": ate_5s_todas,
+        "ate_5s_todas_pct": _pct(ate_5s_todas, len(tempos_chat)),
     }
 
 
@@ -316,6 +376,20 @@ def avaliar_alertas_mlops(
             }
         )
 
+    denominador_hit3 = metricas.get("hit3_denominador", 0)
+    if denominador_hit3 < AMOSTRA_MINIMA_HIT3_ESTRITO:
+        alertas.append(
+            {
+                "codigo": "AMOSTRA_INSUFICIENTE_HIT3",
+                "severidade": "WARNING",
+                "metrica": "hit3_denominador",
+                "valor_observado": denominador_hit3,
+                "limiar": AMOSTRA_MINIMA_HIT3_ESTRITO,
+                "acao_definida": "Incluir todas as perguntas de alvo nomeado antes de concluir sobre o Hit@3.",
+                "responsavel": "Frente de Dados/MLOps",
+            }
+        )
+
     hit3_pct = float(metricas.get("hit3_pct", 0.0))
     if hit3_pct < cfg["hit3_min_pct"]:
         alertas.append(
@@ -368,8 +442,25 @@ def avaliar_alertas_mlops(
             }
         )
 
-    fallback_pct = float(metricas.get("taxa_fallback_pct", 0.0))
-    if fallback_pct > cfg["taxa_fallback_max_pct"]:
+    fallback_bruto = metricas.get("taxa_fallback_pct")
+    if fallback_bruto is None:
+        # Informativo: não altera status_geral. Ausência de dado não é sinal de saúde.
+        alertas.append(
+            {
+                "codigo": "METRICA_NAO_MEDIDA",
+                "severidade": "INFO",
+                "metrica": "taxa_fallback_pct",
+                "valor_observado": None,
+                "limiar": cfg["taxa_fallback_max_pct"],
+                "acao_definida": (
+                    "A execução não registrou event_ranking; medir fallback a partir do log "
+                    "chat_response ou de uma nova rodada que grave o campo."
+                ),
+                "responsavel": "Frente de Dados/MLOps",
+            }
+        )
+    elif float(fallback_bruto) > cfg["taxa_fallback_max_pct"]:
+        fallback_pct = float(fallback_bruto)
         alertas.append(
             {
                 "codigo": "FALLBACK_OPERACIONAL_ALTO",
@@ -426,10 +517,12 @@ def avaliar_alertas_mlops(
     else:
         status_geral = "OK"
 
+    acionaveis = [a for a in alertas if a["severidade"] != "INFO"]
     return {
         "status_geral": status_geral,
-        "total_alertas": len(alertas),
-        "alertas": alertas,
+        "total_alertas": len(acionaveis),
+        "alertas": acionaveis,
+        "avisos_informativos": [a for a in alertas if a["severidade"] == "INFO"],
     }
 
 
@@ -555,22 +648,28 @@ def avaliar_shadow(
             "model": metricas_baseline["model"],
             "git_sha": metricas_baseline["git_sha"],
             "hit3_pct": metricas_baseline["hit3_pct"],
+            "hit3_qtd_denominador": f"{metricas_baseline['hit3_qtd']}/{metricas_baseline['hit3_denominador']}",
+            "aderencia_fonte_pct": metricas_baseline["aderencia_fonte_pct"],
             "taxa_erro_http_pct": metricas_baseline["taxa_erro_http_pct"],
             "cobertura_links_pct": metricas_baseline["cobertura_links_pct"],
             "chat_mediana_s": metricas_baseline["chat_mediana_s"],
             "chat_p95_nearest_rank_s": metricas_baseline["chat_p95_nearest_rank_s"],
             "ate_5s_200_pct": metricas_baseline["ate_5s_200_pct"],
+            "ate_5s_todas_pct": metricas_baseline["ate_5s_todas_pct"],
         },
         "candidata": {
             "provider": metricas_candidata["provider"],
             "model": metricas_candidata["model"],
             "git_sha": metricas_candidata["git_sha"],
             "hit3_pct": metricas_candidata["hit3_pct"],
+            "hit3_qtd_denominador": f"{metricas_candidata['hit3_qtd']}/{metricas_candidata['hit3_denominador']}",
+            "aderencia_fonte_pct": metricas_candidata["aderencia_fonte_pct"],
             "taxa_erro_http_pct": metricas_candidata["taxa_erro_http_pct"],
             "cobertura_links_pct": metricas_candidata["cobertura_links_pct"],
             "chat_mediana_s": metricas_candidata["chat_mediana_s"],
             "chat_p95_nearest_rank_s": metricas_candidata["chat_p95_nearest_rank_s"],
             "ate_5s_200_pct": metricas_candidata["ate_5s_200_pct"],
+            "ate_5s_todas_pct": metricas_candidata["ate_5s_todas_pct"],
         },
         "deltas": {
             "delta_mediana_s": delta_med_s,
