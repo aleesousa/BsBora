@@ -562,6 +562,78 @@ async def carregar_catalogo_passeios_async(
     )
 
 
+# Coletas automáticas do OpenStreetMap: "OSM-" (osm_overpass_locais.py) e "OVR-" (snapshot
+# Overpass já gravado em locais_osm). As etapas de correspondência aproximada usam só o
+# catálogo curado; com milhares de estabelecimentos, elas geram falsos positivos (#146).
+_PREFIXOS_OSM = ("OSM-", "OVR-")
+
+_RAS_DF = frozenset({
+    "plano piloto", "aguas claras", "taguatinga", "guara", "ceilandia", "samambaia", "gama",
+    "sobradinho", "sobradinho ii", "planaltina", "lago sul", "lago norte", "sudoeste",
+    "nucleo bandeirante", "vicente pires", "brazlandia", "paranoa", "recanto das emas",
+    "riacho fundo", "santa maria", "sao sebastiao", "jardim botanico", "itapoa", "varjao",
+})
+
+# Palavras que só indicam onde fica, não o que é: não provam que dois nomes são o mesmo lugar.
+_PALAVRAS_LOCALIZACAO = frozenset(
+    {palavra for ra in _RAS_DF for palavra in ra.split()}
+    | {"norte", "sul", "leste", "oeste", "asa", "setor", "quadra", "centro", "df", "brasilia",
+       "perto", "proximo", "regiao", "bairro", "ii"}
+)
+
+# Categoria pedida no termo -> subcategorias compatíveis do catálogo OSM.
+_CATEGORIAS_DO_TERMO: dict[str, frozenset[str]] = {
+    "padaria": frozenset({"padaria"}),
+    "padarias": frozenset({"padaria"}),
+    "panificadora": frozenset({"padaria"}),
+    "farmacia": frozenset({"farmacia"}),
+    "farmacias": frozenset({"farmacia"}),
+    "drogaria": frozenset({"farmacia"}),
+    "academia": frozenset({"academia_lazer"}),
+    "academias": frozenset({"academia_lazer"}),
+    "restaurante": frozenset({"restaurante"}),
+    "restaurantes": frozenset({"restaurante"}),
+    "pizzaria": frozenset({"pizzaria"}),
+    "sorveteria": frozenset({"sorveteria"}),
+    "cafeteria": frozenset({"cafeteria"}),
+    "lanchonete": frozenset({"fast_food"}),
+    "mercado": frozenset({"mercado_alimentos"}),
+    "supermercado": frozenset({"mercado_alimentos"}),
+    "bar": frozenset({"bar", "vida_noturna"}),
+    "bares": frozenset({"bar", "vida_noturna"}),
+    "petshop": frozenset({"pet_shop"}),
+    "shopping": frozenset({"shopping"}),
+    "cinema": frozenset({"cinema"}),
+    "teatro": frozenset({"teatro"}),
+    "museu": frozenset({"museu", "museu_galeria"}),
+}
+
+
+def _eh_osm(meta: dict[str, Any]) -> bool:
+    return str(meta.get("codigo", "")).startswith(_PREFIXOS_OSM)
+
+
+def _categorias_pedidas(termo_norm: str) -> dict[str, frozenset[str]]:
+    """Palavras de categoria presentes no termo (ex.: {"padaria": {"padaria"}})."""
+    return {p: _CATEGORIAS_DO_TERMO[p] for p in termo_norm.split() if p in _CATEGORIAS_DO_TERMO}
+
+
+def _categoria_compativel(doc: dict[str, Any], pedidas: dict[str, frozenset[str]]) -> bool:
+    """Sem categoria no termo, tudo é compatível. Com categoria, o local precisa ter uma
+    subcategoria compatível ou trazer a palavra no próprio nome (ex.: "Museu Nacional")."""
+    if not pedidas:
+        return True
+    meta = doc.get("metadata", {})
+    sub = normalize_text(meta.get("subcategoria", "")).replace(" ", "_")
+    palavras_nome = set(normalize_text(meta.get("nome", "")).split()) | set(normalize_text(doc.get("title", "")).split())
+    return any(sub in subs or palavra in palavras_nome for palavra, subs in pedidas.items())
+
+
+def _contem_palavras(texto: str, trecho: str) -> bool:
+    """`trecho` aparece em `texto` como palavras inteiras ("farm" não casa com "farmacia")."""
+    return f" {trecho} " in f" {texto} "
+
+
 def buscar_local_catalogo(
     termo: str,
     catalogo: list[dict[str, Any]] | None = None,
@@ -607,19 +679,19 @@ def buscar_local_catalogo(
 
     # Se o termo for apenas o nome de uma Região Administrativa (ex.: "Sobradinho"),
     # sem filtro de subcategoria/grupo, não faz match parcial com um estabelecimento qualquer da RA.
-    if not (sub_norm or grupo_norm) and normalize_text(normalize_ra_name(termo)) == termo_norm and termo_norm in {
-        "plano piloto", "aguas claras", "taguatinga", "guara", "ceilandia", "samambaia", "gama",
-        "sobradinho", "sobradinho ii", "planaltina", "lago sul", "lago norte", "sudoeste",
-        "nucleo bandeirante", "vicente pires", "brazlandia", "paranoa", "recanto das emas",
-        "riacho fundo", "santa maria", "sao sebastiao", "jardim botanico", "itapoa", "varjao",
-    }:
+    if not (sub_norm or grupo_norm) and normalize_text(normalize_ra_name(termo)) == termo_norm and termo_norm in _RAS_DF:
         return None
+
+    # Se o termo pede uma categoria ("padaria em ..."), as etapas aproximadas só aceitam
+    # locais compatíveis com ela (#146).
+    pedidas = _categorias_pedidas(termo_norm)
 
     # 2. Correspondência direta de substring no título ou nome (prioriza quem tem horário cadastrado)
     matches_substr = [
         doc for doc in candidatos
-        if termo_norm in normalize_text(doc.get("metadata", {}).get("nome", ""))
-        or termo_norm in normalize_text(doc.get("title", ""))
+        if (termo_norm in normalize_text(doc.get("metadata", {}).get("nome", ""))
+            or termo_norm in normalize_text(doc.get("title", "")))
+        and _categoria_compativel(doc, pedidas)
     ]
     if matches_substr:
         return max(
@@ -633,21 +705,28 @@ def buscar_local_catalogo(
     # 3. Correspondência se o nome do local estiver contido na busca (ex: "passeio na Torre de TV")
     for doc in candidatos:
         meta = doc.get("metadata", {})
-        if str(meta.get("codigo", "")).startswith("OSM-"):
+        if _eh_osm(meta):
             continue
         nome = normalize_text(meta.get("nome", ""))
-        if len(nome) >= 4 and nome in termo_norm:
+        if len(nome) >= 4 and _contem_palavras(termo_norm, nome) and _categoria_compativel(doc, pedidas):
             return doc
 
     # 4. Correspondência por sobreposição de termos-chave (apenas catálogo curado; evita falso positivo em termos genéricos)
+    #    Palavras de localização não contam: "Samambaia Norte" sozinho não prova que é o mesmo
+    #    lugar (#146). Só o catálogo curado entra: escolher um entre milhares de estabelecimentos
+    #    do OSM por palavras em comum devolve locais errados; nesses casos o usuário recebe a
+    #    busca do Google Maps.
     stopwords = {"de", "da", "do", "das", "dos", "em", "no", "na", "nos", "nas", "o", "a", "os", "as", "e", "para", "com"}
-    palavras_busca = {p for p in termo_norm.split() if p not in stopwords and len(p) >= 2}
+    palavras_busca = {
+        p for p in termo_norm.split()
+        if p not in stopwords and p not in _PALAVRAS_LOCALIZACAO and len(p) >= 2
+    }
     if palavras_busca:
         melhor_doc = None
         melhor_score = 0
         for doc in candidatos:
             meta = doc.get("metadata", {})
-            if str(meta.get("codigo", "")).startswith("OSM-"):
+            if _eh_osm(meta) or not _categoria_compativel(doc, pedidas):
                 continue
             nome = normalize_text(meta.get("nome", ""))
             titulo = normalize_text(doc.get("title", ""))
