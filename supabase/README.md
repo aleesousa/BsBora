@@ -36,6 +36,12 @@ Para demonstrar o site com dados fictícios, definir `catalogSource: 'demo'` em 
 
 Depois do deploy, crie uma conta de teste com e-mail externo à equipe, confirme o cadastro, envie uma mensagem e edite uma preferência. Entre com a mesma conta em outro navegador para verificar a restauração. Teste uma segunda conta e o acesso como visitante para conferir o isolamento.
 
+### Cadastro para apresentações
+
+No projeto Supabase de demonstração, abra **Authentication → Sign In / Providers** e procure **User Signups**, acima da lista de provedores. Desative **Confirm email** e salve. Mantenha **Allow new users to sign up** e o provedor **Email** habilitados. O BsBora mostra a orientação para usar dados fictícios e entra diretamente na conta após o cadastro. A configuração vale para todos os novos cadastros desse projeto, então use um ambiente de apresentação separado do projeto de produção. [Instruções do Supabase para a opção Confirm email](https://supabase.com/blog/flutter-tutorial-building-a-chat-app)
+
+Teste com um endereço fictício aceito pelo projeto antes da apresentação. O Supabase ainda valida o formato e pode recusar domínios de exemplo. Peça que cada participante use um endereço de teste diferente para poder voltar à própria conta depois. [Erros de autenticação do Supabase](https://supabase.com/docs/guides/auth/debugging/error-codes)
+
 ## Primeira aplicação pelo painel
 
 1. Criar um projeto de desenvolvimento no Supabase ou selecionar um projeto novo dedicado ao BSBora.

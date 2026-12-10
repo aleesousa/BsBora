@@ -141,6 +141,13 @@ def auth_body(credentials: Credentials) -> dict[str, str]:
     return {"email": credentials.email.strip().lower(), "password": credentials.password.get_secret_value()}
 
 
+@router.get("/signup-options")
+async def signup_options(request: Request):
+    result = await supabase(request, "GET", "/auth/v1/settings")
+    check_auth(result)
+    return {"emailConfirmationRequired": result.json().get("mailer_autoconfirm") is not True}
+
+
 @router.post("/signup")
 async def sign_up(request: Request, response: Response, credentials: SignupCredentials):
     body = auth_body(credentials)

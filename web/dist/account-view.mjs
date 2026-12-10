@@ -10,8 +10,9 @@ export function chooseAccount(scope) {
   const guest = $('access-guest'), mode = $('access-mode'), submit = $('access-submit');
   const password = $('access-password'), submitIcon = submit.querySelector('.icon');
   const profileFields = $('access-profile'), region = $('access-origin');
+  const demoHint = $('access-demo-hint');
   const syncMessage = $('account-sync-text'), syncRetry = $('account-sync-retry');
-  let signingUp = false, entered = false, busy = false, user, data;
+  let signingUp = false, entered = false, busy = false, user, data, signupOptions;
   region.append(...[...REGIONS].sort((a, b) => a.localeCompare(b, 'pt-BR')).map(region => new Option(region, region)));
   for (const element of [region, ...region.labels]) {
     element.addEventListener('pointerdown', () => region.classList.add('pointer-focus'));
@@ -38,6 +39,7 @@ export function chooseAccount(scope) {
     password.autocomplete = create ? 'new-password' : 'current-password';
     password.minLength = create ? 8 : 1;
     profileFields.hidden = profileFields.disabled = !create;
+    demoHint.hidden = true;
     $('access-password-hint').hidden = !create;
     if (focus) title.focus();
   }
@@ -109,11 +111,15 @@ export function chooseAccount(scope) {
 
     retry.addEventListener('click', restore);
     guest.addEventListener('click', () => enter());
-    mode.addEventListener('click', () => {
+    mode.addEventListener('click', async () => {
       showStatus('');
       showError('');
       password.value = '';
       setMode(!signingUp);
+      if (!signingUp) return;
+      signupOptions ??= accountRequest('signup-options', { method: 'GET' }).catch(() => null);
+      const options = await signupOptions;
+      if (signingUp && options?.emailConfirmationRequired === false) demoHint.hidden = false;
     });
     form.addEventListener('submit', async event => {
       event.preventDefault();

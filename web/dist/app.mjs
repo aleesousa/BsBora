@@ -14,7 +14,7 @@ import { stageAssistantPlan } from './chat-planning.mjs';
 import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261210-conta';
 import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261210-avisos';
 import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
-import { chooseAccount } from './account-view.mjs?v=20261210-seletor-ra';
+import { chooseAccount } from './account-view.mjs?v=20261210-cadastro-direto';
 
 const ICONS = {
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',

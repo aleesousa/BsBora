@@ -89,6 +89,27 @@ def test_cadastro_exige_nome_e_regiao_do_df():
         assert client.post("/api/account/signup", json={**CREDENTIALS, **PROFILE, "origin": "Fora do DF"}).status_code == 400
 
 
+def test_cadastro_entra_direto_quando_o_supabase_dispensa_confirmacao():
+    auto_confirm = False
+    fake_user = {**USER, "email": "participante-demo@example.test"}
+
+    def upstream(request):
+        if request.url.path == "/auth/v1/settings":
+            assert request.method == "GET"
+            return httpx.Response(200, json={"mailer_autoconfirm": auto_confirm})
+        assert request.url.path == "/auth/v1/signup"
+        assert json.loads(request.content)["email"] == fake_user["email"]
+        return httpx.Response(200, json={**SESSION, "user": fake_user})
+
+    with account_client(upstream) as client:
+        assert client.get("/api/account/signup-options").json() == {"emailConfirmationRequired": True}
+        auto_confirm = True
+        assert client.get("/api/account/signup-options").json() == {"emailConfirmationRequired": False}
+        response = client.post("/api/account/signup", json={**CREDENTIALS, **PROFILE, "email": fake_user["email"]})
+        assert response.json() == {"user": fake_user}
+        assert "HttpOnly" in response.headers["set-cookie"]
+
+
 def test_gravacao_acompanha_identidade_e_revisao_do_item():
     revision, updated = str(UUID(int=3)), str(UUID(int=4))
     record = None
