@@ -26,7 +26,7 @@ Com FastAPI também em execução na porta `8000`, o chat local funciona nas ori
 - Marcar dias livres, navegar entre meses e incluir passeios em manhã, tarde ou noite, sem conflito de período.
 - Gerar sugestões por regras para dias livres, respeitando interesses, orçamento e adequação infantil quando solicitada.
 - Acompanhar gastos por mês, remover passeios e baixar um roteiro em texto.
-- Criar conta com e-mail e senha, entrar ou continuar como visitante. A conta guarda conversas, preferências, favoritos, agenda e tema. No modo visitante, os dados duram até fechar ou recarregar a página.
+- Criar conta com nome, região de partida, e-mail e senha, entrar ou continuar como visitante. O nome é usado na saudação e a região de partida aparece em Minhas preferências. A conta guarda conversas, preferências, favoritos, agenda e tema. No modo visitante, os dados duram até fechar ou recarregar a página.
 - Usar o tema escuro por padrão e alternar para o claro pelo botão de sol ou lua no cabeçalho.
 - Recolher e expandir a barra lateral pelo botão ao lado da marca. O menu recolhido mantém os atalhos por ícone. No celular, a navegação fica na parte inferior.
 - Iniciar uma conversa pelo bloco de destaque na abertura, digitando uma mensagem ou escolhendo uma sugestão rápida. O botão Chat também fica no menu e no cabeçalho. Em modo `local`, a API consulta o catálogo e conversa pelo Ollama, com modelo configurável e roteiro por dias e períodos.

@@ -14,6 +14,7 @@ USER = {"id": str(UUID(int=1)), "email": "viajante@example.com"}
 SECOND = str(UUID(int=2))
 CREDENTIALS = {"email": USER["email"], "password": "viajante-seguro"}
 SESSION = {"user": USER, "access_token": "access-for-tests", "refresh_token": "refresh-for-tests", "expires_in": 300}
+PROFILE = {"name": "Ana", "origin": "Águas Claras"}
 
 
 def account_client(upstream):
@@ -23,21 +24,25 @@ def account_client(upstream):
 
 
 def test_cadastro_login_restauracao_e_logout_com_cookies_http_only():
+    provider_user = {**USER, "user_metadata": {"bsbora_profile": PROFILE, "extra": "outro dado"}}
+    session = {**SESSION, "user": provider_user}
+    logged_in = {"user": {**USER, "initialProfile": PROFILE}}
+
     def upstream(request):
         path = request.url.path
         if path == "/auth/v1/signup":
             assert request.url.params["redirect_to"] == f"{ORIGIN}/"
-            assert json.loads(request.content) == CREDENTIALS
-            return httpx.Response(200, json=USER)
+            assert json.loads(request.content) == {**CREDENTIALS, "data": {"bsbora_profile": PROFILE}}
+            return httpx.Response(200, json=provider_user)
         if path == "/auth/v1/token":
             if request.url.params["grant_type"] == "refresh_token":
                 assert json.loads(request.content) == {"refresh_token": SESSION["refresh_token"]}
-                return httpx.Response(200, json={**SESSION, "access_token": "renewed-for-tests"})
+                return httpx.Response(200, json={**session, "access_token": "renewed-for-tests"})
             assert request.url.params["grant_type"] == "password"
             assert json.loads(request.content) == CREDENTIALS
-            return httpx.Response(200, json=SESSION)
+            return httpx.Response(200, json=session)
         if path == "/auth/v1/user":
-            return httpx.Response(200, json=USER)
+            return httpx.Response(200, json=provider_user)
         assert path == "/auth/v1/logout"
         assert request.url.params["scope"] == "local"
         assert request.headers["Authorization"] == "Bearer renewed-for-tests"
@@ -45,19 +50,19 @@ def test_cadastro_login_restauracao_e_logout_com_cookies_http_only():
 
     with account_client(upstream) as client:
         assert client.post("/api/account/session").json() == {"user": None}
-        signup = client.post("/api/account/signup", json=CREDENTIALS)
+        signup = client.post("/api/account/signup", json={**CREDENTIALS, **PROFILE, "name": "  Ana  "})
         assert signup.json() == {"user": None}
         assert "set-cookie" not in signup.headers
         login = client.post("/api/account/login", json=CREDENTIALS)
-        assert login.json() == {"user": USER}
+        assert login.json() == logged_in
         assert login.headers["cache-control"] == "no-store"
         cookies = login.headers.get_list("set-cookie")
         assert len(cookies) == 2
         assert all("HttpOnly" in cookie and "Secure" in cookie and "Path=/api/account" in cookie for cookie in cookies)
-        assert client.post("/api/account/session").json() == {"user": USER}
+        assert client.post("/api/account/session").json() == logged_in
         client.cookies.delete("bsbora-access")
         restored = client.post("/api/account/session")
-        assert restored.json() == {"user": USER}
+        assert restored.json() == logged_in
         assert client.cookies.get("bsbora-access") == "renewed-for-tests"
         assert client.post("/api/account/logout").status_code == 204
         assert client.post("/api/account/session").json() == {"user": None}
@@ -72,6 +77,16 @@ def test_conta_anonima_e_origem_externa_nao_chegam_ao_supabase():
         assert denied.status_code == 403
         response = client.get("/api/account/data", params={"user_id": USER["id"], "scope": "site"})
         assert response.status_code == 401
+
+
+def test_cadastro_exige_nome_e_regiao_do_df():
+    def upstream(request):
+        raise AssertionError(f"Cadastro inválido enviado: {request.url.path}")
+
+    with account_client(upstream) as client:
+        assert client.post("/api/account/signup", json=CREDENTIALS).status_code == 422
+        assert client.post("/api/account/signup", json={**CREDENTIALS, **PROFILE, "name": "   "}).status_code == 422
+        assert client.post("/api/account/signup", json={**CREDENTIALS, **PROFILE, "origin": "Fora do DF"}).status_code == 400
 
 
 def test_gravacao_acompanha_identidade_e_revisao_do_item():

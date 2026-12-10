@@ -14,7 +14,7 @@ import { stageAssistantPlan } from './chat-planning.mjs';
 import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261210-conta';
 import { mountFinancialPlanner } from './financial-planner-view.mjs?v=20261210-avisos';
 import { canUseGeolocation, requestRegion, geolocationMessage } from './geolocation.mjs';
-import { chooseAccount } from './account-view.mjs';
+import { chooseAccount } from './account-view.mjs?v=20261210-cadastro';
 
 const ICONS = {
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -149,7 +149,7 @@ function emptyState(title, description, action = 'clear-filters', label = 'Limpa
   return `<div class="empty-state">${icon(symbol)}<h3>${esc(title)}</h3><p>${esc(description)}</p><button class="outline-button" data-action="${action}">${esc(label)} ${icon('arrow-right')}</button></div>`;
 }
 
-async function start() {
+async function start(initialProfile) {
   if (usesLocalAssistant) {
     $('#assistant-description').textContent = 'Converse com a IA local sobre o catálogo e peça um roteiro para seus dias livres. Confira as fontes antes de sair.';
   }
@@ -172,7 +172,8 @@ async function start() {
   } finally {
     $('#cards').setAttribute('aria-busy', 'false');
   }
-  const raw = { ...accountData?.get('planning'), favorites: accountData?.get('favorites') };
+  const planning = accountData?.get('planning');
+  const raw = { ...(planning ?? { profile: initialProfile }), favorites: accountData?.get('favorites') };
   try {
     const planned = await loadPlannedTrips(config, (Array.isArray(raw?.plan) ? raw.plan : []).filter(item => !item?.financial).map(item => item?.code).filter(code => !trips.some(trip => trip.codigo === code)));
     trips = [...new Map([...trips, ...planned].map(trip => [trip.codigo, trip])).values()];
@@ -186,7 +187,7 @@ async function start() {
   // Um favorito pode estar em outra página; sua ausência na amostra não o apaga.
   if (Array.isArray(raw?.favorites)) state.favorites = [...new Set(raw.favorites.filter(code => typeof code === 'string' && code.length > 0 && code.length <= 200))];
   if (cinemaOnly) {
-    if (!raw?.profile) state.profile.interests = ['entretenimento'];
+    if (!planning?.profile) state.profile.interests = ['entretenimento'];
     $('#search').placeholder = 'Busque filme, cinema, gênero ou horário';
     const prompts = [
       ['Quais sessões de cinema são mais baratas?', 'Cinema barato', 'wallet'],
@@ -612,11 +613,17 @@ function appendMessage(text, user = false) {
 }
 function initializeConversation(showLatestReply = false) {
   const conversation = conversationStore.active;
-  const messages = conversation.messages.length ? conversation.messages : [{ content: usesLocalAssistant
-    ? 'Oi! Me conte que passeio você quer fazer no DF. Para marcar, diga o passeio e a data aqui no chat: eu preparo o roteiro e adiciono à sua agenda, se os horários e o orçamento permitirem. O transporte usa estimativas simuladas.'
-    : 'Oi! Bora aproveitar o DF? Me diga se você quer natureza, cultura, gastronomia ou um passeio que custe pouco. Vou buscar opções no catálogo, usando seu grupo e seu saldo. O transporte é simulado.' }];
   const thread = $('#chat-messages');
-  thread.replaceChildren(...messages.map(message => messageElement(message.content, message.role === 'user', message.references, message.observability, message.placeReferences)));
+  if (conversation.messages.length) {
+    thread.replaceChildren(...conversation.messages.map(message => messageElement(message.content, message.role === 'user', message.references, message.observability, message.placeReferences)));
+  } else {
+    const welcome = messageElement(usesLocalAssistant
+      ? 'Me conte que passeio você quer fazer no DF. Para marcar, diga o passeio e a data aqui no chat: eu preparo o roteiro e adiciono à sua agenda, se os horários e o orçamento permitirem. O transporte usa estimativas simuladas.'
+      : 'Bora aproveitar o DF? Me diga se você quer natureza, cultura, gastronomia ou um passeio que custe pouco. Vou buscar opções no catálogo, usando seu grupo e seu saldo. O transporte é simulado.');
+    const name = state?.profile.name;
+    welcome.querySelector('.chat-response p').prepend(name ? `Oi, ${name}! ` : 'Oi! ');
+    thread.replaceChildren(welcome);
+  }
   if (pendingReplies.has(conversation.id)) thread.append(messageElement('Consultando o catálogo e preparando a resposta no modelo local…'));
   renderConversationHistory(); updateChatControls();
   const latest = thread.lastElementChild;
@@ -931,7 +938,8 @@ function bindEvents() {
   });
 }
 async function initialize() {
-  ({ data: accountData } = await chooseAccount(isDemo ? 'demo' : 'site'));
+  const { user, data } = await chooseAccount(isDemo ? 'demo' : 'site');
+  accountData = data;
   const initial = accountData ? { version: 1, activeId: accountData.get('activeChat'), conversations: accountData.entries('chat:') } : null;
   conversationStore = createConversationStore(config, {
     initial,
@@ -953,7 +961,7 @@ async function initialize() {
   bindChatEvents();
   route({ moveFocus: true });
   openLinkedTrip();
-  await start();
+  await start(user?.initialProfile);
 }
 
 initialize();

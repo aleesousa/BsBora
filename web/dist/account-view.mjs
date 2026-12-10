@@ -1,4 +1,5 @@
 import { accountRequest, accountSession, openAccountData } from './account-data.mjs';
+import { REGIONS } from './model.mjs';
 
 const $ = id => document.getElementById(id);
 const sessionChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('bsbora-account') : null;
@@ -8,8 +9,10 @@ export function chooseAccount(scope) {
   const title = $('access-title'), status = $('access-status'), error = $('access-error'), retry = $('access-retry');
   const guest = $('access-guest'), mode = $('access-mode'), submit = $('access-submit');
   const password = $('access-password'), submitIcon = submit.querySelector('.icon');
+  const profileFields = $('access-profile'), region = $('access-origin');
   const syncMessage = $('account-sync-text'), syncRetry = $('account-sync-retry');
   let signingUp = false, entered = false, busy = false, user, data;
+  region.append(...[...REGIONS].sort((a, b) => a.localeCompare(b, 'pt-BR')).map(region => new Option(region, region)));
 
   function showError(message) {
     error.textContent = message;
@@ -30,6 +33,7 @@ export function chooseAccount(scope) {
     $('access-switch-label').textContent = create ? 'Já tem conta?' : 'Primeira vez por aqui?';
     password.autocomplete = create ? 'new-password' : 'current-password';
     password.minLength = create ? 8 : 1;
+    profileFields.hidden = profileFields.disabled = !create;
     $('access-password-hint').hidden = !create;
     if (focus) title.focus();
   }
@@ -116,6 +120,7 @@ export function chooseAccount(scope) {
       showError('');
       showStatus(signingUp ? 'Criando sua conta…' : 'Entrando na sua conta…');
       const credentials = { email: $('access-email').value.trim(), password: password.value };
+      if (signingUp) Object.assign(credentials, { name: $('access-name').value.trim(), origin: region.value });
       try {
         const { user: current } = await accountRequest(signingUp ? 'signup' : 'login', { body: credentials });
         if (current) {

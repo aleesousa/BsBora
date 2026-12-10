@@ -51,8 +51,9 @@
 .access-hint, .access-switch { font-size: 13px; }
 .access-status { padding: 10px 12px; border-radius: 8px; background: var(--secondary-soft); color: var(--secondary); }
 .access-form { display: grid; gap: 6px; }
+.access-profile { display: grid; gap: 6px; min-width: 0; margin: 0 0 8px; padding: 0; border: 0; }
 .access-form label { font-weight: 700; }
-.access-form input {
+.access-form input, .access-form select {
   width: 100%;
   min-height: 46px;
   padding: 8px 12px;
@@ -62,7 +63,7 @@
   color: var(--ink);
   font-size: 16px;
 }
-.access-form label:not(:first-child) { margin-top: 8px; }
+.access-form :is(input, select) + label { margin-top: 8px; }
 .access-form .primary-button, .access-guest .outline-button, #access-retry {
   justify-content: center;
   min-height: 46px;

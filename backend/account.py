@@ -8,7 +8,9 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import BaseModel, Field, SecretStr, StringConstraints
+
+from .agents.weather import RA_CANONICAL_NAMES
 
 PATH = "/api/account"
 ACCESS = "bsbora-access"
@@ -17,6 +19,7 @@ TABLE = "/rest/v1/bsbora_account_data"
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 SCOPE_PATTERN = r"^[a-z0-9_,:-]{1,180}$"
 KEY_PATTERN = r"^(planning|favorites|theme|sidebar|activeChat|chat:[a-z0-9-]{1,80})$"
+REGIONS = frozenset(RA_CANONICAL_NAMES.values())
 
 
 def same_origin(request: Request) -> None:
@@ -51,6 +54,11 @@ router = APIRouter(prefix=PATH, dependencies=[Depends(same_origin)], route_class
 class Credentials(BaseModel):
     email: str = Field(min_length=3, max_length=254, pattern=r"^[^\s@]+@[^\s@]+$")
     password: SecretStr = Field(min_length=1, max_length=72)
+
+
+class SignupCredentials(Credentials):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+    origin: str = Field(min_length=1, max_length=100)
 
 
 class AccountChange(BaseModel):
@@ -91,7 +99,14 @@ def clear_session(request: Request, response: Response) -> None:
 
 
 def account(user: dict) -> dict:
-    return {"id": user["id"], "email": user.get("email", "")}
+    result = {"id": user["id"], "email": user.get("email", "")}
+    metadata = user.get("user_metadata")
+    profile = metadata.get("bsbora_profile") if isinstance(metadata, dict) else None
+    if isinstance(profile, dict):
+        name, origin = profile.get("name"), profile.get("origin")
+        if isinstance(name, str) and 1 <= len(name.strip()) <= 40 and isinstance(origin, str) and origin in REGIONS:
+            result["initialProfile"] = {"name": name.strip(), "origin": origin}
+    return result
 
 
 def set_session(request: Request, response: Response, session: dict) -> dict:
@@ -127,12 +142,15 @@ def auth_body(credentials: Credentials) -> dict[str, str]:
 
 
 @router.post("/signup")
-async def sign_up(request: Request, response: Response, credentials: Credentials):
+async def sign_up(request: Request, response: Response, credentials: SignupCredentials):
     body = auth_body(credentials)
     if len(body["password"]) < 8 or len(body["password"].encode()) > 72:
         raise HTTPException(400, "Use uma senha com pelo menos 8 caracteres e até 72 bytes.")
+    if credentials.origin not in REGIONS:
+        raise HTTPException(400, "Escolha uma região administrativa do DF para a partida.")
+    profile = {"name": credentials.name, "origin": credentials.origin}
     origin = request.headers["origin"]
-    result = await supabase(request, "POST", "/auth/v1/signup", json=body,
+    result = await supabase(request, "POST", "/auth/v1/signup", json={**body, "data": {"bsbora_profile": profile}},
                             params={"redirect_to": f"{origin}/"})
     check_auth(result)
     data = result.json()
