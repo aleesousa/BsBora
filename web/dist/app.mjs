@@ -7,7 +7,7 @@ import { sessionStatus, sessionMinutesDiff, nextSessionForFilm } from './cinema.
 import { eventCatalogEnabled, EVENT_CATEGORY } from './events.mjs';
 import { renderCinemaReferences } from './cinema-references.mjs';
 import { renderPlaceReferences } from './place-references.mjs';
-import { renderResponseTimings } from './observability.mjs?v=20261120-chat-agents';
+import { renderResponseTimings } from './observability.mjs?v=20261210-tempo-chat';
 import { renderChatResponse } from './chat-response.mjs';
 import { buildChatRequest, requestAssistant, formatAssistantResponse } from './assistant.mjs?v=20261210-planejar';
 import { createConversationStore, conversationTitle, conversationContext, conversationItinerary } from './conversations.mjs?v=20261210-conta';
@@ -599,7 +599,7 @@ function messageElement(text, user = false, references = [], observability = nul
   else renderChatResponse(element, text);
   if (placeReferences.length) renderPlaceReferences(element, placeReferences);
   else renderCinemaReferences(element, references);
-  if (!user) renderResponseTimings(element, observability);
+  if (!user) renderResponseTimings(element, observability, { showAgentTimings: false });
   return element;
 }
 function renderConversationHistory() {

@@ -32,7 +32,7 @@ function formatDuration(ms) {
   return `${(ms / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} s`;
 }
 
-export function renderResponseTimings(container, metrics) {
+export function renderResponseTimings(container, metrics, { showAgentTimings = true } = {}) {
   if (!validDuration(metrics?.total_elapsed_ms)) return;
   const doc = container.ownerDocument;
   const footer = doc.createElement('dl');
@@ -41,7 +41,8 @@ export function renderResponseTimings(container, metrics) {
     footer.title = `Tempo no servidor. Requisição ${metrics.request_id}`;
     footer.dataset.requestId = metrics.request_id;
   }
-  for (const [field, label] of timingLabels) {
+  const rows = showAgentTimings ? timingLabels : timingLabels.slice(0, 1);
+  for (const [field, label] of rows) {
     const row = doc.createElement('div');
     const term = doc.createElement('dt');
     const value = doc.createElement('dd');

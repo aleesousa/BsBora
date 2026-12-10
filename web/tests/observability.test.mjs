@@ -7,23 +7,21 @@ import { requestAssistant, formatAssistantResponse } from '../dist/assistant.mjs
 const metrics = { request_id: 'test-request', total_elapsed_ms: 1500, model_called: true, model_elapsed_ms: 1250 };
 const result = { message: 'Resposta', itinerary: [], warnings: [], catalog_source: 'demo', total_entradas_centavos: 0, observability: metrics };
 
-test('exibe o tempo do chat no rodapé e indica agentes que não participaram', () => {
+test('exibe somente o tempo total no rodapé do chat mesmo com tempos por agente', () => {
   const doc = { createElement: tag => ({ tag, ownerDocument: doc, children: [], dataset: {},
     append(...nodes) { this.children.push(...nodes); } }) };
   const message = doc.createElement('div');
   const body = doc.createElement('p');
   message.append(body);
-  renderResponseTimings(message, metrics);
+  const options = { showAgentTimings: false };
+  renderResponseTimings(message, { ...metrics, eventos_elapsed_ms: 250 }, options);
   const [content, footer] = message.children;
   assert.equal(content, body);
   assert.equal(footer.dataset.requestId, 'test-request');
   assert.deepEqual(footer.children.map(row => row.children.map(node => node.textContent)), [
     ['Resposta total:', '1,50 s'],
-    ['Resposta do A-Planejador:', 'Não acionado'],
-    ['Resposta do A-Eventos:', 'Não acionado'],
-    ['Resposta do A-Financeiro:', 'Não acionado'],
   ]);
-  renderResponseTimings(message, undefined);
+  renderResponseTimings(message, undefined, options);
   assert.equal(message.children.length, 2);
 });
 
