@@ -1,14 +1,6 @@
-// Restaurar antes do CSS evita deslocar o conteúdo ao carregar a página.
 (() => {
-  const storageKey = 'bsbora.sidebar';
   const root = document.documentElement;
   let collapsed = false;
-
-  try {
-    collapsed = localStorage.getItem(storageKey) === 'collapsed';
-  } catch {
-    // O menu continua funcionando quando o armazenamento está bloqueado.
-  }
 
   function applySidebar() {
     root.dataset.sidebar = collapsed ? 'collapsed' : 'expanded';
@@ -26,11 +18,11 @@
     document.getElementById('sidebar-toggle').addEventListener('click', () => {
       collapsed = !collapsed;
       applySidebar();
-      try {
-        localStorage.setItem(storageKey, collapsed ? 'collapsed' : 'expanded');
-      } catch {
-        // A escolha permanece ativa nesta página mesmo sem persistência.
-      }
+      document.dispatchEvent(new CustomEvent('bsbora:preference-change', { detail: { key: 'sidebar', value: root.dataset.sidebar } }));
     });
+  });
+  document.addEventListener('bsbora:preferences', event => {
+    collapsed = event.detail.sidebar === 'collapsed';
+    applySidebar();
   });
 })();

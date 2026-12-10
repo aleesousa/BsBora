@@ -1,4 +1,4 @@
-// Conversas locais, separadas por catálogo e modo do assistente.
+// Conversas em memória com restauração e gravação opcionais.
 import { normalizeObservability } from './observability.mjs?v=20261120-chat-agents';
 import { validPlaceReference } from './place-references.mjs';
 
@@ -38,15 +38,12 @@ export function conversationItinerary(conversation) {
   return conversation.messages.findLast(message => message.role === 'assistant' && message.itineraryText)?.itineraryText ?? '';
 }
 
-export function createConversationStore(config, { storage = {
-  getItem: key => globalThis.localStorage.getItem(key),
-  setItem: (key, value) => globalThis.localStorage.setItem(key, value),
-}, onUnavailable = () => {} } = {}) {
+export function createConversationStore(config, { storage, initial, onChange = () => {}, onUnavailable = () => {} } = {}) {
   const key = conversationStorageKey(config);
   let conversations = [], activeId, warned = false;
   const unavailable = () => { if (!warned) { warned = true; onUnavailable(); } };
   try {
-    const raw = JSON.parse(storage.getItem(key) || 'null');
+    const raw = initial ?? JSON.parse(storage?.getItem(key) || 'null');
     if (raw?.version === 1 && Array.isArray(raw.conversations)) {
       const ids = new Set();
       conversations = raw.conversations.filter(conversation => {
@@ -63,15 +60,18 @@ export function createConversationStore(config, { storage = {
   const store = {
     get active() { return conversations.find(conversation => conversation.id === activeId); },
     get conversations() { return [...conversations].sort((a, b) => b.updatedAt - a.updatedAt); },
-    save() {
-      try { storage.setItem(key, JSON.stringify({ version: 1, activeId, conversations })); }
+    save(change = {}) {
+      onChange({ activeId, ...change });
+      try { storage?.setItem(key, JSON.stringify({ version: 1, activeId, conversations })); }
       catch { unavailable(); }
     },
-    create() {
+    create(save = true) {
       if (store.active && !store.active.messages.length) return store.active;
       const conversation = { id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`,
         updatedAt: Date.now(), messages: [] };
-      conversations.push(conversation); activeId = conversation.id; store.save(); return conversation;
+      conversations.push(conversation); activeId = conversation.id;
+      if (save) store.save({ conversation });
+      return conversation;
     },
     select(id) {
       if (!conversations.some(conversation => conversation.id === id)) return false;
@@ -81,8 +81,8 @@ export function createConversationStore(config, { storage = {
       if (!conversations.some(conversation => conversation.id === id)) return false;
       conversations = conversations.filter(conversation => conversation.id !== id);
       if (activeId === id) activeId = store.conversations[0]?.id;
-      if (!store.active) store.create();
-      else store.save();
+      if (!store.active) store.create(false);
+      store.save({ removedId: id });
       return true;
     },
     append(conversation, message) {
@@ -90,10 +90,12 @@ export function createConversationStore(config, { storage = {
       if (!conversations.includes(conversation)) return null;
       const normalized = normalizeMessage(message);
       if (!normalized) throw new Error('Mensagem inválida.');
-      conversation.messages.push(normalized); conversation.updatedAt = Date.now(); store.save(); return normalized;
+      conversation.messages.push(normalized); conversation.updatedAt = Date.now();
+      store.save({ conversation });
+      return normalized;
     },
   };
   if (!store.active) activeId = store.conversations[0]?.id;
-  if (!store.active) store.create();
+  if (!store.active) store.create(false);
   return store;
 }

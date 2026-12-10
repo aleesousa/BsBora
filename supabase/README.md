@@ -25,7 +25,16 @@ O [guia da Semana 2](../documentos/semana-2/README.md) documenta os campos compa
 
 Para trocar de projeto, copiar a **Project URL** e a chave **Publishable** do botão **Connect** ou das configurações de API no painel e atualizar `config.mjs`. Como o site é estático e não tem build, um arquivo `.env` não é carregado automaticamente. A chave pública segue as permissões da tabela e a política RLS; ela não permite criar a tabela ou gerenciar o banco. Referências: [Data API](https://supabase.com/docs/guides/api) e [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
-A integração atual lê o catálogo. Preferências, favoritos e agenda continuam locais, separados por projeto e dos exemplos de demonstração. Login e sincronização por usuário exigirão novas tabelas, políticas e telas. Para demonstrar o site com dados fictícios, definir `catalogSource: 'demo'` em `config.mjs`; o modo Supabase não usa exemplos como alternativa quando houver erro ou nenhum registro.
+Para demonstrar o site com dados fictícios, definir `catalogSource: 'demo'` em `config.mjs`. O modo Supabase usa os registros publicados no projeto.
+
+## Contas no deploy
+
+1. Aplique a [migração de dados de conta](migrations/20261210000100_criar_dados_de_conta.sql) no projeto Supabase. A tabela usa RLS para permitir que cada conta acesse apenas seus próprios dados.
+2. Em Authentication, habilite o provedor Email, o cadastro de novos usuários e a confirmação de e-mail. Defina a **Site URL** com o endereço HTTPS do BsBora e inclua nas **Redirect URLs** os endereços exatos usados em desenvolvimento ou homologação, como `http://127.0.0.1:8000/`. O modelo de confirmação deve usar o link padrão do Supabase. [URLs de redirecionamento](https://supabase.com/docs/guides/auth/redirect-urls)
+3. Configure um remetente SMTP no Supabase para enviar confirmações aos usuários do produto. [Envio de e-mails com SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+4. Sirva o site pela mesma origem da API FastAPI. Configure `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` no ambiente do backend. A API usa a chave pública e o token da conta para gravar os dados, com cookies `HttpOnly` e `Secure` em produção.
+
+Depois do deploy, crie uma conta de teste com e-mail externo à equipe, confirme o cadastro, envie uma mensagem e edite uma preferência. Entre com a mesma conta em outro navegador para verificar a restauração. Teste uma segunda conta e o acesso como visitante para conferir o isolamento.
 
 ## Primeira aplicação pelo painel
 
