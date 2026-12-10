@@ -145,12 +145,19 @@ def test_obter_coordenadas_sem_resultado_nao_expoe_endereco(monkeypatch):
 
 @pytest.mark.anyio
 @pytest.mark.parametrize(
-    "coordenadas,origem_esperada",
-    [((-15.8211, -47.9178), "coordenadas"), ((None, None), "texto")],
+    "coordenadas,origem_esperada,por_coord_esperado",
+    [
+        ((-15.8211, -47.9178), "coordenadas", True),
+        ((None, None), "texto", False),
+        ((-23.5505, -46.6333), "texto", False),  # Fora do DF: fallback para texto no log e na estimativa
+    ],
 )
-async def test_planejador_recebe_destino_origem_na_estimativa(
-    monkeypatch, coordenadas, origem_esperada
+async def test_planejador_recebe_e_registra_destino_origem_na_estimativa(
+    monkeypatch, caplog, coordenadas, origem_esperada, por_coord_esperado
 ):
+    import json
+    import logging
+
     from backend.agents.planner.agents import AgentGateway
     from backend.agents.planner.config import PlannerSettings
     from backend.agents.planner.mocks import CANDIDATOS_MOCK
@@ -174,7 +181,21 @@ async def test_planejador_recebe_destino_origem_na_estimativa(
         mock_agents=frozenset({"rag", "eventos", "clima"}),
         llm_mode="fake",
     )
-    estimativa = await AgentGateway(settings)._transporte_real(pedido, candidato)
+    gateway = AgentGateway(settings)
+    with caplog.at_level(logging.INFO, logger="uvicorn.error"):
+        (estimativa,), (status,) = await gateway.em_paralelo(
+            [gateway.transporte(pedido, candidato)]
+        )
+
+    assert status.situacao == "ok"
     assert estimativa.destino_origem == origem_esperada
+    eventos = [
+        json.loads(r.message)
+        for r in caplog.records
+        if r.name == "uvicorn.error" and '"planner_agente"' in r.message
+    ]
+    assert len(eventos) == 1
+    assert eventos[0]["destino_origem"] == origem_esperada
+    assert eventos[0]["destino_por_coordenadas"] is por_coord_esperado
 
 
