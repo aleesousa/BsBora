@@ -296,7 +296,7 @@ def agregar_logs_estruturados(eventos_log: list[dict[str, Any]]) -> dict[str, An
             chave = f"{ev.get('provider') or 'desconhecido'}/{ev.get('model') or 'sem_modelo'}"
             grupo = por_modelo.setdefault(
                 chave,
-                {"total": 0, "status_200": 0, "erros": 0, "tempos_ms": [], "fallbacks": 0},
+                {"total": 0, "status_200": 0, "erros": 0, "tempos_ms": [], "fallbacks": 0, "com_ranking": 0},
             )
             grupo["total"] += 1
             if ev.get("status_code") == 200:
@@ -305,6 +305,8 @@ def agregar_logs_estruturados(eventos_log: list[dict[str, Any]]) -> dict[str, An
                 grupo["erros"] += 1
             if ev.get("total_elapsed_ms") is not None:
                 grupo["tempos_ms"].append(float(ev["total_elapsed_ms"]))
+            if "event_ranking" in ev:
+                grupo["com_ranking"] += 1
             if ev.get("event_ranking") == "text_fallback":
                 grupo["fallbacks"] += 1
 
@@ -334,7 +336,10 @@ def agregar_logs_estruturados(eventos_log: list[dict[str, Any]]) -> dict[str, An
             "status_200": g["status_200"],
             "erros": g["erros"],
             "taxa_erro_pct": round((g["erros"] / g["total"]) * 100.0, 1) if g["total"] else 0.0,
-            "taxa_fallback_pct": round((g["fallbacks"] / g["total"]) * 100.0, 1) if g["total"] else 0.0,
+            # Logs anteriores ao campo event_ranking não medem fallback: None, não 0%.
+            "taxa_fallback_pct": (
+                round((g["fallbacks"] / g["total"]) * 100.0, 1) if g["com_ranking"] else None
+            ),
             "mediana_ms": round(statistics.median(tempos), 1) if tempos else 0.0,
             "p95_ms": _percentil_nearest_rank(tempos, 95.0),
         }
@@ -1284,7 +1289,13 @@ def main(argv: list[str] | None = None) -> int:
             "origem": "completo",
         },
     ]
-    agregacao_logs = agregar_logs_estruturados(amostra_logs)
+    agregacao_logs = {
+        "origem": (
+            "amostra_sintetica: eventos montados a partir da referência da #81 para demonstrar a "
+            "agregação; não são logs coletados da Azure."
+        ),
+        **agregar_logs_estruturados(amostra_logs),
+    }
 
     monitoramento_atual = (
         avaliar_coleta_atual(json.loads(args.coleta_atual_json.read_text(encoding="utf-8")))

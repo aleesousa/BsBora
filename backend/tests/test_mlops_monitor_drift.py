@@ -424,3 +424,10 @@ def test_coletor_aborta_se_o_chat_recusar_o_contrato():
     perguntas = perguntas_da_referencia(_carregar_json(DEFAULT_DEEPSEEK_PATH))
     with pytest.raises(AmbienteIndisponivel, match="S3-01 com 409"):
         coletar_bateria("https://x.exemplo", perguntas, git_sha_alvo="abc1234", abrir=abrir, dormir=lambda s: None)
+
+
+def test_agregacao_sem_event_ranking_nao_mede_fallback():
+    logs = [{"event": "chat_response", "provider": "deepseek", "model": "deepseek-flash",
+             "status_code": 200, "total_elapsed_ms": 1000.0}]
+    assert agregar_logs_estruturados(logs)["chat_response_por_modelo"][
+        "deepseek/deepseek-flash"]["taxa_fallback_pct"] is None
