@@ -14,6 +14,16 @@ Medição executada em **10/12/2026** sobre a `main` atualizada (SHA `b23ff49`, 
 
 > **Nota sobre `sessoes_cinema`:** a tabela `sessoes_cinema` no Supabase armazena `cinema_nome` e `cinema_endereco` (sem colunas `latitude`/`longitude`), e o adaptador `backend/cinema.py` resolve as coordenadas dos cinemas do DF em memória ao carregar as sessões.
 
+### 1.1. Registros que ainda dependem do texto da RA (`3 / 375` — `0,80%`)
+
+Todos os demais **`372` registros (`99,20%`)** possuem coordenadas válidas no DF (incluindo os `11` casos medidos na tabela da Seção 2). Os únicos `3` registros sem coordenadas (`latitude = null, longitude = null`) são:
+
+| Tabela | Código / ID | Nome | RA | Motivo |
+| --- | --- | --- | --- | --- |
+| `passeios` | `PSS-020` | `Eixão do Lazer` | `Plano Piloto` | Atração linear ao longo da via |
+| `eventos_brasilia` | `GEEK-cln-13-feirao-de-boardgames` | `13º Feirão de Boardgames` | `Plano Piloto` | Coletado do Calendário Nerd apenas com `BRASÍLIA/DF` |
+| `eventos_brasilia` | `GEEK-cln-candango-geek-natal-fantastico` | `Candango Geek - Natal Fantástico` | `Plano Piloto` | Coletado do Calendário Nerd apenas com `BRASÍLIA/DF` |
+
 ---
 
 ## 2. Comparação Antes (Texto da RA) vs. Depois (Coordenadas Reais)
@@ -49,3 +59,4 @@ Parâmetros fixos em todas as medições:
 ## 4. Artefato Bruto
 
 - [`evidencias/issue-100/medicao_coordenadas_transporte.json`](evidencias/issue-100/medicao_coordenadas_transporte.json)
+
