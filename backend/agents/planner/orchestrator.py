@@ -734,7 +734,7 @@ class Planner:
         )
 
         # 6. Verificar a chegada antes de avaliar o custo total.
-        origem_informada = bool(pedido.origem and pedido.origem.strip())
+        origem_informada = self.gateway.tem_origem_transporte(pedido)
         # As coordenadas do evento conciliado bastam como destino, mesmo sem RA nem local no cartaz.
         destino_informado = bool((ev_cat and regiao != "Não informada") or (pedido.cartaz.local and pedido.cartaz.local.strip())
                                  or AgentGateway.destino_transporte(candidato)[1] is not None)
@@ -750,7 +750,7 @@ class Planner:
                 avisos.extend(f"Sessão das {s.horario:%H:%M}. {s.motivo}" for s in sessoes_avaliadas)
             elif disponibilidade.sair_apos is not None and tempo is None:
                 avisos.append("Não foi possível estimar o tempo de deslocamento. Tente novamente para verificar a chegada à sessão.")
-            if sessao_escolhida is None or (disponibilidade.sair_apos is not None and tempo is None):
+            if sessao_escolhida is None and tempo is not None:
                 return PlanResponse(
                     session_id=session_id, sugestoes=[], agentes=registros,
                     avisos=avisos_unicos(avisos + avisos_de_falha(registros)), llm="deterministico",
@@ -829,13 +829,13 @@ class Planner:
         _, transporte, financeiro = dados[candidato.codigo]
 
         # 8. Montar motivo e resposta transparente com total e saldo/diferença
-        total_cents = financeiro.total_centavos if financeiro and financeiro.total_centavos is not None else (preco_cents * pedido.participantes)
-        total_reais = total_cents / 100
+        total_cents = financeiro.total_centavos if financeiro else None
         orcamento_reais = pedido.orcamento_centavos / 100
 
         sessao_str = f"sessão das {sessao_escolhida.strftime('%H:%M')}" if sessao_escolhida else "sessão a confirmar"
 
         if financeiro and financeiro.status == "aprovado":
+            total_reais = financeiro.total_centavos / 100
             sobra_cents = financeiro.saldo_restante_centavos or 0
             sobra_reais = sobra_cents / 100
             motivo = (
@@ -843,7 +843,8 @@ class Planner:
                 f"e sobram R$ {sobra_reais:.2f} do seu orçamento de R$ {orcamento_reais:.2f}."
             )
         elif financeiro and financeiro.status == "revisao_necessaria":
-            falta_cents = financeiro.excedente_orcamento_centavos or (total_cents - pedido.orcamento_centavos)
+            total_reais = financeiro.total_centavos / 100
+            falta_cents = financeiro.excedente_orcamento_centavos
             falta_reais = falta_cents / 100
             motivo = (
                 f"Para a {sessao_str}, o total estimado é de R$ {total_reais:.2f}. "
@@ -883,7 +884,7 @@ class Planner:
             origem_horario=resultado_cartaz.origem_horario,
         )
 
-        avisos += avisos_financeiros(avaliacoes)
+        avisos += avisos_financeiros(avaliacoes) + avisos_de_falha(registros)
         self.sessions.save(session_id, SessionState(
             pedido=pedido, sugestoes=[sugestao], candidatos=[candidato],
             financeiro={candidato.codigo: financeiro} if financeiro else {},

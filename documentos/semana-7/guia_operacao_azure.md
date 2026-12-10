@@ -22,8 +22,9 @@ Guia prático para qualquer integrante do grupo **ligar, validar, atualizar e pa
 2. Escale os dois contêineres de `0` para `1` réplica:
    ```bash
    az containerapp update --name ollama-demo --resource-group rg-bsbora-ncus --min-replicas 1 -o none
-   az containerapp update --name bsbora-demo --resource-group rg-bsbora-ncus --min-replicas 1 -o none
+   az containerapp update --name bsbora-demo --resource-group rg-bsbora-ncus --min-replicas 1 --max-replicas 1 -o none
    ```
+   A API usa uma réplica e um worker enquanto consultar o Nominatim público diretamente. Isso mantém todas as consultas no mesmo limitador. [Política de uso do Nominatim](https://operations.osmfoundation.org/policies/nominatim/) · [Opções de escala do Azure CLI](https://learn.microsoft.com/en-us/cli/azure/containerapp#az-containerapp-update)
 3. **Baixe o modelo de embeddings no `ollama-demo`** *(necessário sempre que o `ollama-demo` reiniciar do zero)*:
    ```bash
    curl -X POST https://ollama-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io/api/pull \

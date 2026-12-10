@@ -1,0 +1,3497 @@
+{
+  "versao": "nova",
+  "sistema": "macOS-26.6-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6",
+  "httpx": "0.28.1",
+  "resultados": [
+    {
+      "rota": "planejar",
+      "origem": "texto",
+      "provedor": "normal",
+      "resumo": {
+        "n": 5,
+        "transporte_s": {
+          "n": 15,
+          "mediana": 0.9907,
+          "p95": 0.9945
+        },
+        "http_s": {
+          "n": 5,
+          "mediana": 0.9998,
+          "p95": 1.0011
+        },
+        "primeira_avaliacao_s": {
+          "n": 5,
+          "mediana": 0.9984,
+          "p95": 0.9988
+        },
+        "primeira_completa_s": {
+          "n": 5,
+          "mediana": 0.9984,
+          "p95": 0.9988
+        },
+        "http_com_custo_completo_ate_5s": 5,
+        "chamadas_totais": {
+          "nominatim": 5,
+          "osrm": 15
+        },
+        "chamadas_ativas_na_resposta": 0,
+        "chamadas_canceladas": 0,
+        "estimativas_completas": 15,
+        "estimativas_total": 15
+      },
+      "amostras": [
+        {
+          "request_id": "e5b744fdf1d64142868bf3b6d8785789",
+          "http_s": 0.4198630000000776,
+          "primeira_avaliacao_s": 0.4168318330002876,
+          "primeira_completa_s": 0.4168318330002876,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 407.86,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 407.89,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 181.66,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 212.07,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "e5b744fdf1d64142868bf3b6d8785789",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 408.41,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 408.42,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 181.67,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": true,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 226.65,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "e5b744fdf1d64142868bf3b6d8785789",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 408.65,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 408.66,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 181.75,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": true,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 226.86,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "e5b744fdf1d64142868bf3b6d8785789",
+              "fase": "planejar"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              2200,
+              1200
+            ],
+            [
+              "aprovado",
+              1200,
+              1200
+            ],
+            [
+              "aprovado",
+              3700,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        },
+        {
+          "request_id": "708ddf7c017748b5a857b8253b66789c",
+          "http_s": 0.9800070000001142,
+          "primeira_avaliacao_s": 0.9784507499998654,
+          "primeira_completa_s": 0.9784507499998654,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 970.96,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 970.97,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 759.34,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.5,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "708ddf7c017748b5a857b8253b66789c",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 971.12,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 971.13,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 759.47,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": true,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.61,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "708ddf7c017748b5a857b8253b66789c",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 971.23,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 971.24,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 759.57,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": true,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.63,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "708ddf7c017748b5a857b8253b66789c",
+              "fase": "planejar"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              2200,
+              1200
+            ],
+            [
+              "aprovado",
+              1200,
+              1200
+            ],
+            [
+              "aprovado",
+              3700,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        },
+        {
+          "request_id": "d8f8694e8aaa480ca924d0cd72a7eea3",
+          "http_s": 0.9998462499997913,
+          "primeira_avaliacao_s": 0.9988040830003229,
+          "primeira_completa_s": 0.9988040830003229,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 993.37,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 993.38,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 781.39,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 0.01,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.86,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "d8f8694e8aaa480ca924d0cd72a7eea3",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 993.47,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 993.47,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 781.99,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": true,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.43,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "d8f8694e8aaa480ca924d0cd72a7eea3",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 993.57,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 993.58,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 782.39,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": true,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.12,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "d8f8694e8aaa480ca924d0cd72a7eea3",
+              "fase": "planejar"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              2200,
+              1200
+            ],
+            [
+              "aprovado",
+              1200,
+              1200
+            ],
+            [
+              "aprovado",
+              3700,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        },
+        {
+          "request_id": "1cff407f2b5b4a8a9cf43ee8578596ae",
+          "http_s": 1.0000400839999202,
+          "primeira_avaliacao_s": 0.9984072919996834,
+          "primeira_completa_s": 0.9984072919996834,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 994.13,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 994.14,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 782.45,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.55,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "1cff407f2b5b4a8a9cf43ee8578596ae",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 994.34,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 994.35,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 782.59,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": true,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.71,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "1cff407f2b5b4a8a9cf43ee8578596ae",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 994.49,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 994.49,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 782.69,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": true,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.76,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "1cff407f2b5b4a8a9cf43ee8578596ae",
+              "fase": "planejar"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              2200,
+              1200
+            ],
+            [
+              "aprovado",
+              1200,
+              1200
+            ],
+            [
+              "aprovado",
+              3700,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        },
+        {
+          "request_id": "91923509a419416b9c65957d27b0c17f",
+          "http_s": 1.0010826670004462,
+          "primeira_avaliacao_s": 0.9985552500002086,
+          "primeira_completa_s": 0.9985552500002086,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 990.24,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 990.26,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 778.4,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.66,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "91923509a419416b9c65957d27b0c17f",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 990.66,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 990.67,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 778.47,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": true,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 212.14,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "91923509a419416b9c65957d27b0c17f",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 990.92,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 990.92,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 778.53,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": true,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 212.34,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "91923509a419416b9c65957d27b0c17f",
+              "fase": "planejar"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              2200,
+              1200
+            ],
+            [
+              "aprovado",
+              1200,
+              1200
+            ],
+            [
+              "aprovado",
+              3700,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        }
+      ]
+    },
+    {
+      "rota": "planejar",
+      "origem": "coordenadas",
+      "provedor": "normal",
+      "resumo": {
+        "n": 5,
+        "transporte_s": {
+          "n": 15,
+          "mediana": 0.2116,
+          "p95": 0.2131
+        },
+        "http_s": {
+          "n": 5,
+          "mediana": 0.2197,
+          "p95": 0.2209
+        },
+        "primeira_avaliacao_s": {
+          "n": 5,
+          "mediana": 0.2182,
+          "p95": 0.2199
+        },
+        "primeira_completa_s": {
+          "n": 5,
+          "mediana": 0.2182,
+          "p95": 0.2199
+        },
+        "http_com_custo_completo_ate_5s": 5,
+        "chamadas_totais": {
+          "osrm": 15
+        },
+        "chamadas_ativas_na_resposta": 0,
+        "chamadas_canceladas": 0,
+        "estimativas_completas": 15,
+        "estimativas_total": 15
+      },
+      "amostras": [
+        {
+          "request_id": "cd51aac27c024ef4a8ab490901f36f4b",
+          "http_s": 0.22088629100016988,
+          "primeira_avaliacao_s": 0.21993266600020434,
+          "primeira_completa_s": 0.21993266600020434,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 211.5,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 211.51,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.42,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "cd51aac27c024ef4a8ab490901f36f4b",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 211.37,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 211.38,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.33,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "cd51aac27c024ef4a8ab490901f36f4b",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 211.29,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 211.3,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.27,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "cd51aac27c024ef4a8ab490901f36f4b",
+              "fase": "planejar"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              2200,
+              1200
+            ],
+            [
+              "aprovado",
+              1200,
+              1200
+            ],
+            [
+              "aprovado",
+              3700,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        },
+        {
+          "request_id": "6d447718415a423b84195999784bd3cd",
+          "http_s": 0.22086570800001937,
+          "primeira_avaliacao_s": 0.21818141600033414,
+          "primeira_completa_s": 0.21818141600033414,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 212.09,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 212.11,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.91,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "6d447718415a423b84195999784bd3cd",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 212.67,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 212.68,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 212.58,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "6d447718415a423b84195999784bd3cd",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 213.09,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 213.1,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 213.0,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "6d447718415a423b84195999784bd3cd",
+              "fase": "planejar"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              2200,
+              1200
+            ],
+            [
+              "aprovado",
+              1200,
+              1200
+            ],
+            [
+              "aprovado",
+              3700,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        },
+        {
+          "request_id": "5aca62331be74d8aac73faefb48a75ab",
+          "http_s": 0.21968729099990014,
+          "primeira_avaliacao_s": 0.21819212499940477,
+          "primeira_completa_s": 0.21819212499940477,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 211.54,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 211.55,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.46,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "5aca62331be74d8aac73faefb48a75ab",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 211.56,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 211.57,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.52,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "5aca62331be74d8aac73faefb48a75ab",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 211.61,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 211.62,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.57,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "5aca62331be74d8aac73faefb48a75ab",
+              "fase": "planejar"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              2200,
+              1200
+            ],
+            [
+              "aprovado",
+              1200,
+              1200
+            ],
+            [
+              "aprovado",
+              3700,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        },
+        {
+          "request_id": "907cbf01ce7447cebb6da8c2b1a46664",
+          "http_s": 0.2178416249998918,
+          "primeira_avaliacao_s": 0.21698875000038242,
+          "primeira_completa_s": 0.21698875000038242,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 211.25,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 211.26,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.2,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "907cbf01ce7447cebb6da8c2b1a46664",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 211.21,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 211.22,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.19,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "907cbf01ce7447cebb6da8c2b1a46664",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 211.21,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 211.21,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.18,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "907cbf01ce7447cebb6da8c2b1a46664",
+              "fase": "planejar"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              2200,
+              1200
+            ],
+            [
+              "aprovado",
+              1200,
+              1200
+            ],
+            [
+              "aprovado",
+              3700,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        },
+        {
+          "request_id": "c627df74dd4d480bac311a87d5fed801",
+          "http_s": 0.218974999999773,
+          "primeira_avaliacao_s": 0.21640020900031232,
+          "primeira_completa_s": 0.21640020900031232,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 211.78,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 211.8,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 211.64,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "c627df74dd4d480bac311a87d5fed801",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 212.18,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 212.19,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 212.1,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "c627df74dd4d480bac311a87d5fed801",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 212.43,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": true,
+              "destino_origem": "coordenadas",
+              "total_ms": 212.44,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 212.34,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "c627df74dd4d480bac311a87d5fed801",
+              "fase": "planejar"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              2200,
+              1200
+            ],
+            [
+              "aprovado",
+              1200,
+              1200
+            ],
+            [
+              "aprovado",
+              3700,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ],
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        }
+      ]
+    },
+    {
+      "rota": "planejar-com-cartaz",
+      "origem": "texto",
+      "provedor": "normal",
+      "resumo": {
+        "n": 5,
+        "transporte_s": {
+          "n": 5,
+          "mediana": 1.4717,
+          "p95": 1.487
+        },
+        "http_s": {
+          "n": 5,
+          "mediana": 1.9991,
+          "p95": 2.0027
+        },
+        "primeira_avaliacao_s": {
+          "n": 5,
+          "mediana": 1.9982,
+          "p95": 2.001
+        },
+        "primeira_completa_s": {
+          "n": 5,
+          "mediana": 1.9982,
+          "p95": 2.001
+        },
+        "http_com_custo_completo_ate_5s": 5,
+        "chamadas_totais": {
+          "nominatim": 10,
+          "osrm": 5
+        },
+        "chamadas_ativas_na_resposta": 0,
+        "chamadas_canceladas": 0,
+        "estimativas_completas": 5,
+        "estimativas_total": 5
+      },
+      "amostras": [
+        {
+          "request_id": "92296af112ca4b1b9562b60527b9a29e",
+          "http_s": 1.936778709000464,
+          "primeira_avaliacao_s": 1.9356716250003956,
+          "primeira_completa_s": 1.9356716250003956,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 1394.15,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "destino_origem": "texto",
+              "total_ms": 1394.16,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 181.63,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 1001.17,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "osrm": {
+                  "duracao_ms": 211.26,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "92296af112ca4b1b9562b60527b9a29e",
+              "fase": "planejar_com_cartaz"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 2,
+            "osrm": 1
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 2,
+            "osrm": 1
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              4200,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        },
+        {
+          "request_id": "9744e81639204645ba2081acf41dea63",
+          "http_s": 2.0015558340001007,
+          "primeira_avaliacao_s": 2.0000832499999888,
+          "primeira_completa_s": 2.0000832499999888,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 1480.16,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "destino_origem": "texto",
+              "total_ms": 1480.17,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 267.28,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 1001.22,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "osrm": {
+                  "duracao_ms": 211.54,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "9744e81639204645ba2081acf41dea63",
+              "fase": "planejar_com_cartaz"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 2,
+            "osrm": 1
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 2,
+            "osrm": 1
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              4200,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        },
+        {
+          "request_id": "38428a369ec14017856f07f6d4e59b4e",
+          "http_s": 1.999051583000437,
+          "primeira_avaliacao_s": 1.9982037910003783,
+          "primeira_completa_s": 1.9982037910003783,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 1471.64,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "destino_origem": "texto",
+              "total_ms": 1471.65,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 259.74,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 1000.55,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "osrm": {
+                  "duracao_ms": 211.25,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "38428a369ec14017856f07f6d4e59b4e",
+              "fase": "planejar_com_cartaz"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 2,
+            "osrm": 1
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 2,
+            "osrm": 1
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              4200,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        },
+        {
+          "request_id": "7f06dafebecc4057bf672bcb3ace8729",
+          "http_s": 2.0027276250002615,
+          "primeira_avaliacao_s": 2.000995999999759,
+          "primeira_completa_s": 2.000995999999759,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 1486.95,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "destino_origem": "texto",
+              "total_ms": 1486.96,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 273.93,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 1001.35,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "osrm": {
+                  "duracao_ms": 211.54,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "7f06dafebecc4057bf672bcb3ace8729",
+              "fase": "planejar_com_cartaz"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 2,
+            "osrm": 1
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 2,
+            "osrm": 1
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              4200,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        },
+        {
+          "request_id": "9fa8c5ab76ec4fd3b3c2a2eeca5b1d34",
+          "http_s": 1.9977910000006887,
+          "primeira_avaliacao_s": 1.9968790830007492,
+          "primeira_completa_s": 1.9968790830007492,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 1468.2,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "destino_origem": "texto",
+              "total_ms": 1468.21,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 256.55,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "destino": {
+                  "duracao_ms": 1000.32,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "osrm": {
+                  "duracao_ms": 211.23,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "9fa8c5ab76ec4fd3b3c2a2eeca5b1d34",
+              "fase": "planejar_com_cartaz"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 2,
+            "osrm": 1
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 2,
+            "osrm": 1
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              4200,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        }
+      ]
+    },
+    {
+      "rota": "planejar-com-cartaz",
+      "origem": "coordenadas",
+      "provedor": "normal",
+      "resumo": {
+        "n": 5,
+        "transporte_s": {
+          "n": 5,
+          "mediana": 0.4836,
+          "p95": 0.4854
+        },
+        "http_s": {
+          "n": 5,
+          "mediana": 0.9991,
+          "p95": 1.0032
+        },
+        "primeira_avaliacao_s": {
+          "n": 5,
+          "mediana": 0.9982,
+          "p95": 1.0005
+        },
+        "primeira_completa_s": {
+          "n": 5,
+          "mediana": 0.9982,
+          "p95": 1.0005
+        },
+        "http_com_custo_completo_ate_5s": 5,
+        "chamadas_totais": {
+          "nominatim": 5,
+          "osrm": 5
+        },
+        "chamadas_ativas_na_resposta": 0,
+        "chamadas_canceladas": 0,
+        "estimativas_completas": 5,
+        "estimativas_total": 5
+      },
+      "amostras": [
+        {
+          "request_id": "8586a8e2446948dbb693ab78906167ed",
+          "http_s": 1.0031868750002104,
+          "primeira_avaliacao_s": 1.0004590830003508,
+          "primeira_completa_s": 1.0004590830003508,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 485.42,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "destino_origem": "texto",
+              "total_ms": 485.45,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 273.31,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "osrm": {
+                  "duracao_ms": 211.88,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "8586a8e2446948dbb693ab78906167ed",
+              "fase": "planejar_com_cartaz"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 1,
+            "osrm": 1
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 1,
+            "osrm": 1
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              4200,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        },
+        {
+          "request_id": "5291c15a485346d58c9cda1b4712be83",
+          "http_s": 0.9971124160001636,
+          "primeira_avaliacao_s": 0.99442474999978,
+          "primeira_completa_s": 0.99442474999978,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 439.09,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "destino_origem": "texto",
+              "total_ms": 439.11,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 227.26,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "osrm": {
+                  "duracao_ms": 211.65,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "5291c15a485346d58c9cda1b4712be83",
+              "fase": "planejar_com_cartaz"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 1,
+            "osrm": 1
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 1,
+            "osrm": 1
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              4200,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        },
+        {
+          "request_id": "361da5dbb8bb4754bf0214f398a991d8",
+          "http_s": 0.9963373749997118,
+          "primeira_avaliacao_s": 0.9950630419998561,
+          "primeira_completa_s": 0.9950630419998561,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 460.87,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "destino_origem": "texto",
+              "total_ms": 460.89,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 249.06,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "osrm": {
+                  "duracao_ms": 211.69,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "361da5dbb8bb4754bf0214f398a991d8",
+              "fase": "planejar_com_cartaz"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 1,
+            "osrm": 1
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 1,
+            "osrm": 1
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              4200,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        },
+        {
+          "request_id": "9d8fdfae669741bd9e26b2de21f8f295",
+          "http_s": 0.999108458999217,
+          "primeira_avaliacao_s": 0.9981957499994678,
+          "primeira_completa_s": 0.9981957499994678,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 483.54,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "destino_origem": "texto",
+              "total_ms": 483.55,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 271.7,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "osrm": {
+                  "duracao_ms": 211.74,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "9d8fdfae669741bd9e26b2de21f8f295",
+              "fase": "planejar_com_cartaz"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 1,
+            "osrm": 1
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 1,
+            "osrm": 1
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              4200,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        },
+        {
+          "request_id": "ee2f791f4733487eb6964d58d0966f81",
+          "http_s": 0.9991883330003475,
+          "primeira_avaliacao_s": 0.9984047079997254,
+          "primeira_completa_s": 0.9984047079997254,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "ok",
+              "duracao_ms": 484.19,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "destino_origem": "texto",
+              "total_ms": 484.2,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 272.53,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "osrm": {
+                  "duracao_ms": 211.58,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "ee2f791f4733487eb6964d58d0966f81",
+              "fase": "planejar_com_cartaz"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 1,
+            "osrm": 1
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 1,
+            "osrm": 1
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "aprovado",
+              4200,
+              1200
+            ]
+          ],
+          "rotas_completas": [
+            [
+              14.7,
+              18
+            ]
+          ],
+          "avisou_falha_transporte": false
+        }
+      ]
+    },
+    {
+      "rota": "planejar",
+      "origem": "coordenadas",
+      "provedor": "lento",
+      "resumo": {
+        "n": 5,
+        "transporte_s": {
+          "n": 15,
+          "mediana": 1.6013,
+          "p95": 1.6018
+        },
+        "http_s": {
+          "n": 5,
+          "mediana": 1.6089,
+          "p95": 1.6118
+        },
+        "primeira_avaliacao_s": {
+          "n": 5,
+          "mediana": 1.6062,
+          "p95": 1.6109
+        },
+        "primeira_completa_s": null,
+        "http_com_custo_completo_ate_5s": 0,
+        "chamadas_totais": {
+          "osrm": 15
+        },
+        "chamadas_ativas_na_resposta": 0,
+        "chamadas_canceladas": 15,
+        "estimativas_completas": 0,
+        "estimativas_total": 15
+      },
+      "amostras": [
+        {
+          "request_id": "e5f5c64c7026472b9812ade829b60ae4",
+          "http_s": 1.6089045420003458,
+          "primeira_avaliacao_s": 1.6061862500000643,
+          "primeira_completa_s": null,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "timeout",
+              "duracao_ms": 1601.38,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": false,
+              "total_ms": 1601.41,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 1601.33,
+                  "situacao": "cancelado",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "e5f5c64c7026472b9812ade829b60ae4",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "timeout",
+              "duracao_ms": 1601.71,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": false,
+              "total_ms": 1601.72,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 1601.69,
+                  "situacao": "cancelado",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "e5f5c64c7026472b9812ade829b60ae4",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "timeout",
+              "duracao_ms": 1601.77,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": false,
+              "total_ms": 1601.78,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 1601.76,
+                  "situacao": "cancelado",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "e5f5c64c7026472b9812ade829b60ae4",
+              "fase": "planejar"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 3,
+          "resultado_financeiro": [
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ],
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ],
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ]
+          ],
+          "rotas_completas": [],
+          "avisou_falha_transporte": true
+        },
+        {
+          "request_id": "da5fd4aa120d4193bfa72aa52564eef2",
+          "http_s": 1.61180054200031,
+          "primeira_avaliacao_s": 1.610885916999905,
+          "primeira_completa_s": null,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "timeout",
+              "duracao_ms": 1601.08,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "total_ms": 1601.1,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 1601.03,
+                  "situacao": "cancelado",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "da5fd4aa120d4193bfa72aa52564eef2",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "timeout",
+              "duracao_ms": 1600.93,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "total_ms": 1600.94,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 1600.91,
+                  "situacao": "cancelado",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "da5fd4aa120d4193bfa72aa52564eef2",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "timeout",
+              "duracao_ms": 1600.83,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "total_ms": 1600.84,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 1600.81,
+                  "situacao": "cancelado",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "da5fd4aa120d4193bfa72aa52564eef2",
+              "fase": "planejar"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 3,
+          "resultado_financeiro": [
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ],
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ],
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ]
+          ],
+          "rotas_completas": [],
+          "avisou_falha_transporte": true
+        },
+        {
+          "request_id": "6f30f3e878de45f9bb25948ea2f2afde",
+          "http_s": 1.6084175410005628,
+          "primeira_avaliacao_s": 1.6059087080002428,
+          "primeira_completa_s": null,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "timeout",
+              "duracao_ms": 1601.34,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": false,
+              "total_ms": 1601.37,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 1601.3,
+                  "situacao": "cancelado",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "6f30f3e878de45f9bb25948ea2f2afde",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "timeout",
+              "duracao_ms": 1601.63,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": false,
+              "total_ms": 1601.64,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 1601.62,
+                  "situacao": "cancelado",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "6f30f3e878de45f9bb25948ea2f2afde",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "timeout",
+              "duracao_ms": 1601.68,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": false,
+              "total_ms": 1601.69,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 1601.67,
+                  "situacao": "cancelado",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "6f30f3e878de45f9bb25948ea2f2afde",
+              "fase": "planejar"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 3,
+          "resultado_financeiro": [
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ],
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ],
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ]
+          ],
+          "rotas_completas": [],
+          "avisou_falha_transporte": true
+        },
+        {
+          "request_id": "1812b893a1404765acdd1e3da9b1c326",
+          "http_s": 1.610163416999967,
+          "primeira_avaliacao_s": 1.609221499999876,
+          "primeira_completa_s": null,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "timeout",
+              "duracao_ms": 1601.09,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "total_ms": 1601.11,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 1601.04,
+                  "situacao": "cancelado",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "1812b893a1404765acdd1e3da9b1c326",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "timeout",
+              "duracao_ms": 1600.98,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "total_ms": 1600.99,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 1600.96,
+                  "situacao": "cancelado",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "1812b893a1404765acdd1e3da9b1c326",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "timeout",
+              "duracao_ms": 1600.9,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "total_ms": 1600.91,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 1600.89,
+                  "situacao": "cancelado",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "1812b893a1404765acdd1e3da9b1c326",
+              "fase": "planejar"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 3,
+          "resultado_financeiro": [
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ],
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ],
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ]
+          ],
+          "rotas_completas": [],
+          "avisou_falha_transporte": true
+        },
+        {
+          "request_id": "71b89bc1a22e49ad95de09f298836015",
+          "http_s": 1.6067693750001126,
+          "primeira_avaliacao_s": 1.605074125000101,
+          "primeira_completa_s": null,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "timeout",
+              "duracao_ms": 1601.19,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": false,
+              "total_ms": 1601.2,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 1601.15,
+                  "situacao": "cancelado",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "71b89bc1a22e49ad95de09f298836015",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "timeout",
+              "duracao_ms": 1601.27,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": false,
+              "total_ms": 1601.28,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 1601.26,
+                  "situacao": "cancelado",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "71b89bc1a22e49ad95de09f298836015",
+              "fase": "planejar"
+            },
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "timeout",
+              "duracao_ms": 1601.29,
+              "fila_ms": 0.0,
+              "destino_por_coordenadas": false,
+              "total_ms": 1601.3,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "osrm": {
+                  "duracao_ms": 1601.28,
+                  "situacao": "cancelado",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "71b89bc1a22e49ad95de09f298836015",
+              "fase": "planejar"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 3,
+          "resultado_financeiro": [
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ],
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ],
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ]
+          ],
+          "rotas_completas": [],
+          "avisou_falha_transporte": true
+        }
+      ]
+    },
+    {
+      "rota": "planejar-com-cartaz",
+      "origem": "coordenadas",
+      "provedor": "indisponivel",
+      "resumo": {
+        "n": 5,
+        "transporte_s": {
+          "n": 5,
+          "mediana": 1.4185,
+          "p95": 1.4188
+        },
+        "http_s": {
+          "n": 5,
+          "mediana": 1.9427,
+          "p95": 1.9589
+        },
+        "primeira_avaliacao_s": {
+          "n": 5,
+          "mediana": 1.9418,
+          "p95": 1.9581
+        },
+        "primeira_completa_s": null,
+        "http_com_custo_completo_ate_5s": 0,
+        "chamadas_totais": {
+          "nominatim": 5,
+          "osrm": 15
+        },
+        "chamadas_ativas_na_resposta": 0,
+        "chamadas_canceladas": 0,
+        "estimativas_completas": 0,
+        "estimativas_total": 5
+      },
+      "amostras": [
+        {
+          "request_id": "ce398bb016ef4fd8867fcfc5260bf6d2",
+          "http_s": 1.9433287920001021,
+          "primeira_avaliacao_s": 1.9418614170008368,
+          "primeira_completa_s": null,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "falhou",
+              "duracao_ms": 1418.07,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "erro_tipo": "RuntimeError",
+              "total_ms": 1418.09,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 181.42,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "osrm": {
+                  "duracao_ms": 1236.6,
+                  "situacao": "falhou",
+                  "tentativas": 3,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "ce398bb016ef4fd8867fcfc5260bf6d2",
+              "fase": "planejar_com_cartaz"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ]
+          ],
+          "rotas_completas": [],
+          "avisou_falha_transporte": true
+        },
+        {
+          "request_id": "188a06a5769d4247953617f3f2c3568a",
+          "http_s": 1.9427179169997544,
+          "primeira_avaliacao_s": 1.9417603749998307,
+          "primeira_completa_s": null,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "falhou",
+              "duracao_ms": 1418.77,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "erro_tipo": "RuntimeError",
+              "total_ms": 1418.78,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 181.39,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "osrm": {
+                  "duracao_ms": 1237.33,
+                  "situacao": "falhou",
+                  "tentativas": 3,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "188a06a5769d4247953617f3f2c3568a",
+              "fase": "planejar_com_cartaz"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ]
+          ],
+          "rotas_completas": [],
+          "avisou_falha_transporte": true
+        },
+        {
+          "request_id": "e8c47da20ceb4aecb17197dfd11ee73f",
+          "http_s": 1.935144291999677,
+          "primeira_avaliacao_s": 1.9319939589995556,
+          "primeira_completa_s": null,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "falhou",
+              "duracao_ms": 1418.15,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "erro_tipo": "RuntimeError",
+              "total_ms": 1418.18,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 181.41,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "osrm": {
+                  "duracao_ms": 1236.67,
+                  "situacao": "falhou",
+                  "tentativas": 3,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "e8c47da20ceb4aecb17197dfd11ee73f",
+              "fase": "planejar_com_cartaz"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ]
+          ],
+          "rotas_completas": [],
+          "avisou_falha_transporte": true
+        },
+        {
+          "request_id": "47bc4fceb48a40eabe4fe0b8cf238707",
+          "http_s": 1.9588709999998173,
+          "primeira_avaliacao_s": 1.9580798329998288,
+          "primeira_completa_s": null,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "falhou",
+              "duracao_ms": 1418.5,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "erro_tipo": "RuntimeError",
+              "total_ms": 1418.52,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 181.76,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "osrm": {
+                  "duracao_ms": 1236.69,
+                  "situacao": "falhou",
+                  "tentativas": 3,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "47bc4fceb48a40eabe4fe0b8cf238707",
+              "fase": "planejar_com_cartaz"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ]
+          ],
+          "rotas_completas": [],
+          "avisou_falha_transporte": true
+        },
+        {
+          "request_id": "f726059632ce4af8958272f1c40c1da5",
+          "http_s": 1.9341325000004872,
+          "primeira_avaliacao_s": 1.9316344580001896,
+          "primeira_completa_s": null,
+          "transportes": [
+            {
+              "event": "planner_agente",
+              "agente": "transporte",
+              "fonte": "real",
+              "situacao": "falhou",
+              "duracao_ms": 1418.75,
+              "fila_ms": 0.01,
+              "destino_por_coordenadas": false,
+              "erro_tipo": "RuntimeError",
+              "total_ms": 1418.78,
+              "etapas": {
+                "origem": {
+                  "duracao_ms": 0.0,
+                  "situacao": "ok",
+                  "tentativas": 0,
+                  "cache_hit": false,
+                  "fonte": "coordenadas"
+                },
+                "destino": {
+                  "duracao_ms": 181.37,
+                  "situacao": "ok",
+                  "tentativas": 1,
+                  "cache_hit": false,
+                  "fonte": "texto"
+                },
+                "osrm": {
+                  "duracao_ms": 1237.33,
+                  "situacao": "falhou",
+                  "tentativas": 3,
+                  "cache_hit": false,
+                  "fonte": null
+                }
+              },
+              "request_id": "f726059632ce4af8958272f1c40c1da5",
+              "fase": "planejar_com_cartaz"
+            }
+          ],
+          "chamadas_ate_resposta": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_apos_encerramento": {
+            "nominatim": 1,
+            "osrm": 3
+          },
+          "chamadas_ativas_na_resposta": 0,
+          "chamadas_canceladas": 0,
+          "resultado_financeiro": [
+            [
+              "dados_insuficientes",
+              null,
+              null
+            ]
+          ],
+          "rotas_completas": [],
+          "avisou_falha_transporte": true
+        }
+      ]
+    }
+  ]
+}

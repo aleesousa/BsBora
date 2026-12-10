@@ -81,7 +81,8 @@ async def clima(pedido: PlanRequest) -> WeatherForecast:
 async def transporte(pedido: PlanRequest, candidato: EventCandidate) -> TransportEstimate:
     # Cenário de teste da Semana 5: transporte de ida e volta estimado em R$ 12,00 (600 centavos cada trecho)
     # Permite sair após 18h e chegar antes das 19h (tempo estimado 20 minutos)
-    if "teste" in pedido.origem.lower() and "semana 5" in pedido.origem.lower():
+    origem = (pedido.origem or "").lower()
+    if "teste" in origem and "semana 5" in origem:
         return TransportEstimate(
             meio=pedido.meio_transporte,
             distancia_km=9.0,

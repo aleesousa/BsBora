@@ -7,9 +7,11 @@ Os dados do Ollama (URL e modelo) vêm do Settings do backend, para não duplica
 from dataclasses import dataclass, field
 import os
 
+import httpx
 from dotenv import load_dotenv
 
 from ...config import ROOT
+from ..transport import NOMINATIM_URL
 
 # Nomes dos agentes consultados pelo Planejador. "rag" e "clima" são tratados como
 # agentes separados, embora hoje sejam ferramentas (retrieval.search e weather.py).
@@ -26,8 +28,8 @@ class PlannerSettings:
     agent_timeout_seconds: float = 10.0
     # ollama: geração estrita no provedor configurado; fake: JSON fixo; auto: permite fallback.
     llm_mode: str = "auto"
-    # Nominatim (usado pelo Agente de Transporte real) aceita no máximo 1 requisição por segundo.
-    transport_concurrency: int = 1
+    transport_concurrency: int = 3
+    nominatim_url: str = NOMINATIM_URL
     max_candidates: int = 6
     max_revision_rounds: int = 2
     events_model: str | None = None
@@ -42,7 +44,8 @@ class PlannerSettings:
             mock_agents=frozenset(a.strip().lower() for a in mocks.split(",") if a.strip()),
             agent_timeout_seconds=float(os.getenv("PLANNER_AGENT_TIMEOUT_SECONDS", "10")),
             llm_mode=os.getenv("PLANNER_LLM_MODE", "auto").strip().lower(),
-            transport_concurrency=int(os.getenv("PLANNER_TRANSPORT_CONCURRENCY", "1")),
+            transport_concurrency=int(os.getenv("PLANNER_TRANSPORT_CONCURRENCY", "3")),
+            nominatim_url=os.getenv("PLANNER_NOMINATIM_URL", NOMINATIM_URL).strip(),
             max_candidates=int(os.getenv("PLANNER_MAX_CANDIDATES", "6")),
             max_revision_rounds=int(os.getenv("PLANNER_MAX_REVISION_ROUNDS", "2")),
             events_model=os.getenv("PLANNER_EVENTS_MODEL", "").strip() or None,
@@ -62,6 +65,9 @@ class PlannerSettings:
             raise ValueError("PLANNER_LLM_MODE deve ser ollama, fake ou auto.")
         if not 1 <= self.transport_concurrency <= 10:
             raise ValueError("PLANNER_TRANSPORT_CONCURRENCY deve estar entre 1 e 10.")
+        geocodificador = httpx.URL(self.nominatim_url)
+        if geocodificador.scheme not in {"http", "https"} or not geocodificador.host:
+            raise ValueError("PLANNER_NOMINATIM_URL deve ser uma URL HTTP ou HTTPS absoluta.")
         if not 3 <= self.max_candidates <= 20:
             raise ValueError("PLANNER_MAX_CANDIDATES deve estar entre 3 e 20.")
         if not 0 <= self.max_revision_rounds <= 2:

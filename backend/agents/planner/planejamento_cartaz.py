@@ -196,7 +196,8 @@ async def planejar_com_cartaz(planner: Planner, pedido: PedidoComCartaz, cartaz:
 
     # 5. Transporte: custo e tempo de deslocamento. Sem origem, não há como estimar.
     transporte: TransportEstimate | None = None
-    if pedido.origem is None:
+    tem_origem = planner.gateway.tem_origem_transporte(pedido)
+    if not tem_origem:
         pendencias.append("Informe a origem do deslocamento para estimar o custo do transporte.")
     else:
         (transporte,), r = await planner.gateway.em_paralelo([planner.gateway.transporte(pedido_efetivo, candidato)])
@@ -238,7 +239,7 @@ async def planejar_com_cartaz(planner: Planner, pedido: PedidoComCartaz, cartaz:
         total_estimado_centavos=total, saldo_centavos=orcamento - total if total is not None else None,
         origem_dados=origem_dados, pendencias=pendencias, resumo="",
     )
-    analise.resumo = resumo(analise, orcamento, tem_origem=pedido.origem is not None)
+    analise.resumo = resumo(analise, orcamento, tem_origem=tem_origem)
 
     sugestoes = []
     dados = {}
