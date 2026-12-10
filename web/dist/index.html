@@ -11,8 +11,8 @@
   <script src="sidebar.js?v=20261210-conta"></script>
   <link rel="stylesheet" href="styles.css?v=20261210-conta">
   <link rel="stylesheet" href="financial-planner.css?v=20261203-origem">
-  <link rel="stylesheet" href="account.css?v=20261210-cadastro">
-  <script type="module" src="app.mjs?v=20261210-cadastro"></script>
+  <link rel="stylesheet" href="account.css?v=20261210-seletor-ra">
+  <script type="module" src="app.mjs?v=20261210-seletor-ra"></script>
 </head>
 <body>
   <main class="access-page" id="access-page" aria-labelledby="access-title" hidden>
@@ -42,9 +42,11 @@
             <label for="access-name">Como podemos te chamar?</label>
             <input type="text" id="access-name" name="name" autocomplete="given-name" maxlength="40" required>
             <label for="access-origin">De qual região administrativa você sai?</label>
-            <select id="access-origin" name="origin" aria-describedby="access-origin-hint" required>
-              <option value="" selected disabled>Selecione sua região</option>
-            </select>
+            <span class="form-select">
+              <select id="access-origin" name="origin" aria-describedby="access-origin-hint" required>
+                <option value="" selected disabled>Selecione sua região</option>
+              </select>
+            </span>
             <p class="access-hint" id="access-origin-hint">Sua região de partida fica em Minhas preferências.</p>
           </fieldset>
           <label for="access-email">E-mail</label>

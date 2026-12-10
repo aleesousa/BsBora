@@ -13,6 +13,10 @@ export function chooseAccount(scope) {
   const syncMessage = $('account-sync-text'), syncRetry = $('account-sync-retry');
   let signingUp = false, entered = false, busy = false, user, data;
   region.append(...[...REGIONS].sort((a, b) => a.localeCompare(b, 'pt-BR')).map(region => new Option(region, region)));
+  for (const element of [region, ...region.labels]) {
+    element.addEventListener('pointerdown', () => region.classList.add('pointer-focus'));
+  }
+  region.addEventListener('blur', () => region.classList.remove('pointer-focus'));
 
   function showError(message) {
     error.textContent = message;
