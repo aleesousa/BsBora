@@ -242,7 +242,8 @@ def test_rollback_nunca_aponta_para_configuracao_reprovada():
 
     assert estrategia["alvo_rollback"]["model"] == "deepseek-flash"
     assert estrategia["alvo_rollback"]["git_sha"] == "c97346e"
-    assert "bsbora:c97346e" in estrategia["mecanismo"]
+    assert "revisão aprovada (c97346e)" in estrategia["mecanismo"]
+    assert "pre_requisito" in estrategia
     contingencia, = estrategia["contingencia_degradada"]
     assert contingencia["model"] == "qwen2.5:3b"
     assert contingencia["status_politica"] == "CRITICAL"

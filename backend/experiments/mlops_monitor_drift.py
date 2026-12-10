@@ -713,13 +713,18 @@ def definir_estrategia_rollback(configuracoes: dict[str, dict[str, Any]]) -> dic
         "configuracoes_avaliadas": avaliadas,
         "alvo_rollback": alvo,
         "mecanismo": (
-            "Reimplantar a imagem da revisão aprovada (tag = SHA, gerada pelo workflow "
-            "deploy_acr_image.yml): az containerapp update --name bsbora-demo "
-            "--resource-group rg-bsbora-ncus --image "
-            f"acrbsbora3265084.azurecr.io/bsbora:{alvo['git_sha'] if alvo else '<SHA aprovado>'}"
-            " -o none; em seguida, revalidar com --coletar."
+            f"Reimplantar a imagem do ACR construída a partir da revisão aprovada ({alvo['git_sha']}): "
+            "az containerapp update --name bsbora-demo --resource-group rg-bsbora-ncus "
+            "--image acrbsbora3265084.azurecr.io/bsbora:<TAG da imagem dessa revisão> -o none; "
+            "em seguida, revalidar com --coletar."
             if alvo
             else "Nenhuma configuração aprovada: manter a atual, abrir incidente e não trocar às cegas."
+        ),
+        "pre_requisito": (
+            "Rastreabilidade imagem -> revisão: o workflow deploy_acr_image.yml recebe a tag "
+            "manualmente. Em 2026-12-10 a única imagem publicada tem a tag 3265084 (construída do "
+            "commit 49a1417), não um SHA; não há imagem da revisão c97346e. Para o rollback ser "
+            "executável, publicar cada imagem com a tag igual ao SHA curto do commit."
         ),
         "contingencia_degradada": [
             {
