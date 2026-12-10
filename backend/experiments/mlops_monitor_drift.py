@@ -1072,6 +1072,41 @@ def consultar_saude_producao(base_url: str, timeout_s: float = 20.0) -> dict[str
     return resultado
 
 
+def motivos_de_falha(relatorio: dict[str, Any]) -> list[str]:
+    """Sinais REAIS que devem falhar o CI. Cenários simulados de drift nunca entram aqui."""
+    motivos: list[str] = []
+    sonda = relatorio.get("sonda_producao_azure")
+    if sonda is not None:
+        if not sonda.get("health_ok"):
+            motivos.append("SONDA_HEALTH_FALHOU")
+        if not sonda.get("retrieve_probe_ok"):
+            motivos.append("SONDA_RETRIEVE_FALHOU")
+    atual = relatorio.get("monitoramento_atual")
+    if atual is not None and atual["avaliacao_alertas"]["status_geral"] == "CRITICAL":
+        motivos += [
+            f"COLETA_ATUAL_{a['codigo']}"
+            for a in atual["avaliacao_alertas"]["alertas"]
+            if a["severidade"] == "CRITICAL"
+        ]
+    reval = (relatorio.get("ensaio_drift_e_recuperacao") or {}).get("revalidacao_pos_recuperacao") or {}
+    if reval.get("status") in {"CRITICAL", "INVALIDA"}:
+        motivos.append(f"REVALIDACAO_{reval['status']}")
+    return motivos
+
+
+def avaliar_coleta_atual(payload: dict[str, Any]) -> dict[str, Any]:
+    """Monitoramento de uma coleta real (--coletar) do ambiente, contra a política."""
+    resumo = payload.get("resumo") or {}
+    metricas = resumir_avaliacao_referencia(payload)
+    return {
+        "executado_em": resumo.get("executado_em"),
+        "git_sha": resumo.get("git_sha"),
+        "ambiente": resumo.get("ambiente"),
+        "metricas": metricas,
+        "avaliacao_alertas": avaliar_alertas_mlops(metricas),
+    }
+
+
 def _obter_git_sha_atual() -> str:
     try:
         out = subprocess.check_output(
@@ -1121,6 +1156,17 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=None,
         help="Coleta (--coletar) da configuração candidata, na mesma revisão da baseline.",
+    )
+    parser.add_argument(
+        "--coleta-atual-json",
+        type=Path,
+        default=None,
+        help="Coleta real recente (--coletar) avaliada contra a política como sinal de monitoramento.",
+    )
+    parser.add_argument(
+        "--falhar-em-alerta",
+        action="store_true",
+        help="Sai com código 1 se houver sinal REAL de falha (sonda, coleta atual ou revalidação).",
     )
     parser.add_argument(
         "--incidente-em",
@@ -1207,6 +1253,12 @@ def main(argv: list[str] | None = None) -> int:
     ]
     agregacao_logs = agregar_logs_estruturados(amostra_logs)
 
+    monitoramento_atual = (
+        avaliar_coleta_atual(json.loads(args.coleta_atual_json.read_text(encoding="utf-8")))
+        if args.coleta_atual_json
+        else None
+    )
+
     sonda_producao: dict[str, Any] | None = None
     if args.azure_url:
         sonda_producao = consultar_saude_producao(args.azure_url)
@@ -1227,12 +1279,16 @@ def main(argv: list[str] | None = None) -> int:
             },
         },
         "agregacao_logs_estruturados": agregacao_logs,
+        "monitoramento_atual": monitoramento_atual,
         "ensaio_drift_e_recuperacao": ensaio_drift,
         "avaliacao_shadow": avaliacao_shadow_res,
         "avaliacao_shadow_mesma_revisao": shadow_mesma_revisao,
         "estrategia_rollback": estrategia_rollback,
         "sonda_producao_azure": sonda_producao,
     }
+
+    falhas = motivos_de_falha(relatorio)
+    relatorio["sinais_reais_de_falha"] = falhas
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
@@ -1257,6 +1313,10 @@ def main(argv: list[str] | None = None) -> int:
         "shadow_mesma_revisao_decisao": shadow_mesma_revisao["decisao"] if shadow_mesma_revisao else None,
         "producao_health_ok": sonda_producao["health_ok"] if sonda_producao else None,
         "producao_retrieve_ok": sonda_producao["retrieve_probe_ok"] if sonda_producao else None,
+        "coleta_atual_status": (
+            monitoramento_atual["avaliacao_alertas"]["status_geral"] if monitoramento_atual else None
+        ),
+        "sinais_reais_de_falha": falhas,
     }
     print(json.dumps(resumo_stdout, ensure_ascii=False))
 
@@ -1273,11 +1333,19 @@ def main(argv: list[str] | None = None) -> int:
             f"`{resumo_stdout['shadow_decisao']}`",
             f"- Shadow na mesma revisão: `{resumo_stdout['shadow_mesma_revisao_decisao'] or 'não executado'}`",
             f"- Alvo de rollback (revisão aprovada): `{resumo_stdout['alvo_rollback']}`",
+            "",
+            "### Sinais reais (decidem o resultado do workflow)",
+            f"- Sonda de produção: health `{resumo_stdout['producao_health_ok']}`, "
+            f"retrieve `{resumo_stdout['producao_retrieve_ok']}`",
+            f"- Coleta atual da bateria: `{resumo_stdout['coleta_atual_status'] or 'não executada'}`",
+            f"- Falhas: `{', '.join(falhas) or 'nenhuma'}`",
+            "",
+            "_Os cenários de drift acima são simulados e nunca falham o workflow._",
         ]
         with open(step_summary, "a", encoding="utf-8") as fh:
             fh.write("\n".join(linhas) + "\n")
 
-    return 0
+    return 1 if args.falhar_em_alerta and falhas else 0
 
 
 if __name__ == "__main__":

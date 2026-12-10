@@ -18,6 +18,8 @@ from backend.experiments.mlops_monitor_drift import (
     perguntas_da_referencia,
     avaliar_alertas_mlops,
     avaliar_shadow,
+    main,
+    motivos_de_falha,
     executar_ensaio_drift_e_recuperacao,
     resumir_avaliacao_referencia,
 )
@@ -350,3 +352,40 @@ def test_shadow_mesma_revisao_aceita_so_mesmo_sha_e_mesmas_consultas():
     sem_sha = dict(m_base, git_sha="desconhecido")
     with pytest.raises(ShadowIncomparavel):
         avaliar_shadow(sem_sha, dict(m_cand, git_sha="desconhecido"), exigir_mesma_revisao=True)
+
+
+def test_simulacao_de_drift_nunca_falha_o_ci(tmp_path, monkeypatch):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    saida = tmp_path / "relatorio.json"
+    assert main(["--output", str(saida), "--falhar-em-alerta"]) == 0
+    relatorio = json.loads(saida.read_text(encoding="utf-8"))
+    assert relatorio["ensaio_drift_e_recuperacao"]["cenario_a_drift_dados_recuperacao"][
+        "avaliacao_alertas"]["status_geral"] == "CRITICAL"
+    assert relatorio["sinais_reais_de_falha"] == []
+
+
+def test_coleta_atual_critica_falha_o_ci_e_escreve_resumo(tmp_path, monkeypatch):
+    coleta = _execucao_nova("2026-12-11T10:00:00+00:00")
+    for item in coleta["resultados"][:4]:
+        item["chat_status"] = 502
+    arquivo = tmp_path / "coleta.json"
+    arquivo.write_text(json.dumps(coleta), encoding="utf-8")
+    resumo = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(resumo))
+
+    args = ["--output", str(tmp_path / "r.json"), "--coleta-atual-json", str(arquivo)]
+    assert main(args) == 0  # sem a opção, só informa
+    assert main([*args, "--falhar-em-alerta"]) == 1
+    texto = resumo.read_text(encoding="utf-8")
+    assert "COLETA_ATUAL_DEGRADACAO_PROVEDOR_ERROS" in texto
+    assert "nunca falham o workflow" in texto
+
+
+def test_motivos_de_falha_sonda_e_revalidacao():
+    assert motivos_de_falha({"sonda_producao_azure": {"health_ok": True, "retrieve_probe_ok": False}}) == [
+        "SONDA_RETRIEVE_FALHOU"
+    ]
+    pendente = {"ensaio_drift_e_recuperacao": {"revalidacao_pos_recuperacao": {"status": "PENDENTE"}}}
+    assert motivos_de_falha(pendente) == []
+    invalida = {"ensaio_drift_e_recuperacao": {"revalidacao_pos_recuperacao": {"status": "INVALIDA"}}}
+    assert motivos_de_falha(invalida) == ["REVALIDACAO_INVALIDA"]
