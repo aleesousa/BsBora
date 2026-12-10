@@ -631,3 +631,39 @@ main:is([data-view="guia"], [data-view="financeiro"]) .page-heading > div > p:la
 .event-schedule { color: var(--muted); font-size: 12px; line-height: 1.5; margin-bottom: 6px; }
 .catalog-sample { color: var(--muted); font-size: 11px; line-height: 1.5; margin-top: 4px; }
 #main[data-view="favoritos"] .catalog-sample { display: none; }
+
+@media (max-width: 700px) {
+  #main .calendar-card {
+    --calendar-inset: clamp(12px, 4vw, 20px);
+    margin-bottom: 20px;
+    padding: 16px var(--calendar-inset) 0;
+    border-color: var(--primary-border);
+  }
+
+  #explore-content > .calendar-card { margin-block: 18px 0; }
+
+  #main .calendar-card .side-heading h2 { font-size: 18px; }
+  #main .calendar-card .side-heading > .icon { width: 20px; height: 20px; color: var(--primary); }
+  #main .calendar-card > p { margin-top: 4px; font-size: 13px; }
+  #main .calendar-card .calendar-heading { margin: 8px 0 4px; }
+  #main .calendar-card .calendar-heading strong { font-size: 14px; }
+  #main .calendar-card .calendar-heading .icon-button { width: 44px; height: 44px; }
+  #main .calendar-card .calendar-heading .icon { width: 17px; height: 17px; }
+  #main .calendar-card .calendar-week,
+  #main .calendar-card .calendar-legend { font-size: 11px; }
+  #main .calendar-card .calendar-days > * { aspect-ratio: auto; }
+  #main .calendar-card .calendar-days button { min-height: 40px; font-size: 13px; }
+  #main .calendar-card .calendar-days button:not(:disabled, .free, .planned) {
+    border-color: var(--line);
+    background: var(--surface-muted);
+  }
+  #main .calendar-card .calendar-days button:hover:not(:disabled, .free, .planned) {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  #main .calendar-card .free-days-caption {
+    margin-inline: calc(-1 * var(--calendar-inset));
+    padding: 10px var(--calendar-inset);
+    font-size: 12px;
+  }
+}
