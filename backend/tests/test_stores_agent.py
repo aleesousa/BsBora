@@ -106,7 +106,14 @@ def test_stores_tool_wrapper():
     assert resp.nome_local is not None
 
 
-def test_endpoint_api_stores_check():
+def test_endpoint_api_stores_check(monkeypatch):
+    # Isola o teste do Supabase real: com `locais_osm` carregado, o resultado depende dos
+    # dados do momento (ex.: "Padaria em Samambaia Norte" casava com uma academia).
+    from backend.agents import stores as stores_mod
+
+    monkeypatch.setattr(stores_mod, "_supabase_osm_credentials", lambda: None)
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE", None)
+    monkeypatch.setattr(stores_mod, "_CATALOG_CACHE_AT", 0.0)
     app = create_app()
     client = TestClient(app)
 
