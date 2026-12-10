@@ -11,6 +11,7 @@ from backend.experiments.mlops_monitor_drift import (
     DEFAULT_DEEPSEEK_PATH,
     DEFAULT_OLLAMA_PATH,
     RegraAlvoAusente,
+    ShadowIncomparavel,
     agregar_logs_estruturados,
     coletar_bateria,
     definir_estrategia_rollback,
@@ -316,3 +317,36 @@ def test_coletor_grava_formato_81_com_event_ranking_sem_texto_da_resposta():
     metricas = resumir_avaliacao_referencia(coleta)
     assert metricas["fallback_medido"] is True
     assert metricas["taxa_fallback_pct"] == 50.0
+
+
+def test_comparativo_entre_revisoes_diferentes_e_replay_nao_shadow():
+    m_ollama = resumir_avaliacao_referencia(_carregar_json(DEFAULT_OLLAMA_PATH))
+    m_deepseek = resumir_avaliacao_referencia(_carregar_json(DEFAULT_DEEPSEEK_PATH))
+    res = avaliar_shadow(m_ollama, m_deepseek)
+    assert res["modo"] == "comparativo_offline_replay"
+    assert res["mesma_revisao"] is False
+    assert res["mesmas_consultas"] is True
+    assert res["trafego_real"] is False
+    assert res["execucoes"]["baseline"]["git_sha"] == "d48b76c"
+    assert res["execucoes"]["candidata"]["git_sha"] == "c97346e"
+    assert "Não é shadow" in res["aviso_comparabilidade"]
+
+    with pytest.raises(ShadowIncomparavel, match="d48b76c"):
+        avaliar_shadow(m_ollama, m_deepseek, exigir_mesma_revisao=True)
+
+
+def test_shadow_mesma_revisao_aceita_so_mesmo_sha_e_mesmas_consultas():
+    base = _execucao_nova("2026-12-11T10:00:00+00:00")
+    cand = _execucao_nova("2026-12-11T10:30:00+00:00")
+    m_base, m_cand = resumir_avaliacao_referencia(base), resumir_avaliacao_referencia(cand)
+    res = avaliar_shadow(m_base, m_cand, exigir_mesma_revisao=True)
+    assert res["modo"] == "shadow_mesma_revisao"
+    assert res["decisao"] == "PROMOVER"
+
+    cand["resultados"] = cand["resultados"][:-1]  # uma consulta a menos
+    with pytest.raises(ShadowIncomparavel, match="mesmas consultas = False"):
+        avaliar_shadow(m_base, resumir_avaliacao_referencia(cand), exigir_mesma_revisao=True)
+
+    sem_sha = dict(m_base, git_sha="desconhecido")
+    with pytest.raises(ShadowIncomparavel):
+        avaliar_shadow(sem_sha, dict(m_cand, git_sha="desconhecido"), exigir_mesma_revisao=True)

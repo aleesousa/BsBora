@@ -246,6 +246,8 @@ def resumir_avaliacao_referencia(payload: dict[str, Any]) -> dict[str, Any]:
         "catalog_source": health.get("catalog_source", "desconhecido"),
         "catalog_tables": health.get("catalog_tables") or [],
         "total_perguntas": total,
+        "ids_perguntas": sorted(str(r.get("id")) for r in resultados),
+        "ambiente_coleta": resumo_orig.get("ambiente"),
         "status_200_qtd": len(sucessos_200),
         "erros_http_qtd": len(erros_http),
         "taxa_erro_http_pct": _pct(len(erros_http), total),
@@ -734,14 +736,37 @@ def definir_estrategia_rollback(configuracoes: dict[str, dict[str, Any]]) -> dic
     }
 
 
+class ShadowIncomparavel(ValueError):
+    """Execuções que não podem ser comparadas como shadow (revisão ou consultas diferentes)."""
+
+
 def avaliar_shadow(
     metricas_baseline: dict[str, Any],
     metricas_candidata: dict[str, Any],
     limiares: dict[str, float] | None = None,
     estrategia_rollback: dict[str, Any] | None = None,
+    *,
+    exigir_mesma_revisao: bool = False,
 ) -> dict[str, Any]:
-    """Compara configuração candidata em shadow com a baseline nas mesmas consultas."""
+    """Compara a configuração candidata com a baseline nas mesmas consultas.
+
+    - Mesma revisão de código e mesmas consultas: ``shadow_mesma_revisao`` (só muda a
+      configuração do modelo, então a diferença é atribuível a ela).
+    - Revisões diferentes: ``comparativo_offline_replay``. Outras mudanças de código entre
+      as revisões podem explicar parte da diferença; não é shadow no sentido estrito.
+    Nenhum dos modos espelha tráfego real de usuários.
+    """
     cfg = limiares or POLITICA_MONITORAMENTO_MLOPS["limiares"]
+    sha_base, sha_cand = metricas_baseline.get("git_sha"), metricas_candidata.get("git_sha")
+    sha_conhecido = bool(sha_base) and sha_base != "desconhecido"
+    mesma_revisao = sha_conhecido and sha_base == sha_cand
+    mesmas_consultas = metricas_baseline.get("ids_perguntas") == metricas_candidata.get("ids_perguntas")
+    if exigir_mesma_revisao and not (mesma_revisao and mesmas_consultas):
+        raise ShadowIncomparavel(
+            f"Shadow exige mesma revisão e mesmas consultas: revisões {sha_base!r} x {sha_cand!r}, "
+            f"mesmas consultas = {mesmas_consultas}."
+        )
+    modo = "shadow_mesma_revisao" if mesma_revisao and mesmas_consultas else "comparativo_offline_replay"
     baseline_aprovada = avaliar_alertas_mlops(metricas_baseline, cfg)["status_geral"] == "OK"
 
     criterios = {
@@ -778,8 +803,23 @@ def avaliar_shadow(
     )
 
     return {
-        "ambiente": "homologacao_local_shadow_replay",
+        "modo": modo,
+        "mesma_revisao": mesma_revisao,
+        "mesmas_consultas": mesmas_consultas,
+        "trafego_real": False,
         "interferencia_usuario": False,
+        "execucoes": {
+            "baseline": {"git_sha": sha_base, "executado_em": metricas_baseline.get("executado_em"),
+                         "ambiente": metricas_baseline.get("ambiente_coleta") or "homologacao_local"},
+            "candidata": {"git_sha": sha_cand, "executado_em": metricas_candidata.get("executado_em"),
+                          "ambiente": metricas_candidata.get("ambiente_coleta") or "homologacao_local"},
+        },
+        "aviso_comparabilidade": (
+            "Mesma revisão e mesmas consultas: a diferença é atribuível à configuração do modelo."
+            if modo == "shadow_mesma_revisao"
+            else "Execuções gravadas em revisões e datas diferentes: outras mudanças de código e do "
+            "catálogo podem explicar parte da diferença. Não é shadow no sentido estrito."
+        ),
         "amostra_consultas": metricas_candidata["total_perguntas"],
         "baseline": {
             "provider": metricas_baseline["provider"],
@@ -1071,6 +1111,18 @@ def main(argv: list[str] | None = None) -> int:
         help="Execução nova (de --coletar) feita depois da ação de recuperação.",
     )
     parser.add_argument(
+        "--shadow-baseline-json",
+        type=Path,
+        default=None,
+        help="Coleta (--coletar) da configuração atual. Exige a mesma revisão da candidata.",
+    )
+    parser.add_argument(
+        "--shadow-candidata-json",
+        type=Path,
+        default=None,
+        help="Coleta (--coletar) da configuração candidata, na mesma revisão da baseline.",
+    )
+    parser.add_argument(
         "--incidente-em",
         type=str,
         default=None,
@@ -1112,6 +1164,20 @@ def main(argv: list[str] | None = None) -> int:
     avaliacao_shadow_res = avaliar_shadow(
         metricas_ollama, metricas_deepseek, estrategia_rollback=estrategia_rollback
     )
+
+    if bool(args.shadow_baseline_json) != bool(args.shadow_candidata_json):
+        parser.error("Informe --shadow-baseline-json e --shadow-candidata-json juntos.")
+    shadow_mesma_revisao = None
+    if args.shadow_baseline_json:
+        try:
+            shadow_mesma_revisao = avaliar_shadow(
+                resumir_avaliacao_referencia(json.loads(args.shadow_baseline_json.read_text(encoding="utf-8"))),
+                resumir_avaliacao_referencia(json.loads(args.shadow_candidata_json.read_text(encoding="utf-8"))),
+                estrategia_rollback=estrategia_rollback,
+                exigir_mesma_revisao=True,
+            )
+        except ShadowIncomparavel as exc:
+            parser.error(str(exc))
 
     # Demonstração de agregação de logs estruturados (chat_response + planner_fase + planner_catalogo)
     amostra_logs = [
@@ -1163,6 +1229,7 @@ def main(argv: list[str] | None = None) -> int:
         "agregacao_logs_estruturados": agregacao_logs,
         "ensaio_drift_e_recuperacao": ensaio_drift,
         "avaliacao_shadow": avaliacao_shadow_res,
+        "avaliacao_shadow_mesma_revisao": shadow_mesma_revisao,
         "estrategia_rollback": estrategia_rollback,
         "sonda_producao_azure": sonda_producao,
     }
@@ -1185,7 +1252,9 @@ def main(argv: list[str] | None = None) -> int:
         ]["status_geral"],
         "revalidacao_status": ensaio_drift["revalidacao_pos_recuperacao"]["status"],
         "alvo_rollback": (estrategia_rollback["alvo_rollback"] or {}).get("git_sha"),
+        "shadow_modo": avaliacao_shadow_res["modo"],
         "shadow_decisao": avaliacao_shadow_res["decisao"],
+        "shadow_mesma_revisao_decisao": shadow_mesma_revisao["decisao"] if shadow_mesma_revisao else None,
         "producao_health_ok": sonda_producao["health_ok"] if sonda_producao else None,
         "producao_retrieve_ok": sonda_producao["retrieve_probe_ok"] if sonda_producao else None,
     }
@@ -1200,7 +1269,9 @@ def main(argv: list[str] | None = None) -> int:
             f"- Drift de dados induzido: `{resumo_stdout['drift_dados_status']}`",
             f"- Degradação de provedor induzida: `{resumo_stdout['drift_provedor_status']}`",
             f"- Revalidação pós-recuperação: `{resumo_stdout['revalidacao_status']}`",
-            f"- Decisão Shadow (`qwen2.5:3b` -> `deepseek-flash`): `{resumo_stdout['shadow_decisao']}`",
+            f"- Comparativo `qwen2.5:3b` -> `deepseek-flash` ({resumo_stdout['shadow_modo']}): "
+            f"`{resumo_stdout['shadow_decisao']}`",
+            f"- Shadow na mesma revisão: `{resumo_stdout['shadow_mesma_revisao_decisao'] or 'não executado'}`",
             f"- Alvo de rollback (revisão aprovada): `{resumo_stdout['alvo_rollback']}`",
         ]
         with open(step_summary, "a", encoding="utf-8") as fh:
