@@ -18,6 +18,7 @@ import re
 import time
 from typing import Literal
 import unicodedata
+from weakref import WeakKeyDictionary
 
 import httpx
 
@@ -247,13 +248,16 @@ SHIFT_LABELS: dict[str, str] = {
     "noite": "noite",
 }
 
-# Cache em memória: (chave_ra_canonica, data_iso, turno, id_transporte) -> (timestamp_monotonic, WeatherForecast)
-_WEATHER_CACHE: dict[tuple[str, str, str, int], tuple[float, WeatherForecast]] = {}
+# Cada cliente mantém suas previsões enquanto existir. Chamadas sem cliente usam o cache padrão.
+_WeatherCache = dict[tuple[str, str, str], tuple[float, WeatherForecast]]
+_WEATHER_CACHE: _WeatherCache = {}
+_WEATHER_CACHE_BY_CLIENT: WeakKeyDictionary[httpx.AsyncClient, _WeatherCache] = WeakKeyDictionary()
 
 
 def clear_weather_cache() -> None:
     """Limpa o cache em memória de previsões meteorológicas."""
     _WEATHER_CACHE.clear()
+    _WEATHER_CACHE_BY_CLIENT.clear()
 
 
 def get_inmet_monthly_reference(data_consulta: date) -> dict[str, object]:
@@ -643,12 +647,14 @@ async def get_weather_forecast(
             ),
         )
 
-    transport_id = id(getattr(client, "_transport", None)) if client is not None else 0
-    cache_key = (canonical_key, date_str, turno_chave, transport_id)
+    cache = None
+    if use_cache:
+        cache = _WEATHER_CACHE if client is None else _WEATHER_CACHE_BY_CLIENT.setdefault(client, {})
+    cache_key = (canonical_key, date_str, turno_chave)
     now_mono = time.monotonic()
 
-    if use_cache and cache_key in _WEATHER_CACHE:
-        cached_at, cached_forecast = _WEATHER_CACHE[cache_key]
+    if cache is not None and cache_key in cache:
+        cached_at, cached_forecast = cache[cache_key]
         if (now_mono - cached_at) <= WEATHER_CACHE_TTL_SECONDS:
             if cached_forecast.regiao == ra_display and cached_forecast.localizacao_aproximada == is_fallback:
                 return cached_forecast.model_copy(deep=True)
@@ -913,8 +919,8 @@ async def get_weather_forecast(
             aviso=aviso,
         )
 
-        if use_cache:
-            _WEATHER_CACHE[cache_key] = (now_mono, resultado.model_copy(deep=True))
+        if cache is not None:
+            cache[cache_key] = (now_mono, resultado.model_copy(deep=True))
 
         return resultado
 
