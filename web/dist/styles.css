@@ -615,28 +615,34 @@ main[data-view="guia"] .page-heading > div > p:last-child {
 .detail-close-form button { width: 44px; height: 44px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 50%; box-shadow: var(--shadow); }
 #detail-feedback { margin: 80px 24px; }
 #detail-sheet { height: 100%; }
-#detail-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.detail-scroll { position: relative; height: 100%; overflow: auto; overscroll-behavior: contain; }
-.detail-glass {
-  width: clamp(450px, 48%, 780px);
-  margin-left: auto;
-  min-height: 100%;
-  padding: clamp(76px, 10vh, 110px) clamp(28px, 4vw, 70px) 40px;
-  background: color-mix(in srgb, var(--surface) 81%, transparent);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  border-left: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+.detail-scroll {
+  height: 100%;
+  padding-top: max(66px, calc(env(safe-area-inset-top) + 52px));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#detail-photo, .detail-content {
+  max-width: 72rem;
+  margin-inline: auto;
+}
+#detail-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 64dvh;
+  aspect-ratio: auto 16 / 9;
+  object-fit: contain;
+  background: var(--surface-muted);
+}
+.detail-content {
+  padding: clamp(26px, 4vw, 44px) clamp(20px, 4vw, 54px) 40px;
   overflow-wrap: anywhere;
 }
 #detail-category { display: inline-block; padding: 4px 12px; background: var(--photo-surface); color: var(--photo-ink); border-radius: 20px; font-weight: 700; }
 #detail-name { font-size: clamp(28px, 3.5vw, 54px); line-height: 1.12; margin: 18px 0 8px; }
 #detail-description { margin: 22px 0; line-height: 1.65; font-size: 1rem; }
-.detail-glass .source-note, .detail-glass .photo-credit { font-size: 12px; margin: 16px 0 0; color: var(--ink); }
-.detail-glass a { color: var(--ink); text-decoration: underline; }
-@media (max-width: 740px) {
-  .detail-scroll { padding-top: 32dvh; }
-  .detail-glass { width: 100%; min-height: 68dvh; padding: 26px 20px 36px; border: 0; border-radius: 20px 20px 0 0; }
-}
+.detail-content .source-note, .detail-content .photo-credit { font-size: 12px; margin: 16px 0 0; color: var(--ink); }
+.detail-content a { color: var(--ink); text-decoration: underline; }
 .trip-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px 24px; padding-top: 18px; border-top: 1px solid var(--line); }
 .trip-facts dt { color: var(--ink); }
 .trip-facts dd { margin: 2px 0 0; font-weight: 600; }
