@@ -90,6 +90,7 @@ class Context(Contract):
 class ChatRequest(Contract):
     message: Text
     history: list[Message] = Field(default_factory=list, max_length=12)
+    information_only: bool = False
     agent_planning: bool = False
     transport: Literal["onibus", "carro", "moto", "uber"] = "onibus"
     catalog_source: Literal["supabase", "demo"]

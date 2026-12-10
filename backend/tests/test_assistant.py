@@ -97,6 +97,35 @@ def test_roteiro_enriquecido_com_dados_do_banco_e_total_deterministico():
     assert "Transporte" in " ".join(data["warnings"])
 
 
+@pytest.mark.parametrize("message", ["Monte um roteiro cultural", "Planeje meu fim de semana", "Marque para amanhã"])
+def test_chat_informativo_encaminha_planejamento_sem_chamar_modelo(message):
+    with client_for(tours=[]) as client:
+        response = client.post("/api/chat", json={**BODY, "information_only": True, "agent_planning": True,
+                                                 "message": message})
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert "Planejar com custos" in data["message"]
+    assert data["itinerary"] == []
+    assert data["schedule_requested"] is False
+    assert data["required_context_month"] is None
+    assert data["observability"]["model_called"] is False
+
+
+@pytest.mark.parametrize("message", ["Quero fazer um passeio cultural", "Quais passeios culturais você indica amanhã?"])
+def test_chat_informativo_preserva_indicacoes_e_descarta_roteiro_do_modelo(message):
+    capture = []
+    with client_for(capture=capture, draft={"message": "Seu roteiro está pronto", "itinerary": [STEP]}) as client:
+        response = client.post("/api/chat", json={**BODY, "information_only": True, "message": message})
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["itinerary"] == []
+    assert data["place_references"][0]["codigo"] == TOUR["codigo"]
+    assert data["place_references"][0]["fonte_url"] == TOUR["fonte_url"]
+    assert "roteiro" not in data["message"]
+    assert capture[0]["format"]["properties"]["itinerary"] == {"const": []}
+    assert "codigos_permitidos_no_roteiro" not in capture[0]["messages"][1]["content"]
+
+
 @pytest.mark.parametrize("step,change", [
     ({**STEP, "codigo": "INVENTADO"}, {}),
     ({**STEP, "date": (DAY + timedelta(days=1)).isoformat()}, {}),

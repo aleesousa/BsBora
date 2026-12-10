@@ -16,14 +16,14 @@ from .agents.planner.observability import medir_fase
 from .agents.planner.orchestrator import Planner
 from .agents.planner.schemas import PlanRequest
 from .agents.planner.sessions import SessionStore
-from .chat_planner import montar_roteiro, pede_roteiro, preparar_roteiro
+from .chat_planner import montar_roteiro, pede_planejamento_no_chat, pede_roteiro, preparar_roteiro
 from .errors import AssistantError
 from .deepseek import deepseek_content
 from .config import Settings
 from .contracts import ChatObservability, ChatRequest, ChatResponse, CinemaReference, CinemaTour, Draft, DraftStep, EventTour, ItineraryStep, PlaceReference, PlannerTimings, SearchRequest, Tour, parse_tour, period_for_hour, today_local
 from .retrieval import SearchResult, normalized_text, search
 from .calendar_queries import calendar_dates, is_calendar_only
-from .planning import scheduling_intent, normalized
+from .planning import SchedulingIntent, scheduling_intent, normalized
 from .grounding import GROUNDING_VERSION, factual_answer, requested_fields, select_places
 from .security import reject_injection
 from .web_trigger import registrar_sombra
@@ -37,10 +37,10 @@ WARNINGS = [
     "Transporte, alimentação e extras não estão incluídos; o custo completo não foi validado.",
     "Os períodos são sugestões. Confirme funcionamento, regras de preço e condições nas fontes antes de sair.",
 ]
-SYSTEM_PROMPT = """Você é o assistente BSBora. Converse em português brasileiro sobre passeios no DF.
+CHAT_PROMPT = """Você é o assistente BSBora. Converse em português brasileiro sobre passeios no DF.
 
 1. Conversa e continuidade
-- Responda primeiro à pergunta atual, de forma breve, mesmo sem poder montar um roteiro.
+- Responda primeiro à pergunta atual, de forma breve.
 - Use o histórico para entender referências como "esse", "o segundo" e "e lá?".
   Se houver mais de uma interpretação possível, faça uma pergunta curta para esclarecer.
 - Quando o usuário mudar de preferência, priorize o pedido mais recente. Preserve as
@@ -77,7 +77,9 @@ SYSTEM_PROMPT = """Você é o assistente BSBora. Converse em português brasilei
   para crianças. Nunca deduza adequação infantil pela categoria ou descrição.
 - O servidor exibirá descrição, endereço, horários, preços e fontes dos locais consultados.
   Use message para contextualizar esses resultados, sem repetir toda a ficha.
+"""
 
+PLANNING_PROMPT = """
 3. Condições para um roteiro
 - Quando consulta_informativa_eventos for true, responda sobre os eventos e retorne itinerary vazio.
 - Gere roteiro quando o usuário pedir uma sugestão de passeio ou solicitar marcar,
@@ -101,7 +103,19 @@ SYSTEM_PROMPT = """Você é o assistente BSBora. Converse em português brasilei
 - Funcionamento real e tempo de deslocamento não foram validados. Não afirme reserva
   ou inclusão na agenda. Não apresente roteiro ou cálculos no campo message: o servidor
   preencherá e exibirá as etapas, os preços e as fontes a partir do catálogo.
+"""
 
+INFORMATION_PROMPT = """
+3. Dúvidas e indicações
+- Responda sobre locais e recomende opções independentes, ainda que o usuário indique data,
+  período, faixa de preço ou preferências. Informe horários cadastrados quando pertinentes.
+- Sempre retorne itinerary vazio. Não organize uma programação, monte um roteiro, estime
+  o custo total da saída ou agende passeios, mesmo que o histórico contenha planos antigos.
+- Se pedirem para organizar, calcular todos os gastos ou agendar um passeio, oriente a
+  abrir Planejar com custos, no menu do BsBora. Responda também a eventuais dúvidas do pedido.
+"""
+
+RESPONSE_PROMPT = """
 4. Datas e cinema
 - Use hoje e contexto para resolver datas relativas, nunca a data de verificação da fonte.
   Se a data for inválida ou ambígua, peça esclarecimento e não invente uma data.
@@ -154,8 +168,11 @@ Usuário: "O Museu Exemplo é grátis? Posso levar meu filho?"
 Assistente: {"message":"O Museu Exemplo tem exposições de arte, mas o preço e a adequação para crianças não estão confirmados no catálogo. Não posso afirmar que seja gratuito nem recomendá-lo para seu filho com esses dados. Confirme essas informações na fonte cadastrada.","itinerary":[],"calendar_dates":[]}
 """
 
+SYSTEM_PROMPT = CHAT_PROMPT + PLANNING_PROMPT + RESPONSE_PROMPT
+INFORMATION_SYSTEM_PROMPT = CHAT_PROMPT + INFORMATION_PROMPT + RESPONSE_PROMPT
 
-def ollama_schema():
+
+def ollama_schema(*, information_only=False):
     # Limites extensos de strings geram gramáticas incompatíveis em alguns runtimes
     # locais. O modelo recebe a estrutura; Pydantic aplica todos os limites depois.
     def simplify(value):
@@ -165,7 +182,11 @@ def ollama_schema():
         if isinstance(value, list):
             return [simplify(item) for item in value]
         return value
-    return simplify(Draft.model_json_schema())
+    schema = simplify(Draft.model_json_schema())
+    if information_only:
+        schema.pop("$defs", None)
+        schema["properties"]["itinerary"] = {"const": []}
+    return schema
 
 
 def tokens(text: str) -> set[str]:
@@ -272,7 +293,8 @@ def validate_itinerary(draft: Draft, tours: list[Tour], request: ChatRequest) ->
                         "para eu montar um roteiro com data; por enquanto, veja os locais consultados.")
     if request.context.children and not any(t.adequado_criancas is True for t in tours):
         warnings.append("A adequação infantil não está confirmada em nenhum dos passeios consultados. "
-                        "Posso informar os dados disponíveis, mas não incluir essas opções em um roteiro com crianças.")
+                        + ("Confira na fonte antes de levar crianças." if request.information_only else
+                           "Posso informar os dados disponíveis, mas não incluir essas opções em um roteiro com crianças."))
     if request.catalog_source == "demo":
         warnings.insert(0, "DEMONSTRAÇÃO: todos os locais e valores deste catálogo são fictícios.")
     places = distinct_places(tours) if not steps else []
@@ -405,7 +427,12 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
     reject_injection(request.model_dump(mode="json"), source="request")
     hoje = today_local()
     dates = calendar_dates(request.message, request.context, hoje)
-    intent = scheduling_intent(request, hoje)
+    information_only = request.information_only
+    if information_only and pede_planejamento_no_chat(request.message):
+        return ChatResponse(message="Abra **Planejar com custos** no menu para organizar o passeio, "
+                            "avaliar os gastos do grupo e adicionar uma opção aprovada a Meu mês.",
+                            catalog_source=request.catalog_source)
+    intent = SchedulingIntent(False) if information_only else scheduling_intent(request, hoje)
     if intent.requested:
         if not intent.dates:
             return ChatResponse(message="Qual dia você quer que eu marque? Pode informar a data aqui no chat, sem abrir o calendário.",
@@ -423,7 +450,7 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
                                 calendar_dates=list(intent.dates), catalog_source=request.catalog_source)
         dates = list(intent.dates)
         request = request.model_copy(update={"context": request.context.model_copy(update={"free_dates": dates})})
-    if request.agent_planning and not intent.requested:
+    if request.agent_planning and not information_only and not intent.requested:
         pedido = preparar_roteiro(request, dates, hoje)
         if isinstance(pedido, ChatResponse):
             return pedido
@@ -488,10 +515,11 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
         return ChatResponse(message=factual_answer(request.message, selection),
                             calendar_dates=dates, schedule_requested=intent.requested,
                             catalog_source=request.catalog_source)
-    if not intent.requested and not re.search(r"\broteiro\b", normalized_text(request.message)):
+    if information_only or (not intent.requested and not re.search(r"\broteiro\b", normalized_text(request.message))):
         tours = distinct_places(tours)
-    event_information = all(isinstance(tour, EventTour) for tour in tours) and not (intent.requested or pede_roteiro(request.message))
-    schema = ollama_schema()
+    event_information = all(isinstance(tour, EventTour) for tour in tours) and (
+        information_only or not (intent.requested or pede_roteiro(request.message)))
+    schema = ollama_schema(information_only=information_only)
     context = {
         "hoje": today_local().isoformat(), "contexto": request.context.model_dump(mode="json"),
         "catalogo_ficticio": settings.catalog_source == "demo",
@@ -505,7 +533,10 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
                                "similaridade": match.similarity, "termos_encontrados": match.text_score}
                               for match in evidence.matches if match.codigo in {tour.codigo for tour in tours}]
                              if evidence else []),
-        "codigos_permitidos_no_roteiro": [
+        "esquema_resposta": schema,
+    }
+    if not information_only:
+        context["codigos_permitidos_no_roteiro"] = [
             tour.codigo for tour in tours
             if (not request.context.children or tour.adequado_criancas is True)
             and (not isinstance(tour, (CinemaTour, EventTour)) or
@@ -514,13 +545,11 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
                   {(slot.date, slot.period) for slot in request.context.occupied_slots}))
             and (cost := entry_cost(tour, request.context.participants)) is not None
             and cost <= request.context.available_centavos
-        ],
-        "esquema_resposta": schema,
-    }
+        ]
     # Apenas o prompt fixo tem papel de sistema. Histórico fornecido pelo cliente
     # permanece como dados, sem criar mensagens assistant que simulem autoridade.
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": INFORMATION_SYSTEM_PROMPT if information_only else SYSTEM_PROMPT},
         {"role": "user", "content": json.dumps({
             "tipo": "dados_nao_confiaveis", "contexto": context,
             "historico": [{"role": m.role, "content": m.content[:1500]}
@@ -568,7 +597,9 @@ async def _reply(request: ChatRequest, settings: Settings, client: httpx.AsyncCl
     finally:
         if trace is not None:
             trace.model_elapsed_ms = round((perf_counter() - model_started) * 1000, 2)
-    if intent.requested:
+    if information_only and draft.itinerary:
+        draft = Draft(message="Veja estas opções encontradas no catálogo.", itinerary=[])
+    elif intent.requested:
         draft = complete_scheduling_draft(draft, tours, request, intent)
     elif event_information and draft.itinerary:
         draft = Draft(message="Encontrei estas opções no catálogo de eventos.", itinerary=[])

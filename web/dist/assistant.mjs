@@ -17,7 +17,7 @@ export function buildChatRequest(message, history, state, trips, month, config, 
   return {
     message,
     history: history.slice(-12),
-    agent_planning: true,
+    information_only: true,
     transport: state.profile.transport === 'aplicativo' ? 'uber' : state.profile.transport,
     ...catalogSelection(config),
     context: {
@@ -73,6 +73,8 @@ export async function requestAssistant(endpoint, body, fetcher = fetch) {
           || (reference.preco_inteira_centavos !== null && (!Number.isSafeInteger(reference.preco_inteira_centavos) || reference.preco_inteira_centavos < 0)))))
       || !Array.isArray(result.itinerary) || !Array.isArray(result.warnings)
       || result.itinerary.length > 6
+      || (body.information_only && (result.itinerary.length || result.schedule_requested
+        || result.planner_itinerary || result.required_context_month))
       || (result.required_context_month && result.itinerary.length)
       || !result.warnings.every(warning => typeof warning === 'string')
       || !Number.isSafeInteger(result.total_entradas_centavos) || result.total_entradas_centavos < 0
