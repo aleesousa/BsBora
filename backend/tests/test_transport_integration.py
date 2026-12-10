@@ -1,6 +1,6 @@
-"""Contrato real Transporte -> Planejador -> Financeiro; somente mapas são simulados."""
+"""Contrato real Transporte -> Planejador -> Financeiro com entradas simuladas."""
 
-from datetime import timedelta
+from datetime import datetime
 import json
 
 import pytest
@@ -9,10 +9,11 @@ from backend.agents import transport
 from backend.agents.financial import FinancialAgent
 from backend.agents.planner import AgentGateway, Planner, PlannerLLM, PlannerSettings, SessionStore
 from backend.agents.planner.financial_proposals import proposta_financeira
-from backend.agents.planner import mocks
+from backend.agents.planner import mocks, orchestrator
 from backend.agents.planner.mocks import CANDIDATOS_MOCK
 from backend.agents.planner.schemas import DetailRequest, PlanRequest
-from backend.contracts import today_local
+from backend.errors import AssistantError
+from dados.scraper import combustivel_pbev_df
 
 SETTINGS = PlannerSettings(agents_mode="real", mock_agents=frozenset({"rag", "eventos", "clima"}), llm_mode="fake")
 BUSCAR_ROTA_REAL = transport.buscar_rota_api
@@ -30,6 +31,26 @@ def mapas_simulados(monkeypatch):
         return 10.0, 20
 
     monkeypatch.setattr(transport, "buscar_rota_api", rota)
+
+
+@pytest.fixture(autouse=True)
+def combustivel_simulado(monkeypatch):
+    monkeypatch.setitem(combustivel_pbev_df.PRECO_MEDIO_ANP_DF_CENTAVOS, "gasolina", 619)
+    monkeypatch.setitem(combustivel_pbev_df.TABELA_PBEV_KM_POR_LITRO["hatch_compacto"], "gasolina",
+                        {"urbano": 13.2, "rodoviario": 15.4})
+    monkeypatch.setitem(combustivel_pbev_df.TABELA_PBEV_KM_POR_LITRO["moto"], "gasolina",
+                        {"urbano": 35.0, "rodoviario": 38.0})
+
+
+@pytest.fixture
+def quinta_simulada(monkeypatch):
+    class RelogioSimulado(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 11, 18, 12, tzinfo=orchestrator.BRASILIA).astimezone(tz)
+
+    monkeypatch.setattr(orchestrator, "datetime", RelogioSimulado)
+    return "2026-11-19"
 
 
 @pytest.mark.anyio
@@ -88,8 +109,8 @@ async def test_localizacao_do_navegador_e_usada_diretamente_na_rota(monkeypatch)
 
 @pytest.mark.anyio
 @pytest.mark.parametrize("meio,participantes,esperado", [
-    ("carro", 2, 1300), ("carro", 6, 2600),
-    ("moto", 2, 433), ("moto", 6, 1299),
+    ("carro", 2, 938), ("carro", 5, 938), ("carro", 6, 1876),
+    ("moto", 2, 354), ("moto", 3, 708), ("moto", 6, 1062),
     ("uber", 2, 4500), ("uber", 6, 9000),
 ])
 async def test_total_de_ida_e_volta_entra_uma_vez_sem_converter_centavos(meio, participantes, esperado):
@@ -98,14 +119,38 @@ async def test_total_de_ida_e_volta_entra_uma_vez_sem_converter_centavos(meio, p
     assert t.distancia_km == 10.0
     assert t.tempo_estimado_min == 20
     assert t.custo_trecho_centavos is None
-    assert len(t.trechos) == 1
-    assert t.trechos[0].sentido == "ida_e_volta"
-    assert t.trechos[0].valor_centavos == esperado
+    trecho, = t.trechos
+    assert trecho.sentido == "ida_e_volta"
+    assert trecho.incidencia == "grupo"
+    assert trecho.tipo_valor == "estimado"
+    assert trecho.valor_centavos == esperado
+    assert trecho.fonte
     f = FinancialAgent().evaluate(proposta_financeira(p, CANDIDATOS_MOCK[0], t))
     assert f.status == "aprovado"
     assert f.total_centavos == esperado
     assert f.saldo_restante_centavos == 0
-    assert f.custos_discriminados[1].quantidade == 1
+    assert f.excedente_orcamento_centavos == 0
+    custo, = [item for item in f.custos_discriminados if item.categoria == "transporte"]
+    assert custo.quantidade == 1
+    assert custo.subtotal_centavos == esperado
+    assert custo.fonte == trecho.fonte
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("meio,participantes,esperado", [
+    ("carro", 2, 1300), ("carro", 6, 2600),
+    ("moto", 2, 433), ("moto", 6, 1299),
+])
+async def test_fallback_de_combustivel_calcula_ida_e_volta_por_veiculo(monkeypatch, meio, participantes, esperado):
+    def base_indisponivel(*args, **kwargs):
+        raise ImportError("Base de combustível indisponível")
+
+    monkeypatch.setattr(combustivel_pbev_df, "estimar_custo_combustivel_centavos", base_indisponivel)
+    p = pedido(meio, participantes, teto=esperado)
+    t = await AgentGateway(SETTINGS)._transporte_real(p, CANDIDATOS_MOCK[0])
+    trecho, = t.trechos
+    assert trecho.sentido == "ida_e_volta"
+    assert trecho.valor_centavos == esperado
 
 
 @pytest.mark.anyio
@@ -165,8 +210,8 @@ async def test_custo_desconhecido_no_novo_contrato_permanece_pendente(monkeypatc
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize("meio,teto", [("carro", 1300), ("onibus", 2400)])
-async def test_duas_fases_do_planejador_usam_transporte_e_financeiro_reais(meio, teto, monkeypatch):
+@pytest.mark.parametrize("meio,teto", [("carro", 938), ("onibus", 2400)])
+async def test_duas_fases_do_planejador_usam_transporte_e_financeiro_reais(meio, teto, monkeypatch, quinta_simulada):
     # Um passeio aberto e uma alternativa coberta gratuita, para isolar o transporte.
     coberto = CANDIDATOS_MOCK[1].model_copy(update={
         "preco_minimo": CANDIDATOS_MOCK[0].preco_minimo,
@@ -175,18 +220,56 @@ async def test_duas_fases_do_planejador_usam_transporte_e_financeiro_reais(meio,
     })
     monkeypatch.setattr(mocks, "CANDIDATOS_MOCK", [CANDIDATOS_MOCK[0], coberto])
     p = Planner(AgentGateway(SETTINGS), PlannerLLM(SETTINGS), SessionStore())
-    hoje = today_local()
-    quinta = hoje + timedelta(days=(3 - hoje.weekday()) % 7 or 7)
-    plano = await p.planejar(pedido(meio, data=quinta, teto=teto).model_copy(
+    plano = await p.planejar(pedido(meio, data=quinta_simulada, teto=teto).model_copy(
         update={"mensagem": "Quero um passeio ao ar livre"}))
-    assert [s.codigo for s in plano.sugestoes] == [CANDIDATOS_MOCK[0].codigo]
-    assert all(s.status_financeiro == "aprovado" and s.custo_total_centavos == teto for s in plano.sugestoes)
+    sugestao, = plano.sugestoes
+    assert sugestao.codigo == CANDIDATOS_MOCK[0].codigo
+    assert sugestao.status_financeiro == "aprovado" and sugestao.custo_total_centavos == teto
     assert all(r.situacao == "ok" and r.fonte == "real" for r in plano.agentes if r.agente in {"transporte", "financeiro"})
     detalhe = await p.detalhar(DetailRequest(session_id=plano.session_id, opcao=1))
-    assert detalhe.custos.status == "aprovado" and detalhe.custos.total_centavos == teto
     assert detalhe.plano_b_chuva.codigo == coberto.codigo
-    assert detalhe.plano_b_chuva.custos.status == "aprovado"
-    assert detalhe.plano_b_chuva.custos.total_centavos == teto
+    for custos in (sugestao.custos, detalhe.custos, detalhe.plano_b_chuva.custos):
+        assert custos.status == "aprovado"
+        assert custos.total_centavos == teto
+        assert custos.saldo_restante_centavos == 0
+        assert custos.excedente_orcamento_centavos == 0
+
+
+@pytest.mark.anyio
+async def test_deficit_de_um_centavo_bloqueia_sugestao_e_detalhamento(monkeypatch, quinta_simulada):
+    monkeypatch.setattr(mocks, "CANDIDATOS_MOCK", [CANDIDATOS_MOCK[0]])
+    gateway = AgentGateway(SETTINGS)
+    planner = Planner(gateway, PlannerLLM(SETTINGS), SessionStore())
+
+    insuficiente = await planner.planejar(pedido(data=quinta_simulada, teto=937))
+    assert insuficiente.sugestoes == []
+    avaliacao, = insuficiente.avaliacoes_financeiras
+    assert avaliacao.resultado.total_centavos == 938
+
+    aprovado = await planner.planejar(pedido(data=quinta_simulada, teto=938))
+    sugestao, = aprovado.sugestoes
+    assert sugestao.status_financeiro == "aprovado"
+
+    avaliacoes_detalhe = []
+    avaliar_real = gateway._financeiro_real
+
+    async def registrar_avaliacao(proposta):
+        resultado = await avaliar_real(proposta)
+        avaliacoes_detalhe.append(resultado)
+        return resultado
+
+    # A reavaliação consulta o preço de novo. R$ 6,20/L eleva o custo para 939 centavos.
+    monkeypatch.setattr(gateway, "_financeiro_real", registrar_avaliacao)
+    monkeypatch.setitem(combustivel_pbev_df.PRECO_MEDIO_ANP_DF_CENTAVOS, "gasolina", 620)
+    with pytest.raises(AssistantError, match="revisao_necessaria") as erro:
+        await planner.detalhar(DetailRequest(session_id=aprovado.session_id, opcao=sugestao.opcao))
+    assert erro.value.status == 409
+    detalhe, = avaliacoes_detalhe
+    assert detalhe.total_centavos == 939
+    for custos in (avaliacao.resultado, detalhe):
+        assert custos.status == "revisao_necessaria"
+        assert custos.saldo_restante_centavos == -1
+        assert custos.excedente_orcamento_centavos == 1
 
 
 def eventos_de_log(caplog, evento):

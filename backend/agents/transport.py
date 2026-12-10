@@ -118,17 +118,33 @@ def calcular_onibus(pessoas, is_gratis):
         return 0
     return 1200 * pessoas # R$ 12,00 por pessoa (ida + volta)
 
-def calcular_carro(distancia_ida_km, pessoas):
-    qtd_carros = math.ceil(pessoas / 5)
-    distancia_total = distancia_ida_km * 2  # Ida e Volta
-    custo_por_carro = round((distancia_total / 10) * 650) # 650 = R$ 6,50
-    return custo_por_carro * qtd_carros
+def _custo_combustivel_por_veiculo(distancia_ida_km, categoria, combustivel, preco_litro_centavos, consumo_fallback):
+    """Calcula ida e volta por veículo, com referências fixas se a base falhar."""
+    try:
+        from dados.scraper.combustivel_pbev_df import estimar_custo_combustivel_centavos
 
-def calcular_moto(distancia_ida_km, pessoas):
-    qtd_motos = math.ceil(pessoas / 2)
-    distancia_total = distancia_ida_km * 2
-    custo_por_moto = round((distancia_total / 30) * 650)
-    return custo_por_moto * qtd_motos
+        custo, _, _ = estimar_custo_combustivel_centavos(
+            distancia_ida_km, categoria_veiculo=categoria, combustivel=combustivel,
+            preco_litro_centavos=preco_litro_centavos,
+        )
+        return custo
+    except Exception:
+        return round((distancia_ida_km * 2 / consumo_fallback) * 650)
+
+
+def calcular_carro(distancia_ida_km, pessoas, categoria_veiculo="hatch_compacto",
+                   combustivel="gasolina", preco_litro_centavos=None):
+    custo_por_carro = _custo_combustivel_por_veiculo(
+        distancia_ida_km, categoria_veiculo, combustivel, preco_litro_centavos, consumo_fallback=10,
+    )
+    return custo_por_carro * math.ceil(pessoas / 5)
+
+
+def calcular_moto(distancia_ida_km, pessoas, combustivel="gasolina", preco_litro_centavos=None):
+    custo_por_moto = _custo_combustivel_por_veiculo(
+        distancia_ida_km, "moto", combustivel, preco_litro_centavos, consumo_fallback=30,
+    )
+    return custo_por_moto * math.ceil(pessoas / 2)
 
 def calcular_uber(distancia_ida_km, pessoas):
     qtd_carros = math.ceil(pessoas / 4)
@@ -156,7 +172,7 @@ def verificar_gratuidade(data_str):
     return False
 
 def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viagem, coord_destino=None, *, coord_origem=None):
-    """Estima o custo de ida e volta em centavos para o grupo."""
+    """Estima o custo de ida e volta em centavos para o grupo. Distância e tempo são de ida."""
     if not origem or str(origem).strip() == "":
         return {"erro": "Origem não informada. Por favor, diga de onde você está saindo."}
 
@@ -200,7 +216,7 @@ def calcular_transporte(meio_de_transporte, pessoas, origem, destino, data_viage
         "is_estimativa": True,
         "destino_origem": "coordenadas" if usou_coord_destino else "texto",
         "destino_por_coordenadas": usou_coord_destino,
-        "aviso_interface": "O custo é uma estimativa baseada nas rotas e tarifas médias atuais."
+        "aviso_interface": "O custo é uma estimativa baseada na rota e em valores de referência."
     }
     if aviso:
         resultado["aviso"] = aviso
