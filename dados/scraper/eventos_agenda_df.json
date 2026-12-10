@@ -1,5 +1,32 @@
 [
   {
+    "id_evento": "AGDF-caf-de-andrade-apresenta-chocotone-tostado-com-g",
+    "fonte": "agenda_cultural_df",
+    "nome_evento": "Café de Andrade apresenta chocotone tostado com gelato para o Natal",
+    "categoria": "Gastronomia, Lazer e Feiras",
+    "data_inicio": "2026-12-10",
+    "hora_inicio": "19:00",
+    "data_fim": "2026-12-10",
+    "hora_fim": "22:00",
+    "dia_semana": "quinta-feira",
+    "local_nome": "Brasília — Agenda Cultural DF",
+    "endereco": "Brasília - DF",
+    "bairro": "",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7975,
+    "longitude": -47.8919,
+    "organizador": "Agenda Cultural DF",
+    "gratuito": false,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+    "url_evento": "https://brasilia.deboa.com/gastronomia/cafe-de-andrade-apresenta-chocotone-tostado-com-gelato-para-o-natal/",
+    "publicado": true,
+    "hash_conteudo": "a181eb0a4fc18981",
+    "coletado_em": "2026-12-09T22:06:06-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-12-09T22:06:06-03:00"
+  },
+  {
     "id_evento": "AGDF-sesc-taguatinga-norte-cinema-cultura",
     "fonte": "agenda_cultural_df",
     "nome_evento": "Mostra Sesc de Cinema Independente e Debates — Taguatinga Norte",
@@ -22,9 +49,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "b843e71b22285b10",
-    "coletado_em": "2026-12-08T19:05:04-03:00",
-    "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-08T19:05:04-03:00"
+    "coletado_em": "2026-12-09T22:06:06-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-12-09T22:06:06-03:00"
   },
   {
     "id_evento": "AGDF-sesc-df-circuito-cultural-ras",
@@ -49,9 +76,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "7f9e39e636254fb7",
-    "coletado_em": "2026-12-08T19:05:04-03:00",
-    "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-08T19:05:04-03:00"
+    "coletado_em": "2026-12-09T22:06:06-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-12-09T22:06:06-03:00"
   },
   {
     "id_evento": "AGDF-visite-bsb-orquestra-teatro-nacional",
@@ -76,9 +103,9 @@
     "url_evento": "https://www.visitebrasilia.com.br/",
     "publicado": true,
     "hash_conteudo": "002a86cb9ca32d9f",
-    "coletado_em": "2026-12-08T19:05:04-03:00",
-    "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-08T19:05:04-03:00"
+    "coletado_em": "2026-12-09T22:06:06-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-12-09T22:06:06-03:00"
   },
   {
     "id_evento": "AGDF-deboa-roteiro-feira-economia-criativa",
@@ -103,8 +130,8 @@
     "url_evento": "https://www.visitebrasilia.com.br/",
     "publicado": true,
     "hash_conteudo": "e2f0d4bfb24e94c0",
-    "coletado_em": "2026-12-08T19:05:04-03:00",
-    "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-08T19:05:04-03:00"
+    "coletado_em": "2026-12-09T22:06:06-03:00",
+    "origem_tipo": "live",
+    "verificado_em": "2026-12-09T22:06:06-03:00"
   }
 ]
