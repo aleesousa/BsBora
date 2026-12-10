@@ -295,6 +295,9 @@ class AgentGateway:
                 resultados.append(bruto)
             registros.append(registro)
             extras = dict(chamada.log_extras)
+            if isinstance(bruto, TransportEstimate) and bruto.destino_origem is not None:
+                extras["destino_por_coordenadas"] = bruto.destino_origem == "coordenadas"
+                extras["destino_origem"] = bruto.destino_origem
             if registro.situacao == "falhou":
                 extras["erro_tipo"] = registro.detalhe
             registrar("planner_agente", agente=registro.agente, fonte=registro.fonte, situacao=registro.situacao,
@@ -407,6 +410,7 @@ class AgentGateway:
         return TransportEstimate(
             meio=resposta["meio"], distancia_km=resposta.get("distancia_ida_km"),
             tempo_estimado_min=resposta.get("tempo_estimado_min"),
+            destino_origem=resposta.get("destino_origem"),
             trechos=[ida_e_volta],
         )
 
