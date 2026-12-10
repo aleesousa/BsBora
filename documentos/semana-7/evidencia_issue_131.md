@@ -1,9 +1,9 @@
 # Evidência — Issue #131: Monitoramento, Detecção de Drift, Shadow e Resposta à Degradação
 
 **Issue:** `#131` — `[MLOps] Validar monitoramento, detecção de drift e resposta à degradação`
-**Data de corte:** `2026-12-10` (relatório gerado em `2026-12-10T18:28:50+00:00`, revisão `f50f156`)
+**Data de corte:** `2026-12-10` (relatório gerado em `2026-12-10T20:01:02+00:00`, revisão `315f7d3`)
 **Script reproduzível:** [`backend/experiments/mlops_monitor_drift.py`](../../backend/experiments/mlops_monitor_drift.py)
-**Testes automatizados:** [`backend/tests/test_mlops_monitor_drift.py`](../../backend/tests/test_mlops_monitor_drift.py) (`20 passed`) e [`backend/tests/test_observability.py`](../../backend/tests/test_observability.py)
+**Testes automatizados:** [`backend/tests/test_mlops_monitor_drift.py`](../../backend/tests/test_mlops_monitor_drift.py) (`23 passed`) e [`backend/tests/test_observability.py`](../../backend/tests/test_observability.py)
 **Workflow manual:** [`.github/workflows/monitor_mlops.yml`](../../.github/workflows/monitor_mlops.yml)
 
 **Artefatos desta execução** ([`evidencias/issue-131/`](evidencias/issue-131/)):
@@ -11,7 +11,9 @@
 | Arquivo | O que é | Ambiente |
 | --- | --- | --- |
 | [`execucao_mlops_drift.json`](evidencias/issue-131/execucao_mlops_drift.json) | Relatório consolidado (política, drift, shadow, rollback, sinais reais) | — |
-| [`coleta_producao_azure_49a1417.json`](evidencias/issue-131/coleta_producao_azure_49a1417.json) | Bateria de 15 perguntas contra a demo publicada | **Produção (Azure)** |
+| [`coleta_producao_azure_49a1417.json`](evidencias/issue-131/coleta_producao_azure_49a1417.json) | Bateria de 15 perguntas durante o incidente (`18:21:40Z`) | **Produção (Azure)** |
+| [`coleta_revalidacao_azure_49a1417.json`](evidencias/issue-131/coleta_revalidacao_azure_49a1417.json) | Bateria de 15 perguntas após a recuperação (`18:58:10Z`) | **Produção (Azure)** |
+| [`coleta_bateria_ampliada_azure_49a1417.json`](evidencias/issue-131/coleta_bateria_ampliada_azure_49a1417.json) | Bateria ampliada de 21 perguntas, 11 com alvo nomeado (`19:59:51Z`) | **Produção (Azure)** |
 | [`coleta_shadow_ollama_3cd5632.json`](evidencias/issue-131/coleta_shadow_ollama_3cd5632.json) | Bateria com `CHAT_PROVIDER=ollama` (`qwen2.5:3b`) | Homologação local |
 | [`coleta_shadow_deepseek_3cd5632.json`](evidencias/issue-131/coleta_shadow_deepseek_3cd5632.json) | Bateria com `CHAT_PROVIDER=deepseek` (`deepseek-flash`) | Homologação local |
 
@@ -25,17 +27,18 @@ O monitoramento usa três fontes:
 
 - **Logs estruturados do backend:** `chat_response`, `planner_fase` e `planner_catalogo`, no logger `uvicorn.error`. A partir desta entrega, o `chat_response` também registra **`event_ranking`** (`hybrid`, `text` ou `text_fallback`; `null` quando não há busca). Esse é o sinal de fallback da busca, que antes não existia no log. Só o modo de ranqueamento entra, nunca o texto consultado.
 - **Bateria padronizada da #81:** 15 perguntas, sendo 5 com item nomeado no gabarito, 6 por categoria e 4 de abstenção. O modo `--coletar` executa a bateria contra qualquer ambiente e grava no mesmo formato.
+- **Bateria de monitoramento da #131** ([`bateria_mlops_131.json`](../../backend/experiments/bateria_mlops_131.json)): as 15 perguntas da #81 mais 6 com item nomeado (`NM-01`..`NM-06`), totalizando **11 alvos para o Hit@3 estrito**. Ela é usada com `--coletar --bateria`.
 - **Sonda somente leitura de produção:** `/api/health` e `/api/retrieve`.
 
 A agregação de logs usa uma *allowlist* de campos operacionais (`_CAMPOS_PERMITIDOS_LOG`). Respostas sem chamada ao LLM ficam na chave `provider/sem_modelo`, separadas da latência do modelo.
 
 - **Janela:** rodada pós-release ou disparo manual do workflow.
-- **Amostra mínima:** 15 perguntas, incluindo as 5 de alvo nomeado.
+- **Amostra mínima:** 15 perguntas, com pelo menos 5 de alvo nomeado (o tamanho do conjunto da #81). A bateria de monitoramento tem 11.
 - **Destinos de alerta:** JSON em `stdout`, `$GITHUB_STEP_SUMMARY` no workflow manual e artefato do workflow (30 dias).
 
 | Métrica | Como é medida | Limiar | Alerta | Ação definida |
 | --- | --- | --- | --- | --- |
-| **Hit@3 estrito** | Código exato do gabarito no top-3, nas 5 perguntas com item nomeado (`S3-01` → `PSS-002`, `S3-02` → `PSS-011`, `S3-04` → `PSS-008`, `S3-05` → `PSS-007`, `EV-02` → `EVT-CCB-`) | `< 90%` CRITICAL | `DRIFT_RECUPERACAO_HIT3` | Auditar catálogo, rodar coleta e saneamento, reindexar `pgvector` |
+| **Hit@3 estrito** | Código exato do gabarito no top-3, nas perguntas com item nomeado: 5 da #81 (`S3-01` → `PSS-002`, `S3-02` → `PSS-011`, `S3-04` → `PSS-008`, `S3-05` → `PSS-007`, `EV-02` → `EVT-CCB-`) e 6 da bateria ampliada (`NM-01` → `PSS-001`, `NM-02` → `PSS-003`, `NM-03` → `PSS-005`, `NM-04` → `PSS-010`, `NM-05` → `PSS-018`, `NM-06` → `PSS-046`) | `< 90%` CRITICAL | `DRIFT_RECUPERACAO_HIT3` | Auditar catálogo, rodar coleta e saneamento, reindexar `pgvector` |
 | Aderência de fonte *(informativa)* | A fonte esperada (passeio, evento ou cinema) aparece no top-3, nas 6 perguntas por categoria | — | — | Não comprova relevância; não dispara alerta |
 | **Cobertura de links** | Respostas `200` com alvo que trazem link | `< 85%` WARNING, `< 70%` CRITICAL | `QUEDA_COBERTURA_FONTES` | Corrigir `url_evento`/`fonte_url`; despublicar registros sem fonte |
 | **Erro HTTP** | `chat_status != 200` | `> 10%` CRITICAL | `DEGRADACAO_PROVEDOR_ERROS` | Ver a seção 5 |
@@ -50,7 +53,8 @@ Regras de honestidade das métricas:
 - **Latência "até 5 s"** é publicada com duas bases, cada uma com numerador e denominador da mesma população:
   - `ate_5s_200`: só respostas `200`;
   - `ate_5s_todas`: todas as requisições. É o critério do resumo da #81 e inclui erros rápidos, como o `502` de 1,9 s do `EV-02`.
-- **Sensibilidade:** com 5 perguntas de alvo nomeado, um único erro leva o Hit@3 a 80% e dispara CRITICAL. A tolerância zero é intencional, mas a amostra é pequena (ver a seção 7).
+- **Sensibilidade:** na referência da #81 (5 alvos), um único erro leva o Hit@3 a 80% e dispara CRITICAL. Na bateria de monitoramento (11 alvos), um erro dá 90,9% (OK) e dois dão 81,8% (CRITICAL).
+- **Itens parecidos não contam:** a Torre de TV Digital (`PSS-035`) não vale como acerto para a Torre de TV (`PSS-001`), nem a Ermida Dom Bosco (`PSS-023`) para o Santuário Dom Bosco (`PSS-018`).
 
 ---
 
@@ -60,8 +64,10 @@ Regras de honestidade das métricas:
 # 1. Testes determinísticos (offline)
 .venv/bin/python -m pytest backend/tests/test_mlops_monitor_drift.py backend/tests/test_observability.py -q
 
-# 2. Coletas (cada uma faz 15 chamadas a /api/chat)
+# 2. Coletas (uma chamada a /api/chat por pergunta: 15 na bateria da #81, 21 na ampliada)
 .venv/bin/python -m backend.experiments.mlops_monitor_drift --coletar <URL> --revisao <SHA> --saida-coleta <arquivo.json>
+.venv/bin/python -m backend.experiments.mlops_monitor_drift --coletar <URL> --revisao <SHA> \
+  --bateria backend/experiments/bateria_mlops_131.json --saida-coleta <arquivo.json>
 
 # 3. Relatório consolidado (com revalidação real em produção após a recuperação #142)
 .venv/bin/python -m backend.experiments.mlops_monitor_drift \
@@ -69,7 +75,7 @@ Regras de honestidade das métricas:
   --shadow-baseline-json  documentos/semana-7/evidencias/issue-131/coleta_shadow_ollama_3cd5632.json \
   --shadow-candidata-json documentos/semana-7/evidencias/issue-131/coleta_shadow_deepseek_3cd5632.json \
   --revalidacao-json      documentos/semana-7/evidencias/issue-131/coleta_revalidacao_azure_49a1417.json \
-  --coleta-atual-json     documentos/semana-7/evidencias/issue-131/coleta_revalidacao_azure_49a1417.json \
+  --coleta-atual-json     documentos/semana-7/evidencias/issue-131/coleta_bateria_ampliada_azure_49a1417.json \
   --incidente-em          2026-12-10T18:21:40+00:00 \
   --falhar-em-alerta
 ```
@@ -85,10 +91,10 @@ CHAT_PROVIDER=deepseek .venv/bin/python -m uvicorn backend.main:app --host 127.0
 
 Rode as duas coletas **em sequência**: em paralelo, elas disputam o mesmo Ollama local e distorcem a latência.
 
-Saída observada em `2026-12-10` (após restauração do `ollama-demo`, exit code `0` com `--falhar-em-alerta`):
+Saída observada em `2026-12-10T20:01Z` (após a restauração do `ollama-demo`, com a bateria ampliada como coleta atual; exit code `0` com `--falhar-em-alerta`):
 
 ```json
-{"event": "mlops_drift_validation", "git_sha": "c0bd7f5", "baseline_status": "OK",
+{"event": "mlops_drift_validation", "git_sha": "315f7d3", "baseline_status": "OK",
  "drift_dados_status": "CRITICAL", "drift_provedor_status": "CRITICAL", "revalidacao_status": "OK",
  "alvo_rollback": "c97346e", "shadow_modo": "comparativo_offline_replay", "shadow_decisao": "PROMOVER",
  "shadow_mesma_revisao_decisao": "PROMOVER", "producao_health_ok": true, "producao_retrieve_ok": true,
@@ -108,11 +114,11 @@ Partimos da referência `deepseek-flash` (`c97346e`, 08/12) e induzimos degrada�
 | **1. Referência** (`c97346e`) | 100% (5/5) | 100% (10/10) | 6,7% (1/15) | não medido | **OK** | — |
 | **2A. Drift de dados/recuperação** *(simulado)* | **80% (4/5)** | **70% (7/10)** | 6,7% | não medido | **CRITICAL** | `DRIFT_RECUPERACAO_HIT3` (CRITICAL), `QUEDA_COBERTURA_FONTES` (WARNING) |
 | **2B. Provedor + fallback** *(simulado)* | 100% (5/5) | 100% (7/7) | **26,7% (4/15)** | **26,7% (4/15)** | **CRITICAL** | `DEGRADACAO_PROVEDOR_ERROS` (CRITICAL), `FALLBACK_OPERACIONAL_ALTO` (WARNING) |
-| **3. Revalidação por medição nova** | 100% (5/5) | 100% (11/11) | 0% (0/15) | **0% (medido)** | **OK** | — |
+| **3. Revalidação por medição nova** (Azure, `18:58:10Z`) | 100% (5/5) | 100% (11/11) | 0% (0/15) | **0% (medido)** | **OK** | — |
 
 - **2A:** o top-3 e os links de `S3-01`, `EV-01` e `EV-03` foram corrompidos. Isso simula eventos expirados ou embeddings desalinhados.
 - **2B:** foram injetados 3 erros `502` (`S3-02`, `EV-01`, `CN-01`) e 4 `text_fallback` (`S3-01`, `S3-03`, `EV-03`, `EV-04`).
-- **3:** a revalidação **não reaproveita a referência**. Ela exige uma execução nova, posterior ao incidente; sem ela, o status é `PENDENTE`, e com data anterior, `INVALIDA`. Aqui foi usada a coleta `coleta_shadow_deepseek_3cd5632.json` (`2026-12-10T18:27:29Z`, homologação local, revisão `3cd5632`). Como o incidente foi simulado, essa etapa comprova que **uma medição real nova volta para dentro da política**. Ela não comprova a recuperação de um incidente real; para isso, ver a seção 3.2.
+- **3:** a revalidação **não reaproveita a referência**. Ela exige uma execução nova, posterior ao incidente; sem ela, o status é `PENDENTE`, e com data anterior, `INVALIDA`. No relatório consolidado foi usada a coleta de produção `coleta_revalidacao_azure_49a1417.json` (`2026-12-10T18:58:10Z`), posterior ao incidente real das `18:21:40Z` (`--incidente-em`). A mesma medição fecha o incidente real da seção 3.2. Antes da recuperação da Azure, a revalidação tinha sido demonstrada em homologação local com `coleta_shadow_deepseek_3cd5632.json` (`18:27:29Z`, revisão `3cd5632`, também `OK`).
 
 ### 3.2 Incidente real detectado e recuperado em produção (Azure, 10/12/2026)
 
@@ -133,6 +139,23 @@ A coleta contra a demo publicada (`coleta_producao_azure_49a1417.json`, `2026-12
 - **Causa raiz confirmada (`#142`):** o `ollama-demo` foi pausado com `min-replicas 0` e estava na imagem oficial `ollama/ollama:0.40.21` sem volume persistente (o ambiente `aca-bsbora-demo` é Express Environment e não suporta montagem Azure Files). Quando uma nova réplica subiu, `/root/.ollama` estava vazio (`GET /api/tags` retornou `{"models":[]}`), fazendo o `/api/retrieve` retornar `503` em consultas vetoriais e `text_fallback` em eventos.
 - **Ação executada:** escalado `ollama-demo` para `min-replicas 1`, restaurado `embeddinggemma:300m` (`GET /api/tags` validado e `POST /api/embed` gerando vetor de `768` dimensões) e preparado `Dockerfile.ollama` + workflow ACR (`#142`) para persistir o modelo na própria imagem entre recriações de réplica.
 - **Revalidação comprovada:** a coleta `coleta_revalidacao_azure_49a1417.json` (`18:58:10Z`, posterior ao incidente) e a sonda das `18:58:41Z` (`health_ok: true`, `retrieve_probe_ok: true`, `retrieval_method: hybrid`, `event_ranking: hybrid`, `PSS-002` em `2,408 s`) fecharam o ciclo **`INCIDENTE REAL (CRITICAL) → RECUPERAÇÃO → REVALIDAÇÃO REAL (OK)`** com exit code `0` em `--falhar-em-alerta`.
+
+### 3.3 Monitoramento com a bateria ampliada (Azure, 10/12/2026)
+
+Depois da recuperação, a bateria de 21 perguntas foi coletada na demo (`coleta_bateria_ampliada_azure_49a1417.json`, `19:59:51Z`). Ela é a **coleta atual** do relatório consolidado:
+
+| Métrica | Valor | Status |
+| --- | :---: | :---: |
+| Respostas `200` | 21/21 (erro de 0%) | OK |
+| **Hit@3 estrito** | **100% (11/11)** | OK |
+| Aderência de fonte | 100% (6/6) | informativo |
+| Cobertura de links | 100% (17/17) | OK |
+| Fallback da busca | 0% (0/21, medido) | OK |
+| Latência mediana / P95 | 3,223 s / 3,747 s | OK |
+| Respostas `200` em até 5 s | 100% (21/21) | OK |
+
+- Nos 6 alvos novos, o item nomeado ficou em 1º lugar no top-3. No `NM-01`, a Torre de TV Digital (`PSS-035`) aparece em 3º lugar e, sozinha, não contaria como acerto.
+- Os alvos foram escolhidos no catálogo de locais fixos (`catalogo_locais_fixos.csv`) por terem nome único. Antes da inclusão, conferimos com `/api/retrieve` que o código existia no índice publicado. A bateria fica versionada para que as próximas coletas usem as mesmas perguntas.
 
 ---
 
@@ -175,10 +198,9 @@ O BSBora usa **modelos pré-treinados ou gerenciados**: `deepseek-flash` (API De
 - **Alvo atual:** `deepseek/deepseek-flash`, revisão `c97346e` (status OK).
 - **Contingência degradada (não é rollback):** `ollama/qwen2.5:3b`, reprovado na política (`DEGRADACAO_PROVEDOR_ERROS`, `DEGRADACAO_LATENCIA_MEDIANA` e `DEGRADACAO_LATENCIA_P95` na referência; P95 de 17,3 s também no shadow). Só deve ser usado com o DeepSeek totalmente indisponível, mantendo os alertas ativos e comunicando a degradação.
 - **Mecanismo:** reimplantar a imagem do ACR construída a partir da revisão aprovada (`az containerapp update --name bsbora-demo --resource-group rg-bsbora-ncus --image acrbsbora3265084.azurecr.io/bsbora:<TAG> -o none`) e revalidar com `--coletar`.
-- **Pré-requisito ainda não atendido:** o workflow `deploy_acr_image.yml` recebe a tag manualmente.
-  - A única imagem publicada tem a tag `3265084` (construída do commit `49a1417`, em 08/12), que não é um SHA.
-  - Não há imagem da revisão `c97346e`.
-  - Para o rollback ser executável sem ambiguidade, cada imagem precisa ser publicada com a tag igual ao SHA curto do commit.
+- **Pré-requisito em andamento (PR #143, da #142):** o `deploy_acr_image.yml` passa a usar o SHA curto do commit como tag padrão.
+  - Hoje, a única imagem publicada tem a tag `3265084` (construída do commit `49a1417`, em 08/12), e não há imagem da revisão `c97346e`.
+  - Depois do merge do #143, cada imagem nova aponta para uma revisão, e o rollback por revisão passa a ser executável.
 
 ### Runbook
 
@@ -207,11 +229,12 @@ Com `--falhar-em-alerta`, o workflow **só falha com sinal real**: sonda `health
 | Coleta da bateria e alertas sobre dados reais | **Produção (Azure)** | Executada: **incidente real CRITICAL detectado (`18:21:40Z`) e recuperado (`18:58:10Z`)** (seção 3.2) |
 | Resposta ao incidente real e revalidação em produção | **Produção (Azure)** | **Concluída (`OK`):** `15/15` HTTP 200, Hit@3 `5/5`, fallback `0%`, mediana `3,273 s`, P95 `3,582 s` (`100% <= 5 s`) |
 | Ensaio de drift induzido (A e B) e disparo de alertas | Simulação sobre a referência da #81 | Executado (`OK → CRITICAL`) |
-| Revalidação por medição nova | **Homologação local** (`3cd5632`) | Executada: `OK` |
+| Revalidação por medição nova | **Produção (Azure, `18:58:10Z`)**; antes, em homologação local (`3cd5632`) | Executada: `OK` nas duas |
+| Monitoramento com a bateria ampliada (11 alvos nomeados) | **Produção (Azure, `19:59:51Z`)** | Executado: `OK` (21/21, Hit@3 11/11) |
 | Shadow na mesma revisão (`qwen2.5:3b` × `deepseek-flash`) | **Homologação local** (`3cd5632`) | Executado: `PROMOVER` |
 | Comparativo offline entre revisões | Replay das execuções da #81 | Executado: `PROMOVER` (com ressalva de comparabilidade) |
 | Workflow manual de monitoramento | GitHub Actions | Implementado; **disponível após o merge na `main`** |
-| Rollback para imagem aprovada | Azure | Estratégia definida; **pendente**: publicar imagens com tag = SHA |
+| Rollback para imagem aprovada | Azure | Estratégia definida; **pendente**: merge do PR #143 (tag = SHA) e publicação de uma imagem aprovada |
 | Shadow ou canário com tráfego real de usuários | Produção | Pendente (fora do escopo do piloto acadêmico) |
 | Fine-tuning de LLM ou embeddings | Não aplicável | Modelos pré-treinados; mitigação via catálogo, reindexação e configuração |
 
@@ -219,8 +242,8 @@ Com `--falhar-em-alerta`, o workflow **só falha com sinal real**: sonda `health
 
 ## 7. Limitações
 
-1. **Amostra pequena para o Hit@3 estrito:** são 5 perguntas, então um único erro gera CRITICAL. As 6 perguntas por categoria só medem aderência de fonte, porque o JSON não traz preço nem região para provar relevância. Ampliar o conjunto com alvos nomeados é o próximo passo.
+1. **Amostra do Hit@3 estrito:** a bateria de monitoramento tem 11 alvos nomeados, e as referências gravadas da #81 têm 5 (nelas, um erro gera CRITICAL). As 6 perguntas por categoria só medem aderência de fonte, porque o JSON não traz preço nem região para provar relevância. Os alvos novos foram conferidos no índice antes da inclusão, então a primeira coleta com eles não mede uma regressão.
 2. **Persistência definitiva do modelo de embeddings (`#142`):** o `ollama-demo` foi restaurado na réplica ativa (e validado com `15/15` `200 OK`), e o workflow com `Dockerfile.ollama` (`build_ollama=true`) + tags por SHA curto foi preparado na branch da `#142` para evitar perda do modelo em escalonamentos a zero.
 3. **O shadow foi em homologação local:** DeepSeek pela API, qwen e embeddings no Ollama local. A latência do qwen depende do hardware da máquina.
-4. **Rastreabilidade imagem → revisão:** a tag da imagem em produção (`3265084`) não é um SHA. A coleta de produção registra `49a1417` como revisão **inferida** do único build no ACR.
+4. **Rastreabilidade imagem → revisão:** a tag da imagem em produção (`3265084`) não é um SHA. As coletas de produção registram `49a1417` como revisão **inferida** do único build no ACR. O PR #143 corrige isso para as próximas imagens.
 5. **Agregação de logs:** o relatório demonstra a agregação com uma **amostra sintética** derivada da #81, sem logs coletados da Azure. O fallback dessa amostra é reportado como não medido.

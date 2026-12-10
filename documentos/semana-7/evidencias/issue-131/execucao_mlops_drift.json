@@ -1,13 +1,13 @@
 {
   "issue": 131,
-  "executado_em_utc": "2026-12-10T18:58:47+00:00",
-  "git_sha_execucao": "c0bd7f5",
+  "executado_em_utc": "2026-12-10T20:01:02+00:00",
+  "git_sha_execucao": "315f7d3",
   "politica_monitoramento": {
     "versao_politica": "1.0.0",
     "janela_avaliacao": "rodada_semanal_ou_pos_release (janela móvel de 7 dias)",
     "amostra_minima_consultas": 15,
     "amostra_minima_alvos_hit3_estrito": 5,
-    "sensibilidade_hit3_estrito": "Com 5 perguntas de alvo nomeado, um único erro leva o Hit@3 a 80% (< 90%) e dispara alerta CRITICAL. É intencional (tolerância zero nos alvos nomeados), mas a amostra é pequena: ampliar o conjunto de referência é um próximo passo.",
+    "sensibilidade_hit3_estrito": "Na referência da #81 (5 alvos nomeados), um único erro leva o Hit@3 a 80% e dispara CRITICAL. Na bateria de monitoramento da #131 (11 alvos), um erro dá 90,9% (OK) e dois erros dão 81,8% (CRITICAL).",
     "referencia_baseline": {
       "modelo_producao_anterior": "ollama/qwen2.5:3b",
       "modelo_producao_atual": "deepseek/deepseek-flash",
@@ -246,11 +246,11 @@
     }
   },
   "monitoramento_atual": {
-    "executado_em": "2026-12-10T18:58:10+00:00",
+    "executado_em": "2026-12-10T19:59:51+00:00",
     "git_sha": "49a1417",
     "ambiente": "https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io",
     "metricas": {
-      "executado_em": "2026-12-10T18:58:10+00:00",
+      "executado_em": "2026-12-10T19:59:51+00:00",
       "git_sha": "49a1417",
       "provider": "deepseek",
       "model": "deepseek-flash",
@@ -261,7 +261,7 @@
         "sessoes_cinema",
         "eventos_brasilia"
       ],
-      "total_perguntas": 15,
+      "total_perguntas": 21,
       "ids_perguntas": [
         "AB-01",
         "AB-02",
@@ -273,6 +273,12 @@
         "EV-02",
         "EV-03",
         "EV-04",
+        "NM-01",
+        "NM-02",
+        "NM-03",
+        "NM-04",
+        "NM-05",
+        "NM-06",
         "S3-01",
         "S3-02",
         "S3-03",
@@ -280,30 +286,30 @@
         "S3-05"
       ],
       "ambiente_coleta": "https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io",
-      "status_200_qtd": 15,
+      "status_200_qtd": 21,
       "erros_http_qtd": 0,
       "taxa_erro_http_pct": 0.0,
-      "alvos_esperados_qtd": 11,
-      "hit3_qtd": 5,
-      "hit3_denominador": 5,
+      "alvos_esperados_qtd": 17,
+      "hit3_qtd": 11,
+      "hit3_denominador": 11,
       "hit3_pct": 100.0,
       "aderencia_fonte_qtd": 6,
       "aderencia_fonte_denominador": 6,
       "aderencia_fonte_pct": 100.0,
-      "cobertura_links_qtd": 11,
-      "cobertura_links_denominador": 11,
+      "cobertura_links_qtd": 17,
+      "cobertura_links_denominador": 17,
       "cobertura_links_pct": 100.0,
       "fallback_medido": true,
       "fallback_qtd": 0,
       "taxa_fallback_pct": 0.0,
-      "retrieve_mediana_s": 5.077,
-      "chat_mediana_s": 3.273,
-      "chat_p95_nearest_rank_s": 3.582,
-      "ate_5s_200_qtd": 15,
+      "retrieve_mediana_s": 5.078,
+      "chat_mediana_s": 3.223,
+      "chat_p95_nearest_rank_s": 3.747,
+      "ate_5s_200_qtd": 21,
       "ate_5s_200_pct": 100.0,
-      "ate_7s_200_qtd": 15,
+      "ate_7s_200_qtd": 21,
       "ate_7s_200_pct": 100.0,
-      "ate_5s_todas_qtd": 15,
+      "ate_5s_todas_qtd": 21,
       "ate_5s_todas_pct": 100.0
     },
     "avaliacao_alertas": {
@@ -814,7 +820,7 @@
       "alertas": []
     },
     "mecanismo": "Reimplantar a imagem do ACR construída a partir da revisão aprovada (c97346e): az containerapp update --name bsbora-demo --resource-group rg-bsbora-ncus --image acrbsbora3265084.azurecr.io/bsbora:<TAG da imagem dessa revisão> -o none; em seguida, revalidar com --coletar.",
-    "pre_requisito": "Rastreabilidade imagem -> revisão: o workflow deploy_acr_image.yml recebe a tag manualmente. Em 2026-12-10 a única imagem publicada tem a tag 3265084 (construída do commit 49a1417), não um SHA; não há imagem da revisão c97346e. Para o rollback ser executável, publicar cada imagem com a tag igual ao SHA curto do commit.",
+    "pre_requisito": "Rastreabilidade imagem -> revisão: o workflow deploy_acr_image.yml recebe a tag como o SHA curto do commit a partir do PR #143 (#142). Em 2026-12-10 a única imagem publicada ainda tem a tag 3265084 (construída do commit 49a1417) e não há imagem da revisão c97346e: o rollback por revisão vale para as imagens publicadas depois do merge do #143.",
     "contingencia_degradada": [
       {
         "rotulo": "ollama_qwen",
@@ -835,11 +841,11 @@
   "sonda_producao_azure": {
     "ambiente": "producao_azure_container_apps",
     "base_url": "https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io",
-    "consultado_em_utc": "2026-12-10T18:58:41+00:00",
+    "consultado_em_utc": "2026-12-10T20:00:56+00:00",
     "health_ok": true,
     "retrieve_probe_ok": true,
     "health_status_code": 200,
-    "health_elapsed_ms": 3588.0,
+    "health_elapsed_ms": 3445.6,
     "health": {
       "status": "configured",
       "catalog_source": "supabase",
@@ -857,10 +863,10 @@
       "embedding_dimensions": 768
     },
     "retrieve_status_code": 200,
-    "retrieve_elapsed_ms": 2407.6,
+    "retrieve_elapsed_ms": 2500.9,
     "retrieve_method": "hybrid",
     "retrieve_event_ranking": "hybrid",
-    "retrieve_published_count": 4077,
+    "retrieve_published_count": 4041,
     "retrieve_indexed_count": 138,
     "retrieve_top3_codigos": [
       "PSS-002",
