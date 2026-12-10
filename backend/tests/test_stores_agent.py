@@ -4,10 +4,12 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from fastapi.testclient import TestClient
+import pytest
 
 from backend.agents.contracts import StoreCheckRequest, StoreCheckResponse
 from backend.agents.stores import (
     StoresTool,
+    buscar_local_catalogo,
     carregar_catalogo_passeios,
     consultar_lojas_comercio,
     gerar_links_google_maps,
@@ -546,3 +548,61 @@ def test_security_headers_e_rate_limit_rotas_ia():
         assert r_chat.status_code == 429
         assert r_chat.headers.get("access-control-allow-origin") == origin
         assert "request_id" not in r_chat.json()
+
+
+# --- #146: local de outra categoria não pode responder por uma busca de categoria + região ---
+
+def _doc_osm(codigo, nome, subcategoria, regiao):
+    return {"title": nome, "metadata": {
+        "codigo": codigo, "nome": nome, "subcategoria": subcategoria, "categoria_grupo": "",
+        "regiao_administrativa": regiao, "endereco": "", "horarios": "", "categoria": "",
+    }}
+
+
+CATALOGO_146 = [
+    {"title": "Torre de TV de Brasília", "metadata": {
+        "codigo": "PSS-001", "nome": "Torre de TV de Brasília", "regiao_administrativa": "Plano Piloto",
+        "endereco": "", "horarios": "", "categoria": "Ar livre"}},
+    {"title": "Pontão do Lago Sul", "metadata": {
+        "codigo": "PSS-021", "nome": "Pontão do Lago Sul", "regiao_administrativa": "Lago Sul",
+        "endereco": "", "horarios": "", "categoria": "Gastronomia"}},
+    _doc_osm("OVR-gym", "Academia World Gym Samambaia Norte", "academia_lazer", "Samambaia"),
+    _doc_osm("OVR-farm", "Farm", "moda_vestuario", "Taguatinga"),
+    _doc_osm("OVR-cartorio", "Cartório Ceilândia Norte", "biblioteca", "Ceilândia"),
+    _doc_osm("OSM-node-1", "Padaria Pão Quente", "padaria", "Samambaia"),
+]
+
+
+@pytest.mark.parametrize("termo", [
+    "Padaria em Samambaia Norte",      # caso da issue: devolvia a academia
+    "Farmácia em Taguatinga Sul",      # "farm" casava como pedaço de "farmácia"
+    "Mercado em Ceilândia Norte",      # só a região coincidia com um cartório
+    "Restaurante no Lago Sul",         # só a região coincidia com o Pontão
+])
+def test_busca_por_categoria_e_regiao_nao_devolve_local_de_outra_categoria(termo):
+    assert buscar_local_catalogo(termo, catalogo=CATALOGO_146) is None
+    resp = consultar_lojas_comercio(termo, catalogo=CATALOGO_146)
+    assert resp.no_catalogo is False
+    assert "google.com/maps" in resp.maps_lojas_entorno  # mantém a busca no Google Maps
+
+
+@pytest.mark.parametrize("termo,codigo", [
+    ("Academia World Gym Samambaia Norte", "OVR-gym"),  # nome exato continua valendo
+    ("Padaria Pão Quente", "OSM-node-1"),               # local da categoria pedida, pelo nome
+    ("passeio na Torre de TV de Brasília", "PSS-001"),  # catálogo curado sem mudança
+    ("Pontão do Lago Sul", "PSS-021"),
+])
+def test_buscas_legitimas_continuam_encontrando_o_local(termo, codigo):
+    doc = buscar_local_catalogo(termo, catalogo=CATALOGO_146)
+    assert doc is not None and doc["metadata"]["codigo"] == codigo
+
+
+def test_prefixo_ovr_e_tratado_como_osm_nas_etapas_aproximadas():
+    # Etapa 4 (sobreposição de palavras) é só para o catálogo curado. Antes, o filtro só
+    # reconhecia "OSM-", e um item "OVR-" casava por duas palavras em qualquer ordem.
+    catalogo = [_doc_osm("OVR-x", "Cartório Central Norte", "biblioteca", "Ceilândia")]
+    assert buscar_local_catalogo("central do cartório", catalogo=catalogo) is None
+    curado = [{"title": "Cartório Central Norte", "metadata": {
+        "codigo": "PSS-999", "nome": "Cartório Central Norte", "regiao_administrativa": "Ceilândia",
+        "endereco": "", "horarios": "", "categoria": ""}}]
+    assert buscar_local_catalogo("central do cartório", catalogo=curado)["metadata"]["codigo"] == "PSS-999"
