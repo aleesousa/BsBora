@@ -12,6 +12,9 @@ from backend.experiments.mlops_monitor_drift import (
     DEFAULT_OLLAMA_PATH,
     RegraAlvoAusente,
     agregar_logs_estruturados,
+    coletar_bateria,
+    definir_estrategia_rollback,
+    perguntas_da_referencia,
     avaliar_alertas_mlops,
     avaliar_shadow,
     executar_ensaio_drift_e_recuperacao,
@@ -76,10 +79,10 @@ def test_ensaio_drift_induzido_dispara_alertas_e_revalida_recuperacao():
     assert "DEGRADACAO_PROVEDOR_ERROS" in codigos_b
     assert "FALLBACK_OPERACIONAL_ALTO" in codigos_b
 
-    # Revalidação pós-recuperação retorna ao estado OK
+    # Sem medição nova, a revalidação fica PENDENTE (nunca OK reaproveitando a referência)
     reval = ensaio["revalidacao_pos_recuperacao"]
-    assert reval["recuperado_com_sucesso"] is True
-    assert reval["avaliacao_alertas"]["status_geral"] == "OK"
+    assert reval["status"] == "PENDENTE"
+    assert reval["recuperado_com_sucesso"] is None
 
 
 def test_avaliacao_shadow_promove_deepseek_e_rejeita_candidata_degradada():
@@ -92,12 +95,17 @@ def test_avaliacao_shadow_promove_deepseek_e_rejeita_candidata_degradada():
     assert shadow_ok["deltas"]["delta_mediana_s"] < 0
     assert shadow_ok["deltas"]["delta_p95_s"] < 0
 
-    # Se a candidata degradar Hit@3 ou erro HTTP, decisão deve ser rollback
-    candidata_ruim = dict(m_deepseek, hit3_pct=72.7, taxa_erro_http_pct=20.0)
-    shadow_rollback = avaliar_shadow(m_ollama, candidata_ruim)
+    # Candidata degradada contra baseline REPROVADA (qwen): não há para onde voltar
+    candidata_ruim = dict(m_deepseek, hit3_pct=80.0, taxa_erro_http_pct=20.0)
+    shadow_sem_rollback = avaliar_shadow(m_ollama, candidata_ruim)
+    assert shadow_sem_rollback["baseline_aprovada_pela_politica"] is False
+    assert shadow_sem_rollback["decisao"] == "REJEITAR_CANDIDATA_SEM_ROLLBACK_APROVADO"
+    assert shadow_sem_rollback["criterios_promocao"]["hit3_acima_do_limiar"] is False
+    assert shadow_sem_rollback["criterios_promocao"]["taxa_erro_dentro_do_limiar"] is False
+
+    # Candidata degradada contra baseline APROVADA (deepseek): rollback para a baseline
+    shadow_rollback = avaliar_shadow(m_deepseek, candidata_ruim)
     assert shadow_rollback["decisao"] == "MANTER_BASELINE_ROLLBACK"
-    assert shadow_rollback["criterios_promocao"]["hit3_acima_do_limiar"] is False
-    assert shadow_rollback["criterios_promocao"]["taxa_erro_dentro_do_limiar"] is False
 
 
 def test_agregacao_logs_estruturados_descarta_pii_e_calcula_metricas():
@@ -190,3 +198,121 @@ def test_amostra_hit3_insuficiente_gera_aviso():
     payload["resultados"] = [r for r in payload["resultados"] if r["id"] != "S3-01"]
     alertas = avaliar_alertas_mlops(resumir_avaliacao_referencia(payload))
     assert "AMOSTRA_INSUFICIENTE_HIT3" in {a["codigo"] for a in alertas["alertas"]}
+
+
+def _execucao_nova(executado_em: str) -> dict:
+    payload = _carregar_json(DEFAULT_DEEPSEEK_PATH)
+    payload["resumo"] = {**payload["resumo"], "executado_em": executado_em, "git_sha": "abc1234"}
+    for item in payload["resultados"]:
+        item["event_ranking"] = "hybrid"
+    return payload
+
+
+def test_revalidacao_com_execucao_nova_posterior_ao_incidente():
+    ensaio = executar_ensaio_drift_e_recuperacao(
+        _carregar_json(DEFAULT_DEEPSEEK_PATH), _execucao_nova("2026-12-11T10:00:00+00:00")
+    )
+    reval = ensaio["revalidacao_pos_recuperacao"]
+    assert reval["status"] == "OK"
+    assert reval["recuperado_com_sucesso"] is True
+    assert reval["git_sha"] == "abc1234"
+    assert reval["metricas"]["taxa_fallback_pct"] == 0.0  # agora medido
+
+
+def test_revalidacao_anterior_ao_incidente_e_rejeitada():
+    # A referência da #81 é de 2026-12-08T14:53:07 (hora de Brasília); uma execução antes disso não vale.
+    ensaio = executar_ensaio_drift_e_recuperacao(
+        _carregar_json(DEFAULT_DEEPSEEK_PATH), _execucao_nova("2026-12-08T17:00:00+00:00")
+    )
+    reval = ensaio["revalidacao_pos_recuperacao"]
+    assert reval["status"] == "INVALIDA"
+    assert reval["recuperado_com_sucesso"] is None
+    # Reaproveitar a própria referência também não vale (mesmo instante).
+    ref = _carregar_json(DEFAULT_DEEPSEEK_PATH)
+    assert executar_ensaio_drift_e_recuperacao(ref, ref)["revalidacao_pos_recuperacao"]["status"] == "INVALIDA"
+
+
+def test_rollback_nunca_aponta_para_configuracao_reprovada():
+    m_ollama = resumir_avaliacao_referencia(_carregar_json(DEFAULT_OLLAMA_PATH))
+    m_deepseek = resumir_avaliacao_referencia(_carregar_json(DEFAULT_DEEPSEEK_PATH))
+    estrategia = definir_estrategia_rollback({"ollama_qwen": m_ollama, "deepseek_flash": m_deepseek})
+
+    assert estrategia["alvo_rollback"]["model"] == "deepseek-flash"
+    assert estrategia["alvo_rollback"]["git_sha"] == "c97346e"
+    assert "bsbora:c97346e" in estrategia["mecanismo"]
+    contingencia, = estrategia["contingencia_degradada"]
+    assert contingencia["model"] == "qwen2.5:3b"
+    assert contingencia["status_politica"] == "CRITICAL"
+
+    # Sem nenhuma configuração aprovada, não há alvo e o mecanismo manda escalar.
+    so_reprovada = definir_estrategia_rollback({"ollama_qwen": m_ollama})
+    assert so_reprovada["alvo_rollback"] is None
+    assert "Nenhuma configuração aprovada" in so_reprovada["mecanismo"]
+
+    texto = avaliar_shadow(m_ollama, m_deepseek, estrategia_rollback=estrategia)["criterio_rollback"]
+    assert "c97346e" in texto and "qwen" not in texto
+
+
+class _RespostaFalsa:
+    def __init__(self, status: int, corpo: dict):
+        self.status, self._corpo = status, json.dumps(corpo).encode("utf-8")
+
+    def read(self):
+        return self._corpo
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def test_coletor_grava_formato_81_com_event_ranking_sem_texto_da_resposta():
+    from urllib.error import HTTPError
+
+    chamadas = []
+
+    def abrir(req, timeout):
+        corpo = json.loads(req.data) if req.data else None
+        chamadas.append((req.get_method(), req.full_url, corpo))
+        if req.full_url.endswith("/api/health"):
+            return _RespostaFalsa(200, {"status": "configured", "provider": "deepseek", "model": "deepseek-flash"})
+        if req.full_url.endswith("/api/retrieve"):
+            return _RespostaFalsa(200, {
+                "event_ranking": "text_fallback" if "Catedral" in corpo["message"] else "hybrid",
+                "matches": [{"codigo": "PSS-002", "catalog_table": "passeios"},
+                            {"codigo": "EVT-x", "catalog_table": "eventos_brasilia"}],
+            })
+        if "Museu" in corpo["message"]:
+            raise HTTPError(req.full_url, 502, "Bad Gateway", {}, None)
+        return _RespostaFalsa(200, {
+            "message": "Resposta SECRETA com fonte https://exemplo.org/catedral.",
+            "place_references": [{"codigo": "PSS-002", "fonte_url": "https://exemplo.org/pss-002"}],
+        })
+
+    perguntas = perguntas_da_referencia(_carregar_json(DEFAULT_DEEPSEEK_PATH))[:2]
+    dormidas = []
+    coleta = coletar_bateria("https://homolog.exemplo/", perguntas, git_sha_alvo="abc1234",
+                             intervalo_s=3.0, abrir=abrir, dormir=dormidas.append)
+
+    assert dormidas == [3.0]  # espaça as chamadas de IA (limite por minuto)
+    assert [c[1] for c in chamadas] == [
+        "https://homolog.exemplo/api/health",
+        "https://homolog.exemplo/api/retrieve", "https://homolog.exemplo/api/chat",
+        "https://homolog.exemplo/api/retrieve", "https://homolog.exemplo/api/chat",
+    ]
+    assert chamadas[2][2]["catalog_source"] == "supabase"
+
+    s3_01, s3_02 = coleta["resultados"]
+    assert s3_01["top3_codigos"] == ["PSS-002", "EVT-x"]
+    assert s3_01["event_ranking"] == "text_fallback"
+    assert s3_01["links_na_resposta"] == ["https://exemplo.org/catedral", "https://exemplo.org/pss-002"]
+    assert s3_02["chat_status"] == 502 and s3_02["links_na_resposta"] == []
+    assert coleta["resumo"]["git_sha"] == "abc1234"
+    assert coleta["resumo"]["status_200_qtd"] == 1
+    assert "SECRETA" not in json.dumps(coleta)  # texto da resposta não é gravado
+
+    # O formato é aceito pelo monitor e o fallback passa a ser medido.
+    metricas = resumir_avaliacao_referencia(coleta)
+    assert metricas["fallback_medido"] is True
+    assert metricas["taxa_fallback_pct"] == 50.0

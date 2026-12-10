@@ -14,6 +14,14 @@ Uso:
     .venv/bin/python -m backend.experiments.mlops_monitor_drift
     .venv/bin/python -m backend.experiments.mlops_monitor_drift \\
         --azure-url https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io
+
+    # Coleta uma execução nova da bateria da #81 (gera JSON no mesmo formato, com event_ranking):
+    .venv/bin/python -m backend.experiments.mlops_monitor_drift \\
+        --coletar <URL> --revisao <SHA implantado> --saida-coleta <arquivo.json>
+
+    # Usa essa execução como revalidação pós-recuperação (sem ela, a revalidação fica PENDENTE):
+    .venv/bin/python -m backend.experiments.mlops_monitor_drift \\
+        --revalidacao-json <arquivo.json> [--incidente-em 2026-12-10T12:00:00+00:00]
 """
 
 from __future__ import annotations
@@ -23,14 +31,16 @@ import copy
 import json
 import math
 import os
+import re
 import statistics
 import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_OLLAMA_PATH = (
@@ -526,8 +536,82 @@ def avaliar_alertas_mlops(
     }
 
 
-def executar_ensaio_drift_e_recuperacao(payload_baseline: dict[str, Any]) -> dict[str, Any]:
-    """Demonstra o ciclo completo: Referência -> Mudança Induzida -> Alerta -> Ação -> Revalidação."""
+FUSO_REFERENCIA = ZoneInfo("America/Sao_Paulo")
+
+
+def _momento(valor: Any) -> datetime | None:
+    """Converte ``executado_em`` em datetime com fuso. A #81 gravou hora local de Brasília sem fuso."""
+    if not valor:
+        return None
+    try:
+        momento = datetime.fromisoformat(str(valor))
+    except ValueError:
+        return None
+    return momento if momento.tzinfo else momento.replace(tzinfo=FUSO_REFERENCIA)
+
+
+def avaliar_revalidacao(
+    payload_revalidacao: dict[str, Any] | None,
+    *,
+    incidente_em: str | None,
+) -> dict[str, Any]:
+    """Revalidação pós-recuperação a partir de uma MEDIÇÃO NOVA, posterior ao incidente.
+
+    Sem execução nova o status é PENDENTE; reaproveitar a referência ou uma execução
+    anterior ao incidente não conta como recuperação (status INVALIDA).
+    """
+    if payload_revalidacao is None:
+        return {
+            "status": "PENDENTE",
+            "recuperado_com_sucesso": None,
+            "incidente_em": incidente_em,
+            "motivo": (
+                "Nenhuma execução posterior à ação de recuperação foi fornecida "
+                "(--revalidacao-json). Sem medição nova não há revalidação."
+            ),
+            "metricas": None,
+            "avaliacao_alertas": None,
+        }
+
+    resumo = payload_revalidacao.get("resumo") or {}
+    origem = {
+        "executado_em": resumo.get("executado_em"),
+        "git_sha": resumo.get("git_sha"),
+        "ambiente": resumo.get("ambiente"),
+        "incidente_em": incidente_em,
+    }
+    executado, incidente = _momento(resumo.get("executado_em")), _momento(incidente_em)
+    if executado is None or incidente is None or executado <= incidente:
+        return {
+            **origem,
+            "status": "INVALIDA",
+            "recuperado_com_sucesso": None,
+            "motivo": "A execução de revalidação precisa ter data e ser posterior ao incidente.",
+            "metricas": None,
+            "avaliacao_alertas": None,
+        }
+
+    metricas = resumir_avaliacao_referencia(payload_revalidacao)
+    alertas = avaliar_alertas_mlops(metricas)
+    return {
+        **origem,
+        "status": alertas["status_geral"],
+        "recuperado_com_sucesso": alertas["status_geral"] == "OK",
+        "metricas": metricas,
+        "avaliacao_alertas": alertas,
+    }
+
+
+def executar_ensaio_drift_e_recuperacao(
+    payload_baseline: dict[str, Any],
+    payload_revalidacao: dict[str, Any] | None = None,
+    incidente_em: str | None = None,
+) -> dict[str, Any]:
+    """Ciclo: Referência -> Mudança Induzida -> Alerta -> Ação -> Revalidação (medição nova).
+
+    As degradações são simuladas sobre a referência. Por isso, por padrão, o incidente é
+    datado no momento da referência: só uma execução posterior a ela pode revalidar.
+    """
     metricas_ref = resumir_avaliacao_referencia(payload_baseline)
     alertas_ref = avaliar_alertas_mlops(metricas_ref)
 
@@ -555,10 +639,8 @@ def executar_ensaio_drift_e_recuperacao(payload_baseline: dict[str, Any]) -> dic
     metricas_drift_provedor = resumir_avaliacao_referencia(degradado_provedor)
     alertas_drift_provedor = avaliar_alertas_mlops(metricas_drift_provedor)
 
-    # Resposta à degradação: restauração do catálogo/índice + provedor saudável -> revalidação
-    recuperado = copy.deepcopy(payload_baseline)
-    metricas_revalidacao = resumir_avaliacao_referencia(recuperado)
-    alertas_revalidacao = avaliar_alertas_mlops(metricas_revalidacao)
+    incidente = incidente_em or (payload_baseline.get("resumo") or {}).get("executado_em")
+    revalidacao = avaliar_revalidacao(payload_revalidacao, incidente_em=incidente)
 
     return {
         "ambiente": "simulacao_controlada_sobre_referencia_81",
@@ -586,15 +668,69 @@ def executar_ensaio_drift_e_recuperacao(payload_baseline: dict[str, Any]) -> dic
             "metricas": metricas_drift_provedor,
             "avaliacao_alertas": alertas_drift_provedor,
             "acao_resposta": (
-                "Alternar CHAT_PROVIDER de forma controlada (deepseek <-> ollama) ou reiniciar "
-                "réplica saudável do serviço de embeddings e revalidar a bateria de 15 consultas."
+                "Reiniciar/escalar a réplica do serviço de embeddings; se o erro persistir, "
+                "rollback para a imagem aprovada (ver estrategia_rollback). Troca para uma "
+                "configuração reprovada só como contingência degradada. Depois, revalidar com "
+                "uma coleta nova da bateria de 15 consultas (--coletar)."
             ),
         },
-        "revalidacao_pos_recuperacao": {
-            "metricas": metricas_revalidacao,
-            "avaliacao_alertas": alertas_revalidacao,
-            "recuperado_com_sucesso": alertas_revalidacao["status_geral"] == "OK",
-        },
+        "revalidacao_pos_recuperacao": revalidacao,
+    }
+
+
+def definir_estrategia_rollback(configuracoes: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Escolhe o alvo de rollback pela política: a configuração aprovada mais recente.
+
+    Configuração reprovada nos limiares nunca é alvo de rollback; no máximo é contingência
+    degradada para indisponibilidade total do provedor aprovado.
+    """
+    avaliadas = []
+    for rotulo, metricas in configuracoes.items():
+        alertas = avaliar_alertas_mlops(metricas)
+        avaliadas.append(
+            {
+                "rotulo": rotulo,
+                "provider": metricas.get("provider"),
+                "model": metricas.get("model"),
+                "git_sha": metricas.get("git_sha"),
+                "executado_em": metricas.get("executado_em"),
+                "status_politica": alertas["status_geral"],
+                "alertas": [a["codigo"] for a in alertas["alertas"]],
+            }
+        )
+
+    aprovadas = [c for c in avaliadas if c["status_politica"] == "OK"]
+    piso = datetime.min.replace(tzinfo=timezone.utc)
+    alvo = max(aprovadas, key=lambda c: _momento(c["executado_em"]) or piso) if aprovadas else None
+
+    return {
+        "regra": (
+            "O alvo de rollback é a configuração mais recente que passa em todos os limiares "
+            "da política. Configuração reprovada nunca é alvo de rollback."
+        ),
+        "configuracoes_avaliadas": avaliadas,
+        "alvo_rollback": alvo,
+        "mecanismo": (
+            "Reimplantar a imagem da revisão aprovada (tag = SHA, gerada pelo workflow "
+            "deploy_acr_image.yml): az containerapp update --name bsbora-demo "
+            "--resource-group rg-bsbora-ncus --image "
+            f"acrbsbora3265084.azurecr.io/bsbora:{alvo['git_sha'] if alvo else '<SHA aprovado>'}"
+            " -o none; em seguida, revalidar com --coletar."
+            if alvo
+            else "Nenhuma configuração aprovada: manter a atual, abrir incidente e não trocar às cegas."
+        ),
+        "contingencia_degradada": [
+            {
+                **c,
+                "uso": (
+                    "Somente com indisponibilidade total do provedor do alvo aprovado. "
+                    "Os alertas listados devem continuar ativos e a degradação deve ser comunicada; "
+                    "não encerra o incidente."
+                ),
+            }
+            for c in avaliadas
+            if c["status_politica"] != "OK"
+        ],
     }
 
 
@@ -602,9 +738,11 @@ def avaliar_shadow(
     metricas_baseline: dict[str, Any],
     metricas_candidata: dict[str, Any],
     limiares: dict[str, float] | None = None,
+    estrategia_rollback: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Compara configuração candidata em shadow com a baseline nas mesmas consultas."""
     cfg = limiares or POLITICA_MONITORAMENTO_MLOPS["limiares"]
+    baseline_aprovada = avaliar_alertas_mlops(metricas_baseline, cfg)["status_geral"] == "OK"
 
     criterios = {
         "hit3_nao_regrediu": metricas_candidata["hit3_pct"] >= metricas_baseline["hit3_pct"],
@@ -679,12 +817,156 @@ def avaliar_shadow(
             "delta_erro_pp": delta_erro_pp,
         },
         "criterios_promocao": criterios,
-        "decisao": "PROMOVER" if aprovada else "MANTER_BASELINE_ROLLBACK",
-        "criterio_rollback": (
-            "Retornar imediatamente para CHAT_PROVIDER=ollama (qwen2.5:3b) caso Hit@3 < 90%, "
-            "taxa de erro HTTP > 10% ou cobertura de links < 85% em janela de monitoramento."
+        "baseline_aprovada_pela_politica": baseline_aprovada,
+        "decisao": (
+            "PROMOVER"
+            if aprovada
+            else "MANTER_BASELINE_ROLLBACK"
+            if baseline_aprovada
+            else "REJEITAR_CANDIDATA_SEM_ROLLBACK_APROVADO"
         ),
+        "criterio_rollback": _texto_criterio_rollback(estrategia_rollback),
     }
+
+
+def _texto_criterio_rollback(estrategia: dict[str, Any] | None) -> str:
+    gatilho = "Se Hit@3 < 90%, taxa de erro HTTP > 10% ou cobertura de links < 85% em uma janela"
+    alvo = (estrategia or {}).get("alvo_rollback")
+    if not alvo:
+        return f"{gatilho}: não há configuração aprovada para rollback; manter, abrir incidente e escalar."
+    return (
+        f"{gatilho}: voltar para {alvo['provider']}/{alvo['model']} na revisão {alvo['git_sha']} "
+        "(última configuração aprovada; ver estrategia_rollback)."
+    )
+
+
+_URL_RE = re.compile(r"https?://[^\s)\]>\"'<]+")
+CONTEXTO_CHAT_COLETA = {
+    "participants": 2,
+    "available_centavos": 20000,
+    "origin": "Plano Piloto",
+    "interests": [],
+    "children": False,
+    "free_dates": [],
+    "occupied_slots": [],
+}
+
+
+def _requisitar_json(
+    metodo: str, url: str, corpo: dict[str, Any] | None, timeout_s: float, abrir: Any
+) -> tuple[int | None, dict[str, Any] | None, float, str | None]:
+    """Retorna (status, json, segundos, tipo_de_erro). Nunca levanta exceção de rede."""
+    dados = json.dumps(corpo).encode("utf-8") if corpo is not None else None
+    cabecalhos = {"Content-Type": "application/json"} if dados is not None else {}
+    req = Request(url, data=dados, headers=cabecalhos, method=metodo)
+    t0 = time.perf_counter()
+    try:
+        with abrir(req, timeout=timeout_s) as resp:  # nosec B310 - URL informada pelo operador
+            conteudo = json.loads(resp.read().decode("utf-8"))
+            return resp.status, conteudo, round(time.perf_counter() - t0, 3), None
+    except HTTPError as exc:
+        return exc.code, None, round(time.perf_counter() - t0, 3), None
+    except (URLError, TimeoutError, ValueError, OSError) as exc:
+        return None, None, round(time.perf_counter() - t0, 3), type(exc).__name__
+
+
+def _links_da_resposta(corpo: dict[str, Any] | None) -> list[str]:
+    if not corpo:
+        return []
+    # Pontuação final de frase não faz parte do link ("veja https://x.org/a.").
+    links = [u.rstrip(".,;:!?") for u in _URL_RE.findall(str(corpo.get("message") or ""))]
+    for chave in ("cinema_references", "place_references"):
+        for ref in corpo.get(chave) or []:
+            links += [str(v) for k, v in ref.items() if k.endswith("url") and v]
+    return list(dict.fromkeys(links))
+
+
+def coletar_bateria(
+    base_url: str,
+    perguntas: list[dict[str, Any]],
+    *,
+    git_sha_alvo: str,
+    intervalo_s: float = 5.0,
+    timeout_s: float = 60.0,
+    abrir: Any = urlopen,
+    dormir: Any = time.sleep,
+) -> dict[str, Any]:
+    """Roda a bateria da #81 contra um ambiente e grava no mesmo formato, com event_ranking.
+
+    Registra só identificadores, códigos, status e tempos: o texto das respostas não é salvo.
+    ``intervalo_s`` respeita o limite de requisições por minuto das rotas de IA.
+    """
+    url = base_url.rstrip("/")
+    hoje = datetime.now(FUSO_REFERENCIA).date()
+    contexto = {"month": hoje.strftime("%Y-%m"), **CONTEXTO_CHAT_COLETA}
+
+    _, health, _, _ = _requisitar_json("GET", f"{url}/api/health", None, timeout_s, abrir)
+    resultados = []
+    for indice, pergunta in enumerate(perguntas):
+        if indice:
+            dormir(intervalo_s)
+        texto = pergunta["pergunta"]
+        r_status, r_corpo, r_s, r_erro = _requisitar_json(
+            "POST", f"{url}/api/retrieve", {"message": texto}, timeout_s, abrir
+        )
+        c_status, c_corpo, c_s, c_erro = _requisitar_json(
+            "POST",
+            f"{url}/api/chat",
+            {"message": texto, "catalog_source": "supabase", "history": [], "context": contexto},
+            timeout_s,
+            abrir,
+        )
+        matches = (r_corpo or {}).get("matches") or []
+        resultados.append(
+            {
+                "id": pergunta["id"],
+                "tipo": pergunta.get("tipo"),
+                "espera_alvo": pergunta.get("espera_alvo"),
+                "gabarito": pergunta.get("gabarito"),
+                "pergunta": texto,
+                "retrieve_status": r_status,
+                "retrieve_s": r_s,
+                "retrieve_erro_tipo": r_erro,
+                "top3_codigos": [str(m.get("codigo", "")) for m in matches[:3]],
+                "top3_tabelas": [str(m.get("catalog_table", "")) for m in matches[:3]],
+                # Sempre presente: None (sem ranqueamento de eventos) também é uma medição.
+                "event_ranking": (r_corpo or {}).get("event_ranking"),
+                "chat_status": c_status,
+                "chat_s": c_s,
+                "chat_erro_tipo": c_erro,
+                "links_na_resposta": _links_da_resposta(c_corpo),
+            }
+        )
+
+    tempos = [r["chat_s"] for r in resultados]
+    ate_5s = sum(1 for t in tempos if t <= 5.0)
+    campos_health = (
+        "status", "provider", "model", "embedding_model", "embedding_dimensions",
+        "catalog_source", "catalog_tables", "retrieval", "event_ranking",
+    )
+    return {
+        "resumo": {
+            "executado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "git_sha": git_sha_alvo,
+            "ambiente": url,
+            "coletor": "backend.experiments.mlops_monitor_drift --coletar",
+            "health": {k: (health or {}).get(k) for k in campos_health},
+            "contexto_chat": contexto,
+            "intervalo_s": intervalo_s,
+            "total_perguntas": len(resultados),
+            "status_200_qtd": sum(1 for r in resultados if r["chat_status"] == 200),
+            "latencia_mediana_s": round(statistics.median(tempos), 3) if tempos else 0.0,
+            "latencia_p95_s": _percentil_nearest_rank(tempos, 95.0),
+            "ate_5s_qtd": ate_5s,
+            "ate_5s_pct": round(ate_5s / len(tempos) * 100.0, 1) if tempos else 0.0,
+        },
+        "resultados": resultados,
+    }
+
+
+def perguntas_da_referencia(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    campos = ("id", "tipo", "espera_alvo", "gabarito", "pergunta")
+    return [{k: r.get(k) for k in campos} for r in payload.get("resultados") or []]
 
 
 def consultar_saude_producao(base_url: str, timeout_s: float = 20.0) -> dict[str, Any]:
@@ -773,16 +1055,63 @@ def main(argv: list[str] | None = None) -> int:
         default="",
         help="URL HTTPS da instância Azure Container Apps para sonda somente leitura.",
     )
+    parser.add_argument(
+        "--coletar",
+        type=str,
+        default="",
+        help="URL do ambiente: roda a bateria da #81 (15 chamadas a /api/chat) e grava em --saida-coleta.",
+    )
+    parser.add_argument("--revisao", type=str, default="desconhecido", help="SHA implantado no ambiente coletado.")
+    parser.add_argument("--saida-coleta", type=Path, default=None)
+    parser.add_argument("--intervalo-s", type=float, default=5.0)
+    parser.add_argument(
+        "--revalidacao-json",
+        type=Path,
+        default=None,
+        help="Execução nova (de --coletar) feita depois da ação de recuperação.",
+    )
+    parser.add_argument(
+        "--incidente-em",
+        type=str,
+        default=None,
+        help="Momento ISO do incidente. Padrão: data da referência DeepSeek.",
+    )
     args = parser.parse_args(argv)
 
     payload_ollama = json.loads(args.ollama_json.read_text(encoding="utf-8"))
     payload_deepseek = json.loads(args.deepseek_json.read_text(encoding="utf-8"))
 
+    if args.coletar:
+        if args.saida_coleta is None:
+            parser.error("--coletar exige --saida-coleta.")
+        coleta = coletar_bateria(
+            args.coletar,
+            perguntas_da_referencia(payload_deepseek),
+            git_sha_alvo=args.revisao,
+            intervalo_s=args.intervalo_s,
+        )
+        args.saida_coleta.parent.mkdir(parents=True, exist_ok=True)
+        args.saida_coleta.write_text(json.dumps(coleta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({"event": "mlops_coleta", **{k: coleta["resumo"][k] for k in (
+            "executado_em", "git_sha", "ambiente", "total_perguntas", "status_200_qtd")}}, ensure_ascii=False))
+        return 0
+
+    payload_revalidacao = (
+        json.loads(args.revalidacao_json.read_text(encoding="utf-8")) if args.revalidacao_json else None
+    )
+
     metricas_ollama = resumir_avaliacao_referencia(payload_ollama)
     metricas_deepseek = resumir_avaliacao_referencia(payload_deepseek)
 
-    ensaio_drift = executar_ensaio_drift_e_recuperacao(payload_deepseek)
-    avaliacao_shadow_res = avaliar_shadow(metricas_ollama, metricas_deepseek)
+    estrategia_rollback = definir_estrategia_rollback(
+        {"ollama_qwen": metricas_ollama, "deepseek_flash": metricas_deepseek}
+    )
+    ensaio_drift = executar_ensaio_drift_e_recuperacao(
+        payload_deepseek, payload_revalidacao, incidente_em=args.incidente_em
+    )
+    avaliacao_shadow_res = avaliar_shadow(
+        metricas_ollama, metricas_deepseek, estrategia_rollback=estrategia_rollback
+    )
 
     # Demonstração de agregação de logs estruturados (chat_response + planner_fase + planner_catalogo)
     amostra_logs = [
@@ -834,6 +1163,7 @@ def main(argv: list[str] | None = None) -> int:
         "agregacao_logs_estruturados": agregacao_logs,
         "ensaio_drift_e_recuperacao": ensaio_drift,
         "avaliacao_shadow": avaliacao_shadow_res,
+        "estrategia_rollback": estrategia_rollback,
         "sonda_producao_azure": sonda_producao,
     }
 
@@ -853,9 +1183,8 @@ def main(argv: list[str] | None = None) -> int:
         "drift_provedor_status": ensaio_drift["cenario_b_degradacao_provedor_fallback"][
             "avaliacao_alertas"
         ]["status_geral"],
-        "revalidacao_status": ensaio_drift["revalidacao_pos_recuperacao"]["avaliacao_alertas"][
-            "status_geral"
-        ],
+        "revalidacao_status": ensaio_drift["revalidacao_pos_recuperacao"]["status"],
+        "alvo_rollback": (estrategia_rollback["alvo_rollback"] or {}).get("git_sha"),
         "shadow_decisao": avaliacao_shadow_res["decisao"],
         "producao_health_ok": sonda_producao["health_ok"] if sonda_producao else None,
         "producao_retrieve_ok": sonda_producao["retrieve_probe_ok"] if sonda_producao else None,
@@ -872,6 +1201,7 @@ def main(argv: list[str] | None = None) -> int:
             f"- Degradação de provedor induzida: `{resumo_stdout['drift_provedor_status']}`",
             f"- Revalidação pós-recuperação: `{resumo_stdout['revalidacao_status']}`",
             f"- Decisão Shadow (`qwen2.5:3b` -> `deepseek-flash`): `{resumo_stdout['shadow_decisao']}`",
+            f"- Alvo de rollback (revisão aprovada): `{resumo_stdout['alvo_rollback']}`",
         ]
         with open(step_summary, "a", encoding="utf-8") as fh:
             fh.write("\n".join(linhas) + "\n")
