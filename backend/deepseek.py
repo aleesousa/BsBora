@@ -6,15 +6,19 @@ from .errors import AssistantError
 
 async def deepseek_content(client: httpx.AsyncClient, settings: Settings,
                            messages: list[dict[str, str]], *,
-                           max_tokens: int, usage: dict[str, int]) -> str:
+                           max_tokens: int, usage: dict[str, int],
+                           response_format: str = "json_object", temperature: float | None = None) -> str:
+    payload = {
+        "model": settings.deepseek_model, "messages": messages, "stream": False,
+        "thinking": {"type": "disabled"}, "response_format": {"type": response_format},
+        "max_tokens": max_tokens,
+    }
+    if temperature is not None:
+        payload["temperature"] = temperature
     response = await client.post(
         "https://api.deepseek.com/chat/completions",
         headers={"Authorization": f"Bearer {settings.deepseek_api_key.strip()}"},
-        json={
-            "model": settings.deepseek_model, "messages": messages, "stream": False,
-            "thinking": {"type": "disabled"}, "response_format": {"type": "json_object"},
-            "max_tokens": max_tokens,
-        }, timeout=120,
+        json=payload, timeout=120,
     )
     if response.status_code == 402:
         raise AssistantError(503, "A DeepSeek está sem saldo para responder. Confira o saldo da API.")

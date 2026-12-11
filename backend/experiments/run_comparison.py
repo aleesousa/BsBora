@@ -414,8 +414,6 @@ async def run_single_comparison(
     rag_policy: str = "validated",
 ) -> ComparisonRecord:
     """Executa os dois modos para uma pergunta, com ordem alternável."""
-    rec_id = f"rec_{uuid.uuid4().hex[:8]}"
-
     if order == "ba":
         res_b = await execute_mode_b(question, settings, client, mock=mock, rag_policy=rag_policy)
         res_a = await execute_mode_a(question, settings, client, mock=mock)
@@ -423,6 +421,10 @@ async def run_single_comparison(
         res_a = await execute_mode_a(question, settings, client, mock=mock)
         res_b = await execute_mode_b(question, settings, client, mock=mock, rag_policy=rag_policy)
 
+    return build_comparison_record(question, res_a, res_b)
+
+
+def build_comparison_record(question: QuestionItem, res_a: ModeResult, res_b: ModeResult) -> ComparisonRecord:
     gt_text = question.ground_truth.expected_answer
     diff = {
         "len_a": len(res_a.response_text),
@@ -441,7 +443,7 @@ async def run_single_comparison(
                     cosine_b_raw=cosine_similarity_text(gt_text, res_b.raw_response_text))
 
     return ComparisonRecord(
-        record_id=rec_id,
+        record_id=f"rec_{uuid.uuid4().hex[:8]}",
         question_id=question.id,
         question=question,
         mode_a_no_rag=res_a,
@@ -574,6 +576,12 @@ def generate_markdown_report(report: ExperimentReport) -> str:
             "Hit@K considera todos os documentos recuperados, antes da seleção. Recomendações e campos não cobertos ainda exigem revisão humana.",
             "",
         ])
+    if report.configuration.get("retrieval_replay"):
+        lines.extend([
+            "Os prompts e a recuperação vêm da rodada E6. O Hit@K descreve os documentos históricos.",
+            "A latência desta repetição cobre as chamadas ao provedor, com a recuperação já registrada.",
+            "",
+        ])
     lines.extend(["## Resultados Detalhados por Pergunta", ""])
 
     for rec in report.records:
@@ -687,7 +695,44 @@ async def main_async(args: argparse.Namespace) -> int:
             if args.delay > 0 and idx < len(selected):
                 await asyncio.sleep(args.delay)
 
-    # Consolida métricas
+    summary = summarize_records(records)
+
+    report = ExperimentReport(
+        experiment_id=exp_id,
+        created_at=experiment_timestamp(),
+        configuration={
+            "model": settings.ollama_model,
+            "embedding_model": settings.ollama_embedding_model,
+            "retrieval_match_count": settings.retrieval_match_count,
+            "retrieval_min_similarity": settings.retrieval_min_similarity,
+            "catalog_table": settings.catalog_table,
+            "mock": args.mock,
+            "rag_policy": args.rag_policy,
+            "grounding_version": GROUNDING_VERSION,
+            "ollama_num_ctx": settings.ollama_num_ctx,
+        },
+        summary=summary,
+        records=records,
+    )
+
+    write_report(report, output_dir)
+
+    if args.export_csv:
+        csv_path = Path(args.csv_file)
+        write_csv_rows(records, csv_path)
+        print(f"[OK] Linhas exportadas para a Planilha Mestra: {csv_path}")
+
+    print("\nResumo da Execução:")
+    print(f"  Perguntas avaliadas: {summary['total_questions']}")
+    print(f"  Mediana Latência Sem RAG: {summary['median_latency_a_ms']} ms")
+    print(f"  Mediana Latência Com RAG: {summary['median_latency_b_ms']} ms")
+    if summary["hit_at_k_total"]:
+        print(f"  Hit@K Recuperação: {summary['hit_at_k_percentage']}% ({summary['hit_at_k_hits']}/{summary['hit_at_k_total']})")
+
+    return 0
+
+
+def summarize_records(records: list[ComparisonRecord]) -> dict[str, Any]:
     latencies_a = [r.mode_a_no_rag.total_elapsed_ms for r in records if r.mode_a_no_rag.status == "ok"]
     latencies_b = [r.mode_b_rag.total_elapsed_ms for r in records if r.mode_b_rag.status == "ok"]
     hits = [r.mode_b_rag.retrieval.hit_at_k for r in records if r.mode_b_rag.retrieval and r.mode_b_rag.retrieval.hit_at_k is not None]
@@ -722,46 +767,19 @@ async def main_async(args: argparse.Namespace) -> int:
             mean_cosine_b_raw=round(statistics.mean(r.diff_summary["cosine_b_raw"] for r in raw_records), 4),
         )
 
-    report = ExperimentReport(
-        experiment_id=exp_id,
-        created_at=experiment_timestamp(),
-        configuration={
-            "model": settings.ollama_model,
-            "embedding_model": settings.ollama_embedding_model,
-            "retrieval_match_count": settings.retrieval_match_count,
-            "retrieval_min_similarity": settings.retrieval_min_similarity,
-            "catalog_table": settings.catalog_table,
-            "mock": args.mock,
-            "rag_policy": args.rag_policy,
-            "grounding_version": GROUNDING_VERSION,
-            "ollama_num_ctx": settings.ollama_num_ctx,
-        },
-        summary=summary,
-        records=records,
-    )
+    return summary
 
-    # Salva arquivos de saída
-    json_path = output_dir / f"experimento_{exp_id}.json"
+
+def write_report(report: ExperimentReport, output_dir: Path) -> Path:
+    json_path = output_dir / f"experimento_{report.experiment_id}.json"
     json_path.write_text(json.dumps(report.model_dump(mode="json"), indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\n[OK] Registro JSON salvo em: {json_path}")
 
-    md_path = output_dir / f"relatorio_{exp_id}.md"
+    md_path = output_dir / f"relatorio_{report.experiment_id}.md"
     md_path.write_text(generate_markdown_report(report), encoding="utf-8")
     print(f"[OK] Relatório Markdown salvo em: {md_path}")
 
-    if args.export_csv:
-        csv_path = Path(args.csv_file)
-        write_csv_rows(records, csv_path)
-        print(f"[OK] Linhas exportadas para a Planilha Mestra: {csv_path}")
-
-    print("\nResumo da Execução:")
-    print(f"  Perguntas avaliadas: {summary['total_questions']}")
-    print(f"  Mediana Latência Sem RAG: {summary['median_latency_a_ms']} ms")
-    print(f"  Mediana Latência Com RAG: {summary['median_latency_b_ms']} ms")
-    if hits:
-        print(f"  Hit@K Recuperação: {summary['hit_at_k_percentage']}% ({summary['hit_at_k_hits']}/{summary['hit_at_k_total']})")
-
-    return 0
+    return json_path
 
 
 def main():
