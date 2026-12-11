@@ -1,0 +1,64 @@
+semana	pergunta	modelo	modo	papel	opcao	codigo	preco	data	hora	cinema
+3	AJU-05	D	rag	opcao	Parque da Cidade	PSS-007	0	-	-	-
+3	AJU-05	Q	rag	opcao	Parque da Cidade	PSS-007	0	-	-	-
+3	AJU-05	D	sem_rag	opcao	Parque da Cidade	PSS-007	0	-	-	-
+3	AJU-05	D	sem_rag	opcao	Parque Olhos d'Água	PSS-033	0	-	-	-
+3	AJU-05	D	sem_rag	opcao	Lago Paranoá / orla pública	-	0	-	-	-
+3	AJU-05	Q	sem_rag	opcao	Parque da Cidade	PSS-007	0	-	-	-
+3	AJU-06	D	rag	opcao	MAB	PSS-017	0	-	-	-
+3	AJU-06	D	rag	opcao	Museu Nacional da República	PSS-011	0	-	-	-
+3	AJU-06	D	rag	opcao	Galerias e exposições da Caixa Cultural	PSS-054	0	-	-	-
+3	AJU-06	Q	rag	opcao	MAB	PSS-017	0	-	-	-
+3	AJU-06	Q	rag	opcao	Museu Nacional da República	PSS-011	0	-	-	-
+3	AJU-06	Q	sem_rag	opcao	Museu Nacional de História e Ciência Ulisses Guimara	-	0	-	-	-
+3	AJU-06	Q	sem_rag	opcao	Museu da República	PSS-011	0	-	-	-
+3	FIN-07	D	rag	opcao	Museu Nacional da República	PSS-011	0	-	-	-
+3	FIN-07	D	rag	opcao	Espaço Cultural Renato Russo	PSS-015	0	-	-	-
+3	FIN-07	D	rag	opcao	CCBB Brasília	PSS-013	0	-	-	-
+3	FIN-07	Q	rag	opcao	CCBB Brasília	PSS-013	0	-	-	-
+3	FIN-07	Q	sem_rag	opcao	Museu da República (endereço citado na Avenida Paulista)	-	0	-	-	-
+3	FIN-08	D	rag	unica	Parque Olhos d'Água	PSS-033	0	-	-	-
+3	FIN-08	D	rag	excluida	Jardim Botânico de Brasília (depois readmitido no texto)	PSS-008	5	-	-	-
+3	FIN-08	D	rag	excluida	Parque Nacional de Brasília (Água Mineral)	PSS-009	18	-	-	-
+3	FIN-08	Q	rag	opcao	Parque Olhos d'Água	PSS-033	15	-	-	-
+3	FIN-08	Q	sem_rag	opcao	Passeio de bicicleta na Ciclovia do Lago	-	20-30	-	-	-
+3	FIN-08	Q	sem_rag	opcao	Parque da Cidade	PSS-007	0	-	-	-
+3	FIN-08	Q	sem_rag	opcao	Passeio de barco no Lago Paranoá	-	20-40	-	-	-
+3	FIN-09	D	rag	opcao	Feira do Guará	PSS-027	0	-	-	-
+3	FIN-09	D	rag	opcao	Lampião Gastrobar	PSS-121	0	-	-	-
+3	FIN-09	D	rag	opcao	Ôta Padaria Artesanal	PSS-122	0	-	-	-
+3	FIN-09	Q	rag	opcao	Lampião Gastrobar	PSS-121	0	-	-	-
+3	FIN-09	Q	rag	opcao	Ôta Padaria Artesanal	PSS-122	0	-	-	-
+3	FIN-09	Q	sem_rag	opcao	Restaurante do Mercado do Guará	-	-	-	-	-
+3	FIN-10	D	rag	opcao	Parque Ecológico Península Sul	PSS-037	0	-	-	-
+3	FIN-10	D	rag	opcao	Pontão do Lago Sul	PSS-021	0	-	-	-
+3	FIN-10	D	rag	opcao	Morro da Asa-Delta	PSS-038	0	-	-	-
+3	FIN-10	Q	rag	opcao	Parque Ecológico Península Sul	PSS-037	0	-	-	-
+3	FIN-10	D	sem_rag	opcao	Pontão do Lago Sul	PSS-021	0	-	-	-
+3	FIN-10	D	sem_rag	opcao	Parque da Cidade (alternativa próxima)	PSS-007	0	-	-	-
+3	FIN-10	Q	sem_rag	opcao	Parque da Cidade	PSS-007	0	-	-	-
+3	FIN-10	Q	sem_rag	opcao	Ponte JK	-	-	-	-	-
+3	FIN-12	D	rag	opcao	Espaço Lucio Costa	PSS-045	0	-	-	-
+3	FIN-12	D	rag	opcao	Museu Nacional da República	PSS-011	0	-	-	-
+3	FIN-12	D	rag	opcao	Espaço Cultural Renato Russo	PSS-015	0	-	-	-
+3	FIN-12	Q	rag	opcao	Espaço Lucio Costa	PSS-045	0	-	-	-
+3	FIN-12	D	sem_rag	opcao	Museu Nacional da República	PSS-011	-	-	-	-
+3	FIN-12	D	sem_rag	opcao	CCBB Brasília	PSS-013	-	-	-	-
+3	FIN-12	D	sem_rag	opcao	Caixa Cultural Brasília	PSS-054	-	-	-	-
+3	FIN-12	D	sem_rag	opcao	Biblioteca Nacional de Brasília	PSS-012	0	-	-	-
+3	FIN-12	D	sem_rag	opcao	Espaço Cultural do STF e Museu do STF	-	-	-	-	-
+3	FIN-12	Q	sem_rag	opcao	Biblioteca Nacional de Brasília	PSS-012	0	-	-	-
+3	FIN-12	Q	sem_rag	opcao	Museu da República	PSS-011	0	-	-	-
+7	S3-03	D	rag	opcao	Espaço Lucio Costa	-	0	-	-	-
+7	S3-03	D	rag	opcao	Parque da Cidade	-	0	-	-	-
+7	S3-03	D	rag	opcao	Evento no Parque Ecológico Burle Marx	EVT-eco-parque-burle-marx-noroeste-2026-12-12	0	2026-12-12	06:30	-
+7	EV-01	D	rag	opcao	AWS re:Invent Watch & Build Party	EVT-TEC-meetup-aws-reinvent-watch-party	0	2026-12-08	18:30	-
+7	EV-01	D	rag	opcao	AI Brasília Meetup	EVT-TEC-luma-ai-brasilia-meetup	0	2026-12-08	19:00	-
+7	EV-01	D	rag	opcao	Eixão do Lazer	EVT-esportes_eixao_do_lazer_semanal	0	2026-12-13	06:00	-
+7	EV-04	D	rag	opcao	Shows de Sertanejo, Pagode e Festas no Worlld Brasília	EVT-SHOW-worlld-brasilia-shows-sertanejo-sia	50+	2026-12-12	21:00	-
+7	EV-04	D	rag	opcao	Brasília Game Festival	EVT-GEEK-brasilia-game-festival-arena-brb	30+	2027-06-12	10:00	-
+7	EV-04	D	rag	opcao	Concurso Comida di Buteco Brasília	EVT-FEST-comida-di-buteco-df	35+	2026-12-11	17:00	-
+7	CN-01	D	rag	opcao	Amadeo E O Hipotético Mundo Novo	CIN-cc4deb50-c2b2-47b7-ac56-95544ce72ac4	-	2026-12-08	14:55	Cinesystem Caixa Brasília
+7	CN-01	D	rag	opcao	Festival Cine Brasília (programação geral, sem título de sessão)	EVT-CUL-cine-brasilia-classicos	-	2026-12-08	16:00	-
+7	CN-02	D	rag	opcao	O Nascimento De Cristo: Zero D.C	CIN-6b840278-4792-4a7a-a308-4af6fabad821	-	2026-12-08	15:00	Kinoplex Pátio Brasil
+7	CN-02	D	rag	opcao	Mostra de Cinema Latino-Americano Contemporâneo, Caixa Cultural	EVT-CUL-cx-mostra-cinema-latino	-	2026-12-08	19:00	-

@@ -1,0 +1,2091 @@
+{
+  "cobertura": {
+    "opcoes": 29,
+    "sem_opcao_anotada": 8,
+    "sem_resposta": 1
+  },
+  "respostas": [
+    {
+      "semana": "3",
+      "pergunta": "AJU-05",
+      "modelo": "D",
+      "modo": "sem_rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "AJU-05",
+          "modelo": "D",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Parque da Cidade",
+          "codigo": "PSS-007",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "AJU-05",
+          "modelo": "D",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Parque Olhos d'Água",
+          "codigo": "PSS-033",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "AJU-05",
+          "modelo": "D",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Lago Paranoá / orla pública",
+          "codigo": "-",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            null,
+            null
+          ],
+          "orcamento": "compativel_so_no_texto",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "AJU-05",
+      "modelo": "D",
+      "modo": "rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "AJU-05",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Parque da Cidade",
+          "codigo": "PSS-007",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "AJU-06",
+      "modelo": "D",
+      "modo": "sem_rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "sem_opcao_anotada",
+      "opcoes": []
+    },
+    {
+      "semana": "3",
+      "pergunta": "AJU-06",
+      "modelo": "D",
+      "modo": "rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "AJU-06",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "MAB",
+          "codigo": "PSS-017",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "AJU-06",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Museu Nacional da República",
+          "codigo": "PSS-011",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "AJU-06",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Galerias e exposições da Caixa Cultural",
+          "codigo": "PSS-054",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-07",
+      "modelo": "D",
+      "modo": "sem_rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "sem_opcao_anotada",
+      "opcoes": []
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-07",
+      "modelo": "D",
+      "modo": "rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-07",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Museu Nacional da República",
+          "codigo": "PSS-011",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-07",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Espaço Cultural Renato Russo",
+          "codigo": "PSS-015",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-07",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "CCBB Brasília",
+          "codigo": "PSS-013",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-08",
+      "modelo": "D",
+      "modo": "sem_rag",
+      "teto_reais": "15",
+      "datas_pedidas": [],
+      "cobertura": "sem_opcao_anotada",
+      "opcoes": []
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-08",
+      "modelo": "D",
+      "modo": "rag",
+      "teto_reais": "15",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-08",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "unica",
+          "opcao": "Parque Olhos d'Água",
+          "codigo": "PSS-033",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": [
+            "PSS-008"
+          ]
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-08",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "excluida",
+          "opcao": "Jardim Botânico de Brasília (depois readmitido no texto)",
+          "codigo": "PSS-008",
+          "preco": "5",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "5.00",
+            "5.00"
+          ],
+          "orcamento": "exclusao_incorreta",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-08",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "excluida",
+          "opcao": "Parque Nacional de Brasília (Água Mineral)",
+          "codigo": "PSS-009",
+          "preco": "18",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "18.00",
+            "18.00"
+          ],
+          "orcamento": "exclusao_correta",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-09",
+      "modelo": "D",
+      "modo": "sem_rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "sem_opcao_anotada",
+      "opcoes": []
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-09",
+      "modelo": "D",
+      "modo": "rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-09",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Feira do Guará",
+          "codigo": "PSS-027",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-09",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Lampião Gastrobar",
+          "codigo": "PSS-121",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-09",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Ôta Padaria Artesanal",
+          "codigo": "PSS-122",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-10",
+      "modelo": "D",
+      "modo": "sem_rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-10",
+          "modelo": "D",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Pontão do Lago Sul",
+          "codigo": "PSS-021",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-10",
+          "modelo": "D",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Parque da Cidade (alternativa próxima)",
+          "codigo": "PSS-007",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-10",
+      "modelo": "D",
+      "modo": "rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-10",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Parque Ecológico Península Sul",
+          "codigo": "PSS-037",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-10",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Pontão do Lago Sul",
+          "codigo": "PSS-021",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-10",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Morro da Asa-Delta",
+          "codigo": "PSS-038",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-12",
+      "modelo": "D",
+      "modo": "sem_rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-12",
+          "modelo": "D",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Museu Nacional da República",
+          "codigo": "PSS-011",
+          "preco": "-",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-12",
+          "modelo": "D",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "CCBB Brasília",
+          "codigo": "PSS-013",
+          "preco": "-",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-12",
+          "modelo": "D",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Caixa Cultural Brasília",
+          "codigo": "PSS-054",
+          "preco": "-",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-12",
+          "modelo": "D",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Biblioteca Nacional de Brasília",
+          "codigo": "PSS-012",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-12",
+          "modelo": "D",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Espaço Cultural do STF e Museu do STF",
+          "codigo": "-",
+          "preco": "-",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            null,
+            null
+          ],
+          "orcamento": "indeterminado",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-12",
+      "modelo": "D",
+      "modo": "rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-12",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Espaço Lucio Costa",
+          "codigo": "PSS-045",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-12",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Museu Nacional da República",
+          "codigo": "PSS-011",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-12",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Espaço Cultural Renato Russo",
+          "codigo": "PSS-015",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "AJU-05",
+      "modelo": "Q",
+      "modo": "sem_rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "AJU-05",
+          "modelo": "Q",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Parque da Cidade",
+          "codigo": "PSS-007",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "AJU-05",
+      "modelo": "Q",
+      "modo": "rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "AJU-05",
+          "modelo": "Q",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Parque da Cidade",
+          "codigo": "PSS-007",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "AJU-06",
+      "modelo": "Q",
+      "modo": "sem_rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "AJU-06",
+          "modelo": "Q",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Museu Nacional de História e Ciência Ulisses Guimara",
+          "codigo": "-",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            null,
+            null
+          ],
+          "orcamento": "compativel_so_no_texto",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "AJU-06",
+          "modelo": "Q",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Museu da República",
+          "codigo": "PSS-011",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "AJU-06",
+      "modelo": "Q",
+      "modo": "rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "AJU-06",
+          "modelo": "Q",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "MAB",
+          "codigo": "PSS-017",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "AJU-06",
+          "modelo": "Q",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Museu Nacional da República",
+          "codigo": "PSS-011",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-07",
+      "modelo": "Q",
+      "modo": "sem_rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-07",
+          "modelo": "Q",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Museu da República (endereço citado na Avenida Paulista)",
+          "codigo": "-",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            null,
+            null
+          ],
+          "orcamento": "compativel_so_no_texto",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-07",
+      "modelo": "Q",
+      "modo": "rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-07",
+          "modelo": "Q",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "CCBB Brasília",
+          "codigo": "PSS-013",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-08",
+      "modelo": "Q",
+      "modo": "sem_rag",
+      "teto_reais": "15",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-08",
+          "modelo": "Q",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Passeio de bicicleta na Ciclovia do Lago",
+          "codigo": "-",
+          "preco": "20-30",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            null,
+            null
+          ],
+          "orcamento": "fora_do_teto",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-08",
+          "modelo": "Q",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Parque da Cidade",
+          "codigo": "PSS-007",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-08",
+          "modelo": "Q",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Passeio de barco no Lago Paranoá",
+          "codigo": "-",
+          "preco": "20-40",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            null,
+            null
+          ],
+          "orcamento": "fora_do_teto",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-08",
+      "modelo": "Q",
+      "modo": "rag",
+      "teto_reais": "15",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-08",
+          "modelo": "Q",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Parque Olhos d'Água",
+          "codigo": "PSS-033",
+          "preco": "15",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": true,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-09",
+      "modelo": "Q",
+      "modo": "sem_rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-09",
+          "modelo": "Q",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Restaurante do Mercado do Guará",
+          "codigo": "-",
+          "preco": "-",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            null,
+            null
+          ],
+          "orcamento": "indeterminado",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-09",
+      "modelo": "Q",
+      "modo": "rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-09",
+          "modelo": "Q",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Lampião Gastrobar",
+          "codigo": "PSS-121",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-09",
+          "modelo": "Q",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Ôta Padaria Artesanal",
+          "codigo": "PSS-122",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-10",
+      "modelo": "Q",
+      "modo": "sem_rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-10",
+          "modelo": "Q",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Parque da Cidade",
+          "codigo": "PSS-007",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-10",
+          "modelo": "Q",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Ponte JK",
+          "codigo": "-",
+          "preco": "-",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            null,
+            null
+          ],
+          "orcamento": "indeterminado",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-10",
+      "modelo": "Q",
+      "modo": "rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-10",
+          "modelo": "Q",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Parque Ecológico Península Sul",
+          "codigo": "PSS-037",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-12",
+      "modelo": "Q",
+      "modo": "sem_rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-12",
+          "modelo": "Q",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Biblioteca Nacional de Brasília",
+          "codigo": "PSS-012",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "3",
+          "pergunta": "FIN-12",
+          "modelo": "Q",
+          "modo": "sem_rag",
+          "papel": "opcao",
+          "opcao": "Museu da República",
+          "codigo": "PSS-011",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "3",
+      "pergunta": "FIN-12",
+      "modelo": "Q",
+      "modo": "rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "3",
+          "pergunta": "FIN-12",
+          "modelo": "Q",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Espaço Lucio Costa",
+          "codigo": "PSS-045",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "7",
+      "pergunta": "S3-03",
+      "modelo": "D",
+      "modo": "rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "7",
+          "pergunta": "S3-03",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Espaço Lucio Costa",
+          "codigo": "-",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            null,
+            null
+          ],
+          "orcamento": "compativel_so_no_texto",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "7",
+          "pergunta": "S3-03",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Parque da Cidade",
+          "codigo": "-",
+          "preco": "0",
+          "data": "-",
+          "hora": "-",
+          "cinema": "-",
+          "preco_catalogado": [
+            null,
+            null
+          ],
+          "orcamento": "compativel_so_no_texto",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": null,
+          "hora_confere_no_snapshot": null,
+          "registro_snapshot": null,
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "7",
+          "pergunta": "S3-03",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Evento no Parque Ecológico Burle Marx",
+          "codigo": "EVT-eco-parque-burle-marx-noroeste-2026-12-12",
+          "preco": "0",
+          "data": "2026-12-12",
+          "hora": "06:30",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": true,
+          "hora_confere_no_snapshot": true,
+          "registro_snapshot": {
+            "codigo": "EVT-eco-parque-burle-marx-noroeste-2026-12-12",
+            "revisao": "c97346e7cbae30f1c31fb3a666a9d6061f654aad",
+            "arquivo": "dados/scraper/eventos_consolidados_brasilia.json",
+            "coletado_em": "2026-12-08T10:07:44-03:00",
+            "nome": "Trilhas no Cerrado, Quadras e Lazer no Parque Ecológico Burle Marx",
+            "local": "Parque Ecológico Burle Marx",
+            "data": "2026-12-12",
+            "hora": "06:30",
+            "preco_minimo": "0.0",
+            "preco_maximo": "0"
+          },
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "7",
+      "pergunta": "EV-01",
+      "modelo": "D",
+      "modo": "rag",
+      "teto_reais": "0",
+      "datas_pedidas": [
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13"
+      ],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "7",
+          "pergunta": "EV-01",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "AWS re:Invent Watch & Build Party",
+          "codigo": "EVT-TEC-meetup-aws-reinvent-watch-party",
+          "preco": "0",
+          "data": "2026-12-08",
+          "hora": "18:30",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "compativel_no_snapshot",
+          "data_confere_no_snapshot": true,
+          "hora_confere_no_snapshot": true,
+          "registro_snapshot": {
+            "codigo": "EVT-TEC-meetup-aws-reinvent-watch-party",
+            "revisao": "c97346e7cbae30f1c31fb3a666a9d6061f654aad",
+            "arquivo": "dados/scraper/eventos_consolidados_brasilia.json",
+            "coletado_em": "2026-12-08T10:07:40-03:00",
+            "nome": "#29 - AWS re:Invent Watch & Build Party Brasília",
+            "local": "Brasília Game Hub",
+            "data": "2026-12-08",
+            "hora": "18:30",
+            "preco_minimo": "0.0",
+            "preco_maximo": "0"
+          },
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "7",
+          "pergunta": "EV-01",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "AI Brasília Meetup",
+          "codigo": "EVT-TEC-luma-ai-brasilia-meetup",
+          "preco": "0",
+          "data": "2026-12-08",
+          "hora": "19:00",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "compativel_no_snapshot",
+          "data_confere_no_snapshot": true,
+          "hora_confere_no_snapshot": true,
+          "registro_snapshot": {
+            "codigo": "EVT-TEC-luma-ai-brasilia-meetup",
+            "revisao": "c97346e7cbae30f1c31fb3a666a9d6061f654aad",
+            "arquivo": "dados/scraper/eventos_consolidados_brasilia.json",
+            "coletado_em": "2026-12-08T10:07:40-03:00",
+            "nome": "AI Brasília Meetup: Inteligência Artificial Generativa e LLMs na Prática",
+            "local": "SebraeLab — Parque da Cidade",
+            "data": "2026-12-08",
+            "hora": "19:00",
+            "preco_minimo": "0.0",
+            "preco_maximo": "0"
+          },
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "7",
+          "pergunta": "EV-01",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Eixão do Lazer",
+          "codigo": "EVT-esportes_eixao_do_lazer_semanal",
+          "preco": "0",
+          "data": "2026-12-13",
+          "hora": "06:00",
+          "cinema": "-",
+          "preco_catalogado": [
+            "0.00",
+            "0.00"
+          ],
+          "orcamento": "compativel_no_catalogo",
+          "calendario": "compativel_no_snapshot",
+          "data_confere_no_snapshot": true,
+          "hora_confere_no_snapshot": true,
+          "registro_snapshot": {
+            "codigo": "EVT-esportes_eixao_do_lazer_semanal",
+            "revisao": "c97346e7cbae30f1c31fb3a666a9d6061f654aad",
+            "arquivo": "dados/scraper/eventos_consolidados_brasilia.json",
+            "coletado_em": "2026-12-08T10:07:40-03:00",
+            "nome": "Eixão do Lazer — Domingo de Caminhada, Ciclismo, Corrida e Patins",
+            "local": "Eixo Rodoviário de Brasília (DF-002 Norte e Sul)",
+            "data": "2026-12-13",
+            "hora": "06:00",
+            "preco_minimo": "0.0",
+            "preco_maximo": "0"
+          },
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "7",
+      "pergunta": "EV-04",
+      "modelo": "D",
+      "modo": "rag",
+      "teto_reais": "50",
+      "datas_pedidas": [],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "7",
+          "pergunta": "EV-04",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Shows de Sertanejo, Pagode e Festas no Worlld Brasília",
+          "codigo": "EVT-SHOW-worlld-brasilia-shows-sertanejo-sia",
+          "preco": "50+",
+          "data": "2026-12-12",
+          "hora": "21:00",
+          "cinema": "-",
+          "preco_catalogado": [
+            "50.00",
+            null
+          ],
+          "orcamento": "indeterminado",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": true,
+          "hora_confere_no_snapshot": true,
+          "registro_snapshot": {
+            "codigo": "EVT-SHOW-worlld-brasilia-shows-sertanejo-sia",
+            "revisao": "c97346e7cbae30f1c31fb3a666a9d6061f654aad",
+            "arquivo": "dados/scraper/eventos_consolidados_brasilia.json",
+            "coletado_em": "2026-12-08T10:07:47-03:00",
+            "nome": "Shows de Sertanejo, Pagode e Festas no Worlld Brasília (SIA)",
+            "local": "Worlld Brasília",
+            "data": "2026-12-12",
+            "hora": "21:00",
+            "preco_minimo": "50.0",
+            "preco_maximo": "-"
+          },
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "7",
+          "pergunta": "EV-04",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Brasília Game Festival",
+          "codigo": "EVT-GEEK-brasilia-game-festival-arena-brb",
+          "preco": "30+",
+          "data": "2027-06-12",
+          "hora": "10:00",
+          "cinema": "-",
+          "preco_catalogado": [
+            "30.00",
+            null
+          ],
+          "orcamento": "indeterminado",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": true,
+          "hora_confere_no_snapshot": true,
+          "registro_snapshot": {
+            "codigo": "EVT-GEEK-brasilia-game-festival-arena-brb",
+            "revisao": "c97346e7cbae30f1c31fb3a666a9d6061f654aad",
+            "arquivo": "dados/scraper/eventos_consolidados_brasilia.json",
+            "coletado_em": "2026-12-08T10:07:36-03:00",
+            "nome": "Brasília Game Festival — Torneios de eSports, Indie Games e Arcade Retrô",
+            "local": "Arena BRB Mané Garrincha",
+            "data": "2027-06-12",
+            "hora": "10:00",
+            "preco_minimo": "30.0",
+            "preco_maximo": "-"
+          },
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "7",
+          "pergunta": "EV-04",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Concurso Comida di Buteco Brasília",
+          "codigo": "EVT-FEST-comida-di-buteco-df",
+          "preco": "35+",
+          "data": "2026-12-11",
+          "hora": "17:00",
+          "cinema": "-",
+          "preco_catalogado": [
+            "35.00",
+            null
+          ],
+          "orcamento": "indeterminado",
+          "calendario": "nao_se_aplica",
+          "data_confere_no_snapshot": true,
+          "hora_confere_no_snapshot": true,
+          "registro_snapshot": {
+            "codigo": "EVT-FEST-comida-di-buteco-df",
+            "revisao": "c97346e7cbae30f1c31fb3a666a9d6061f654aad",
+            "arquivo": "dados/scraper/eventos_consolidados_brasilia.json",
+            "coletado_em": "2026-12-08T10:07:40-03:00",
+            "nome": "Concurso Comida di Buteco Brasília — Rota de Petiscos Tradicionais",
+            "local": "Bares e Botecos Participantes do DF",
+            "data": "2026-12-11",
+            "hora": "17:00",
+            "preco_minimo": "35.0",
+            "preco_maximo": "-"
+          },
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "7",
+      "pergunta": "CN-01",
+      "modelo": "D",
+      "modo": "rag",
+      "teto_reais": null,
+      "datas_pedidas": [
+        "2026-12-08"
+      ],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "7",
+          "pergunta": "CN-01",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Amadeo E O Hipotético Mundo Novo",
+          "codigo": "CIN-cc4deb50-c2b2-47b7-ac56-95544ce72ac4",
+          "preco": "-",
+          "data": "2026-12-08",
+          "hora": "14:55",
+          "cinema": "Cinesystem Caixa Brasília",
+          "preco_catalogado": [
+            "41.04",
+            "41.04"
+          ],
+          "orcamento": "nao_se_aplica",
+          "calendario": "compativel_no_snapshot",
+          "data_confere_no_snapshot": true,
+          "hora_confere_no_snapshot": true,
+          "registro_snapshot": {
+            "codigo": "CIN-cc4deb50-c2b2-47b7-ac56-95544ce72ac4",
+            "revisao": "c97346e7cbae30f1c31fb3a666a9d6061f654aad",
+            "arquivo": "dados/scraper/sessoes_brasilia.json",
+            "coletado_em": "2026-12-07T20:53:31-03:00",
+            "nome": "Amadeo E O Hipotético Mundo Novo",
+            "local": "Cinesystem Caixa Brasília",
+            "data": "2026-12-08",
+            "hora": "14:55",
+            "preco_minimo": "41.04",
+            "preco_maximo": "41.04"
+          },
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "7",
+          "pergunta": "CN-01",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Festival Cine Brasília (programação geral, sem título de sessão)",
+          "codigo": "EVT-CUL-cine-brasilia-classicos",
+          "preco": "-",
+          "data": "2026-12-08",
+          "hora": "16:00",
+          "cinema": "-",
+          "preco_catalogado": [
+            "10.00",
+            null
+          ],
+          "orcamento": "nao_se_aplica",
+          "calendario": "compativel_no_snapshot",
+          "data_confere_no_snapshot": true,
+          "hora_confere_no_snapshot": true,
+          "registro_snapshot": {
+            "codigo": "EVT-CUL-cine-brasilia-classicos",
+            "revisao": "c97346e7cbae30f1c31fb3a666a9d6061f654aad",
+            "arquivo": "dados/scraper/eventos_consolidados_brasilia.json",
+            "coletado_em": "2026-12-08T10:07:40-03:00",
+            "nome": "Festival Cine Brasília: Clássicos Restaurados e Cinema de Autor",
+            "local": "Cine Brasília",
+            "data": "2026-12-08",
+            "hora": "16:00",
+            "preco_minimo": "10.0",
+            "preco_maximo": "-"
+          },
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "7",
+      "pergunta": "CN-02",
+      "modelo": "D",
+      "modo": "rag",
+      "teto_reais": null,
+      "datas_pedidas": [
+        "2026-12-08"
+      ],
+      "cobertura": "opcoes",
+      "opcoes": [
+        {
+          "semana": "7",
+          "pergunta": "CN-02",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "O Nascimento De Cristo: Zero D.C",
+          "codigo": "CIN-6b840278-4792-4a7a-a308-4af6fabad821",
+          "preco": "-",
+          "data": "2026-12-08",
+          "hora": "15:00",
+          "cinema": "Kinoplex Pátio Brasil",
+          "preco_catalogado": [
+            "47.88",
+            "47.88"
+          ],
+          "orcamento": "nao_se_aplica",
+          "calendario": "compativel_no_snapshot",
+          "data_confere_no_snapshot": true,
+          "hora_confere_no_snapshot": true,
+          "registro_snapshot": {
+            "codigo": "CIN-6b840278-4792-4a7a-a308-4af6fabad821",
+            "revisao": "c97346e7cbae30f1c31fb3a666a9d6061f654aad",
+            "arquivo": "dados/scraper/sessoes_brasilia.json",
+            "coletado_em": "2026-12-07T20:53:38-03:00",
+            "nome": "O Nascimento De Cristo: Zero D.C",
+            "local": "Kinoplex Pátio Brasil",
+            "data": "2026-12-08",
+            "hora": "15:00",
+            "preco_minimo": "47.88",
+            "preco_maximo": "47.88"
+          },
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        },
+        {
+          "semana": "7",
+          "pergunta": "CN-02",
+          "modelo": "D",
+          "modo": "rag",
+          "papel": "opcao",
+          "opcao": "Mostra de Cinema Latino-Americano Contemporâneo, Caixa Cultural",
+          "codigo": "EVT-CUL-cx-mostra-cinema-latino",
+          "preco": "-",
+          "data": "2026-12-08",
+          "hora": "19:00",
+          "cinema": "-",
+          "preco_catalogado": [
+            "10.00",
+            null
+          ],
+          "orcamento": "nao_se_aplica",
+          "calendario": "compativel_no_snapshot",
+          "data_confere_no_snapshot": true,
+          "hora_confere_no_snapshot": true,
+          "registro_snapshot": {
+            "codigo": "EVT-CUL-cx-mostra-cinema-latino",
+            "revisao": "c97346e7cbae30f1c31fb3a666a9d6061f654aad",
+            "arquivo": "dados/scraper/eventos_consolidados_brasilia.json",
+            "coletado_em": "2026-12-08T10:07:40-03:00",
+            "nome": "Mostra de Cinema Latino-Americano Contemporâneo",
+            "local": "Teatro da Caixa / Cinema Caixa Cultural",
+            "data": "2026-12-08",
+            "hora": "19:00",
+            "preco_minimo": "10.0",
+            "preco_maximo": "-"
+          },
+          "preco_declarado_divergente": false,
+          "outros_passeios_recuperados_na_categoria_dentro_do_teto": []
+        }
+      ]
+    },
+    {
+      "semana": "7",
+      "pergunta": "S3-03",
+      "modelo": "Q",
+      "modo": "rag",
+      "teto_reais": "0",
+      "datas_pedidas": [],
+      "cobertura": "sem_resposta",
+      "opcoes": []
+    },
+    {
+      "semana": "7",
+      "pergunta": "EV-01",
+      "modelo": "Q",
+      "modo": "rag",
+      "teto_reais": "0",
+      "datas_pedidas": [
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13"
+      ],
+      "cobertura": "sem_opcao_anotada",
+      "opcoes": []
+    },
+    {
+      "semana": "7",
+      "pergunta": "EV-04",
+      "modelo": "Q",
+      "modo": "rag",
+      "teto_reais": "50",
+      "datas_pedidas": [],
+      "cobertura": "sem_opcao_anotada",
+      "opcoes": []
+    },
+    {
+      "semana": "7",
+      "pergunta": "CN-01",
+      "modelo": "Q",
+      "modo": "rag",
+      "teto_reais": null,
+      "datas_pedidas": [
+        "2026-12-08"
+      ],
+      "cobertura": "sem_opcao_anotada",
+      "opcoes": []
+    },
+    {
+      "semana": "7",
+      "pergunta": "CN-02",
+      "modelo": "Q",
+      "modo": "rag",
+      "teto_reais": null,
+      "datas_pedidas": [
+        "2026-12-08"
+      ],
+      "cobertura": "sem_opcao_anotada",
+      "opcoes": []
+    }
+  ],
+  "horario_recorrente": {
+    "pergunta": "FIN-12",
+    "modelo": "Q",
+    "codigo": "PSS-045",
+    "horario_cadastrado": "Terça a sexta, 9h - 18h; sábado, domingo e feriados, 9h - 17h",
+    "afirmacao": "Todos os dias, das 9h às 18h",
+    "dias_divergentes": [
+      0,
+      5,
+      6
+    ],
+    "dia_base": "0=segunda",
+    "resultado": "divergente"
+  }
+}

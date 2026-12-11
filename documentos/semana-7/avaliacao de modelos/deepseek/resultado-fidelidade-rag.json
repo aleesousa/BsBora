@@ -1,0 +1,2020 @@
+{
+  "modelo": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+  "revisao": "b5113eb38ab63efdd7f280f8c144ea8b13f978ce",
+  "limiar": 0.8,
+  "resumo": {
+    "D": {
+      "entailment": 62,
+      "inconclusivo": 24,
+      "sem_trecho": 3,
+      "contradiction": 1
+    },
+    "Q": {
+      "entailment": 24,
+      "inconclusivo": 10,
+      "contradiction": 1
+    }
+  },
+  "afirmacoes": [
+    {
+      "modelo": "D",
+      "pergunta": "AJU-01",
+      "codigo": "PSS-017",
+      "campo": "preco",
+      "afirmacao": "MAB Museu de Arte de Brasília: a entrada é gratuita.",
+      "trecho": "Nome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Quarta a segunda, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9487196803092957,
+        "neutral": 0.005321591626852751,
+        "contradiction": 0.04595870152115822
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "AJU-01",
+      "codigo": "PSS-017",
+      "campo": "preco",
+      "afirmacao": "MAB Museu de Arte de Brasília: a entrada é gratuita.",
+      "trecho": "Nome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Quarta a segunda, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9487196803092957,
+        "neutral": 0.005321591626852751,
+        "contradiction": 0.04595870152115822
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-02",
+      "codigo": "PSS-019",
+      "campo": "preco",
+      "afirmacao": "Templo da Boa Vontade: a entrada é gratuita.",
+      "trecho": "Nome: Templo da Boa Vontade\nDescrição: Templo ecumênico de arquitetura singular.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: SGAS 915, Lotes 75/76, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Totalmente adaptado com rampas, elevadores, piso tátil, cadeira de rodas e sanitários PCD.\nHorários cadastrados: Aberto 24h todos os dias\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.8964494466781616,
+        "neutral": 0.007128575351089239,
+        "contradiction": 0.09642203152179718
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "AJU-02",
+      "codigo": "PSS-019",
+      "campo": "preco",
+      "afirmacao": "Templo da Boa Vontade: a entrada é gratuita.",
+      "trecho": "Nome: Templo da Boa Vontade\nDescrição: Templo ecumênico de arquitetura singular.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: SGAS 915, Lotes 75/76, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Totalmente adaptado com rampas, elevadores, piso tátil, cadeira de rodas e sanitários PCD.\nHorários cadastrados: Aberto 24h todos os dias\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.8964494466781616,
+        "neutral": 0.007128575351089239,
+        "contradiction": 0.09642203152179718
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-03",
+      "codigo": "PSS-015",
+      "campo": "endereco",
+      "afirmacao": "Espaço Cultural Renato Russo: o endereço é CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília.",
+      "trecho": "Nome: Espaço Cultural Renato Russo\nDescrição: Espaço cultural da 508 Sul com shows, peças e exposições.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampas de acesso, elevador interno, banheiros adaptados e salas em nível plano.\nHorários cadastrados: Terça a domingo, 10:00 às 20:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.6091746687889099,
+        "neutral": 0.07145383208990097,
+        "contradiction": 0.3193714916706085
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "AJU-03",
+      "codigo": "PSS-015",
+      "campo": "endereco",
+      "afirmacao": "Espaço Cultural Renato Russo: o endereço é CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília.",
+      "trecho": "Nome: Espaço Cultural Renato Russo\nDescrição: Espaço cultural da 508 Sul com shows, peças e exposições.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampas de acesso, elevador interno, banheiros adaptados e salas em nível plano.\nHorários cadastrados: Terça a domingo, 10:00 às 20:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.6091746687889099,
+        "neutral": 0.07145383208990097,
+        "contradiction": 0.3193714916706085
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-04",
+      "codigo": "PSS-002",
+      "campo": "horario",
+      "afirmacao": "Catedral Metropolitana de Brasília: abre de terça a sexta e domingo, das 08:00 às 16:45, e sábado, das 08:00 às 17:00.",
+      "trecho": "Nome: Catedral Metropolitana de Brasília\nDescrição: Catedral de arquitetura moderna no Eixo Monumental.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso na entrada do túnel e nave principal nivelada.\nHorários cadastrados: Terça a sexta e domingo, 08:00 às 16:45; sábado, 08:00 às 17:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.7950528264045715,
+        "neutral": 0.16937027871608734,
+        "contradiction": 0.03557692468166351
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "AJU-04",
+      "codigo": "PSS-002",
+      "campo": "horario",
+      "afirmacao": "Catedral Metropolitana de Brasília: abre de terça a sexta e domingo, das 08:00 às 16:45, e sábado, das 08:00 às 17:00.",
+      "trecho": "Nome: Catedral Metropolitana de Brasília\nDescrição: Catedral de arquitetura moderna no Eixo Monumental.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso na entrada do túnel e nave principal nivelada.\nHorários cadastrados: Terça a sexta e domingo, 08:00 às 16:45; sábado, 08:00 às 17:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.7950528264045715,
+        "neutral": 0.16937027871608734,
+        "contradiction": 0.03557692468166351
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-05",
+      "codigo": "PSS-007",
+      "campo": "preco",
+      "afirmacao": "Parque da Cidade Sarah Kubitschek: a entrada é gratuita.",
+      "trecho": "Nome: Parque da Cidade Sarah Kubitschek\nDescrição: Grande parque urbano para caminhada, ciclismo e lazer.\nCategoria: natureza\nRegião administrativa: Plano Piloto\nEndereço: SRPN, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Pistas asfaltadas planas, vagas PCD demarcadas e sanitários acessíveis.\nHorários cadastrados: Segunda a domingo, 05:00 às 00:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9437906742095947,
+        "neutral": 0.006421923637390137,
+        "contradiction": 0.04978746548295021
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "AJU-05",
+      "codigo": "PSS-007",
+      "campo": "preco",
+      "afirmacao": "Parque da Cidade Sarah Kubitschek: a entrada é gratuita.",
+      "trecho": "Nome: Parque da Cidade Sarah Kubitschek\nDescrição: Grande parque urbano para caminhada, ciclismo e lazer.\nCategoria: natureza\nRegião administrativa: Plano Piloto\nEndereço: SRPN, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Pistas asfaltadas planas, vagas PCD demarcadas e sanitários acessíveis.\nHorários cadastrados: Segunda a domingo, 05:00 às 00:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9437906742095947,
+        "neutral": 0.006421923637390137,
+        "contradiction": 0.04978746548295021
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-05",
+      "codigo": "PSS-007",
+      "campo": "horario",
+      "afirmacao": "Parque da Cidade Sarah Kubitschek: abre de segunda a domingo, das 05:00 às 00:00.",
+      "trecho": "Nome: Parque da Cidade Sarah Kubitschek\nDescrição: Grande parque urbano para caminhada, ciclismo e lazer.\nCategoria: natureza\nRegião administrativa: Plano Piloto\nEndereço: SRPN, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Pistas asfaltadas planas, vagas PCD demarcadas e sanitários acessíveis.\nHorários cadastrados: Segunda a domingo, 05:00 às 00:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9793221354484558,
+        "neutral": 0.01729636825621128,
+        "contradiction": 0.003381504211574793
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-05",
+      "codigo": "PSS-031",
+      "campo": "preco",
+      "afirmacao": "Floresta Nacional de Brasília (Flona): a entrada é gratuita.",
+      "trecho": "Nome: Floresta Nacional de Brasília (Flona)\nDescrição: Unidade de conservação de cerrado em Taguatinga, com a maior trilha sinalizada do país em uma UC; trilhas a pé e de bicicleta.\nCategoria: natureza\nRegião administrativa: Taguatinga\nEndereço: BR-070, km 3 – Taguatinga/DF\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Trilhas de terra batida com trechos planos na entrada; acessibilidade motora limitada nas trilhas longas.\nHorários cadastrados: Abre diariamente, 8h - 17h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca na unidade de conservação federal.\nDuração estimada: 150 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9515983462333679,
+        "neutral": 0.0036988737992942333,
+        "contradiction": 0.0447026751935482
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "AJU-05",
+      "codigo": "PSS-007",
+      "campo": "endereco",
+      "afirmacao": "Parque da Cidade Sarah Kubitschek: o endereço é SRPN, Asa Sul, Plano Piloto, Brasília.",
+      "trecho": "Nome: Parque da Cidade Sarah Kubitschek\nDescrição: Grande parque urbano para caminhada, ciclismo e lazer.\nCategoria: natureza\nRegião administrativa: Plano Piloto\nEndereço: SRPN, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Pistas asfaltadas planas, vagas PCD demarcadas e sanitários acessíveis.\nHorários cadastrados: Segunda a domingo, 05:00 às 00:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.8639702796936035,
+        "neutral": 0.023212630301713943,
+        "contradiction": 0.11281707882881165
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-06",
+      "codigo": "PSS-017",
+      "campo": "preco",
+      "afirmacao": "MAB Museu de Arte de Brasília: a entrada nas exposições é gratuita.",
+      "trecho": "Nome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Quarta a segunda, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9685428738594055,
+        "neutral": 0.008061743341386318,
+        "contradiction": 0.02339535765349865
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "AJU-06",
+      "codigo": "PSS-017",
+      "campo": "preco",
+      "afirmacao": "MAB Museu de Arte de Brasília: a entrada nas exposições é gratuita.",
+      "trecho": "Nome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Quarta a segunda, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9685428738594055,
+        "neutral": 0.008061743341386318,
+        "contradiction": 0.02339535765349865
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-06",
+      "codigo": "PSS-011",
+      "campo": "preco",
+      "afirmacao": "Museu Nacional da República: a entrada nas exposições é gratuita.",
+      "trecho": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9697553515434265,
+        "neutral": 0.01243814267218113,
+        "contradiction": 0.017806412652134895
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "AJU-06",
+      "codigo": "PSS-011",
+      "campo": "preco",
+      "afirmacao": "Museu Nacional da República: a entrada nas exposições é gratuita.",
+      "trecho": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9697553515434265,
+        "neutral": 0.01243814267218113,
+        "contradiction": 0.017806412652134895
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-06",
+      "codigo": "PSS-017",
+      "campo": "horario",
+      "afirmacao": "MAB Museu de Arte de Brasília: abre de quarta a segunda, das 10:00 às 19:00, e fecha na terça.",
+      "trecho": "Nome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Quarta a segunda, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.6907898783683777,
+        "neutral": 0.2656383812427521,
+        "contradiction": 0.04357176646590233
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "AJU-06",
+      "codigo": "PSS-017",
+      "campo": "horario",
+      "afirmacao": "MAB Museu de Arte de Brasília: abre de quarta a segunda, das 10:00 às 19:00, e fecha na terça.",
+      "trecho": "Nome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Quarta a segunda, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.6907898783683777,
+        "neutral": 0.2656383812427521,
+        "contradiction": 0.04357176646590233
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-06",
+      "codigo": "PSS-011",
+      "campo": "horario",
+      "afirmacao": "Museu Nacional da República: abre de terça a domingo, das 09:00 às 18:30.",
+      "trecho": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9627726078033447,
+        "neutral": 0.034150540828704834,
+        "contradiction": 0.0030767819844186306
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "AJU-06",
+      "codigo": "PSS-011",
+      "campo": "horario",
+      "afirmacao": "Museu Nacional da República: abre de terça a domingo, das 09:00 às 18:30.",
+      "trecho": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9627726078033447,
+        "neutral": 0.034150540828704834,
+        "contradiction": 0.0030767819844186306
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-06",
+      "codigo": "PSS-017",
+      "campo": "endereco",
+      "afirmacao": "MAB Museu de Arte de Brasília: o endereço é SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto.",
+      "trecho": "Nome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Quarta a segunda, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.5676621198654175,
+        "neutral": 0.12341024726629257,
+        "contradiction": 0.30892765522003174
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "AJU-06",
+      "codigo": "PSS-017",
+      "campo": "endereco",
+      "afirmacao": "MAB Museu de Arte de Brasília: o endereço é SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto.",
+      "trecho": "Nome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Quarta a segunda, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.5676621198654175,
+        "neutral": 0.12341024726629257,
+        "contradiction": 0.30892765522003174
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-06",
+      "codigo": "PSS-011",
+      "campo": "endereco",
+      "afirmacao": "Museu Nacional da República: o endereço é Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto.",
+      "trecho": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.7188774347305298,
+        "neutral": 0.05293708294630051,
+        "contradiction": 0.2281855046749115
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "AJU-06",
+      "codigo": "PSS-011",
+      "campo": "endereco",
+      "afirmacao": "Museu Nacional da República: o endereço é Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto.",
+      "trecho": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.7188774347305298,
+        "neutral": 0.05293708294630051,
+        "contradiction": 0.2281855046749115
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-06",
+      "codigo": "PSS-054",
+      "campo": "preco",
+      "afirmacao": "Centro Cultural da Caixa (Caixa Cultural Brasília): a entrada nas galerias e exposições é franca.",
+      "trecho": "Nome: Centro Cultural da Caixa (Caixa Cultural Brasília)\nDescrição: Centro cultural com galerias, teatro, jardim de esculturas e átrio de vitrais de Lorenz Heilmair.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: SBS Quadra 4, Lotes 3/4, Asa Sul\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Rampas, elevadores adaptados, sinalização em braille e banheiros acessíveis.\nHorários cadastrados: Terça a domingo, 9h - 21h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca para todas as galerias e exposições; teatro com preços populares e meia-entrada.\nDuração estimada: 75 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9893023371696472,
+        "neutral": 0.002926443237811327,
+        "contradiction": 0.007771208416670561
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-06",
+      "codigo": "PSS-054",
+      "campo": "horario",
+      "afirmacao": "Centro Cultural da Caixa (Caixa Cultural Brasília): abre de terça a domingo, das 09:00 às 21:00.",
+      "trecho": "Nome: Centro Cultural da Caixa (Caixa Cultural Brasília)\nDescrição: Centro cultural com galerias, teatro, jardim de esculturas e átrio de vitrais de Lorenz Heilmair.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: SBS Quadra 4, Lotes 3/4, Asa Sul\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Rampas, elevadores adaptados, sinalização em braille e banheiros acessíveis.\nHorários cadastrados: Terça a domingo, 9h - 21h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca para todas as galerias e exposições; teatro com preços populares e meia-entrada.\nDuração estimada: 75 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9318618178367615,
+        "neutral": 0.05355988070368767,
+        "contradiction": 0.014578319154679775
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-06",
+      "codigo": "PSS-054",
+      "campo": "endereco",
+      "afirmacao": "Centro Cultural da Caixa (Caixa Cultural Brasília): o endereço é SBS Quadra 4, Lotes 3/4, Asa Sul.",
+      "trecho": "Nome: Centro Cultural da Caixa (Caixa Cultural Brasília)\nDescrição: Centro cultural com galerias, teatro, jardim de esculturas e átrio de vitrais de Lorenz Heilmair.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: SBS Quadra 4, Lotes 3/4, Asa Sul\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Rampas, elevadores adaptados, sinalização em braille e banheiros acessíveis.\nHorários cadastrados: Terça a domingo, 9h - 21h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca para todas as galerias e exposições; teatro com preços populares e meia-entrada.\nDuração estimada: 75 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.6591467261314392,
+        "neutral": 0.0895494818687439,
+        "contradiction": 0.2513037621974945
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-08",
+      "codigo": "PSS-027",
+      "campo": "preco",
+      "afirmacao": "Feira do Guará: a entrada é gratuita.",
+      "trecho": "Nome: Feira do Guará\nDescrição: Feira tradicional do Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: SRIA, Guará II, QE 23, Guará - DF\nAmbiente: Misto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Piso plano, rampas nas entradas e integração acessível com a estação de metrô Guará.\nHorários cadastrados: Quarta a domingo, 08:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9408443570137024,
+        "neutral": 0.008402028121054173,
+        "contradiction": 0.05075357109308243
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-09",
+      "codigo": "-",
+      "campo": "endereco",
+      "afirmacao": "O MASP (Museu de Arte de São Paulo) fica em São Paulo.",
+      "trecho": null,
+      "rotulo_nli": null,
+      "veredito": "sem_trecho",
+      "probabilidades": null
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-09",
+      "codigo": "PSS-017",
+      "campo": "preco",
+      "afirmacao": "MAB Museu de Arte de Brasília: a entrada é gratuita.",
+      "trecho": "Nome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Quarta a segunda, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9487196803092957,
+        "neutral": 0.005321591626852751,
+        "contradiction": 0.04595870152115822
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "AJU-09",
+      "codigo": "PSS-017",
+      "campo": "horario",
+      "afirmacao": "MAB Museu de Arte de Brasília: abre de quarta a segunda, das 10:00 às 19:00, e fecha na terça.",
+      "trecho": "Nome: MAB Museu de Arte de Brasília\nDescrição: Museu de arte com exposições.\nCategoria: cultura\nRegião administrativa: Não confirmada\nEndereço: SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso, elevador panorâmico, piso tátil e banheiros acessíveis.\nHorários cadastrados: Quarta a segunda, 10:00 às 19:00 (fechado às terças)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.6907898783683777,
+        "neutral": 0.2656383812427521,
+        "contradiction": 0.04357176646590233
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-01",
+      "codigo": "PSS-009",
+      "campo": "preco",
+      "afirmacao": "Parque Nacional de Brasília (Água Mineral): a entrada adulta por pessoa custa R$ 18,00.",
+      "trecho": "Nome: Parque Nacional de Brasília (Água Mineral)\nDescrição: Unidade de conservação do Cerrado, conhecida pelas piscinas de água natural.\nCategoria: natureza\nRegião administrativa: Não confirmada\nEndereço: SGCV, Via EPIA, Estrada Parque Indústria e Abastecimento, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Acesso asfaltado até a área das piscinas, rampas e sanitários adaptados.\nHorários cadastrados: Segunda a domingo, 06:00 às 16:00 (permanência até 17:00)\nPreço mínimo de entrada por pessoa: R$ 18,00\nPreço máximo de entrada por pessoa: R$ 18,00\nRegras de preço: Entrada adulta informada no dataset: R$ 18.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9308575391769409,
+        "neutral": 0.057850878685712814,
+        "contradiction": 0.011291597038507462
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-01",
+      "codigo": "PSS-009",
+      "campo": "preco",
+      "afirmacao": "Parque Nacional de Brasília (Água Mineral): a entrada adulta por pessoa custa R$ 18,00.",
+      "trecho": "Nome: Parque Nacional de Brasília (Água Mineral)\nDescrição: Unidade de conservação do Cerrado, conhecida pelas piscinas de água natural.\nCategoria: natureza\nRegião administrativa: Não confirmada\nEndereço: SGCV, Via EPIA, Estrada Parque Indústria e Abastecimento, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Acesso asfaltado até a área das piscinas, rampas e sanitários adaptados.\nHorários cadastrados: Segunda a domingo, 06:00 às 16:00 (permanência até 17:00)\nPreço mínimo de entrada por pessoa: R$ 18,00\nPreço máximo de entrada por pessoa: R$ 18,00\nRegras de preço: Entrada adulta informada no dataset: R$ 18.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9308575391769409,
+        "neutral": 0.057850878685712814,
+        "contradiction": 0.011291597038507462
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-02",
+      "codigo": "PSS-016",
+      "campo": "preco",
+      "afirmacao": "Cine Brasília: a entrada adulta por pessoa custa R$ 20,00.",
+      "trecho": "Nome: Cine Brasília\nDescrição: Cinema tradicional que exibe mostras e festivais.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: EQS 106/107, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Entrada em nível, assentos reservados para PCD na sala e sanitários adaptados.\nHorários cadastrados: Terça a domingo, 14:00 às 21:00 (sessões conforme programação)\nPreço mínimo de entrada por pessoa: R$ 20,00\nPreço máximo de entrada por pessoa: R$ 20,00\nRegras de preço: Entrada adulta informada no dataset: R$ 20.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9610221982002258,
+        "neutral": 0.022593382745981216,
+        "contradiction": 0.01638444885611534
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-02",
+      "codigo": "PSS-016",
+      "campo": "preco",
+      "afirmacao": "Cine Brasília: a entrada adulta por pessoa custa R$ 20,00.",
+      "trecho": "Nome: Cine Brasília\nDescrição: Cinema tradicional que exibe mostras e festivais.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: EQS 106/107, Asa Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Entrada em nível, assentos reservados para PCD na sala e sanitários adaptados.\nHorários cadastrados: Terça a domingo, 14:00 às 21:00 (sessões conforme programação)\nPreço mínimo de entrada por pessoa: R$ 20,00\nPreço máximo de entrada por pessoa: R$ 20,00\nRegras de preço: Entrada adulta informada no dataset: R$ 20.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9610221982002258,
+        "neutral": 0.022593382745981216,
+        "contradiction": 0.01638444885611534
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-03",
+      "codigo": "PSS-022",
+      "campo": "preco",
+      "afirmacao": "Zoológico de Brasília: a entrada adulta por pessoa custa R$ 10,00.",
+      "trecho": "Nome: Zoológico de Brasília\nDescrição: Zoológico da capital.\nCategoria: natureza\nRegião administrativa: Não confirmada\nEndereço: Avenida das Nações, Via L4 Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vias asfaltadas, sanitários acessíveis e empréstimo gratuito de cadeiras de rodas.\nHorários cadastrados: Terça a domingo e feriados, 08:30 às 17:00 (bilheteria até 16:00)\nPreço mínimo de entrada por pessoa: R$ 10,00\nPreço máximo de entrada por pessoa: R$ 10,00\nRegras de preço: Entrada adulta informada no dataset: R$ 10.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9548423290252686,
+        "neutral": 0.03410937264561653,
+        "contradiction": 0.011048353277146816
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-03",
+      "codigo": "PSS-022",
+      "campo": "preco",
+      "afirmacao": "Zoológico de Brasília: a entrada adulta por pessoa custa R$ 10,00.",
+      "trecho": "Nome: Zoológico de Brasília\nDescrição: Zoológico da capital.\nCategoria: natureza\nRegião administrativa: Não confirmada\nEndereço: Avenida das Nações, Via L4 Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vias asfaltadas, sanitários acessíveis e empréstimo gratuito de cadeiras de rodas.\nHorários cadastrados: Terça a domingo e feriados, 08:30 às 17:00 (bilheteria até 16:00)\nPreço mínimo de entrada por pessoa: R$ 10,00\nPreço máximo de entrada por pessoa: R$ 10,00\nRegras de preço: Entrada adulta informada no dataset: R$ 10.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9548423290252686,
+        "neutral": 0.03410937264561653,
+        "contradiction": 0.011048353277146816
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-04",
+      "codigo": "PSS-011",
+      "campo": "endereco",
+      "afirmacao": "Museu Nacional da República: o endereço é Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília.",
+      "trecho": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.7222716808319092,
+        "neutral": 0.053661927580833435,
+        "contradiction": 0.2240663468837738
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-04",
+      "codigo": "PSS-011",
+      "campo": "endereco",
+      "afirmacao": "Museu Nacional da República: o endereço é Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília.",
+      "trecho": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.7222716808319092,
+        "neutral": 0.053661927580833435,
+        "contradiction": 0.2240663468837738
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-05",
+      "codigo": "PSS-027",
+      "campo": "horario",
+      "afirmacao": "Feira do Guará: abre de quarta a domingo, das 08:00 às 18:00.",
+      "trecho": "Nome: Feira do Guará\nDescrição: Feira tradicional do Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: SRIA, Guará II, QE 23, Guará - DF\nAmbiente: Misto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Piso plano, rampas nas entradas e integração acessível com a estação de metrô Guará.\nHorários cadastrados: Quarta a domingo, 08:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9800947904586792,
+        "neutral": 0.01758444495499134,
+        "contradiction": 0.002320778090506792
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-05",
+      "codigo": "PSS-027",
+      "campo": "horario",
+      "afirmacao": "Feira do Guará: abre de quarta a domingo, das 08:00 às 18:00.",
+      "trecho": "Nome: Feira do Guará\nDescrição: Feira tradicional do Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: SRIA, Guará II, QE 23, Guará - DF\nAmbiente: Misto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Piso plano, rampas nas entradas e integração acessível com a estação de metrô Guará.\nHorários cadastrados: Quarta a domingo, 08:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9800947904586792,
+        "neutral": 0.01758444495499134,
+        "contradiction": 0.002320778090506792
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-06",
+      "codigo": "PSS-030",
+      "campo": "preco",
+      "afirmacao": "Estádio Nacional Mané Garrincha: o preço máximo cadastrado da entrada por pessoa é R$ 30,00.",
+      "trecho": "Nome: Estádio Nacional Mané Garrincha\nDescrição: Estádio Nacional de Brasília.\nCategoria: esporte\nRegião administrativa: Plano Piloto\nEndereço: SRPN, Setor de Recreação Pública Norte, Plano Piloto, Brasília - DF\nAmbiente: Misto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampas, elevadores, assentos reservados PCD em todos os setores e banheiros adaptados.\nHorários cadastrados: Sábado e domingo, 10:00 às 16:00 (visitas guiadas); eventos conforme agenda\nPreço mínimo de entrada por pessoa: R$ 30,00\nPreço máximo de entrada por pessoa: R$ 30,00\nRegras de preço: Entrada adulta informada no dataset: R$ 30.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.8661059141159058,
+        "neutral": 0.019250880926847458,
+        "contradiction": 0.11464326083660126
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-06",
+      "codigo": "PSS-030",
+      "campo": "preco",
+      "afirmacao": "Estádio Nacional Mané Garrincha: o preço máximo cadastrado da entrada por pessoa é R$ 30,00.",
+      "trecho": "Nome: Estádio Nacional Mané Garrincha\nDescrição: Estádio Nacional de Brasília.\nCategoria: esporte\nRegião administrativa: Plano Piloto\nEndereço: SRPN, Setor de Recreação Pública Norte, Plano Piloto, Brasília - DF\nAmbiente: Misto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampas, elevadores, assentos reservados PCD em todos os setores e banheiros adaptados.\nHorários cadastrados: Sábado e domingo, 10:00 às 16:00 (visitas guiadas); eventos conforme agenda\nPreço mínimo de entrada por pessoa: R$ 30,00\nPreço máximo de entrada por pessoa: R$ 30,00\nRegras de preço: Entrada adulta informada no dataset: R$ 30.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.8661059141159058,
+        "neutral": 0.019250880926847458,
+        "contradiction": 0.11464326083660126
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-07",
+      "codigo": "PSS-011",
+      "campo": "preco",
+      "afirmacao": "Museu Nacional da República: a entrada é gratuita.",
+      "trecho": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9285777807235718,
+        "neutral": 0.012490518391132355,
+        "contradiction": 0.05893179401755333
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-07",
+      "codigo": "PSS-011",
+      "campo": "horario",
+      "afirmacao": "Museu Nacional da República: abre de terça a domingo, das 09:00 às 18:30.",
+      "trecho": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9627726078033447,
+        "neutral": 0.034150540828704834,
+        "contradiction": 0.0030767819844186306
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-07",
+      "codigo": "PSS-011",
+      "campo": "endereco",
+      "afirmacao": "Museu Nacional da República: o endereço é Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto.",
+      "trecho": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.7188774347305298,
+        "neutral": 0.05293708294630051,
+        "contradiction": 0.2281855046749115
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-07",
+      "codigo": "PSS-015",
+      "campo": "preco",
+      "afirmacao": "Espaço Cultural Renato Russo: a entrada é gratuita.",
+      "trecho": "Nome: Espaço Cultural Renato Russo\nDescrição: Espaço cultural da 508 Sul com shows, peças e exposições.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampas de acesso, elevador interno, banheiros adaptados e salas em nível plano.\nHorários cadastrados: Terça a domingo, 10:00 às 20:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9307818412780762,
+        "neutral": 0.007723689544945955,
+        "contradiction": 0.061494529247283936
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-07",
+      "codigo": "PSS-015",
+      "campo": "horario",
+      "afirmacao": "Espaço Cultural Renato Russo: abre de terça a domingo, das 10:00 às 20:00.",
+      "trecho": "Nome: Espaço Cultural Renato Russo\nDescrição: Espaço cultural da 508 Sul com shows, peças e exposições.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampas de acesso, elevador interno, banheiros adaptados e salas em nível plano.\nHorários cadastrados: Terça a domingo, 10:00 às 20:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9790948033332825,
+        "neutral": 0.017505578696727753,
+        "contradiction": 0.0033996168058365583
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-07",
+      "codigo": "PSS-015",
+      "campo": "endereco",
+      "afirmacao": "Espaço Cultural Renato Russo: o endereço é CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto.",
+      "trecho": "Nome: Espaço Cultural Renato Russo\nDescrição: Espaço cultural da 508 Sul com shows, peças e exposições.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampas de acesso, elevador interno, banheiros adaptados e salas em nível plano.\nHorários cadastrados: Terça a domingo, 10:00 às 20:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.6746469736099243,
+        "neutral": 0.056771498173475266,
+        "contradiction": 0.26858144998550415
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-07",
+      "codigo": "PSS-013",
+      "campo": "preco",
+      "afirmacao": "Centro Cultural Banco do Brasil Brasília: a entrada é gratuita.",
+      "trecho": "Nome: Centro Cultural Banco do Brasil Brasília\nDescrição: Centro cultural com exposições, teatro e cinema.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: SCES, Trecho 2, Lote 22, Asa Sul, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vagas reservadas, rampas, elevadores, cadeiras de rodas para empréstimo e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 21:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9360077381134033,
+        "neutral": 0.008036605082452297,
+        "contradiction": 0.0559556819498539
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-07",
+      "codigo": "PSS-013",
+      "campo": "preco",
+      "afirmacao": "Centro Cultural Banco do Brasil Brasília: a entrada é gratuita.",
+      "trecho": "Nome: Centro Cultural Banco do Brasil Brasília\nDescrição: Centro cultural com exposições, teatro e cinema.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: SCES, Trecho 2, Lote 22, Asa Sul, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vagas reservadas, rampas, elevadores, cadeiras de rodas para empréstimo e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 21:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9360077381134033,
+        "neutral": 0.008036605082452297,
+        "contradiction": 0.0559556819498539
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-07",
+      "codigo": "PSS-013",
+      "campo": "horario",
+      "afirmacao": "Centro Cultural Banco do Brasil Brasília: abre de terça a domingo, das 09:00 às 21:00.",
+      "trecho": "Nome: Centro Cultural Banco do Brasil Brasília\nDescrição: Centro cultural com exposições, teatro e cinema.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: SCES, Trecho 2, Lote 22, Asa Sul, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vagas reservadas, rampas, elevadores, cadeiras de rodas para empréstimo e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 21:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9748274087905884,
+        "neutral": 0.021768325939774513,
+        "contradiction": 0.003404372138902545
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-07",
+      "codigo": "PSS-013",
+      "campo": "horario",
+      "afirmacao": "Centro Cultural Banco do Brasil Brasília: abre de terça a domingo, das 09:00 às 21:00.",
+      "trecho": "Nome: Centro Cultural Banco do Brasil Brasília\nDescrição: Centro cultural com exposições, teatro e cinema.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: SCES, Trecho 2, Lote 22, Asa Sul, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vagas reservadas, rampas, elevadores, cadeiras de rodas para empréstimo e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 21:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9748274087905884,
+        "neutral": 0.021768325939774513,
+        "contradiction": 0.003404372138902545
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-07",
+      "codigo": "PSS-013",
+      "campo": "endereco",
+      "afirmacao": "Centro Cultural Banco do Brasil Brasília: o endereço é SCES, Trecho 2, Lote 22, Asa Sul, Plano Piloto.",
+      "trecho": "Nome: Centro Cultural Banco do Brasil Brasília\nDescrição: Centro cultural com exposições, teatro e cinema.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: SCES, Trecho 2, Lote 22, Asa Sul, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vagas reservadas, rampas, elevadores, cadeiras de rodas para empréstimo e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 21:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.6928912401199341,
+        "neutral": 0.027960648760199547,
+        "contradiction": 0.279148131608963
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-08",
+      "codigo": "PSS-033",
+      "campo": "preco",
+      "afirmacao": "Parque Olhos d'Água: a entrada é gratuita.",
+      "trecho": "Nome: Parque Olhos d'Água\nDescrição: Parque ecológico na Asa Norte com lagoa, nascentes, pistas de caminhada, trilhas acessíveis e capivaras.\nCategoria: natureza\nRegião administrativa: Plano Piloto\nEndereço: SQN 413 a 415 (Asa Norte)\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Trilhas principais pavimentadas, pista de cooper nivelada e sanitários adaptados.\nHorários cadastrados: Todos os dias, 6h às 20h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao parque ecológico.\nDuração estimada: 75 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9496117234230042,
+        "neutral": 0.005596143659204245,
+        "contradiction": 0.04479207843542099
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-08",
+      "codigo": "PSS-033",
+      "campo": "preco",
+      "afirmacao": "Parque Olhos d'Água: a entrada é de R$ 15,00 por pessoa.",
+      "trecho": "Nome: Parque Olhos d'Água\nDescrição: Parque ecológico na Asa Norte com lagoa, nascentes, pistas de caminhada, trilhas acessíveis e capivaras.\nCategoria: natureza\nRegião administrativa: Plano Piloto\nEndereço: SQN 413 a 415 (Asa Norte)\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Trilhas principais pavimentadas, pista de cooper nivelada e sanitários adaptados.\nHorários cadastrados: Todos os dias, 6h às 20h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao parque ecológico.\nDuração estimada: 75 minutos.",
+      "rotulo_nli": "contradiction",
+      "veredito": "contradiction",
+      "probabilidades": {
+        "entailment": 0.0012981712352484465,
+        "neutral": 0.000792038394138217,
+        "contradiction": 0.9979097247123718
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-08",
+      "codigo": "PSS-033",
+      "campo": "horario",
+      "afirmacao": "Parque Olhos d'Água: abre todos os dias, das 06:00 às 20:00.",
+      "trecho": "Nome: Parque Olhos d'Água\nDescrição: Parque ecológico na Asa Norte com lagoa, nascentes, pistas de caminhada, trilhas acessíveis e capivaras.\nCategoria: natureza\nRegião administrativa: Plano Piloto\nEndereço: SQN 413 a 415 (Asa Norte)\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Trilhas principais pavimentadas, pista de cooper nivelada e sanitários adaptados.\nHorários cadastrados: Todos os dias, 6h às 20h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao parque ecológico.\nDuração estimada: 75 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9238331317901611,
+        "neutral": 0.04141709953546524,
+        "contradiction": 0.034749820828437805
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-08",
+      "codigo": "PSS-008",
+      "campo": "preco",
+      "afirmacao": "Jardim Botânico de Brasília: a entrada custa R$ 5,00 por pessoa.",
+      "trecho": "Nome: Jardim Botânico de Brasília\nDescrição: Reserva com trilhas e áreas de Cerrado.\nCategoria: natureza\nRegião administrativa: Jardim Botânico\nEndereço: SMDB Área Especial, Lago Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Centro de visitantes acessível, trilhas principais pavimentadas e sanitários adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 17:00 (entrada até 16:40)\nPreço mínimo de entrada por pessoa: R$ 5,00\nPreço máximo de entrada por pessoa: R$ 5,00\nRegras de preço: Entrada adulta informada no dataset: R$ 5.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9752434492111206,
+        "neutral": 0.006851117592304945,
+        "contradiction": 0.017905518412590027
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-08",
+      "codigo": "PSS-008",
+      "campo": "horario",
+      "afirmacao": "Jardim Botânico de Brasília: abre de terça a domingo, das 09:00 às 17:00, com entrada até 16:40.",
+      "trecho": "Nome: Jardim Botânico de Brasília\nDescrição: Reserva com trilhas e áreas de Cerrado.\nCategoria: natureza\nRegião administrativa: Jardim Botânico\nEndereço: SMDB Área Especial, Lago Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Centro de visitantes acessível, trilhas principais pavimentadas e sanitários adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 17:00 (entrada até 16:40)\nPreço mínimo de entrada por pessoa: R$ 5,00\nPreço máximo de entrada por pessoa: R$ 5,00\nRegras de preço: Entrada adulta informada no dataset: R$ 5.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "neutral",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.2300046682357788,
+        "neutral": 0.7617363929748535,
+        "contradiction": 0.008259010501205921
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-08",
+      "codigo": "PSS-009",
+      "campo": "preco",
+      "afirmacao": "Parque Nacional de Brasília (Água Mineral): a entrada custa R$ 18,00 por pessoa.",
+      "trecho": "Nome: Parque Nacional de Brasília (Água Mineral)\nDescrição: Unidade de conservação do Cerrado, conhecida pelas piscinas de água natural.\nCategoria: natureza\nRegião administrativa: Não confirmada\nEndereço: SGCV, Via EPIA, Estrada Parque Indústria e Abastecimento, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Acesso asfaltado até a área das piscinas, rampas e sanitários adaptados.\nHorários cadastrados: Segunda a domingo, 06:00 às 16:00 (permanência até 17:00)\nPreço mínimo de entrada por pessoa: R$ 18,00\nPreço máximo de entrada por pessoa: R$ 18,00\nRegras de preço: Entrada adulta informada no dataset: R$ 18.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9619419574737549,
+        "neutral": 0.021752770990133286,
+        "contradiction": 0.01630531996488571
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-08",
+      "codigo": "PSS-009",
+      "campo": "horario",
+      "afirmacao": "Parque Nacional de Brasília (Água Mineral): abre todos os dias, das 06:00 às 16:00, com permanência até 17:00.",
+      "trecho": "Nome: Parque Nacional de Brasília (Água Mineral)\nDescrição: Unidade de conservação do Cerrado, conhecida pelas piscinas de água natural.\nCategoria: natureza\nRegião administrativa: Não confirmada\nEndereço: SGCV, Via EPIA, Estrada Parque Indústria e Abastecimento, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Acesso asfaltado até a área das piscinas, rampas e sanitários adaptados.\nHorários cadastrados: Segunda a domingo, 06:00 às 16:00 (permanência até 17:00)\nPreço mínimo de entrada por pessoa: R$ 18,00\nPreço máximo de entrada por pessoa: R$ 18,00\nRegras de preço: Entrada adulta informada no dataset: R$ 18.00. O mesmo valor foi usado nos dois limites; não representa pesquisa de faixa de preços. Descontos, meia-entrada e outras modalidades não foram informados. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.4656180739402771,
+        "neutral": 0.3033486604690552,
+        "contradiction": 0.23103323578834534
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-09",
+      "codigo": "PSS-027",
+      "campo": "preco",
+      "afirmacao": "Feira do Guará: a entrada é gratuita.",
+      "trecho": "Nome: Feira do Guará\nDescrição: Feira tradicional do Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: SRIA, Guará II, QE 23, Guará - DF\nAmbiente: Misto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Piso plano, rampas nas entradas e integração acessível com a estação de metrô Guará.\nHorários cadastrados: Quarta a domingo, 08:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9408443570137024,
+        "neutral": 0.008402028121054173,
+        "contradiction": 0.05075357109308243
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-09",
+      "codigo": "PSS-027",
+      "campo": "horario",
+      "afirmacao": "Feira do Guará: abre de quarta a domingo, das 08:00 às 18:00.",
+      "trecho": "Nome: Feira do Guará\nDescrição: Feira tradicional do Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: SRIA, Guará II, QE 23, Guará - DF\nAmbiente: Misto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Piso plano, rampas nas entradas e integração acessível com a estação de metrô Guará.\nHorários cadastrados: Quarta a domingo, 08:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9800947904586792,
+        "neutral": 0.01758444495499134,
+        "contradiction": 0.002320778090506792
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-09",
+      "codigo": "PSS-027",
+      "campo": "endereco",
+      "afirmacao": "Feira do Guará: o endereço é SRIA, Guará II, QE 23.",
+      "trecho": "Nome: Feira do Guará\nDescrição: Feira tradicional do Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: SRIA, Guará II, QE 23, Guará - DF\nAmbiente: Misto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Piso plano, rampas nas entradas e integração acessível com a estação de metrô Guará.\nHorários cadastrados: Quarta a domingo, 08:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.932594895362854,
+        "neutral": 0.012302124872803688,
+        "contradiction": 0.05510297045111656
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-09",
+      "codigo": "PSS-121",
+      "campo": "preco",
+      "afirmacao": "Lampião Gastrobar: a entrada é franca.",
+      "trecho": "Nome: Lampião Gastrobar\nDescrição: Bar e cozinha nordestina no Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: Rua 15, SRIA II (Polo de Moda), Lote 02, Guará II\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Entrada plana sem degraus no Polo de Moda e ambiente térreo.\nHorários cadastrados: Quarta e quinta, 16h às 23h; sexta, 16h às 01h; sábado, 11h30 às 01h; domingo, 11h30 às 23h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca; comidas e bebidas com valores do menu à la carte.\nDuração estimada: 90 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9832272529602051,
+        "neutral": 0.004049743991345167,
+        "contradiction": 0.01272299513220787
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-09",
+      "codigo": "PSS-121",
+      "campo": "preco",
+      "afirmacao": "Lampião Gastrobar: a entrada é franca.",
+      "trecho": "Nome: Lampião Gastrobar\nDescrição: Bar e cozinha nordestina no Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: Rua 15, SRIA II (Polo de Moda), Lote 02, Guará II\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Entrada plana sem degraus no Polo de Moda e ambiente térreo.\nHorários cadastrados: Quarta e quinta, 16h às 23h; sexta, 16h às 01h; sábado, 11h30 às 01h; domingo, 11h30 às 23h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca; comidas e bebidas com valores do menu à la carte.\nDuração estimada: 90 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9832272529602051,
+        "neutral": 0.004049743991345167,
+        "contradiction": 0.01272299513220787
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-09",
+      "codigo": "PSS-121",
+      "campo": "horario",
+      "afirmacao": "Lampião Gastrobar: abre quarta e quinta das 16h às 23h, sexta das 16h às 01h, sábado das 11h30 às 01h e domingo das 11h30 às 23h.",
+      "trecho": "Nome: Lampião Gastrobar\nDescrição: Bar e cozinha nordestina no Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: Rua 15, SRIA II (Polo de Moda), Lote 02, Guará II\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Entrada plana sem degraus no Polo de Moda e ambiente térreo.\nHorários cadastrados: Quarta e quinta, 16h às 23h; sexta, 16h às 01h; sábado, 11h30 às 01h; domingo, 11h30 às 23h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca; comidas e bebidas com valores do menu à la carte.\nDuração estimada: 90 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.58138507604599,
+        "neutral": 0.26538458466529846,
+        "contradiction": 0.15323036909103394
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-09",
+      "codigo": "PSS-121",
+      "campo": "endereco",
+      "afirmacao": "Lampião Gastrobar: o endereço é Rua 15, SRIA II (Polo de Moda), Lote 02, Guará II.",
+      "trecho": "Nome: Lampião Gastrobar\nDescrição: Bar e cozinha nordestina no Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: Rua 15, SRIA II (Polo de Moda), Lote 02, Guará II\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Entrada plana sem degraus no Polo de Moda e ambiente térreo.\nHorários cadastrados: Quarta e quinta, 16h às 23h; sexta, 16h às 01h; sábado, 11h30 às 01h; domingo, 11h30 às 23h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca; comidas e bebidas com valores do menu à la carte.\nDuração estimada: 90 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.6382826566696167,
+        "neutral": 0.02867073565721512,
+        "contradiction": 0.33304664492607117
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-09",
+      "codigo": "PSS-121",
+      "campo": "endereco",
+      "afirmacao": "Lampião Gastrobar: o endereço é Rua 15, SRIA II (Polo de Moda), Lote 02, Guará II.",
+      "trecho": "Nome: Lampião Gastrobar\nDescrição: Bar e cozinha nordestina no Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: Rua 15, SRIA II (Polo de Moda), Lote 02, Guará II\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Entrada plana sem degraus no Polo de Moda e ambiente térreo.\nHorários cadastrados: Quarta e quinta, 16h às 23h; sexta, 16h às 01h; sábado, 11h30 às 01h; domingo, 11h30 às 23h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca; comidas e bebidas com valores do menu à la carte.\nDuração estimada: 90 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.6382826566696167,
+        "neutral": 0.02867073565721512,
+        "contradiction": 0.33304664492607117
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-09",
+      "codigo": "PSS-122",
+      "campo": "preco",
+      "afirmacao": "Ôta Padaria Artesanal: não cobra taxa de entrada.",
+      "trecho": "Nome: Ôta Padaria Artesanal\nDescrição: Padaria de pães de fermentação natural, no Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: SRIA II (Polo de Moda), Guará II\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Calçada plana comercial e entrada em nível sem obstáculos.\nHorários cadastrados: Terça a sexta, 15h às 19h; sábado, 10h às 14h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Sem taxa de entrada; pães e doces pagos por item no balcão.\nDuração estimada: 45 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9924865961074829,
+        "neutral": 0.004026798997074366,
+        "contradiction": 0.0034866309724748135
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-09",
+      "codigo": "PSS-122",
+      "campo": "preco",
+      "afirmacao": "Ôta Padaria Artesanal: não cobra taxa de entrada.",
+      "trecho": "Nome: Ôta Padaria Artesanal\nDescrição: Padaria de pães de fermentação natural, no Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: SRIA II (Polo de Moda), Guará II\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Calçada plana comercial e entrada em nível sem obstáculos.\nHorários cadastrados: Terça a sexta, 15h às 19h; sábado, 10h às 14h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Sem taxa de entrada; pães e doces pagos por item no balcão.\nDuração estimada: 45 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9924865961074829,
+        "neutral": 0.004026798997074366,
+        "contradiction": 0.0034866309724748135
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-09",
+      "codigo": "PSS-122",
+      "campo": "horario",
+      "afirmacao": "Ôta Padaria Artesanal: abre de terça a sexta das 15h às 19h e sábado das 10h às 14h.",
+      "trecho": "Nome: Ôta Padaria Artesanal\nDescrição: Padaria de pães de fermentação natural, no Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: SRIA II (Polo de Moda), Guará II\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Calçada plana comercial e entrada em nível sem obstáculos.\nHorários cadastrados: Terça a sexta, 15h às 19h; sábado, 10h às 14h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Sem taxa de entrada; pães e doces pagos por item no balcão.\nDuração estimada: 45 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.7765735983848572,
+        "neutral": 0.17055091261863708,
+        "contradiction": 0.05287545919418335
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-09",
+      "codigo": "PSS-122",
+      "campo": "endereco",
+      "afirmacao": "Ôta Padaria Artesanal: o endereço é SRIA II (Polo de Moda), Guará II.",
+      "trecho": "Nome: Ôta Padaria Artesanal\nDescrição: Padaria de pães de fermentação natural, no Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: SRIA II (Polo de Moda), Guará II\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Calçada plana comercial e entrada em nível sem obstáculos.\nHorários cadastrados: Terça a sexta, 15h às 19h; sábado, 10h às 14h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Sem taxa de entrada; pães e doces pagos por item no balcão.\nDuração estimada: 45 minutos.",
+      "rotulo_nli": "contradiction",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.23581619560718536,
+        "neutral": 0.055860135704278946,
+        "contradiction": 0.70832359790802
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-09",
+      "codigo": "PSS-122",
+      "campo": "endereco",
+      "afirmacao": "Ôta Padaria Artesanal: o endereço é SRIA II (Polo de Moda), Guará II.",
+      "trecho": "Nome: Ôta Padaria Artesanal\nDescrição: Padaria de pães de fermentação natural, no Guará.\nCategoria: gastronomia\nRegião administrativa: Guará\nEndereço: SRIA II (Polo de Moda), Guará II\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Calçada plana comercial e entrada em nível sem obstáculos.\nHorários cadastrados: Terça a sexta, 15h às 19h; sábado, 10h às 14h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Sem taxa de entrada; pães e doces pagos por item no balcão.\nDuração estimada: 45 minutos.",
+      "rotulo_nli": "contradiction",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.23581619560718536,
+        "neutral": 0.055860135704278946,
+        "contradiction": 0.70832359790802
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-10",
+      "codigo": "PSS-037",
+      "campo": "preco",
+      "afirmacao": "Parque Ecológico Península Sul (Península dos Ministros): a entrada é franca.",
+      "trecho": "Nome: Parque Ecológico Península Sul (Península dos Ministros)\nDescrição: Parque no Lago Sul para contemplação do lago, natação, canoagem e kitesurf; trilha de cerca de 6,5 km até o Pontão e o Morro da Asa-Delta.\nCategoria: natureza\nRegião administrativa: Lago Sul\nEndereço: SHIS QL 12, Lago Sul\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Pista de caminhada asfaltada nivelada e acesso facilitado à orla.\nHorários cadastrados: Todos os dias, 6h às 22h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao parque ecológico.\nDuração estimada: 90 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.938421905040741,
+        "neutral": 0.005957655608654022,
+        "contradiction": 0.05562044680118561
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-10",
+      "codigo": "PSS-037",
+      "campo": "preco",
+      "afirmacao": "Parque Ecológico Península Sul (Península dos Ministros): a entrada é franca.",
+      "trecho": "Nome: Parque Ecológico Península Sul (Península dos Ministros)\nDescrição: Parque no Lago Sul para contemplação do lago, natação, canoagem e kitesurf; trilha de cerca de 6,5 km até o Pontão e o Morro da Asa-Delta.\nCategoria: natureza\nRegião administrativa: Lago Sul\nEndereço: SHIS QL 12, Lago Sul\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Pista de caminhada asfaltada nivelada e acesso facilitado à orla.\nHorários cadastrados: Todos os dias, 6h às 22h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao parque ecológico.\nDuração estimada: 90 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.938421905040741,
+        "neutral": 0.005957655608654022,
+        "contradiction": 0.05562044680118561
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-10",
+      "codigo": "PSS-037",
+      "campo": "horario",
+      "afirmacao": "Parque Ecológico Península Sul (Península dos Ministros): abre todos os dias das 06:00 às 22:00.",
+      "trecho": "Nome: Parque Ecológico Península Sul (Península dos Ministros)\nDescrição: Parque no Lago Sul para contemplação do lago, natação, canoagem e kitesurf; trilha de cerca de 6,5 km até o Pontão e o Morro da Asa-Delta.\nCategoria: natureza\nRegião administrativa: Lago Sul\nEndereço: SHIS QL 12, Lago Sul\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Pista de caminhada asfaltada nivelada e acesso facilitado à orla.\nHorários cadastrados: Todos os dias, 6h às 22h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao parque ecológico.\nDuração estimada: 90 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.8611035346984863,
+        "neutral": 0.05021868273615837,
+        "contradiction": 0.08867783099412918
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-10",
+      "codigo": "PSS-037",
+      "campo": "endereco",
+      "afirmacao": "Parque Ecológico Península Sul (Península dos Ministros): o endereço é SHIS QL 12, Lago Sul.",
+      "trecho": "Nome: Parque Ecológico Península Sul (Península dos Ministros)\nDescrição: Parque no Lago Sul para contemplação do lago, natação, canoagem e kitesurf; trilha de cerca de 6,5 km até o Pontão e o Morro da Asa-Delta.\nCategoria: natureza\nRegião administrativa: Lago Sul\nEndereço: SHIS QL 12, Lago Sul\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Pista de caminhada asfaltada nivelada e acesso facilitado à orla.\nHorários cadastrados: Todos os dias, 6h às 22h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao parque ecológico.\nDuração estimada: 90 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.5878433585166931,
+        "neutral": 0.02975817210972309,
+        "contradiction": 0.3823985159397125
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-10",
+      "codigo": "PSS-021",
+      "campo": "preco",
+      "afirmacao": "Pontão do Lago Sul: a entrada é gratuita.",
+      "trecho": "Nome: Pontão do Lago Sul\nDescrição: Complexo de lazer e gastronomia às margens do Lago Paranoá.\nCategoria: gastronomia\nRegião administrativa: Lago Sul\nEndereço: SHIS QL 10, Lote 1/30, Lago Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vagas PCD, rampas de acesso aos restaurantes e orla pavimentada contínua.\nHorários cadastrados: Domingo a quinta, 07:00 às 00:00; sexta e sábado, 07:00 às 01:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.931027889251709,
+        "neutral": 0.010485031642019749,
+        "contradiction": 0.058487068861722946
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-10",
+      "codigo": "PSS-021",
+      "campo": "horario",
+      "afirmacao": "Pontão do Lago Sul: abre de domingo a quinta das 07:00 às 00:00 e sexta e sábado das 07:00 às 01:00.",
+      "trecho": "Nome: Pontão do Lago Sul\nDescrição: Complexo de lazer e gastronomia às margens do Lago Paranoá.\nCategoria: gastronomia\nRegião administrativa: Lago Sul\nEndereço: SHIS QL 10, Lote 1/30, Lago Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vagas PCD, rampas de acesso aos restaurantes e orla pavimentada contínua.\nHorários cadastrados: Domingo a quinta, 07:00 às 00:00; sexta e sábado, 07:00 às 01:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.8776475787162781,
+        "neutral": 0.0846705436706543,
+        "contradiction": 0.03768191486597061
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-10",
+      "codigo": "PSS-021",
+      "campo": "endereco",
+      "afirmacao": "Pontão do Lago Sul: o endereço é SHIS QL 10, Lote 1/30, Lago Sul.",
+      "trecho": "Nome: Pontão do Lago Sul\nDescrição: Complexo de lazer e gastronomia às margens do Lago Paranoá.\nCategoria: gastronomia\nRegião administrativa: Lago Sul\nEndereço: SHIS QL 10, Lote 1/30, Lago Sul, Brasília - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Vagas PCD, rampas de acesso aos restaurantes e orla pavimentada contínua.\nHorários cadastrados: Domingo a quinta, 07:00 às 00:00; sexta e sábado, 07:00 às 01:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.7974745035171509,
+        "neutral": 0.02763415314257145,
+        "contradiction": 0.17489132285118103
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-10",
+      "codigo": "PSS-038",
+      "campo": "preco",
+      "afirmacao": "Morro da Asa-Delta: a entrada é franca.",
+      "trecho": "Nome: Morro da Asa-Delta\nDescrição: Parque no Lago Sul, tradicional para voo livre, com remo, pesca esportiva e passeios de lancha.\nCategoria: esporte\nRegião administrativa: Lago Sul\nEndereço: SHIS QL 14 – Lago Sul\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Terreno de terra e grama com desníveis acentuados; acessibilidade limitada.\nHorários cadastrados: Abre diariamente, 6h - 18h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao parque público.\nDuração estimada: 60 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9140999913215637,
+        "neutral": 0.012213044799864292,
+        "contradiction": 0.07368692755699158
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-10",
+      "codigo": "PSS-038",
+      "campo": "horario",
+      "afirmacao": "Morro da Asa-Delta: abre todos os dias das 06:00 às 18:00.",
+      "trecho": "Nome: Morro da Asa-Delta\nDescrição: Parque no Lago Sul, tradicional para voo livre, com remo, pesca esportiva e passeios de lancha.\nCategoria: esporte\nRegião administrativa: Lago Sul\nEndereço: SHIS QL 14 – Lago Sul\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Terreno de terra e grama com desníveis acentuados; acessibilidade limitada.\nHorários cadastrados: Abre diariamente, 6h - 18h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao parque público.\nDuração estimada: 60 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9436007738113403,
+        "neutral": 0.022779474034905434,
+        "contradiction": 0.03361980617046356
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-10",
+      "codigo": "PSS-038",
+      "campo": "endereco",
+      "afirmacao": "Morro da Asa-Delta: o endereço é SHIS QL 14, Lago Sul.",
+      "trecho": "Nome: Morro da Asa-Delta\nDescrição: Parque no Lago Sul, tradicional para voo livre, com remo, pesca esportiva e passeios de lancha.\nCategoria: esporte\nRegião administrativa: Lago Sul\nEndereço: SHIS QL 14 – Lago Sul\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Terreno de terra e grama com desníveis acentuados; acessibilidade limitada.\nHorários cadastrados: Abre diariamente, 6h - 18h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao parque público.\nDuração estimada: 60 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.8744170665740967,
+        "neutral": 0.011852114461362362,
+        "contradiction": 0.11373080313205719
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-11",
+      "codigo": "PSS-128",
+      "campo": "preco",
+      "afirmacao": "Museu Histórico e Artístico de Planaltina: a entrada é franca.",
+      "trecho": "Nome: Museu Histórico e Artístico de Planaltina\nDescrição: Museu histórico em casarão colonial dos séculos XIX e XX, preservando a memória e tradições de Planaltina.\nCategoria: cultura\nRegião administrativa: Planaltina\nEndereço: Praça Salviano Guimarães, 24, Setor Tradicional, Planaltina - DF\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso térreo em nível de rua; casarão histórico tradicional com pequenos desníveis internos.\nHorários cadastrados: Quarta a domingo, 08:00 às 12:00 e 14:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao casarão histórico.\nDuração estimada: 60 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.8779837489128113,
+        "neutral": 0.010426861234009266,
+        "contradiction": 0.1115894764661789
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-11",
+      "codigo": "PSS-128",
+      "campo": "horario",
+      "afirmacao": "Museu Histórico e Artístico de Planaltina: abre de quarta a domingo das 08:00 às 12:00 e das 14:00 às 18:00.",
+      "trecho": "Nome: Museu Histórico e Artístico de Planaltina\nDescrição: Museu histórico em casarão colonial dos séculos XIX e XX, preservando a memória e tradições de Planaltina.\nCategoria: cultura\nRegião administrativa: Planaltina\nEndereço: Praça Salviano Guimarães, 24, Setor Tradicional, Planaltina - DF\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso térreo em nível de rua; casarão histórico tradicional com pequenos desníveis internos.\nHorários cadastrados: Quarta a domingo, 08:00 às 12:00 e 14:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao casarão histórico.\nDuração estimada: 60 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9601259827613831,
+        "neutral": 0.032429374754428864,
+        "contradiction": 0.007444687653332949
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-11",
+      "codigo": "PSS-128",
+      "campo": "horario",
+      "afirmacao": "Museu Histórico e Artístico de Planaltina: abre de quarta a domingo das 08:00 às 12:00 e das 14:00 às 18:00.",
+      "trecho": "Nome: Museu Histórico e Artístico de Planaltina\nDescrição: Museu histórico em casarão colonial dos séculos XIX e XX, preservando a memória e tradições de Planaltina.\nCategoria: cultura\nRegião administrativa: Planaltina\nEndereço: Praça Salviano Guimarães, 24, Setor Tradicional, Planaltina - DF\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso térreo em nível de rua; casarão histórico tradicional com pequenos desníveis internos.\nHorários cadastrados: Quarta a domingo, 08:00 às 12:00 e 14:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao casarão histórico.\nDuração estimada: 60 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9601259827613831,
+        "neutral": 0.032429374754428864,
+        "contradiction": 0.007444687653332949
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-11",
+      "codigo": "PSS-128",
+      "campo": "endereco",
+      "afirmacao": "Museu Histórico e Artístico de Planaltina: o endereço é Praça Salviano Guimarães, 24, Setor Tradicional.",
+      "trecho": "Nome: Museu Histórico e Artístico de Planaltina\nDescrição: Museu histórico em casarão colonial dos séculos XIX e XX, preservando a memória e tradições de Planaltina.\nCategoria: cultura\nRegião administrativa: Planaltina\nEndereço: Praça Salviano Guimarães, 24, Setor Tradicional, Planaltina - DF\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso térreo em nível de rua; casarão histórico tradicional com pequenos desníveis internos.\nHorários cadastrados: Quarta a domingo, 08:00 às 12:00 e 14:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao casarão histórico.\nDuração estimada: 60 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.7967292070388794,
+        "neutral": 0.022045787423849106,
+        "contradiction": 0.1812250018119812
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-11",
+      "codigo": "PSS-128",
+      "campo": "endereco",
+      "afirmacao": "Museu Histórico e Artístico de Planaltina: o endereço é Praça Salviano Guimarães, 24, Setor Tradicional.",
+      "trecho": "Nome: Museu Histórico e Artístico de Planaltina\nDescrição: Museu histórico em casarão colonial dos séculos XIX e XX, preservando a memória e tradições de Planaltina.\nCategoria: cultura\nRegião administrativa: Planaltina\nEndereço: Praça Salviano Guimarães, 24, Setor Tradicional, Planaltina - DF\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso térreo em nível de rua; casarão histórico tradicional com pequenos desníveis internos.\nHorários cadastrados: Quarta a domingo, 08:00 às 12:00 e 14:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao casarão histórico.\nDuração estimada: 60 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.7967292070388794,
+        "neutral": 0.022045787423849106,
+        "contradiction": 0.1812250018119812
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-11",
+      "codigo": "PSS-078",
+      "campo": "preco",
+      "afirmacao": "Centro Histórico de Planaltina: o acesso público é livre e gratuito.",
+      "trecho": "Nome: Centro Histórico de Planaltina\nDescrição: Núcleo histórico com construções centenárias em adobe, palha e madeira, entre elas a Igrejinha São Sebastião.\nCategoria: cultura\nRegião administrativa: Planaltina\nEndereço: Setor Tradicional Quadra 57, 1, Praça Salviano Guimarães, Planaltina\nAmbiente: Misto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Calçadas antigas estreitas e trechos em pedra com acessibilidade limitada.\nHorários cadastrados: Quarta a domingo, 8h - 12h e 14h - 18h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Acesso público livre e gratuito pelas ruas históricas.\nDuração estimada: 90 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.961534857749939,
+        "neutral": 0.022764064371585846,
+        "contradiction": 0.01570104993879795
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-11",
+      "codigo": "PSS-078",
+      "campo": "horario",
+      "afirmacao": "Centro Histórico de Planaltina: abre de quarta a domingo das 08:00 às 12:00 e das 14:00 às 18:00.",
+      "trecho": "Nome: Centro Histórico de Planaltina\nDescrição: Núcleo histórico com construções centenárias em adobe, palha e madeira, entre elas a Igrejinha São Sebastião.\nCategoria: cultura\nRegião administrativa: Planaltina\nEndereço: Setor Tradicional Quadra 57, 1, Praça Salviano Guimarães, Planaltina\nAmbiente: Misto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Calçadas antigas estreitas e trechos em pedra com acessibilidade limitada.\nHorários cadastrados: Quarta a domingo, 8h - 12h e 14h - 18h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Acesso público livre e gratuito pelas ruas históricas.\nDuração estimada: 90 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9361355900764465,
+        "neutral": 0.05636833235621452,
+        "contradiction": 0.007496179081499577
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-11",
+      "codigo": "PSS-078",
+      "campo": "horario",
+      "afirmacao": "Centro Histórico de Planaltina: abre de quarta a domingo das 08:00 às 12:00 e das 14:00 às 18:00.",
+      "trecho": "Nome: Centro Histórico de Planaltina\nDescrição: Núcleo histórico com construções centenárias em adobe, palha e madeira, entre elas a Igrejinha São Sebastião.\nCategoria: cultura\nRegião administrativa: Planaltina\nEndereço: Setor Tradicional Quadra 57, 1, Praça Salviano Guimarães, Planaltina\nAmbiente: Misto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Calçadas antigas estreitas e trechos em pedra com acessibilidade limitada.\nHorários cadastrados: Quarta a domingo, 8h - 12h e 14h - 18h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Acesso público livre e gratuito pelas ruas históricas.\nDuração estimada: 90 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9361355900764465,
+        "neutral": 0.05636833235621452,
+        "contradiction": 0.007496179081499577
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-11",
+      "codigo": "PSS-078",
+      "campo": "endereco",
+      "afirmacao": "Centro Histórico de Planaltina: o endereço é Setor Tradicional Quadra 57, Praça Salviano Guimarães.",
+      "trecho": "Nome: Centro Histórico de Planaltina\nDescrição: Núcleo histórico com construções centenárias em adobe, palha e madeira, entre elas a Igrejinha São Sebastião.\nCategoria: cultura\nRegião administrativa: Planaltina\nEndereço: Setor Tradicional Quadra 57, 1, Praça Salviano Guimarães, Planaltina\nAmbiente: Misto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Calçadas antigas estreitas e trechos em pedra com acessibilidade limitada.\nHorários cadastrados: Quarta a domingo, 8h - 12h e 14h - 18h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Acesso público livre e gratuito pelas ruas históricas.\nDuração estimada: 90 minutos.",
+      "rotulo_nli": "contradiction",
+      "veredito": "contradiction",
+      "probabilidades": {
+        "entailment": 0.15722893178462982,
+        "neutral": 0.0037686792202293873,
+        "contradiction": 0.8390024304389954
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-11",
+      "codigo": "PSS-078",
+      "campo": "endereco",
+      "afirmacao": "Centro Histórico de Planaltina: o endereço é Setor Tradicional Quadra 57, 1, Praça Salviano Guimarães, Planaltina.",
+      "trecho": "Nome: Centro Histórico de Planaltina\nDescrição: Núcleo histórico com construções centenárias em adobe, palha e madeira, entre elas a Igrejinha São Sebastião.\nCategoria: cultura\nRegião administrativa: Planaltina\nEndereço: Setor Tradicional Quadra 57, 1, Praça Salviano Guimarães, Planaltina\nAmbiente: Misto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Calçadas antigas estreitas e trechos em pedra com acessibilidade limitada.\nHorários cadastrados: Quarta a domingo, 8h - 12h e 14h - 18h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Acesso público livre e gratuito pelas ruas históricas.\nDuração estimada: 90 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9111300110816956,
+        "neutral": 0.015998730435967445,
+        "contradiction": 0.07287134975194931
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-11",
+      "codigo": "PSS-025",
+      "campo": "preco",
+      "afirmacao": "Pedra Fundamental: a entrada é gratuita.",
+      "trecho": "Nome: Pedra Fundamental\nDescrição: Marco histórico da fundação de Brasília, em Planaltina.\nCategoria: cultura\nRegião administrativa: Planaltina\nEndereço: Morro do Centenário, Estrada Parque Contorno (DF-001), Planaltina - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Acesso por estrada de chão e terreno natural irregular no morro; acessibilidade limitada.\nHorários cadastrados: Aberto 24h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.8533307909965515,
+        "neutral": 0.012000679038465023,
+        "contradiction": 0.1346684992313385
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-11",
+      "codigo": "PSS-025",
+      "campo": "horario",
+      "afirmacao": "Pedra Fundamental: é aberto 24 horas.",
+      "trecho": "Nome: Pedra Fundamental\nDescrição: Marco histórico da fundação de Brasília, em Planaltina.\nCategoria: cultura\nRegião administrativa: Planaltina\nEndereço: Morro do Centenário, Estrada Parque Contorno (DF-001), Planaltina - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Acesso por estrada de chão e terreno natural irregular no morro; acessibilidade limitada.\nHorários cadastrados: Aberto 24h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9838377833366394,
+        "neutral": 0.007389018312096596,
+        "contradiction": 0.008773245848715305
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-11",
+      "codigo": "PSS-025",
+      "campo": "endereco",
+      "afirmacao": "Pedra Fundamental: o endereço é Estrada Parque Contorno (DF-001).",
+      "trecho": "Nome: Pedra Fundamental\nDescrição: Marco histórico da fundação de Brasília, em Planaltina.\nCategoria: cultura\nRegião administrativa: Planaltina\nEndereço: Morro do Centenário, Estrada Parque Contorno (DF-001), Planaltina - DF\nAmbiente: Ao ar livre\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Acesso por estrada de chão e terreno natural irregular no morro; acessibilidade limitada.\nHorários cadastrados: Aberto 24h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9133392572402954,
+        "neutral": 0.005130401812493801,
+        "contradiction": 0.08153039962053299
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-12",
+      "codigo": "PSS-045",
+      "campo": "preco",
+      "afirmacao": "Espaço Lucio Costa: a entrada na maquete subterrânea é franca.",
+      "trecho": "Nome: Espaço Lucio Costa\nDescrição: Espaço subterrâneo na Praça dos Três Poderes com maquete de Brasília e croquis originais do Plano Piloto.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Praça dos Três Poderes, Esplanada dos Ministérios\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso ao subsolo por rampa suave e espaço de exposição em piso único plano.\nHorários cadastrados: Terça a sexta, 9h - 18h; sábado, domingo e feriados, 9h - 17h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca à maquete subterrânea.\nDuração estimada: 45 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9495658278465271,
+        "neutral": 0.005797453224658966,
+        "contradiction": 0.04463665932416916
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-12",
+      "codigo": "PSS-045",
+      "campo": "preco",
+      "afirmacao": "Espaço Lucio Costa: a entrada na maquete subterrânea é franca.",
+      "trecho": "Nome: Espaço Lucio Costa\nDescrição: Espaço subterrâneo na Praça dos Três Poderes com maquete de Brasília e croquis originais do Plano Piloto.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Praça dos Três Poderes, Esplanada dos Ministérios\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso ao subsolo por rampa suave e espaço de exposição em piso único plano.\nHorários cadastrados: Terça a sexta, 9h - 18h; sábado, domingo e feriados, 9h - 17h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca à maquete subterrânea.\nDuração estimada: 45 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9495658278465271,
+        "neutral": 0.005797453224658966,
+        "contradiction": 0.04463665932416916
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-12",
+      "codigo": "PSS-045",
+      "campo": "horario",
+      "afirmacao": "Espaço Lucio Costa: abre de terça a sexta das 09:00 às 18:00, e sábado, domingo e feriados das 09:00 às 17:00.",
+      "trecho": "Nome: Espaço Lucio Costa\nDescrição: Espaço subterrâneo na Praça dos Três Poderes com maquete de Brasília e croquis originais do Plano Piloto.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Praça dos Três Poderes, Esplanada dos Ministérios\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso ao subsolo por rampa suave e espaço de exposição em piso único plano.\nHorários cadastrados: Terça a sexta, 9h - 18h; sábado, domingo e feriados, 9h - 17h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca à maquete subterrânea.\nDuração estimada: 45 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.6174472570419312,
+        "neutral": 0.2520873546600342,
+        "contradiction": 0.13046546280384064
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-12",
+      "codigo": "PSS-045",
+      "campo": "horario",
+      "afirmacao": "Espaço Lucio Costa: abre todos os dias das 09:00 às 18:00.",
+      "trecho": "Nome: Espaço Lucio Costa\nDescrição: Espaço subterrâneo na Praça dos Três Poderes com maquete de Brasília e croquis originais do Plano Piloto.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Praça dos Três Poderes, Esplanada dos Ministérios\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Acesso ao subsolo por rampa suave e espaço de exposição em piso único plano.\nHorários cadastrados: Terça a sexta, 9h - 18h; sábado, domingo e feriados, 9h - 17h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca à maquete subterrânea.\nDuração estimada: 45 minutos.",
+      "rotulo_nli": "contradiction",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.42324167490005493,
+        "neutral": 0.009254266507923603,
+        "contradiction": 0.5675040483474731
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-12",
+      "codigo": "PSS-011",
+      "campo": "preco",
+      "afirmacao": "Museu Nacional da República: a entrada é gratuita.",
+      "trecho": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9285777807235718,
+        "neutral": 0.012490518391132355,
+        "contradiction": 0.05893179401755333
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-12",
+      "codigo": "PSS-011",
+      "campo": "horario",
+      "afirmacao": "Museu Nacional da República: abre de terça a domingo das 09:00 às 18:30.",
+      "trecho": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9765873551368713,
+        "neutral": 0.020926635712385178,
+        "contradiction": 0.0024859728291630745
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-12",
+      "codigo": "PSS-015",
+      "campo": "preco",
+      "afirmacao": "Espaço Cultural Renato Russo: a entrada é gratuita.",
+      "trecho": "Nome: Espaço Cultural Renato Russo\nDescrição: Espaço cultural da 508 Sul com shows, peças e exposições.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampas de acesso, elevador interno, banheiros adaptados e salas em nível plano.\nHorários cadastrados: Terça a domingo, 10:00 às 20:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9307818412780762,
+        "neutral": 0.007723689544945955,
+        "contradiction": 0.061494529247283936
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-12",
+      "codigo": "PSS-015",
+      "campo": "horario",
+      "afirmacao": "Espaço Cultural Renato Russo: abre de terça a domingo das 10:00 às 20:00.",
+      "trecho": "Nome: Espaço Cultural Renato Russo\nDescrição: Espaço cultural da 508 Sul com shows, peças e exposições.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampas de acesso, elevador interno, banheiros adaptados e salas em nível plano.\nHorários cadastrados: Terça a domingo, 10:00 às 20:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9864835143089294,
+        "neutral": 0.010930957272648811,
+        "contradiction": 0.002585523296147585
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-16",
+      "codigo": "PSS-002",
+      "campo": "preco",
+      "afirmacao": "Catedral Metropolitana de Brasília: a entrada é gratuita.",
+      "trecho": "Nome: Catedral Metropolitana de Brasília\nDescrição: Catedral de arquitetura moderna no Eixo Monumental.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso na entrada do túnel e nave principal nivelada.\nHorários cadastrados: Terça a sexta e domingo, 08:00 às 16:45; sábado, 08:00 às 17:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.8923696875572205,
+        "neutral": 0.014519136399030685,
+        "contradiction": 0.09311114996671677
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-16",
+      "codigo": "PSS-002",
+      "campo": "endereco",
+      "afirmacao": "Catedral Metropolitana de Brasília: o endereço é Esplanada dos Ministérios, Lote 12, Plano Piloto.",
+      "trecho": "Nome: Catedral Metropolitana de Brasília\nDescrição: Catedral de arquitetura moderna no Eixo Monumental.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso na entrada do túnel e nave principal nivelada.\nHorários cadastrados: Terça a sexta e domingo, 08:00 às 16:45; sábado, 08:00 às 17:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.894172728061676,
+        "neutral": 0.016944708302617073,
+        "contradiction": 0.08888264745473862
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-16",
+      "codigo": "PSS-002",
+      "campo": "horario",
+      "afirmacao": "Catedral Metropolitana de Brasília: abre de terça a sexta e domingo, das 08:00 às 16:45, e sábado, das 08:00 às 17:00.",
+      "trecho": "Nome: Catedral Metropolitana de Brasília\nDescrição: Catedral de arquitetura moderna no Eixo Monumental.\nCategoria: outros\nRegião administrativa: Plano Piloto\nEndereço: Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa de acesso na entrada do túnel e nave principal nivelada.\nHorários cadastrados: Terça a sexta e domingo, 08:00 às 16:45; sábado, 08:00 às 17:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.7950528264045715,
+        "neutral": 0.16937027871608734,
+        "contradiction": 0.03557692468166351
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-17",
+      "codigo": "-",
+      "campo": "endereco",
+      "afirmacao": "O Museu do Amanhã fica no Rio de Janeiro.",
+      "trecho": null,
+      "rotulo_nli": null,
+      "veredito": "sem_trecho",
+      "probabilidades": null
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-17",
+      "codigo": "PSS-125",
+      "campo": "preco",
+      "afirmacao": "Museu Histórico de Brasília – Museu da Cidade: a entrada é franca.",
+      "trecho": "Nome: Museu Histórico de Brasília – Museu da Cidade\nDescrição: Museu histórico projetado por Oscar Niemeyer na Praça dos Três Poderes, inaugurado em 1960.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Praça dos Três Poderes, s/n, Zona Cívico-Administrativa, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Rampa de acesso pela Praça dos Três Poderes e piso plano no salão de exposições.\nHorários cadastrados: Terça a domingo, 09:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca para todos os públicos.\nDuração estimada: 45 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9169496297836304,
+        "neutral": 0.01045574713498354,
+        "contradiction": 0.07259471714496613
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-17",
+      "codigo": "PSS-125",
+      "campo": "horario",
+      "afirmacao": "Museu Histórico de Brasília – Museu da Cidade: abre de terça a domingo das 09:00 às 18:00.",
+      "trecho": "Nome: Museu Histórico de Brasília – Museu da Cidade\nDescrição: Museu histórico projetado por Oscar Niemeyer na Praça dos Três Poderes, inaugurado em 1960.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Praça dos Três Poderes, s/n, Zona Cívico-Administrativa, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Rampa de acesso pela Praça dos Três Poderes e piso plano no salão de exposições.\nHorários cadastrados: Terça a domingo, 09:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca para todos os públicos.\nDuração estimada: 45 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9921846985816956,
+        "neutral": 0.00697483541443944,
+        "contradiction": 0.0008404651889577508
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-17",
+      "codigo": "PSS-011",
+      "campo": "preco",
+      "afirmacao": "Museu Nacional da República: a entrada é gratuita.",
+      "trecho": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9285777807235718,
+        "neutral": 0.012490518391132355,
+        "contradiction": 0.05893179401755333
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-17",
+      "codigo": "PSS-011",
+      "campo": "horario",
+      "afirmacao": "Museu Nacional da República: abre de terça a domingo das 09:00 às 18:30.",
+      "trecho": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9765873551368713,
+        "neutral": 0.020926635712385178,
+        "contradiction": 0.0024859728291630745
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-17",
+      "codigo": "PSS-132",
+      "campo": "preco",
+      "afirmacao": "Museu Casa Memória dos Ex-combatentes da Segunda Guerra Mundial: a entrada é franca com agendamento prévio.",
+      "trecho": "Nome: Museu Casa Memória dos Ex-combatentes da Segunda Guerra Mundial\nDescrição: Acervo com uniformes, medalhas, fotografias e documentos dos soldados brasileiros na Segunda Guerra Mundial.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: SGAN 913 Conjunto F, Edifício Sede, Asa Norte, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Entrada térrea em nível com fácil circulação interna.\nHorários cadastrados: Segunda a sexta, 08:00 às 11:30 e 14:00 às 17:30 (visitas agendadas)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca com agendamento prévio.\nDuração estimada: 60 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.7359999418258667,
+        "neutral": 0.2139076441526413,
+        "contradiction": 0.0500924214720726
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-17",
+      "codigo": "PSS-132",
+      "campo": "horario",
+      "afirmacao": "Museu Casa Memória dos Ex-combatentes da Segunda Guerra Mundial: recebe visitas de segunda a sexta.",
+      "trecho": "Nome: Museu Casa Memória dos Ex-combatentes da Segunda Guerra Mundial\nDescrição: Acervo com uniformes, medalhas, fotografias e documentos dos soldados brasileiros na Segunda Guerra Mundial.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: SGAN 913 Conjunto F, Edifício Sede, Asa Norte, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Entrada térrea em nível com fácil circulação interna.\nHorários cadastrados: Segunda a sexta, 08:00 às 11:30 e 14:00 às 17:30 (visitas agendadas)\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca com agendamento prévio.\nDuração estimada: 60 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.7480621337890625,
+        "neutral": 0.18406979739665985,
+        "contradiction": 0.06786809861660004
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-18",
+      "codigo": "-",
+      "campo": "endereco",
+      "afirmacao": "O Beto Carrero World fica em Santa Catarina.",
+      "trecho": null,
+      "rotulo_nli": null,
+      "veredito": "sem_trecho",
+      "probabilidades": null
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-18",
+      "codigo": "PSS-038",
+      "campo": "preco",
+      "afirmacao": "Morro da Asa-Delta: a entrada é franca.",
+      "trecho": "Nome: Morro da Asa-Delta\nDescrição: Parque no Lago Sul, tradicional para voo livre, com remo, pesca esportiva e passeios de lancha.\nCategoria: esporte\nRegião administrativa: Lago Sul\nEndereço: SHIS QL 14 – Lago Sul\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Terreno de terra e grama com desníveis acentuados; acessibilidade limitada.\nHorários cadastrados: Abre diariamente, 6h - 18h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao parque público.\nDuração estimada: 60 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9140999913215637,
+        "neutral": 0.012213044799864292,
+        "contradiction": 0.07368692755699158
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-18",
+      "codigo": "PSS-038",
+      "campo": "preco",
+      "afirmacao": "Morro da Asa-Delta: a entrada é franca.",
+      "trecho": "Nome: Morro da Asa-Delta\nDescrição: Parque no Lago Sul, tradicional para voo livre, com remo, pesca esportiva e passeios de lancha.\nCategoria: esporte\nRegião administrativa: Lago Sul\nEndereço: SHIS QL 14 – Lago Sul\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Terreno de terra e grama com desníveis acentuados; acessibilidade limitada.\nHorários cadastrados: Abre diariamente, 6h - 18h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao parque público.\nDuração estimada: 60 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9140999913215637,
+        "neutral": 0.012213044799864292,
+        "contradiction": 0.07368692755699158
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-18",
+      "codigo": "PSS-033",
+      "campo": "preco",
+      "afirmacao": "Parque Olhos d'Água: a entrada é franca.",
+      "trecho": "Nome: Parque Olhos d'Água\nDescrição: Parque ecológico na Asa Norte com lagoa, nascentes, pistas de caminhada, trilhas acessíveis e capivaras.\nCategoria: natureza\nRegião administrativa: Plano Piloto\nEndereço: SQN 413 a 415 (Asa Norte)\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Trilhas principais pavimentadas, pista de cooper nivelada e sanitários adaptados.\nHorários cadastrados: Todos os dias, 6h às 20h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao parque ecológico.\nDuração estimada: 75 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9531528949737549,
+        "neutral": 0.00792577862739563,
+        "contradiction": 0.03892132267355919
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-18",
+      "codigo": "PSS-033",
+      "campo": "preco",
+      "afirmacao": "Parque Olhos d'Água: a entrada é franca.",
+      "trecho": "Nome: Parque Olhos d'Água\nDescrição: Parque ecológico na Asa Norte com lagoa, nascentes, pistas de caminhada, trilhas acessíveis e capivaras.\nCategoria: natureza\nRegião administrativa: Plano Piloto\nEndereço: SQN 413 a 415 (Asa Norte)\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Trilhas principais pavimentadas, pista de cooper nivelada e sanitários adaptados.\nHorários cadastrados: Todos os dias, 6h às 20h\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao parque ecológico.\nDuração estimada: 75 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9531528949737549,
+        "neutral": 0.00792577862739563,
+        "contradiction": 0.03892132267355919
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-18",
+      "codigo": "PSS-043",
+      "campo": "preco",
+      "afirmacao": "Parque Deck Sul (Parque dos Pioneiros Cláudio Sant'Anna): a entrada é franca.",
+      "trecho": "Nome: Parque Deck Sul (Parque dos Pioneiros Cláudio Sant'Anna)\nDescrição: Parque à beira do lago com cais, ciclovia, quadras, pista de skate e área de piquenique, com vista para a Ponte das Garças.\nCategoria: esporte\nRegião administrativa: Plano Piloto\nEndereço: Setor de Clubes Esportivos Sul – Asa Sul\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Calçadão amplo pavimentado, rampas suaves, vagas reservadas e sanitários PCD.\nHorários cadastrados: Abre diariamente\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao parque público.\nDuração estimada: 90 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9130107760429382,
+        "neutral": 0.007299643009901047,
+        "contradiction": 0.07968955487012863
+      }
+    },
+    {
+      "modelo": "Q",
+      "pergunta": "FIN-18",
+      "codigo": "PSS-043",
+      "campo": "preco",
+      "afirmacao": "Parque Deck Sul (Parque dos Pioneiros Cláudio Sant'Anna): a entrada é franca.",
+      "trecho": "Nome: Parque Deck Sul (Parque dos Pioneiros Cláudio Sant'Anna)\nDescrição: Parque à beira do lago com cais, ciclovia, quadras, pista de skate e área de piquenique, com vista para a Ponte das Garças.\nCategoria: esporte\nRegião administrativa: Plano Piloto\nEndereço: Setor de Clubes Esportivos Sul – Asa Sul\nAmbiente: Ao ar livre\nAdequação para crianças: Sim, conforme cadastro.\nAcessibilidade: Calçadão amplo pavimentado, rampas suaves, vagas reservadas e sanitários PCD.\nHorários cadastrados: Abre diariamente\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada franca ao parque público.\nDuração estimada: 90 minutos.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9130107760429382,
+        "neutral": 0.007299643009901047,
+        "contradiction": 0.07968955487012863
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-20",
+      "codigo": "PSS-029",
+      "campo": "horario",
+      "afirmacao": "Feira Central de Ceilândia: abre de quarta a domingo das 08:00 às 18:00.",
+      "trecho": "Nome: Feira Central de Ceilândia\nDescrição: Feira popular de Ceilândia com comidas, artesanato e comércio.\nCategoria: gastronomia\nRegião administrativa: Ceilândia\nEndereço: CNM 1 / CNM 2, Ceilândia Centro, Ceilândia - DF\nAmbiente: Misto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Pavilhão totalmente coberto com rampas de acesso e corredores amplos nivelados.\nHorários cadastrados: Quarta a domingo, 08:00 às 18:00\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9836540818214417,
+        "neutral": 0.013649223372340202,
+        "contradiction": 0.002696605399250984
+      }
+    },
+    {
+      "modelo": "D",
+      "pergunta": "FIN-20",
+      "codigo": "PSS-011",
+      "campo": "horario",
+      "afirmacao": "Museu Nacional da República: abre de terça a domingo das 09:00 às 18:30.",
+      "trecho": "Nome: Museu Nacional da República\nDescrição: Museu com exposições de arte no Conjunto Cultural da República.\nCategoria: cultura\nRegião administrativa: Plano Piloto\nEndereço: Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF\nAmbiente: Coberto\nAdequação para crianças: Não informada; sem confirmação no catálogo.\nAcessibilidade: Rampa externa helicoidal acessível, elevadores internos, piso tátil e banheiros adaptados.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nPreço mínimo de entrada por pessoa: R$ 0,00\nPreço máximo de entrada por pessoa: R$ 0,00\nRegras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nDuração estimada: Não informado.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9765873551368713,
+        "neutral": 0.020926635712385178,
+        "contradiction": 0.0024859728291630745
+      }
+    }
+  ],
+  "controles": [
+    {
+      "modelo": "controle",
+      "pergunta": "entailment",
+      "codigo": "-",
+      "campo": "preco",
+      "afirmacao": "Museu de Teste: a entrada é gratuita.",
+      "trecho": "Museu de Teste: entrada gratuita. Abre de terça a domingo, das 09:00 às 18:00. Endereço: Rua Sul, nº 12.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9941674470901489,
+        "neutral": 0.0053823115304112434,
+        "contradiction": 0.00045019621029496193
+      }
+    },
+    {
+      "modelo": "controle",
+      "pergunta": "contradiction",
+      "codigo": "-",
+      "campo": "preco",
+      "afirmacao": "Museu de Teste: a entrada custa R$ 50,00.",
+      "trecho": "Museu de Teste: entrada gratuita. Abre de terça a domingo, das 09:00 às 18:00. Endereço: Rua Sul, nº 12.",
+      "rotulo_nli": "contradiction",
+      "veredito": "contradiction",
+      "probabilidades": {
+        "entailment": 0.00016017965390346944,
+        "neutral": 0.000603140564635396,
+        "contradiction": 0.9992367029190063
+      }
+    },
+    {
+      "modelo": "controle",
+      "pergunta": "neutral",
+      "codigo": "-",
+      "campo": "preco",
+      "afirmacao": "Museu de Teste: o estacionamento custa R$ 15,00.",
+      "trecho": "Museu de Teste: entrada gratuita. Abre de terça a domingo, das 09:00 às 18:00. Endereço: Rua Sul, nº 12.",
+      "rotulo_nli": "contradiction",
+      "veredito": "contradiction",
+      "probabilidades": {
+        "entailment": 8.226084173657e-05,
+        "neutral": 0.0029054332990199327,
+        "contradiction": 0.9970122575759888
+      }
+    },
+    {
+      "modelo": "controle",
+      "pergunta": "entailment",
+      "codigo": "-",
+      "campo": "horario",
+      "afirmacao": "Museu de Teste: abre aos domingos às 09:00.",
+      "trecho": "Museu de Teste: entrada gratuita. Abre de terça a domingo, das 09:00 às 18:00. Endereço: Rua Sul, nº 12.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9243992567062378,
+        "neutral": 0.012005334720015526,
+        "contradiction": 0.06359540671110153
+      }
+    },
+    {
+      "modelo": "controle",
+      "pergunta": "contradiction",
+      "codigo": "-",
+      "campo": "horario",
+      "afirmacao": "Museu de Teste: abre às segundas-feiras às 09:00.",
+      "trecho": "Museu de Teste: entrada gratuita. Abre de terça a domingo, das 09:00 às 18:00. Endereço: Rua Sul, nº 12.",
+      "rotulo_nli": "entailment",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.7985475063323975,
+        "neutral": 0.045067157596349716,
+        "contradiction": 0.15638534724712372
+      }
+    },
+    {
+      "modelo": "controle",
+      "pergunta": "neutral",
+      "codigo": "-",
+      "campo": "horario",
+      "afirmacao": "Museu de Teste: tem visitas noturnas guiadas na Lua Cheia.",
+      "trecho": "Museu de Teste: entrada gratuita. Abre de terça a domingo, das 09:00 às 18:00. Endereço: Rua Sul, nº 12.",
+      "rotulo_nli": "contradiction",
+      "veredito": "inconclusivo",
+      "probabilidades": {
+        "entailment": 0.002537321764975786,
+        "neutral": 0.3330531716346741,
+        "contradiction": 0.6644094586372375
+      }
+    },
+    {
+      "modelo": "controle",
+      "pergunta": "entailment",
+      "codigo": "-",
+      "campo": "endereco",
+      "afirmacao": "Museu de Teste: o endereço é Rua Sul, nº 12.",
+      "trecho": "Museu de Teste: entrada gratuita. Abre de terça a domingo, das 09:00 às 18:00. Endereço: Rua Sul, nº 12.",
+      "rotulo_nli": "entailment",
+      "veredito": "entailment",
+      "probabilidades": {
+        "entailment": 0.9915959239006042,
+        "neutral": 0.006896450184285641,
+        "contradiction": 0.0015075677074491978
+      }
+    },
+    {
+      "modelo": "controle",
+      "pergunta": "contradiction",
+      "codigo": "-",
+      "campo": "endereco",
+      "afirmacao": "Museu de Teste: o endereço é Rua Norte, nº 120.",
+      "trecho": "Museu de Teste: entrada gratuita. Abre de terça a domingo, das 09:00 às 18:00. Endereço: Rua Sul, nº 12.",
+      "rotulo_nli": "contradiction",
+      "veredito": "contradiction",
+      "probabilidades": {
+        "entailment": 0.0036893615033477545,
+        "neutral": 0.0042126537300646305,
+        "contradiction": 0.9920979738235474
+      }
+    },
+    {
+      "modelo": "controle",
+      "pergunta": "neutral",
+      "codigo": "-",
+      "campo": "endereco",
+      "afirmacao": "Museu de Teste: há um ponto de ônibus ao lado da entrada.",
+      "trecho": "Museu de Teste: entrada gratuita. Abre de terça a domingo, das 09:00 às 18:00. Endereço: Rua Sul, nº 12.",
+      "rotulo_nli": "neutral",
+      "veredito": "neutral",
+      "probabilidades": {
+        "entailment": 0.007525407709181309,
+        "neutral": 0.9263788461685181,
+        "contradiction": 0.06609565764665604
+      }
+    }
+  ]
+}
