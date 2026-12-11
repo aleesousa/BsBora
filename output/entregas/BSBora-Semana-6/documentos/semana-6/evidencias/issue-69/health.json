@@ -1,0 +1,16 @@
+{
+  "status": "configured",
+  "catalog_source": "supabase",
+  "catalog_table": "passeios",
+  "catalog_tables": [
+    "passeios",
+    "sessoes_cinema",
+    "eventos_brasilia"
+  ],
+  "model": "qwen2.5:3b",
+  "provider": "ollama",
+  "retrieval": "hybrid",
+  "event_ranking": "hybrid",
+  "embedding_model": "embeddinggemma:300m",
+  "embedding_dimensions": 768
+}

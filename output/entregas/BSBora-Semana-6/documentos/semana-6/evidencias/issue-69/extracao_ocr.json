@@ -1,0 +1,287 @@
+[
+  {
+    "id": "NOVO-01",
+    "arquivo": "documentos/semana-6/evidencias/issue-69/cartaz_sesc_garagem_legivel.png",
+    "descricao": "Cartaz Sesc Garagem legível (12/12/2026)",
+    "elapsed_ms": 4268.68,
+    "gabarito": {
+      "status": "completa",
+      "data_evento": "2026-12-12",
+      "horarios_sessoes": [
+        "20:00"
+      ],
+      "preco_ingresso_centavos": 2000,
+      "regiao_administrativa": "Plano Piloto"
+    },
+    "extracao": {
+      "status": "completa",
+      "nome_evento": "Espetaculos Contemporaneos e Musica no Teatro Sesc Garagem",
+      "data_evento": "2026-12-12",
+      "local_nome": "TEATRO SESC GARAGEM (913 SUL)",
+      "endereco": "SEPS 713/913, ASA SUL (PLANO PILOTO)",
+      "regiao_administrativa": "Plano Piloto",
+      "horarios_sessoes": [
+        "20:00"
+      ],
+      "preco_ingresso_reais": "20.00",
+      "preco_ingresso_centavos": 2000,
+      "gratuito": false,
+      "campos_legiveis": [
+        "nome_evento",
+        "data_evento",
+        "local_nome",
+        "endereco",
+        "regiao_administrativa",
+        "horarios_sessoes",
+        "preco_ingresso"
+      ],
+      "campos_ausentes": [],
+      "confianca_media": 0.8803,
+      "motor_ocr": "rapidocr",
+      "texto_bruto_ocr": "BSBORA\nEVENTO: ESPETACULOS CONTEMPORANEOS\nE MUSICA NO TEATRO SESC GARAGEM\nDATA: 12/12/2026\nLOCAL: TEATRO SESC GARAGEM (913 SUL)\nSEPS 713/913, ASA SUL (PLANO PILOTO)\nSESSOES: 20h\nINGRESSO: R$ 20,00",
+      "avisos": [],
+      "fonte": "cartaz_ocr"
+    },
+    "acertos": "5/5",
+    "alucinacao": false
+  },
+  {
+    "id": "NOVO-02",
+    "arquivo": "documentos/semana-6/evidencias/issue-69/cartaz_controle_legivel.png",
+    "descricao": "Cartaz controle legível fora do catálogo (12/12/2026)",
+    "elapsed_ms": 2943.42,
+    "gabarito": {
+      "status": "completa",
+      "data_evento": "2026-12-12",
+      "horarios_sessoes": [
+        "16:00",
+        "19:00"
+      ],
+      "preco_ingresso_centavos": 3500,
+      "regiao_administrativa": "Plano Piloto"
+    },
+    "extracao": {
+      "status": "completa",
+      "nome_evento": "Mostra Cultural de Verao no Espaco Cerrado",
+      "data_evento": "2026-12-12",
+      "local_nome": "ESPACO CULTURAL CERRADO (PLANO PILOTO)",
+      "endereco": "SEPN 512, ASA NORTE (PLANO PILOTO)",
+      "regiao_administrativa": "Plano Piloto",
+      "horarios_sessoes": [
+        "16:00",
+        "19:00"
+      ],
+      "preco_ingresso_reais": "35.00",
+      "preco_ingresso_centavos": 3500,
+      "gratuito": false,
+      "campos_legiveis": [
+        "nome_evento",
+        "data_evento",
+        "local_nome",
+        "endereco",
+        "regiao_administrativa",
+        "horarios_sessoes",
+        "preco_ingresso"
+      ],
+      "campos_ausentes": [],
+      "confianca_media": 0.8794,
+      "motor_ocr": "rapidocr",
+      "texto_bruto_ocr": "BSBORA\nEVENTO: MOSTRA CULTURAL DE VERAO\nNO ESPACO CERRADO\nDATA:12/12/2026\nLOCAL: ESPACO CULTURAL CERRADO (PLANO PILOTO)\nSEPN 512, ASA NORTE (PLANO PILOTO)\nSESSOES: 16h e 19h\nINGRESSO: R$ 35,00",
+      "avisos": [],
+      "fonte": "cartaz_ocr"
+    },
+    "acertos": "5/5",
+    "alucinacao": false
+  },
+  {
+    "id": "NOVO-03",
+    "arquivo": "documentos/semana-6/evidencias/issue-69/cartaz_controle_preco_cortado.png",
+    "descricao": "Cartaz controle preço cortado (12/12/2026)",
+    "elapsed_ms": 3720.13,
+    "gabarito": {
+      "status": "incompleta",
+      "data_evento": "2026-12-12",
+      "horarios_sessoes": [
+        "16:00",
+        "19:00"
+      ],
+      "preco_ingresso_centavos": null,
+      "regiao_administrativa": "Plano Piloto"
+    },
+    "extracao": {
+      "status": "incompleta",
+      "nome_evento": "Mostra Cultural de Verao no Espaco Cerrado",
+      "data_evento": "2026-12-12",
+      "local_nome": "ESPACO CULTURAL CERRADO (PLANO PILOTO)",
+      "endereco": "SEPN 512, ASA NORTE (PLANO PILOTO)",
+      "regiao_administrativa": "Plano Piloto",
+      "horarios_sessoes": [
+        "16:00",
+        "19:00"
+      ],
+      "preco_ingresso_reais": null,
+      "preco_ingresso_centavos": null,
+      "gratuito": null,
+      "campos_legiveis": [
+        "nome_evento",
+        "data_evento",
+        "local_nome",
+        "endereco",
+        "regiao_administrativa",
+        "horarios_sessoes"
+      ],
+      "campos_ausentes": [
+        "preco_ingresso"
+      ],
+      "confianca_media": 0.8804,
+      "motor_ocr": "rapidocr",
+      "texto_bruto_ocr": "BSBORA\nEVENTO: MOSTRA CULTURAL DE VERAO\nNO ESPACO CERRADO\nDATA:12/12/2026\nLOCAL: ESPACO CULTURAL CERRADO (PLANO PILOTO)\nSEPN 512, ASA NORTE (PLANO PILOTO)\nSESSOES: 16h e 19h\nINGRESSO:",
+      "avisos": [
+        "O preço do ingresso está cortado, ilegível ou ausente no cartaz. Envie uma imagem mais nítida ou informe o valor do ingresso antes de calcularmos o orçamento."
+      ],
+      "fonte": "cartaz_ocr"
+    },
+    "acertos": "5/5",
+    "alucinacao": false
+  },
+  {
+    "id": "EQUIPE-01",
+    "arquivo": "documentos/semana-6/cartazes/cartaz_dezembro_ausente.png",
+    "descricao": "Cartaz existente (cartaz_dezembro_ausente.png)",
+    "elapsed_ms": 2919.25,
+    "gabarito": null,
+    "extracao": {
+      "status": "completa",
+      "nome_evento": "Festivalsecretodejazz Dolagonorte",
+      "data_evento": "2026-12-05",
+      "local_nome": "Espaco Inexiste nte QL 99, Lago Norte",
+      "endereco": null,
+      "regiao_administrativa": "Lago Norte",
+      "horarios_sessoes": [
+        "21:00"
+      ],
+      "preco_ingresso_reais": "45.00",
+      "preco_ingresso_centavos": 4500,
+      "gratuito": false,
+      "campos_legiveis": [
+        "nome_evento",
+        "data_evento",
+        "local_nome",
+        "regiao_administrativa",
+        "horarios_sessoes",
+        "preco_ingresso"
+      ],
+      "campos_ausentes": [],
+      "confianca_media": 0.854,
+      "motor_ocr": "rapidocr",
+      "texto_bruto_ocr": "FESTIVALSECRETODEJAZZ DOLAGONORTE\nLocal: Espaco Inexiste nte QL 99, Lago Norte\nData: 05/12/2026 (Sabado)\nSessao.21h00\nIngressα R$ 45,00",
+      "avisos": [],
+      "fonte": "cartaz_ocr"
+    }
+  },
+  {
+    "id": "EQUIPE-02",
+    "arquivo": "documentos/semana-6/cartazes/cartaz_dezembro_completo.png",
+    "descricao": "Cartaz existente (cartaz_dezembro_completo.png)",
+    "elapsed_ms": 3271.21,
+    "gabarito": null,
+    "extracao": {
+      "status": "completa",
+      "nome_evento": "Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+      "data_evento": "2026-12-05",
+      "local_nome": "Teatro Sesc Garagem (913 Sul)",
+      "endereco": null,
+      "regiao_administrativa": null,
+      "horarios_sessoes": [
+        "20:00"
+      ],
+      "preco_ingresso_reais": "20.00",
+      "preco_ingresso_centavos": 2000,
+      "gratuito": false,
+      "campos_legiveis": [
+        "nome_evento",
+        "data_evento",
+        "local_nome",
+        "horarios_sessoes",
+        "preco_ingresso"
+      ],
+      "campos_ausentes": [],
+      "confianca_media": 0.8886,
+      "motor_ocr": "rapidocr",
+      "texto_bruto_ocr": "Espetaculos Contemporaneos e Musica no Teatro Sesc (\nData:05/12/2026\nHorario:20:00\nLocal: Teatro Sesc Garagem (913 Sul)\nIngresso: R$ 20,00",
+      "avisos": [],
+      "fonte": "cartaz_ocr"
+    }
+  },
+  {
+    "id": "EQUIPE-03",
+    "arquivo": "documentos/semana-6/cartazes/cartaz_dezembro_divergente.png",
+    "descricao": "Cartaz existente (cartaz_dezembro_divergente.png)",
+    "elapsed_ms": 2728.35,
+    "gabarito": null,
+    "extracao": {
+      "status": "completa",
+      "nome_evento": "Espetaculos Contemporaneos e Musica no Teatro Sesc (",
+      "data_evento": "2026-12-05",
+      "local_nome": "Teatro Sesc Garagem (913 Sul)",
+      "endereco": null,
+      "regiao_administrativa": null,
+      "horarios_sessoes": [
+        "20:00"
+      ],
+      "preco_ingresso_reais": "80.00",
+      "preco_ingresso_centavos": 8000,
+      "gratuito": false,
+      "campos_legiveis": [
+        "nome_evento",
+        "data_evento",
+        "local_nome",
+        "horarios_sessoes",
+        "preco_ingresso"
+      ],
+      "campos_ausentes": [],
+      "confianca_media": 0.8863,
+      "motor_ocr": "rapidocr",
+      "texto_bruto_ocr": "Espetaculos Contemporaneos e Musica no Teatro Sesc (\nData:05/12/2026\nHorario:20:00\nLocal: Teatro Sesc Garagem (913 Sul)\nIngresso: R$ 80,00",
+      "avisos": [],
+      "fonte": "cartaz_ocr"
+    }
+  },
+  {
+    "id": "EQUIPE-04",
+    "arquivo": "documentos/semana-6/cartazes/cartaz_dezembro_preco_cortado.png",
+    "descricao": "Cartaz existente (cartaz_dezembro_preco_cortado.png)",
+    "elapsed_ms": 2618.99,
+    "gabarito": null,
+    "extracao": {
+      "status": "incompleta",
+      "nome_evento": "Temporadadeteatroestand-Up",
+      "data_evento": "2026-12-05",
+      "local_nome": "Teatro dcs Bancarics (EQS314/315 Sul)",
+      "endereco": null,
+      "regiao_administrativa": null,
+      "horarios_sessoes": [
+        "20:00"
+      ],
+      "preco_ingresso_reais": null,
+      "preco_ingresso_centavos": null,
+      "gratuito": null,
+      "campos_legiveis": [
+        "nome_evento",
+        "data_evento",
+        "local_nome",
+        "horarios_sessoes"
+      ],
+      "campos_ausentes": [
+        "preco_ingresso"
+      ],
+      "confianca_media": 0.8701,
+      "motor_ocr": "rapidocr",
+      "texto_bruto_ocr": "TEMPORADADETEATROESTAND-UP\nLocal: Teatro dcs Bancarics (EQS314/315 Sul)\nData:05/12/2026 (Sabado)\nSessao. 20ho00\nIngresso R$ [CORTADO]",
+      "avisos": [
+        "O preço do ingresso está cortado, ilegível ou ausente no cartaz. Envie uma imagem mais nítida ou informe o valor do ingresso antes de calcularmos o orçamento."
+      ],
+      "fonte": "cartaz_ocr"
+    }
+  }
+]

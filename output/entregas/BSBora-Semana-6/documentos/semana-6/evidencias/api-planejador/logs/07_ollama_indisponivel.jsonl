@@ -1,0 +1,30 @@
+{"event": "planner_agente", "agente": "rag", "fonte": "real", "situacao": "falhou", "duracao_ms": 1.25, "fila_ms": 0.0, "erro_tipo": "AssistantError", "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "eventos", "fonte": "real", "situacao": "ok", "duracao_ms": 1878.97, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 1230.27, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 835.44, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 1348.37, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 630.31, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 904.07, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 1346.94, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 1322.77, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 876.24, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 872.75, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 1259.19, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "clima", "fonte": "real", "situacao": "ok", "duracao_ms": 1257.4, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_ollama", "situacao": "falhou", "duracao_ms": 2.12, "agente": "eventos", "tarefa": "selecionar", "modelo": "qwen2.5:3b", "erro_tipo": "ConnectError", "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 6399.58, "fila_ms": 0.01, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 3371.61, "fila_ms": 6369.68, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 3285.56, "fila_ms": 9741.33, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 3593.83, "fila_ms": 13026.95, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 3473.18, "fila_ms": 16620.82, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "transporte", "fonte": "real", "situacao": "ok", "duracao_ms": 3376.61, "fila_ms": 20094.04, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.76, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.68, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.67, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.64, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.66, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_agente", "agente": "financeiro", "fonte": "real", "situacao": "ok", "duracao_ms": 0.61, "fila_ms": 0.0, "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_ollama", "situacao": "falhou", "duracao_ms": 3.6, "agente": "financeiro", "tarefa": "orientar", "modelo": "qwen2.5:3b", "erro_tipo": "ConnectError", "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_ollama", "situacao": "falhou", "duracao_ms": 0.98, "agente": "planejador", "tarefa": "sugestoes", "modelo": "qwen2.5:3b", "erro_tipo": "ConnectError", "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_geracao", "situacao": "ok", "duracao_ms": 1.65, "agente": "planejador", "tarefa": "sugestoes", "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
+{"event": "planner_fase", "situacao": "ok", "duracao_ms": 26763.16, "status_code": 200, "execution_id": "5d9106d001474db4b4ee0f9d91dbeba4", "llm": "fake", "request_id": "056ae826c73e4aa5a51e5df1b25223b8", "fase": "planejar"}
