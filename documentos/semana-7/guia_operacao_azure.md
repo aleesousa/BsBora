@@ -117,10 +117,9 @@ O repositório conta com os workflows descritos na [proposta de deploy automáti
 
 ### Configuração única do OIDC (Azure + GitHub)
 
-Para que o GitHub Actions autentique na Azure sem armazenar senhas fixas:
+Para que o GitHub Actions autentique na Azure sem armazenar senhas fixas (e sem depender de *GitHub Environments*):
 
-1. No **GitHub**, crie o Environment **`azure-demo`** em *Settings → Environments* (restrito à branch `main`).
-2. Na **Azure CLI**, crie a identidade federada para o repositório e dê permissão apenas ao Resource Group `rg-bsbora-ncus`:
+1. Na **Azure CLI** (com a conta dona da assinatura Azure logada), crie a identidade federada vinculada diretamente à branch `main` do repositório e dê permissão apenas ao Resource Group `rg-bsbora-ncus`:
    ```bash
    SUBSCRIPTION_ID=$(az account show --query id -o tsv)
    TENANT_ID=$(az account show --query tenantId -o tsv)
@@ -133,10 +132,10 @@ Para que o GitHub Actions autentique na Azure sem armazenar senhas fixas:
      --scope "/subscriptions/$SUBSCRIPTION_ID/resourceGroups/rg-bsbora-ncus"
 
    az ad app federated-credential create --id "$APP_ID" --parameters '{
-     "name": "bsbora-azure-demo-env",
+     "name": "bsbora-main-branch",
      "issuer": "https://token.actions.githubusercontent.com",
-     "subject": "repo:aleesousa/BsBora:environment:azure-demo",
-     "description": "Deploy automático BSBora no environment azure-demo",
+     "subject": "repo:aleesousa/BsBora:ref:refs/heads/main",
+     "description": "Deploy e operação da demo BSBora a partir da branch main",
      "audiences": ["api://AzureADTokenExchange"]
    }'
 
@@ -144,8 +143,8 @@ Para que o GitHub Actions autentique na Azure sem armazenar senhas fixas:
    echo "AZURE_TENANT_ID=$TENANT_ID"
    echo "AZURE_SUBSCRIPTION_ID=$SUBSCRIPTION_ID"
    ```
-3. No **GitHub** (*Settings → Environments → azure-demo → Environment secrets*), cadastre os três valores impressos acima:
+2. No **GitHub** (*Settings → Secrets and variables → Actions → Repository secrets*, acessível por quem administra o repositório), cadastre os três valores impressos acima (esses IDs identificam o app/tenant/assinatura, não são senhas):
    - `AZURE_CLIENT_ID`
    - `AZURE_TENANT_ID`
    - `AZURE_SUBSCRIPTION_ID`
-4. Garanta que os secrets `ACR_USERNAME` e `ACR_PASSWORD` estejam configurados no repositório (ou no mesmo environment).
+3. Garanta que os secrets `ACR_USERNAME` e `ACR_PASSWORD` já estejam cadastrados em *Repository secrets*.

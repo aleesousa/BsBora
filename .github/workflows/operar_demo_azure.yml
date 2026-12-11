@@ -25,7 +25,6 @@ jobs:
   operar:
     name: Executar operação (${{ inputs.acao }})
     runs-on: ubuntu-latest
-    environment: azure-demo
     timeout-minutes: 15
     env:
       BSBORA_URL: https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io
@@ -44,7 +43,7 @@ jobs:
           [ -z "$AZURE_TENANT_ID" ] && MISSING="$MISSING AZURE_TENANT_ID"
           [ -z "$AZURE_SUBSCRIPTION_ID" ] && MISSING="$MISSING AZURE_SUBSCRIPTION_ID"
           if [ -n "$MISSING" ]; then
-            echo "::error::Credenciais OIDC ausentes no ambiente 'azure-demo':$MISSING. Consulte documentos/semana-7/guia_operacao_azure.md."
+            echo "::error::Secrets OIDC ausentes no repositório:$MISSING. Consulte documentos/semana-7/guia_operacao_azure.md."
             exit 1
           fi
 
