@@ -91,9 +91,11 @@ jobs:
     if: >-
       ${{
         !cancelled() &&
-        (needs.testes-backend.result == 'success' || needs.testes-backend.result == 'skipped') &&
-        (needs.testes-frontend.result == 'success' || needs.testes-frontend.result == 'skipped') &&
-        (needs.publicar-imagem.result == 'success' || needs.publicar-imagem.result == 'skipped')
+        (
+          (github.event_name == 'push' && needs.publicar-imagem.result == 'success') ||
+          (github.event_name == 'workflow_dispatch' && inputs.image_tag == '' && needs.publicar-imagem.result == 'success') ||
+          (github.event_name == 'workflow_dispatch' && inputs.image_tag != '')
+        )
       }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -121,18 +123,23 @@ jobs:
         env:
           MANUAL_TAG: ${{ inputs.image_tag }}
           BUILT_REF: ${{ needs.publicar-imagem.outputs.image_ref }}
+          PUBLICAR_RESULT: ${{ needs.publicar-imagem.result }}
+          CURRENT_SHA: ${{ github.sha }}
         run: |
+          SHORT_SHA="${CURRENT_SHA::7}"
+          echo "image_tag='$MANUAL_TAG' | publicar-imagem='$PUBLICAR_RESULT' | built_ref='$BUILT_REF' | short_sha='$SHORT_SHA'"
           if [ -n "$MANUAL_TAG" ]; then
             if ! printf '%s' "$MANUAL_TAG" | grep -Eq '^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$'; then
               echo "::error::Tag inválida informada em image_tag: '$MANUAL_TAG'"
               exit 1
             fi
             IMAGE_REF="acrbsbora3265084.azurecr.io/bsbora:$MANUAL_TAG"
-          else
+          elif [ -n "$BUILT_REF" ]; then
             IMAGE_REF="$BUILT_REF"
-          fi
-          if [ -z "$IMAGE_REF" ]; then
-            echo "::error::Não foi possível determinar a referência da imagem."
+          elif [ "$PUBLICAR_RESULT" = "success" ]; then
+            IMAGE_REF="acrbsbora3265084.azurecr.io/bsbora:$SHORT_SHA"
+          else
+            echo "::error::Não foi possível determinar a referência da imagem (publicar-imagem=$PUBLICAR_RESULT)."
             exit 1
           fi
           echo "image_ref=$IMAGE_REF" >> "$GITHUB_OUTPUT"
