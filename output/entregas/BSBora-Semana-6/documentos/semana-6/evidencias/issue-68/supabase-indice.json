@@ -1,0 +1,56 @@
+{
+  "pergunta": "Onde fica a Catedral Metropolitana de Brasília?",
+  "rpc": {
+    "endpoint": "POST /rest/v1/rpc/buscar_passeios",
+    "status_http": 200,
+    "status": "ok",
+    "tabela": "passeios",
+    "publicados": 138,
+    "indexados_e_validos": 138,
+    "dimensoes_vetor_de_consulta": 768,
+    "modelo": "embeddinggemma:300m",
+    "digest_modelo": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+    "versao_documento": "passeio-documento-v1",
+    "versao_entrada": "embeddinggemma-retrieval-v1",
+    "similaridade_minima": 0.3,
+    "resultados": [
+      {
+        "codigo": "PSS-002",
+        "titulo": "Catedral Metropolitana de Brasília",
+        "similaridade": 0.686473427432179,
+        "fonte": "https://catedral.org.br/"
+      },
+      {
+        "codigo": "PSS-073",
+        "titulo": "Santuário Arquidiocesano Menino Jesus",
+        "similaridade": 0.468248021037098,
+        "fonte": "https://www.turismo.df.gov.br/documents/d/setur/miniguia_rota_paz_setur_atualizado-1-pdf"
+      },
+      {
+        "codigo": "PSS-018",
+        "titulo": "Santuário Dom Bosco",
+        "similaridade": 0.464675928911707,
+        "fonte": "https://www.google.com/search?q=Santu%C3%A1rio+Dom+Bosco"
+      }
+    ]
+  },
+  "documento": {
+    "endpoint": "GET /rest/v1/passeios_busca (filtros catalog_table=passeios, codigo=PSS-002)",
+    "status_http": 200,
+    "registro": {
+      "codigo": "PSS-002",
+      "catalog_table": "passeios",
+      "document_id": "supabase:passeios:PSS-002",
+      "title": "Catedral Metropolitana de Brasília",
+      "embedding_dimensions": 768,
+      "embedding_model": "embeddinggemma:300m",
+      "embedding_model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+      "processing_version": "passeio-documento-v1",
+      "embedding_input_version": "embeddinggemma-retrieval-v1",
+      "indexed_at": "2026-11-12T13:00:30.902827+00:00",
+      "fonte": "https://catedral.org.br/"
+    },
+    "dimensoes_vetor_armazenado": 768,
+    "similaridade_cosseno_recalculada": 0.686473411954005
+  }
+}

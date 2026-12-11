@@ -1,0 +1,2 @@
+{"event": "planner_cartaz", "situacao": "falhou", "duracao_ms": 0.03, "rota": "multipart", "erro_tipo": "AssistantError", "request_id": "8a9b59d020014c08845982ee020f8447", "fase": "planejar_com_cartaz"}
+{"event": "planner_fase", "situacao": "falhou", "duracao_ms": 0.27, "status_code": 415, "erro_tipo": "AssistantError", "request_id": "8a9b59d020014c08845982ee020f8447", "fase": "planejar_com_cartaz"}

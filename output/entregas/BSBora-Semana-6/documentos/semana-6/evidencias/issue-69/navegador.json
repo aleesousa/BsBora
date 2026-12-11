@@ -1,0 +1,852 @@
+{
+  "navegador": "Google Chrome (Playwright)",
+  "base_url": "http://127.0.0.1:8000",
+  "chats": [
+    {
+      "pergunta": "Onde fica a Catedral Metropolitana de Brasília?",
+      "screenshot": "01-chat-catedral-fonte.png",
+      "status_http": 200,
+      "request": {
+        "message": "Onde fica a Catedral Metropolitana de Brasília?",
+        "history": [],
+        "agent_planning": true,
+        "transport": "onibus",
+        "catalog_source": "supabase",
+        "catalog_table": "passeios",
+        "catalog_tables": [
+          "passeios",
+          "sessoes_cinema",
+          "eventos_brasilia"
+        ],
+        "context": {
+          "month": "2026-12",
+          "participants": 2,
+          "available_centavos": 32000,
+          "origin": "Plano Piloto",
+          "interests": [
+            "natureza",
+            "cultura"
+          ],
+          "children": false,
+          "free_dates": [
+            "2026-12-05",
+            "2026-12-12",
+            "2026-12-19",
+            "2026-12-26"
+          ],
+          "occupied_slots": []
+        }
+      },
+      "response": {
+        "message": "Catedral Metropolitana de Brasília\nEndereço cadastrado: Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF\nFonte cadastrada: https://catedral.org.br/",
+        "itinerary": [],
+        "calendar_dates": [],
+        "total_entradas_centavos": 0,
+        "cinema_references": [],
+        "place_references": [
+          {
+            "codigo": "PSS-002",
+            "nome": "Catedral Metropolitana de Brasília",
+            "descricao": "Catedral de arquitetura moderna no Eixo Monumental.",
+            "categoria": "outros",
+            "regiao_administrativa": "Plano Piloto",
+            "endereco": "Esplanada dos Ministérios, Lote 12, Plano Piloto, Brasília - DF",
+            "horarios": "Terça a sexta e domingo, 08:00 às 16:45; sábado, 08:00 às 17:00",
+            "preco_maximo_centavos": 0,
+            "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+            "fonte_url": "https://catedral.org.br/",
+            "verificado_em": "2026-11-03",
+            "cinema_nome": null
+          }
+        ],
+        "warnings": [],
+        "catalog_source": "supabase",
+        "schedule_requested": false,
+        "planner_itinerary": false,
+        "required_context_month": null,
+        "observability": {
+          "planejador_elapsed_ms": null,
+          "eventos_elapsed_ms": null,
+          "financeiro_elapsed_ms": null,
+          "request_id": "03626d00618048b292b5540d5838a943",
+          "total_elapsed_ms": 122366.37,
+          "model_called": true,
+          "model_elapsed_ms": 116673.9
+        }
+      }
+    },
+    {
+      "pergunta": "Qual o horário de funcionamento e o preço do Museu Nacional da República?",
+      "screenshot": "02-chat-museu-nacional.png",
+      "status_http": 200,
+      "request": {
+        "message": "Qual o horário de funcionamento e o preço do Museu Nacional da República?",
+        "history": [],
+        "agent_planning": true,
+        "transport": "onibus",
+        "catalog_source": "supabase",
+        "catalog_table": "passeios",
+        "catalog_tables": [
+          "passeios",
+          "sessoes_cinema",
+          "eventos_brasilia"
+        ],
+        "context": {
+          "month": "2026-12",
+          "participants": 2,
+          "available_centavos": 32000,
+          "origin": "Plano Piloto",
+          "interests": [
+            "natureza",
+            "cultura"
+          ],
+          "children": false,
+          "free_dates": [
+            "2026-12-05",
+            "2026-12-12",
+            "2026-12-19",
+            "2026-12-26"
+          ],
+          "occupied_slots": []
+        }
+      },
+      "response": {
+        "message": "Museu Nacional da República\nEntrada gratuita, conforme a regra de preço cadastrada. Regras de preço: Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.\nHorários cadastrados: Terça a domingo, 09:00 às 18:30\nFonte cadastrada: https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica",
+        "itinerary": [],
+        "calendar_dates": [],
+        "total_entradas_centavos": 0,
+        "cinema_references": [],
+        "place_references": [
+          {
+            "codigo": "PSS-011",
+            "nome": "Museu Nacional da República",
+            "descricao": "Museu com exposições de arte no Conjunto Cultural da República.",
+            "categoria": "cultura",
+            "regiao_administrativa": "Plano Piloto",
+            "endereco": "Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília - DF",
+            "horarios": "Terça a domingo, 09:00 às 18:30",
+            "preco_maximo_centavos": 0,
+            "regras_preco": "Entrada gratuita conforme o dataset de origem. Consumo, transporte e outros gastos não estão incluídos.",
+            "fonte_url": "https://www.google.com/search?q=Museu+Nacional+da+Rep%C3%BAblica",
+            "verificado_em": "2026-11-03",
+            "cinema_nome": null
+          }
+        ],
+        "warnings": [],
+        "catalog_source": "supabase",
+        "schedule_requested": false,
+        "planner_itinerary": false,
+        "required_context_month": null,
+        "observability": {
+          "planejador_elapsed_ms": null,
+          "eventos_elapsed_ms": null,
+          "financeiro_elapsed_ms": null,
+          "request_id": "4be39412d7c848a1a78cc02b8cbfa8ef",
+          "total_elapsed_ms": 36579.59,
+          "model_called": true,
+          "model_elapsed_ms": 30570.73
+        }
+      }
+    }
+  ],
+  "planejador": {
+    "sesc_legivel": {
+      "cartaz": "cartaz_sesc_garagem_legivel.png",
+      "screenshot": "03-planejador-cartaz-legivel.png",
+      "entrada": {
+        "mensagem": "Só posso sair depois das 18h e tenho R$ 80. Esse rolê cabe no meu plano?",
+        "origem": "Taguatinga",
+        "data": "2026-12-12",
+        "participantes": "2",
+        "orcamento": "80.00",
+        "meio_transporte": "onibus"
+      },
+      "status_http": 200,
+      "response": {
+        "session_id": "b0c16e6f89f04112a19eaa3a9a74a7e5",
+        "sugestoes": [
+          {
+            "opcao": 1,
+            "codigo": "cartaz-EVT-CUL-teatro-sesc-garagem-913-sul",
+            "nome": "Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+            "motivo": "Selecionada a sessão das 20:00. O total estimado é de R$ 64.00 e sobram R$ 16.00 do seu orçamento de R$ 80.00. Saindo às 18h, a chegada estimada é 18h18.",
+            "regiao_administrativa": "Plano Piloto",
+            "ambiente": "coberto",
+            "preco_entrada_centavos": 2000,
+            "transporte": {
+              "meio": "onibus",
+              "distancia_km": 14.7,
+              "tempo_estimado_min": 18,
+              "custo_trecho_centavos": null,
+              "trechos": [
+                {
+                  "sentido": "ida_e_volta",
+                  "valor_centavos": 2400,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": "Tempo estimado baseado em rotas de carro."
+                }
+              ]
+            },
+            "custo_total_centavos": 6400,
+            "status_financeiro": "aprovado",
+            "fonte_url": "https://www.df.gov.br/",
+            "sessao_data": "2026-12-12",
+            "sessao_horario": "20:00:00",
+            "versao_proposta": "89ef2ed3bfe7ffc21df1ecd5bff835f431877b7460e5f6f9dbfb1e35e5ea1447",
+            "custos": {
+              "status": "aprovado",
+              "custos_discriminados": [
+                {
+                  "descricao": "Entrada: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+                  "categoria": "entradas",
+                  "valor_centavos": 2000,
+                  "incidencia": "por_pessoa",
+                  "tipo_valor": "confirmado",
+                  "fonte": "https://www.df.gov.br/",
+                  "observacao": "Tarifa confirmada por Eventos para o perfil e as condições deste pedido.",
+                  "quantidade": 2,
+                  "subtotal_centavos": 4000
+                },
+                {
+                  "descricao": "Transporte (ida e volta)",
+                  "categoria": "transporte",
+                  "valor_centavos": 2400,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": "Tempo estimado baseado em rotas de carro.",
+                  "quantidade": 1,
+                  "subtotal_centavos": 2400
+                }
+              ],
+              "totais_por_categoria_centavos": {
+                "entradas": 4000,
+                "transporte": 2400,
+                "alimentacao": 0,
+                "outros": 0
+              },
+              "total_conhecido_centavos": 6400,
+              "total_centavos": 6400,
+              "saldo_restante_centavos": 1600,
+              "excedente_orcamento_centavos": 0,
+              "dados_faltantes": [],
+              "restricoes_nova_proposta": {
+                "custo_maximo_total_centavos": 8000,
+                "reducao_minima_centavos": 0,
+                "participantes_a_manter": 2,
+                "orientacoes": [
+                  "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+                  "Manter os 2 participantes informados."
+                ]
+              }
+            },
+            "origem_preco": "catalogo",
+            "origem_horario": "catalogo"
+          }
+        ],
+        "clima": null,
+        "agentes": [
+          {
+            "agente": "eventos",
+            "situacao": "ok",
+            "fonte": "real",
+            "duracao_ms": 4897,
+            "detalhe": "Conciliação multimodal: confirmado"
+          },
+          {
+            "agente": "transporte",
+            "situacao": "ok",
+            "fonte": "real",
+            "duracao_ms": 3268,
+            "detalhe": null
+          },
+          {
+            "agente": "financeiro",
+            "situacao": "ok",
+            "fonte": "real",
+            "duracao_ms": 0,
+            "detalhe": null
+          }
+        ],
+        "avisos": [
+          "Evento 'Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)' confirmado no catálogo oficial do BSBora. Programação, horários e valores validados.",
+          "cartaz-EVT-CUL-teatro-sesc-garagem-913-sul: o cálculo inclui estimativas identificadas nos itens de custo."
+        ],
+        "llm": "deterministico",
+        "execution_id": "a9d7bfb3c7664a279a6d65b17ea9bc6f",
+        "avaliacoes_financeiras": [
+          {
+            "execution_id": "a9d7bfb3c7664a279a6d65b17ea9bc6f",
+            "codigo": "cartaz-EVT-CUL-teatro-sesc-garagem-913-sul",
+            "versao_proposta": "89ef2ed3bfe7ffc21df1ecd5bff835f431877b7460e5f6f9dbfb1e35e5ea1447",
+            "tentativa": 0,
+            "proposta": {
+              "participantes": 2,
+              "orcamento_disponivel_centavos": 8000,
+              "custos": [
+                {
+                  "descricao": "Entrada: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+                  "categoria": "entradas",
+                  "valor_centavos": 2000,
+                  "incidencia": "por_pessoa",
+                  "tipo_valor": "confirmado",
+                  "fonte": "https://www.df.gov.br/",
+                  "observacao": "Tarifa confirmada por Eventos para o perfil e as condições deste pedido."
+                },
+                {
+                  "descricao": "Transporte (ida e volta)",
+                  "categoria": "transporte",
+                  "valor_centavos": 2400,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": "Tempo estimado baseado em rotas de carro."
+                }
+              ]
+            },
+            "resultado": {
+              "status": "aprovado",
+              "custos_discriminados": [
+                {
+                  "descricao": "Entrada: Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+                  "categoria": "entradas",
+                  "valor_centavos": 2000,
+                  "incidencia": "por_pessoa",
+                  "tipo_valor": "confirmado",
+                  "fonte": "https://www.df.gov.br/",
+                  "observacao": "Tarifa confirmada por Eventos para o perfil e as condições deste pedido.",
+                  "quantidade": 2,
+                  "subtotal_centavos": 4000
+                },
+                {
+                  "descricao": "Transporte (ida e volta)",
+                  "categoria": "transporte",
+                  "valor_centavos": 2400,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": "Tempo estimado baseado em rotas de carro.",
+                  "quantidade": 1,
+                  "subtotal_centavos": 2400
+                }
+              ],
+              "totais_por_categoria_centavos": {
+                "entradas": 4000,
+                "transporte": 2400,
+                "alimentacao": 0,
+                "outros": 0
+              },
+              "total_conhecido_centavos": 6400,
+              "total_centavos": 6400,
+              "saldo_restante_centavos": 1600,
+              "excedente_orcamento_centavos": 0,
+              "dados_faltantes": [],
+              "restricoes_nova_proposta": {
+                "custo_maximo_total_centavos": 8000,
+                "reducao_minima_centavos": 0,
+                "participantes_a_manter": 2,
+                "orientacoes": [
+                  "O custo total da nova proposta deve ser de no máximo 8000 centavos.",
+                  "Manter os 2 participantes informados."
+                ]
+              }
+            }
+          }
+        ],
+        "revisoes_realizadas": 0,
+        "analises_eventos": [],
+        "orientacoes_financeiras": [],
+        "modelo_planejador": null,
+        "observability": {
+          "planejador_elapsed_ms": null,
+          "eventos_elapsed_ms": 4897.37,
+          "financeiro_elapsed_ms": 0.9,
+          "request_id": "879e03ca98fe41da8d88b0e65346266c",
+          "total_elapsed_ms": 13181.27
+        },
+        "justificativas_pendentes": false,
+        "cartaz": null,
+        "analise_cartaz": null,
+        "conciliacao_cartaz": {
+          "status": "confirmado",
+          "evento_cartaz": {
+            "nome_evento": "Espetaculos Contemporaneos e Musica no Teatro Sesc Garagem",
+            "data": "2026-12-12",
+            "local": "TEATRO SESC GARAGEM (913 SUL)",
+            "sessoes": [
+              "20:00"
+            ],
+            "preco_ingresso": "20.00",
+            "preco_cortado": false,
+            "texto_bruto_ocr": "BSBORA\nEVENTO: ESPETACULOS CONTEMPORANEOS\nE MUSICA NO TEATRO SESC GARAGEM\nDATA: 12/12/2026\nLOCAL: TEATRO SESC GARAGEM (913 SUL)\nSEPS 713/913, ASA SUL (PLANO PILOTO)\nSESSOES: 20h\nINGRESSO: R$ 20,00"
+          },
+          "evento_catalogo": {
+            "codigo": "EVT-CUL-teatro-sesc-garagem-913-sul",
+            "nome": "Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+            "descricao": "Teatro Sesc Garagem — 913 Sul · Asa Sul · Organização: Sesc-DF · Fonte: espacos_culturais",
+            "categoria": "Teatro e Artes Cênicas",
+            "regiao_administrativa": "Plano Piloto",
+            "endereco": "SEPS 713/913, Lote E, Asa Sul, Brasília - DF",
+            "ambiente": "coberto",
+            "adequado_criancas": null,
+            "acessibilidade": null,
+            "horarios": "04/12/2026 às 20:00",
+            "preco_minimo": "20.0",
+            "preco_maximo": null,
+            "regras_preco": "A partir de R$ 20.00 (conferir taxa e lotes na fonte oficial).",
+            "duracao_estimada_minutos": null,
+            "fonte_url": "https://www.df.gov.br/",
+            "verificado_em": "2026-12-04",
+            "publicado": true,
+            "latitude": -15.8211,
+            "longitude": -47.9178,
+            "origem_tabela": "eventos_brasilia",
+            "fonte": "espacos_culturais",
+            "data_inicio": "2026-12-04",
+            "hora_inicio": "20:00:00",
+            "data_fim": "2026-12-28",
+            "hora_fim": "22:00:00",
+            "dia_semana": "sexta-feira",
+            "local_nome": "Teatro Sesc Garagem — 913 Sul",
+            "organizador": "Sesc-DF",
+            "gratuito": false,
+            "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
+            "url_evento": "https://www.df.gov.br/"
+          },
+          "preco_estimado": "20.00",
+          "origem_preco": "catalogo",
+          "sessoes_disponiveis": [
+            "20:00:00"
+          ],
+          "origem_horario": "catalogo",
+          "divergencias": [],
+          "mensagem_status": "Evento 'Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)' confirmado no catálogo oficial do BSBora. Programação, horários e valores validados.",
+          "precisa_confirmacao": false,
+          "campos_para_confirmar": []
+        },
+        "extracao_cartaz": {
+          "status": "completa",
+          "nome_evento": "Espetaculos Contemporaneos e Musica no Teatro Sesc Garagem",
+          "data_evento": "2026-12-12",
+          "local_nome": "TEATRO SESC GARAGEM (913 SUL)",
+          "endereco": "SEPS 713/913, ASA SUL (PLANO PILOTO)",
+          "regiao_administrativa": "Plano Piloto",
+          "horarios_sessoes": [
+            "20:00"
+          ],
+          "preco_ingresso_reais": "20.00",
+          "preco_ingresso_centavos": 2000,
+          "gratuito": false,
+          "campos_legiveis": [
+            "nome_evento",
+            "data_evento",
+            "local_nome",
+            "endereco",
+            "regiao_administrativa",
+            "horarios_sessoes",
+            "preco_ingresso"
+          ],
+          "campos_ausentes": [],
+          "confianca_media": 0.8803,
+          "motor_ocr": "rapidocr",
+          "texto_bruto_ocr": "BSBORA\nEVENTO: ESPETACULOS CONTEMPORANEOS\nE MUSICA NO TEATRO SESC GARAGEM\nDATA: 12/12/2026\nLOCAL: TEATRO SESC GARAGEM (913 SUL)\nSEPS 713/913, ASA SUL (PLANO PILOTO)\nSESSOES: 20h\nINGRESSO: R$ 20,00",
+          "avisos": [],
+          "fonte": "cartaz_ocr"
+        }
+      }
+    },
+    "controle_preco_cortado": {
+      "cartaz": "cartaz_controle_preco_cortado.png",
+      "screenshot": "04-planejador-preco-cortado.png",
+      "entrada": {
+        "mensagem": "Quero ir a esse evento com orçamento de R$ 100",
+        "origem": "Taguatinga",
+        "data": "2026-12-12",
+        "participantes": "2",
+        "orcamento": "100.00",
+        "meio_transporte": "onibus"
+      },
+      "status_http": 200,
+      "response": {
+        "session_id": "a572d577e56443d682ee64c8aab0b3ad",
+        "sugestoes": [],
+        "clima": null,
+        "agentes": [
+          {
+            "agente": "eventos",
+            "situacao": "ok",
+            "fonte": "real",
+            "duracao_ms": 6004,
+            "detalhe": "Conciliação multimodal: preco_desconhecido"
+          }
+        ],
+        "avisos": [
+          "O preço do ingresso está cortado, ilegível ou ausente no cartaz. Envie uma imagem mais nítida ou informe o valor do ingresso antes de calcularmos o orçamento.",
+          "O evento 'Mostra Cultural de Verao no Espaco Cerrado' não foi encontrado no catálogo oficial e o preço do ingresso está cortado ou ilegível no cartaz. Por favor, envie uma imagem mais nítida ou informe o valor do ingresso.",
+          "Preço do ingresso indisponível ou ilegível no cartaz e não localizado no catálogo. Por favor, confirme o valor do ingresso ou envie uma imagem mais legível antes de apresentar o total."
+        ],
+        "llm": "deterministico",
+        "execution_id": "6aad282b997f4948a2db81193ebcd4c7",
+        "avaliacoes_financeiras": [],
+        "revisoes_realizadas": 0,
+        "analises_eventos": [],
+        "orientacoes_financeiras": [],
+        "modelo_planejador": null,
+        "observability": {
+          "planejador_elapsed_ms": null,
+          "eventos_elapsed_ms": 6004.59,
+          "financeiro_elapsed_ms": null,
+          "request_id": "944ec97ce38742bbb0a9d04e42f2863b",
+          "total_elapsed_ms": 8612.06
+        },
+        "justificativas_pendentes": false,
+        "cartaz": null,
+        "analise_cartaz": null,
+        "conciliacao_cartaz": {
+          "status": "preco_desconhecido",
+          "evento_cartaz": {
+            "nome_evento": "Mostra Cultural de Verao no Espaco Cerrado",
+            "data": "2026-12-12",
+            "local": "ESPACO CULTURAL CERRADO (PLANO PILOTO)",
+            "sessoes": [
+              "16:00",
+              "19:00"
+            ],
+            "preco_ingresso": null,
+            "preco_cortado": true,
+            "texto_bruto_ocr": "BSBORA\nEVENTO: MOSTRA CULTURAL DE VERAO\nNO ESPACO CERRADO\nDATA:12/12/2026\nLOCAL: ESPACO CULTURAL CERRADO (PLANO PILOTO)\nSEPN 512, ASA NORTE (PLANO PILOTO)\nSESSOES: 16h e 19h\nINGRESSO:"
+          },
+          "evento_catalogo": null,
+          "preco_estimado": null,
+          "origem_preco": "desconhecido",
+          "sessoes_disponiveis": [
+            "16:00:00",
+            "19:00:00"
+          ],
+          "origem_horario": "cartaz",
+          "divergencias": [],
+          "mensagem_status": "O evento 'Mostra Cultural de Verao no Espaco Cerrado' não foi encontrado no catálogo oficial e o preço do ingresso está cortado ou ilegível no cartaz. Por favor, envie uma imagem mais nítida ou informe o valor do ingresso.",
+          "precisa_confirmacao": true,
+          "campos_para_confirmar": [
+            "preco"
+          ]
+        },
+        "extracao_cartaz": {
+          "status": "incompleta",
+          "nome_evento": "Mostra Cultural de Verao no Espaco Cerrado",
+          "data_evento": "2026-12-12",
+          "local_nome": "ESPACO CULTURAL CERRADO (PLANO PILOTO)",
+          "endereco": "SEPN 512, ASA NORTE (PLANO PILOTO)",
+          "regiao_administrativa": "Plano Piloto",
+          "horarios_sessoes": [
+            "16:00",
+            "19:00"
+          ],
+          "preco_ingresso_reais": null,
+          "preco_ingresso_centavos": null,
+          "gratuito": null,
+          "campos_legiveis": [
+            "nome_evento",
+            "data_evento",
+            "local_nome",
+            "endereco",
+            "regiao_administrativa",
+            "horarios_sessoes"
+          ],
+          "campos_ausentes": [
+            "preco_ingresso"
+          ],
+          "confianca_media": 0.8804,
+          "motor_ocr": "rapidocr",
+          "texto_bruto_ocr": "BSBORA\nEVENTO: MOSTRA CULTURAL DE VERAO\nNO ESPACO CERRADO\nDATA:12/12/2026\nLOCAL: ESPACO CULTURAL CERRADO (PLANO PILOTO)\nSEPN 512, ASA NORTE (PLANO PILOTO)\nSESSOES: 16h e 19h\nINGRESSO:",
+          "avisos": [
+            "O preço do ingresso está cortado, ilegível ou ausente no cartaz. Envie uma imagem mais nítida ou informe o valor do ingresso antes de calcularmos o orçamento."
+          ],
+          "fonte": "cartaz_ocr"
+        }
+      }
+    },
+    "controle_preco_recuperado": {
+      "cartaz": "cartaz_controle_legivel.png",
+      "screenshot": "05-planejador-preco-recuperado.png",
+      "entrada": {
+        "mensagem": "Quero ir a esse evento com orçamento de R$ 100",
+        "origem": "Taguatinga",
+        "data": "2026-12-12",
+        "participantes": "2",
+        "orcamento": "100.00",
+        "meio_transporte": "onibus"
+      },
+      "status_http": 200,
+      "response": {
+        "session_id": "b462519916024d9dbe41caaed5c5d00d",
+        "sugestoes": [
+          {
+            "opcao": 1,
+            "codigo": "cartaz-85ac4c8d",
+            "nome": "Mostra Cultural de Verao no Espaco Cerrado",
+            "motivo": "Selecionada a sessão das 16:00. O total estimado é de R$ 94.00 e sobram R$ 6.00 do seu orçamento de R$ 100.00.",
+            "regiao_administrativa": "Plano Piloto",
+            "ambiente": "coberto",
+            "preco_entrada_centavos": 3500,
+            "transporte": {
+              "meio": "onibus",
+              "distancia_km": 14.7,
+              "tempo_estimado_min": 18,
+              "custo_trecho_centavos": null,
+              "trechos": [
+                {
+                  "sentido": "ida_e_volta",
+                  "valor_centavos": 2400,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": "Tempo estimado baseado em rotas de carro."
+                }
+              ]
+            },
+            "custo_total_centavos": 9400,
+            "status_financeiro": "aprovado",
+            "fonte_url": "cartaz:enviado",
+            "sessao_data": "2026-12-12",
+            "sessao_horario": "16:00:00",
+            "versao_proposta": "75028c1bc0f089aec63d19d17997ea62455529efe69004f01a7679d39d857082",
+            "custos": {
+              "status": "aprovado",
+              "custos_discriminados": [
+                {
+                  "descricao": "Entrada: Mostra Cultural de Verao no Espaco Cerrado",
+                  "categoria": "entradas",
+                  "valor_centavos": 3500,
+                  "incidencia": "por_pessoa",
+                  "tipo_valor": "estimado",
+                  "fonte": "Cartaz enviado.",
+                  "observacao": "Valor anunciado no cartaz, sujeito a confirmação.",
+                  "quantidade": 2,
+                  "subtotal_centavos": 7000
+                },
+                {
+                  "descricao": "Transporte (ida e volta)",
+                  "categoria": "transporte",
+                  "valor_centavos": 2400,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": "Tempo estimado baseado em rotas de carro.",
+                  "quantidade": 1,
+                  "subtotal_centavos": 2400
+                }
+              ],
+              "totais_por_categoria_centavos": {
+                "entradas": 7000,
+                "transporte": 2400,
+                "alimentacao": 0,
+                "outros": 0
+              },
+              "total_conhecido_centavos": 9400,
+              "total_centavos": 9400,
+              "saldo_restante_centavos": 600,
+              "excedente_orcamento_centavos": 0,
+              "dados_faltantes": [],
+              "restricoes_nova_proposta": {
+                "custo_maximo_total_centavos": 10000,
+                "reducao_minima_centavos": 0,
+                "participantes_a_manter": 2,
+                "orientacoes": [
+                  "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                  "Manter os 2 participantes informados."
+                ]
+              }
+            },
+            "origem_preco": "cartaz",
+            "origem_horario": "cartaz"
+          }
+        ],
+        "clima": null,
+        "agentes": [
+          {
+            "agente": "eventos",
+            "situacao": "ok",
+            "fonte": "real",
+            "duracao_ms": 4546,
+            "detalhe": "Conciliação multimodal: ausente"
+          },
+          {
+            "agente": "transporte",
+            "situacao": "ok",
+            "fonte": "real",
+            "duracao_ms": 3102,
+            "detalhe": null
+          },
+          {
+            "agente": "financeiro",
+            "situacao": "ok",
+            "fonte": "real",
+            "duracao_ms": 0,
+            "detalhe": null
+          }
+        ],
+        "avisos": [
+          "Evento 'Mostra Cultural de Verao no Espaco Cerrado' não consta no catálogo oficial do BSBora. Avaliação preliminar realizada com base exclusiva nos dados do cartaz. A programação e os valores aguardam confirmação oficial.",
+          "cartaz-85ac4c8d: o cálculo inclui estimativas identificadas nos itens de custo."
+        ],
+        "llm": "deterministico",
+        "execution_id": "42eb9e4d57f0417aaf1a391582ec958f",
+        "avaliacoes_financeiras": [
+          {
+            "execution_id": "42eb9e4d57f0417aaf1a391582ec958f",
+            "codigo": "cartaz-85ac4c8d",
+            "versao_proposta": "75028c1bc0f089aec63d19d17997ea62455529efe69004f01a7679d39d857082",
+            "tentativa": 0,
+            "proposta": {
+              "participantes": 2,
+              "orcamento_disponivel_centavos": 10000,
+              "custos": [
+                {
+                  "descricao": "Entrada: Mostra Cultural de Verao no Espaco Cerrado",
+                  "categoria": "entradas",
+                  "valor_centavos": 3500,
+                  "incidencia": "por_pessoa",
+                  "tipo_valor": "estimado",
+                  "fonte": "Cartaz enviado.",
+                  "observacao": "Valor anunciado no cartaz, sujeito a confirmação."
+                },
+                {
+                  "descricao": "Transporte (ida e volta)",
+                  "categoria": "transporte",
+                  "valor_centavos": 2400,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": "Tempo estimado baseado em rotas de carro."
+                }
+              ]
+            },
+            "resultado": {
+              "status": "aprovado",
+              "custos_discriminados": [
+                {
+                  "descricao": "Entrada: Mostra Cultural de Verao no Espaco Cerrado",
+                  "categoria": "entradas",
+                  "valor_centavos": 3500,
+                  "incidencia": "por_pessoa",
+                  "tipo_valor": "estimado",
+                  "fonte": "Cartaz enviado.",
+                  "observacao": "Valor anunciado no cartaz, sujeito a confirmação.",
+                  "quantidade": 2,
+                  "subtotal_centavos": 7000
+                },
+                {
+                  "descricao": "Transporte (ida e volta)",
+                  "categoria": "transporte",
+                  "valor_centavos": 2400,
+                  "incidencia": "grupo",
+                  "tipo_valor": "estimado",
+                  "fonte": "Agente de Transporte: estimativa de ida e volta para o grupo, incluindo os veículos necessários.",
+                  "observacao": "Tempo estimado baseado em rotas de carro.",
+                  "quantidade": 1,
+                  "subtotal_centavos": 2400
+                }
+              ],
+              "totais_por_categoria_centavos": {
+                "entradas": 7000,
+                "transporte": 2400,
+                "alimentacao": 0,
+                "outros": 0
+              },
+              "total_conhecido_centavos": 9400,
+              "total_centavos": 9400,
+              "saldo_restante_centavos": 600,
+              "excedente_orcamento_centavos": 0,
+              "dados_faltantes": [],
+              "restricoes_nova_proposta": {
+                "custo_maximo_total_centavos": 10000,
+                "reducao_minima_centavos": 0,
+                "participantes_a_manter": 2,
+                "orientacoes": [
+                  "O custo total da nova proposta deve ser de no máximo 10000 centavos.",
+                  "Manter os 2 participantes informados."
+                ]
+              }
+            }
+          }
+        ],
+        "revisoes_realizadas": 0,
+        "analises_eventos": [],
+        "orientacoes_financeiras": [],
+        "modelo_planejador": null,
+        "observability": {
+          "planejador_elapsed_ms": null,
+          "eventos_elapsed_ms": 4546.91,
+          "financeiro_elapsed_ms": 0.45,
+          "request_id": "3537946c9f684446ab00dad1ad71f6ce",
+          "total_elapsed_ms": 9867.31
+        },
+        "justificativas_pendentes": false,
+        "cartaz": null,
+        "analise_cartaz": null,
+        "conciliacao_cartaz": {
+          "status": "ausente",
+          "evento_cartaz": {
+            "nome_evento": "Mostra Cultural de Verao no Espaco Cerrado",
+            "data": "2026-12-12",
+            "local": "ESPACO CULTURAL CERRADO (PLANO PILOTO)",
+            "sessoes": [
+              "16:00",
+              "19:00"
+            ],
+            "preco_ingresso": "35.00",
+            "preco_cortado": false,
+            "texto_bruto_ocr": "BSBORA\nEVENTO: MOSTRA CULTURAL DE VERAO\nNO ESPACO CERRADO\nDATA:12/12/2026\nLOCAL: ESPACO CULTURAL CERRADO (PLANO PILOTO)\nSEPN 512, ASA NORTE (PLANO PILOTO)\nSESSOES: 16h e 19h\nINGRESSO: R$ 35,00"
+          },
+          "evento_catalogo": null,
+          "preco_estimado": "35.00",
+          "origem_preco": "cartaz",
+          "sessoes_disponiveis": [
+            "16:00:00",
+            "19:00:00"
+          ],
+          "origem_horario": "cartaz",
+          "divergencias": [],
+          "mensagem_status": "Evento 'Mostra Cultural de Verao no Espaco Cerrado' não consta no catálogo oficial do BSBora. Avaliação preliminar realizada com base exclusiva nos dados do cartaz. A programação e os valores aguardam confirmação oficial.",
+          "precisa_confirmacao": true,
+          "campos_para_confirmar": [
+            "evento_nao_catalogado"
+          ]
+        },
+        "extracao_cartaz": {
+          "status": "completa",
+          "nome_evento": "Mostra Cultural de Verao no Espaco Cerrado",
+          "data_evento": "2026-12-12",
+          "local_nome": "ESPACO CULTURAL CERRADO (PLANO PILOTO)",
+          "endereco": "SEPN 512, ASA NORTE (PLANO PILOTO)",
+          "regiao_administrativa": "Plano Piloto",
+          "horarios_sessoes": [
+            "16:00",
+            "19:00"
+          ],
+          "preco_ingresso_reais": "35.00",
+          "preco_ingresso_centavos": 3500,
+          "gratuito": false,
+          "campos_legiveis": [
+            "nome_evento",
+            "data_evento",
+            "local_nome",
+            "endereco",
+            "regiao_administrativa",
+            "horarios_sessoes",
+            "preco_ingresso"
+          ],
+          "campos_ausentes": [],
+          "confianca_media": 0.8794,
+          "motor_ocr": "rapidocr",
+          "texto_bruto_ocr": "BSBORA\nEVENTO: MOSTRA CULTURAL DE VERAO\nNO ESPACO CERRADO\nDATA:12/12/2026\nLOCAL: ESPACO CULTURAL CERRADO (PLANO PILOTO)\nSEPN 512, ASA NORTE (PLANO PILOTO)\nSESSOES: 16h e 19h\nINGRESSO: R$ 35,00",
+          "avisos": [],
+          "fonte": "cartaz_ocr"
+        }
+      }
+    }
+  }
+}

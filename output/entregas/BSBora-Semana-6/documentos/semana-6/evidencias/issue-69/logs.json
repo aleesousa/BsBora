@@ -1,0 +1,326 @@
+{
+  "request_ids_chat": [
+    "03626d00618048b292b5540d5838a943",
+    "4be39412d7c848a1a78cc02b8cbfa8ef"
+  ],
+  "request_ids_planejador": {
+    "sesc_legivel": "879e03ca98fe41da8d88b0e65346266c",
+    "controle_preco_cortado": "944ec97ce38742bbb0a9d04e42f2863b",
+    "controle_preco_recuperado": "3537946c9f684446ab00dad1ad71f6ce"
+  },
+  "eventos": [
+    {
+      "event": "chat_response",
+      "planejador_elapsed_ms": null,
+      "eventos_elapsed_ms": null,
+      "financeiro_elapsed_ms": null,
+      "request_id": "03626d00618048b292b5540d5838a943",
+      "total_elapsed_ms": 122366.37,
+      "model_called": true,
+      "model_elapsed_ms": 116673.9,
+      "status_code": 200,
+      "provider": "ollama",
+      "model": "qwen2.5:3b",
+      "catalog_source": "supabase"
+    },
+    {
+      "event": "web_trigger_shadow",
+      "request_id": "03626d00618048b292b5540d5838a943",
+      "com_busca": true,
+      "iria_para_web": false,
+      "sinal_decisivo": "campo",
+      "motivo": "catalogo_responde",
+      "intencao": "passeio_fixo",
+      "motivo_intencao": "local_e_campo",
+      "local_status": "identificado",
+      "campos_pedidos": [
+        "endereco"
+      ],
+      "campos_vazios": [],
+      "campos_sem_cobertura": [],
+      "similaridade_max": 0.6867,
+      "limiar": 0.35,
+      "elapsed_ms": 28.27
+    },
+    {
+      "event": "chat_response",
+      "planejador_elapsed_ms": null,
+      "eventos_elapsed_ms": null,
+      "financeiro_elapsed_ms": null,
+      "request_id": "4be39412d7c848a1a78cc02b8cbfa8ef",
+      "total_elapsed_ms": 36579.59,
+      "model_called": true,
+      "model_elapsed_ms": 30570.73,
+      "status_code": 200,
+      "provider": "ollama",
+      "model": "qwen2.5:3b",
+      "catalog_source": "supabase"
+    },
+    {
+      "event": "web_trigger_shadow",
+      "request_id": "4be39412d7c848a1a78cc02b8cbfa8ef",
+      "com_busca": true,
+      "iria_para_web": false,
+      "sinal_decisivo": "campo",
+      "motivo": "catalogo_responde",
+      "intencao": "passeio_fixo",
+      "motivo_intencao": "local_e_campo",
+      "local_status": "identificado",
+      "campos_pedidos": [
+        "preco_entrada",
+        "horarios"
+      ],
+      "campos_vazios": [],
+      "campos_sem_cobertura": [],
+      "similaridade_max": 0.7147,
+      "limiar": 0.35,
+      "elapsed_ms": 1.78
+    },
+    {
+      "event": "planner_cartaz",
+      "situacao": "ok",
+      "duracao_ms": 4999.43,
+      "rota": "base64",
+      "fonte": "ocr",
+      "ocr_status": "completa",
+      "campos_legiveis": [
+        "data_evento",
+        "endereco",
+        "horarios_sessoes",
+        "local_nome",
+        "nome_evento",
+        "preco_ingresso",
+        "regiao_administrativa"
+      ],
+      "confianca_media": 0.8803,
+      "request_id": "879e03ca98fe41da8d88b0e65346266c",
+      "fase": "planejar"
+    },
+    {
+      "event": "planner_catalogo",
+      "origem": "completo",
+      "itens": 4216,
+      "fontes": {
+        "eventos": "supabase",
+        "cinema": "supabase",
+        "passeios": "supabase"
+      },
+      "falhas": [],
+      "request_id": "879e03ca98fe41da8d88b0e65346266c",
+      "fase": "planejar"
+    },
+    {
+      "event": "planner_agente",
+      "agente": "eventos",
+      "tarefa": "conciliacao",
+      "fonte": "real",
+      "situacao": "ok",
+      "duracao_ms": 4897.37,
+      "resultado": "confirmado",
+      "catalogo": "completo",
+      "request_id": "879e03ca98fe41da8d88b0e65346266c",
+      "fase": "planejar"
+    },
+    {
+      "event": "planner_agente",
+      "agente": "transporte",
+      "fonte": "real",
+      "situacao": "ok",
+      "duracao_ms": 3268.15,
+      "fila_ms": 0.01,
+      "request_id": "879e03ca98fe41da8d88b0e65346266c",
+      "fase": "planejar"
+    },
+    {
+      "event": "planner_agente",
+      "agente": "financeiro",
+      "fonte": "real",
+      "situacao": "ok",
+      "duracao_ms": 0.9,
+      "fila_ms": 0.0,
+      "request_id": "879e03ca98fe41da8d88b0e65346266c",
+      "fase": "planejar"
+    },
+    {
+      "event": "planner_fase",
+      "situacao": "ok",
+      "duracao_ms": 13181.27,
+      "status_code": 200,
+      "execution_id": "a9d7bfb3c7664a279a6d65b17ea9bc6f",
+      "llm": "deterministico",
+      "resposta_rapida": false,
+      "request_id": "879e03ca98fe41da8d88b0e65346266c",
+      "fase": "planejar"
+    },
+    {
+      "event": "planner_agente",
+      "agente": "transporte",
+      "fonte": "real",
+      "situacao": "ok",
+      "duracao_ms": 3096.11,
+      "fila_ms": 0.01,
+      "request_id": "739ecc49c4804175b0d7fab97e5ee505",
+      "fase": "detalhar"
+    },
+    {
+      "event": "planner_agente",
+      "agente": "financeiro",
+      "fonte": "real",
+      "situacao": "ok",
+      "duracao_ms": 0.31,
+      "fila_ms": 0.0,
+      "request_id": "739ecc49c4804175b0d7fab97e5ee505",
+      "fase": "detalhar"
+    },
+    {
+      "event": "planner_geracao",
+      "situacao": "ok",
+      "duracao_ms": 0.1,
+      "agente": "planejador",
+      "tarefa": "roteiro_sessao",
+      "request_id": "739ecc49c4804175b0d7fab97e5ee505",
+      "fase": "detalhar"
+    },
+    {
+      "event": "planner_fase",
+      "situacao": "ok",
+      "duracao_ms": 3101.78,
+      "status_code": 200,
+      "execution_id": "38b10a6eaa6b40fb8d1cda263e318752",
+      "llm": "deterministico",
+      "request_id": "739ecc49c4804175b0d7fab97e5ee505",
+      "fase": "detalhar"
+    },
+    {
+      "event": "planner_cartaz",
+      "situacao": "ok",
+      "duracao_ms": 2601.1,
+      "rota": "base64",
+      "fonte": "ocr",
+      "ocr_status": "incompleta",
+      "campos_legiveis": [
+        "data_evento",
+        "endereco",
+        "horarios_sessoes",
+        "local_nome",
+        "nome_evento",
+        "regiao_administrativa"
+      ],
+      "confianca_media": 0.8804,
+      "request_id": "944ec97ce38742bbb0a9d04e42f2863b",
+      "fase": "planejar"
+    },
+    {
+      "event": "planner_catalogo",
+      "origem": "completo",
+      "itens": 4210,
+      "fontes": {
+        "eventos": "supabase",
+        "cinema": "supabase",
+        "passeios": "supabase"
+      },
+      "falhas": [],
+      "request_id": "944ec97ce38742bbb0a9d04e42f2863b",
+      "fase": "planejar"
+    },
+    {
+      "event": "planner_agente",
+      "agente": "eventos",
+      "tarefa": "conciliacao",
+      "fonte": "real",
+      "situacao": "ok",
+      "duracao_ms": 6004.59,
+      "resultado": "preco_desconhecido",
+      "catalogo": "completo",
+      "request_id": "944ec97ce38742bbb0a9d04e42f2863b",
+      "fase": "planejar"
+    },
+    {
+      "event": "planner_fase",
+      "situacao": "ok",
+      "duracao_ms": 8612.06,
+      "status_code": 200,
+      "execution_id": "6aad282b997f4948a2db81193ebcd4c7",
+      "llm": "deterministico",
+      "resposta_rapida": false,
+      "request_id": "944ec97ce38742bbb0a9d04e42f2863b",
+      "fase": "planejar"
+    },
+    {
+      "event": "planner_cartaz",
+      "situacao": "ok",
+      "duracao_ms": 2209.64,
+      "rota": "base64",
+      "fonte": "ocr",
+      "ocr_status": "completa",
+      "campos_legiveis": [
+        "data_evento",
+        "endereco",
+        "horarios_sessoes",
+        "local_nome",
+        "nome_evento",
+        "preco_ingresso",
+        "regiao_administrativa"
+      ],
+      "confianca_media": 0.8794,
+      "request_id": "3537946c9f684446ab00dad1ad71f6ce",
+      "fase": "planejar"
+    },
+    {
+      "event": "planner_catalogo",
+      "origem": "completo",
+      "itens": 4210,
+      "fontes": {
+        "eventos": "supabase",
+        "cinema": "supabase",
+        "passeios": "supabase"
+      },
+      "falhas": [],
+      "request_id": "3537946c9f684446ab00dad1ad71f6ce",
+      "fase": "planejar"
+    },
+    {
+      "event": "planner_agente",
+      "agente": "eventos",
+      "tarefa": "conciliacao",
+      "fonte": "real",
+      "situacao": "ok",
+      "duracao_ms": 4546.91,
+      "resultado": "ausente",
+      "catalogo": "completo",
+      "request_id": "3537946c9f684446ab00dad1ad71f6ce",
+      "fase": "planejar"
+    },
+    {
+      "event": "planner_agente",
+      "agente": "transporte",
+      "fonte": "real",
+      "situacao": "ok",
+      "duracao_ms": 3102.74,
+      "fila_ms": 0.01,
+      "request_id": "3537946c9f684446ab00dad1ad71f6ce",
+      "fase": "planejar"
+    },
+    {
+      "event": "planner_agente",
+      "agente": "financeiro",
+      "fonte": "real",
+      "situacao": "ok",
+      "duracao_ms": 0.45,
+      "fila_ms": 0.0,
+      "request_id": "3537946c9f684446ab00dad1ad71f6ce",
+      "fase": "planejar"
+    },
+    {
+      "event": "planner_fase",
+      "situacao": "ok",
+      "duracao_ms": 9867.31,
+      "status_code": 200,
+      "execution_id": "42eb9e4d57f0417aaf1a391582ec958f",
+      "llm": "deterministico",
+      "resposta_rapida": false,
+      "request_id": "3537946c9f684446ab00dad1ad71f6ce",
+      "fase": "planejar"
+    }
+  ]
+}
