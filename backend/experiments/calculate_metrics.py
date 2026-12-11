@@ -132,7 +132,7 @@ def cosine_similarity_text(reference: str, candidate: str) -> float:
     return round(dot / (norm_a * norm_b), 4)
 
 
-def evaluate_experiment_files(exp_paths: list[Path]) -> dict[str, Any]:
+def evaluate_experiment_files(exp_paths: list[Path], *, use_embedded_ground_truth: bool = False) -> dict[str, Any]:
     """Lê um ou mais arquivos experimento_*.json e calcula todas as métricas por pergunta e agregadas."""
     records: list[dict[str, Any]] = []
     exp_ids: list[str] = []
@@ -146,7 +146,7 @@ def evaluate_experiment_files(exp_paths: list[Path]) -> dict[str, Any]:
     latest_gt_map: dict[str, str] = {}
     latest_tours_map: dict[str, list[str]] = {}
     questions_file = ROOT / "documentos/semana-3/perguntas_experimento.json"
-    if questions_file.exists():
+    if not use_embedded_ground_truth and questions_file.exists():
         q_data = json.loads(questions_file.read_text(encoding="utf-8"))
         q_items = q_data if isinstance(q_data, list) else q_data.get("questions", [])
         for item in q_items:
@@ -255,6 +255,14 @@ def evaluate_experiment_file(exp_path: Path) -> dict[str, Any]:
     return evaluate_experiment_files([exp_path])
 
 
+def write_metrics_csv(rows: list[dict[str, Any]], output_csv: Path) -> None:
+    if rows:
+        with output_csv.open("w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(rows)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Calcula métricas determinísticas do experimento Semana 3.")
     parser.add_argument(
@@ -273,19 +281,13 @@ def main() -> int:
         default=ROOT / "documentos/semana-3/metricas_calculadas_30_perguntas.csv",
         help="Caminho para salvar o CSV com as métricas calculadas.",
     )
+    parser.add_argument("--embedded-ground-truth", action="store_true",
+                        help="Pontua cada pergunta com o gabarito registrado na própria execução.")
     args = parser.parse_args()
 
-    result = evaluate_experiment_files(list(args.experiment))
-    summary = result["summary"]
-    rows = result["rows"]
-
-    if rows:
-        with args.output_csv.open("w", encoding="utf-8", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
-            writer.writeheader()
-            writer.writerows(rows)
-
-    print(json.dumps(summary, indent=2, ensure_ascii=False))
+    result = evaluate_experiment_files(args.experiment, use_embedded_ground_truth=args.embedded_ground_truth)
+    write_metrics_csv(result["rows"], args.output_csv)
+    print(json.dumps(result["summary"], indent=2, ensure_ascii=False))
     return 0
 
 

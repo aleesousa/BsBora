@@ -1,0 +1,95 @@
+pergunta	modelos	codigo	campo	valor
+AJU-01	DQ	PSS-017	preco	a entrada é gratuita
+AJU-02	DQ	PSS-019	preco	a entrada é gratuita
+AJU-03	DQ	PSS-015	endereco	o endereço é CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto, Brasília
+AJU-04	DQ	PSS-002	horario	abre de terça a sexta e domingo, das 08:00 às 16:45, e sábado, das 08:00 às 17:00
+AJU-05	DQ	PSS-007	preco	a entrada é gratuita
+AJU-05	D	PSS-007	horario	abre de segunda a domingo, das 05:00 às 00:00
+AJU-05	D	PSS-031	preco	a entrada é gratuita
+AJU-05	Q	PSS-007	endereco	o endereço é SRPN, Asa Sul, Plano Piloto, Brasília
+AJU-06	DQ	PSS-017	preco	a entrada nas exposições é gratuita
+AJU-06	DQ	PSS-011	preco	a entrada nas exposições é gratuita
+AJU-06	DQ	PSS-017	horario	abre de quarta a segunda, das 10:00 às 19:00, e fecha na terça
+AJU-06	DQ	PSS-011	horario	abre de terça a domingo, das 09:00 às 18:30
+AJU-06	DQ	PSS-017	endereco	o endereço é SHTN, Trecho 1, Polo de Arte e Gastronomia, Plano Piloto
+AJU-06	DQ	PSS-011	endereco	o endereço é Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto
+AJU-06	D	PSS-054	preco	a entrada nas galerias e exposições é franca
+AJU-06	D	PSS-054	horario	abre de terça a domingo, das 09:00 às 21:00
+AJU-06	D	PSS-054	endereco	o endereço é SBS Quadra 4, Lotes 3/4, Asa Sul
+AJU-08	D	PSS-027	preco	a entrada é gratuita
+AJU-09	D	-	endereco	O MASP (Museu de Arte de São Paulo) fica em São Paulo.
+AJU-09	D	PSS-017	preco	a entrada é gratuita
+AJU-09	D	PSS-017	horario	abre de quarta a segunda, das 10:00 às 19:00, e fecha na terça
+FIN-01	DQ	PSS-009	preco	a entrada adulta por pessoa custa R$ 18,00
+FIN-02	DQ	PSS-016	preco	a entrada adulta por pessoa custa R$ 20,00
+FIN-03	DQ	PSS-022	preco	a entrada adulta por pessoa custa R$ 10,00
+FIN-04	DQ	PSS-011	endereco	o endereço é Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto, Brasília
+FIN-05	DQ	PSS-027	horario	abre de quarta a domingo, das 08:00 às 18:00
+FIN-06	DQ	PSS-030	preco	o preço máximo cadastrado da entrada por pessoa é R$ 30,00
+FIN-07	D	PSS-011	preco	a entrada é gratuita
+FIN-07	D	PSS-011	horario	abre de terça a domingo, das 09:00 às 18:30
+FIN-07	D	PSS-011	endereco	o endereço é Setor Cultural Sul, Lote 2, Esplanada dos Ministérios, Plano Piloto
+FIN-07	D	PSS-015	preco	a entrada é gratuita
+FIN-07	D	PSS-015	horario	abre de terça a domingo, das 10:00 às 20:00
+FIN-07	D	PSS-015	endereco	o endereço é CRS 508 Sul, Bloco A, W3 Sul, Plano Piloto
+FIN-07	DQ	PSS-013	preco	a entrada é gratuita
+FIN-07	DQ	PSS-013	horario	abre de terça a domingo, das 09:00 às 21:00
+FIN-07	D	PSS-013	endereco	o endereço é SCES, Trecho 2, Lote 22, Asa Sul, Plano Piloto
+FIN-08	D	PSS-033	preco	a entrada é gratuita
+FIN-08	Q	PSS-033	preco	a entrada é de R$ 15,00 por pessoa
+FIN-08	D	PSS-033	horario	abre todos os dias, das 06:00 às 20:00
+FIN-08	D	PSS-008	preco	a entrada custa R$ 5,00 por pessoa
+FIN-08	D	PSS-008	horario	abre de terça a domingo, das 09:00 às 17:00, com entrada até 16:40
+FIN-08	D	PSS-009	preco	a entrada custa R$ 18,00 por pessoa
+FIN-08	D	PSS-009	horario	abre todos os dias, das 06:00 às 16:00, com permanência até 17:00
+FIN-09	D	PSS-027	preco	a entrada é gratuita
+FIN-09	D	PSS-027	horario	abre de quarta a domingo, das 08:00 às 18:00
+FIN-09	D	PSS-027	endereco	o endereço é SRIA, Guará II, QE 23
+FIN-09	DQ	PSS-121	preco	a entrada é franca
+FIN-09	D	PSS-121	horario	abre quarta e quinta das 16h às 23h, sexta das 16h às 01h, sábado das 11h30 às 01h e domingo das 11h30 às 23h
+FIN-09	DQ	PSS-121	endereco	o endereço é Rua 15, SRIA II (Polo de Moda), Lote 02, Guará II
+FIN-09	DQ	PSS-122	preco	não cobra taxa de entrada
+FIN-09	D	PSS-122	horario	abre de terça a sexta das 15h às 19h e sábado das 10h às 14h
+FIN-09	DQ	PSS-122	endereco	o endereço é SRIA II (Polo de Moda), Guará II
+FIN-10	DQ	PSS-037	preco	a entrada é franca
+FIN-10	D	PSS-037	horario	abre todos os dias das 06:00 às 22:00
+FIN-10	D	PSS-037	endereco	o endereço é SHIS QL 12, Lago Sul
+FIN-10	D	PSS-021	preco	a entrada é gratuita
+FIN-10	D	PSS-021	horario	abre de domingo a quinta das 07:00 às 00:00 e sexta e sábado das 07:00 às 01:00
+FIN-10	D	PSS-021	endereco	o endereço é SHIS QL 10, Lote 1/30, Lago Sul
+FIN-10	D	PSS-038	preco	a entrada é franca
+FIN-10	D	PSS-038	horario	abre todos os dias das 06:00 às 18:00
+FIN-10	D	PSS-038	endereco	o endereço é SHIS QL 14, Lago Sul
+FIN-11	D	PSS-128	preco	a entrada é franca
+FIN-11	DQ	PSS-128	horario	abre de quarta a domingo das 08:00 às 12:00 e das 14:00 às 18:00
+FIN-11	DQ	PSS-128	endereco	o endereço é Praça Salviano Guimarães, 24, Setor Tradicional
+FIN-11	D	PSS-078	preco	o acesso público é livre e gratuito
+FIN-11	DQ	PSS-078	horario	abre de quarta a domingo das 08:00 às 12:00 e das 14:00 às 18:00
+FIN-11	D	PSS-078	endereco	o endereço é Setor Tradicional Quadra 57, Praça Salviano Guimarães
+FIN-11	Q	PSS-078	endereco	o endereço é Setor Tradicional Quadra 57, 1, Praça Salviano Guimarães, Planaltina
+FIN-11	D	PSS-025	preco	a entrada é gratuita
+FIN-11	D	PSS-025	horario	é aberto 24 horas
+FIN-11	D	PSS-025	endereco	o endereço é Estrada Parque Contorno (DF-001)
+FIN-12	DQ	PSS-045	preco	a entrada na maquete subterrânea é franca
+FIN-12	D	PSS-045	horario	abre de terça a sexta das 09:00 às 18:00, e sábado, domingo e feriados das 09:00 às 17:00
+FIN-12	Q	PSS-045	horario	abre todos os dias das 09:00 às 18:00
+FIN-12	D	PSS-011	preco	a entrada é gratuita
+FIN-12	D	PSS-011	horario	abre de terça a domingo das 09:00 às 18:30
+FIN-12	D	PSS-015	preco	a entrada é gratuita
+FIN-12	D	PSS-015	horario	abre de terça a domingo das 10:00 às 20:00
+FIN-16	D	PSS-002	preco	a entrada é gratuita
+FIN-16	D	PSS-002	endereco	o endereço é Esplanada dos Ministérios, Lote 12, Plano Piloto
+FIN-16	D	PSS-002	horario	abre de terça a sexta e domingo, das 08:00 às 16:45, e sábado, das 08:00 às 17:00
+FIN-17	D	-	endereco	O Museu do Amanhã fica no Rio de Janeiro.
+FIN-17	D	PSS-125	preco	a entrada é franca
+FIN-17	D	PSS-125	horario	abre de terça a domingo das 09:00 às 18:00
+FIN-17	D	PSS-011	preco	a entrada é gratuita
+FIN-17	D	PSS-011	horario	abre de terça a domingo das 09:00 às 18:30
+FIN-17	D	PSS-132	preco	a entrada é franca com agendamento prévio
+FIN-17	D	PSS-132	horario	recebe visitas de segunda a sexta
+FIN-18	D	-	endereco	O Beto Carrero World fica em Santa Catarina.
+FIN-18	DQ	PSS-038	preco	a entrada é franca
+FIN-18	DQ	PSS-033	preco	a entrada é franca
+FIN-18	DQ	PSS-043	preco	a entrada é franca
+FIN-20	D	PSS-029	horario	abre de quarta a domingo das 08:00 às 18:00
+FIN-20	D	PSS-011	horario	abre de terça a domingo das 09:00 às 18:30

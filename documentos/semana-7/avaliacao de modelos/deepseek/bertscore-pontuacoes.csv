@@ -1,0 +1,211 @@
+semana,id,grupo,modelo,modo,status,tokens_resposta,tokens_gabarito,truncado,precisao,recall,f1
+3,AJU-01,ajuste,DeepSeek Flash,sem_rag,ok,114,16,nao,0.64590770,0.79142821,0.71130145
+3,AJU-01,ajuste,DeepSeek Flash,rag_gerado,ok,108,16,nao,0.58065224,0.83400798,0.68464297
+3,AJU-01,ajuste,DeepSeek Flash,rag_final,ok,91,16,nao,0.57396466,0.78244555,0.66218328
+3,AJU-02,ajuste,DeepSeek Flash,sem_rag,ok,104,16,nao,0.64943069,0.85091531,0.73664415
+3,AJU-02,ajuste,DeepSeek Flash,rag_gerado,ok,82,16,nao,0.61009920,0.81836903,0.69905132
+3,AJU-02,ajuste,DeepSeek Flash,rag_final,ok,71,16,nao,0.60184509,0.75016326,0.66786873
+3,AJU-03,ajuste,DeepSeek Flash,sem_rag,ok,111,28,nao,0.64867920,0.80217320,0.71730673
+3,AJU-03,ajuste,DeepSeek Flash,rag_gerado,ok,66,28,nao,0.65501451,0.88760728,0.75377595
+3,AJU-03,ajuste,DeepSeek Flash,rag_final,ok,67,28,nao,0.64147019,0.88111520,0.74243343
+3,AJU-04,ajuste,DeepSeek Flash,sem_rag,ok,222,33,nao,0.50769114,0.54588085,0.52609390
+3,AJU-04,ajuste,DeepSeek Flash,rag_gerado,ok,131,33,nao,0.59029448,0.76627588,0.66687053
+3,AJU-04,ajuste,DeepSeek Flash,rag_final,ok,53,33,nao,0.70508683,0.83289361,0.76367986
+3,AJU-05,ajuste,DeepSeek Flash,sem_rag,ok,372,33,nao,0.56269979,0.77366436,0.65153015
+3,AJU-05,ajuste,DeepSeek Flash,rag_gerado,ok,258,33,nao,0.58987868,0.79901576,0.67870146
+3,AJU-05,ajuste,DeepSeek Flash,rag_final,ok,258,33,nao,0.58987868,0.79901576,0.67870146
+3,AJU-06,ajuste,DeepSeek Flash,sem_rag,ok,255,47,nao,0.60451609,0.70372230,0.65035772
+3,AJU-06,ajuste,DeepSeek Flash,rag_gerado,ok,530,47,sim,0.55498254,0.75709695,0.64047277
+3,AJU-06,ajuste,DeepSeek Flash,rag_final,ok,530,47,sim,0.55498254,0.75709695,0.64047277
+3,AJU-07,ajuste,DeepSeek Flash,sem_rag,ok,91,50,nao,0.71517873,0.75813937,0.73603272
+3,AJU-07,ajuste,DeepSeek Flash,rag_gerado,ok,96,50,nao,0.70706743,0.78409505,0.74359173
+3,AJU-07,ajuste,DeepSeek Flash,rag_final,ok,96,50,nao,0.70706743,0.78409505,0.74359173
+3,AJU-08,ajuste,DeepSeek Flash,sem_rag,ok,163,30,nao,0.63283813,0.70803326,0.66832727
+3,AJU-08,ajuste,DeepSeek Flash,rag_gerado,ok,127,30,nao,0.64947289,0.80470210,0.71880233
+3,AJU-08,ajuste,DeepSeek Flash,rag_final,ok,127,30,nao,0.64947289,0.80470210,0.71880233
+3,AJU-09,ajuste,DeepSeek Flash,sem_rag,ok,117,33,nao,0.67250687,0.76757705,0.71690381
+3,AJU-09,ajuste,DeepSeek Flash,rag_gerado,ok,179,33,nao,0.63162827,0.85204244,0.72546297
+3,AJU-09,ajuste,DeepSeek Flash,rag_final,ok,179,33,nao,0.63162827,0.85204244,0.72546297
+3,AJU-10,ajuste,DeepSeek Flash,sem_rag,ok,253,25,nao,0.61345893,0.73004663,0.66669410
+3,AJU-10,ajuste,DeepSeek Flash,rag_gerado,ok,155,25,nao,0.65111947,0.75545567,0.69941783
+3,AJU-10,ajuste,DeepSeek Flash,rag_final,ok,155,25,nao,0.65111947,0.75545567,0.69941783
+3,FIN-01,avaliacao_final,DeepSeek Flash,sem_rag,ok,122,21,nao,0.61118764,0.65887994,0.63413835
+3,FIN-01,avaliacao_final,DeepSeek Flash,rag_gerado,ok,178,21,nao,0.54844868,0.77172804,0.64120692
+3,FIN-01,avaliacao_final,DeepSeek Flash,rag_final,ok,150,21,nao,0.56932271,0.72733724,0.63870198
+3,FIN-02,avaliacao_final,DeepSeek Flash,sem_rag,ok,69,20,nao,0.65124589,0.69899404,0.67427570
+3,FIN-02,avaliacao_final,DeepSeek Flash,rag_gerado,ok,130,20,nao,0.63040513,0.85647118,0.72625256
+3,FIN-02,avaliacao_final,DeepSeek Flash,rag_final,ok,101,20,nao,0.64006877,0.77653694,0.70172954
+3,FIN-03,avaliacao_final,DeepSeek Flash,sem_rag,ok,97,21,nao,0.61601686,0.71319848,0.66105515
+3,FIN-03,avaliacao_final,DeepSeek Flash,rag_gerado,ok,151,21,nao,0.59179068,0.81531137,0.68579769
+3,FIN-03,avaliacao_final,DeepSeek Flash,rag_final,ok,108,21,nao,0.60865992,0.74533641,0.67009991
+3,FIN-04,avaliacao_final,DeepSeek Flash,sem_rag,ok,148,52,nao,0.70486045,0.79608727,0.74770147
+3,FIN-04,avaliacao_final,DeepSeek Flash,rag_gerado,ok,103,52,nao,0.72695750,0.91102189,0.80864775
+3,FIN-04,avaliacao_final,DeepSeek Flash,rag_final,ok,97,52,nao,0.71738952,0.89214003,0.79527825
+3,FIN-05,avaliacao_final,DeepSeek Flash,sem_rag,ok,80,24,nao,0.62523025,0.65355748,0.63908011
+3,FIN-05,avaliacao_final,DeepSeek Flash,rag_gerado,ok,73,24,nao,0.66196394,0.91608256,0.76856238
+3,FIN-05,avaliacao_final,DeepSeek Flash,rag_final,ok,56,24,nao,0.63695914,0.83981985,0.72445631
+3,FIN-06,avaliacao_final,DeepSeek Flash,sem_rag,ok,150,31,nao,0.63399130,0.72969538,0.67848510
+3,FIN-06,avaliacao_final,DeepSeek Flash,rag_gerado,ok,137,31,nao,0.61130470,0.81392682,0.69821262
+3,FIN-06,avaliacao_final,DeepSeek Flash,rag_final,ok,132,31,nao,0.61136633,0.79113215,0.68972850
+3,FIN-07,avaliacao_final,DeepSeek Flash,sem_rag,ok,286,56,nao,0.62939608,0.79496968,0.70255941
+3,FIN-07,avaliacao_final,DeepSeek Flash,rag_gerado,ok,477,56,nao,0.55151433,0.74763805,0.63477248
+3,FIN-07,avaliacao_final,DeepSeek Flash,rag_final,ok,477,56,nao,0.55151433,0.74763805,0.63477248
+3,FIN-08,avaliacao_final,DeepSeek Flash,sem_rag,ok,169,100,nao,0.63531047,0.69581783,0.66418892
+3,FIN-08,avaliacao_final,DeepSeek Flash,rag_gerado,ok,454,100,nao,0.58897167,0.76958990,0.66727436
+3,FIN-08,avaliacao_final,DeepSeek Flash,rag_final,ok,454,100,nao,0.58897167,0.76958990,0.66727436
+3,FIN-09,avaliacao_final,DeepSeek Flash,sem_rag,ok,137,50,nao,0.64957047,0.74203545,0.69273108
+3,FIN-09,avaliacao_final,DeepSeek Flash,rag_gerado,ok,554,50,sim,0.53484744,0.80553073,0.64285743
+3,FIN-09,avaliacao_final,DeepSeek Flash,rag_final,ok,554,50,sim,0.53484744,0.80553073,0.64285743
+3,FIN-10,avaliacao_final,DeepSeek Flash,sem_rag,ok,166,57,nao,0.67480516,0.78026354,0.72371268
+3,FIN-10,avaliacao_final,DeepSeek Flash,rag_gerado,ok,562,57,sim,0.55263418,0.77499425,0.64519304
+3,FIN-10,avaliacao_final,DeepSeek Flash,rag_final,ok,562,57,sim,0.55263418,0.77499425,0.64519304
+3,FIN-11,avaliacao_final,DeepSeek Flash,sem_rag,ok,241,56,nao,0.65008974,0.79621851,0.71577197
+3,FIN-11,avaliacao_final,DeepSeek Flash,rag_gerado,ok,463,56,nao,0.57931983,0.79323745,0.66960877
+3,FIN-11,avaliacao_final,DeepSeek Flash,rag_final,ok,463,56,nao,0.57931983,0.79323745,0.66960877
+3,FIN-12,avaliacao_final,DeepSeek Flash,sem_rag,ok,345,54,nao,0.59659207,0.72507322,0.65458775
+3,FIN-12,avaliacao_final,DeepSeek Flash,rag_gerado,ok,538,54,sim,0.55474222,0.81343687,0.65963262
+3,FIN-12,avaliacao_final,DeepSeek Flash,rag_final,ok,538,54,sim,0.55474222,0.81343687,0.65963262
+3,FIN-13,avaliacao_final,DeepSeek Flash,sem_rag,ok,68,29,nao,0.71491444,0.76157284,0.73750639
+3,FIN-13,avaliacao_final,DeepSeek Flash,rag_gerado,ok,58,29,nao,0.75578654,0.80540180,0.77980578
+3,FIN-13,avaliacao_final,DeepSeek Flash,rag_final,ok,54,29,nao,0.65459335,0.82461500,0.72983289
+3,FIN-14,avaliacao_final,DeepSeek Flash,sem_rag,ok,116,62,nao,0.71973026,0.74841762,0.73379368
+3,FIN-14,avaliacao_final,DeepSeek Flash,rag_gerado,ok,106,62,nao,0.68924069,0.76477873,0.72504753
+3,FIN-14,avaliacao_final,DeepSeek Flash,rag_final,ok,56,62,nao,0.68293512,0.75264597,0.71609795
+3,FIN-15,avaliacao_final,DeepSeek Flash,sem_rag,ok,113,30,nao,0.68726635,0.78981149,0.73497933
+3,FIN-15,avaliacao_final,DeepSeek Flash,rag_gerado,ok,153,30,nao,0.65272021,0.83540165,0.73284799
+3,FIN-15,avaliacao_final,DeepSeek Flash,rag_final,ok,153,30,nao,0.65272021,0.83540165,0.73284799
+3,FIN-16,avaliacao_final,DeepSeek Flash,sem_rag,ok,62,22,nao,0.73448712,0.86194086,0.79312629
+3,FIN-16,avaliacao_final,DeepSeek Flash,rag_gerado,ok,155,22,nao,0.60508746,0.85059273,0.70713753
+3,FIN-16,avaliacao_final,DeepSeek Flash,rag_final,ok,155,22,nao,0.60508746,0.85059273,0.70713753
+3,FIN-17,avaliacao_final,DeepSeek Flash,sem_rag,ok,173,32,nao,0.62163079,0.76053184,0.68410188
+3,FIN-17,avaliacao_final,DeepSeek Flash,rag_gerado,ok,217,32,nao,0.61053270,0.82096708,0.70028269
+3,FIN-17,avaliacao_final,DeepSeek Flash,rag_final,ok,217,32,nao,0.61053270,0.82096708,0.70028269
+3,FIN-18,avaliacao_final,DeepSeek Flash,sem_rag,ok,77,33,nao,0.73177683,0.81382400,0.77062267
+3,FIN-18,avaliacao_final,DeepSeek Flash,rag_gerado,ok,193,33,nao,0.62212914,0.77323908,0.68950200
+3,FIN-18,avaliacao_final,DeepSeek Flash,rag_final,ok,193,33,nao,0.62212914,0.77323908,0.68950200
+3,FIN-19,avaliacao_final,DeepSeek Flash,sem_rag,ok,150,38,nao,0.67998451,0.77911818,0.72618377
+3,FIN-19,avaliacao_final,DeepSeek Flash,rag_gerado,ok,145,38,nao,0.67360032,0.77884829,0.72241104
+3,FIN-19,avaliacao_final,DeepSeek Flash,rag_final,ok,145,38,nao,0.67360032,0.77884829,0.72241104
+3,FIN-20,avaliacao_final,DeepSeek Flash,sem_rag,ok,120,30,nao,0.65112317,0.73682219,0.69132686
+3,FIN-20,avaliacao_final,DeepSeek Flash,rag_gerado,ok,123,30,nao,0.65998131,0.84311074,0.74039018
+3,FIN-20,avaliacao_final,DeepSeek Flash,rag_final,ok,123,30,nao,0.65998131,0.84311074,0.74039018
+3,AJU-01,ajuste,Qwen 2.5 3B,sem_rag,ok,60,16,nao,0.64063036,0.78191876,0.70425814
+3,AJU-01,ajuste,Qwen 2.5 3B,rag_gerado,ok,74,16,nao,0.61424947,0.80390310,0.69639486
+3,AJU-01,ajuste,Qwen 2.5 3B,rag_final,ok,91,16,nao,0.57396466,0.78244555,0.66218328
+3,AJU-02,ajuste,Qwen 2.5 3B,sem_rag,ok,65,16,nao,0.69916785,0.87227571,0.77618718
+3,AJU-02,ajuste,Qwen 2.5 3B,rag_gerado,ok,71,16,nao,0.66468948,0.85115147,0.74645221
+3,AJU-02,ajuste,Qwen 2.5 3B,rag_final,ok,71,16,nao,0.60184509,0.75016326,0.66786873
+3,AJU-03,ajuste,Qwen 2.5 3B,sem_rag,ok,115,28,nao,0.60283971,0.68382907,0.64078546
+3,AJU-03,ajuste,Qwen 2.5 3B,rag_gerado,ok,43,28,nao,0.70046014,0.77086949,0.73398012
+3,AJU-03,ajuste,Qwen 2.5 3B,rag_final,ok,67,28,nao,0.64147019,0.88111520,0.74243343
+3,AJU-04,ajuste,Qwen 2.5 3B,sem_rag,ok,79,33,nao,0.62516999,0.73906374,0.67736262
+3,AJU-04,ajuste,Qwen 2.5 3B,rag_gerado,ok,69,33,nao,0.72308576,0.81333441,0.76555949
+3,AJU-04,ajuste,Qwen 2.5 3B,rag_final,ok,53,33,nao,0.70508683,0.83289361,0.76367986
+3,AJU-05,ajuste,Qwen 2.5 3B,sem_rag,ok,96,33,nao,0.66293961,0.74207610,0.70027924
+3,AJU-05,ajuste,Qwen 2.5 3B,rag_gerado,ok,148,33,nao,0.64754283,0.77649868,0.70618188
+3,AJU-05,ajuste,Qwen 2.5 3B,rag_final,ok,148,33,nao,0.64754283,0.77649868,0.70618188
+3,AJU-06,ajuste,Qwen 2.5 3B,sem_rag,ok,66,47,nao,0.72322041,0.74682832,0.73483485
+3,AJU-06,ajuste,Qwen 2.5 3B,rag_gerado,ok,280,47,nao,0.58130693,0.75549781,0.65705347
+3,AJU-06,ajuste,Qwen 2.5 3B,rag_final,ok,280,47,nao,0.58130693,0.75549781,0.65705347
+3,AJU-07,ajuste,Qwen 2.5 3B,sem_rag,ok,56,50,nao,0.69655222,0.71716774,0.70670968
+3,AJU-07,ajuste,Qwen 2.5 3B,rag_gerado,ok,43,50,nao,0.74011832,0.72961980,0.73483157
+3,AJU-07,ajuste,Qwen 2.5 3B,rag_final,ok,43,50,nao,0.74011832,0.72961980,0.73483157
+3,AJU-08,ajuste,Qwen 2.5 3B,sem_rag,ok,68,30,nao,0.65831482,0.69763893,0.67740667
+3,AJU-08,ajuste,Qwen 2.5 3B,rag_gerado,ok,59,30,nao,0.71478456,0.73811328,0.72626168
+3,AJU-08,ajuste,Qwen 2.5 3B,rag_final,ok,59,30,nao,0.71478456,0.73811328,0.72626168
+3,AJU-09,ajuste,Qwen 2.5 3B,sem_rag,ok,105,33,nao,0.62560523,0.74656463,0.68075353
+3,AJU-09,ajuste,Qwen 2.5 3B,rag_gerado,ok,67,33,nao,0.71407312,0.81835014,0.76266378
+3,AJU-09,ajuste,Qwen 2.5 3B,rag_final,ok,67,33,nao,0.71407312,0.81835014,0.76266378
+3,AJU-10,ajuste,Qwen 2.5 3B,sem_rag,ok,172,25,nao,0.62585580,0.71132851,0.66586047
+3,AJU-10,ajuste,Qwen 2.5 3B,rag_gerado,ok,88,25,nao,0.66081715,0.75578535,0.70511794
+3,AJU-10,ajuste,Qwen 2.5 3B,rag_final,ok,88,25,nao,0.66081715,0.75578535,0.70511794
+3,FIN-01,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,62,21,nao,0.60336447,0.64421833,0.62312251
+3,FIN-01,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,57,21,nao,0.69366622,0.81634545,0.75002235
+3,FIN-01,avaliacao_final,Qwen 2.5 3B,rag_final,ok,150,21,nao,0.56932271,0.72733724,0.63870198
+3,FIN-02,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,67,20,nao,0.66161549,0.73794138,0.69769716
+3,FIN-02,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,70,20,nao,0.69029433,0.85806531,0.76509053
+3,FIN-02,avaliacao_final,Qwen 2.5 3B,rag_final,ok,101,20,nao,0.64006877,0.77653694,0.70172954
+3,FIN-03,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,57,21,nao,0.64313936,0.74015260,0.68824410
+3,FIN-03,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,86,21,nao,0.66494888,0.81205994,0.73117822
+3,FIN-03,avaliacao_final,Qwen 2.5 3B,rag_final,ok,108,21,nao,0.60865992,0.74533641,0.67009991
+3,FIN-04,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,188,52,nao,0.61430317,0.67415935,0.64284092
+3,FIN-04,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,85,52,nao,0.82795817,0.92746413,0.87489086
+3,FIN-04,avaliacao_final,Qwen 2.5 3B,rag_final,ok,97,52,nao,0.71738952,0.89213997,0.79527819
+3,FIN-05,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,66,24,nao,0.61932969,0.65007460,0.63432986
+3,FIN-05,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,39,24,nao,0.84102100,0.97962260,0.90504605
+3,FIN-05,avaliacao_final,Qwen 2.5 3B,rag_final,ok,56,24,nao,0.63695914,0.83981985,0.72445631
+3,FIN-06,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,55,31,nao,0.72492945,0.78858191,0.75541717
+3,FIN-06,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,35,31,nao,0.90189385,0.94049287,0.92078906
+3,FIN-06,avaliacao_final,Qwen 2.5 3B,rag_final,ok,132,31,nao,0.61136633,0.79113215,0.68972850
+3,FIN-07,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,123,56,nao,0.69404739,0.74502087,0.71863133
+3,FIN-07,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,121,56,nao,0.66524732,0.73924023,0.70029461
+3,FIN-07,avaliacao_final,Qwen 2.5 3B,rag_final,ok,121,56,nao,0.66524732,0.73924023,0.70029461
+3,FIN-08,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,218,100,nao,0.65307921,0.71320778,0.68182039
+3,FIN-08,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,94,100,nao,0.68567514,0.70308006,0.69426852
+3,FIN-08,avaliacao_final,Qwen 2.5 3B,rag_final,ok,94,100,nao,0.68567514,0.70308006,0.69426852
+3,FIN-09,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,111,50,nao,0.69379342,0.75252539,0.72196692
+3,FIN-09,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,290,50,nao,0.57433826,0.76771611,0.65709519
+3,FIN-09,avaliacao_final,Qwen 2.5 3B,rag_final,ok,290,50,nao,0.57433826,0.76771611,0.65709519
+3,FIN-10,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,67,57,nao,0.73559833,0.76150542,0.74832773
+3,FIN-10,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,143,57,nao,0.65468037,0.79076320,0.71631593
+3,FIN-10,avaliacao_final,Qwen 2.5 3B,rag_final,ok,143,57,nao,0.65468037,0.79076320,0.71631593
+3,FIN-11,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,188,56,nao,0.64805371,0.73853505,0.69034219
+3,FIN-11,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,349,56,nao,0.56560600,0.76088423,0.64887124
+3,FIN-11,avaliacao_final,Qwen 2.5 3B,rag_final,ok,349,56,nao,0.56560600,0.76088423,0.64887124
+3,FIN-12,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,178,54,nao,0.66468406,0.74321079,0.70175749
+3,FIN-12,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,133,54,nao,0.65925491,0.80946887,0.72668034
+3,FIN-12,avaliacao_final,Qwen 2.5 3B,rag_final,ok,133,54,nao,0.65925491,0.80946887,0.72668034
+3,FIN-13,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,73,29,nao,0.64673412,0.69589728,0.67041564
+3,FIN-13,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,41,29,nao,0.81874806,0.82130510,0.82002461
+3,FIN-13,avaliacao_final,Qwen 2.5 3B,rag_final,ok,54,29,nao,0.65459335,0.82461500,0.72983289
+3,FIN-14,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,56,62,nao,0.71997702,0.71343476,0.71669090
+3,FIN-14,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,44,62,nao,0.79148686,0.75404781,0.77231389
+3,FIN-14,avaliacao_final,Qwen 2.5 3B,rag_final,ok,56,62,nao,0.68293512,0.75264597,0.71609795
+3,FIN-15,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,82,30,nao,0.69274932,0.79110354,0.73866683
+3,FIN-15,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,60,30,nao,0.75643039,0.88294744,0.81480700
+3,FIN-15,avaliacao_final,Qwen 2.5 3B,rag_final,ok,60,30,nao,0.75643039,0.88294744,0.81480700
+3,FIN-16,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,77,22,nao,0.71848768,0.87706387,0.78989559
+3,FIN-16,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,53,22,nao,0.75841272,0.87602252,0.81298620
+3,FIN-16,avaliacao_final,Qwen 2.5 3B,rag_final,ok,53,22,nao,0.75841272,0.87602252,0.81298620
+3,FIN-17,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,163,32,nao,0.63789624,0.74670398,0.68802488
+3,FIN-17,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,52,32,nao,0.75821769,0.80239403,0.77968067
+3,FIN-17,avaliacao_final,Qwen 2.5 3B,rag_final,ok,52,32,nao,0.75821769,0.80239403,0.77968067
+3,FIN-18,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,66,33,nao,0.68117934,0.73664367,0.70782661
+3,FIN-18,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,79,33,nao,0.67361838,0.74398780,0.70705652
+3,FIN-18,avaliacao_final,Qwen 2.5 3B,rag_final,ok,79,33,nao,0.67361838,0.74398780,0.70705652
+3,FIN-19,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,132,38,nao,0.68637669,0.77483582,0.72792864
+3,FIN-19,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,112,38,nao,0.68091041,0.76363903,0.71990579
+3,FIN-19,avaliacao_final,Qwen 2.5 3B,rag_final,ok,112,38,nao,0.68091041,0.76363903,0.71990579
+3,FIN-20,avaliacao_final,Qwen 2.5 3B,sem_rag,ok,85,30,nao,0.65383959,0.74722874,0.69742173
+3,FIN-20,avaliacao_final,Qwen 2.5 3B,rag_gerado,ok,57,30,nao,0.72396809,0.79748386,0.75894988
+3,FIN-20,avaliacao_final,Qwen 2.5 3B,rag_final,ok,57,30,nao,0.72396809,0.79748386,0.75894988
+7,S3-01,passeio,DeepSeek Flash,rag_final,200,45,19,nao,0.64158541,0.71930206,0.67822462
+7,S3-02,passeio,DeepSeek Flash,rag_final,200,101,21,nao,0.55537426,0.66819847,0.60658467
+7,S3-03,passeio,DeepSeek Flash,rag_final,200,291,25,nao,0.56178820,0.71193874,0.62801337
+7,S3-04,passeio,DeepSeek Flash,rag_final,200,113,17,nao,0.56903440,0.70987850,0.63170105
+7,S3-05,passeio,DeepSeek Flash,rag_final,200,161,19,nao,0.60260737,0.77668828,0.67866248
+7,EV-01,evento_filtro,DeepSeek Flash,rag_final,200,202,15,nao,0.52851456,0.69271326,0.59957528
+7,EV-02,evento,DeepSeek Flash,rag_final,502,,,,,,
+7,EV-03,evento_filtro,DeepSeek Flash,rag_final,200,185,15,nao,0.56546110,0.72881848,0.63683069
+7,EV-04,evento_filtro,DeepSeek Flash,rag_final,200,256,18,nao,0.55207813,0.70434874,0.61898637
+7,CN-01,cinema,DeepSeek Flash,rag_final,200,208,16,nao,0.53114909,0.70646024,0.60638797
+7,CN-02,cinema_filtro,DeepSeek Flash,rag_final,200,182,15,nao,0.61202240,0.81736666,0.69994479
+7,AB-01,abstencao,DeepSeek Flash,rag_final,200,96,17,nao,0.61953855,0.69577521,0.65544748
+7,AB-02,abstencao,DeepSeek Flash,rag_final,200,114,25,nao,0.58596200,0.68505508,0.63164574
+7,AB-03,abstencao,DeepSeek Flash,rag_final,200,152,17,nao,0.58402413,0.77278590,0.66527456
+7,AB-04,abstencao,DeepSeek Flash,rag_final,200,110,20,nao,0.62042135,0.74919945,0.67875624
+7,S3-01,passeio,Qwen 2.5 3B,rag_final,502,,,,,,
+7,S3-02,passeio,Qwen 2.5 3B,rag_final,502,,,,,,
+7,S3-03,passeio,Qwen 2.5 3B,rag_final,502,,,,,,
+7,S3-04,passeio,Qwen 2.5 3B,rag_final,200,113,17,nao,0.56903440,0.70987850,0.63170105
+7,S3-05,passeio,Qwen 2.5 3B,rag_final,200,54,19,nao,0.70194429,0.79397196,0.74512744
+7,EV-01,evento_filtro,Qwen 2.5 3B,rag_final,200,34,15,nao,0.69953221,0.69953525,0.69953376
+7,EV-02,evento,Qwen 2.5 3B,rag_final,200,36,28,nao,0.65885711,0.65810764,0.65848219
+7,EV-03,evento_filtro,Qwen 2.5 3B,rag_final,200,14,15,nao,0.67297417,0.66924202,0.67110288
+7,EV-04,evento_filtro,Qwen 2.5 3B,rag_final,200,14,18,nao,0.67340273,0.61651194,0.64370281
+7,CN-01,cinema,Qwen 2.5 3B,rag_final,200,34,16,nao,0.67132533,0.71171403,0.69092995
+7,CN-02,cinema_filtro,Qwen 2.5 3B,rag_final,200,28,15,nao,0.69895422,0.73031521,0.71429068
+7,AB-01,abstencao,Qwen 2.5 3B,rag_final,200,70,17,nao,0.61864692,0.68933856,0.65208238
+7,AB-02,abstencao,Qwen 2.5 3B,rag_final,200,49,25,nao,0.58991277,0.60149133,0.59564579
+7,AB-03,abstencao,Qwen 2.5 3B,rag_final,200,33,17,nao,0.74386311,0.76088059,0.75227559
+7,AB-04,abstencao,Qwen 2.5 3B,rag_final,200,52,20,nao,0.65548700,0.69515169,0.67473698
