@@ -1,59 +1,5 @@
 [
   {
-    "id_evento": "bilheteria-apresenta-o-dos-alunos-da-escola-brasile-2026-12-10",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "APRESENTAÇÃO DOS ALUNOS DA ESCOLA BRASILEIRA DE CHORO - 18H00",
-    "categoria": "Show & Música",
-    "data_inicio": "2026-12-10",
-    "hora_inicio": "",
-    "data_fim": "2026-12-10",
-    "hora_fim": "",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Clube do Choro de Brasília",
-    "endereco": "SDC Bloco G, Eixo Monumental",
-    "bairro": "Eixo Monumental",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7915,
-    "longitude": -47.8978,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71534a.jpg?1796642488000",
-    "url_evento": "https://www.bilheteriadigital.com/apresentacao-dos-alunos-da-escola-brasileira-de-choro-18h00-10-de-dezembro",
-    "publicado": true,
-    "hash_conteudo": "5a8ff37398d744be280221aa4545ab9b6b08972d876558a87386b6b739a01a3e",
-    "coletado_em": "2026-12-10T01:06:01.774429",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
-  },
-  {
-    "id_evento": "bilheteria-mod-o-do-man-quinta-2026-12-10",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "MODÃO DO MANÉ | QUINTA",
-    "categoria": "Show & Música",
-    "data_inicio": "2026-12-10",
-    "hora_inicio": "",
-    "data_fim": "2026-12-10",
-    "hora_fim": "",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Mané Mercado Águas Claras",
-    "endereco": "Av. Pau Brasil, Águas Claras",
-    "bairro": "Águas Claras Sul",
-    "regiao_administrativa": "Águas Claras",
-    "latitude": -15.8398,
-    "longitude": -48.0253,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71848a.jpg?1794925506000",
-    "url_evento": "https://www.bilheteriadigital.com/modao-do-mane-10-de-dezembro",
-    "publicado": true,
-    "hash_conteudo": "dac103f9a163ce6b2967b1a73c5533072e23fbb9298f1d5fc4c7dbab28608820",
-    "coletado_em": "2026-12-10T01:06:01.774429",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
-  },
-  {
     "id_evento": "bilheteria-apresenta-o-dos-alunos-da-escola-brasile-2026-12-11",
     "fonte": "bilheteria_digital",
     "nome_evento": "APRESENTAÇÃO DOS ALUNOS DA ESCOLA BRASILEIRA DE CHORO - 18H00",
@@ -76,36 +22,9 @@
     "url_evento": "https://www.bilheteriadigital.com/apresentacao-dos-alunos-da-escola-brasileira-de-choro-18h00-11-de-dezembro",
     "publicado": true,
     "hash_conteudo": "1b8c182879e0dfeb9fb9ddd9f3d51976102e132933802cc57ac840f0ef28e575",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
-  },
-  {
-    "id_evento": "bilheteria-rock-do-man-2026-12-11",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "ROCK DO MANÉ",
-    "categoria": "Show & Música",
-    "data_inicio": "2026-12-11",
-    "hora_inicio": "",
-    "data_fim": "2026-12-11",
-    "hora_fim": "",
-    "dia_semana": "sexta-feira",
-    "local_nome": "Mané Mercado Águas Claras",
-    "endereco": "Av. Pau Brasil, Águas Claras",
-    "bairro": "Águas Claras Sul",
-    "regiao_administrativa": "Águas Claras",
-    "latitude": -15.8398,
-    "longitude": -48.0253,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71852a.jpg?1794926979000",
-    "url_evento": "https://www.bilheteriadigital.com/rock-do-mane-11-de-dezembro",
-    "publicado": true,
-    "hash_conteudo": "3901f0d957fbe835f87888f9bfb63771ae0efedfa67bd7a606db80bfc77116dd",
-    "coletado_em": "2026-12-10T01:06:01.774429",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-festa-circuito-2026-12-12",
@@ -130,9 +49,9 @@
     "url_evento": "https://www.bilheteriadigital.com/festa-circuito-12-de-dezembro",
     "publicado": true,
     "hash_conteudo": "fd4661430c3f7dcefb4e3af76b4c238a97bf19765a58d74ae73eaec7fa4e8905",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-forr-cobog-convida-forr-legal-e-moinho-d-2026-12-12",
@@ -157,9 +76,36 @@
     "url_evento": "https://www.bilheteriadigital.com/forro-cobogo-convida-forro-legal-e-moinho-d-agua-12-de-dezembro",
     "publicado": true,
     "hash_conteudo": "266aa63aec7974187949b1b82ee08d9ce6269786a946240e892bd7b1034abd0f",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
+  },
+  {
+    "id_evento": "bilheteria-semi-final-mundial-na-mancha-2026-12-12",
+    "fonte": "bilheteria_digital",
+    "nome_evento": "SEMI FINAL MUNDIAL NA MANCHA",
+    "categoria": "Show & Cultura",
+    "data_inicio": "2026-12-12",
+    "hora_inicio": "",
+    "data_fim": "2026-12-12",
+    "hora_fim": "",
+    "dia_semana": "sábado",
+    "local_nome": "Espaço Mancha Verde Brasília",
+    "endereco": "SIA Trecho 3, Lote 625",
+    "bairro": "SIA",
+    "regiao_administrativa": "SIA",
+    "latitude": -15.815,
+    "longitude": -47.95,
+    "organizador": "Bilheteria Digital DF",
+    "gratuito": false,
+    "preco_minimo": 2.0,
+    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/72131a.jpg?1796896926000",
+    "url_evento": "https://www.bilheteriadigital.com/semi-final-mundial-na-mancha-12-de-dezembro",
+    "publicado": true,
+    "hash_conteudo": "a74d18e4dc0b8074b402a380c6ab530d8ae8244e50b15f3d044e5b636b34ef9e",
+    "coletado_em": "2026-12-11T03:50:15.437823",
+    "origem_tipo": "live",
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-o-quebra-nozes-espet-culo-2026-12-13",
@@ -184,36 +130,9 @@
     "url_evento": "https://www.bilheteriadigital.com/o-quebra-nozes-espetaculo-13-de-dezembro",
     "publicado": true,
     "hash_conteudo": "a55bf1390d4115c7afabe0c65a4c5a593b5bd69f0f1b9e62fa74ec809d027899",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
-  },
-  {
-    "id_evento": "bilheteria-pagode-do-mane-2026-12-13",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "PAGODE DO MANE",
-    "categoria": "Show & Música",
-    "data_inicio": "2026-12-13",
-    "hora_inicio": "",
-    "data_fim": "2026-12-13",
-    "hora_fim": "",
-    "dia_semana": "domingo",
-    "local_nome": "Mané Mercado Águas Claras",
-    "endereco": "Av. Pau Brasil, Águas Claras",
-    "bairro": "Águas Claras Sul",
-    "regiao_administrativa": "Águas Claras",
-    "latitude": -15.8398,
-    "longitude": -48.0253,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71855a.jpg?1796209499000",
-    "url_evento": "https://www.bilheteriadigital.com/pagode-do-mane-13-de-dezembro",
-    "publicado": true,
-    "hash_conteudo": "c8f9f609d57ce066a313e876cf5a4ef60468fd88c645416e09ca58ef6e09fd08",
-    "coletado_em": "2026-12-10T01:06:01.774429",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-uniondelic-2026-12-13",
@@ -238,9 +157,9 @@
     "url_evento": "https://www.bilheteriadigital.com/uniondelic-13-de-dezembro",
     "publicado": true,
     "hash_conteudo": "2daf9804a3b0c8f01b8f1758657ddb4050697d037aef26cce2f626646c100305",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-jambeiro-solid-rio-com-renata-jambeiro-2026-12-15",
@@ -265,9 +184,9 @@
     "url_evento": "https://www.bilheteriadigital.com/jambeiro-solidario-com-renata-jambeiro-15-de-dezembro",
     "publicado": true,
     "hash_conteudo": "7569d1bbab04defb7c45f562bbc5985fe83811f6ba62c9dfa394f886566a0d8b",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-o-avesso-da-voz-uma-homenagem-c-ssia-ell-2026-12-16",
@@ -292,36 +211,9 @@
     "url_evento": "https://www.bilheteriadigital.com/o-avesso-da-voz-uma-homenagem-a-cassia-eller-16-de-dezembro",
     "publicado": true,
     "hash_conteudo": "26ecf6d614486f4004d832566d18b51f83ae056840b96b6f7eba971ffa04e6b5",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
-  },
-  {
-    "id_evento": "bilheteria-forr-do-man-2026-12-16",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "FORRÓ DO MANÉ",
-    "categoria": "Show & Música",
-    "data_inicio": "2026-12-16",
-    "hora_inicio": "",
-    "data_fim": "2026-12-16",
-    "hora_fim": "",
-    "dia_semana": "quarta-feira",
-    "local_nome": "Mané Mercado Águas Claras",
-    "endereco": "Av. Pau Brasil, Águas Claras",
-    "bairro": "Águas Claras Sul",
-    "regiao_administrativa": "Águas Claras",
-    "latitude": -15.8398,
-    "longitude": -48.0253,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71910a.jpg?1796132435000",
-    "url_evento": "https://www.bilheteriadigital.com/forro-do-mane-16-de-dezembro",
-    "publicado": true,
-    "hash_conteudo": "a4abb3180d2e055c7ddd70b6152ef3bcbbf728312a6ee473969046a4a92a8969",
-    "coletado_em": "2026-12-10T01:06:01.774429",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-beto-dourah-canta-beto-guedes-2026-12-17",
@@ -346,36 +238,9 @@
     "url_evento": "https://www.bilheteriadigital.com/beto-dourah-canta-beto-guedes-17-de-dezembro",
     "publicado": true,
     "hash_conteudo": "f86cfec84b8cafeaad986fffab8335a9b0a684b2b8f562cec108eaccf6b8d32d",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
-  },
-  {
-    "id_evento": "bilheteria-mod-o-do-man-quinta-2026-12-17",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "MODÃO DO MANÉ | QUINTA",
-    "categoria": "Show & Música",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "",
-    "data_fim": "2026-12-17",
-    "hora_fim": "",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Mané Mercado Águas Claras",
-    "endereco": "Av. Pau Brasil, Águas Claras",
-    "bairro": "Águas Claras Sul",
-    "regiao_administrativa": "Águas Claras",
-    "latitude": -15.8398,
-    "longitude": -48.0253,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71849a.jpg?1794925580000",
-    "url_evento": "https://www.bilheteriadigital.com/modao-do-mane-17-de-dezembro",
-    "publicado": true,
-    "hash_conteudo": "dce197cd46ccbcb0e1e2962a3087d40803f9e0a0b8ee88287b715a6d4e50b401",
-    "coletado_em": "2026-12-10T01:06:01.774429",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-balada-s-a-2026-12-18",
@@ -400,36 +265,9 @@
     "url_evento": "https://www.bilheteriadigital.com/balada-s-a-18-de-dezembro",
     "publicado": true,
     "hash_conteudo": "243e31fd6554e58b79eefdc9685f50ca6e4262c945870836ffa77bb9e68939d5",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
-  },
-  {
-    "id_evento": "bilheteria-rock-do-man-2026-12-18",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "ROCK DO MANÉ",
-    "categoria": "Show & Música",
-    "data_inicio": "2026-12-18",
-    "hora_inicio": "",
-    "data_fim": "2026-12-18",
-    "hora_fim": "",
-    "dia_semana": "sexta-feira",
-    "local_nome": "Mané Mercado Águas Claras",
-    "endereco": "Av. Pau Brasil, Águas Claras",
-    "bairro": "Águas Claras Sul",
-    "regiao_administrativa": "Águas Claras",
-    "latitude": -15.8398,
-    "longitude": -48.0253,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71853a.jpg?1794926939000",
-    "url_evento": "https://www.bilheteriadigital.com/rock-do-mane-18-de-dezembro",
-    "publicado": true,
-    "hash_conteudo": "502719fbd6683b34af8b59c5b0010dced5b23fa49d7eb46cccd42817582508bb",
-    "coletado_em": "2026-12-10T01:06:01.774429",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-rodrigo-teaser-tributo-ao-rei-do-pop-2026-12-18",
@@ -454,9 +292,9 @@
     "url_evento": "https://www.bilheteriadigital.com/rodrigo-teaser-tributo-ao-rei-do-pop-18-de-dezembro",
     "publicado": true,
     "hash_conteudo": "daf3f65f4710e5e521008530fd59dee5a116ae406615eb64ca5cd888de178951",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-milton-guedes-pra-dan-ar-2026-12-19",
@@ -481,9 +319,9 @@
     "url_evento": "https://www.bilheteriadigital.com/milton-guedes-pra-dancar-19-de-dezembro",
     "publicado": true,
     "hash_conteudo": "6102ef80bbc4fa75a30098a864edcebf299e82f121c0788b84edcfee45ded131",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-uma-noite-em-hogwarts-sess-o-19h-2026-12-19",
@@ -508,9 +346,9 @@
     "url_evento": "https://www.bilheteriadigital.com/uma-noite-em-hogwarts-sessao-19h-19-de-dezembro",
     "publicado": true,
     "hash_conteudo": "2a6582843a49637dd3d1f7d56f6be5aab0c84e500e8d27a900e82f6b963e2984",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-paggodin-2026-12-20",
@@ -535,36 +373,9 @@
     "url_evento": "https://www.bilheteriadigital.com/paggodin-20-de-dezembro",
     "publicado": true,
     "hash_conteudo": "d1c059459745341630b2473d5cbcc6f137b803cc8a699d0c2399a5591561efe8",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
-  },
-  {
-    "id_evento": "bilheteria-pagode-do-mane-2026-12-20",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "PAGODE DO MANE",
-    "categoria": "Show & Música",
-    "data_inicio": "2026-12-20",
-    "hora_inicio": "",
-    "data_fim": "2026-12-20",
-    "hora_fim": "",
-    "dia_semana": "domingo",
-    "local_nome": "Mané Mercado Águas Claras",
-    "endereco": "Av. Pau Brasil, Águas Claras",
-    "bairro": "Águas Claras Sul",
-    "regiao_administrativa": "Águas Claras",
-    "latitude": -15.8398,
-    "longitude": -48.0253,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71856a.jpg?1796209542000",
-    "url_evento": "https://www.bilheteriadigital.com/pagode-do-mane-20-de-dezembro",
-    "publicado": true,
-    "hash_conteudo": "bd1118542ceac69e5e3ac724f4452e079cc746faa16fac5b8fd8501e8c213096",
-    "coletado_em": "2026-12-10T01:06:01.774429",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-uma-noite-em-hogwarts-sess-o-18h30-2026-12-20",
@@ -589,9 +400,9 @@
     "url_evento": "https://www.bilheteriadigital.com/uma-noite-em-hogwarts-sessao-18h30-20-de-dezembro",
     "publicado": true,
     "hash_conteudo": "a080dfaa85098b82fe1db8f704e81fe7670d695949f3aa18ec04518257aaae0c",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-entre-ra-zes-e-asas-part-pedro-martins-e-2026-12-22",
@@ -616,36 +427,9 @@
     "url_evento": "https://www.bilheteriadigital.com/entre-raizes-e-asas-22-de-dezembro",
     "publicado": true,
     "hash_conteudo": "651f30b60efc78f7dea30ee5b941607a0635588d46ba66ffa623c3127322e45d",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
-  },
-  {
-    "id_evento": "bilheteria-forr-do-man-2026-12-23",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "FORRÓ DO MANÉ",
-    "categoria": "Show & Música",
-    "data_inicio": "2026-12-23",
-    "hora_inicio": "",
-    "data_fim": "2026-12-23",
-    "hora_fim": "",
-    "dia_semana": "quarta-feira",
-    "local_nome": "Mané Mercado Águas Claras",
-    "endereco": "Av. Pau Brasil, Águas Claras",
-    "bairro": "Águas Claras Sul",
-    "regiao_administrativa": "Águas Claras",
-    "latitude": -15.8398,
-    "longitude": -48.0253,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71911a.jpg?1796132491000",
-    "url_evento": "https://www.bilheteriadigital.com/forro-do-mane-23-de-dezembro",
-    "publicado": true,
-    "hash_conteudo": "30d6d2f3083fc62905f02fb91bd8a41549f02176a4654c2d820f395e959d7b20",
-    "coletado_em": "2026-12-10T01:06:01.774429",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-simbiose-com-daniel-santiago-e-pedro-mar-2026-12-23",
@@ -670,9 +454,9 @@
     "url_evento": "https://www.bilheteriadigital.com/simbiose-com-daniel-santiago-e-pedro-martins-23-de-dezembro",
     "publicado": true,
     "hash_conteudo": "99a0885eb858d07ceb707a17fe6cd1df64af137e95bad0fdb09b29955a93424a",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-r-veillon-tempor-neo-2027-2026-12-31",
@@ -697,9 +481,9 @@
     "url_evento": "https://www.bilheteriadigital.com/reveillon-temporaneo-2027-31-de-dezembro",
     "publicado": true,
     "hash_conteudo": "72e44f3ce13e2c133cf17fc7d1d01a6f323a4da40fb7b1151c7cc47bd22971d5",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-r-veillon-do-iate-2027-2026-12-31",
@@ -724,9 +508,9 @@
     "url_evento": "https://www.bilheteriadigital.com/reveillon-do-iate-2027-31-de-dezembro",
     "publicado": true,
     "hash_conteudo": "63e2e579b14e6e636fafb13898147eeda5a714df097a3a3e67df9f1ad008b016",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-carnaval-do-monobloco-2027-02-07",
@@ -751,9 +535,9 @@
     "url_evento": "https://www.bilheteriadigital.com/carnaval-do-monobloco-07-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "26a3d7aa066435156a0c6ff76da19006e996f43ec3fd17df960cac1fe8d9a493",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-templo-ed-egito-2027-02-13",
@@ -778,9 +562,9 @@
     "url_evento": "https://www.bilheteriadigital.com/templo-ed-egito-13-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "29a8c524919a51f3fed12baa8eb82fe92776c832e3ec86eef816f5fbac49a8bb",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-tribe-pulse-primeira-ed-2027-02-20",
@@ -805,9 +589,9 @@
     "url_evento": "https://www.bilheteriadigital.com/tribe-pulse-primeira-ed-20-e-21-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "79b4f018fd082f73be48e05a9d2d19150401c128d8f857f8034f19950c066ff0",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-placebo-brasilia-2027-02-23",
@@ -832,9 +616,9 @@
     "url_evento": "https://www.bilheteriadigital.com/placebo-brasilia-23-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "233e8e3d56b361cab1986d27ebe7d139388292f8a9b40cdcdede6e61ba14ac13",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-ambiente-de-testes-bd-2027-04-30",
@@ -859,9 +643,9 @@
     "url_evento": "https://www.bilheteriadigital.com/harllen-pagseguro-antecipado-novo-checkout-30-de-abril",
     "publicado": true,
     "hash_conteudo": "8e5c8482bfd36efeccd0a2c49f53e40ace852fae77fac6ebd60053f6c57f30bd",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-festival-micare-2027-2027-05-21",
@@ -886,9 +670,9 @@
     "url_evento": "https://www.bilheteriadigital.com/festival-micare-2027",
     "publicado": true,
     "hash_conteudo": "adab21db978959453032beb1d72d8734324d93a8f613a2eeeb8e54642fbb1443",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   },
   {
     "id_evento": "bilheteria-escafandristas-cantam-buarque-2027-07-09",
@@ -913,8 +697,8 @@
     "url_evento": "https://www.bilheteriadigital.com/escafandristas-cantam-buarque",
     "publicado": true,
     "hash_conteudo": "297823d66de77a6c3f458658bb872d1a06b86baee9d9c6979e036948d49aa85f",
-    "coletado_em": "2026-12-10T01:06:01.774429",
+    "coletado_em": "2026-12-11T03:50:15.437823",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-10T01:06:01.774429"
+    "verificado_em": "2026-12-11T03:50:15.437823"
   }
 ]
