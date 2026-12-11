@@ -1,0 +1,148 @@
+name: Operar Demo Azure (BSBora)
+
+on:
+  workflow_dispatch:
+    inputs:
+      acao:
+        description: 'Operação desejada na demo da Azure'
+        required: true
+        default: 'validar'
+        type: choice
+        options:
+          - validar
+          - ligar
+          - pausar
+
+concurrency:
+  group: deploy-azure-bsbora-demo
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  operar:
+    name: Executar operação (${{ inputs.acao }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BSBORA_URL: https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io
+      OLLAMA_URL: https://ollama-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io
+
+    steps:
+      - name: Verificar configuração OIDC da Azure
+        if: ${{ inputs.acao != 'validar' }}
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID || vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID || vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID || vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          MISSING=""
+          [ -z "$AZURE_CLIENT_ID" ] && MISSING="$MISSING AZURE_CLIENT_ID"
+          [ -z "$AZURE_TENANT_ID" ] && MISSING="$MISSING AZURE_TENANT_ID"
+          [ -z "$AZURE_SUBSCRIPTION_ID" ] && MISSING="$MISSING AZURE_SUBSCRIPTION_ID"
+          if [ -n "$MISSING" ]; then
+            echo "::error::Secrets OIDC ausentes no repositório:$MISSING. Consulte documentos/semana-7/guia_operacao_azure.md."
+            exit 1
+          fi
+
+      - name: Login na Azure via OIDC
+        if: ${{ inputs.acao != 'validar' }}
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID || vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID || vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID || vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Ligar réplicas (min-replicas=1)
+        if: ${{ inputs.acao == 'ligar' }}
+        run: |
+          az containerapp update --name ollama-demo --resource-group rg-bsbora-ncus --min-replicas 1 -o none
+          az containerapp update --name bsbora-demo --resource-group rg-bsbora-ncus --min-replicas 1 --max-replicas 1 -o none
+
+      - name: Pausar réplicas (min-replicas=0)
+        if: ${{ inputs.acao == 'pausar' }}
+        run: |
+          az containerapp update --name bsbora-demo --resource-group rg-bsbora-ncus --min-replicas 0 -o none
+          az containerapp update --name ollama-demo --resource-group rg-bsbora-ncus --min-replicas 0 -o none
+
+      - name: Validar saúde, embeddings (768 dims) e RAG (/api/retrieve)
+        if: ${{ inputs.acao == 'ligar' || inputs.acao == 'validar' }}
+        run: |
+          python3 - << 'PY'
+          import json
+          import os
+          import sys
+          import time
+          from urllib.error import URLError, HTTPError
+          from urllib.request import Request, urlopen
+
+          bsbora_url = os.environ["BSBORA_URL"]
+          ollama_url = os.environ["OLLAMA_URL"]
+
+          def req_json(url, payload=None, timeout=20):
+              data = None
+              headers = {"Accept": "application/json"}
+              if payload is not None:
+                  data = json.dumps(payload).encode("utf-8")
+                  headers["Content-Type"] = "application/json"
+              req = Request(url, data=data, headers=headers, method="POST" if payload else "GET")
+              with urlopen(req, timeout=timeout) as resp:
+                  return resp.status, json.loads(resp.read().decode("utf-8"))
+
+          last_err = None
+          for attempt in range(1, 19):
+              try:
+                  st_h, health = req_json(f"{bsbora_url}/api/health")
+                  assert st_h == 200 and health.get("status") == "configured", f"health inválido: {health}"
+
+                  st_t, tags = req_json(f"{ollama_url}/api/tags")
+                  models = [m.get("name", "") for m in tags.get("models", [])]
+                  assert any("embeddinggemma:300m" in m for m in models), f"modelo ausente em tags: {models}"
+
+                  st_e, embed = req_json(
+                      f"{ollama_url}/api/embed",
+                      {"model": "embeddinggemma:300m", "input": "Catedral Metropolitana de Brasilia"},
+                  )
+                  dim = len((embed.get("embeddings") or [[]])[0])
+                  assert dim == 768, f"dimensão inesperada: {dim}"
+
+                  st_r, retrieve = req_json(
+                      f"{bsbora_url}/api/retrieve",
+                      {"message": "Onde fica a Catedral Metropolitana de Brasília?"},
+                      timeout=30,
+                  )
+                  top3 = [m.get("codigo") for m in retrieve.get("matches", [])[:3]]
+                  assert "PSS-002" in top3, f"PSS-002 fora do top-3: {top3}"
+
+                  print(f"OK na tentativa {attempt}: health={health.get('status')}, provider={health.get('provider')}, dim={dim}, retrieval={retrieve.get('retrieval_method')}, top3={top3}")
+                  summary_path = os.getenv("GITHUB_STEP_SUMMARY")
+                  if summary_path:
+                      with open(summary_path, "a", encoding="utf-8") as f:
+                          f.write(
+                              "### Validação da Demo Azure\n\n"
+                              f"- **Health:** `{health.get('status')}` (provider: `{health.get('provider')}`)\n"
+                              f"- **Ollama tags:** `{', '.join(models)}`\n"
+                              f"- **Embedding:** `{dim}` dimensões\n"
+                              f"- **Busca semântica:** `{retrieve.get('retrieval_method')}` / top-3: `{top3}`\n"
+                          )
+                  sys.exit(0)
+              except (AssertionError, URLError, HTTPError, TimeoutError, json.JSONDecodeError) as exc:
+                  last_err = exc
+                  print(f"Tentativa {attempt}/18 aguardando réplicas: {exc}")
+                  time.sleep(10)
+
+          print(f"::error::Falha na validação da demo após 18 tentativas: {last_err}")
+          sys.exit(1)
+          PY
+
+      - name: Publicar resumo da pausa
+        if: ${{ inputs.acao == 'pausar' }}
+        run: |
+          cat << 'EOF' >> "$GITHUB_STEP_SUMMARY"
+          ### Demo Azure Pausada
+
+          - `bsbora-demo`: escalada para `min-replicas = 0`
+          - `ollama-demo`: escalada para `min-replicas = 0`
+          EOF

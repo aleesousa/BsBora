@@ -30,6 +30,27 @@ jobs:
         run: |
           PYTHONPATH=. pytest backend/tests -q
 
+  testes-frontend:
+    name: Testes do Frontend (node --test)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Verificar sintaxe e executar testes do frontend
+        run: |
+          shopt -s nullglob
+          for file in web/dist/*.js web/dist/*.mjs; do
+            node --check "$file"
+          done
+          node --test web/tests/*.test.mjs
+
   auditoria-seguranca:
     name: Auditoria de Dependências e SAST (Informativo)
     runs-on: ubuntu-latest

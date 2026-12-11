@@ -103,3 +103,48 @@ O fluxo abaixo é manual. A automação planejada está descrita na [proposta de
 az containerapp update --name bsbora-demo --resource-group rg-bsbora-ncus --min-replicas 0 -o none
 az containerapp update --name ollama-demo --resource-group rg-bsbora-ncus --min-replicas 0 -o none
 ```
+
+---
+
+## 6. Automação no GitHub Actions (Deploy e Operação)
+
+O repositório conta com os workflows descritos na [proposta de deploy automático na Azure](proposta-deploy-automatico-azure.md):
+
+- **CI (`ci-pr.yml`):** executa `pytest backend/tests -q` e `node --test web/tests/*.test.mjs` em PRs e pushes na `main`.
+- **Build no ACR (`deploy_acr_image.yml`):** reutilizável via `workflow_call` (ou disparo manual com `workflow_dispatch`, inclusive `build_ollama=true`).
+- **Deploy Automático (`deploy_azure_demo.yml`):** dispara em pushes na `main` que alterem código da aplicação (`backend/`, `web/dist/`, `dados/`, `Dockerfile`), executa as suítes de backend e frontend, publica a imagem `bsbora:<SHA_CURTO>`, atualiza `bsbora-demo`, aguarda a revisão ficar pronta, valida `/` e `/api/health` e grava o comando de rollback no resumo. Também aceita disparo manual informando `image_tag` para rollback rápido sem rebuild.
+- **Operar Demo (`operar_demo_azure.yml`):** disparo manual (`Actions` → **Operar Demo Azure (BSBora)**) com as ações `ligar`, `validar` e `pausar` diretamente pelo GitHub.
+
+### Configuração única do OIDC (Azure + GitHub)
+
+Para que o GitHub Actions autentique na Azure sem armazenar senhas fixas (e sem depender de *GitHub Environments*):
+
+1. Na **Azure CLI** (com a conta dona da assinatura Azure logada), crie a identidade federada vinculada diretamente à branch `main` do repositório e dê permissão apenas ao Resource Group `rg-bsbora-ncus`:
+   ```bash
+   SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+   TENANT_ID=$(az account show --query tenantId -o tsv)
+   APP_ID=$(az ad app create --display-name "bsbora-github-actions-oidc" --query appId -o tsv)
+   az ad sp create --id "$APP_ID"
+
+   az role assignment create \
+     --assignee "$APP_ID" \
+     --role "Container Apps Contributor" \
+     --scope "/subscriptions/$SUBSCRIPTION_ID/resourceGroups/rg-bsbora-ncus"
+
+   az ad app federated-credential create --id "$APP_ID" --parameters '{
+     "name": "bsbora-main-branch",
+     "issuer": "https://token.actions.githubusercontent.com",
+     "subject": "repo:aleesousa/BsBora:ref:refs/heads/main",
+     "description": "Deploy e operação da demo BSBora a partir da branch main",
+     "audiences": ["api://AzureADTokenExchange"]
+   }'
+
+   echo "AZURE_CLIENT_ID=$APP_ID"
+   echo "AZURE_TENANT_ID=$TENANT_ID"
+   echo "AZURE_SUBSCRIPTION_ID=$SUBSCRIPTION_ID"
+   ```
+2. No **GitHub** (*Settings → Secrets and variables → Actions → Repository secrets*, acessível por quem administra o repositório), cadastre os três valores impressos acima (esses IDs identificam o app/tenant/assinatura, não são senhas):
+   - `AZURE_CLIENT_ID`
+   - `AZURE_TENANT_ID`
+   - `AZURE_SUBSCRIPTION_ID`
+3. Garanta que os secrets `ACR_USERNAME` e `ACR_PASSWORD` já estejam cadastrados em *Repository secrets*.
