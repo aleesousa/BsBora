@@ -1,0 +1,308 @@
+name: Deploy Demo Azure (BSBora)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Dockerfile'
+      - 'backend/**'
+      - 'web/dist/**'
+      - 'web/tests/**'
+      - 'dados/**'
+      - '.github/workflows/deploy_acr_image.yml'
+      - '.github/workflows/deploy_azure_demo.yml'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Tag já existente no ACR para implantar/rollback (vazio faz build e testes do commit atual)'
+        required: false
+        default: ''
+        type: string
+
+concurrency:
+  group: deploy-azure-bsbora-demo
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  testes-backend:
+    name: Testes do Backend (pytest)
+    if: ${{ github.event_name == 'push' || inputs.image_tag == '' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v7
+
+      - name: Configurar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt pytest pytest-asyncio
+
+      - name: Executar suíte de testes
+        run: |
+          PYTHONPATH=. pytest backend/tests -q
+
+  testes-frontend:
+    name: Testes do Frontend (node --test)
+    if: ${{ github.event_name == 'push' || inputs.image_tag == '' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Verificar sintaxe e executar testes do frontend
+        run: |
+          shopt -s nullglob
+          for file in web/dist/*.js web/dist/*.mjs; do
+            node --check "$file"
+          done
+          node --test web/tests/*.test.mjs
+
+  publicar-imagem:
+    name: Build e Push para ACR
+    needs: [testes-backend, testes-frontend]
+    if: ${{ github.event_name == 'push' || inputs.image_tag == '' }}
+    uses: ./.github/workflows/deploy_acr_image.yml
+    with:
+      build_bsbora: true
+      build_ollama: false
+    secrets:
+      ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
+      ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
+
+  deploy-bsbora-demo:
+    name: Atualizar e Validar bsbora-demo
+    needs: [testes-backend, testes-frontend, publicar-imagem]
+    if: >-
+      ${{
+        !cancelled() &&
+        (needs.testes-backend.result == 'success' || needs.testes-backend.result == 'skipped') &&
+        (needs.testes-frontend.result == 'success' || needs.testes-frontend.result == 'skipped') &&
+        (needs.publicar-imagem.result == 'success' || needs.publicar-imagem.result == 'skipped')
+      }}
+    runs-on: ubuntu-latest
+    environment: azure-demo
+    timeout-minutes: 15
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Confirmar que o commit ainda é a ponta da main
+        if: ${{ github.event_name == 'push' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT_SHA: ${{ github.sha }}
+        run: |
+          MAIN_HEAD_SHA=$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)
+          echo "Commit atual: $CURRENT_SHA"
+          echo "Ponta da main: $MAIN_HEAD_SHA"
+          if [ "$CURRENT_SHA" != "$MAIN_HEAD_SHA" ]; then
+            echo "::error::Este commit ($CURRENT_SHA) foi superado por um push mais recente na main ($MAIN_HEAD_SHA). Deploy cancelado para evitar sobrescrever versão mais nova."
+            exit 1
+          fi
+
+      - name: Definir referência da imagem alvo
+        id: target
+        env:
+          MANUAL_TAG: ${{ inputs.image_tag }}
+          BUILT_REF: ${{ needs.publicar-imagem.outputs.image_ref }}
+        run: |
+          if [ -n "$MANUAL_TAG" ]; then
+            if ! printf '%s' "$MANUAL_TAG" | grep -Eq '^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$'; then
+              echo "::error::Tag inválida informada em image_tag: '$MANUAL_TAG'"
+              exit 1
+            fi
+            IMAGE_REF="acrbsbora3265084.azurecr.io/bsbora:$MANUAL_TAG"
+          else
+            IMAGE_REF="$BUILT_REF"
+          fi
+          if [ -z "$IMAGE_REF" ]; then
+            echo "::error::Não foi possível determinar a referência da imagem."
+            exit 1
+          fi
+          echo "image_ref=$IMAGE_REF" >> "$GITHUB_OUTPUT"
+
+      - name: Verificar configuração OIDC da Azure
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID || vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID || vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID || vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          MISSING=""
+          [ -z "$AZURE_CLIENT_ID" ] && MISSING="$MISSING AZURE_CLIENT_ID"
+          [ -z "$AZURE_TENANT_ID" ] && MISSING="$MISSING AZURE_TENANT_ID"
+          [ -z "$AZURE_SUBSCRIPTION_ID" ] && MISSING="$MISSING AZURE_SUBSCRIPTION_ID"
+          if [ -n "$MISSING" ]; then
+            echo "::error::Credenciais OIDC ausentes no ambiente 'azure-demo':$MISSING. Consulte documentos/semana-7/guia_operacao_azure.md."
+            exit 1
+          fi
+
+      - name: Login na Azure via OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID || vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID || vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID || vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Registrar estado atual do bsbora-demo
+        id: previous
+        run: |
+          INFO=$(az containerapp show \
+            --name bsbora-demo \
+            --resource-group rg-bsbora-ncus \
+            --query "{image:properties.template.containers[0].image, revision:properties.latestRevisionName, fqdn:properties.configuration.ingress.fqdn}" \
+            -o json)
+          python3 - << 'PY' "$INFO" >> "$GITHUB_OUTPUT"
+          import json, sys
+          data = json.loads(sys.argv[1])
+          print(f"image={data.get('image') or ''}")
+          print(f"revision={data.get('revision') or ''}")
+          print(f"fqdn={data.get('fqdn') or ''}")
+          PY
+
+      - name: Atualizar Container App bsbora-demo
+        id: update
+        env:
+          TARGET_IMAGE: ${{ steps.target.outputs.image_ref }}
+        run: |
+          UPDATED=$(az containerapp update \
+            --name bsbora-demo \
+            --resource-group rg-bsbora-ncus \
+            --image "$TARGET_IMAGE" \
+            --query "{image:properties.template.containers[0].image, revision:properties.latestRevisionName, ready:properties.latestReadyRevisionName, fqdn:properties.configuration.ingress.fqdn}" \
+            -o json)
+          python3 - << 'PY' "$UPDATED" >> "$GITHUB_OUTPUT"
+          import json, sys
+          data = json.loads(sys.argv[1])
+          print(f"image={data.get('image') or ''}")
+          print(f"revision={data.get('revision') or ''}")
+          print(f"ready={data.get('ready') or ''}")
+          print(f"fqdn={data.get('fqdn') or ''}")
+          PY
+
+      - name: Aguardar revisão ficar pronta
+        env:
+          NEW_REV: ${{ steps.update.outputs.revision }}
+        run: |
+          for i in $(seq 1 24); do
+            STATE=$(az containerapp revision show \
+              --name bsbora-demo \
+              --resource-group rg-bsbora-ncus \
+              --revision "$NEW_REV" \
+              --query "{active:properties.active, health:properties.healthState, provisioning:properties.provisioningState, running:properties.runningState}" \
+              -o json)
+            echo "Tentativa $i/24: $STATE"
+            READY_OK=$(python3 - << 'PY' "$STATE"
+          import json, sys
+          s = json.loads(sys.argv[1])
+          ok = (s.get("provisioning") == "Provisioned") and (s.get("running") in ("Running", "RunningAtMaxScale", "Active", None) or s.get("active") is True)
+          fail = s.get("provisioning") in ("Failed", "Canceled") or s.get("running") == "Failed"
+          print("fail" if fail else ("ok" if ok else "wait"))
+          PY
+          )
+            if [ "$READY_OK" = "ok" ]; then
+              exit 0
+            fi
+            if [ "$READY_OK" = "fail" ]; then
+              echo "::error::A revisão $NEW_REV falhou durante o provisionamento na Azure."
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "::error::Tempo limite excedido aguardando a revisão $NEW_REV ficar pronta."
+          exit 1
+
+      - name: Validar página inicial e /api/health
+        id: smoke
+        env:
+          APP_FQDN: ${{ steps.update.outputs.fqdn || steps.previous.outputs.fqdn }}
+        run: |
+          BASE_URL="https://${APP_FQDN}"
+          echo "Validando $BASE_URL ..."
+          for i in $(seq 1 18); do
+            HOME_CODE=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 "$BASE_URL/" || echo "000")
+            HEALTH_BODY=$(curl -sS --max-time 15 -w "\n%{http_code}" "$BASE_URL/api/health" || printf "\n000")
+            HEALTH_CODE=$(printf '%s' "$HEALTH_BODY" | tail -n 1)
+            HEALTH_JSON=$(printf '%s' "$HEALTH_BODY" | sed '$d')
+            echo "Tentativa $i/18 -> / ($HOME_CODE) | /api/health ($HEALTH_CODE)"
+            if [ "$HOME_CODE" = "200" ] && [ "$HEALTH_CODE" = "200" ]; then
+              STATUS_VAL=$(python3 - << 'PY' "$HEALTH_JSON"
+          import json, sys
+          try:
+              data = json.loads(sys.argv[1])
+              print(data.get("status", ""))
+          except Exception:
+              print("")
+          PY
+          )
+              if [ "$STATUS_VAL" = "configured" ]; then
+                echo "status=ok" >> "$GITHUB_OUTPUT"
+                echo "url=$BASE_URL" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              echo "Aviso: /api/health retornou status='$STATUS_VAL'"
+            fi
+            sleep 10
+          done
+          echo "status=falha" >> "$GITHUB_OUTPUT"
+          echo "::error::Smoke test falhou em $BASE_URL (/ e /api/health)."
+          exit 1
+
+      - name: Publicar resumo do deploy no Job Summary
+        if: always()
+        env:
+          PREV_IMAGE: ${{ steps.previous.outputs.image }}
+          PREV_REV: ${{ steps.previous.outputs.revision }}
+          NEW_IMAGE: ${{ steps.update.outputs.image || steps.target.outputs.image_ref }}
+          NEW_REV: ${{ steps.update.outputs.revision }}
+          SMOKE_STATUS: ${{ steps.smoke.outputs.status }}
+          APP_URL: ${{ steps.smoke.outputs.url }}
+        run: |
+          python3 - << 'PY'
+          import os
+
+          summary_path = os.getenv("GITHUB_STEP_SUMMARY")
+          if not summary_path:
+              raise SystemExit(0)
+
+          prev_image = os.getenv("PREV_IMAGE") or "desconhecida"
+          prev_tag = prev_image.rsplit(":", 1)[-1] if ":" in prev_image else "<tag-anterior>"
+          prev_rev = os.getenv("PREV_REV") or "N/A"
+          new_image = os.getenv("NEW_IMAGE") or "N/A"
+          new_rev = os.getenv("NEW_REV") or "N/A"
+          smoke_status = os.getenv("SMOKE_STATUS") or "não executado"
+          app_url = os.getenv("APP_URL") or "https://bsbora-demo.wittytree-5ccf34a7.northcentralus.azurecontainerapps.io"
+
+          lines = [
+              "### Deploy Azure Container Apps (`bsbora-demo`)",
+              "",
+              f"- **Imagem anterior:** `{prev_image}` (revisão `{prev_rev}`)",
+              f"- **Imagem nova:** `{new_image}` (revisão `{new_rev}`)",
+              f"- **Smoke test (`/` + `/api/health`):** `{smoke_status}`",
+              f"- **URL pública:** {app_url}",
+              "",
+              "#### Rollback rápido",
+              f"Dispare **Deploy Demo Azure (BSBora)** via *Run workflow* informando `image_tag = {prev_tag}`, ou execute:",
+              "```bash",
+              f'az containerapp update --name bsbora-demo --resource-group rg-bsbora-ncus --image "{prev_image}" -o none',
+              "```",
+          ]
+          with open(summary_path, "a", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+          PY
