@@ -117,33 +117,25 @@ O repositório conta com os workflows descritos na [proposta de deploy automáti
 
 ### Configuração única do OIDC (Azure + GitHub)
 
-Para que o GitHub Actions autentique na Azure sem armazenar senhas fixas (e sem depender de *GitHub Environments*):
+Para que o GitHub Actions autentique na Azure sem armazenar senhas fixas (e sem precisar de permissão de administrador no Entra ID — compatível com contas *Azure for Students*):
 
-1. Na **Azure CLI** (com a conta dona da assinatura Azure logada), crie a identidade federada vinculada diretamente à branch `main` do repositório e dê permissão apenas ao Resource Group `rg-bsbora-ncus`:
+1. No **Azure Cloud Shell (Bash)** em `https://portal.azure.com`, crie uma **User-Assigned Managed Identity** dentro de `rg-bsbora-ncus` vinculada à branch `main` do repositório:
    ```bash
    SUBSCRIPTION_ID=$(az account show --query id -o tsv)
    TENANT_ID=$(az account show --query tenantId -o tsv)
-   APP_ID=$(az ad app create --display-name "bsbora-github-actions-oidc" --query appId -o tsv)
-   az ad sp create --id "$APP_ID"
+   az identity create --name "id-bsbora-github-actions" --resource-group rg-bsbora-ncus -o none
+   CLIENT_ID=$(az identity show --name "id-bsbora-github-actions" --resource-group rg-bsbora-ncus --query clientId -o tsv)
+   PRINCIPAL_ID=$(az identity show --name "id-bsbora-github-actions" --resource-group rg-bsbora-ncus --query principalId -o tsv)
 
-   az role assignment create \
-     --assignee "$APP_ID" \
-     --role "Container Apps Contributor" \
-     --scope "/subscriptions/$SUBSCRIPTION_ID/resourceGroups/rg-bsbora-ncus"
+   az role assignment create --assignee-object-id "$PRINCIPAL_ID" --assignee-principal-type ServicePrincipal --role "Container Apps Contributor" --scope "/subscriptions/$SUBSCRIPTION_ID/resourceGroups/rg-bsbora-ncus" -o none
 
-   az ad app federated-credential create --id "$APP_ID" --parameters '{
-     "name": "bsbora-main-branch",
-     "issuer": "https://token.actions.githubusercontent.com",
-     "subject": "repo:aleesousa/BsBora:ref:refs/heads/main",
-     "description": "Deploy e operação da demo BSBora a partir da branch main",
-     "audiences": ["api://AzureADTokenExchange"]
-   }'
+   az identity federated-credential create --name "bsbora-main-branch" --identity-name "id-bsbora-github-actions" --resource-group rg-bsbora-ncus --issuer "https://token.actions.githubusercontent.com" --subject "repo:aleesousa/BsBora:ref:refs/heads/main" --audiences "api://AzureADTokenExchange" -o none
 
-   echo "AZURE_CLIENT_ID=$APP_ID"
+   echo "AZURE_CLIENT_ID=$CLIENT_ID"
    echo "AZURE_TENANT_ID=$TENANT_ID"
    echo "AZURE_SUBSCRIPTION_ID=$SUBSCRIPTION_ID"
    ```
-2. No **GitHub** (*Settings → Secrets and variables → Actions → Repository secrets*, acessível por quem administra o repositório), cadastre os três valores impressos acima (esses IDs identificam o app/tenant/assinatura, não são senhas):
+2. No **GitHub** (*Settings → Secrets and variables → Actions → Repository secrets*, acessível por quem administra o repositório), cadastre os três valores impressos acima (esses IDs identificam a identidade/tenant/assinatura, não são senhas):
    - `AZURE_CLIENT_ID`
    - `AZURE_TENANT_ID`
    - `AZURE_SUBSCRIPTION_ID`
