@@ -81,10 +81,10 @@ jobs:
           echo "image_ref=acrbsbora3265084.azurecr.io/bsbora:$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Configurar Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Login no Azure Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: acrbsbora3265084.azurecr.io
           username: ${{ secrets.ACR_USERNAME }}
@@ -92,7 +92,7 @@ jobs:
 
       - name: Build e Push bsbora (linux/amd64)
         if: ${{ inputs.build_bsbora }}
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: Dockerfile
@@ -104,7 +104,7 @@ jobs:
 
       - name: Build e Push ollama-bsbora com embeddinggemma:300m (linux/amd64)
         if: ${{ inputs.build_ollama }}
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: Dockerfile.ollama
