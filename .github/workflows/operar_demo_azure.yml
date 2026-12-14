@@ -69,6 +69,8 @@ jobs:
 
       - name: Validar saúde, embeddings (768 dims) e RAG (/api/retrieve)
         if: ${{ inputs.acao == 'ligar' || inputs.acao == 'validar' }}
+        env:
+          ACAO: ${{ inputs.acao }}
         run: |
           python3 - << 'PY'
           import json
@@ -80,6 +82,8 @@ jobs:
 
           bsbora_url = os.environ["BSBORA_URL"]
           ollama_url = os.environ["OLLAMA_URL"]
+          acao = os.environ.get("ACAO", "validar")
+          pull_attempted = False
 
           def req_json(url, payload=None, timeout=20):
               data = None
@@ -99,7 +103,18 @@ jobs:
 
                   st_t, tags = req_json(f"{ollama_url}/api/tags")
                   models = [m.get("name", "") for m in tags.get("models", [])]
-                  assert any("embeddinggemma:300m" in m for m in models), f"modelo ausente em tags: {models}"
+                  if not any("embeddinggemma:300m" in m for m in models):
+                      if acao == "ligar" and not pull_attempted:
+                          pull_attempted = True
+                          print("Modelo embeddinggemma:300m ausente em /api/tags; disparando auto-pull no ollama-demo...")
+                          req_json(
+                              f"{ollama_url}/api/pull",
+                              {"name": "embeddinggemma:300m", "stream": False},
+                              timeout=180,
+                          )
+                          st_t, tags = req_json(f"{ollama_url}/api/tags")
+                          models = [m.get("name", "") for m in tags.get("models", [])]
+                      assert any("embeddinggemma:300m" in m for m in models), f"modelo ausente em tags: {models}"
 
                   st_e, embed = req_json(
                       f"{ollama_url}/api/embed",
