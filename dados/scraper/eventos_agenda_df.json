@@ -22,9 +22,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "d93bee1712ccb334",
-    "coletado_em": "2026-12-16T01:51:56-03:00",
+    "coletado_em": "2026-12-16T17:02:18-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-16T01:51:56-03:00"
+    "verificado_em": "2026-12-16T17:02:18-03:00"
   },
   {
     "id_evento": "AGDF-sesc-df-circuito-cultural-ras",
@@ -49,9 +49,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "783b65cc1af8f5f6",
-    "coletado_em": "2026-12-16T01:51:56-03:00",
+    "coletado_em": "2026-12-16T17:02:18-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-16T01:51:56-03:00"
+    "verificado_em": "2026-12-16T17:02:18-03:00"
   },
   {
     "id_evento": "AGDF-visite-bsb-orquestra-teatro-nacional",
@@ -76,9 +76,9 @@
     "url_evento": "https://www.visitebrasilia.com.br/",
     "publicado": true,
     "hash_conteudo": "1fd5656813df4951",
-    "coletado_em": "2026-12-16T01:51:56-03:00",
+    "coletado_em": "2026-12-16T17:02:18-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-16T01:51:56-03:00"
+    "verificado_em": "2026-12-16T17:02:18-03:00"
   },
   {
     "id_evento": "AGDF-deboa-roteiro-feira-economia-criativa",
@@ -103,8 +103,8 @@
     "url_evento": "https://www.visitebrasilia.com.br/",
     "publicado": true,
     "hash_conteudo": "6ff8162fd1389386",
-    "coletado_em": "2026-12-16T01:51:56-03:00",
+    "coletado_em": "2026-12-16T17:02:18-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-16T01:51:56-03:00"
+    "verificado_em": "2026-12-16T17:02:18-03:00"
   }
 ]

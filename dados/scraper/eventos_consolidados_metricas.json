@@ -1,6 +1,6 @@
 {
-  "executado_em": "2026-12-16T01:51:49-03:00",
-  "duracao_total_segundos": 11.013,
+  "executado_em": "2026-12-16T17:02:09-03:00",
+  "duracao_total_segundos": 10.863,
   "total_eventos_consolidados": 303,
   "total_duplicatas_removidas": 0,
   "total_descartados_vencidos": 112,
@@ -22,7 +22,7 @@
   ],
   "detalhes_por_fonte": {
     "sympla": {
-      "executado_em": "2026-12-16T01:51:49-03:00",
+      "executado_em": "2026-12-16T17:02:09-03:00",
       "paginas_solicitadas": 4,
       "paginas_sucesso": 0,
       "paginas_falha": 1,
@@ -39,7 +39,7 @@
       "origem_tipo": "snapshot",
       "idade_snapshot_dias": 4,
       "quantidade_descartados_vencidos": 3,
-      "duracao_segundos": 0.127,
+      "duracao_segundos": 0.11,
       "distribuicao_ra": {},
       "distribuicao_categoria": {},
       "erros": [
@@ -47,7 +47,7 @@
       ]
     },
     "geek_torneios": {
-      "executado_em": "2026-12-16T01:51:49-03:00",
+      "executado_em": "2026-12-16T17:02:09-03:00",
       "fontes_consultadas": [
         "calendario_nerd_live"
       ],
@@ -61,7 +61,7 @@
       "origem_tipo": "live",
       "idade_snapshot_dias": 0,
       "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 0.647,
+      "duracao_segundos": 0.556,
       "distribuicao_ra": {
         "Plano Piloto": 1
       },
@@ -71,7 +71,7 @@
       "erros": []
     },
     "ccbb_brasilia": {
-      "executado_em": "2026-12-16T01:51:49-03:00",
+      "executado_em": "2026-12-16T17:02:10-03:00",
       "eventos_brutos": 6,
       "eventos_validos": 3,
       "eventos_descartados": 3,
@@ -81,7 +81,7 @@
       "origem_tipo": "snapshot",
       "idade_snapshot_dias": 4,
       "quantidade_descartados_vencidos": 3,
-      "duracao_segundos": 3.253,
+      "duracao_segundos": 3.859,
       "distribuicao_categoria": {
         "Exposições e Artes Visuais": 2,
         "Infantil e Oficinas": 1
@@ -89,8 +89,8 @@
       "erros": []
     },
     "espacos_culturais": {
-      "executado_em": "2026-12-16T01:51:53-03:00",
-      "duracao_segundos": 0.002,
+      "executado_em": "2026-12-16T17:02:14-03:00",
+      "duracao_segundos": 0.001,
       "total_coletados": 19,
       "total_validos": 19,
       "eventos_validos": 19,
@@ -130,8 +130,8 @@
       }
     },
     "tech_rpg_comunidades": {
-      "executado_em": "2026-12-16T01:51:53-03:00",
-      "duracao_segundos": 0.151,
+      "executado_em": "2026-12-16T17:02:14-03:00",
+      "duracao_segundos": 0.158,
       "total_coletados": 10,
       "total_validos": 10,
       "eventos_validos": 10,
@@ -158,7 +158,7 @@
       }
     },
     "esportes_corridas": {
-      "executado_em": "2026-12-16T01:51:53-03:00",
+      "executado_em": "2026-12-16T17:02:14-03:00",
       "eventos_validos": 19,
       "total_coletados": 19,
       "total_duplicatas": 0,
@@ -186,7 +186,7 @@
       }
     },
     "gastronomia_feiras": {
-      "executado_em": "2026-12-16T01:51:53-03:00",
+      "executado_em": "2026-12-16T17:02:14-03:00",
       "eventos_validos": 16,
       "total_coletados": 16,
       "total_duplicatas": 0,
@@ -218,7 +218,7 @@
       }
     },
     "bilheteria_digital": {
-      "executado_em": "2026-12-16T04:51:53",
+      "executado_em": "2026-12-16T20:02:14",
       "eventos_validos": 28,
       "total_coletados": 28,
       "total_duplicatas": 0,
@@ -230,9 +230,9 @@
       "usou_fallback": false,
       "origem_tipo": "live",
       "idade_snapshot_dias": 0,
-      "quantidade_descartados": 1,
-      "quantidade_descartados_vencidos": 1,
-      "duracao_segundos": 3.223,
+      "quantidade_descartados": 0,
+      "quantidade_descartados_vencidos": 0,
+      "duracao_segundos": 4.511,
       "distribuicao_ra": {
         "Plano Piloto": 28
       },
@@ -243,7 +243,7 @@
       }
     },
     "turismo_civico": {
-      "executado_em": "2026-12-16T04:51:56",
+      "executado_em": "2026-12-16T20:02:18",
       "eventos_validos": 13,
       "total_coletados": 13,
       "total_duplicatas": 0,
@@ -270,7 +270,7 @@
       }
     },
     "infantil_familia": {
-      "executado_em": "2026-12-16T04:51:56",
+      "executado_em": "2026-12-16T20:02:18",
       "eventos_validos": 18,
       "total_coletados": 18,
       "total_duplicatas": 0,
@@ -304,7 +304,7 @@
       }
     },
     "ecoturismo_natureza": {
-      "executado_em": "2026-12-16T01:51:56-03:00",
+      "executado_em": "2026-12-16T17:02:18-03:00",
       "eventos_validos": 18,
       "total_coletados": 18,
       "total_duplicatas": 0,
@@ -339,7 +339,7 @@
       }
     },
     "bares_vida_noturna": {
-      "executado_em": "2026-12-16T01:51:56-03:00",
+      "executado_em": "2026-12-16T17:02:18-03:00",
       "eventos_validos": 65,
       "total_coletados": 65,
       "total_duplicatas": 0,
@@ -375,7 +375,7 @@
       }
     },
     "agenda_cultural_df": {
-      "executado_em": "2026-12-16T01:51:56-03:00",
+      "executado_em": "2026-12-16T17:02:18-03:00",
       "eventos_validos": 4,
       "total_coletados": 4,
       "total_duplicatas": 0,
@@ -386,7 +386,7 @@
       "idade_snapshot_dias": 0,
       "quantidade_descartados": 0,
       "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 3.321,
+      "duracao_segundos": 1.484,
       "distribuicao_ra": {
         "Ceilândia": 1,
         "Plano Piloto": 2,
@@ -400,7 +400,7 @@
       }
     },
     "grandes_shows_df": {
-      "executado_em": "2026-12-16T01:51:59-03:00",
+      "executado_em": "2026-12-16T17:02:20-03:00",
       "eventos_validos": 5,
       "total_coletados": 5,
       "total_duplicatas": 0,
@@ -413,7 +413,7 @@
       "idade_snapshot_dias": 0,
       "quantidade_descartados": 0,
       "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 0.276,
+      "duracao_segundos": 0.169,
       "distribuicao_ra": {
         "Plano Piloto": 4,
         "SIA": 1
@@ -504,6 +504,6 @@
     "[AVISO] Fonte 'tech_rpg_comunidades' operou em fallback offline RNF05",
     "[AVISO] Fonte 'agenda_cultural_df' operou em fallback offline RNF05",
     "[AVISO] Fonte 'grandes_shows_df' operou em fallback offline RNF05",
-    "[INFO] Existem 87 eventos pagos sem valor de 'preco_minimo' definido (sob consulta)."
+    "[INFO] Existem 88 eventos pagos sem valor de 'preco_minimo' definido (sob consulta)."
   ]
 }
