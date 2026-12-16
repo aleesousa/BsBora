@@ -1,9 +1,9 @@
 {
-  "executado_em": "2026-12-15T04:56:10-03:00",
-  "duracao_total_segundos": 10.46,
-  "total_eventos_consolidados": 304,
+  "executado_em": "2026-12-16T01:51:49-03:00",
+  "duracao_total_segundos": 11.013,
+  "total_eventos_consolidados": 303,
   "total_duplicatas_removidas": 0,
-  "total_descartados_vencidos": 111,
+  "total_descartados_vencidos": 112,
   "fontes_executadas": [
     "sympla",
     "geek_torneios",
@@ -22,7 +22,7 @@
   ],
   "detalhes_por_fonte": {
     "sympla": {
-      "executado_em": "2026-12-15T04:56:10-03:00",
+      "executado_em": "2026-12-16T01:51:49-03:00",
       "paginas_solicitadas": 4,
       "paginas_sucesso": 0,
       "paginas_falha": 1,
@@ -39,7 +39,7 @@
       "origem_tipo": "snapshot",
       "idade_snapshot_dias": 4,
       "quantidade_descartados_vencidos": 3,
-      "duracao_segundos": 0.113,
+      "duracao_segundos": 0.127,
       "distribuicao_ra": {},
       "distribuicao_categoria": {},
       "erros": [
@@ -47,7 +47,7 @@
       ]
     },
     "geek_torneios": {
-      "executado_em": "2026-12-15T04:56:10-03:00",
+      "executado_em": "2026-12-16T01:51:49-03:00",
       "fontes_consultadas": [
         "calendario_nerd_live"
       ],
@@ -61,7 +61,7 @@
       "origem_tipo": "live",
       "idade_snapshot_dias": 0,
       "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 0.695,
+      "duracao_segundos": 0.647,
       "distribuicao_ra": {
         "Plano Piloto": 1
       },
@@ -71,7 +71,7 @@
       "erros": []
     },
     "ccbb_brasilia": {
-      "executado_em": "2026-12-15T04:56:10-03:00",
+      "executado_em": "2026-12-16T01:51:49-03:00",
       "eventos_brutos": 6,
       "eventos_validos": 3,
       "eventos_descartados": 3,
@@ -81,7 +81,7 @@
       "origem_tipo": "snapshot",
       "idade_snapshot_dias": 4,
       "quantidade_descartados_vencidos": 3,
-      "duracao_segundos": 3.453,
+      "duracao_segundos": 3.253,
       "distribuicao_categoria": {
         "Exposições e Artes Visuais": 2,
         "Infantil e Oficinas": 1
@@ -89,7 +89,7 @@
       "erros": []
     },
     "espacos_culturais": {
-      "executado_em": "2026-12-15T04:56:14-03:00",
+      "executado_em": "2026-12-16T01:51:53-03:00",
       "duracao_segundos": 0.002,
       "total_coletados": 19,
       "total_validos": 19,
@@ -130,8 +130,8 @@
       }
     },
     "tech_rpg_comunidades": {
-      "executado_em": "2026-12-15T04:56:14-03:00",
-      "duracao_segundos": 0.119,
+      "executado_em": "2026-12-16T01:51:53-03:00",
+      "duracao_segundos": 0.151,
       "total_coletados": 10,
       "total_validos": 10,
       "eventos_validos": 10,
@@ -158,7 +158,7 @@
       }
     },
     "esportes_corridas": {
-      "executado_em": "2026-12-15T04:56:14-03:00",
+      "executado_em": "2026-12-16T01:51:53-03:00",
       "eventos_validos": 19,
       "total_coletados": 19,
       "total_duplicatas": 0,
@@ -186,7 +186,7 @@
       }
     },
     "gastronomia_feiras": {
-      "executado_em": "2026-12-15T04:56:14-03:00",
+      "executado_em": "2026-12-16T01:51:53-03:00",
       "eventos_validos": 16,
       "total_coletados": 16,
       "total_duplicatas": 0,
@@ -218,32 +218,32 @@
       }
     },
     "bilheteria_digital": {
-      "executado_em": "2026-12-15T07:56:14",
-      "eventos_validos": 27,
-      "total_coletados": 27,
+      "executado_em": "2026-12-16T04:51:53",
+      "eventos_validos": 28,
+      "total_coletados": 28,
       "total_duplicatas": 0,
       "total_gratuitos": 0,
-      "total_shows_musica": 27,
+      "total_shows_musica": 28,
       "total_teatros_comedia": 0,
       "tentativa_rede": true,
       "sucesso_rede": true,
       "usou_fallback": false,
       "origem_tipo": "live",
       "idade_snapshot_dias": 0,
-      "quantidade_descartados": 0,
-      "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 2.895,
+      "quantidade_descartados": 1,
+      "quantidade_descartados_vencidos": 1,
+      "duracao_segundos": 3.223,
       "distribuicao_ra": {
-        "Plano Piloto": 27
+        "Plano Piloto": 28
       },
       "distribuicao_categoria": {
-        "Show & Cultura": 18,
+        "Show & Cultura": 19,
         "Festivais & Festas": 6,
         "Show & Música": 3
       }
     },
     "turismo_civico": {
-      "executado_em": "2026-12-15T07:56:17",
+      "executado_em": "2026-12-16T04:51:56",
       "eventos_validos": 13,
       "total_coletados": 13,
       "total_duplicatas": 0,
@@ -270,7 +270,7 @@
       }
     },
     "infantil_familia": {
-      "executado_em": "2026-12-15T07:56:17",
+      "executado_em": "2026-12-16T04:51:56",
       "eventos_validos": 18,
       "total_coletados": 18,
       "total_duplicatas": 0,
@@ -304,7 +304,7 @@
       }
     },
     "ecoturismo_natureza": {
-      "executado_em": "2026-12-15T04:56:17-03:00",
+      "executado_em": "2026-12-16T01:51:56-03:00",
       "eventos_validos": 18,
       "total_coletados": 18,
       "total_duplicatas": 0,
@@ -339,7 +339,7 @@
       }
     },
     "bares_vida_noturna": {
-      "executado_em": "2026-12-15T04:56:17-03:00",
+      "executado_em": "2026-12-16T01:51:56-03:00",
       "eventos_validos": 65,
       "total_coletados": 65,
       "total_duplicatas": 0,
@@ -375,25 +375,24 @@
       }
     },
     "agenda_cultural_df": {
-      "executado_em": "2026-12-15T04:56:17-03:00",
-      "eventos_validos": 5,
-      "total_coletados": 5,
+      "executado_em": "2026-12-16T01:51:56-03:00",
+      "eventos_validos": 4,
+      "total_coletados": 4,
       "total_duplicatas": 0,
       "tentativa_rede": true,
-      "sucesso_rede": true,
-      "usou_fallback": false,
-      "origem_tipo": "live",
+      "sucesso_rede": false,
+      "usou_fallback": true,
+      "origem_tipo": "snapshot",
       "idade_snapshot_dias": 0,
       "quantidade_descartados": 0,
       "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 1.654,
+      "duracao_segundos": 3.321,
       "distribuicao_ra": {
-        "Plano Piloto": 3,
         "Ceilândia": 1,
+        "Plano Piloto": 2,
         "Taguatinga": 1
       },
       "distribuicao_categoria": {
-        "Gastronomia, Lazer e Feiras": 1,
         "Teatro e Artes Cênicas": 1,
         "Eventos Culturais": 1,
         "Música e Shows": 1,
@@ -401,7 +400,7 @@
       }
     },
     "grandes_shows_df": {
-      "executado_em": "2026-12-15T04:56:19-03:00",
+      "executado_em": "2026-12-16T01:51:59-03:00",
       "eventos_validos": 5,
       "total_coletados": 5,
       "total_duplicatas": 0,
@@ -414,7 +413,7 @@
       "idade_snapshot_dias": 0,
       "quantidade_descartados": 0,
       "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 1.519,
+      "duracao_segundos": 0.276,
       "distribuicao_ra": {
         "Plano Piloto": 4,
         "SIA": 1
@@ -430,7 +429,7 @@
     "Plano Piloto": 171,
     "Taguatinga": 16,
     "Ceilândia": 13,
-    "Águas Claras": 13,
+    "Águas Claras": 12,
     "Guará": 12,
     "Lago Sul": 12,
     "Samambaia": 7,
@@ -456,12 +455,12 @@
     "Candangolândia": 1
   },
   "distribuicao_categoria": {
-    "Eventos Culturais": 64,
+    "Eventos Culturais": 63,
     "Bares, Pubs e Vida Noturna": 55,
     "Música e Vida Noturna": 31,
+    "Show & Cultura": 19,
     "Esporte e Bem-Estar": 19,
-    "Gastronomia, Lazer e Feiras": 18,
-    "Show & Cultura": 18,
+    "Gastronomia, Lazer e Feiras": 17,
     "Ecoturismo & Natureza Ativa": 14,
     "Turismo Cívico & Solenidades": 8,
     "Infantil, Família & Parques": 8,
@@ -492,9 +491,9 @@
   },
   "distribuicao_origem_tipo": {
     "recorrente": 134,
-    "live": 117,
+    "live": 112,
     "editorial": 45,
-    "snapshot": 8
+    "snapshot": 12
   },
   "total_sincronizado_supabase": 0,
   "total_despublicados_supabase": 0,
@@ -503,7 +502,8 @@
     "[AVISO] Fonte 'sympla' operou em fallback offline RNF05 (snapshot com 4 dias de idade)",
     "[AVISO] Fonte 'ccbb_brasilia' operou em fallback offline RNF05 (snapshot com 4 dias de idade)",
     "[AVISO] Fonte 'tech_rpg_comunidades' operou em fallback offline RNF05",
+    "[AVISO] Fonte 'agenda_cultural_df' operou em fallback offline RNF05",
     "[AVISO] Fonte 'grandes_shows_df' operou em fallback offline RNF05",
-    "[INFO] Existem 89 eventos pagos sem valor de 'preco_minimo' definido (sob consulta)."
+    "[INFO] Existem 87 eventos pagos sem valor de 'preco_minimo' definido (sob consulta)."
   ]
 }

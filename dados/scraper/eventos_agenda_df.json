@@ -22,36 +22,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "d93bee1712ccb334",
-    "coletado_em": "2026-12-15T04:56:17-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-15T04:56:17-03:00"
-  },
-  {
-    "id_evento": "AGDF-caf-de-andrade-apresenta-chocotone-tostado-com-g",
-    "fonte": "agenda_cultural_df",
-    "nome_evento": "Café de Andrade apresenta chocotone tostado com gelato para o Natal",
-    "categoria": "Gastronomia, Lazer e Feiras",
-    "data_inicio": "2026-12-19",
-    "hora_inicio": "19:00",
-    "data_fim": "2026-12-19",
-    "hora_fim": "22:00",
-    "dia_semana": "sábado",
-    "local_nome": "Brasília — Agenda Cultural DF",
-    "endereco": "Brasília - DF",
-    "bairro": "",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7975,
-    "longitude": -47.8919,
-    "organizador": "Agenda Cultural DF",
-    "gratuito": false,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
-    "url_evento": "https://brasilia.deboa.com/gastronomia/cafe-de-andrade-apresenta-chocotone-tostado-com-gelato-para-o-natal/",
-    "publicado": true,
-    "hash_conteudo": "3d46e2ca7c4f2b8d",
-    "coletado_em": "2026-12-15T04:56:17-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-15T04:56:17-03:00"
+    "coletado_em": "2026-12-16T01:51:56-03:00",
+    "origem_tipo": "snapshot",
+    "verificado_em": "2026-12-16T01:51:56-03:00"
   },
   {
     "id_evento": "AGDF-sesc-df-circuito-cultural-ras",
@@ -76,9 +49,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "783b65cc1af8f5f6",
-    "coletado_em": "2026-12-15T04:56:17-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-15T04:56:17-03:00"
+    "coletado_em": "2026-12-16T01:51:56-03:00",
+    "origem_tipo": "snapshot",
+    "verificado_em": "2026-12-16T01:51:56-03:00"
   },
   {
     "id_evento": "AGDF-visite-bsb-orquestra-teatro-nacional",
@@ -103,9 +76,9 @@
     "url_evento": "https://www.visitebrasilia.com.br/",
     "publicado": true,
     "hash_conteudo": "1fd5656813df4951",
-    "coletado_em": "2026-12-15T04:56:17-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-15T04:56:17-03:00"
+    "coletado_em": "2026-12-16T01:51:56-03:00",
+    "origem_tipo": "snapshot",
+    "verificado_em": "2026-12-16T01:51:56-03:00"
   },
   {
     "id_evento": "AGDF-deboa-roteiro-feira-economia-criativa",
@@ -130,8 +103,8 @@
     "url_evento": "https://www.visitebrasilia.com.br/",
     "publicado": true,
     "hash_conteudo": "6ff8162fd1389386",
-    "coletado_em": "2026-12-15T04:56:17-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-15T04:56:17-03:00"
+    "coletado_em": "2026-12-16T01:51:56-03:00",
+    "origem_tipo": "snapshot",
+    "verificado_em": "2026-12-16T01:51:56-03:00"
   }
 ]
