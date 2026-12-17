@@ -1,9 +1,9 @@
 {
-  "executado_em": "2026-12-16T17:02:09-03:00",
-  "duracao_total_segundos": 10.863,
-  "total_eventos_consolidados": 303,
+  "executado_em": "2026-12-17T13:54:39-03:00",
+  "duracao_total_segundos": 10.184,
+  "total_eventos_consolidados": 300,
   "total_duplicatas_removidas": 0,
-  "total_descartados_vencidos": 112,
+  "total_descartados_vencidos": 113,
   "fontes_executadas": [
     "sympla",
     "geek_torneios",
@@ -22,7 +22,7 @@
   ],
   "detalhes_por_fonte": {
     "sympla": {
-      "executado_em": "2026-12-16T17:02:09-03:00",
+      "executado_em": "2026-12-17T13:54:39-03:00",
       "paginas_solicitadas": 4,
       "paginas_sucesso": 0,
       "paginas_falha": 1,
@@ -39,7 +39,7 @@
       "origem_tipo": "snapshot",
       "idade_snapshot_dias": 4,
       "quantidade_descartados_vencidos": 3,
-      "duracao_segundos": 0.11,
+      "duracao_segundos": 0.112,
       "distribuicao_ra": {},
       "distribuicao_categoria": {},
       "erros": [
@@ -47,7 +47,7 @@
       ]
     },
     "geek_torneios": {
-      "executado_em": "2026-12-16T17:02:09-03:00",
+      "executado_em": "2026-12-17T13:54:39-03:00",
       "fontes_consultadas": [
         "calendario_nerd_live"
       ],
@@ -61,7 +61,7 @@
       "origem_tipo": "live",
       "idade_snapshot_dias": 0,
       "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 0.556,
+      "duracao_segundos": 0.474,
       "distribuicao_ra": {
         "Plano Piloto": 1
       },
@@ -71,7 +71,7 @@
       "erros": []
     },
     "ccbb_brasilia": {
-      "executado_em": "2026-12-16T17:02:10-03:00",
+      "executado_em": "2026-12-17T13:54:40-03:00",
       "eventos_brutos": 6,
       "eventos_validos": 3,
       "eventos_descartados": 3,
@@ -81,7 +81,7 @@
       "origem_tipo": "snapshot",
       "idade_snapshot_dias": 4,
       "quantidade_descartados_vencidos": 3,
-      "duracao_segundos": 3.859,
+      "duracao_segundos": 4.224,
       "distribuicao_categoria": {
         "Exposições e Artes Visuais": 2,
         "Infantil e Oficinas": 1
@@ -89,7 +89,7 @@
       "erros": []
     },
     "espacos_culturais": {
-      "executado_em": "2026-12-16T17:02:14-03:00",
+      "executado_em": "2026-12-17T13:54:44-03:00",
       "duracao_segundos": 0.001,
       "total_coletados": 19,
       "total_validos": 19,
@@ -130,12 +130,12 @@
       }
     },
     "tech_rpg_comunidades": {
-      "executado_em": "2026-12-16T17:02:14-03:00",
-      "duracao_segundos": 0.158,
-      "total_coletados": 10,
-      "total_validos": 10,
-      "eventos_validos": 10,
-      "total_gratuitos": 10,
+      "executado_em": "2026-12-17T13:54:44-03:00",
+      "duracao_segundos": 0.151,
+      "total_coletados": 9,
+      "total_validos": 9,
+      "eventos_validos": 9,
+      "total_gratuitos": 9,
       "total_pagos": 0,
       "tentativa_rede": true,
       "sucesso_rede": true,
@@ -145,20 +145,20 @@
       "quantidade_descartados": 0,
       "quantidade_descartados_vencidos": 0,
       "distribuicao_ra": {
-        "Plano Piloto": 10
+        "Plano Piloto": 9
       },
       "distribuicao_categoria": {
         "Tecnologia e Inovação": 5,
-        "Geek e Tecnologia": 3,
+        "Geek e Tecnologia": 2,
         "Geek, RPG e Tabuleiros": 2
       },
       "detalhes_fontes": {
         "luma": 4,
-        "meetup": 6
+        "meetup": 5
       }
     },
     "esportes_corridas": {
-      "executado_em": "2026-12-16T17:02:14-03:00",
+      "executado_em": "2026-12-17T13:54:44-03:00",
       "eventos_validos": 19,
       "total_coletados": 19,
       "total_duplicatas": 0,
@@ -186,7 +186,7 @@
       }
     },
     "gastronomia_feiras": {
-      "executado_em": "2026-12-16T17:02:14-03:00",
+      "executado_em": "2026-12-17T13:54:44-03:00",
       "eventos_validos": 16,
       "total_coletados": 16,
       "total_duplicatas": 0,
@@ -218,12 +218,12 @@
       }
     },
     "bilheteria_digital": {
-      "executado_em": "2026-12-16T20:02:14",
-      "eventos_validos": 28,
-      "total_coletados": 28,
+      "executado_em": "2026-12-17T16:54:44",
+      "eventos_validos": 27,
+      "total_coletados": 27,
       "total_duplicatas": 0,
       "total_gratuitos": 0,
-      "total_shows_musica": 28,
+      "total_shows_musica": 27,
       "total_teatros_comedia": 0,
       "tentativa_rede": true,
       "sucesso_rede": true,
@@ -232,18 +232,18 @@
       "idade_snapshot_dias": 0,
       "quantidade_descartados": 0,
       "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 4.511,
+      "duracao_segundos": 3.607,
       "distribuicao_ra": {
-        "Plano Piloto": 28
+        "Plano Piloto": 27
       },
       "distribuicao_categoria": {
         "Show & Cultura": 19,
         "Festivais & Festas": 6,
-        "Show & Música": 3
+        "Show & Música": 2
       }
     },
     "turismo_civico": {
-      "executado_em": "2026-12-16T20:02:18",
+      "executado_em": "2026-12-17T16:54:48",
       "eventos_validos": 13,
       "total_coletados": 13,
       "total_duplicatas": 0,
@@ -270,7 +270,7 @@
       }
     },
     "infantil_familia": {
-      "executado_em": "2026-12-16T20:02:18",
+      "executado_em": "2026-12-17T16:54:48",
       "eventos_validos": 18,
       "total_coletados": 18,
       "total_duplicatas": 0,
@@ -304,7 +304,7 @@
       }
     },
     "ecoturismo_natureza": {
-      "executado_em": "2026-12-16T17:02:18-03:00",
+      "executado_em": "2026-12-17T13:54:48-03:00",
       "eventos_validos": 18,
       "total_coletados": 18,
       "total_duplicatas": 0,
@@ -339,7 +339,7 @@
       }
     },
     "bares_vida_noturna": {
-      "executado_em": "2026-12-16T17:02:18-03:00",
+      "executado_em": "2026-12-17T13:54:48-03:00",
       "eventos_validos": 65,
       "total_coletados": 65,
       "total_duplicatas": 0,
@@ -375,7 +375,7 @@
       }
     },
     "agenda_cultural_df": {
-      "executado_em": "2026-12-16T17:02:18-03:00",
+      "executado_em": "2026-12-17T13:54:48-03:00",
       "eventos_validos": 4,
       "total_coletados": 4,
       "total_duplicatas": 0,
@@ -386,7 +386,7 @@
       "idade_snapshot_dias": 0,
       "quantidade_descartados": 0,
       "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 1.484,
+      "duracao_segundos": 1.511,
       "distribuicao_ra": {
         "Ceilândia": 1,
         "Plano Piloto": 2,
@@ -400,7 +400,7 @@
       }
     },
     "grandes_shows_df": {
-      "executado_em": "2026-12-16T17:02:20-03:00",
+      "executado_em": "2026-12-17T13:54:49-03:00",
       "eventos_validos": 5,
       "total_coletados": 5,
       "total_duplicatas": 0,
@@ -413,7 +413,7 @@
       "idade_snapshot_dias": 0,
       "quantidade_descartados": 0,
       "quantidade_descartados_vencidos": 0,
-      "duracao_segundos": 0.169,
+      "duracao_segundos": 0.09,
       "distribuicao_ra": {
         "Plano Piloto": 4,
         "SIA": 1
@@ -426,7 +426,7 @@
     }
   },
   "distribuicao_ra": {
-    "Plano Piloto": 171,
+    "Plano Piloto": 168,
     "Taguatinga": 16,
     "Ceilândia": 13,
     "Águas Claras": 12,
@@ -457,7 +457,7 @@
   "distribuicao_categoria": {
     "Eventos Culturais": 63,
     "Bares, Pubs e Vida Noturna": 55,
-    "Música e Vida Noturna": 31,
+    "Música e Vida Noturna": 30,
     "Show & Cultura": 19,
     "Esporte e Bem-Estar": 19,
     "Gastronomia, Lazer e Feiras": 17,
@@ -471,8 +471,6 @@
     "Cinema e Audiovisual": 4,
     "Shows e Vida Noturna": 4,
     "Exposições e Artes Visuais": 3,
-    "Geek e Tecnologia": 3,
-    "Show & Música": 3,
     "Infantil, Família & Natureza": 3,
     "Infantil, Família & Teatro": 3,
     "Teatro e Comédia": 3,
@@ -480,6 +478,8 @@
     "Infantil e Oficinas": 2,
     "Geek, Quadrinhos e Feiras": 2,
     "Geek, RPG e Tabuleiros": 2,
+    "Geek e Tecnologia": 2,
+    "Show & Música": 2,
     "Ecoturismo & Cachoeiras": 2,
     "Ecoturismo & Aventura": 2,
     "Infantil, Família & Ciência": 2,
@@ -491,8 +491,8 @@
   },
   "distribuicao_origem_tipo": {
     "recorrente": 134,
-    "live": 112,
-    "editorial": 45,
+    "live": 110,
+    "editorial": 44,
     "snapshot": 12
   },
   "total_sincronizado_supabase": 0,
