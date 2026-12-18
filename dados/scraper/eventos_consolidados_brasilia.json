@@ -76,9 +76,9 @@
     "url_evento": "https://ccbb.com.br/brasilia/programacao/vik-muniz-a-olho-nu/",
     "publicado": true,
     "hash_conteudo": "e95ca9a4c5e04b35",
-    "coletado_em": "2026-12-17T13:54:40-03:00",
+    "coletado_em": "2026-12-18T13:29:30-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-17T13:54:40-03:00"
+    "verificado_em": "2026-12-18T13:29:30-03:00"
   },
   {
     "id_evento": "CCB-educativo-ccbb-infantil",
@@ -103,9 +103,9 @@
     "url_evento": "https://ccbb.com.br/brasilia/programacao/programa-educativo-ccbb/",
     "publicado": true,
     "hash_conteudo": "8a75e8ccf3b99230",
-    "coletado_em": "2026-12-17T13:54:40-03:00",
+    "coletado_em": "2026-12-18T13:29:30-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-17T13:54:40-03:00"
+    "verificado_em": "2026-12-18T13:29:30-03:00"
   },
   {
     "id_evento": "SMP-3656961",
@@ -238,9 +238,9 @@
     "url_evento": "https://ccbb.com.br/brasilia/programacao/corpos-territorios/",
     "publicado": true,
     "hash_conteudo": "9e58b69f0e60acf0",
-    "coletado_em": "2026-12-17T13:54:40-03:00",
+    "coletado_em": "2026-12-18T13:29:30-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-17T13:54:40-03:00"
+    "verificado_em": "2026-12-18T13:29:30-03:00"
   },
   {
     "id_evento": "SMP-3673484",
@@ -297,384 +297,6 @@
     "verificado_em": "2026-12-08T10:07:30-03:00"
   },
   {
-    "id_evento": "SMP-3666006",
-    "fonte": "sympla",
-    "nome_evento": "Colônia de Férias Fazendinha Agnus Day 15 a 17 de dezembro",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-12-15",
-    "hora_inicio": "14:00",
-    "data_fim": "2026-12-17",
-    "hora_fim": "17:00",
-    "dia_semana": "terça-feira",
-    "local_nome": "Chácara Agnus Day",
-    "endereco": "BR-060",
-    "bairro": "Recanto das Emas",
-    "regiao_administrativa": "Recanto das Emas",
-    "latitude": null,
-    "longitude": null,
-    "organizador": "Fazendinha Agnus Day",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6b0f3e7988426-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/colonia-de-ferias-fazendinha-agnus-day-15-a-17-de-dezembro/3666006",
-    "publicado": true,
-    "hash_conteudo": "91fc3fd6570f656e",
-    "coletado_em": "2026-12-08T10:07:30-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-08T10:07:30-03:00"
-  },
-  {
-    "id_evento": "SMP-3665925",
-    "fonte": "sympla",
-    "nome_evento": "Surra de Modão + Cardápio em Dobro | 16.12 | Varanda do Contexto",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-12-16",
-    "hora_inicio": "18:00",
-    "data_fim": "2026-12-17",
-    "hora_fim": "02:00",
-    "dia_semana": "quarta-feira",
-    "local_nome": "Contexto Bar e Restaurante",
-    "endereco": "SCES Trecho 2",
-    "bairro": "Setor de Clubes",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8165447,
-    "longitude": -47.8478338,
-    "organizador": "Contexto Bar & Restaurante",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6b0618015ef09-lg.png",
-    "url_evento": "https://www.sympla.com.br/evento/surra-de-modao-cardapio-em-dobro-16-12-varanda-do-contexto/3665925",
-    "publicado": true,
-    "hash_conteudo": "7129d1b493c0b74b",
-    "coletado_em": "2026-12-08T10:07:30-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-08T10:07:30-03:00"
-  },
-  {
-    "id_evento": "CUL-cx-brasilia-em-foco",
-    "fonte": "caixa_cultural",
-    "nome_evento": "Exposição Brasília em Foco: Arquitetura, Urbanismo e Memória",
-    "categoria": "Exposições e Artes Visuais",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "09:00:00",
-    "data_fim": "2026-12-31",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Caixa Cultural Brasília — Galerias Piccola",
-    "endereco": "SBS Quadra 4, Lotes 3/4, Asa Sul, Brasília - DF, 70092-900",
-    "bairro": "Asa Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7981,
-    "longitude": -47.8824,
-    "organizador": "Caixa Cultural Brasília",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=800&q=80",
-    "url_evento": "https://caixacultural.gov.br/Paginas/Brasilia.aspx",
-    "publicado": true,
-    "hash_conteudo": "408006dcf7445356",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
-  },
-  {
-    "id_evento": "TEC-meetup-gdg-brasilia-flutter-cloud",
-    "fonte": "meetup",
-    "nome_evento": "GDG Brasília: Google Developer Group — Cloud, Flutter & Firebase",
-    "categoria": "Tecnologia e Inovação",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "09:30:00",
-    "data_fim": "2026-12-17",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Espaço Multiplicidade Coworking",
-    "endereco": "SCRN 702/703 Bloco G Entrada 49, Asa Norte, Brasília - DF, 70710-700",
-    "bairro": "Asa Norte",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7836,
-    "longitude": -47.8894,
-    "organizador": "Google Developer Group Brasília",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://secure.meetupstatic.com/photos/event/gdg-brasilia.webp",
-    "url_evento": "https://www.meetup.com/gdg-brasilia/",
-    "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
-    "hash_conteudo": "9b31e8921f7b69be"
-  },
-  {
-    "id_evento": "CUL-infinu-feira-criativa",
-    "fonte": "shotgun_cena_indie",
-    "nome_evento": "Feira Criativa e Gastronômica da Infinu — Comunidade Criativa",
-    "categoria": "Gastronomia, Lazer e Feiras",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "10:00:00",
-    "data_fim": "2026-12-17",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Infinu Comunidade Criativa",
-    "endereco": "CRS 506 Bloco A, Loja 67, W2 Sul, Asa Sul, Brasília - DF, 70350-515",
-    "bairro": "Asa Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8123,
-    "longitude": -47.9038,
-    "organizador": "Infinu Comunidade Criativa",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80",
-    "url_evento": "https://shotgun.live/venues/infinu-comunidade-criativa",
-    "publicado": true,
-    "hash_conteudo": "b4fca046a72eb107",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
-  },
-  {
-    "id_evento": "CUL-rr-dente-feira-zines",
-    "fonte": "renato_russo",
-    "nome_evento": "Dente Feira de Zines, Quadrinhos e Publicações Independentes",
-    "categoria": "Geek, Quadrinhos e Feiras",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "11:00:00",
-    "data_fim": "2026-12-17",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Espaço Cultural Renato Russo — Praça Central e Mezanino",
-    "endereco": "CRS 508 Bloco A, W3 Sul, Asa Sul, Brasília - DF, 70351-515",
-    "bairro": "Asa Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8155,
-    "longitude": -47.9067,
-    "organizador": "Coletivo Dente & Secec-DF",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=800&q=80",
-    "url_evento": "https://www.df.gov.br/",
-    "publicado": true,
-    "hash_conteudo": "09665954aca9bc5a",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
-  },
-  {
-    "id_evento": "TEC-meetup-guilda-rpg-cerrado",
-    "fonte": "meetup",
-    "nome_evento": "Guilda de RPG do Cerrado: Mesa Aberta de D&D 5e e Tormenta 20",
-    "categoria": "Geek, RPG e Tabuleiros",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "14:00:00",
-    "data_fim": "2026-12-17",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Brasília Game Hub",
-    "endereco": "CLN 305 Bloco C, Subsolo, Asa Norte, Brasília - DF, 70730-545",
-    "bairro": "Asa Norte",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7725,
-    "longitude": -47.886,
-    "organizador": "Guilda de RPG do Cerrado",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://secure.meetupstatic.com/photos/event/guilda-rpg-cerrado.webp",
-    "url_evento": "https://www.meetup.com/guilda-rpg-cerrado/",
-    "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
-    "hash_conteudo": "397d53d8b59ac4b4"
-  },
-  {
-    "id_evento": "CUL-taguatinga-mercado-sul-vive",
-    "fonte": "espacos_culturais",
-    "nome_evento": "Mercado Sul Vive — Cultura Popular, Oficinas e Feira Criativa de Taguatinga",
-    "categoria": "Geek, Quadrinhos e Feiras",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "14:00:00",
-    "data_fim": "2026-12-20",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Beco do Mercado Sul (Mercado Sul Vive)",
-    "endereco": "QSB 12/13, Taguatinga Sul, Brasília - DF",
-    "bairro": "Taguatinga Sul",
-    "regiao_administrativa": "Taguatinga",
-    "latitude": -15.8447,
-    "longitude": -48.0558,
-    "organizador": "Coletivo Mercado Sul Vive",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&q=80",
-    "url_evento": "https://www.df.gov.br/",
-    "publicado": true,
-    "hash_conteudo": "9ad59e581af11065",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
-  },
-  {
-    "id_evento": "TEC-luma-pydf-encontro-mensal",
-    "fonte": "luma",
-    "nome_evento": "PyDF — Encontro da Comunidade Python Brasília e Ciência de Dados",
-    "categoria": "Tecnologia e Inovação",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "14:00:00",
-    "data_fim": "2026-12-17",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Hub de Inovação Biotic / Granja do Torto",
-    "endereco": "Parque Tecnológico BIOTIC, Lote 4, Edifício Terracap, Brasília - DF, 70635-815",
-    "bairro": "Granja do Torto",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7258,
-    "longitude": -47.9152,
-    "organizador": "Comunidade PyDF / Python Brasil",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.lumacdn.com/uploads/pydf-cover.png",
-    "url_evento": "https://lu.ma/pydf-df",
-    "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
-    "hash_conteudo": "c02dcd1bb227bddc"
-  },
-  {
-    "id_evento": "TEC-luma-clube-boardgames-colina",
-    "fonte": "luma",
-    "nome_evento": "Clube de Board Games e Jogos Modernos da Colina",
-    "categoria": "Geek, RPG e Tabuleiros",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "14:30:00",
-    "data_fim": "2026-12-17",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Centro Comunitário Athos Bulcão — UnB",
-    "endereco": "Campus Universitário Darcy Ribeiro, Asa Norte, Brasília - DF, 70910-900",
-    "bairro": "Asa Norte",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7618,
-    "longitude": -47.8702,
-    "organizador": "Coletivo Lúdico UnB & Board Games BSB",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.lumacdn.com/uploads/boardgames-colina.png",
-    "url_evento": "https://lu.ma/boardgames-unb",
-    "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
-    "hash_conteudo": "a44f20436bd15afd"
-  },
-  {
-    "id_evento": "CUL-cx-gente-arteira-oficinas",
-    "fonte": "caixa_cultural",
-    "nome_evento": "Programa Gente Arteira: Oficinas Gratuitas de Gravura e Modelagem",
-    "categoria": "Infantil e Oficinas",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "14:30:00",
-    "data_fim": "2026-12-20",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Caixa Cultural Brasília — Espaço Gente Arteira",
-    "endereco": "SBS Quadra 4, Lotes 3/4, Asa Sul, Brasília - DF, 70092-900",
-    "bairro": "Asa Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7981,
-    "longitude": -47.8824,
-    "organizador": "Programa Educativo Caixa Gente Arteira",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&q=80",
-    "url_evento": "https://caixacultural.gov.br/Paginas/GenteArteira.aspx",
-    "publicado": true,
-    "hash_conteudo": "1039c26841bd0772",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
-  },
-  {
-    "id_evento": "CUL-samambaia-complexo-cultural",
-    "fonte": "espacos_culturais",
-    "nome_evento": "Circuito Cultural, Teatro e Oficinas no Complexo Cultural de Samambaia",
-    "categoria": "Teatro e Artes Cênicas",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "15:00:00",
-    "data_fim": "2026-12-20",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Complexo Cultural de Samambaia",
-    "endereco": "QS 301, Conjunto 4, Lote 1, Samambaia Sul, Brasília - DF",
-    "bairro": "Samambaia Sul",
-    "regiao_administrativa": "Samambaia",
-    "latitude": -15.8758,
-    "longitude": -48.0844,
-    "organizador": "Secretaria de Cultura e Economia Criativa do DF",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
-    "url_evento": "https://www.df.gov.br/",
-    "publicado": true,
-    "hash_conteudo": "267aad11fb7695a3",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
-  },
-  {
-    "id_evento": "CUL-cine-brasilia-classicos",
-    "fonte": "cine_brasilia",
-    "nome_evento": "Festival Cine Brasília: Clássicos Restaurados e Cinema de Autor",
-    "categoria": "Cinema e Audiovisual",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "16:00:00",
-    "data_fim": "2026-12-17",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Cine Brasília",
-    "endereco": "SHCS EQS 106/107, Asa Sul, Brasília - DF, 70345-400",
-    "bairro": "Asa Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8105,
-    "longitude": -47.9015,
-    "organizador": "Box Cultural & Secretaria de Cultura do DF",
-    "gratuito": false,
-    "preco_minimo": 10.0,
-    "imagem_url": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&q=80",
-    "url_evento": "https://cinebrasilia.com",
-    "publicado": true,
-    "hash_conteudo": "38c5ab775bbeb7a0",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
-  },
-  {
-    "id_evento": "CUL-planaltina-complexo-cultural",
-    "fonte": "espacos_culturais",
-    "nome_evento": "Mostra de Arte Popular e Cinema Comunitário no Complexo Cultural de Planaltina",
-    "categoria": "Cinema e Audiovisual",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "16:00:00",
-    "data_fim": "2026-12-20",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Complexo Cultural de Planaltina",
-    "endereco": "Setor Recreativo e Cultural, Módulo L, Planaltina, Brasília - DF",
-    "bairro": "Planaltina",
-    "regiao_administrativa": "Planaltina",
-    "latitude": -15.6164,
-    "longitude": -47.6512,
-    "organizador": "Secretaria de Cultura e Economia Criativa do DF",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&q=80",
-    "url_evento": "https://www.df.gov.br/",
-    "publicado": true,
-    "hash_conteudo": "eb9255d7db1ebae7",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
-  },
-  {
     "id_evento": "SMP-3667165",
     "fonte": "sympla",
     "nome_evento": "We The Funk | 17.12 | Varanda do Contexto | O Funk é Nosso!",
@@ -697,114 +319,6 @@
     "url_evento": "https://www.sympla.com.br/evento/we-the-funk-17-12-varanda-do-contexto-o-funk-e-nosso/3667165",
     "publicado": true,
     "hash_conteudo": "bbf5dfcb8d566d95",
-    "coletado_em": "2026-12-08T10:07:30-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-08T10:07:30-03:00"
-  },
-  {
-    "id_evento": "CUL-galpao17-rock-vinil",
-    "fonte": "shotgun_cena_indie",
-    "nome_evento": "Encontro de Coletivos Independentes, Feira de Vinil e Rock no Galpão",
-    "categoria": "Shows e Vida Noturna",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "18:00:00",
-    "data_fim": "2026-12-17",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Galpão 17",
-    "endereco": "SMAS Trecho 3, Lote 17, SIA / Guará, Brasília - DF, 71200-030",
-    "bairro": "SIA",
-    "regiao_administrativa": "SIA",
-    "latitude": -15.8142,
-    "longitude": -47.9542,
-    "organizador": "Galpão 17 Brasília",
-    "gratuito": false,
-    "preco_minimo": 15.0,
-    "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
-    "url_evento": "https://shotgun.live/venues/galpao17",
-    "publicado": true,
-    "hash_conteudo": "9ec005fafb68c453",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
-  },
-  {
-    "id_evento": "TEC-meetup-aws-reinvent-watch-party",
-    "fonte": "meetup",
-    "nome_evento": "#29 - AWS re:Invent Watch & Build Party Brasília",
-    "categoria": "Tecnologia e Inovação",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "18:30:00",
-    "data_fim": "2026-12-17",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Brasília Game Hub",
-    "endereco": "SHCN CLN 305 Bloco C, Asa Norte, Brasília - DF, 70730-545",
-    "bairro": "Asa Norte",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7725,
-    "longitude": -47.886,
-    "organizador": "AWS User Group Brasília",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://secure.meetupstatic.com/photos/event/aws-reinvent-bsb.webp",
-    "url_evento": "https://www.meetup.com/aws-user-group-brasilia/",
-    "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
-    "hash_conteudo": "be7e20d82e06a848"
-  },
-  {
-    "id_evento": "CUL-balaio-cafe-adunb-unb",
-    "fonte": "espacos_culturais",
-    "nome_evento": "Balaio Café — Música ao Vivo, Saraus e Cultura na Casa do Professor (UnB)",
-    "categoria": "Música e Vida Noturna",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "18:30:00",
-    "data_fim": "2026-12-28",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Balaio Café (ADUnB — Campus Darcy Ribeiro)",
-    "endereco": "Campus Universitário Darcy Ribeiro, Gleba A, Asa Norte, Brasília - DF",
-    "bairro": "Asa Norte",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7634,
-    "longitude": -47.8682,
-    "organizador": "Balaio Café / ADUnB",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80",
-    "url_evento": "https://www.df.gov.br/",
-    "publicado": true,
-    "hash_conteudo": "f24c04fb68c30140",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
-  },
-  {
-    "id_evento": "SMP-3674055",
-    "fonte": "sympla",
-    "nome_evento": "Brasília Museu Aberto 2026 - Edição Cidade Luz - 2º lote de ingressos em breve!",
-    "categoria": "Cultura e Feiras",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "19:00",
-    "data_fim": "2026-12-17",
-    "hora_fim": "23:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Museu Nacional da República",
-    "endereco": "Eixo Monumental",
-    "bairro": "",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7885579,
-    "longitude": -47.8940371,
-    "organizador": "Instituto Artetude Cultural",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6b1147ae471cd-lg.png",
-    "url_evento": "https://www.sympla.com.br/evento/brasilia-museu-aberto-2026-edicao-cidade-luz-2o-lote-de-ingressos-em-breve/3674055",
-    "publicado": true,
-    "hash_conteudo": "c9c6389428428d6e",
     "coletado_em": "2026-12-08T10:07:30-03:00",
     "origem_tipo": "live",
     "verificado_em": "2026-12-08T10:07:30-03:00"
@@ -837,355 +351,112 @@
     "verificado_em": "2026-12-08T10:07:30-03:00"
   },
   {
-    "id_evento": "TEC-luma-ai-brasilia-meetup",
-    "fonte": "luma",
-    "nome_evento": "AI Brasília Meetup: Inteligência Artificial Generativa e LLMs na Prática",
-    "categoria": "Tecnologia e Inovação",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "19:00:00",
-    "data_fim": "2026-12-17",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "SebraeLab — Parque da Cidade",
-    "endereco": "Estacionamento 4, Parque da Cidade Sarah Kubitschek, Asa Sul, Brasília - DF, 70150-903",
-    "bairro": "Parque da Cidade",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7995,
-    "longitude": -47.905,
-    "organizador": "Comunidade AI Brasília & GenAI Developers",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.lumacdn.com/uploads/ai-brasilia-cover.png",
-    "url_evento": "https://lu.ma/ai-brasilia",
-    "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
-    "hash_conteudo": "5858163b163afbb0"
-  },
-  {
-    "id_evento": "CUL-conic-birosca-jazz",
-    "fonte": "shotgun_cena_indie",
-    "nome_evento": "Birosca Sonora: Noite de Jazz Instrumental e Coletivos do Conic",
-    "categoria": "Música e Vida Noturna",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "19:00:00",
-    "data_fim": "2026-12-17",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Birosca do Conic",
-    "endereco": "Setor de Diversões Sul (CONIC), Subsolo, Asa Sul, Brasília - DF, 70392-900",
-    "bairro": "Setor de Diversões Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7954,
-    "longitude": -47.8862,
-    "organizador": "Birosca Coletivo Criativo",
-    "gratuito": false,
-    "preco_minimo": 20.0,
-    "imagem_url": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80",
-    "url_evento": "https://shotgun.live/venues/birosca-do-conic",
-    "publicado": true,
-    "hash_conteudo": "8bc1a6c7be5c3eb9",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
-  },
-  {
-    "id_evento": "CUL-cx-mostra-cinema-latino",
+    "id_evento": "CUL-cx-brasilia-em-foco",
     "fonte": "caixa_cultural",
-    "nome_evento": "Mostra de Cinema Latino-Americano Contemporâneo",
-    "categoria": "Cinema e Audiovisual",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "19:00:00",
-    "data_fim": "2026-12-17",
+    "nome_evento": "Exposição Brasília em Foco: Arquitetura, Urbanismo e Memória",
+    "categoria": "Exposições e Artes Visuais",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "09:00:00",
+    "data_fim": "2026-12-31",
     "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Teatro da Caixa / Cinema Caixa Cultural",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Caixa Cultural Brasília — Galerias Piccola",
     "endereco": "SBS Quadra 4, Lotes 3/4, Asa Sul, Brasília - DF, 70092-900",
     "bairro": "Asa Sul",
     "regiao_administrativa": "Plano Piloto",
     "latitude": -15.7981,
     "longitude": -47.8824,
     "organizador": "Caixa Cultural Brasília",
-    "gratuito": false,
-    "preco_minimo": 10.0,
-    "imagem_url": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&q=80",
-    "url_evento": "https://caixacultural.gov.br/Paginas/Brasilia.aspx",
-    "publicado": true,
-    "hash_conteudo": "6b4f903bc8758c3e",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
-  },
-  {
-    "id_evento": "CUL-eixo-ibero-americano-funarte",
-    "fonte": "espacos_culturais",
-    "nome_evento": "Shows Independentes, Teatro e Galerias no Eixo Cultural Ibero-americano (Funarte)",
-    "categoria": "Música e Vida Noturna",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "19:00:00",
-    "data_fim": "2026-12-28",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Eixo Cultural Ibero-americano (antiga Funarte Brasília)",
-    "endereco": "SDC Lote 2, Eixo Monumental (entre a Torre de TV e o Clube do Choro)",
-    "bairro": "Zona Cívico-Administrativa",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7921,
-    "longitude": -47.8942,
-    "organizador": "Secec-DF / Funarte",
     "gratuito": true,
     "preco_minimo": 0.0,
-    "imagem_url": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80",
-    "url_evento": "https://www.df.gov.br/",
+    "imagem_url": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=800&q=80",
+    "url_evento": "https://caixacultural.gov.br/Paginas/Brasilia.aspx",
     "publicado": true,
-    "hash_conteudo": "f54ccbfc0db15e04",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "hash_conteudo": "cc1931a2b52ac7a9",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
+    "verificado_em": "2026-12-18T13:29:34-03:00"
   },
   {
-    "id_evento": "SMP-3660626",
-    "fonte": "sympla",
-    "nome_evento": "PMDF in Concert - Tropicalíssimo de Natal",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "19:30",
-    "data_fim": "2026-12-17",
-    "hora_fim": "21:30",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Teatro Poupex",
-    "endereco": "SMU",
+    "id_evento": "TEC-meetup-gdg-brasilia-flutter-cloud",
+    "fonte": "meetup",
+    "nome_evento": "GDG Brasília: Google Developer Group — Cloud, Flutter & Firebase",
+    "categoria": "Tecnologia e Inovação",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "09:30:00",
+    "data_fim": "2026-12-18",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Espaço Multiplicidade Coworking",
+    "endereco": "SCRN 702/703 Bloco G Entrada 49, Asa Norte, Brasília - DF, 70710-700",
     "bairro": "Asa Norte",
     "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7634542,
-    "longitude": -47.8800995,
-    "organizador": "Polícia Militar do Distrito Federal",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://images.sympla.com.br/6b00950fd877c-lg.jpg",
-    "url_evento": "https://www.sympla.com.br/evento/pmdf-in-concert-tropicalissimo-de-natal/3660626",
+    "latitude": -15.7836,
+    "longitude": -47.8894,
+    "organizador": "Google Developer Group Brasília",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://secure.meetupstatic.com/photos/event/gdg-brasilia.webp",
+    "url_evento": "https://www.meetup.com/gdg-brasilia/",
     "publicado": true,
-    "hash_conteudo": "611a03742980619f",
-    "coletado_em": "2026-12-08T10:07:30-03:00",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-08T10:07:30-03:00"
-  },
-  {
-    "id_evento": "CUL-gama-teatro-sesc-paulo-gracindo",
-    "fonte": "espacos_culturais",
-    "nome_evento": "Temporada Cênica e Música no Teatro Sesc Paulo Gracindo (Gama)",
-    "categoria": "Teatro e Artes Cênicas",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "19:30:00",
-    "data_fim": "2026-12-20",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Teatro Sesc Paulo Gracindo — Sesc Gama",
-    "endereco": "Setor Leste Industrial, QI 1, Gama, Brasília - DF",
-    "bairro": "Setor Leste",
-    "regiao_administrativa": "Gama",
-    "latitude": -16.0172,
-    "longitude": -48.0461,
-    "organizador": "Sesc-DF",
-    "gratuito": false,
-    "preco_minimo": 15.0,
-    "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
-    "url_evento": "https://www.df.gov.br/",
-    "publicado": true,
-    "hash_conteudo": "8c3dc457c0d5ad09",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
+    "verificado_em": "2026-12-18T13:29:34-03:00",
+    "hash_conteudo": "0471173a6f62546b"
   },
   {
-    "id_evento": "CUL-teatro-sesc-garagem-913-sul",
-    "fonte": "espacos_culturais",
-    "nome_evento": "Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
-    "categoria": "Teatro e Artes Cênicas",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "20:00:00",
-    "data_fim": "2026-12-28",
+    "id_evento": "CUL-infinu-feira-criativa",
+    "fonte": "shotgun_cena_indie",
+    "nome_evento": "Feira Criativa e Gastronômica da Infinu — Comunidade Criativa",
+    "categoria": "Gastronomia, Lazer e Feiras",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "10:00:00",
+    "data_fim": "2026-12-18",
     "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Teatro Sesc Garagem — 913 Sul",
-    "endereco": "SEPS 713/913, Lote E, Asa Sul, Brasília - DF",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Infinu Comunidade Criativa",
+    "endereco": "CRS 506 Bloco A, Loja 67, W2 Sul, Asa Sul, Brasília - DF, 70350-515",
     "bairro": "Asa Sul",
     "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8211,
-    "longitude": -47.9178,
-    "organizador": "Sesc-DF",
-    "gratuito": false,
-    "preco_minimo": 20.0,
-    "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
-    "url_evento": "https://www.df.gov.br/",
+    "latitude": -15.8123,
+    "longitude": -47.9038,
+    "organizador": "Infinu Comunidade Criativa",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80",
+    "url_evento": "https://shotgun.live/venues/infinu-comunidade-criativa",
     "publicado": true,
-    "hash_conteudo": "42fddafa9596d3f1",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
+    "hash_conteudo": "e74d20d1bc1b9476",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
   },
   {
-    "id_evento": "CUL-arena-brb-nilson-nelson-shows",
-    "fonte": "espacos_culturais",
-    "nome_evento": "Grandes Shows e Festivais no Ginásio Nilson Nelson / Arena BRB",
-    "categoria": "Shows e Vida Noturna",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "20:00:00",
-    "data_fim": "2026-12-28",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Ginásio Nilson Nelson (Arena BRB)",
-    "endereco": "SRPN Trecho 1, Eixo Monumental, Asa Norte, Brasília - DF",
-    "bairro": "Asa Norte",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7815,
-    "longitude": -47.8998,
-    "organizador": "Arena BRB Brasília",
-    "gratuito": false,
-    "preco_minimo": 60.0,
-    "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
-    "url_evento": "https://www.df.gov.br/",
-    "publicado": true,
-    "hash_conteudo": "74cff31798cbf1d7",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
-  },
-  {
-    "id_evento": "CUL-rr-mostra-cenica-508",
+    "id_evento": "CUL-rr-dente-feira-zines",
     "fonte": "renato_russo",
-    "nome_evento": "Mostra Cênica 508 Sul: Dança e Teatro Contemporâneo",
-    "categoria": "Teatro e Artes Cênicas",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "20:00:00",
-    "data_fim": "2026-12-17",
+    "nome_evento": "Dente Feira de Zines, Quadrinhos e Publicações Independentes",
+    "categoria": "Geek, Quadrinhos e Feiras",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "11:00:00",
+    "data_fim": "2026-12-18",
     "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Espaço Cultural Renato Russo — Teatro Galpão",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Espaço Cultural Renato Russo — Praça Central e Mezanino",
     "endereco": "CRS 508 Bloco A, W3 Sul, Asa Sul, Brasília - DF, 70351-515",
     "bairro": "Asa Sul",
     "regiao_administrativa": "Plano Piloto",
     "latitude": -15.8155,
     "longitude": -47.9067,
-    "organizador": "Instituto Janelas da Arte & Secec-DF",
-    "gratuito": false,
-    "preco_minimo": 10.0,
-    "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
-    "url_evento": "https://www.df.gov.br/",
-    "publicado": true,
-    "hash_conteudo": "11989452e6667bdd",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
-  },
-  {
-    "id_evento": "CUL-casa-thomas-jefferson-hall",
-    "fonte": "espacos_culturais",
-    "nome_evento": "Sextas Musicais e Concertos de Câmara na Casa Thomas Jefferson Hall",
-    "categoria": "Música e Vida Noturna",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "20:00:00",
-    "data_fim": "2026-12-28",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Casa Thomas Jefferson — Asa Sul",
-    "endereco": "SEPS 706/906, Conjunto B, Asa Sul, Brasília - DF",
-    "bairro": "Asa Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8092,
-    "longitude": -47.9081,
-    "organizador": "Casa Thomas Jefferson",
+    "organizador": "Coletivo Dente & Secec-DF",
     "gratuito": true,
     "preco_minimo": 0.0,
-    "imagem_url": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80",
+    "imagem_url": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=800&q=80",
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
-    "hash_conteudo": "383ba974ea3c5ef3",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
-  },
-  {
-    "id_evento": "CUL-teatro-dos-bancarios-314-sul",
-    "fonte": "espacos_culturais",
-    "nome_evento": "Temporada de Teatro, Stand-up e Shows Intimistas no Teatro dos Bancários",
-    "categoria": "Teatro e Artes Cênicas",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "20:00:00",
-    "data_fim": "2026-12-28",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Teatro dos Bancários",
-    "endereco": "EQS 314/315, Bloco A, Asa Sul, Brasília - DF",
-    "bairro": "Asa Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8235,
-    "longitude": -47.9128,
-    "organizador": "Sindicato dos Bancários DF",
-    "gratuito": false,
-    "preco_minimo": 30.0,
-    "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
-    "url_evento": "https://www.df.gov.br/",
-    "publicado": true,
-    "hash_conteudo": "32851aa898394054",
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00"
-  },
-  {
-    "id_evento": "TEC-meetup-19869ab53c",
-    "fonte": "meetup",
-    "nome_evento": "Mundo Lingo Brasília",
-    "categoria": "Geek e Tecnologia",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "22:00:00",
-    "data_fim": "2026-12-17",
-    "hora_fim": "22:00:00",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Black Sheep",
-    "endereco": "Asa Norte Superquadra Norte 102 CLN 102 Bloco A, Loja 52 - Asa Norte, Brasília - DF, 70722-510, Brasília",
-    "bairro": "Brasília",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7725,
-    "longitude": -47.886,
-    "organizador": "Mundo Lingo Brasilia",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://www.meetup.com/images/fallbacks/redesign/group-cover-3-square.webp",
-    "url_evento": "https://www.meetup.com/mundo-lingo-brasilia/events/317646917/",
-    "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
-    "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
-    "hash_conteudo": "6351a31f08b6ef27"
-  },
-  {
-    "id_evento": "bilheteria-beto-dourah-canta-beto-guedes-2026-12-17",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "BETO DOURAH CANTA BETO GUEDES",
-    "categoria": "Show & Cultura",
-    "data_inicio": "2026-12-17",
-    "hora_inicio": "",
-    "data_fim": "2026-12-17",
-    "hora_fim": "",
-    "dia_semana": "quinta-feira",
-    "local_nome": "Clube do Choro de Brasília",
-    "endereco": "SDC Bloco G, Eixo Monumental",
-    "bairro": "Eixo Monumental",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7915,
-    "longitude": -47.8978,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71124a.jpg?1794332524000",
-    "url_evento": "https://www.bilheteriadigital.com/beto-dourah-canta-beto-guedes-17-de-dezembro",
-    "publicado": true,
-    "hash_conteudo": "f86cfec84b8cafeaad986fffab8335a9b0a684b2b8f562cec108eaccf6b8d32d",
-    "coletado_em": "2026-12-17T16:54:44.711929",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "hash_conteudo": "cd8c4b6dac6440f2",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
   },
   {
     "id_evento": "FEIRA-mane-mercado-brasilia",
@@ -1209,10 +480,172 @@
     "imagem_url": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80",
     "url_evento": "https://mane.com.vc/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "6698b8541139be80"
+  },
+  {
+    "id_evento": "TEC-meetup-guilda-rpg-cerrado",
+    "fonte": "meetup",
+    "nome_evento": "Guilda de RPG do Cerrado: Mesa Aberta de D&D 5e e Tormenta 20",
+    "categoria": "Geek, RPG e Tabuleiros",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "14:00:00",
+    "data_fim": "2026-12-18",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Brasília Game Hub",
+    "endereco": "CLN 305 Bloco C, Subsolo, Asa Norte, Brasília - DF, 70730-545",
+    "bairro": "Asa Norte",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7725,
+    "longitude": -47.886,
+    "organizador": "Guilda de RPG do Cerrado",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://secure.meetupstatic.com/photos/event/guilda-rpg-cerrado.webp",
+    "url_evento": "https://www.meetup.com/guilda-rpg-cerrado/",
+    "publicado": true,
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
+    "hash_conteudo": "df12168712b03f7a"
+  },
+  {
+    "id_evento": "CUL-taguatinga-mercado-sul-vive",
+    "fonte": "espacos_culturais",
+    "nome_evento": "Mercado Sul Vive — Cultura Popular, Oficinas e Feira Criativa de Taguatinga",
+    "categoria": "Geek, Quadrinhos e Feiras",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "14:00:00",
+    "data_fim": "2026-12-20",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Beco do Mercado Sul (Mercado Sul Vive)",
+    "endereco": "QSB 12/13, Taguatinga Sul, Brasília - DF",
+    "bairro": "Taguatinga Sul",
+    "regiao_administrativa": "Taguatinga",
+    "latitude": -15.8447,
+    "longitude": -48.0558,
+    "organizador": "Coletivo Mercado Sul Vive",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&q=80",
+    "url_evento": "https://www.df.gov.br/",
+    "publicado": true,
+    "hash_conteudo": "9478ca396c786377",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
+  },
+  {
+    "id_evento": "TEC-luma-pydf-encontro-mensal",
+    "fonte": "luma",
+    "nome_evento": "PyDF — Encontro da Comunidade Python Brasília e Ciência de Dados",
+    "categoria": "Tecnologia e Inovação",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "14:00:00",
+    "data_fim": "2026-12-18",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Hub de Inovação Biotic / Granja do Torto",
+    "endereco": "Parque Tecnológico BIOTIC, Lote 4, Edifício Terracap, Brasília - DF, 70635-815",
+    "bairro": "Granja do Torto",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7258,
+    "longitude": -47.9152,
+    "organizador": "Comunidade PyDF / Python Brasil",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.lumacdn.com/uploads/pydf-cover.png",
+    "url_evento": "https://lu.ma/pydf-df",
+    "publicado": true,
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
+    "hash_conteudo": "79124c9da704dece"
+  },
+  {
+    "id_evento": "TEC-luma-clube-boardgames-colina",
+    "fonte": "luma",
+    "nome_evento": "Clube de Board Games e Jogos Modernos da Colina",
+    "categoria": "Geek, RPG e Tabuleiros",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "14:30:00",
+    "data_fim": "2026-12-18",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Centro Comunitário Athos Bulcão — UnB",
+    "endereco": "Campus Universitário Darcy Ribeiro, Asa Norte, Brasília - DF, 70910-900",
+    "bairro": "Asa Norte",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7618,
+    "longitude": -47.8702,
+    "organizador": "Coletivo Lúdico UnB & Board Games BSB",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.lumacdn.com/uploads/boardgames-colina.png",
+    "url_evento": "https://lu.ma/boardgames-unb",
+    "publicado": true,
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
+    "hash_conteudo": "47fd33d686855afa"
+  },
+  {
+    "id_evento": "CUL-cx-gente-arteira-oficinas",
+    "fonte": "caixa_cultural",
+    "nome_evento": "Programa Gente Arteira: Oficinas Gratuitas de Gravura e Modelagem",
+    "categoria": "Infantil e Oficinas",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "14:30:00",
+    "data_fim": "2026-12-20",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Caixa Cultural Brasília — Espaço Gente Arteira",
+    "endereco": "SBS Quadra 4, Lotes 3/4, Asa Sul, Brasília - DF, 70092-900",
+    "bairro": "Asa Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7981,
+    "longitude": -47.8824,
+    "organizador": "Programa Educativo Caixa Gente Arteira",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&q=80",
+    "url_evento": "https://caixacultural.gov.br/Paginas/GenteArteira.aspx",
+    "publicado": true,
+    "hash_conteudo": "64f23d7e1fd6d2a7",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
+  },
+  {
+    "id_evento": "CUL-samambaia-complexo-cultural",
+    "fonte": "espacos_culturais",
+    "nome_evento": "Circuito Cultural, Teatro e Oficinas no Complexo Cultural de Samambaia",
+    "categoria": "Teatro e Artes Cênicas",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "15:00:00",
+    "data_fim": "2026-12-20",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Complexo Cultural de Samambaia",
+    "endereco": "QS 301, Conjunto 4, Lote 1, Samambaia Sul, Brasília - DF",
+    "bairro": "Samambaia Sul",
+    "regiao_administrativa": "Samambaia",
+    "latitude": -15.8758,
+    "longitude": -48.0844,
+    "organizador": "Secretaria de Cultura e Economia Criativa do DF",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
+    "url_evento": "https://www.df.gov.br/",
+    "publicado": true,
+    "hash_conteudo": "a3b825d774574bff",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
   },
   {
     "id_evento": "BAR-fausto-manoel-406-sul",
@@ -1237,9 +670,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "be72740a27ee2fdc",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-fausto-manoel-sudoeste",
@@ -1264,9 +697,63 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "388a2194b2c2f384",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
+  },
+  {
+    "id_evento": "CUL-cine-brasilia-classicos",
+    "fonte": "cine_brasilia",
+    "nome_evento": "Festival Cine Brasília: Clássicos Restaurados e Cinema de Autor",
+    "categoria": "Cinema e Audiovisual",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "16:00:00",
+    "data_fim": "2026-12-18",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Cine Brasília",
+    "endereco": "SHCS EQS 106/107, Asa Sul, Brasília - DF, 70345-400",
+    "bairro": "Asa Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.8105,
+    "longitude": -47.9015,
+    "organizador": "Box Cultural & Secretaria de Cultura do DF",
+    "gratuito": false,
+    "preco_minimo": 10.0,
+    "imagem_url": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&q=80",
+    "url_evento": "https://cinebrasilia.com",
+    "publicado": true,
+    "hash_conteudo": "560c2260d9fa8fa1",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
+  },
+  {
+    "id_evento": "CUL-planaltina-complexo-cultural",
+    "fonte": "espacos_culturais",
+    "nome_evento": "Mostra de Arte Popular e Cinema Comunitário no Complexo Cultural de Planaltina",
+    "categoria": "Cinema e Audiovisual",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "16:00:00",
+    "data_fim": "2026-12-20",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Complexo Cultural de Planaltina",
+    "endereco": "Setor Recreativo e Cultural, Módulo L, Planaltina, Brasília - DF",
+    "bairro": "Planaltina",
+    "regiao_administrativa": "Planaltina",
+    "latitude": -15.6164,
+    "longitude": -47.6512,
+    "organizador": "Secretaria de Cultura e Economia Criativa do DF",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&q=80",
+    "url_evento": "https://www.df.gov.br/",
+    "publicado": true,
+    "hash_conteudo": "4b9d59557f7f9e7a",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
   },
   {
     "id_evento": "BAR-oficina-bar-105-norte",
@@ -1291,9 +778,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "471a897012fd4de7",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-bar-do-mendes-410-norte",
@@ -1318,9 +805,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "c0caa3c70da76824",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-sarara-bar-petiscaria-gama",
@@ -1345,9 +832,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "cbaf219eea77f32f",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-porks-aguas-claras",
@@ -1372,9 +859,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "8078bef67b090afa",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-mavericks-choperia-vicente-pires",
@@ -1399,9 +886,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "111baded36cd8aaa",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-villa-carioca-aguas-claras",
@@ -1426,9 +913,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "379e78f980b76930",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "FEST-comida-di-buteco-df",
@@ -1452,9 +939,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=800&q=80",
     "url_evento": "https://www.comidadibuteco.com.br/brasilia",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "e9d1a6a753a1d231"
   },
   {
@@ -1480,9 +967,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "b26f349c169a03e5",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-bar-do-chaguinha-ceilandia",
@@ -1507,9 +994,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "ed71b778638bf865",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-caju-limao-sudoeste",
@@ -1534,9 +1021,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "7269051912b9ea2f",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-porks-samambaia-chope",
@@ -1561,9 +1048,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "a7a2d319909a7096",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-jotaka-cozinha-bar-ceilandia",
@@ -1588,9 +1075,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "c73b73ca985238aa",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-primeiro-bar-sig-happy-hour",
@@ -1615,9 +1102,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "071eccdb50f173dc",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-porks-asa-sul-103",
@@ -1642,9 +1129,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "08044b50fa21d764",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-bar-do-antenor-taguatinga-sul",
@@ -1669,9 +1156,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "03d53b401c00a0c2",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-brasaria-sobradinho",
@@ -1696,9 +1183,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "fea663ba78786c51",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-altas-gastrobar-206-norte",
@@ -1723,9 +1210,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "67d0e52638ff9c60",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "SMP-3666044",
@@ -1777,9 +1264,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "00642ba3d7c94c6c",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-pinella-408-norte-musica-vinil",
@@ -1804,9 +1291,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "fc2859fea1ffceb9",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-refugio-cozinha-bar-samambaia",
@@ -1831,9 +1318,36 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "a270929b9ff642a2",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
+  },
+  {
+    "id_evento": "CUL-galpao17-rock-vinil",
+    "fonte": "shotgun_cena_indie",
+    "nome_evento": "Encontro de Coletivos Independentes, Feira de Vinil e Rock no Galpão",
+    "categoria": "Shows e Vida Noturna",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "18:00:00",
+    "data_fim": "2026-12-18",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Galpão 17",
+    "endereco": "SMAS Trecho 3, Lote 17, SIA / Guará, Brasília - DF, 71200-030",
+    "bairro": "SIA",
+    "regiao_administrativa": "SIA",
+    "latitude": -15.8142,
+    "longitude": -47.9542,
+    "organizador": "Galpão 17 Brasília",
+    "gratuito": false,
+    "preco_minimo": 15.0,
+    "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+    "url_evento": "https://shotgun.live/venues/galpao17",
+    "publicado": true,
+    "hash_conteudo": "43d34648c6fcbc3b",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
   },
   {
     "id_evento": "BAR-caravellas-rock-bar-taguatinga",
@@ -1858,9 +1372,63 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "8d6ee79b77e7720b",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
+  },
+  {
+    "id_evento": "TEC-meetup-aws-reinvent-watch-party",
+    "fonte": "meetup",
+    "nome_evento": "#29 - AWS re:Invent Watch & Build Party Brasília",
+    "categoria": "Tecnologia e Inovação",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "18:30:00",
+    "data_fim": "2026-12-18",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Brasília Game Hub",
+    "endereco": "SHCN CLN 305 Bloco C, Asa Norte, Brasília - DF, 70730-545",
+    "bairro": "Asa Norte",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7725,
+    "longitude": -47.886,
+    "organizador": "AWS User Group Brasília",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://secure.meetupstatic.com/photos/event/aws-reinvent-bsb.webp",
+    "url_evento": "https://www.meetup.com/aws-user-group-brasilia/",
+    "publicado": true,
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
+    "hash_conteudo": "c691399eaa0511d1"
+  },
+  {
+    "id_evento": "CUL-balaio-cafe-adunb-unb",
+    "fonte": "espacos_culturais",
+    "nome_evento": "Balaio Café — Música ao Vivo, Saraus e Cultura na Casa do Professor (UnB)",
+    "categoria": "Música e Vida Noturna",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "18:30:00",
+    "data_fim": "2026-12-28",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Balaio Café (ADUnB — Campus Darcy Ribeiro)",
+    "endereco": "Campus Universitário Darcy Ribeiro, Gleba A, Asa Norte, Brasília - DF",
+    "bairro": "Asa Norte",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7634,
+    "longitude": -47.8682,
+    "organizador": "Balaio Café / ADUnB",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80",
+    "url_evento": "https://www.df.gov.br/",
+    "publicado": true,
+    "hash_conteudo": "7966b51b3afd56da",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
   },
   {
     "id_evento": "FEIRA-quituart-lago-norte",
@@ -1884,9 +1452,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80",
     "url_evento": "https://www.quituart.com.br",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "85f3a6e1960c0004"
   },
   {
@@ -1915,6 +1483,141 @@
     "coletado_em": "2026-12-08T10:07:30-03:00",
     "origem_tipo": "live",
     "verificado_em": "2026-12-08T10:07:30-03:00"
+  },
+  {
+    "id_evento": "TEC-luma-ai-brasilia-meetup",
+    "fonte": "luma",
+    "nome_evento": "AI Brasília Meetup: Inteligência Artificial Generativa e LLMs na Prática",
+    "categoria": "Tecnologia e Inovação",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "19:00:00",
+    "data_fim": "2026-12-18",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "SebraeLab — Parque da Cidade",
+    "endereco": "Estacionamento 4, Parque da Cidade Sarah Kubitschek, Asa Sul, Brasília - DF, 70150-903",
+    "bairro": "Parque da Cidade",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7995,
+    "longitude": -47.905,
+    "organizador": "Comunidade AI Brasília & GenAI Developers",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.lumacdn.com/uploads/ai-brasilia-cover.png",
+    "url_evento": "https://lu.ma/ai-brasilia",
+    "publicado": true,
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
+    "hash_conteudo": "d1e4499259e20f63"
+  },
+  {
+    "id_evento": "CUL-conic-birosca-jazz",
+    "fonte": "shotgun_cena_indie",
+    "nome_evento": "Birosca Sonora: Noite de Jazz Instrumental e Coletivos do Conic",
+    "categoria": "Música e Vida Noturna",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "19:00:00",
+    "data_fim": "2026-12-18",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Birosca do Conic",
+    "endereco": "Setor de Diversões Sul (CONIC), Subsolo, Asa Sul, Brasília - DF, 70392-900",
+    "bairro": "Setor de Diversões Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7954,
+    "longitude": -47.8862,
+    "organizador": "Birosca Coletivo Criativo",
+    "gratuito": false,
+    "preco_minimo": 20.0,
+    "imagem_url": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80",
+    "url_evento": "https://shotgun.live/venues/birosca-do-conic",
+    "publicado": true,
+    "hash_conteudo": "b2c45e5b068f28e0",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
+  },
+  {
+    "id_evento": "CUL-cx-mostra-cinema-latino",
+    "fonte": "caixa_cultural",
+    "nome_evento": "Mostra de Cinema Latino-Americano Contemporâneo",
+    "categoria": "Cinema e Audiovisual",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "19:00:00",
+    "data_fim": "2026-12-18",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Teatro da Caixa / Cinema Caixa Cultural",
+    "endereco": "SBS Quadra 4, Lotes 3/4, Asa Sul, Brasília - DF, 70092-900",
+    "bairro": "Asa Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7981,
+    "longitude": -47.8824,
+    "organizador": "Caixa Cultural Brasília",
+    "gratuito": false,
+    "preco_minimo": 10.0,
+    "imagem_url": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&q=80",
+    "url_evento": "https://caixacultural.gov.br/Paginas/Brasilia.aspx",
+    "publicado": true,
+    "hash_conteudo": "4ffcd7a86cb48845",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
+  },
+  {
+    "id_evento": "CUL-eixo-ibero-americano-funarte",
+    "fonte": "espacos_culturais",
+    "nome_evento": "Shows Independentes, Teatro e Galerias no Eixo Cultural Ibero-americano (Funarte)",
+    "categoria": "Música e Vida Noturna",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "19:00:00",
+    "data_fim": "2026-12-28",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Eixo Cultural Ibero-americano (antiga Funarte Brasília)",
+    "endereco": "SDC Lote 2, Eixo Monumental (entre a Torre de TV e o Clube do Choro)",
+    "bairro": "Zona Cívico-Administrativa",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7921,
+    "longitude": -47.8942,
+    "organizador": "Secec-DF / Funarte",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80",
+    "url_evento": "https://www.df.gov.br/",
+    "publicado": true,
+    "hash_conteudo": "920960d3ce4a22e7",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
+  },
+  {
+    "id_evento": "CUL-gama-teatro-sesc-paulo-gracindo",
+    "fonte": "espacos_culturais",
+    "nome_evento": "Temporada Cênica e Música no Teatro Sesc Paulo Gracindo (Gama)",
+    "categoria": "Teatro e Artes Cênicas",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "19:30:00",
+    "data_fim": "2026-12-20",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Teatro Sesc Paulo Gracindo — Sesc Gama",
+    "endereco": "Setor Leste Industrial, QI 1, Gama, Brasília - DF",
+    "bairro": "Setor Leste",
+    "regiao_administrativa": "Gama",
+    "latitude": -16.0172,
+    "longitude": -48.0461,
+    "organizador": "Sesc-DF",
+    "gratuito": false,
+    "preco_minimo": 15.0,
+    "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
+    "url_evento": "https://www.df.gov.br/",
+    "publicado": true,
+    "hash_conteudo": "5bd83cf78c9353d9",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
   },
   {
     "id_evento": "SMP-3671310",
@@ -1966,9 +1669,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "8678bbd0fc3f2f0c",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-uk-music-hall-rock-asa-sul",
@@ -1993,9 +1696,144 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "a862677b12bb134a",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
+  },
+  {
+    "id_evento": "CUL-teatro-sesc-garagem-913-sul",
+    "fonte": "espacos_culturais",
+    "nome_evento": "Espetáculos Contemporâneos e Música no Teatro Sesc Garagem (913 Sul)",
+    "categoria": "Teatro e Artes Cênicas",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "20:00:00",
+    "data_fim": "2026-12-28",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Teatro Sesc Garagem — 913 Sul",
+    "endereco": "SEPS 713/913, Lote E, Asa Sul, Brasília - DF",
+    "bairro": "Asa Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.8211,
+    "longitude": -47.9178,
+    "organizador": "Sesc-DF",
+    "gratuito": false,
+    "preco_minimo": 20.0,
+    "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
+    "url_evento": "https://www.df.gov.br/",
+    "publicado": true,
+    "hash_conteudo": "2537025df4f376f5",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
+  },
+  {
+    "id_evento": "CUL-arena-brb-nilson-nelson-shows",
+    "fonte": "espacos_culturais",
+    "nome_evento": "Grandes Shows e Festivais no Ginásio Nilson Nelson / Arena BRB",
+    "categoria": "Shows e Vida Noturna",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "20:00:00",
+    "data_fim": "2026-12-28",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Ginásio Nilson Nelson (Arena BRB)",
+    "endereco": "SRPN Trecho 1, Eixo Monumental, Asa Norte, Brasília - DF",
+    "bairro": "Asa Norte",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7815,
+    "longitude": -47.8998,
+    "organizador": "Arena BRB Brasília",
+    "gratuito": false,
+    "preco_minimo": 60.0,
+    "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+    "url_evento": "https://www.df.gov.br/",
+    "publicado": true,
+    "hash_conteudo": "ce1756b8640d4693",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
+  },
+  {
+    "id_evento": "CUL-rr-mostra-cenica-508",
+    "fonte": "renato_russo",
+    "nome_evento": "Mostra Cênica 508 Sul: Dança e Teatro Contemporâneo",
+    "categoria": "Teatro e Artes Cênicas",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "20:00:00",
+    "data_fim": "2026-12-18",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Espaço Cultural Renato Russo — Teatro Galpão",
+    "endereco": "CRS 508 Bloco A, W3 Sul, Asa Sul, Brasília - DF, 70351-515",
+    "bairro": "Asa Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.8155,
+    "longitude": -47.9067,
+    "organizador": "Instituto Janelas da Arte & Secec-DF",
+    "gratuito": false,
+    "preco_minimo": 10.0,
+    "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
+    "url_evento": "https://www.df.gov.br/",
+    "publicado": true,
+    "hash_conteudo": "b0deaea8a4229d2e",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
+  },
+  {
+    "id_evento": "CUL-casa-thomas-jefferson-hall",
+    "fonte": "espacos_culturais",
+    "nome_evento": "Sextas Musicais e Concertos de Câmara na Casa Thomas Jefferson Hall",
+    "categoria": "Música e Vida Noturna",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "20:00:00",
+    "data_fim": "2026-12-28",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Casa Thomas Jefferson — Asa Sul",
+    "endereco": "SEPS 706/906, Conjunto B, Asa Sul, Brasília - DF",
+    "bairro": "Asa Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.8092,
+    "longitude": -47.9081,
+    "organizador": "Casa Thomas Jefferson",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80",
+    "url_evento": "https://www.df.gov.br/",
+    "publicado": true,
+    "hash_conteudo": "a0635c562d1693d2",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
+  },
+  {
+    "id_evento": "CUL-teatro-dos-bancarios-314-sul",
+    "fonte": "espacos_culturais",
+    "nome_evento": "Temporada de Teatro, Stand-up e Shows Intimistas no Teatro dos Bancários",
+    "categoria": "Teatro e Artes Cênicas",
+    "data_inicio": "2026-12-18",
+    "hora_inicio": "20:00:00",
+    "data_fim": "2026-12-28",
+    "hora_fim": "22:00:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Teatro dos Bancários",
+    "endereco": "EQS 314/315, Bloco A, Asa Sul, Brasília - DF",
+    "bairro": "Asa Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.8235,
+    "longitude": -47.9128,
+    "organizador": "Sindicato dos Bancários DF",
+    "gratuito": false,
+    "preco_minimo": 30.0,
+    "imagem_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
+    "url_evento": "https://www.df.gov.br/",
+    "publicado": true,
+    "hash_conteudo": "e9c14f3a4ad8a5b3",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
+    "origem_tipo": "editorial",
+    "verificado_em": "2026-12-18T13:29:34-03:00"
   },
   {
     "id_evento": "SMP-3672407",
@@ -2047,9 +1885,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "1a28cc9b50dbbca9",
-    "coletado_em": "2026-12-17T13:54:49-03:00",
+    "coletado_em": "2026-12-18T13:29:39-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-17T13:54:49-03:00"
+    "verificado_em": "2026-12-18T13:29:39-03:00"
   },
   {
     "id_evento": "SMP-3672451",
@@ -2100,9 +1938,9 @@
     "imagem_url": "https://www.meetup.com/images/fallbacks/redesign/group-cover-2-square.webp",
     "url_evento": "https://www.meetup.com/clube-poliglotas-da-asa-sul/events/317829562/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "eb39fe718fd47756"
   },
   {
@@ -2128,9 +1966,9 @@
     "url_evento": "https://www.bilheteriadigital.com/balada-s-a-18-de-dezembro",
     "publicado": true,
     "hash_conteudo": "243e31fd6554e58b79eefdc9685f50ca6e4262c945870836ffa77bb9e68939d5",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "bilheteria-rodrigo-teaser-tributo-ao-rei-do-pop-2026-12-18",
@@ -2155,9 +1993,9 @@
     "url_evento": "https://www.bilheteriadigital.com/rodrigo-teaser-tributo-ao-rei-do-pop-18-de-dezembro",
     "publicado": true,
     "hash_conteudo": "daf3f65f4710e5e521008530fd59dee5a116ae406615eb64ca5cd888de178951",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "FEIRA-ceasa-df-produtor-sabado",
@@ -2181,9 +2019,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=800&q=80",
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "214b72996c2a63fe"
   },
   {
@@ -2208,9 +2046,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=800&q=80",
     "url_evento": "https://www.ibram.df.gov.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "d481e38277f1cd2d"
   },
   {
@@ -2235,9 +2073,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=800&q=80",
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "7b92ed97769d1c1c"
   },
   {
@@ -2263,9 +2101,9 @@
     "url_evento": "https://www.ibram.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "a418e1cbaaabc0ec8dd089aed08a22cedc541b6432ee1e0ea4e51ee833037144",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "eco-parque-burle-marx-noroeste-2026-12-19",
@@ -2290,9 +2128,9 @@
     "url_evento": "https://www.ibram.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "bb9b2e096f62850294ed891d44496a36558fc146235d65b34460e438aa432d0f",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "eco-parque-veredinha-brazlandia-2026-12-19",
@@ -2317,9 +2155,9 @@
     "url_evento": "https://www.ibram.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "832401582bad7c09f95a842f88fc4505aa18a29daa967bc9d7ace7a263278c59",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "eco-parque-ecologico-riacho-fundo-2026-12-19",
@@ -2344,9 +2182,9 @@
     "url_evento": "https://www.ibram.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "5215a8dc49e3cbc13cf29568e3667e33eb6d506641c83caaf48ce0df332df319",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "esportes_treinao_parque_da_cidade",
@@ -2370,9 +2208,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=800&q=80",
     "url_evento": "https://www.esporte.df.gov.br/parque-da-cidade",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "4d2070dcf710e34d"
   },
   {
@@ -2397,9 +2235,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80",
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "4d638d913dd7f29c"
   },
   {
@@ -2425,9 +2263,9 @@
     "url_evento": "https://www.ibram.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "e778320f0f8589f6f43dc91d3e574768b380a9cfa6587bf42e468c6027d8fa9e",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "eco-parque-sucupira-planaltina-2026-12-19",
@@ -2452,9 +2290,9 @@
     "url_evento": "https://www.ibram.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "266368cfa93223af6d0050b61c3b6d81ebb9e15f0956d2e3d9725d2e5d83a5f7",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "FEIRA-mercadao-de-taguatinga",
@@ -2478,9 +2316,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=800&q=80",
     "url_evento": "https://www.taguatinga.df.gov.br/mercado-municipal",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "7f312ae13aafedb9"
   },
   {
@@ -2505,9 +2343,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80",
     "url_evento": "https://www.ceilandia.df.gov.br/feira-central",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "f617e68cb33f9a58"
   },
   {
@@ -2532,9 +2370,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=800&q=80",
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "95c384d6ae7e0233"
   },
   {
@@ -2559,9 +2397,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80",
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "290dcf0b09154f00"
   },
   {
@@ -2586,9 +2424,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1544025162-d76694265947?w=800&q=80",
     "url_evento": "https://www.guara.df.gov.br/feira-do-guara",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "1d4293b8c0d44a57"
   },
   {
@@ -2614,9 +2452,9 @@
     "url_evento": "https://www.ibram.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "6ceb4401cf68634729718f6fa28fa671465a796fd8295d30fbc947a36fd570a9",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "infantil-parque-vivencial-gama-familia-2026-12-19",
@@ -2641,9 +2479,9 @@
     "url_evento": "https://www.ibram.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "e9e930a695b712ba0225238af0ca78099a67668aea85b8fbebce4e4d635952ad",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "esportes_sup_canoa_lago_paranoa",
@@ -2667,9 +2505,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&q=80",
     "url_evento": "https://www.turismo.df.gov.br/lago-paranoa",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "6be2882fc2d2470b"
   },
   {
@@ -2695,9 +2533,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "065a6d5d97f1893c0298bac6f0c3d9c3daab3d6cd7d39cc0dc9d4c5dd48d2949",
-    "coletado_em": "2026-12-17T16:54:48.319489",
+    "coletado_em": "2026-12-18T16:29:37.646424",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319489"
+    "verificado_em": "2026-12-18T16:29:37.646424"
   },
   {
     "id_evento": "eco-poco-azul-circuito-cachoeiras-2026-12-19",
@@ -2722,9 +2560,9 @@
     "url_evento": "https://turismo.df.gov.br/poco-azul/",
     "publicado": true,
     "hash_conteudo": "1adfa28008b4da79cf6074277f96ef12c526f55c613014c6319e4c3eebf067cf",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "infantil-parque-ana-lidia-parque-da-cidade-2026-12-19",
@@ -2749,9 +2587,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "c0cad20b068be365cb31af58fe8f3f0c804c7c2288af4a2acc1173c2e8711296",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "eco-salto-do-tororo-trekking-rapel-2026-12-19",
@@ -2776,9 +2614,9 @@
     "url_evento": "https://turismo.df.gov.br/salto-do-tororo/",
     "publicado": true,
     "hash_conteudo": "cc9dbc5b2d4b524d327771456da97e1146a4cf980d6a3277b6418646886cf657",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "esportes_trilha_jardim_botanico",
@@ -2802,9 +2640,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&q=80",
     "url_evento": "https://www.jardimbotanico.df.gov.br",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "a9e72fcdc296825d"
   },
   {
@@ -2829,9 +2667,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80",
     "url_evento": "https://www.turismo.df.gov.br/torre-de-tv",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "011e0af8a3c68024"
   },
   {
@@ -2856,9 +2694,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80",
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "a61dcfb59e3ae85b"
   },
   {
@@ -2883,9 +2721,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80",
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "568a27992649bcc1"
   },
   {
@@ -2911,9 +2749,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "6fb9245455f1c0d5f1d09b137781e72c715acfd77d93d034bd07f51d27529eae",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "infantil-jardim-botanico-circuito-dinossauros-sensorial-2026-12-19",
@@ -2938,9 +2776,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "746d80ed1b1ae5ad86d6d92cf5cbe491a4b9adbd43c932b36d733bc07ee5cbf7",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "civico-museu-vivo-memoria-candanga-2026-12-19",
@@ -2965,9 +2803,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "aceb13bbe8b47be4836d3dd10690d4f2712fb782e4a957ae43635c6a986fc6b9",
-    "coletado_em": "2026-12-17T16:54:48.319489",
+    "coletado_em": "2026-12-18T16:29:37.646424",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319489"
+    "verificado_em": "2026-12-18T16:29:37.646424"
   },
   {
     "id_evento": "civico-visita-guiada-palacio-itamaraty-2026-12-19",
@@ -2992,9 +2830,9 @@
     "url_evento": "https://www.gov.br/mre/pt-br/canais_atendimento/visite-o-itamaraty",
     "publicado": true,
     "hash_conteudo": "1d2cc0ff5408469c3b0b3ef309c5ae0e1c05c021d32e6c00ad2bcf4ce9e04ae6",
-    "coletado_em": "2026-12-17T16:54:48.319489",
+    "coletado_em": "2026-12-18T16:29:37.646424",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319489"
+    "verificado_em": "2026-12-18T16:29:37.646424"
   },
   {
     "id_evento": "civico-panteao-da-patria-livro-de-aco-2026-12-19",
@@ -3019,9 +2857,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "63aedd7c87ccda2c2038431b50b8cad4e4acf46084329d79101b18916546c7bf",
-    "coletado_em": "2026-12-17T16:54:48.319489",
+    "coletado_em": "2026-12-18T16:29:37.646424",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319489"
+    "verificado_em": "2026-12-18T16:29:37.646424"
   },
   {
     "id_evento": "civico-memorial-dos-povos-indigenas-2026-12-19",
@@ -3046,9 +2884,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "b7a3a9f9393a9b29a9d730639de8f1577de0d677b8137777e8a65e8dcd3fcc32",
-    "coletado_em": "2026-12-17T16:54:48.319489",
+    "coletado_em": "2026-12-18T16:29:37.646424",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319489"
+    "verificado_em": "2026-12-18T16:29:37.646424"
   },
   {
     "id_evento": "infantil-fazendinha-educativa-vivencia-rural-2026-12-19",
@@ -3073,9 +2911,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "421e0b472eb36f30280488673f3368ea2d8e13d217dcd1d72772f4df74806e60",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "esportes_vertice_escalada_lago_norte",
@@ -3099,9 +2937,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1551632811-561732d1e306?w=800&q=80",
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "c087dfe29f86e4a1"
   },
   {
@@ -3127,9 +2965,9 @@
     "url_evento": "https://sesilab.com.br",
     "publicado": true,
     "hash_conteudo": "c070cba69f2d8beb06c6ae1f844512e1e515d835a4807377e1ac9d18da83b3ee",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "infantil-planetario-brasilia-sessao-cupula-2026-12-19",
@@ -3154,9 +2992,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "85e3f93fa01672632e6962db2410755ac40cd5746b49355d6e8a45c534991880",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "infantil-hotzone-fliperamas-parkshopping-2026-12-19",
@@ -3181,9 +3019,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "62327bdbc9c534c45c2128cda79117deba2306af9b9e837f04c788f3ee7a5674",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "FEIRA-pontao-lago-sul-gastronomia",
@@ -3207,9 +3045,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80",
     "url_evento": "https://www.pontao.com.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "1d9902b5294f71e9"
   },
   {
@@ -3262,9 +3100,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "024f5333759e044b",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "infantil-boliche-striker-parkshopping-2026-12-19",
@@ -3289,9 +3127,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "09bd3fabcf7a6e9b5843dd7afe2159287b841c97deafa51986c2cdf8acfbabba",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "BAR-bar-do-galego-guara-2",
@@ -3316,9 +3154,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "2ab91717d9e8d612",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-corina-cervejaria-galpao-sof-norte",
@@ -3343,9 +3181,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "1c856068def7c04c",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-olinda-bar-taguatinga",
@@ -3370,9 +3208,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "4a5b9e49c3ff8c59",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-responsa-bar-asa-sul",
@@ -3397,9 +3235,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "8517968813ed397e",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-buteco-do-toinzinho-guara",
@@ -3424,9 +3262,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "537fdea180e37497",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-boteco-boa-praca-asa-sul",
@@ -3451,9 +3289,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "3184a494396ce838",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "esportes_kartodromo_ayrton_senna_guara",
@@ -3477,9 +3315,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=800&q=80",
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "e64cccb1e94d3af2"
   },
   {
@@ -3532,9 +3370,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "0ad43cdad56106cb",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "SMP-3662767",
@@ -3586,9 +3424,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "1359b998f98c6ba8",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-versao-brasileira-204-sul",
@@ -3613,9 +3451,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "c6b07d0376712c03",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-fausto-manoel-aguas-claras",
@@ -3640,9 +3478,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "879680c866773dcb",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-oficina-bar-sudoeste-101",
@@ -3667,9 +3505,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "b0a6b9b81e31ad0f",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-fausto-manoel-209-norte",
@@ -3694,9 +3532,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "b57b17ca45bd9145",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "AGDF-sesc-taguatinga-norte-cinema-cultura",
@@ -3721,9 +3559,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "d93bee1712ccb334",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "SMP-3671640",
@@ -3775,9 +3613,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "9c21403455bb97963b1d8dde73d2d1517eb81b3fedda656a11897b8a02908198",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "BAR-wine-garden-pontao-lago-sul",
@@ -3802,9 +3640,9 @@
     "url_evento": "https://www.pontao.com.br/",
     "publicado": true,
     "hash_conteudo": "b1b0c86a71966e35",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-quintal-restaurante-bar-vicente-pires",
@@ -3829,9 +3667,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "f7ee6effe0204b7c",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-porks-guara-2-chope-porco",
@@ -3856,9 +3694,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "38e8c4cb5399644d",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-porks-sobradinho",
@@ -3883,9 +3721,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "3f2e8ffd370f8fa6",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-dom-manju-bar-gama",
@@ -3910,9 +3748,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "2f867f1429a8894d",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-porks-asa-norte-402",
@@ -3937,9 +3775,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "0c5bfe3f48275019",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-porks-gama",
@@ -3964,9 +3802,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "18dffa540ca770e8",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-praero-bar-sobradinho",
@@ -3991,9 +3829,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "dcdca7f6db7f63f7",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-lampiao-bar-bistro-guara",
@@ -4018,9 +3856,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "7d07078f10c29cb9",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-arena-adega-dos-amigos-ceilandia",
@@ -4045,9 +3883,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "a2b58188298c0d63",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-mr-hoppy-aguas-claras",
@@ -4072,9 +3910,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "d77c73ae0be14cc6",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "SMP-50128006",
@@ -4126,9 +3964,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "6ce655162b386a14",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-tracado-bar-404-norte",
@@ -4153,9 +3991,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "436b35239f3ea403",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-novo-bar-planaltina",
@@ -4180,9 +4018,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "e590b16aa7b9015a",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-tequila-bar-ceilandia-centro",
@@ -4207,9 +4045,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "56de61b2d4a533b4",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-bar-godofredo-408-norte",
@@ -4234,9 +4072,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "ca4d06cee426addb",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-villa-rica-bar-sobradinho",
@@ -4261,9 +4099,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "cb6a1de28391682f",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-legiao-rock-bar-taguatinga",
@@ -4288,9 +4126,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "4ed98feb7b07c793",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-shot-rock-bar-samdu-taguatinga",
@@ -4315,9 +4153,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "d070700ddc631b3c",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "SMP-3659060",
@@ -4369,9 +4207,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "783b65cc1af8f5f6",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "SHOW-arena-brb-festival-grandes-shows",
@@ -4396,9 +4234,9 @@
     "url_evento": "https://www.ticketmaster.com.br/",
     "publicado": true,
     "hash_conteudo": "2fa65004af2b61cc",
-    "coletado_em": "2026-12-17T13:54:49-03:00",
+    "coletado_em": "2026-12-18T13:29:39-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-17T13:54:49-03:00"
+    "verificado_em": "2026-12-18T13:29:39-03:00"
   },
   {
     "id_evento": "BAR-london-music-bar-aguas-claras",
@@ -4423,9 +4261,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "55ba1506c6d822b8",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-alcatraz-pub-planaltina",
@@ -4450,9 +4288,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "fc8b665138e1b4e7",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-trends-bar-gama-rock",
@@ -4477,9 +4315,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "3f89ab5eaead7423",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "corrida_noturna_bsb_night_run",
@@ -4503,9 +4341,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1513593771513-7b58b6c4af38?w=800&q=80",
     "url_evento": "https://www.ticketsports.com.br/e/night-run-brasilia",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "b5ce09e21762d012"
   },
   {
@@ -4558,9 +4396,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "593fa6f8f716bc54",
-    "coletado_em": "2026-12-17T13:54:49-03:00",
+    "coletado_em": "2026-12-18T13:29:39-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-17T13:54:49-03:00"
+    "verificado_em": "2026-12-18T13:29:39-03:00"
   },
   {
     "id_evento": "SHOW-complexo-fora-do-eixo-festas-saan",
@@ -4585,9 +4423,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "d5734057b5c958e0",
-    "coletado_em": "2026-12-17T13:54:49-03:00",
+    "coletado_em": "2026-12-18T13:29:39-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-17T13:54:49-03:00"
+    "verificado_em": "2026-12-18T13:29:39-03:00"
   },
   {
     "id_evento": "SMP-3637782",
@@ -4639,9 +4477,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "2ab118831f09225f",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "SMP-3666095",
@@ -4693,9 +4531,9 @@
     "url_evento": "https://www.visitebrasilia.com.br/",
     "publicado": true,
     "hash_conteudo": "1fd5656813df4951",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "SHOW-worlld-brasilia-shows-sertanejo-sia",
@@ -4720,9 +4558,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "a3635aafab55bbcc",
-    "coletado_em": "2026-12-17T13:54:49-03:00",
+    "coletado_em": "2026-12-18T13:29:39-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-17T13:54:49-03:00"
+    "verificado_em": "2026-12-18T13:29:39-03:00"
   },
   {
     "id_evento": "SMP-3674962",
@@ -4806,33 +4644,6 @@
     "verificado_em": "2026-12-08T10:07:30-03:00"
   },
   {
-    "id_evento": "bilheteria-milton-guedes-pra-dan-ar-2026-12-19",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "MILTON GUEDES – PRA DANÇAR",
-    "categoria": "Show & Cultura",
-    "data_inicio": "2026-12-19",
-    "hora_inicio": "",
-    "data_fim": "2026-12-19",
-    "hora_fim": "",
-    "dia_semana": "sábado",
-    "local_nome": "Clube do Choro de Brasília",
-    "endereco": "SDC Bloco G, Eixo Monumental",
-    "bairro": "Eixo Monumental",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7915,
-    "longitude": -47.8978,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71123a.jpg?1792429167000",
-    "url_evento": "https://www.bilheteriadigital.com/milton-guedes-pra-dancar-19-de-dezembro",
-    "publicado": true,
-    "hash_conteudo": "6102ef80bbc4fa75a30098a864edcebf299e82f121c0788b84edcfee45ded131",
-    "coletado_em": "2026-12-17T16:54:44.711929",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
-  },
-  {
     "id_evento": "bilheteria-uma-noite-em-hogwarts-sess-o-19h-2026-12-19",
     "fonte": "bilheteria_digital",
     "nome_evento": "UMA NOITE EM HOGWARTS | SESSÃO 19H",
@@ -4855,9 +4666,9 @@
     "url_evento": "https://www.bilheteriadigital.com/uma-noite-em-hogwarts-sessao-19h-19-de-dezembro",
     "publicado": true,
     "hash_conteudo": "2a6582843a49637dd3d1f7d56f6be5aab0c84e500e8d27a900e82f6b963e2984",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "esportes_eixao_do_lazer_semanal",
@@ -4881,9 +4692,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&q=80",
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "a5fdf47adf4307e7"
   },
   {
@@ -4908,9 +4719,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&q=80",
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "4ccff20da7629288"
   },
   {
@@ -4936,9 +4747,9 @@
     "url_evento": "https://www.ibram.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "21a47176ae9106e1c823b8fac96fb58371df7e1ccb3ea2635592fb3d1a022181",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "corrida_circuito_estacoes_bsb",
@@ -4962,9 +4773,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=800&q=80",
     "url_evento": "https://www.ticketsports.com.br/e/circuito-das-estacoes-brasilia",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "3fe84a9b5d85e962"
   },
   {
@@ -4989,9 +4800,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?w=800&q=80",
     "url_evento": "https://www.ticketsports.com.br/e/desafio-pontes-jk-brasilia",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "ff1f22c72b6ecc80"
   },
   {
@@ -5016,9 +4827,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1544717305-2782549b5136?w=800&q=80",
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "948b6ce02c36b4b6"
   },
   {
@@ -5044,9 +4855,9 @@
     "url_evento": "https://www.ibram.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "3ce445f66df7893498f4047e48e7e5baf973e6b04d61bbd98114e8818a96275b",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "eco-parque-do-cortado-taguatinga-2026-12-20",
@@ -5071,9 +4882,9 @@
     "url_evento": "https://www.ibram.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "9876d697eb01208d7b6cb128953fbf546ae4e54d07eabc5fcaa4177dcf04158d",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "eco-flona-trilhas-mata-mountain-bike-2026-12-20",
@@ -5098,9 +4909,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "a8cf4966e0f7d2f4d605f60b5a6a81e00898705e3e2f9cb447a9210ebaf3d7b4",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "infantil-parque-aguas-claras-piquenique-infantil-2026-12-20",
@@ -5125,9 +4936,9 @@
     "url_evento": "https://www.ibram.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "1650fd99cdbfceba660fe58233cca97e20e5262c865c9590d576ba398a444ba1",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "infantil-taguaparque-lazer-familia-taguatinga-2026-12-20",
@@ -5152,9 +4963,9 @@
     "url_evento": "https://www.ibram.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "55ba324703cd7c670242c872d389fb89a6d2ba83bd7dca563c8639e777bc3fbe",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "eco-ermida-dom-bosco-trilha-orla-2026-12-20",
@@ -5179,9 +4990,9 @@
     "url_evento": "https://www.ibram.df.gov.br/parque-ecologico-dom-bosco/",
     "publicado": true,
     "hash_conteudo": "db94bf94eebc1accb428029f3d4816833b323de4eb9dd53c41f068df3960b356",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "esportes_trilhas_agua_mineral",
@@ -5205,9 +5016,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80",
     "url_evento": "https://www.icmbio.gov.br/parnabrasilia",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "1cb65a58e1a58c88"
   },
   {
@@ -5233,9 +5044,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "f7c89786c98d1c4ab645a6af07837410eb0fb43db024234f583422a49b25383f",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "eco-prainha-lago-norte-trilha-sensorial-2026-12-20",
@@ -5260,9 +5071,9 @@
     "url_evento": "https://www.ibram.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "2d8f1b5b3856a3fdab609c057aba25bc3b10e723f40ce087ed716b5cd7e8774e",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "infantil-zoologico-brasilia-circuito-educativo-2026-12-20",
@@ -5287,9 +5098,9 @@
     "url_evento": "https://www.zoo.df.gov.br",
     "publicado": true,
     "hash_conteudo": "2a491a8d82ab92d94629dd4427dd0acbf2ee7ff9f7fd18d070343edb09e86440",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "civico-museu-nacional-da-republica-2026-12-20",
@@ -5314,9 +5125,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "ba22374ecff169ea816bd740335b0444029df4db54be6f101bab6835923e49fc",
-    "coletado_em": "2026-12-17T16:54:48.319489",
+    "coletado_em": "2026-12-18T16:29:37.646424",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319489"
+    "verificado_em": "2026-12-18T16:29:37.646424"
   },
   {
     "id_evento": "eco-chapada-imperial-circuito-trilhas-2026-12-20",
@@ -5341,9 +5152,9 @@
     "url_evento": "https://chapadaimperial.com.br",
     "publicado": true,
     "hash_conteudo": "7f78ca9a10477be7137707131e4215fd78c5fe3d3724d34225071096d3bde4ca",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "civico-memorial-jk-acervo-historico-2026-12-20",
@@ -5368,9 +5179,9 @@
     "url_evento": "http://www.memorialjk.com.br",
     "publicado": true,
     "hash_conteudo": "68213f478b883a72f3818c0aa47f4492d688151591680b1dca118272c5ed8c95",
-    "coletado_em": "2026-12-17T16:54:48.319489",
+    "coletado_em": "2026-12-18T16:29:37.646424",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319489"
+    "verificado_em": "2026-12-18T16:29:37.646424"
   },
   {
     "id_evento": "civico-mirante-torre-de-tv-fonte-luminosa-2026-12-20",
@@ -5395,9 +5206,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "cbae084e36b2bf3c36e8e8ae05f2aa88acae7fd45c90994867a2df5860044fdf",
-    "coletado_em": "2026-12-17T16:54:48.319489",
+    "coletado_em": "2026-12-18T16:29:37.646424",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319489"
+    "verificado_em": "2026-12-18T16:29:37.646424"
   },
   {
     "id_evento": "SMP-3677921",
@@ -5449,9 +5260,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "6e4847607ea15c23b35079db76feb00fbc243973bc8dccd731251bcdf2466e41",
-    "coletado_em": "2026-12-17T16:54:48.319489",
+    "coletado_em": "2026-12-18T16:29:37.646424",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319489"
+    "verificado_em": "2026-12-18T16:29:37.646424"
   },
   {
     "id_evento": "civico-visita-institucional-congresso-nacional-2026-12-20",
@@ -5476,9 +5287,9 @@
     "url_evento": "https://www.congressonacional.leg.br/visite",
     "publicado": true,
     "hash_conteudo": "3a453cdc521fdd4542802fbde06dc27290fa995c55a754a14efc1a63185714b3",
-    "coletado_em": "2026-12-17T16:54:48.319489",
+    "coletado_em": "2026-12-18T16:29:37.646424",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319489"
+    "verificado_em": "2026-12-18T16:29:37.646424"
   },
   {
     "id_evento": "civico-casa-do-cantador-ceilandia-2026-12-20",
@@ -5503,9 +5314,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "33ee11e8931c96d4b62c0db6bed6be00c474efe6a5c775dc0673a5502f885160",
-    "coletado_em": "2026-12-17T16:54:48.319489",
+    "coletado_em": "2026-12-18T16:29:37.646424",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319489"
+    "verificado_em": "2026-12-18T16:29:37.646424"
   },
   {
     "id_evento": "civico-visitacao-palacio-planalto-alvorada-2026-12-20",
@@ -5530,9 +5341,9 @@
     "url_evento": "https://www.gov.br/planalto/pt-br/conheca-o-planalto/visite",
     "publicado": true,
     "hash_conteudo": "1fff881cdd5b9a3ff0fec46acf2187c04afee10bdfb95682ff732a880bbf5c49",
-    "coletado_em": "2026-12-17T16:54:48.319489",
+    "coletado_em": "2026-12-18T16:29:37.646424",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319489"
+    "verificado_em": "2026-12-18T16:29:37.646424"
   },
   {
     "id_evento": "AGDF-deboa-roteiro-feira-economia-criativa",
@@ -5557,9 +5368,9 @@
     "url_evento": "https://www.visitebrasilia.com.br/",
     "publicado": true,
     "hash_conteudo": "6ff8162fd1389386",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "infantil-circo-teatro-artetude-parque-cidade-2026-12-20",
@@ -5584,9 +5395,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "dc73fc59799119793d580fca98075c543d3c2ccc9a06d0b5ecab3b65b2d116bc",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "esportes_ubt_escalada_brasilia",
@@ -5610,9 +5421,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1551632811-561732d1e306?w=800&q=80",
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "06602cdc1c1d7c03"
   },
   {
@@ -5638,9 +5449,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "a042f479bbae4c4782390bff2954b4fb08e30b36c83d677ac9a5c4dc00cb9359",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "infantil-brasil-boliche-jk-shopping-2026-12-20",
@@ -5665,9 +5476,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "0c6de51737c185191fd32389b13284baa1300ab9f57c37d6351f1b482b4febbe",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "BAR-mormaii-surf-bar-pontao",
@@ -5692,9 +5503,9 @@
     "url_evento": "https://www.pontao.com.br/",
     "publicado": true,
     "hash_conteudo": "37bbb3fdb1213120",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-sallva-bar-pontao-lago-sul",
@@ -5719,9 +5530,9 @@
     "url_evento": "https://www.pontao.com.br/",
     "publicado": true,
     "hash_conteudo": "4fbae4694a45ddb1",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-fausto-manoel-pontao-lago-sul",
@@ -5746,9 +5557,9 @@
     "url_evento": "https://www.pontao.com.br/",
     "publicado": true,
     "hash_conteudo": "cd3a17d22cb8a4cb",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "BAR-boteco-da-vila-planalto",
@@ -5773,9 +5584,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "69cb5cda7e6b8262",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "infantil-museu-correios-oficina-infantil-selos-2026-12-20",
@@ -5800,9 +5611,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "10e2380f6bd02327e15f6b63e425e56d1cf372ef437ee8f458d093b62793bbfa",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "infantil-nicolandia-center-park-tarde-brincadeiras-2026-12-20",
@@ -5827,9 +5638,9 @@
     "url_evento": "https://novanicolandia.com.br",
     "publicado": true,
     "hash_conteudo": "d171696b940a09bf6d04cd297f24a262b3c57db5bcec45b67ece5a9cf69f4998",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "SMP-3649187",
@@ -5881,9 +5692,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "e7834d3723f719829b40d0f314a2da3efe0ff22a5bad46aee8c0d8a211142f11",
-    "coletado_em": "2026-12-17T16:54:48.319931",
+    "coletado_em": "2026-12-18T16:29:37.646912",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319931"
+    "verificado_em": "2026-12-18T16:29:37.646912"
   },
   {
     "id_evento": "BAR-contexto-bar-beira-lago-samba",
@@ -5908,9 +5719,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "e872e03afb478db1",
-    "coletado_em": "2026-12-17T13:54:48-03:00",
+    "coletado_em": "2026-12-18T13:29:37-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T13:54:48-03:00"
+    "verificado_em": "2026-12-18T13:29:37-03:00"
   },
   {
     "id_evento": "bilheteria-paggodin-2026-12-20",
@@ -5935,9 +5746,9 @@
     "url_evento": "https://www.bilheteriadigital.com/paggodin-20-de-dezembro",
     "publicado": true,
     "hash_conteudo": "d1c059459745341630b2473d5cbcc6f137b803cc8a699d0c2399a5591561efe8",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "bilheteria-uma-noite-em-hogwarts-sess-o-18h30-2026-12-20",
@@ -5962,9 +5773,9 @@
     "url_evento": "https://www.bilheteriadigital.com/uma-noite-em-hogwarts-sessao-18h30-20-de-dezembro",
     "publicado": true,
     "hash_conteudo": "a080dfaa85098b82fe1db8f704e81fe7670d695949f3aa18ec04518257aaae0c",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "SMP-3667156",
@@ -5992,6 +5803,33 @@
     "coletado_em": "2026-12-08T10:07:30-03:00",
     "origem_tipo": "live",
     "verificado_em": "2026-12-08T10:07:30-03:00"
+  },
+  {
+    "id_evento": "bilheteria-entre-ra-zes-e-asas-part-pedro-martins-e-2026-12-22",
+    "fonte": "bilheteria_digital",
+    "nome_evento": "ENTRE RAÍZES E ASAS - PART.: PEDRO MARTINS E MÁRCIA TAUIL - BANDA: PASSO LARGO",
+    "categoria": "Show & Música",
+    "data_inicio": "2026-12-22",
+    "hora_inicio": "",
+    "data_fim": "2026-12-22",
+    "hora_fim": "",
+    "dia_semana": "terça-feira",
+    "local_nome": "Clube do Choro de Brasília",
+    "endereco": "SDC Bloco G, Eixo Monumental",
+    "bairro": "Eixo Monumental",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7915,
+    "longitude": -47.8978,
+    "organizador": "Bilheteria Digital DF",
+    "gratuito": false,
+    "preco_minimo": 2.0,
+    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71718a.jpg?1796828197000",
+    "url_evento": "https://www.bilheteriadigital.com/entre-raizes-e-asas-22-de-dezembro",
+    "publicado": true,
+    "hash_conteudo": "651f30b60efc78f7dea30ee5b941607a0635588d46ba66ffa623c3127322e45d",
+    "coletado_em": "2026-12-18T16:29:34.156622",
+    "origem_tipo": "live",
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "SMP-3666046",
@@ -6043,9 +5881,9 @@
     "url_evento": "https://www.bilheteriadigital.com/simbiose-com-daniel-santiago-e-pedro-martins-23-de-dezembro",
     "publicado": true,
     "hash_conteudo": "99a0885eb858d07ceb707a17fe6cd1df64af137e95bad0fdb09b29955a93424a",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "SMP-3637885",
@@ -6204,9 +6042,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80",
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "65b9aa1486a57e30"
   },
   {
@@ -6258,9 +6096,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80",
     "url_evento": "https://www.restaurantweek.com.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "32951e291991af96"
   },
   {
@@ -6420,9 +6258,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1571008887538-b36bb32f4571?w=800&q=80",
     "url_evento": "https://www.centraldacorrida.com.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "d5adad75ce4902a3"
   },
   {
@@ -6447,9 +6285,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1551632811-561732d1e306?w=800&q=80",
     "url_evento": "https://www.centraldacorrida.com.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "9bb82c6b2b775b55"
   },
   {
@@ -6853,9 +6691,9 @@
     "url_evento": "https://www.bilheteriadigital.com/reveillon-temporaneo-2027-31-de-dezembro",
     "publicado": true,
     "hash_conteudo": "72e44f3ce13e2c133cf17fc7d1d01a6f323a4da40fb7b1151c7cc47bd22971d5",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "SMP-3598968",
@@ -6934,9 +6772,9 @@
     "url_evento": "https://www.bilheteriadigital.com/reveillon-do-iate-2027-31-de-dezembro",
     "publicado": true,
     "hash_conteudo": "63e2e579b14e6e636fafb13898147eeda5a714df097a3a3e67df9f1ad008b016",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "corrida_meia_maratona_brasilia",
@@ -6960,9 +6798,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1530549387789-4c1017266635?w=800&q=80",
     "url_evento": "https://www.centraldacorrida.com.br/",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "97fc574b373d0b85"
   },
   {
@@ -6988,9 +6826,9 @@
     "url_evento": "https://www.gov.br/defesa/pt-br/assuntos/solenidades/troca-da-bandeira",
     "publicado": true,
     "hash_conteudo": "4ebde90e3de172fad2f748342fac3a66df3f7ca94cfb42a6025e6870b00abede",
-    "coletado_em": "2026-12-17T16:54:48.319489",
+    "coletado_em": "2026-12-18T16:29:37.646424",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-17T16:54:48.319489"
+    "verificado_em": "2026-12-18T16:29:37.646424"
   },
   {
     "id_evento": "SMP-3669343",
@@ -7095,9 +6933,9 @@
     "imagem_url": "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=800&q=80",
     "url_evento": "https://www.cbm.df.gov.br/corrida-do-fogo",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "191fa79ead33bf4c"
   },
   {
@@ -7177,9 +7015,9 @@
     "url_evento": "https://www.bilheteriadigital.com/eduardo-souza-persona-16-de-janeiro",
     "publicado": true,
     "hash_conteudo": "0c90e66f6b1822b83a291ced00884b49f85bf2474431e54008bce7de303c6a38",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "SMP-3667164",
@@ -7285,9 +7123,9 @@
     "url_evento": "https://www.bilheteriadigital.com/grupo-accordi-cortejo-dos-encantamentos-20-de-janeiro",
     "publicado": true,
     "hash_conteudo": "133723e2a348eaabe8df31d81c6dd7784dc13449a04d2a49a8f0b46f23a8c094",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "bilheteria-virada-djav-nica-edi-o-bras-lia-2027-01-21",
@@ -7312,9 +7150,9 @@
     "url_evento": "https://www.bilheteriadigital.com/virada-djavanica-edicao-brasilia-21-de-janeiro",
     "publicado": true,
     "hash_conteudo": "35e21707f569724d32911bcefcf4437e692358e14d53dfcf7c48b8f7cc21d6a7",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "bilheteria-sabor-de-cuba-2027-01-22",
@@ -7339,9 +7177,9 @@
     "url_evento": "https://www.bilheteriadigital.com/sabor-de-cuba-22-de-janeiro",
     "publicado": true,
     "hash_conteudo": "257f35366f63e6a6e080ddfa2d771f7ccc9bfeeeb41dea4cf51df707cef4b818",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "bilheteria-oficina-blues-tributo-2027-01-23",
@@ -7366,9 +7204,9 @@
     "url_evento": "https://www.bilheteriadigital.com/oficina-blues-tributo-23-de-janeiro",
     "publicado": true,
     "hash_conteudo": "a0316dc7bee675d85d5a429edf2d3468e08da977b47e5db7957bb8f6580b6fb8",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "SMP-3561398",
@@ -7447,9 +7285,9 @@
     "url_evento": "https://www.bilheteriadigital.com/3-no-brega-celebrando-o-brega-27-de-janeiro",
     "publicado": true,
     "hash_conteudo": "ea6dc033b75252cb92e73b9226c9994e4ac9f98c07cd4eb4b4b701c83c7c5384",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "bilheteria-folia-das-estrelas-com-sandra-duailibe-l-2027-01-28",
@@ -7474,9 +7312,9 @@
     "url_evento": "https://www.bilheteriadigital.com/folia-das-estrelas-28-de-janeiro",
     "publicado": true,
     "hash_conteudo": "644f094f6fefa442a9efc65c27b7f359eae6531ef908cbadd11123261a8a99f6",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "bilheteria-bolereando-com-sabor-2027-01-29",
@@ -7501,9 +7339,9 @@
     "url_evento": "https://www.bilheteriadigital.com/bolereando-com-sabor-29-de-janeiro",
     "publicado": true,
     "hash_conteudo": "0ea3a4d633a747a226f3b1aee0fb6038e3c7f5461d1afcaa2cd2681cbd291e26",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "SMP-3648042",
@@ -7555,9 +7393,9 @@
     "url_evento": "https://www.bilheteriadigital.com/marchinhas-de-carnaval-30-de-janeiro",
     "publicado": true,
     "hash_conteudo": "1b320cbe11908322997e222171bcad58e969f031fca359135a19d0821e3ef45e",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "SMP-3648864",
@@ -7609,9 +7447,9 @@
     "url_evento": "https://www.bilheteriadigital.com/iate-folia-bloco-eduardo-e-monica-07-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "91ecffc2e5e7967cea540697190036aab5636e9cbcdb10b233bcd3a9a79df156",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "bilheteria-carnaval-do-monobloco-2027-02-07",
@@ -7636,9 +7474,9 @@
     "url_evento": "https://www.bilheteriadigital.com/carnaval-do-monobloco-07-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "a5f633b92c51611f57b922c95384a7b2c0f2d07fb745e4cad6fb3d5e88fd89c2",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "bilheteria-templo-ed-egito-2027-02-13",
@@ -7663,9 +7501,9 @@
     "url_evento": "https://www.bilheteriadigital.com/templo-ed-egito-13-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "29a8c524919a51f3fed12baa8eb82fe92776c832e3ec86eef816f5fbac49a8bb",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "GEEK-cln-otaloukos-feira-otaku-2027",
@@ -7690,9 +7528,9 @@
     "url_evento": "https://calendarionerd.com.br/evento/otaloukos-feira-otaku-2027/",
     "publicado": true,
     "hash_conteudo": "d0bd9505cbe2fb11",
-    "coletado_em": "2026-12-17T13:54:39-03:00",
+    "coletado_em": "2026-12-18T13:29:30-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:39-03:00"
+    "verificado_em": "2026-12-18T13:29:30-03:00"
   },
   {
     "id_evento": "SMP-3623286",
@@ -7744,9 +7582,9 @@
     "url_evento": "https://www.bilheteriadigital.com/tribe-pulse-primeira-ed-20-e-21-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "79b4f018fd082f73be48e05a9d2d19150401c128d8f857f8034f19950c066ff0",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "bilheteria-placebo-brasilia-2027-02-23",
@@ -7771,9 +7609,9 @@
     "url_evento": "https://www.bilheteriadigital.com/placebo-brasilia-23-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "233e8e3d56b361cab1986d27ebe7d139388292f8a9b40cdcdede6e61ba14ac13",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "SMP-3621433",
@@ -7879,9 +7717,9 @@
     "url_evento": "https://www.bilheteriadigital.com/harllen-pagseguro-antecipado-novo-checkout-30-de-abril",
     "publicado": true,
     "hash_conteudo": "8e5c8482bfd36efeccd0a2c49f53e40ace852fae77fac6ebd60053f6c57f30bd",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "SMP-50129760",
@@ -7909,33 +7747,6 @@
     "coletado_em": "2026-12-08T10:07:30-03:00",
     "origem_tipo": "live",
     "verificado_em": "2026-12-08T10:07:30-03:00"
-  },
-  {
-    "id_evento": "bilheteria-festival-micare-2027-2027-05-21",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "FESTIVAL MICARE 2027",
-    "categoria": "Festivais & Festas",
-    "data_inicio": "2027-05-21",
-    "hora_inicio": "",
-    "data_fim": "2027-05-22",
-    "hora_fim": "",
-    "dia_semana": "sexta-feira",
-    "local_nome": "Arena Elo Mané Garrincha Estacionamento",
-    "endereco": "Arena Elo Mané Garrincha Estacionamento, Brasília - DF",
-    "bairro": "Brasília",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7942,
-    "longitude": -47.8822,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": null,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71987a.jpg?1797263853000",
-    "url_evento": "https://www.bilheteriadigital.com/festival-micare-2027",
-    "publicado": true,
-    "hash_conteudo": "adab21db978959453032beb1d72d8734324d93a8f613a2eeeb8e54642fbb1443",
-    "coletado_em": "2026-12-17T16:54:44.711929",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
   },
   {
     "id_evento": "SMP-50130067",
@@ -7987,9 +7798,9 @@
     "url_evento": "https://www.bilheteriadigital.com/escafandristas-cantam-buarque",
     "publicado": true,
     "hash_conteudo": "297823d66de77a6c3f458658bb872d1a06b86baee9d9c6979e036948d49aa85f",
-    "coletado_em": "2026-12-17T16:54:44.711929",
+    "coletado_em": "2026-12-18T16:29:34.156622",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-17T16:54:44.711929"
+    "verificado_em": "2026-12-18T16:29:34.156622"
   },
   {
     "id_evento": "SMP-50131119",
@@ -8067,9 +7878,9 @@
     "imagem_url": "https://images.lumacdn.com/uploads/b3/22dfdd1a-1d24-4385-a941-ab6073aa8f5f.png",
     "url_evento": "https://lu.ma/jtexcpvu",
     "publicado": true,
-    "coletado_em": "2026-12-17T13:54:44-03:00",
+    "coletado_em": "2026-12-18T13:29:34-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-17T13:54:44-03:00",
+    "verificado_em": "2026-12-18T13:29:34-03:00",
     "hash_conteudo": "310abae2d42b4b87"
   },
   {
