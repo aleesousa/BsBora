@@ -1,32 +1,5 @@
 [
   {
-    "id_evento": "SHOW-externa-club-musica-eletronica",
-    "fonte": "grandes_shows_df",
-    "nome_evento": "Noite de Música Eletrônica, House e Techno no Externa Club",
-    "categoria": "Música e Vida Noturna",
-    "data_inicio": "2026-12-18",
-    "hora_inicio": "22:00",
-    "data_fim": "2026-12-18",
-    "hora_fim": "06:00",
-    "dia_semana": "sexta-feira",
-    "local_nome": "Externa Club (SCS)",
-    "endereco": "SCS Quadra 5, Bloco C, Asa Sul, Brasília - DF",
-    "bairro": "Setor Comercial Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7985,
-    "longitude": -47.8895,
-    "organizador": "Externa / Cena Eletrônica BSB",
-    "gratuito": false,
-    "preco_minimo": 35.0,
-    "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
-    "url_evento": "https://www.df.gov.br/",
-    "publicado": true,
-    "hash_conteudo": "1a28cc9b50dbbca9",
-    "coletado_em": "2026-12-18T13:29:39-03:00",
-    "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-18T13:29:39-03:00"
-  },
-  {
     "id_evento": "SHOW-arena-brb-festival-grandes-shows",
     "fonte": "grandes_shows_df",
     "nome_evento": "Grandes Turnês e Festivais Nacionais na Arena BRB Mané Garrincha",
@@ -49,9 +22,9 @@
     "url_evento": "https://www.ticketmaster.com.br/",
     "publicado": true,
     "hash_conteudo": "2fa65004af2b61cc",
-    "coletado_em": "2026-12-18T13:29:39-03:00",
+    "coletado_em": "2026-12-19T12:37:31-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-18T13:29:39-03:00"
+    "verificado_em": "2026-12-19T12:37:31-03:00"
   },
   {
     "id_evento": "SHOW-opera-hall-shows-vila-planalto",
@@ -76,9 +49,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "593fa6f8f716bc54",
-    "coletado_em": "2026-12-18T13:29:39-03:00",
+    "coletado_em": "2026-12-19T12:37:31-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-18T13:29:39-03:00"
+    "verificado_em": "2026-12-19T12:37:31-03:00"
   },
   {
     "id_evento": "SHOW-complexo-fora-do-eixo-festas-saan",
@@ -103,9 +76,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "d5734057b5c958e0",
-    "coletado_em": "2026-12-18T13:29:39-03:00",
+    "coletado_em": "2026-12-19T12:37:31-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-18T13:29:39-03:00"
+    "verificado_em": "2026-12-19T12:37:31-03:00"
   },
   {
     "id_evento": "SHOW-worlld-brasilia-shows-sertanejo-sia",
@@ -130,8 +103,35 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "a3635aafab55bbcc",
-    "coletado_em": "2026-12-18T13:29:39-03:00",
+    "coletado_em": "2026-12-19T12:37:31-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-18T13:29:39-03:00"
+    "verificado_em": "2026-12-19T12:37:31-03:00"
+  },
+  {
+    "id_evento": "SHOW-externa-club-musica-eletronica",
+    "fonte": "grandes_shows_df",
+    "nome_evento": "Noite de Música Eletrônica, House e Techno no Externa Club",
+    "categoria": "Música e Vida Noturna",
+    "data_inicio": "2026-12-25",
+    "hora_inicio": "22:00",
+    "data_fim": "2026-12-25",
+    "hora_fim": "06:00",
+    "dia_semana": "sexta-feira",
+    "local_nome": "Externa Club (SCS)",
+    "endereco": "SCS Quadra 5, Bloco C, Asa Sul, Brasília - DF",
+    "bairro": "Setor Comercial Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7985,
+    "longitude": -47.8895,
+    "organizador": "Externa / Cena Eletrônica BSB",
+    "gratuito": false,
+    "preco_minimo": 35.0,
+    "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+    "url_evento": "https://www.df.gov.br/",
+    "publicado": true,
+    "hash_conteudo": "a790eee059f6c36f",
+    "coletado_em": "2026-12-19T12:37:31-03:00",
+    "origem_tipo": "snapshot",
+    "verificado_em": "2026-12-19T12:37:31-03:00"
   }
 ]
