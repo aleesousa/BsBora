@@ -1,43 +1,83 @@
-# BSBora
+# BsBora
 
 **Seu rolê, seu tempo, seu bolso.**
 
-Para instalar e executar o projeto, siga o passo a passo do seu sistema: **[Mac](COMO_RODAR_MAC.md)** ou **[Windows](COMO_RODAR_WINDOWS.md)**. A [configuração do catálogo e as soluções de problemas](COMO_RODAR.md) ficam no guia complementar.
+O BsBora é uma aplicação web que ajuda moradores do Distrito Federal a planejar passeios. A pessoa informa do que gosta, quando está livre e quanto pode gastar. O sistema busca opções em um catálogo, estima o transporte e monta um roteiro que cabe no orçamento.
 
-## O que é o BSBora, em poucas palavras
+Projeto em equipe da **Residência em Inteligência Artificial, Challenge 2**, com o tema **Qualidade de Vida**. É um protótipo acadêmico, sem operação em produção.
 
-O BSBora é um **site** que ajuda moradores do Distrito Federal a planejar os passeios do mês:
+![Tela inicial do BsBora no tema escuro, com chat, filtros de passeios e calendário](web/previews/desktop.png)
 
-1. Você diz **do que gosta**, **quais dias tem livres** e **quanto pode gastar**.
-2. O sistema **sugere passeios** e explica por que escolheu cada um.
-3. Ele mostra **quanto vai custar** (incluindo o transporte) e **quanto sobra** do seu orçamento.
+<sub>Tela inicial com os dados fictícios do modo de demonstração.</sub>
 
-Projeto da **Residência em Inteligência Artificial — Challenge 2**, alinhado à Big Idea **Qualidade de Vida**.
+**Navegue:** [O que faz](#o-que-faz) · [Como funciona](#como-funciona) · [Resultados](#resultados) · [Equipe](#equipe) · [Como executar](#como-executar) · [Documentação](#documentação)
 
-> **Status:** protótipo web interativo implementado em [web/](web/README.md), com filtros, preferências, favoritos, agenda, orçamento mensal e temas claro e escuro. O [catálogo Supabase](supabase/README.md) usa tabelas separadas por fonte; a configuração atual combina `passeios`, incluindo opções ao ar livre, com as sessões publicadas em `sessoes_cinema`, que têm datas e horários fixos. As tabelas de passeios continuam compatíveis com os vetores de 768 dimensões gerados localmente pelo `embeddinggemma:300m`. A [API de conversa local](backend/README.md), em Python/FastAPI, recupera sessões por texto e filtros ou passeios por similaridade de cosseno, integra Ollama com `qwen2.5:3b` configurável e responde a dúvidas e pedidos de indicação do catálogo. A avaliação sistemática da recuperação e a calibração do limiar continuam pendentes. O modo de demonstração mantém exemplos fictícios. A área **Planejar com custos** é a tela inicial do site e reúne os agentes Planejador, Eventos, Transporte e Financeiro para avaliar gastos e montar roteiros. A [entrega da Semana 4](documentos/semana-4/Entrega/README.md) inclui diagrama, responsabilidades e execução controlada com simulações identificadas. O acesso por e-mail e senha salva conversas e preferências por conta. O modo visitante mantém esses dados durante a sessão. Consulte a [configuração do login no deploy](supabase/README.md#contas-no-deploy). O restante deste planejamento continua como **proposta**, sujeito à revisão da equipe e dos mentores, com base em pesquisa documental e fontes confiáveis. O nome e o slogan também são provisórios.
+## O que faz
 
-**Foco:** o projeto será um **sistema web** (abre no navegador do computador ou do celular). O aplicativo mobile fica apenas como **plano de backup / evolução futura**.
+| Área | O que a pessoa encontra |
+| --- | --- |
+| **Explorar** | Passeios, eventos e sessões de cinema do DF, com filtros por interesse e região. |
+| **Chat** | Respostas a perguntas sobre o catálogo, com as fontes consultadas. |
+| **Plano com custo** | Opções e roteiro a partir de um pedido em texto ou da foto de um cartaz, com ingresso, transporte e saldo. |
+| **Meu mês** | Agenda dos passeios escolhidos, orçamento mensal e reserva para imprevistos. |
 
-Para abrir o site com o LLM local, seguir a [configuração da API e do Ollama](backend/README.md) e executar `python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000` na raiz. Acessar **http://127.0.0.1:8000**. Veja os [fluxos implementados, dados de demonstração e limitações](web/README.md).
+No exemplo abaixo, o sistema leu o cartaz de um espetáculo e confirmou a sessão no catálogo. O ingresso de R$ 20 e o transporte estimado em R$ 12 couberam no teto de R$ 80.
 
----
+| Roteiro com os custos | Agenda e saldo do mês |
+| --- | --- |
+| ![Roteiro aprovado, com total de R$ 32 e saldo de R$ 48](documentos/semana-7/evidencias/issue-79/navegador/03-roteiro-custos.jpg) | ![Meu mês com um passeio de R$ 32 e saldo mensal de R$ 218](documentos/semana-7/evidencias/issue-79/navegador/05-meu-mes-apos-recarregar.jpg) |
 
-## Sumário
+## Como funciona
 
-- [Equipe](#equipe)
-- [Glossário para iniciantes](#glossário-para-iniciantes)
-- [Problema e objetivo](#problema-e-objetivo)
-- [Funcionalidades planejadas](#funcionalidades-planejadas)
-- [Fluxo de uso](#fluxo-de-uso)
-- [Arquitetura e tecnologias propostas](#arquitetura-e-tecnologias-propostas)
-- [Dados, estimativas e cuidados](#dados-estimativas-e-cuidados)
-- [Riscos e métricas](#riscos-e-métricas)
-- [Cronograma (roadmap do Challenge)](#cronograma-roadmap-do-challenge)
-- [Evoluções futuras](#evoluções-futuras)
-- [Decisões em aberto](#decisões-em-aberto)
-- [Documentação](#documentação)
+```mermaid
+flowchart LR
+    Fontes["Sites e APIs de eventos, cinemas e locais"] -->|Coleta agendada| DB["Supabase<br/>PostgreSQL + pgvector"]
+    Web["Interface web"] <--> API["API FastAPI"]
+    API <-->|Busca por texto e significado| DB
+    API --> OCR["Leitura de cartazes<br/>RapidOCR"]
+    API <--> P["Agente Planejador"]
+    P <--> E["Agente de Eventos"]
+    P <--> T["Agente de Transporte"]
+    P <--> F["Agente Financeiro"]
+    P <--> C["Clima"]
+    API <--> LLM["Qwen 2.5 3B via Ollama<br/>ou DeepSeek Flash"]
+```
 
----
+- **Respostas com base no catálogo (RAG).** A busca recupera registros no Supabase antes de o modelo responder. Os vetores são gerados com EmbeddingGemma.
+- **Agentes com papéis separados.** O Planejador coordena Eventos, Transporte e Financeiro, e consulta a previsão do tempo. Uma opção acima do teto volta para revisão.
+- **Contas feitas por código.** Custos, orçamento e horários seguem regras em Python, com valores em centavos. O modelo de linguagem seleciona e explica as opções, sem decidir o resultado da conta.
+- **Incerteza visível.** Quando falta preço ou rota, o total fica em aberto. Quando o cartaz diverge do catálogo, o sistema pede confirmação.
+
+| Camada | Tecnologias |
+| --- | --- |
+| Interface | HTML, CSS e JavaScript |
+| API e agentes | Python, FastAPI e Pydantic |
+| Dados | Supabase, PostgreSQL e pgvector |
+| IA | Ollama, Qwen 2.5 3B, EmbeddingGemma, DeepSeek Flash e RapidOCR |
+| Serviços externos | Open-Meteo (clima), Nominatim (endereços) e OSRM (rotas) |
+| Automação e implantação | GitHub Actions, Docker e Azure Container Apps |
+
+Detalhes em [arquitetura e execução](documentos/semana-6/arquitetura-e-execucao.md), [agentes](backend/agents/README.md) e [coleta de dados](documentos/arquitetura_scrapers_e_apis.md).
+
+## Resultados
+
+Medições feitas pela equipe em dezembro de 2026. Cada linha usa um conjunto e um ambiente próprios, por isso os números não devem ser somados nem comparados entre si.
+
+| O que foi medido | Resultado |
+| --- | --- |
+| Chat na demonstração em nuvem, 21 perguntas | 21 respostas em até 5 s, com mediana de 3,2 s. O item esperado apareceu entre os três primeiros nas 11 perguntas com alvo definido. [Evidência](documentos/semana-7/evidencia_issue_131.md) |
+| Chat local com DeepSeek Flash | 15 de 15 respostas entregues em uma bateria e 29 de 30 em outra. Só 9 e 3 delas, respectivamente, chegaram em até 5 s. [Evidência](documentos/semana-7/avaliacao%20de%20modelos/deepseek/projeto-final-deepseek-2026-12-11.md) |
+| Proximidade das respostas com o gabarito, 30 perguntas com RAG | Similaridade semântica de 0,836 com DeepSeek Flash e 0,807 com Qwen 2.5 3B. [Evidência](documentos/semana-7/avaliacao%20de%20modelos/deepseek/similaridade-semantica.md) |
+| Leitura de cartazes, 10 imagens de teste | 70 de 70 campos extraídos conforme a referência. [Evidência](documentos/semana-5/relatorio_avaliacao_ocr.md) |
+
+**Limitações conhecidas**
+
+- A [auditoria das respostas](documentos/semana-7/avaliacao%20de%20modelos/deepseek/fidelidade-e-restricoes.md) encontrou erros de preço e de calendário que as métricas de similaridade não mostram.
+- A satisfação dos usuários e o erro do transporte em relação a trajetos reais não foram medidos.
+- O tempo de ônibus é aproximado a partir de rotas de carro.
+- Preços e horários mudam. Confira a fonte antes de sair.
+
+O [relatório final](documentos/semana-7/relatorio-final-bsbora.md) reúne o método, os testes e a análise completa.
 
 ## Equipe
 
@@ -70,194 +110,63 @@ Para abrir o site com o LLM local, seguir a [configuração da API e do Ollama](
 <td align="center" valign="top" width="20%">
 <a href="https://github.com/Br3n0G"><img src="https://github.com/Br3n0G.png" width="105" height="105" alt="Perfil de Breno"></a>
 <br><strong>Breno</strong>
-<br><sub>Operação</sub>
+<br><sub>Operação e MLOps</sub>
 <br><a href="https://github.com/Br3n0G"><img src="https://img.shields.io/badge/GitHub-Br3n0G-181717?logo=github&logoColor=white" alt="GitHub Br3n0G"></a>
 </td>
 </tr>
 </table>
 
+| Integrante | Papel | Principais frentes no projeto |
+| --- | --- | --- |
+| **Alexandre** | Engenharia de Dados | Catálogo e banco vetorial, busca e chat com RAG, interface web e Agente Financeiro. |
+| **Eduarda** | Ciência de Dados | Pesquisa de público e personas, protocolo e métricas de avaliação, leitura de cartazes por OCR e ferramenta de clima. |
+| **Isabela** | Operação | Agente Planejador e sua API, integração do cartaz ao planejamento, registros de execução, testes de ponta a ponta e fotos do catálogo. |
+| **Larissa** | Arquitetura de Software | Requisitos, decisões de arquitetura e contrato de evidências, Agente de Transporte e geolocalização na interface. |
+| **Breno** | Operação e MLOps | Coleta automática de eventos e cinemas, Agente de Eventos, conciliação com o catálogo, implantação na Azure e monitoramento. |
 
----
+As frentes indicam a atuação principal. Planejamento, revisão, testes e apresentações foram divididos entre o grupo.
 
-## Glossário para iniciantes
+## Como executar
 
-| Termo | O que significa |
-| --- | --- |
-| **MVP / protótipo** | A versão mais simples do sistema que já funciona e pode ser demonstrada. |
-| **Frontend** | A parte que o usuário vê e usa: telas, botões, formulários. |
-| **Backend / API** | A parte "por trás" que recebe os pedidos do site, faz cálculos e acessa o banco de dados. |
-| **Banco de dados** | Onde ficam guardadas as informações (usuários, passeios, planos). |
-| **Supabase** | Serviço pronto que oferece banco de dados (PostgreSQL) e login de usuários. |
-| **LLM** | Modelo de linguagem, a "IA que escreve texto" (ex.: Claude, GPT). |
-| **RAG** | Técnica em que a IA primeiro **busca informações em uma base confiável** (o catálogo de passeios) e só depois responde. Reduz respostas inventadas. |
-| **Agentes** | Partes da IA com tarefas específicas (ex.: um cuida do orçamento, outro do transporte) que trabalham juntas. |
-| **Regras determinísticas** | Cálculos feitos por código comum (somas, limites, datas), sem IA, para garantir que o resultado está sempre certo. |
+Siga o guia do seu sistema: **[Windows](COMO_RODAR_WINDOWS.md)** ou **[Mac](COMO_RODAR_MAC.md)**. São necessários Python 3.11 ou superior, Git e Ollama.
 
----
+Para conhecer o projeto sem acesso ao banco, escolha o modo de demonstração na [configuração do catálogo](COMO_RODAR.md#configurar-o-catálogo). Ele usa seis passeios fictícios.
 
-## Problema e objetivo
+Depois da instalação, inicie na raiz do projeto, com o ambiente virtual ativado, e abra <http://127.0.0.1:8000>:
 
-Descobrir passeios, conciliar preferências e horários, estimar deslocamentos e controlar gastos pode dificultar o aproveitamento dos dias livres. O objetivo do BSBora é transformar essas informações em um plano mensal de lazer explicado, viável e compatível com o limite financeiro definido pelo usuário.
-
-**Pergunta norteadora:** como utilizar inteligência artificial para ajudar moradores de todo o Distrito Federal a planejar momentos de lazer personalizados, respeitando sua disponibilidade de tempo e suas limitações financeiras, de modo a favorecer o bem-estar e a qualidade de vida?
-
-**Público:** moradores do Distrito Federal que buscam passeios de fim de semana, incluindo pessoas sozinhas, casais, famílias e grupos de amigos.
-
-**Cobertura:** **todo o Distrito Federal**, abrangendo todas as suas Regiões Administrativas.
-
----
-
-## Funcionalidades planejadas
-
-| Módulo | Escopo previsto |
-| --- | --- |
-| Perfil e preferências | Interesses, região de partida aproximada, quantidade de participantes e teto mensal de lazer. Preferências opcionais de acessibilidade e duração máxima do deslocamento. |
-| Agenda mensal | Seleção de dias e períodos livres, com inclusão, edição, exclusão e substituição de passeios. |
-| Recomendações | Catálogo curado de passeios no Distrito Federal, com sugestões compatíveis com o perfil, justificativas e fontes identificáveis. |
-| Transporte | Comparação de custos estimados de ida e volta por ônibus, carro e transporte por aplicativo, mostrando total e custo por pessoa. |
-| Orçamento | Cálculo dos gastos planejados e do saldo restante, com possibilidade de reserva para imprevistos e validação do teto mensal. |
-| Assistente de IA | Consultas e respostas por texto, com explicação das sugestões e apresentação de alternativas. |
-| Transparência | Identificação de fontes, data de verificação, hipóteses de cálculo e informações não confirmadas. |
-
-A meta inicial sugerida para o catálogo é de **30 a 50 passeios**, condicionada à disponibilidade de dados confiáveis.
-
-A interação com o assistente será por texto.
-
----
-
-## Fluxo de uso
-
-1. Informar interesses, região de partida e número de participantes.
-2. Definir o orçamento mensal de lazer e, opcionalmente, uma reserva para imprevistos.
-3. Marcar dias e períodos livres no calendário.
-4. Receber sugestões explicadas e comparar meios de transporte e custos.
-5. Aprovar ou substituir passeios e acompanhar o total planejado e o saldo disponível.
-
----
-
-## Arquitetura e tecnologias propostas
-
-```
-[ Site (HTML + JS) ]  →  [ API Python/FastAPI ]  →  [ Supabase: banco + login ]
-                                   ↓
-                     [ IA: LLM + RAG + agentes ]  →  [ Mapas / fontes de passeios ]
+```bash
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-| Camada | Tecnologia e responsabilidade |
+Para rodar os testes (os da interface precisam do Node.js):
+
+```bash
+python -m pytest backend/tests -q
+node --test web/tests/*.test.mjs
+```
+
+## Estrutura do repositório
+
+| Pasta | Conteúdo |
 | --- | --- |
-| Frontend web | **HTML + JavaScript simples** no início, com possibilidade de evoluir para um framework se o projeto crescer. Telas responsivas com calendário e cartões de passeios. |
-| API e regras | **Python + FastAPI**: primeira API de chat local implementada; perfis persistentes e demais serviços continuam previstos. |
-| Dados | **Supabase/PostgreSQL** para login, perfis, passeios e planos; **pgvector** para a recuperação vetorial do RAG. |
-| Inteligência artificial | **Ollama + `embeddinggemma:300m` + `qwen2.5:3b` configurável**, recuperação vetorial no Supabase e validação de roteiro. Avaliação sistemática da recuperação continua pendente; os quatro agentes e a demonstração controlada estão documentados na entrega da Semana 4. |
-| Serviços externos | Fontes de passeios e serviços de rotas/mapas, escolhidos conforme cobertura, licença, custo e disponibilidade. |
-
-No fluxo técnico proposto, a interface web consulta a API, o motor de IA recupera informações do catálogo por RAG e os serviços calculam trajetos e custos. Regras de negócio validam datas e orçamento antes da apresentação das opções ao usuário.
-
-### Papéis dos agentes (Semanas 4 e 5)
-
-A [entrega da Semana 4](documentos/semana-4/Entrega/README.md) documenta três
-agentes LLM e o cálculo de Transporte:
-
-- **Planejador (LLM):** coordena as revisões, apresenta opções aprovadas e consolida o roteiro.
-- **Eventos (LLM):** seleciona candidatos a partir do catálogo e das evidências disponíveis.
-- **Transporte:** estima tempo e custo de deslocamento por regras determinísticas, Nominatim e OSRM.
-- **Financeiro (LLM e cálculo em código):** o cálculo valida o teto em centavos e a LLM orienta as revisões.
-
-O Planejador consulta clima e ranking RAG em paralelo e usa os resultados na
-seleção de Eventos. Depois vêm Transporte e Financeiro por candidato. Uma
-reprovação devolve uma orientação a Eventos e preserva teto e participantes.
-O detalhamento recalcula os custos antes de montar o roteiro.
-
-O pacote inclui [diagrama importável no Figma](documentos/semana-4/Entrega/arquitetura.svg),
-[logs da execução de 19/11](documentos/semana-4/Entrega/evidencia-fluxo.json) e
-instruções para reproduzir a demonstração atual com Ollama local e dados controlados.
-A publicação do diagrama no Figma e o envio ao Teams ainda estão pendentes.
-
-Somas, limites financeiros e validações de datas devem ser implementados com **regras determinísticas e testes**. A IA apoia a recuperação, a interpretação e a explicação das opções.
-
----
-
-## Dados, estimativas e cuidados
-
-- Priorizar fontes verificáveis, como portais oficiais de turismo e cultura do DF, páginas dos atrativos, dados abertos e operadores de transporte.
-- Mostrar a origem e a data de verificação das informações, considerando que preços, horários e itinerários podem mudar.
-- Para carro, considerar distância de ida e volta, consumo, combustível, estacionamento e pedágios quando aplicáveis.
-- Para ônibus, considerar tarifas, embarques e integração quando houver dados disponíveis.
-- Para transporte por aplicativo, apresentar faixas **não oficiais**, sem depender de cotação oficial da Uber ou de eventos em tempo real no MVP.
-- Exibir “estimativa indisponível” quando faltarem dados confiáveis.
-- Usar localização aproximada e coleta mínima de dados; renda e extratos bancários ficam fora do MVP.
-- Respeitar o teto definido pelo usuário, oferecendo opções gratuitas ou próximas quando o saldo estiver baixo, sem incentivar endividamento.
-
-O sistema pretende apoiar organização, autonomia e bem-estar percebido. Não há alegação de prevenção ou tratamento de burnout, nem benefício clínico comprovado.
-
----
-
-## Riscos e métricas
-
-Para manter este README curto, os detalhes estão em arquivos separados:
-
-- **[Riscos e medidas de mitigação](documentos/semana-1/3-riscos.md):** 11 riscos mapeados (informações desatualizadas, custos subestimados, IA inventando dados, privacidade, escopo excessivo, entre outros), cada um com seu impacto e as medidas propostas.
-- **[Métricas e avaliação planejada](documentos/semana-1/4-metricas.md):** metas como 100% de respeito ao orçamento e aos dias livres, ≥ 95% de afirmações com fonte e satisfação média ≥ 4/5.
-
----
-
-## Cronograma (roadmap do Challenge)
-
-O cronograma segue o roadmap oficial do Challenge 2, com **7 semanas**. Cada semana tem um entregável principal.
-
-| Semana | Foco (slide) | Entregável principal | No BSBora |
-| --- | --- | --- | --- |
-| 1 | Problema, stakeholders, riscos e métricas | Definições do projeto | [Documentos da Semana 1](documentos/semana-1/README.md) e wireframes. |
-| 2 | Base de conhecimento e recuperação | Primeiro mecanismo RAG | [Catálogo, planilha e integração](documentos/semana-2/README.md), recuperação com pgvector e telas básicas. |
-| 3 | Comparação LLM x RAG | Respostas baseadas em evidências | Mesmo conjunto de perguntas para o LLM com e sem RAG. |
-| 4 | Sistema multiagentes | Primeiro sistema multiagentes | Primeira versão dos quatro agentes (Orquestrador, Eventos, Transporte e Financeiro), clima como ferramenta de Eventos e regras de negócio determinísticas. [Decisão e cronograma](documentos/semana-4/Readme.md). |
-| 5 | Multimodalidade | Agentes multimodais | Cada agente passa a combinar diferentes fontes de dados por APIs (catálogo, mapas e rotas, previsão do clima). |
-| 6 | Integração completa | Aplicação funcional | Telas, API e IA no fluxo completo do sistema web. |
-| 7 | Testes e refinamento | Relatório final + apresentação | Testes de usabilidade, avaliação das métricas e apresentação. |
-
-A entrega planejada inclui **sistema web funcional**, backend acessível, repositório documentado e avaliação das recomendações.
-
----
-
-## Evoluções futuras
-
-- Aplicativo mobile para Android e iOS, após validação da versão web. React Native, Expo e TypeScript são possibilidades registradas no plano mobile, sem adoção definida para esta etapa.
-- Alertas em tempo real de mudança de tempo com sugestão de troca automática do passeio.
-- Filtros detalhados de faixa etária e preços específicos/gratuidade infantil por atrativo.
-- Integração com Google Calendar e reservas de ingressos.
-- Importação de despesas bancárias e histórico de preferências.
-- Leitura de cartazes e imagens de eventos, com confirmação das informações críticas.
-- Expansão para o Entorno e outras cidades.
-
-Essas evoluções dependem de tempo, disponibilidade de dados e consentimento quando aplicável.
-
----
-
-## Decisões em aberto
-
-- Pesquisar e reunir dados confiáveis sobre o público-alvo, passeios e necessidades de lazer no DF, usando fontes documentais e bases públicas.
-- Distribuir responsabilidades de dados/RAG, agentes, backend, frontend e avaliação. **Papéis definidos:** Engenharia de Dados (Alexandre), Arquitetura de Software (Larissa), Ciência de Dados (Eduarda) e Operação (Isabela e Breno). Ainda falta detalhar a distribuição das atividades por módulo.
-- ~~Definir as tecnologias do frontend web.~~ **Decidido:** HTML + JavaScript simples no início, com evolução possível.
-- Validar o tamanho do catálogo e as fontes de estimativa de cada transporte.
-- Verificar licenças, custos e cotas dos serviços de mapas e IA.
-- Definir perguntas e cenários de teste desde a primeira semana.
-- Definir as APIs de cada agente (mapas e rotas, clima, fontes de passeios).
-
----
+| [backend/](backend/README.md) | API, agentes, busca, experimentos e testes |
+| [web/](web/README.md) | Interface e testes do frontend |
+| [dados/](dados/scraper/README.md) | Catálogo e coletores |
+| [supabase/](supabase/README.md) | Estrutura do banco e permissões |
+| [documentos/](documentos/) | Entregas semanais, decisões e evidências |
 
 ## Documentação
 
-- [Proposta preliminar — Challenge 2](documentos/BSBora_Proposta_Challenge_2.pdf): referência para o sistema web, com contexto, público, experiência de uso, arquitetura, riscos, métricas e pontos a validar.
-- [Plano resumido do aplicativo mobile](documentos/BSBora_Plano_Resumido_App_Mobile.pdf): estudo de uma possível evolução futura (backup); seu cronograma e suas entregas não representam o escopo atual.
-- [Semana 1 — Definições do projeto](documentos/semana-1/README.md): problema, requisitos, stakeholders, riscos e métricas.
-- [Semana 2 — Catálogo e primeiro RAG](documentos/semana-2/README.md): divisão do trabalho e campos compartilhados pela planilha e pelo frontend.
-- [Semana 3 — Comparação LLM sem RAG × LLM com RAG](documentos/semana-3/README.md): planejamento de terça, quinta e sexta, avaliação e pacote de evidências.
-- [Semana 4 — Primeiro sistema multiagentes](documentos/semana-4/Readme.md): quatro papéis implementados, diagrama, colaboração, evidência controlada e prazo de 19/11/2026.
-- [Decisão técnica — Recuperação semântica local](documentos/semana-2/decisao-rag-semantico-local.md) ([PDF](documentos/semana-2/decisao-rag-semantico-local.pdf)): modelo de embeddings candidato, arquitetura, alternativas e critérios de validação do primeiro RAG.
-- [Banco inicial — Supabase](supabase/README.md): aplicação da estrutura SQL, importação do catálogo e consulta dos passeios publicados.
-- [Assistente local — FastAPI e Ollama](backend/README.md): configuração, conversa, roteiro, testes e limites da primeira integração com LLM.
-- [Riscos e medidas de mitigação](documentos/semana-1/3-riscos.md)
-- [Métricas e avaliação planejada](documentos/semana-1/4-metricas.md)
+O projeto foi desenvolvido em sete semanas:
 
+| Semana | Entrega |
+| --- | --- |
+| 1 | [Problema, público, riscos, métricas e requisitos](documentos/semana-1/README.md) |
+| 2 | [Catálogo e primeira busca com RAG](documentos/semana-2/README.md) |
+| 3 | [Comparação do modelo com e sem RAG](documentos/semana-3/README.md) |
+| 4 | [Sistema multiagentes](documentos/semana-4/Entrega/README.md) |
+| 5 | [Leitura de cartazes](documentos/semana-5/README.md) |
+| 6 | [Integração completa](documentos/semana-6/README.md) |
+| 7 | [Avaliação dos modelos](documentos/semana-7/avaliacao%20de%20modelos/avaliacao-deepseek-semana-7.md) e [testes de ponta a ponta](documentos/semana-7/evidencia_issue_79.md) |
 
-As instruções do catálogo estão no [guia do banco](supabase/README.md). A execução e a validação do protótipo estão no [guia web](web/README.md); a primeira API está documentada no [guia do assistente local](backend/README.md).
+As decisões técnicas estão registradas em [documentos/ADRs](documentos/ADRs/).
