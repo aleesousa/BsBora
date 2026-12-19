@@ -315,7 +315,6 @@ def extrair_sessoes(cinema: dict, dias: list[dict], *, hoje_iso: str | None = No
 
 CINE_DRIVEIN_FIRESTORE_URL = (
     "https://firestore.googleapis.com/v1/projects/cinedrivein-admin/databases/(default)/documents/siteConfig/main"
-    "?key=AIzaSyBh9-bcEohoUIOj01Mu9DB56waMtonYCNE"
 )
 
 # Programação oficial verificada diretamente do site oficial (cinedrivein.com)
