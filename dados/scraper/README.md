@@ -308,7 +308,7 @@ Ao inspecionar os pacotes estáticos de frontend gerados pelo framework (`app/pa
 
 O coletor do BSBora consome o endpoint REST público oficial utilizado pelo próprio front-end do drive-in:
 ```http
-GET https://firestore.googleapis.com/v1/projects/cinedrivein-admin/databases/(default)/documents/siteConfig/main?key=AIzaSyBh9-bcEohoUIOj01Mu9DB56waMtonYCNE
+GET https://firestore.googleapis.com/v1/projects/cinedrivein-admin/databases/(default)/documents/siteConfig/main
 ```
 
 ### 3. Estrutura e Parsing dos Dados Extraídos
