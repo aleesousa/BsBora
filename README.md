@@ -170,3 +170,12 @@ O projeto foi desenvolvido em sete semanas:
 | 7 | [Avaliação dos modelos](documentos/semana-7/avaliacao%20de%20modelos/avaliacao-deepseek-semana-7.md) e [testes de ponta a ponta](documentos/semana-7/evidencia_issue_79.md) |
 
 As decisões técnicas estão registradas em [documentos/ADRs](documentos/ADRs/).
+
+## Licença
+
+O código e a documentação produzidos pela equipe estão sob a [licença MIT](LICENSE).
+
+A licença não cobre materiais de terceiros incluídos no repositório, que seguem os próprios termos:
+
+- **Fotos e fonte da interface:** créditos e licenças em [Recursos visuais](web/README.md#recursos-visuais). A foto da capa usa CC BY-SA 3.0.
+- **Dados do catálogo:** informações de eventos, cinemas e locais, e páginas salvas como evidência, pertencem às respectivas fontes. Os locais do OpenStreetMap usam a [ODbL](https://www.openstreetmap.org/copyright).
