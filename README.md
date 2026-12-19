@@ -170,3 +170,9 @@ O projeto foi desenvolvido em sete semanas:
 | 7 | [Avaliação dos modelos](documentos/semana-7/avaliacao%20de%20modelos/avaliacao-deepseek-semana-7.md) e [testes de ponta a ponta](documentos/semana-7/evidencia_issue_79.md) |
 
 As decisões técnicas estão registradas em [documentos/ADRs](documentos/ADRs/).
+
+## Direitos autorais
+
+Código disponível para consulta. Todos os direitos reservados aos autores.
+
+O repositório não tem uma licença de código aberto. Para reutilizar alguma parte, peça autorização à equipe. Materiais de terceiros, como [fotos e fonte da interface](web/README.md#recursos-visuais) e dados do catálogo, seguem os termos das respectivas fontes.
