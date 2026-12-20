@@ -1,32 +1,5 @@
 [
   {
-    "id_evento": "bilheteria-uma-noite-em-hogwarts-sess-o-19h-2026-12-19",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "UMA NOITE EM HOGWARTS | SESSÃO 19H",
-    "categoria": "Show & Cultura",
-    "data_inicio": "2026-12-19",
-    "hora_inicio": "",
-    "data_fim": "2026-12-19",
-    "hora_fim": "",
-    "dia_semana": "sábado",
-    "local_nome": "Teatro Carmen Salles",
-    "endereco": "SGAN 604 Módulo D",
-    "bairro": "Asa Norte",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7725,
-    "longitude": -47.8835,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71686a.png?1794401659000",
-    "url_evento": "https://www.bilheteriadigital.com/uma-noite-em-hogwarts-sessao-19h-19-de-dezembro",
-    "publicado": true,
-    "hash_conteudo": "2a6582843a49637dd3d1f7d56f6be5aab0c84e500e8d27a900e82f6b963e2984",
-    "coletado_em": "2026-12-19T15:37:26.429762",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
-  },
-  {
     "id_evento": "bilheteria-paggodin-2026-12-20",
     "fonte": "bilheteria_digital",
     "nome_evento": "PAGGODIN",
@@ -49,9 +22,9 @@
     "url_evento": "https://www.bilheteriadigital.com/paggodin-20-de-dezembro",
     "publicado": true,
     "hash_conteudo": "d1c059459745341630b2473d5cbcc6f137b803cc8a699d0c2399a5591561efe8",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-uma-noite-em-hogwarts-sess-o-18h30-2026-12-20",
@@ -76,9 +49,9 @@
     "url_evento": "https://www.bilheteriadigital.com/uma-noite-em-hogwarts-sessao-18h30-20-de-dezembro",
     "publicado": true,
     "hash_conteudo": "a080dfaa85098b82fe1db8f704e81fe7670d695949f3aa18ec04518257aaae0c",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-entre-ra-zes-e-asas-part-pedro-martins-e-2026-12-22",
@@ -103,9 +76,9 @@
     "url_evento": "https://www.bilheteriadigital.com/entre-raizes-e-asas-22-de-dezembro",
     "publicado": true,
     "hash_conteudo": "651f30b60efc78f7dea30ee5b941607a0635588d46ba66ffa623c3127322e45d",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-simbiose-com-daniel-santiago-e-pedro-mar-2026-12-23",
@@ -130,9 +103,9 @@
     "url_evento": "https://www.bilheteriadigital.com/simbiose-com-daniel-santiago-e-pedro-martins-23-de-dezembro",
     "publicado": true,
     "hash_conteudo": "99a0885eb858d07ceb707a17fe6cd1df64af137e95bad0fdb09b29955a93424a",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-r-veillon-tempor-neo-2027-2026-12-31",
@@ -157,9 +130,9 @@
     "url_evento": "https://www.bilheteriadigital.com/reveillon-temporaneo-2027-31-de-dezembro",
     "publicado": true,
     "hash_conteudo": "72e44f3ce13e2c133cf17fc7d1d01a6f323a4da40fb7b1151c7cc47bd22971d5",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-r-veillon-do-iate-2027-2026-12-31",
@@ -184,9 +157,9 @@
     "url_evento": "https://www.bilheteriadigital.com/reveillon-do-iate-2027-31-de-dezembro",
     "publicado": true,
     "hash_conteudo": "63e2e579b14e6e636fafb13898147eeda5a714df097a3a3e67df9f1ad008b016",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-eduardo-souza-persona-muitas-faces-e-uma-2027-01-16",
@@ -211,9 +184,9 @@
     "url_evento": "https://www.bilheteriadigital.com/eduardo-souza-persona-16-de-janeiro",
     "publicado": true,
     "hash_conteudo": "0c90e66f6b1822b83a291ced00884b49f85bf2474431e54008bce7de303c6a38",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-grupo-accordi-cortejo-dos-encantamentos-2027-01-20",
@@ -238,9 +211,9 @@
     "url_evento": "https://www.bilheteriadigital.com/grupo-accordi-cortejo-dos-encantamentos-20-de-janeiro",
     "publicado": true,
     "hash_conteudo": "133723e2a348eaabe8df31d81c6dd7784dc13449a04d2a49a8f0b46f23a8c094",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-virada-djav-nica-edi-o-bras-lia-2027-01-21",
@@ -265,9 +238,9 @@
     "url_evento": "https://www.bilheteriadigital.com/virada-djavanica-edicao-brasilia-21-de-janeiro",
     "publicado": true,
     "hash_conteudo": "35e21707f569724d32911bcefcf4437e692358e14d53dfcf7c48b8f7cc21d6a7",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-sabor-de-cuba-2027-01-22",
@@ -292,36 +265,9 @@
     "url_evento": "https://www.bilheteriadigital.com/sabor-de-cuba-22-de-janeiro",
     "publicado": true,
     "hash_conteudo": "257f35366f63e6a6e080ddfa2d771f7ccc9bfeeeb41dea4cf51df707cef4b818",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
-  },
-  {
-    "id_evento": "bilheteria-oficina-blues-tributo-2027-01-23",
-    "fonte": "bilheteria_digital",
-    "nome_evento": "OFICINA BLUES TRIBUTO",
-    "categoria": "Show & Música",
-    "data_inicio": "2027-01-23",
-    "hora_inicio": "20:30",
-    "data_fim": "2027-01-23",
-    "hora_fim": "",
-    "dia_semana": "sábado",
-    "local_nome": "Clube do Choro de Brasília",
-    "endereco": "SDC Bloco G, Eixo Monumental",
-    "bairro": "Eixo Monumental",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7915,
-    "longitude": -47.8978,
-    "organizador": "Bilheteria Digital DF",
-    "gratuito": false,
-    "preco_minimo": 2.0,
-    "imagem_url": "https://s3.amazonaws.com/assets.bilheteriadigital/eventos/71723a.jpg?1797263821000",
-    "url_evento": "https://www.bilheteriadigital.com/oficina-blues-tributo-23-de-janeiro",
-    "publicado": true,
-    "hash_conteudo": "a0316dc7bee675d85d5a429edf2d3468e08da977b47e5db7957bb8f6580b6fb8",
-    "coletado_em": "2026-12-19T15:37:26.429762",
-    "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-bloco-das-divas-2027-01-26",
@@ -346,9 +292,9 @@
     "url_evento": "https://www.bilheteriadigital.com/bloco-das-divas-26-de-janeiro",
     "publicado": true,
     "hash_conteudo": "e25fc825e4bc8c48affbced5faf4316baf1a65b919ab0eb724fc3e95f6fb2d38",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-3-no-brega-celebrando-o-brega-2027-01-27",
@@ -373,9 +319,9 @@
     "url_evento": "https://www.bilheteriadigital.com/3-no-brega-celebrando-o-brega-27-de-janeiro",
     "publicado": true,
     "hash_conteudo": "ea6dc033b75252cb92e73b9226c9994e4ac9f98c07cd4eb4b4b701c83c7c5384",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-folia-das-estrelas-com-sandra-duailibe-l-2027-01-28",
@@ -400,9 +346,9 @@
     "url_evento": "https://www.bilheteriadigital.com/folia-das-estrelas-28-de-janeiro",
     "publicado": true,
     "hash_conteudo": "644f094f6fefa442a9efc65c27b7f359eae6531ef908cbadd11123261a8a99f6",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-bolereando-com-sabor-2027-01-29",
@@ -427,9 +373,9 @@
     "url_evento": "https://www.bilheteriadigital.com/bolereando-com-sabor-29-de-janeiro",
     "publicado": true,
     "hash_conteudo": "0ea3a4d633a747a226f3b1aee0fb6038e3c7f5461d1afcaa2cd2681cbd291e26",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-marchinhas-de-carnaval-uma-festa-de-aleg-2027-01-30",
@@ -454,9 +400,9 @@
     "url_evento": "https://www.bilheteriadigital.com/marchinhas-de-carnaval-30-de-janeiro",
     "publicado": true,
     "hash_conteudo": "1b320cbe11908322997e222171bcad58e969f031fca359135a19d0821e3ef45e",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-banda-patacor-em-o-canto-das-guas-odoy-2027-02-02",
@@ -481,9 +427,9 @@
     "url_evento": "https://www.bilheteriadigital.com/banda-patacori-em-o-canto-das-aguas-odoya-02-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "9607415ee4d8c6408a8a2a8daceeba31a643dcf5b9083c64acd61e3c9c4c29e3",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-sr-gonzales-serenata-orquestra-10-anos-d-2027-02-04",
@@ -508,9 +454,9 @@
     "url_evento": "https://www.bilheteriadigital.com/sr-gonzales-serenata-orquestra-10-anos-de-baile-de-mascaras-04-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "43d1e9c218302b084ab4b8687a69a53c8d8ae83a56e76385e48fe0ebf7b6ecbb",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-sr-gonzales-serenata-orquestra-10-anos-d-2027-02-05",
@@ -535,9 +481,9 @@
     "url_evento": "https://www.bilheteriadigital.com/sr-gonzales-serenata-orquestra-10-anos-de-baile-de-mascaras-05-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "fe8a22a7585496bea704765815efc83646340fa85131bc263913e9593c488c4e",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-funklosofia-2027-02-06",
@@ -562,9 +508,9 @@
     "url_evento": "https://www.bilheteriadigital.com/funklosofia-06-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "efdfd13b32e8d37d924ee4491ed37ab82402b44b452c116c121eb57473a29d3a",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-iate-folia-bloco-eduardo-e-m-nica-2027-02-07",
@@ -589,9 +535,9 @@
     "url_evento": "https://www.bilheteriadigital.com/iate-folia-bloco-eduardo-e-monica-07-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "91ecffc2e5e7967cea540697190036aab5636e9cbcdb10b233bcd3a9a79df156",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-carnaval-do-monobloco-2027-02-07",
@@ -616,9 +562,9 @@
     "url_evento": "https://www.bilheteriadigital.com/carnaval-do-monobloco-07-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "a5f633b92c51611f57b922c95384a7b2c0f2d07fb745e4cad6fb3d5e88fd89c2",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-salgado-angeleas-e-palco-ceu-2027-02-11",
@@ -643,9 +589,9 @@
     "url_evento": "https://www.bilheteriadigital.com/salgado-angeleas-e-palco-ceu-11-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "4b81e80e79591a9f24fa73ba0d4cdf9e1184452cd0a0cc8dd84ae909f68e6bbd",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-tango-negro-as-ra-zes-africanas-do-tango-2027-02-13",
@@ -670,9 +616,9 @@
     "url_evento": "https://www.bilheteriadigital.com/tango-negro-13-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "212243403f8269465af781de8cc988d09798e2cb022dd9c0340f6c2f83fc5b58",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-templo-ed-egito-2027-02-13",
@@ -697,9 +643,9 @@
     "url_evento": "https://www.bilheteriadigital.com/templo-ed-egito-13-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "29a8c524919a51f3fed12baa8eb82fe92776c832e3ec86eef816f5fbac49a8bb",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-claudio-nucci-aquelas-can-es-2027-02-18",
@@ -724,9 +670,9 @@
     "url_evento": "https://www.bilheteriadigital.com/claudio-nucci-aquelas-cancoes-18-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "e039b4b2b67f22a4a90294fe5112bd30b94200889f97d5c58616ccae2521f424",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-especial-rock-brasil-tributo-a-cazuza-e--2027-02-19",
@@ -751,9 +697,9 @@
     "url_evento": "https://www.bilheteriadigital.com/especial-rock-brasil-19-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "2a4fd892201afd240100e71615aa78ce7b3e4e08b1776125fbd41d987d39a466",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-tribe-pulse-primeira-ed-2027-02-20",
@@ -778,9 +724,9 @@
     "url_evento": "https://www.bilheteriadigital.com/tribe-pulse-primeira-ed-20-e-21-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "79b4f018fd082f73be48e05a9d2d19150401c128d8f857f8034f19950c066ff0",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-3-no-brega-celebrando-o-brega-2027-02-20",
@@ -805,9 +751,9 @@
     "url_evento": "https://www.bilheteriadigital.com/3-no-brega-celebrando-o-brega-20-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "556847f99723a6ec4949bf0ab12b6a3a0f140b7718be9d8a39485bb80fc63c32",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-placebo-brasilia-2027-02-23",
@@ -832,9 +778,9 @@
     "url_evento": "https://www.bilheteriadigital.com/placebo-brasilia-23-de-fevereiro",
     "publicado": true,
     "hash_conteudo": "233e8e3d56b361cab1986d27ebe7d139388292f8a9b40cdcdede6e61ba14ac13",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   },
   {
     "id_evento": "bilheteria-ambiente-de-testes-bd-2027-04-30",
@@ -859,8 +805,8 @@
     "url_evento": "https://www.bilheteriadigital.com/harllen-pagseguro-antecipado-novo-checkout-30-de-abril",
     "publicado": true,
     "hash_conteudo": "8e5c8482bfd36efeccd0a2c49f53e40ace852fae77fac6ebd60053f6c57f30bd",
-    "coletado_em": "2026-12-19T15:37:26.429762",
+    "coletado_em": "2026-12-20T15:49:24.865610",
     "origem_tipo": "live",
-    "verificado_em": "2026-12-19T15:37:26.429762"
+    "verificado_em": "2026-12-20T15:49:24.865610"
   }
 ]
