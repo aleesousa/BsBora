@@ -1,32 +1,5 @@
 [
   {
-    "id_evento": "AGDF-deboa-roteiro-feira-economia-criativa",
-    "fonte": "agenda_cultural_df",
-    "nome_evento": "Agenda Cultural DeBoa: Feira de Economia Criativa e Som no Eixão",
-    "categoria": "Eventos Culturais",
-    "data_inicio": "2026-12-20",
-    "hora_inicio": "10:00",
-    "data_fim": "2026-12-20",
-    "hora_fim": "17:00",
-    "dia_semana": "domingo",
-    "local_nome": "Eixão Norte — Altura da 208/108 Norte",
-    "endereco": "Eixo Rodoviário Norte, Asa Norte",
-    "bairro": "Asa Norte",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7641,
-    "longitude": -47.8828,
-    "organizador": "Agenda Cultural DF",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
-    "url_evento": "https://www.visitebrasilia.com.br/",
-    "publicado": true,
-    "hash_conteudo": "6ff8162fd1389386",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
-    "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
-  },
-  {
     "id_evento": "AGDF-sesc-taguatinga-norte-cinema-cultura",
     "fonte": "agenda_cultural_df",
     "nome_evento": "Mostra Sesc de Cinema Independente e Debates — Taguatinga Norte",
@@ -49,9 +22,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "0e7b808112daf44a",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "AGDF-sesc-df-circuito-cultural-ras",
@@ -76,9 +49,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "2b93f10057ad64f5",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "AGDF-visite-bsb-orquestra-teatro-nacional",
@@ -103,8 +76,35 @@
     "url_evento": "https://www.visitebrasilia.com.br/",
     "publicado": true,
     "hash_conteudo": "ef8d3dfed351d63a",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "snapshot",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
+  },
+  {
+    "id_evento": "AGDF-deboa-roteiro-feira-economia-criativa",
+    "fonte": "agenda_cultural_df",
+    "nome_evento": "Agenda Cultural DeBoa: Feira de Economia Criativa e Som no Eixão",
+    "categoria": "Eventos Culturais",
+    "data_inicio": "2026-12-27",
+    "hora_inicio": "10:00",
+    "data_fim": "2026-12-27",
+    "hora_fim": "17:00",
+    "dia_semana": "domingo",
+    "local_nome": "Eixão Norte — Altura da 208/108 Norte",
+    "endereco": "Eixo Rodoviário Norte, Asa Norte",
+    "bairro": "Asa Norte",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7641,
+    "longitude": -47.8828,
+    "organizador": "Agenda Cultural DF",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+    "url_evento": "https://www.visitebrasilia.com.br/",
+    "publicado": true,
+    "hash_conteudo": "6ffd169ed92a260d",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
+    "origem_tipo": "snapshot",
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   }
 ]

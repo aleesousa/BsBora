@@ -2,7 +2,7 @@
   {
     "id_evento": "GEEK-cln-otaloukos-feira-otaku-2027",
     "fonte": "calendario_nerd",
-    "nome_evento": "26ª Expo Games e Colecionáveis ABC",
+    "nome_evento": "Anime Friends 2027",
     "categoria": "Eventos Geek e Cultura Pop",
     "data_inicio": "2027-02-14",
     "hora_inicio": "00:00",
@@ -21,9 +21,9 @@
     "imagem_url": "",
     "url_evento": "https://calendarionerd.com.br/evento/otaloukos-feira-otaku-2027/",
     "publicado": true,
-    "hash_conteudo": "d0bd9505cbe2fb11",
-    "coletado_em": "2026-12-20T12:49:20-03:00",
+    "hash_conteudo": "57cf6adf4d093a69",
+    "coletado_em": "2026-12-21T16:56:53-03:00",
     "origem_tipo": "editorial",
-    "verificado_em": "2026-12-20T12:49:20-03:00"
+    "verificado_em": "2026-12-21T16:56:53-03:00"
   }
 ]

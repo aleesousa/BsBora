@@ -1,140 +1,5 @@
 [
   {
-    "id_evento": "BAR-mormaii-surf-bar-pontao",
-    "fonte": "bares_vida_noturna",
-    "nome_evento": "Clima de Praia e Pôr do Sol no Mormaii Surf Bar (Pontão)",
-    "categoria": "Bares, Pubs e Vida Noturna",
-    "data_inicio": "2026-12-20",
-    "hora_inicio": "12:00",
-    "data_fim": "2026-12-20",
-    "hora_fim": "23:00",
-    "dia_semana": "domingo",
-    "local_nome": "Mormaii Surf Bar — Pontão do Lago Sul",
-    "endereco": "SHIS QI 10, Lote 1/30, Orla do Pontão, Lago Sul",
-    "bairro": "Lago Sul",
-    "regiao_administrativa": "Lago Sul",
-    "latitude": -15.8266,
-    "longitude": -47.8739,
-    "organizador": "Mormaii Surf Bar",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=800&q=80",
-    "url_evento": "https://www.pontao.com.br/",
-    "publicado": true,
-    "hash_conteudo": "37bbb3fdb1213120",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
-    "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
-  },
-  {
-    "id_evento": "BAR-sallva-bar-pontao-lago-sul",
-    "fonte": "bares_vida_noturna",
-    "nome_evento": "Drinks e Gastronomia à Beira do Lago no Sallva Bar (Pontão)",
-    "categoria": "Bares, Pubs e Vida Noturna",
-    "data_inicio": "2026-12-20",
-    "hora_inicio": "12:00",
-    "data_fim": "2026-12-20",
-    "hora_fim": "23:30",
-    "dia_semana": "domingo",
-    "local_nome": "Sallva Bar & Ristorante — Pontão",
-    "endereco": "SHIS QI 10, Lote 1/30, Pontão do Lago Sul",
-    "bairro": "Lago Sul",
-    "regiao_administrativa": "Lago Sul",
-    "latitude": -15.8264,
-    "longitude": -47.8735,
-    "organizador": "Sallva Bar",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80",
-    "url_evento": "https://www.pontao.com.br/",
-    "publicado": true,
-    "hash_conteudo": "4fbae4694a45ddb1",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
-    "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
-  },
-  {
-    "id_evento": "BAR-fausto-manoel-pontao-lago-sul",
-    "fonte": "bares_vida_noturna",
-    "nome_evento": "Pôr do Sol e Chope no Fausto & Manoel (Pontão do Lago Sul)",
-    "categoria": "Bares, Pubs e Vida Noturna",
-    "data_inicio": "2026-12-20",
-    "hora_inicio": "12:00",
-    "data_fim": "2026-12-20",
-    "hora_fim": "23:00",
-    "dia_semana": "domingo",
-    "local_nome": "Fausto & Manoel — Pontão do Lago Sul",
-    "endereco": "SHIS QI 10, Pontão do Lago Sul",
-    "bairro": "Lago Sul",
-    "regiao_administrativa": "Lago Sul",
-    "latitude": -15.8262,
-    "longitude": -47.8731,
-    "organizador": "Fausto & Manoel",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80",
-    "url_evento": "https://www.pontao.com.br/",
-    "publicado": true,
-    "hash_conteudo": "cd3a17d22cb8a4cb",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
-    "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
-  },
-  {
-    "id_evento": "BAR-boteco-da-vila-planalto",
-    "fonte": "bares_vida_noturna",
-    "nome_evento": "Roda de Samba e Comida Candanga na Vila Planalto",
-    "categoria": "Bares, Pubs e Vida Noturna",
-    "data_inicio": "2026-12-20",
-    "hora_inicio": "12:00",
-    "data_fim": "2026-12-20",
-    "hora_fim": "22:00",
-    "dia_semana": "domingo",
-    "local_nome": "Polos Gastronômicos e Bares da Vila Planalto",
-    "endereco": "Rua 1 / Acampamento Rabelo, Vila Planalto",
-    "bairro": "Vila Planalto",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.7928,
-    "longitude": -47.8485,
-    "organizador": "Polo Boêmio da Vila Planalto",
-    "gratuito": true,
-    "preco_minimo": 0.0,
-    "imagem_url": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80",
-    "url_evento": "https://www.df.gov.br/",
-    "publicado": true,
-    "hash_conteudo": "69cb5cda7e6b8262",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
-    "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
-  },
-  {
-    "id_evento": "BAR-contexto-bar-beira-lago-samba",
-    "fonte": "bares_vida_noturna",
-    "nome_evento": "Roda de Samba e Pôr do Sol no Lago Paranoá — Contexto Bar",
-    "categoria": "Bares, Pubs e Vida Noturna",
-    "data_inicio": "2026-12-20",
-    "hora_inicio": "15:00",
-    "data_fim": "2026-12-20",
-    "hora_fim": "23:30",
-    "dia_semana": "domingo",
-    "local_nome": "Contexto Bar & Grill (Orla Lago Paranoá)",
-    "endereco": "SCES Trecho 2, Conjunto 31, Setor de Clubes Esportivos Sul",
-    "bairro": "Setor de Clubes Esportivos Sul",
-    "regiao_administrativa": "Plano Piloto",
-    "latitude": -15.8224,
-    "longitude": -47.8342,
-    "organizador": "Contexto Bar",
-    "gratuito": false,
-    "preco_minimo": 30.0,
-    "imagem_url": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80",
-    "url_evento": "https://www.df.gov.br/",
-    "publicado": true,
-    "hash_conteudo": "e872e03afb478db1",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
-    "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
-  },
-  {
     "id_evento": "BAR-fausto-manoel-406-sul",
     "fonte": "bares_vida_noturna",
     "nome_evento": "Chope Zero Grau e Happy Hour no Fausto & Manoel (406 Sul)",
@@ -157,9 +22,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "5fcde49284605224",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-fausto-manoel-sudoeste",
@@ -184,9 +49,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "4857d1d50acee9c0",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-oficina-bar-105-norte",
@@ -211,9 +76,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "1a917c22d47265d1",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-bar-do-mendes-410-norte",
@@ -238,9 +103,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "d1af1837eea05cb0",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-sarara-bar-petiscaria-gama",
@@ -265,9 +130,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "9a49f5d68406c59c",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-porks-aguas-claras",
@@ -292,9 +157,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "a4882679d992cecf",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-mavericks-choperia-vicente-pires",
@@ -319,9 +184,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "640839d84e84871e",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-villa-carioca-aguas-claras",
@@ -346,9 +211,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "b4ad0900a8336751",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-bar-beirute-classico-109-sul",
@@ -373,9 +238,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "74cc547a9ff4759d",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-bar-do-chaguinha-ceilandia",
@@ -400,9 +265,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "4beeaa9f3d459c77",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-caju-limao-sudoeste",
@@ -427,9 +292,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "401f4baa7b5802e3",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-porks-samambaia-chope",
@@ -454,9 +319,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "e007f27e57cefbc2",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-jotaka-cozinha-bar-ceilandia",
@@ -481,9 +346,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "18e57f8370562cbb",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-primeiro-bar-sig-happy-hour",
@@ -508,9 +373,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "c9211a004d33ea4f",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-porks-asa-sul-103",
@@ -535,9 +400,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "08b1e98c87c5d8ed",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-bar-do-antenor-taguatinga-sul",
@@ -562,9 +427,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "ec90f5742e6a6429",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-brasaria-sobradinho",
@@ -589,9 +454,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "9528e5baf4805033",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-altas-gastrobar-206-norte",
@@ -616,9 +481,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "af2e9e2c4ff2fa79",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-mimo-bar-205-norte",
@@ -643,9 +508,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "20adec239fbebb64",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-pinella-408-norte-musica-vinil",
@@ -670,9 +535,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "9f12200a76b98528",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-refugio-cozinha-bar-samambaia",
@@ -697,9 +562,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "cb8b0cdfc892b8f1",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-caravellas-rock-bar-taguatinga",
@@ -724,9 +589,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "e15201daa6d51549",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-criolina-scs-festa-brasilidades",
@@ -751,9 +616,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "dc97cfb69366878c",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-uk-music-hall-rock-asa-sul",
@@ -778,9 +643,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "7f0dc4adb805dff3",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-savassi-bar-guara-1",
@@ -805,9 +670,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "1cef5e7644569f6e",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-bar-do-galego-guara-2",
@@ -832,9 +697,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "8b0088039e076f4e",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-corina-cervejaria-galpao-sof-norte",
@@ -859,9 +724,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "4d3fe2ba5e8d1671",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-olinda-bar-taguatinga",
@@ -886,9 +751,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "f4e158dc194b3937",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-responsa-bar-asa-sul",
@@ -913,9 +778,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "d664a779a435ea3d",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-buteco-do-toinzinho-guara",
@@ -940,9 +805,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "33776030809de559",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-boteco-boa-praca-asa-sul",
@@ -967,9 +832,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "8d70ff9da44bff31",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-hop-capital-cervejaria-sia",
@@ -994,9 +859,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "72bee0b019c89168",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-bar-do-luis-ceilandia-norte",
@@ -1021,9 +886,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "2ff65c7d87df7de2",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-versao-brasileira-204-sul",
@@ -1048,9 +913,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "dd8e72280852e7d9",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-fausto-manoel-aguas-claras",
@@ -1075,9 +940,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "81d4471f9c4c7142",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-oficina-bar-sudoeste-101",
@@ -1102,9 +967,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "fa70d359ba6c1d3b",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-fausto-manoel-209-norte",
@@ -1129,9 +994,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "28232654bb888efc",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-wine-garden-pontao-lago-sul",
@@ -1156,9 +1021,9 @@
     "url_evento": "https://www.pontao.com.br/",
     "publicado": true,
     "hash_conteudo": "e0e42718cfc9a15c",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-quintal-restaurante-bar-vicente-pires",
@@ -1183,9 +1048,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "def41b89b15f10b3",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-porks-guara-2-chope-porco",
@@ -1210,9 +1075,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "9e19adc3b9a3cf77",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-porks-sobradinho",
@@ -1237,9 +1102,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "ca1a4601f1061ead",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-dom-manju-bar-gama",
@@ -1264,9 +1129,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "d41cd8b96177e75a",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-porks-asa-norte-402",
@@ -1291,9 +1156,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "1e96990d5e27ec93",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-porks-gama",
@@ -1318,9 +1183,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "c6d44d57491a6dc7",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-praero-bar-sobradinho",
@@ -1345,9 +1210,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "21dc0d7c04719d5b",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-lampiao-bar-bistro-guara",
@@ -1372,9 +1237,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "86ebebd8968f4fb2",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-arena-adega-dos-amigos-ceilandia",
@@ -1399,9 +1264,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "88558499c20a0a48",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-mr-hoppy-aguas-claras",
@@ -1426,9 +1291,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "a9c2c59f4f8a0c18",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-london-street-pub-214-norte",
@@ -1453,9 +1318,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "547999a0c9540b48",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-tracado-bar-404-norte",
@@ -1480,9 +1345,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "214b9e5bb80c8152",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-novo-bar-planaltina",
@@ -1507,9 +1372,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "98dc3bfe89797e77",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-tequila-bar-ceilandia-centro",
@@ -1534,9 +1399,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "e71cfaeb3f1ba466",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-bar-godofredo-408-norte",
@@ -1561,9 +1426,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "8b80a63a70f2c277",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-villa-rica-bar-sobradinho",
@@ -1588,9 +1453,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "9d16e6d36bae8c7d",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-legiao-rock-bar-taguatinga",
@@ -1615,9 +1480,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "cd982236b2fc5cc7",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-shot-rock-bar-samdu-taguatinga",
@@ -1642,9 +1507,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "a6c2b6b3a8a46c6b",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-london-music-bar-aguas-claras",
@@ -1669,9 +1534,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "fc6ed883a8c257d5",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-alcatraz-pub-planaltina",
@@ -1696,9 +1561,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "feea52c21bd397a9",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-trends-bar-gama-rock",
@@ -1723,9 +1588,9 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "54f72de93cb86342",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   },
   {
     "id_evento": "BAR-toinha-rock-pub-samambaia",
@@ -1750,8 +1615,143 @@
     "url_evento": "https://www.df.gov.br/",
     "publicado": true,
     "hash_conteudo": "c23ce676375df759",
-    "coletado_em": "2026-12-20T12:49:28-03:00",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
     "origem_tipo": "recorrente",
-    "verificado_em": "2026-12-20T12:49:28-03:00"
+    "verificado_em": "2026-12-21T16:57:02-03:00"
+  },
+  {
+    "id_evento": "BAR-mormaii-surf-bar-pontao",
+    "fonte": "bares_vida_noturna",
+    "nome_evento": "Clima de Praia e Pôr do Sol no Mormaii Surf Bar (Pontão)",
+    "categoria": "Bares, Pubs e Vida Noturna",
+    "data_inicio": "2026-12-27",
+    "hora_inicio": "12:00",
+    "data_fim": "2026-12-27",
+    "hora_fim": "23:00",
+    "dia_semana": "domingo",
+    "local_nome": "Mormaii Surf Bar — Pontão do Lago Sul",
+    "endereco": "SHIS QI 10, Lote 1/30, Orla do Pontão, Lago Sul",
+    "bairro": "Lago Sul",
+    "regiao_administrativa": "Lago Sul",
+    "latitude": -15.8266,
+    "longitude": -47.8739,
+    "organizador": "Mormaii Surf Bar",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=800&q=80",
+    "url_evento": "https://www.pontao.com.br/",
+    "publicado": true,
+    "hash_conteudo": "d97c165be9560c66",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-12-21T16:57:02-03:00"
+  },
+  {
+    "id_evento": "BAR-sallva-bar-pontao-lago-sul",
+    "fonte": "bares_vida_noturna",
+    "nome_evento": "Drinks e Gastronomia à Beira do Lago no Sallva Bar (Pontão)",
+    "categoria": "Bares, Pubs e Vida Noturna",
+    "data_inicio": "2026-12-27",
+    "hora_inicio": "12:00",
+    "data_fim": "2026-12-27",
+    "hora_fim": "23:30",
+    "dia_semana": "domingo",
+    "local_nome": "Sallva Bar & Ristorante — Pontão",
+    "endereco": "SHIS QI 10, Lote 1/30, Pontão do Lago Sul",
+    "bairro": "Lago Sul",
+    "regiao_administrativa": "Lago Sul",
+    "latitude": -15.8264,
+    "longitude": -47.8735,
+    "organizador": "Sallva Bar",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80",
+    "url_evento": "https://www.pontao.com.br/",
+    "publicado": true,
+    "hash_conteudo": "6fa63a6982ddadd7",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-12-21T16:57:02-03:00"
+  },
+  {
+    "id_evento": "BAR-fausto-manoel-pontao-lago-sul",
+    "fonte": "bares_vida_noturna",
+    "nome_evento": "Pôr do Sol e Chope no Fausto & Manoel (Pontão do Lago Sul)",
+    "categoria": "Bares, Pubs e Vida Noturna",
+    "data_inicio": "2026-12-27",
+    "hora_inicio": "12:00",
+    "data_fim": "2026-12-27",
+    "hora_fim": "23:00",
+    "dia_semana": "domingo",
+    "local_nome": "Fausto & Manoel — Pontão do Lago Sul",
+    "endereco": "SHIS QI 10, Pontão do Lago Sul",
+    "bairro": "Lago Sul",
+    "regiao_administrativa": "Lago Sul",
+    "latitude": -15.8262,
+    "longitude": -47.8731,
+    "organizador": "Fausto & Manoel",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80",
+    "url_evento": "https://www.pontao.com.br/",
+    "publicado": true,
+    "hash_conteudo": "59fccb2f2febbabf",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-12-21T16:57:02-03:00"
+  },
+  {
+    "id_evento": "BAR-boteco-da-vila-planalto",
+    "fonte": "bares_vida_noturna",
+    "nome_evento": "Roda de Samba e Comida Candanga na Vila Planalto",
+    "categoria": "Bares, Pubs e Vida Noturna",
+    "data_inicio": "2026-12-27",
+    "hora_inicio": "12:00",
+    "data_fim": "2026-12-27",
+    "hora_fim": "22:00",
+    "dia_semana": "domingo",
+    "local_nome": "Polos Gastronômicos e Bares da Vila Planalto",
+    "endereco": "Rua 1 / Acampamento Rabelo, Vila Planalto",
+    "bairro": "Vila Planalto",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.7928,
+    "longitude": -47.8485,
+    "organizador": "Polo Boêmio da Vila Planalto",
+    "gratuito": true,
+    "preco_minimo": 0.0,
+    "imagem_url": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80",
+    "url_evento": "https://www.df.gov.br/",
+    "publicado": true,
+    "hash_conteudo": "a1a5feca978aaeaa",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-12-21T16:57:02-03:00"
+  },
+  {
+    "id_evento": "BAR-contexto-bar-beira-lago-samba",
+    "fonte": "bares_vida_noturna",
+    "nome_evento": "Roda de Samba e Pôr do Sol no Lago Paranoá — Contexto Bar",
+    "categoria": "Bares, Pubs e Vida Noturna",
+    "data_inicio": "2026-12-27",
+    "hora_inicio": "15:00",
+    "data_fim": "2026-12-27",
+    "hora_fim": "23:30",
+    "dia_semana": "domingo",
+    "local_nome": "Contexto Bar & Grill (Orla Lago Paranoá)",
+    "endereco": "SCES Trecho 2, Conjunto 31, Setor de Clubes Esportivos Sul",
+    "bairro": "Setor de Clubes Esportivos Sul",
+    "regiao_administrativa": "Plano Piloto",
+    "latitude": -15.8224,
+    "longitude": -47.8342,
+    "organizador": "Contexto Bar",
+    "gratuito": false,
+    "preco_minimo": 30.0,
+    "imagem_url": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80",
+    "url_evento": "https://www.df.gov.br/",
+    "publicado": true,
+    "hash_conteudo": "456e0559228a0510",
+    "coletado_em": "2026-12-21T16:57:02-03:00",
+    "origem_tipo": "recorrente",
+    "verificado_em": "2026-12-21T16:57:02-03:00"
   }
 ]
